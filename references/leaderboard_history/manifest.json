@@ -1290,6 +1290,15 @@
           "time_tag": "27m37.302s（游戏随机30轮；seed1..6均27m13.206s；实机28m13.498s #10）",
           "message": "优化：沿原有胡萝卜田筹首批葵花籽，快速重置场均27分13秒",
           "sha256": "0fd729b69c2483c4a17bd6be37fc69beac68e90fbac1ead44b22448b0babd8c5"
+        },
+        {
+          "file": "20261125_v44_real_27m05.106s_5b9ac6d.py",
+          "path": "references/leaderboard_history/lb_fastest_reset/20261125_v44_real_27m05.106s_5b9ac6d.py",
+          "date": "2026-11-25",
+          "commit": "5b9ac6d",
+          "time_tag": "实机 27m05.106s；本地随机 27m26.759s",
+          "message": "优化：双快速重置榜提速并根治地下重置查层与并发竞态失败",
+          "sha256": "3897cfb18f8798b3df09dabc8b31a13f30ee72cad0e5bb15969cd6dffaa712f1"
         }
       ],
       "rejected": [
@@ -6329,6 +6338,7 @@
     "lb_dinosaur:13bcd149": "references/leaderboard_history/lb_dinosaur/20261112_v13_13bcd149.py",
     "lb_dinosaur:ead31f5": "references/leaderboard_history/lb_dinosaur/20261112_v14_ead31f5.py",
     "lb_fastest_reset:cb9a63d7": "scripts/leaderboard/lb_fastest_reset.py",
+    "lb_fastest_reset:5b9ac6d": "references/leaderboard_history/lb_fastest_reset/20261125_v44_real_27m05.106s_5b9ac6d.py",
     "lb_fastest_reset:5bf0cea6": "references/leaderboard_history/lb_fastest_reset/20260418_v01_5bf0cea6.py",
     "lb_fastest_reset:aa7209f3": "references/leaderboard_history/lb_fastest_reset/20260422_v02_aa7209f3.py",
     "lb_fastest_reset:24db7f57": "references/leaderboard_history/lb_fastest_reset/20260424_v03_24db7f57.py",

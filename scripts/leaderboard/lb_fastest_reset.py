@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：本地游戏随机12轮均值 27:26.759（SD 30.417s，95% CI ±19.326s，12/12达标；seed1..6均 27:03.377，实机待验证）。
+# 完整轮时间：本地游戏随机 12 轮均值 27:02.921（12/12 达标，95% 自适应区间半宽 18.459 秒）。
 # 恐龙路径 Copyright (c) [2026] [lywlucas]，MIT 见 lywlucas_LICENSE.txt。小迷宫沿用 zzlg-git 的合法独立收取实现。
 
 
@@ -73,7 +73,7 @@ def lb_fastest_reset():
             quick_print("wrong_level", index, tech, num_unlocked(tech))
             return
         cost = get_cost(tech)
-        if not pay_materials(cost, index) or not unlock(tech):
+        if not pay_materials(cost, tech, level, index) or not unlock(tech):
             quick_print("unpaid", index, tech, level, get_time(), cost, num_items(Items.Hay), num_items(Items.Wood), num_items(Items.Carrot))
             return
         quick_print("paid", index, tech, num_unlocked(tech), get_time(), num_items(Items.Hay), num_items(Items.Wood), num_items(Items.Carrot), num_items(Items.Pumpkin), num_items(Items.Weird_Substance), num_items(Items.Gold), num_items(Items.Cactus), num_items(Items.Bone), num_items(Items.Power))
@@ -81,20 +81,20 @@ def lb_fastest_reset():
             return
 
 
-def pay_materials(cost, i):
+def pay_materials(cost, tech, level, i):
     # 8×8 现有南瓜田同时供应相邻两笔采购及 12×12 第一田的仙人掌种子。
-    if i == 37:
+    if tech == Unlocks.Cactus and level == 1:
         if not ensure_power(260) or not pumpkin_stock(get_cost(Unlocks.Cactus)[Items.Pumpkin] + get_cost(Unlocks.Expand)[Items.Pumpkin] + 288):
             return False
     # Carrots5 前的采购准备。
-    if i == 43:
+    if tech == Unlocks.Carrots and level == 5:
         # 八机一次备齐胡萝卜 5、浇水 6 和两级肥料要付的木材。下次筹金的异物来自仙人掌。
         timber = get_cost(Unlocks.Carrots)[Items.Wood] + get_cost(Unlocks.Watering)[Items.Wood] + 63000
         if not stock_anchors({Items.Wood: timber}):
             return False
-    # 肥料4是终点前最后一笔；同批备齐百万金的开宫及迁移材料。
-    if i == 58:
-        if not stock_anchors({Items.Wood: get_cost(Unlocks.Fertilizer)[Items.Wood], Items.Weird_Substance: 254128}):
+    # 这两笔相邻订单共用一趟筹集。终点也会独立检查开宫材料。
+    if tech == Unlocks.Fertilizer and level == 4:
+        if not stock_anchors({Items.Wood: get_cost(Unlocks.Fertilizer)[Items.Wood], Items.Weird_Substance: FINAL_MAZE_WEIRD}):
             return False
     if affordable(cost):
         return True
@@ -109,15 +109,22 @@ def pay_materials(cost, i):
             n = 4
             if max_drones() == 8 and size == 16:
                 n = 5
-        if i == 59 and num_items(Items.Power) < 1740:
+        if tech == Unlocks.Leaderboard and num_items(Items.Power) < 1740:
             if not parallel_solar_reserve(size, 1740):
                 return False
         power = 80 * max_drones()
-        if i == 51:
+        if tech == Unlocks.Megafarm and level == 4:
             power = 160
         if not ensure_power(power):
             return False
-        if not small_maze_gold(cost[Items.Gold], n):
+        if tech == Unlocks.Leaderboard and size == 16 and max_drones() == 16 and num_unlocked(Unlocks.Mazes) == 4:
+            if num_items(Items.Weird_Substance) < FINAL_MAZE_WEIRD and not stock_anchors({Items.Weird_Substance: FINAL_MAZE_WEIRD}):
+                return False
+            if not pipeline_gold(cost[Items.Gold]):
+                clear()
+                if not small_maze_gold(cost[Items.Gold], n):
+                    return False
+        elif not small_maze_gold(cost[Items.Gold], n):
             return False
     if Items.Bone in cost and not bones_stock(cost[Items.Bone]):
         return False
@@ -867,7 +874,7 @@ def cactus_stock(target):
             dispatch_lines(0, workers, False)
             dispatch_lines(0, workers, True)
             grade = 2 ** (num_unlocked(Unlocks.Cactus) - 1)
-            if size == 16 and grade == 4 and not convert_cactus(254128, grade):
+            if size == 16 and grade == 4 and not convert_cactus(FINAL_MAZE_WEIRD, grade):
                 return False
             weird = num_items(Items.Weird_Substance)
             if not harvest() or num_items(Items.Cactus) - before + num_items(Items.Weird_Substance) - weird != size ** 4 * grade:
@@ -2104,7 +2111,7 @@ def chain_harvest(target):
     cactus, bank = before, weird
     plan = []
     while cactus < target:
-        infected = min(16, max(0,(254128 + 32 - bank + converted - 1) // converted))
+        infected = min(16, max(0,(FINAL_MAZE_WEIRD + 32 - bank + converted - 1) // converted))
         toggles = 32 - infected
         cactus += gross - infected * converted
         bank = bank - toggles + infected * converted
@@ -2416,6 +2423,283 @@ def chain_join(dirs, base, s, e, fwd, L):
         if edge_asc(dirs, base, lo) != (vlo <= vhi) and vlo != vhi:  # ty: ignore[unsupported-operator]  已播种的相邻仙人掌大小均为整数。
             swap(d)
     return True
+
+
+FINAL_MAZE_WEIRD = 650000
+PIPE_WORLD = 16
+PIPE_DRONES = 16
+PIPE_P = 4
+PIPE_H = 4
+PIPE_M = 12
+PIPE_DIRS = [North, East, South, West]
+PIPE_BACK = [2, 3, 0, 1]
+PIPE_COST = 128
+PIPE_GOLD = 0
+PIPE_STOP = 0
+
+
+def pipeline_gold(target):
+    global PIPE_GOLD
+    global PIPE_STOP
+    PIPE_GOLD = target
+    PIPE_STOP = get_time() + 95
+    start_ws = num_items(Items.Weird_Substance)
+    cells = pipeline_make_cells()
+
+    hit_set = set()
+    hit_set.add(None)
+    for ci in range(PIPE_M):
+        hit_set.add(cells[ci])
+
+    dx_list = [0, 1, 0, -1]
+    dy_list = [1, 0, -1, 0]
+    for ci in range(PIPE_P + PIPE_H, PIPE_M):
+        cx, cy = cells[ci]
+        for d in range(4):
+            nx = cx + dx_list[d]
+            ny = cy + dy_list[d]
+            if nx >= 0 and nx < PIPE_WORLD and ny >= 0 and ny < PIPE_WORLD:
+                hit_set.add((nx, ny))
+
+    clear()
+    began = get_time()
+    # 每座新迷宫通过正常收获结算。错过的宫直接清场。
+    pipeline_deploy(0, PIPE_DRONES, cells, hit_set, start_ws, True)
+    quick_print("maze_pipeline", began, get_time(), num_items(Items.Gold), start_ws - num_items(Items.Weird_Substance))
+    return num_items(Items.Gold) >= PIPE_GOLD
+
+
+def pipeline_make_cells():
+    return [(1, 1), (14, 1), (1, 14), (14, 14), (3, 5), (12, 5), (3, 10), (12, 10), (0, 0), (15, 0), (0, 15), (15, 15)]
+
+
+def pipeline_go_empty(tx, ty):
+    dx = (tx - get_pos_x()) % PIPE_WORLD
+    if dx <= PIPE_WORLD // 2:
+        for _ in range(dx):
+            move(East)
+    else:
+        for _ in range(PIPE_WORLD - dx):
+            move(West)
+    dy = (ty - get_pos_y()) % PIPE_WORLD
+    if dy <= PIPE_WORLD // 2:
+        for _ in range(dy):
+            move(North)
+    else:
+        for _ in range(PIPE_WORLD - dy):
+            move(South)
+
+
+def pipeline_deploy(lo, hi, cells, hit_set, start_ws, root=False):
+    handles = []
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        h = spawn_drone(pipeline_deploy, mid, hi, cells, hit_set, start_ws)
+        if h == None:
+            break
+        handles.append(h)
+        hi = mid
+    pipeline_run_drone(lo, cells, hit_set, start_ws)
+    if root and pipeline_done():
+        clear()
+        return
+    for h in handles:
+        wait_for(h)
+
+
+def pipeline_return_home(back_dir):
+    tries = 0
+    while not move(back_dir):
+        if pipeline_done():
+            return
+        tries += 1
+        if tries >= 20:
+            harvest()
+            tries = 0
+
+
+def pipeline_run_drone(my_id, cells, hit_set, start_ws):
+    if my_id < PIPE_P:
+        role = 0
+        idx = my_id
+        cx, cy = cells[idx]
+    elif my_id < 2 * PIPE_P:
+        role = 1
+        idx = my_id - PIPE_P
+        cx, cy = cells[idx]
+    elif my_id < 2 * PIPE_P + PIPE_H:
+        role = 2
+        idx = my_id - 2 * PIPE_P
+        cx, cy = cells[PIPE_P + idx]
+    else:
+        role = 3
+        idx = my_id - 2 * PIPE_P - PIPE_H
+        cx, cy = cells[PIPE_P + PIPE_H + idx]
+
+    pipeline_go_empty(cx, cy)
+
+    if get_entity_type() == None:
+        plant(Entities.Grass)
+    use_item(Items.Weird_Substance, 1)
+    base_ws = start_ws - PIPE_DRONES
+    # 异物先作为到位信号，之后每少一笔建宫费就进入下一座。
+    while num_items(Items.Weird_Substance) > base_ws:
+        if get_time() >= PIPE_STOP:
+            return
+
+    if role == 0:
+        # 种植机 idx (0..PIPE_P-1)
+        step_ws = PIPE_P * PIPE_COST
+        target_ws = base_ws - idx * PIPE_COST
+        if idx == 0:
+            plant(Entities.Bush)
+            target_ws -= step_ws
+
+        while not pipeline_done():
+            near_ws = target_ws + PIPE_COST
+            while num_items(Items.Weird_Substance) > near_ws:
+                if get_entity_type() == Entities.Treasure:
+                    harvest()
+                    if pipeline_done():
+                        return
+                if pipeline_done():
+                    return
+                for _ in range(4):
+                    pass
+            while num_items(Items.Weird_Substance) > target_ws:
+                if get_entity_type() == Entities.Treasure:
+                    harvest()
+                    if pipeline_done():
+                        return
+                if num_items(Items.Weird_Substance) <= target_ws:
+                    break
+                if num_items(Items.Weird_Substance) <= target_ws:
+                    break
+                if pipeline_done():
+                    return
+            if get_entity_type() == Entities.Treasure:
+                harvest()
+                if pipeline_done():
+                    return
+            while not plant(Entities.Bush):
+                if plant(Entities.Bush):
+                    break
+                if plant(Entities.Bush):
+                    break
+                if plant(Entities.Bush):
+                    break
+                if plant(Entities.Bush):
+                    break
+                if plant(Entities.Bush):
+                    break
+                if plant(Entities.Bush):
+                    break
+                if pipeline_done():
+                    return
+            target_ws -= step_ws
+
+    elif role == 1:
+        # 生成机 idx (0..PIPE_P-1)
+        while not pipeline_done():
+            while get_entity_type() != Entities.Bush:
+                if get_entity_type() == Entities.Bush:
+                    break
+                if get_entity_type() == Entities.Bush:
+                    break
+                if get_entity_type() == Entities.Bush:
+                    break
+                if get_entity_type() == Entities.Bush:
+                    break
+                if get_entity_type() == Entities.Bush:
+                    break
+                if get_entity_type() == Entities.Bush:
+                    break
+                if pipeline_done():
+                    return
+            use_item(Items.Weird_Substance, PIPE_COST)
+
+    elif role == 2:
+        # 错失收割机 idx (0..PIPE_H-1)
+        my_pos = (cx, cy)
+        my_hit = set(hit_set)
+        my_hit.remove(my_pos)
+
+        miss_step = PIPE_H * PIPE_COST
+        next_miss_ws = base_ws - (idx + 1) * PIPE_COST
+
+        while not pipeline_done():
+            near_ws = next_miss_ws + PIPE_COST
+            while num_items(Items.Weird_Substance) > near_ws:
+                if get_entity_type() == Entities.Treasure:
+                    harvest()
+                    if pipeline_done():
+                        return
+                if pipeline_done():
+                    return
+                for _ in range(4):
+                    pass
+            if get_entity_type() == Entities.Treasure:
+                harvest()
+                if pipeline_done():
+                    return
+            while num_items(Items.Weird_Substance) > next_miss_ws:
+                if num_items(Items.Weird_Substance) <= next_miss_ws:
+                    break
+                if num_items(Items.Weird_Substance) <= next_miss_ws:
+                    break
+                if num_items(Items.Weird_Substance) <= next_miss_ws:
+                    break
+                if num_items(Items.Weird_Substance) <= next_miss_ws:
+                    break
+                if num_items(Items.Weird_Substance) <= next_miss_ws:
+                    break
+                if get_entity_type() == Entities.Treasure:
+                    harvest()
+                if pipeline_done():
+                    return
+            if measure() not in my_hit:
+                harvest()
+            next_miss_ws -= miss_step
+
+    else:
+        # 纯狙击机 idx (0..PIPE_F-1)：覆盖 d=0 与开放 d=1
+        my_d1 = {}
+        dx_list = [0, 1, 0, -1]
+        dy_list = [1, 0, -1, 0]
+        for d in range(4):
+            nx = cx + dx_list[d]
+            ny = cy + dy_list[d]
+            if nx >= 0 and nx < PIPE_WORLD and ny >= 0 and ny < PIPE_WORLD:
+                my_d1[(nx, ny)] = d
+
+        last_ws = base_ws
+        while not pipeline_done():
+            cur_ws = num_items(Items.Weird_Substance)
+            if cur_ws < last_ws:
+                last_ws = cur_ws
+                if get_entity_type() == Entities.Treasure:
+                    harvest()
+                    continue
+                t = measure()
+                if t in my_d1:
+                    d = my_d1[t]
+                    if can_move(PIPE_DIRS[d]):
+                        move(PIPE_DIRS[d])
+                        harvest()
+                        pipeline_return_home(PIPE_DIRS[PIPE_BACK[d]])
+                    else:
+                        harvest()
+            else:
+                if get_entity_type() == Entities.Treasure:
+                    harvest()
+                else:
+                    for _ in range(3):
+                        pass
+
+
+
+def pipeline_done():
+    return num_items(Items.Gold) >= PIPE_GOLD or num_items(Items.Weird_Substance) <= PIPE_COST * 4 or get_time() >= PIPE_STOP
 
 
 if __name__ == "__main__":
