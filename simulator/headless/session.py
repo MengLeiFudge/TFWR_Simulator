@@ -2,10 +2,12 @@
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import closing
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
+import re
 import secrets
 import statistics
 import subprocess
@@ -60,19 +62,126 @@ def student_t_critical(alpha, degrees):
     return high
 
 
-def warn_stale_source(root):
-    """反编译事实源落后于本机游戏时提示更新命令，不阻塞会话。"""
-    checker = root / 'game_control' / 'tools' / 'refresh_decompiled_sources.py'
-    if not checker.is_file():
-        return
-    result = subprocess.run([sys.executable, str(checker), '--check'], cwd=root,
-                            capture_output=True, text=True, encoding='utf-8', errors='replace',
-                            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-    if result.returncode == 0:
-        return
-    for line in result.stdout.splitlines():
-        if '落后' in line or '≠' in line:
-            print(f'⚠ {line}')
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _resolve_configured_game_root(root):
+    src_root = root / 'game_control' / 'src'
+    if src_root.is_dir():
+        if str(src_root) not in sys.path:
+            sys.path.insert(0, str(src_root))
+        from tfwr_orchestrator.config import GAME_ROOT_ENV_VAR, load_local_env, normalize_config_path
+        load_local_env(root / '.env')
+        configured = os.environ.get(GAME_ROOT_ENV_VAR, '').strip()
+        if not configured:
+            return None
+        return normalize_config_path(configured).resolve()
+    configured = os.environ.get('TFWR_GAME_ROOT', '').strip()
+    if not configured and (root / '.env').is_file():
+        for raw_line in (root / '.env').read_text(encoding='utf-8').splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith('#') or '=' not in line:
+                continue
+            key, val = line.split('=', 1)
+            if key.strip() == 'TFWR_GAME_ROOT':
+                val = val.strip()
+                if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+                    val = val[1:-1]
+                configured = val.strip()
+                break
+    return Path(configured).expanduser().resolve() if configured else None
+
+
+def ensure_game_version_current(root, assembly):
+    """每次启动抽样前核对本机游戏 DLL、反编译清单、Native 源码与资源表；不一致直接中止。"""
+    issues = []
+    recorded_build = None
+    installed_build = None
+    manifest_assemblies = {}
+
+    manifest_path = root / 'references' / 'DecompiledSource' / 'source-manifest.json'
+    if not manifest_path.is_file():
+        issues.append(f'缺少反编译清单: {manifest_path}')
+    else:
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        recorded_build = manifest.get('steam_build_id')
+        for item in manifest.get('assemblies', []):
+            name = item.get('assembly')
+            if name:
+                manifest_assemblies[name] = item
+
+    native_path = root / 'simulator' / 'headless' / 'Native' / 'source.json'
+    if not native_path.is_file():
+        issues.append(f'缺少 Native 源码清单: {native_path}')
+    elif 'Core.dll' in manifest_assemblies:
+        native_core = json.loads(native_path.read_text(encoding='utf-8')).get('Core')
+        expected_core = manifest_assemblies['Core.dll'].get('source_sha256')
+        if native_core != expected_core:
+            issues.append(f'Native/source.json Core ({str(native_core)[:12]}) ≠ source-manifest.json ({str(expected_core)[:12]})')
+
+    repo_assets_path = root / 'simulator' / 'headless' / 'data' / 'assets.json'
+    built_assets_path = assembly.parent / 'data' / 'assets.json'
+    assets_path = built_assets_path if built_assets_path.is_file() else repo_assets_path
+    asset_assemblies = {}
+    if not assets_path.is_file():
+        issues.append(f'缺少模拟器资源表: {assets_path}')
+    else:
+        assets = json.loads(assets_path.read_text(encoding='utf-8'))
+        asset_assemblies = assets.get('source_assemblies') or {}
+        if repo_assets_path.is_file() and built_assets_path.is_file() and _sha256_file(repo_assets_path) != _sha256_file(built_assets_path):
+            issues.append('已构建目录中的 data/assets.json 与仓库源码不同步，请重新执行 dotnet build')
+
+    game_root = _resolve_configured_game_root(root)
+    if game_root is not None:
+        for parent in (game_root, *game_root.parents):
+            acf = parent / 'steamapps' / 'appmanifest_2060160.acf'
+            if acf.is_file():
+                m = re.search(r'"buildid"\s+"(\d+)"', acf.read_text(encoding='utf-8', errors='ignore'))
+                if m:
+                    installed_build = m.group(1)
+                break
+        managed_dir = game_root / 'TheFarmerWasReplaced_Data' / 'Managed'
+        if not managed_dir.is_dir():
+            issues.append(f'未找到本机游戏 Managed 目录: {managed_dir}')
+        else:
+            for name in ('Core.dll', 'Utils.dll'):
+                dll_path = managed_dir / name
+                if not dll_path.is_file():
+                    issues.append(f'缺少本机游戏程序集: {dll_path}')
+                    continue
+                actual_sha = _sha256_file(dll_path)
+                asset_sha = asset_assemblies.get(name)
+                if not asset_sha:
+                    issues.append(f'模拟器 assets.json 未记录 {name} 的源哈希')
+                elif actual_sha.lower() != str(asset_sha).lower():
+                    issues.append(f'{name}: 本机 {actual_sha[:12]} ≠ 模拟器 assets.json {str(asset_sha)[:12]}')
+                if name == 'Core.dll' and name in manifest_assemblies:
+                    mf_sha = manifest_assemblies[name].get('assembly_sha256', '')
+                    if actual_sha.lower() != str(mf_sha).lower():
+                        issues.append(f'{name}: 本机 {actual_sha[:12]} ≠ 反编译清单 {str(mf_sha)[:12]}')
+            ac_path = managed_dir / 'Assembly-CSharp.dll'
+            if ac_path.is_file() and 'Assembly-CSharp.dll' in manifest_assemblies:
+                actual_ac = _sha256_file(ac_path)
+                mf_ac = manifest_assemblies['Assembly-CSharp.dll'].get('assembly_sha256', '')
+                if actual_ac.lower() != str(mf_ac).lower():
+                    issues.append(f'Assembly-CSharp.dll: 本机 {actual_ac[:12]} ≠ 反编译清单 {str(mf_ac)[:12]}')
+
+    if issues:
+        build_info = f'（本机 Steam 构建 {installed_build}，记录构建 {recorded_build}）' if installed_build and recorded_build else ''
+        detail = '\n  - '.join(issues)
+        raise SystemExit(
+            f'检测到本机游戏与模拟器版本不一致{build_info}，禁止继续运行：\n  - {detail}\n\n'
+            '请先执行以下指令同步反编译源码、模拟器与资源表，再重新运行：\n'
+            '  1. 刷新反编译事实源：python game_control/tools/refresh_decompiled_sources.py\n'
+            '  2. 反编译 Utils.dll 并将新版 Core.cs / Utils.cs 导入模拟器：python simulator/headless/import_native.py <decompiled_dir>\n'
+            '  3. 重新导出资源表：python simulator/headless/export_assets.py simulator/headless/data/assets.json\n'
+            '  4. 重新构建模拟器：dotnet build simulator/headless/TFWRSimulator.csproj -c Release'
+        )
 
 
 def runbatch(root, assemblies, script, args, count, seeds, output):
@@ -205,8 +314,8 @@ def main():
     if args.sample_runs is not None and args.sample_runs < 1:
         parser.error('--sample-runs 须为正整数')
     root = Path(__file__).resolve().parents[2]
-    warn_stale_source(root)
     assembly = Path(__file__).resolve().parent / 'bin/Release/net10.0/TFWRSimulator.dll'
+    ensure_game_version_current(root, assembly)
     assemblies = assembly.relative_to(root)
     if not (root / assemblies).exists():
         raise SystemExit('未找到已构建的模拟器，先运行 dotnet build simulator/headless/TFWRSimulator.csproj -c Release')

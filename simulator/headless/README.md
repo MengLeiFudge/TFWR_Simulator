@@ -63,6 +63,7 @@ python3 simulator/headless/session.py scripts/leaderboard/lb_maze.py --leaderboa
 - 30个原版排行榜资源场景。原版对资源榜和Reset使用加密随机源；本工具默认启用同一类随机流，独立工作进程各抽一个种子，报告标记 `game_leaderboard_random`。给 `--seed` 或 `--seeds` 才改为按种子重放，报告标记 `seeded_leaderboard_screening`，该模式只用于同一随机下的配对筛选。
 - 不模拟画面、音效、鼠标拾取或Steam成就到账。原版模拟内部的递归 `simulate/leaderboard_run` 保留警告行为；由CLI选择要模拟的脚本和场景。`tap` 保留模拟内计时，不发送外部点击。
 - 警告和错误以原版消息键报告，不载入游戏的中文本地化资源。图形变换只服务不影响机制的显示调用；不支持的拾取/加权动画求值明确抛错。世界生成内部异常也会使运行失败，不静默产出有效报告。
+- **启动版本一致性硬校验**：每次启动 `TFWRSimulator` 或 `session.py` 时都会即时计算本机已安装 `Core.dll` / `Utils.dll`（若已配置 `TFWR_GAME_ROOT`）的 SHA256，并与 `data/assets.json`、`Native/source.json` 及 `references/DecompiledSource/source-manifest.json` 比对；一旦不一致立即以 `game_version_mismatch` 中止并提示同步反编译、导出资源与重编译指令，不提供绕过参数。
 
 实现完整性、方法覆盖与长期精度分开判断。直接采用原版源码并不等于所有参数组合都经过实机验证。已覆盖范围、误差和迁移状态见[验收记录](validation.md)。
 

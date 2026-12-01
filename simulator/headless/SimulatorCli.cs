@@ -38,7 +38,19 @@ public static class SimulatorCli
         try
         {
             options = SimulationOptions.Parse(args);
+            GameVersionGuard.EnsureUpToDate();
             report = options.Worker ? SimulationWorker.Run(options) : await SimulationSupervisor.Run(options);
+        }
+        catch (GameVersionMismatchException ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+            report = new System.Text.Json.Nodes.JsonObject
+            {
+                ["backend"] = "csharp-native",
+                ["stop_reason"] = "game_version_mismatch",
+                ["state_complete"] = false,
+                ["error"] = ex.Message
+            };
         }
         catch (Exception ex)
         {
