@@ -2482,6 +2482,14 @@
           "commit": "d30b5f59",
           "time_tag": "7m35.284s",
           "message": "整田巡查与合并编号早停（请求547，16轮官方完整统计）"
+        },
+        {
+          "file": "20261125_v09_6m45.227s_fc73f0a1.py",
+          "path": "references/leaderboard_history/lb_pumpkins_single/20261125_v09_6m45.227s_fc73f0a1.py",
+          "date": "2026-11-25",
+          "commit": "fc73f0a1",
+          "time_tag": "6m45.227s",
+          "message": "6×6 固定巡查与小田收尾（请求577，18轮官方完整统计）"
         }
       ],
       "rejected": [
