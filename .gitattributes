@@ -11,6 +11,7 @@
 /scripts/leaderboard/lb_wood_single.py text eol=lf
 /scripts/leaderboard/lb_dinosaur.py text eol=lf
 /scripts/leaderboard/lb_pumpkins_single.py text eol=lf
+/scripts/leaderboard/lb_pumpkins.py text eol=lf
 
 ###############################################################################
 # Set default behavior for command prompt diff.

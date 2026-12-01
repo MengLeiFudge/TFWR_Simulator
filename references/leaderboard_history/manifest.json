@@ -2340,6 +2340,14 @@
           "commit": "0224fb21",
           "time_tag": "6m40.273s",
           "message": "调整：收敛 leaderboard 脚本真源"
+        },
+        {
+          "file": "20261115_v09_6m11.860s_fa567eb1.py",
+          "path": "references/leaderboard_history/lb_pumpkins/20261115_v09_6m11.860s_fa567eb1.py",
+          "date": "2026-11-15",
+          "commit": "fa567eb1",
+          "time_tag": "6m11.860s",
+          "message": "826 格混合布局、双趟巡查（本地默认随机均值）"
         }
       ],
       "rejected": [

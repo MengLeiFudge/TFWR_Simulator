@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "app_id": 2060160,
-  "last_attempt_at": "2026-12-01T18:00:15.635594+00:00",
+  "last_attempt_at": "2026-12-01T18:37:33.918151+00:00",
   "boards": [
     {
       "script": "lb_cactus",
@@ -4609,7 +4609,7 @@
         "identity": "d800321ca8f75334de6e2b0a422deefdb4d5e6b6d78fcf48006ea192a2c7d33b",
         "refresh_error": null
       },
-      "refresh_error": null,
+      "refresh_error": "HTTPError: HTTP Error 429: Too Many Requests",
       "transport": "steam_xml"
     },
     {

@@ -34,3 +34,7 @@
 | lb_pyramids_single | [Steam网页](https://steamcommunity.com/stats/2060160/leaderboards/21488443/) | 2026-11-26T00:40:07.784135+00:00 | 20 | 11:35.626 | 12:00.464 | 31:59.461 | 12:02.773（#4） | 2026-11-26T00:40:07.784170+00:00 |
 | lb_treasure_map | [Steam网页](https://steamcommunity.com/stats/2060160/leaderboards/21469574/) | 2026-11-26T00:40:08.712587+00:00 | 68 | 0:19.434 | 0:21.014 | 0:25.429 | 0:26.892（#14） | 2026-11-26T00:40:08.712629+00:00 |
 | lb_fastest_underground_reset | [Steam网页](https://steamcommunity.com/stats/2060160/leaderboards/21444633/) | 2026-11-26T00:40:08.541835+00:00 | 19 | 18:23.673 | 36:21.646 | 78:35.462 | 36:43.926（#4） | 2026-11-26T00:40:08.541858+00:00 |
+
+最近刷新未完成项：
+
+- lb_pumpkins 公开成绩：HTTPError: HTTP Error 429: Too Many Requests
