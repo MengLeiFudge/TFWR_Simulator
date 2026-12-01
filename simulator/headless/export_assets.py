@@ -30,8 +30,8 @@ def main():
     data = game / 'TheFarmerWasReplaced_Data'
     assemblies = {name: hashlib.sha256((data / 'Managed' / name).read_bytes()).hexdigest()
                   for name in ('Core.dll', 'Utils.dll')}
-    expected = {'Core.dll': 'f0efda7c138de8028b1769c121a4b5c17b6bb538aeae5a67d1881e7c4ebd7d25',
-                'Utils.dll': '1939c19ce4bca3ffa570a2db0f80f3117e6eba7a2a8f706c8aec2d0ed0edaf1d'}
+    expected = {'Core.dll': 'da7373f9a634a9a31aa069a1df0f85d970051de1c3df2d849e60bb2448c9f924',
+                'Utils.dll': 'ff1a4622a364286a3a7e5e81a52768bc5eeb3a24f05dfe7ded7b1a7f7420e766'}
     if assemblies != expected:
         raise ValueError('Game assemblies changed; update and validate native source before exporting resources')
     paths = [data / n for n in ('resources.assets', 'globalgamemanagers.assets', 'sharedassets0.assets', 'level0')]

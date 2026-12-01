@@ -142,13 +142,33 @@ def steam_build_id(game_root: Path) -> str | None:
     return None
 
 
+def detect_line_endings(paths: list[Path]) -> str:
+    """检查实际计算哈希的源码字节使用的换行格式。"""
+    has_crlf = False
+    has_lf = False
+    for path in paths:
+        data = path.read_bytes()
+        crlf_count = data.count(b"\r\n")
+        if crlf_count:
+            has_crlf = True
+        if data.count(b"\n") > crlf_count:
+            has_lf = True
+    if has_crlf and has_lf:
+        return "mixed"
+    if has_crlf:
+        return "CRLF"
+    return "LF"
+
+
 def write_manifest(output_root: Path, game_root: Path, managed_root: Path, jobs: list[tuple[Path, Path]]) -> Path:
     """按本次反编译结果重写来源清单，记录 DLL 与生成源码的哈希。"""
     assemblies = []
+    source_paths: list[Path] = []
     for assembly_path, target_dir in jobs:
         sources = sorted(target_dir.rglob("*.cs"))
         if len(sources) != 1:
             raise RuntimeError(f"反编译输出不是单文件: {target_dir} -> {[path.name for path in sources]}")
+        source_paths.append(sources[0])
         assemblies.append(
             {
                 "assembly": assembly_path.name,
@@ -162,7 +182,7 @@ def write_manifest(output_root: Path, game_root: Path, managed_root: Path, jobs:
         "steam_build_id": steam_build_id(game_root),
         "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
         "decompiler": ilspy_version(),
-        "source_hash_line_endings": "LF",
+        "source_hash_line_endings": detect_line_endings(source_paths),
         "scope": MANIFEST_SCOPE,
         "assemblies": assemblies,
     }

@@ -35,14 +35,22 @@ def clean(text):
     text = re.sub(r'^\s*\[(?:CreateAssetMenu|SerializeField|Tooltip|Header|Min|Range|Space|RequireComponent|FormerlySerializedAs)[^\n]*\]\n', '\n', text, flags=re.M)
     return re.sub(r'[ \t]+$', '', text, flags=re.M)
 
+def replace_checked(text, old, new, expected_count=1, label=None):
+    actual_count = text.count(old)
+    if actual_count != expected_count:
+        desc = label or old.splitlines()[0][:60]
+        raise ValueError(f"Patch mismatch for {desc}: expected {expected_count} match(es), found {actual_count}")
+    return text.replace(old, new)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     args = parser.parse_args()
     out = Path(__file__).parent / "Native"
     out.mkdir(exist_ok=True)
-    expected = {'Core': '7076614bb0745c3164aa2bd5ad8c9065ca5924ce8a898e68e60ee8f1ff6e9d15',
-                'Utils': 'fd874637b209cefbe18ceda4f727981169a4d522933b4f632e77da8a46e5a11f'}
+    expected = {'Core': 'c40433ef7f29c0e61f8e5ec4328503fa78743efc74c093dcd9f0cd3c56724b7c',
+                'Utils': '8be5a1825ff277dbb4f06a62b8487d9cc6f2942eb252a32436a9a3ac2d05cd58'}
     actual = {name: hashlib.sha256((args.source / (name + '.cs')).read_bytes()).hexdigest() for name in expected}
     if actual != expected:
         raise ValueError('Source version changed; review extraction boundaries and adapters before updating pinned hashes')
@@ -68,21 +76,39 @@ def main():
         'StartArgs': 'public partial class MainSim\n{\n' + between(core, '\tpublic class LeaderboardStartArgs', '\tprivate static MainSim _instance;') + '}\n',
     }
     # Unity's wait hands control back to its frame loop. The CLI owns the loop.
-    blocks['Simulation'] = blocks['Simulation'].replace('Monitor.Wait(lockSimulation);', '')
-    blocks['Simulation'] = blocks['Simulation'].replace('List<int> pretendedChunkDepths = null)', 'List<int> pretendedChunkDepths = null, bool useSeededLeaderboardRandom = false)')
-    blocks['Simulation'] = blocks['Simulation'].replace('bool secureRandom = leaderboardType == LeaderboardType.reset || leaderboardType == LeaderboardType.farm_resources;', 'bool secureRandom = !useSeededLeaderboardRandom && (leaderboardType == LeaderboardType.reset || leaderboardType == LeaderboardType.farm_resources);')
-    blocks['Language'] = blocks['Language'].replace('protected void ErrorsAndBreakpoints(ProgramState state, Execution execution, int depth)\n\t{', 'protected void ErrorsAndBreakpoints(ProgramState state, Execution execution, int depth)\n\t{\n\t\tSimulationMonitor.Current?.CheckNode(this, state);')
-    blocks['Language'] = blocks['Language'].replace('double ops = func.binding(parameters, execution.sim, execution, state.DroneId);\n\t\tif (CheckIncrementOpCount(state, execution, ops))', 'SimulationMonitor.Current?.Begin(state, func.functionName, parameters, execution.sim);\n\t\tdouble ops = func.binding(parameters, execution.sim, execution, state.DroneId);\n\t\tif (state.currentSideEffect == SideEffect.None) SimulationMonitor.Current?.Complete(state, execution.sim, ops);\n\t\tif (CheckIncrementOpCount(state, execution, ops, apiCall: true))')
-    blocks['Language'] = blocks['Language'].replace('public bool CheckIncrementOpCount(ProgramState state, Execution execution, double ops)\n\t{', 'public bool CheckIncrementOpCount(ProgramState state, Execution execution, double ops, bool apiCall = false)\n\t{\n\t\tSimulationMonitor.Current?.Charge(this, state, ops, apiCall);')
-    blocks['Language'] = blocks['Language'].replace('private List<string> moduleNames;', 'private List<string> moduleNames;\n\tpublic IReadOnlyList<string> ModuleNames => moduleNames;')
-    blocks['Execution'] = blocks['Execution'].replace('string.Format(Localizer.Localize("warning_no_item_to_use"), itemSO)', '$"warning_no_item_to_use: {itemSO.itemName} (required={num2}, available={sim.farm.Items.GetNumber(itemSO.itemId)})"')
-    blocks['Execution'] = blocks['Execution'].replace('string.Format(Localizer.Localize("warning_no_item_to_use"), ResourceManager.GetItem(StringIds.BlockItemId))', '$"warning_no_item_to_use: block (required=1, available={sim.farm.Items.GetNumber(StringIds.BlockItemId)})"')
-    blocks['Execution'] = blocks['Execution'].replace('return ops;', 'if (programState != null && programState.awaitedDroneId < 0) SimulationMonitor.Current?.Complete(programState, sim, ops);\n\t\treturn ops;')
-    blocks['Execution'] = blocks['Execution'].replace('States[num12].ReturnValue = States[droneId].ReturnValue.DeepCopy(copies3);', 'States[num12].ReturnValue = States[droneId].ReturnValue.DeepCopy(copies3);\n\t\t\t\t\tSimulationMonitor.Current?.Complete(States[num12], sim, sim.operationOps);')
-    blocks['Design'] = blocks['Design'].replace(between(blocks['Design'], '\t\tpublic Color FogColor', '\t\tpublic float EffectiveFogHeight'), '\t\tpublic Color FogColor => fogColor;\n\n')
-    blocks['Execution'] = blocks['Execution'].replace('private static List<string> resetUnlocks', 'public static readonly List<string> resetUnlocks')
-    blocks['CodeUtilities'] = blocks['CodeUtilities'].replace('return string.Format(format, args2);', 'return format.Contains("{") ? string.Format(format, args2) : format + " [" + string.Join(", ", args2) + "]";')
-    blocks['World'] = blocks['World'].replace('return new ItemBlock(dropItemId, num);', 'if (dropItemId < 0 || dropItemId >= StringIds.NumItems) throw new InvalidDataException($"Invalid drop ID {dropItemId}: ground={objectName}, item={dropItem}");\n\t\treturn new ItemBlock(dropItemId, num);')
+    blocks['Simulation'] = replace_checked(blocks['Simulation'], 'Monitor.Wait(lockSimulation);', '', expected_count=2, label='Simulation Monitor.Wait')
+    blocks['Simulation'] = replace_checked(blocks['Simulation'], 'List<int> pretendedChunkDepths = null)', 'List<int> pretendedChunkDepths = null, bool useSeededLeaderboardRandom = false)', label='Simulation ctor useSeededLeaderboardRandom')
+    blocks['Simulation'] = replace_checked(blocks['Simulation'], 'bool secureRandom = leaderboardType == LeaderboardType.reset || leaderboardType == LeaderboardType.farm_resources;', 'bool secureRandom = !useSeededLeaderboardRandom && (leaderboardType == LeaderboardType.reset || leaderboardType == LeaderboardType.farm_resources);', label='Simulation secureRandom')
+    blocks['Language'] = replace_checked(blocks['Language'], 'protected void ErrorsAndBreakpoints(ProgramState state, Execution execution, int depth)\n\t{', 'protected void ErrorsAndBreakpoints(ProgramState state, Execution execution, int depth)\n\t{\n\t\tSimulationMonitor.Current?.CheckNode(this, state);', label='Language ErrorsAndBreakpoints')
+    call_old = (
+        '\t\tdouble num = func.binding(parameters, execution.sim, execution, state.DroneId);\n'
+        '\t\tif (func.isFree && !isStatic)\n'
+        '\t\t{\n'
+        '\t\t\tnum = Math.Max(num, execution.sim.operationOps);\n'
+        '\t\t}\n'
+        '\t\tif (CheckIncrementOpCount(state, execution, num))'
+    )
+    call_new = (
+        '\t\tSimulationMonitor.Current?.Begin(state, func.functionName, parameters, execution.sim);\n'
+        '\t\tdouble num = func.binding(parameters, execution.sim, execution, state.DroneId);\n'
+        '\t\tif (func.isFree && !isStatic)\n'
+        '\t\t{\n'
+        '\t\t\tnum = Math.Max(num, execution.sim.operationOps);\n'
+        '\t\t}\n'
+        '\t\tif (state.currentSideEffect == SideEffect.None) SimulationMonitor.Current?.Complete(state, execution.sim, num);\n'
+        '\t\tif (CheckIncrementOpCount(state, execution, num, apiCall: true))'
+    )
+    blocks['Language'] = replace_checked(blocks['Language'], call_old, call_new, label='Language CallNode monitor')
+    blocks['Language'] = replace_checked(blocks['Language'], 'public bool CheckIncrementOpCount(ProgramState state, Execution execution, double ops)\n\t{', 'public bool CheckIncrementOpCount(ProgramState state, Execution execution, double ops, bool apiCall = false)\n\t{\n\t\tSimulationMonitor.Current?.Charge(this, state, ops, apiCall);', label='Language CheckIncrementOpCount')
+    blocks['Language'] = replace_checked(blocks['Language'], 'private List<string> moduleNames;', 'private List<string> moduleNames;\n\tpublic IReadOnlyList<string> ModuleNames => moduleNames;', label='Language ImportNode.ModuleNames')
+    blocks['Execution'] = replace_checked(blocks['Execution'], 'string.Format(Localizer.Localize("warning_no_item_to_use"), itemSO2)', '$"warning_no_item_to_use: {itemSO2.itemName} (required={num3}, available={sim.farm.Items.GetNumber(itemSO2.itemId)})"', label='Execution warning_no_item_to_use item')
+    blocks['Execution'] = replace_checked(blocks['Execution'], 'string.Format(Localizer.Localize("warning_no_item_to_use"), ResourceManager.GetItem(StringIds.BlockItemId))', '$"warning_no_item_to_use: block (required=1, available={sim.farm.Items.GetNumber(StringIds.BlockItemId)})"', label='Execution warning_no_item_to_use block')
+    blocks['Execution'] = replace_checked(blocks['Execution'], 'return ops;', 'if (programState != null && programState.awaitedDroneId < 0) SimulationMonitor.Current?.Complete(programState, sim, ops);\n\t\treturn ops;', label='Execution ApplySideEffect Complete')
+    blocks['Execution'] = replace_checked(blocks['Execution'], 'States[i].ReturnValue = States[droneId].ReturnValue.DeepCopy(copies);', 'States[i].ReturnValue = States[droneId].ReturnValue.DeepCopy(copies);\n\t\t\t\t\tSimulationMonitor.Current?.Complete(States[i], sim, sim.operationOps);', label='Execution Terminated Await Complete')
+    blocks['Design'] = replace_checked(blocks['Design'], between(blocks['Design'], '\t\tpublic Color FogColor', '\t\tpublic float EffectiveFogHeight'), '\t\tpublic Color FogColor => fogColor;\n\n', label='Design FogColor')
+    blocks['Execution'] = replace_checked(blocks['Execution'], 'private static List<string> resetUnlocks', 'public static readonly List<string> resetUnlocks', label='Execution resetUnlocks')
+    blocks['CodeUtilities'] = replace_checked(blocks['CodeUtilities'], 'return string.Format(format, args2);', 'return format.Contains("{") ? string.Format(format, args2) : format + " [" + string.Join(", ", args2) + "]";', label='CodeUtilities LocalizeAndFormat')
+    blocks['World'] = replace_checked(blocks['World'], 'return new ItemBlock(dropItemId, num);', 'if (dropItemId < 0 || dropItemId >= StringIds.NumItems) throw new InvalidDataException($"Invalid drop ID {dropItemId}: ground={objectName}, item={dropItem}");\n\t\treturn new ItemBlock(dropItemId, num);', label='World GroundSO drop check')
     for name, body in blocks.items():
         (out / (name + '.cs')).write_text(HEADER + clean(body))
     manifest = {name: hashlib.sha256((args.source / (name + '.cs')).read_bytes()).hexdigest() for name in ['Core', 'Utils']}

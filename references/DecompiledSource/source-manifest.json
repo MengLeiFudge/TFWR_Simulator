@@ -3,7 +3,7 @@
   "steam_build_id": "26732695",
   "generated_at": "2026-11-18T14:08:45+08:00",
   "decompiler": "ilspycmd ilspycmd: 9.1.0.7988",
-  "source_hash_line_endings": "LF",
+  "source_hash_line_endings": "CRLF",
   "scope": "现有三个程序集的完整反编译；源文件保留反编译器原始输出。",
   "assemblies": [
     {

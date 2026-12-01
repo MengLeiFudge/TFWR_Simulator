@@ -1287,36 +1287,6 @@ public class Execution
 		}
 	}
 
-	public void RegisterLeaderboardCode(string moduleName, Node syntaxTree)
-	{
-		if (sim.leaderboardType == LeaderboardType.none || sim.leaderboardType == LeaderboardType.simulation ||
-			(leaderboardCodeNodeCount <= MaxLeaderboardCodeNodes && !leaderboardCodeModules.Add(moduleName)))
-		{
-			return;
-		}
-		Stack<Node> stack = new Stack<Node>();
-		stack.Push(syntaxTree);
-		while (stack.Count > 0 && leaderboardCodeNodeCount <= MaxLeaderboardCodeNodes)
-		{
-			Node node = stack.Pop();
-			if (node == null)
-			{
-				continue;
-			}
-			leaderboardCodeNodeCount++;
-			foreach (Node slot in node.slots)
-			{
-				stack.Push(slot);
-			}
-		}
-		if (leaderboardCodeNodeCount <= MaxLeaderboardCodeNodes)
-		{
-			return;
-		}
-		sim.LeaderboardCodeLimitExceeded = true;
-		throw new ExecuteException("error_leaderboard_code_too_large");
-	}
-
 	public void StopExecution()
 	{
 		if (!stopped)
@@ -1326,6 +1296,18 @@ public class Execution
 			{
 				sim.StopProgramExecution();
 			}
+		}
+	}
+
+	public void StopWithUnexpectedError(Exception e)
+	{
+		lock (lockExecution)
+		{
+			ProgramState mainState = MainState;
+			mainState.currentExecuteException = new ExecuteException(e.Message);
+			mainState.currentSideEffect = SideEffect.Error;
+			ApplySideEffect(mainState.DroneId);
+			mainState.currentSideEffect = SideEffect.None;
 		}
 	}
 
@@ -1345,6 +1327,35 @@ public class Execution
 		{
 			states[droneId] = programState;
 		}
+	}
+
+	public void RegisterLeaderboardCode(string moduleName, Node syntaxTree)
+	{
+		if (sim.leaderboardType == LeaderboardType.none || sim.leaderboardType == LeaderboardType.simulation || (leaderboardCodeNodeCount <= 100000 && !leaderboardCodeModules.Add(moduleName)))
+		{
+			return;
+		}
+		Stack<Node> stack = new Stack<Node>();
+		stack.Push(syntaxTree);
+		while (stack.Count > 0 && leaderboardCodeNodeCount <= 100000)
+		{
+			Node node = stack.Pop();
+			if (node == null)
+			{
+				continue;
+			}
+			leaderboardCodeNodeCount++;
+			foreach (Node slot in node.slots)
+			{
+				stack.Push(slot);
+			}
+		}
+		if (leaderboardCodeNodeCount <= 100000)
+		{
+			return;
+		}
+		sim.LeaderboardCodeLimitExceeded = true;
+		throw new ExecuteException("error_leaderboard_code_too_large");
 	}
 
 	private void RescheduleOngoingDigs(int executionSpeedDroneId)
@@ -1465,9 +1476,9 @@ public class Execution
 							{
 								ApplySideEffect(num6);
 							}
-							catch (ExecuteException currentExecuteException2)
+							catch (Exception ex2)
 							{
-								States[num6].currentExecuteException = currentExecuteException2;
+								States[num6].currentExecuteException = (ex2 as ExecuteException) ?? ProgramState.UnexpectedError(ex2);
 								States[num6].currentSideEffect = SideEffect.Error;
 								ApplySideEffect(num6);
 							}
@@ -1524,28 +1535,28 @@ public class Execution
 			break;
 		case SideEffect.Swap:
 		{
-			bool flag5 = sim.farm.drones[droneId].Swap((PyGridDirection)currentSideEffectArgument, programState);
-			programState.ReturnValue = new PyBool(flag5);
-			ops = (flag5 ? sim.actionOps : sim.operationOps);
+			bool flag6 = sim.farm.drones[droneId].Swap((PyGridDirection)currentSideEffectArgument, programState);
+			programState.ReturnValue = new PyBool(flag6);
+			ops = (flag6 ? sim.actionOps : sim.operationOps);
 			break;
 		}
 		case SideEffect.Plant:
 		{
-			EntitySO entitySO3 = (EntitySO)currentSideEffectArgument;
+			EntitySO entitySO2 = (EntitySO)currentSideEffectArgument;
 			if (sim.plantingDisabledDueToLeaderboard)
 			{
 				throw new ExecuteException(Localizer.Localize("error_plant_not_allowed"));
 			}
-			bool flag6 = entitySO3.canBePlanted && sim.farm.drones[droneId].Plant(entitySO3, programState);
-			programState.ReturnValue = new PyBool(flag6);
-			ops = (flag6 ? sim.actionOps : sim.operationOps);
+			bool flag5 = entitySO2.canBePlanted && sim.farm.drones[droneId].Plant(entitySO2, programState);
+			programState.ReturnValue = new PyBool(flag5);
+			ops = (flag5 ? sim.actionOps : sim.operationOps);
 			break;
 		}
 		case SideEffect.Move:
 		{
 			double ops2;
-			bool b2 = sim.farm.drones[droneId].Move((PyGridDirection)currentSideEffectArgument, programState, out ops2);
-			programState.ReturnValue = new PyBool(b2);
+			bool b3 = sim.farm.drones[droneId].Move((PyGridDirection)currentSideEffectArgument, programState, out ops2);
+			programState.ReturnValue = new PyBool(b3);
 			ops = ops2;
 			break;
 		}
@@ -1568,51 +1579,6 @@ public class Execution
 			break;
 		case SideEffect.GetPosZ:
 		{
-			Drone drone3 = sim.farm.drones[droneId];
-			Vector2Int pos6;
-			if (currentSideEffectArgument == null || currentSideEffectArgument is PyNone)
-			{
-				pos6 = drone3.pos;
-			}
-			else
-			{
-				GridDirection dir3 = (PyGridDirection)currentSideEffectArgument;
-				pos6 = sim.farm.grid.Wrap(drone3.pos + dir3.GetDirectionVector());
-			}
-			programState.ReturnValue = new PyNumber(-sim.farm.grid.CellAt(pos6).depth);
-			ops = sim.operationOps;
-			break;
-		}
-		case SideEffect.GetWorldSize:
-			programState.ReturnValue = new PyNumber(sim.farm.grid.WorldSize.y);
-			ops = sim.operationOps;
-			break;
-		case SideEffect.GetEntityType:
-		{
-			Vector2Int pos3;
-			if (currentSideEffectArgument == null || currentSideEffectArgument is PyNone)
-			{
-				pos3 = sim.farm.drones[droneId].pos;
-			}
-			else
-			{
-				GridDirection dir2 = (PyGridDirection)currentSideEffectArgument;
-				pos3 = sim.farm.grid.Wrap(sim.farm.drones[droneId].pos + dir2.GetDirectionVector());
-			}
-			Entity entity = sim.farm.grid.CellAt(pos3).entity;
-			if (entity != null)
-			{
-				programState.ReturnValue = entity.objectSO;
-			}
-			else
-			{
-				programState.ReturnValue = new PyNone();
-			}
-			ops = sim.operationOps;
-			break;
-		}
-		case SideEffect.GetGroundType:
-		{
 			Drone drone4 = sim.farm.drones[droneId];
 			Vector2Int pos7;
 			if (currentSideEffectArgument == null || currentSideEffectArgument is PyNone)
@@ -1624,64 +1590,109 @@ public class Execution
 				GridDirection dir4 = (PyGridDirection)currentSideEffectArgument;
 				pos7 = sim.farm.grid.Wrap(drone4.pos + dir4.GetDirectionVector());
 			}
-			programState.ReturnValue = sim.farm.grid.GroundAt(pos7).groundSo;
+			programState.ReturnValue = new PyNumber(-sim.farm.grid.CellAt(pos7).depth);
+			ops = sim.operationOps;
+			break;
+		}
+		case SideEffect.GetWorldSize:
+			programState.ReturnValue = new PyNumber(sim.farm.grid.WorldSize.y);
+			ops = sim.operationOps;
+			break;
+		case SideEffect.GetEntityType:
+		{
+			Vector2Int pos5;
+			if (currentSideEffectArgument == null || currentSideEffectArgument is PyNone)
+			{
+				pos5 = sim.farm.drones[droneId].pos;
+			}
+			else
+			{
+				GridDirection dir3 = (PyGridDirection)currentSideEffectArgument;
+				pos5 = sim.farm.grid.Wrap(sim.farm.drones[droneId].pos + dir3.GetDirectionVector());
+			}
+			Entity entity2 = sim.farm.grid.CellAt(pos5).entity;
+			if (entity2 != null)
+			{
+				programState.ReturnValue = entity2.objectSO;
+			}
+			else
+			{
+				programState.ReturnValue = new PyNone();
+			}
+			ops = sim.operationOps;
+			break;
+		}
+		case SideEffect.GetGroundType:
+		{
+			Drone drone = sim.farm.drones[droneId];
+			Vector2Int pos;
+			if (currentSideEffectArgument == null || currentSideEffectArgument is PyNone)
+			{
+				pos = drone.pos;
+			}
+			else
+			{
+				GridDirection dir = (PyGridDirection)currentSideEffectArgument;
+				pos = sim.farm.grid.Wrap(drone.pos + dir.GetDirectionVector());
+			}
+			programState.ReturnValue = sim.farm.grid.GroundAt(pos).groundSo;
 			ops = sim.operationOps;
 			break;
 		}
 		case SideEffect.UseItem:
 		{
-			ItemSO itemSO = (ItemSO)currentSideEffectArgument;
-			int num2 = (int)((PyNumber)currentSideEffectArgument2).num;
-			if (!sim.farm.Items.Contains(itemSO.itemId, num2))
+			ItemSO itemSO2 = (ItemSO)currentSideEffectArgument;
+			int num3 = (int)((PyNumber)currentSideEffectArgument2).num;
+			if (!sim.farm.Items.Contains(itemSO2.itemId, num3))
 			{
-				sim.simRunner.Logger.LogWarning($"warning_no_item_to_use: {itemSO.itemName} (required={num2}, available={sim.farm.Items.GetNumber(itemSO.itemId)})", States[droneId]);
+				sim.simRunner.Logger.LogWarning($"warning_no_item_to_use: {itemSO2.itemName} (required={num3}, available={sim.farm.Items.GetNumber(itemSO2.itemId)})", States[droneId]);
 				programState.ReturnValue = new PyBool(b: false);
 				ops = sim.operationOps;
 				break;
 			}
 			bool flag4 = false;
 			bool useActionTicks = false;
-			switch (itemSO.itemName)
+			switch (itemSO2.itemName)
 			{
 			case "water":
-				flag4 = sim.farm.drones[droneId].Water(num2);
+				flag4 = sim.farm.drones[droneId].Water(num3);
 				useActionTicks = flag4;
 				break;
 			case "fertilizer":
-				flag4 = sim.farm.drones[droneId].Fertilize(num2);
+				flag4 = sim.farm.drones[droneId].Fertilize(num3);
 				useActionTicks = flag4;
 				break;
 			case "weird_substance":
 			{
-				Entity entity2 = sim.farm.drones[droneId].EntityUnderDrone();
-				if (entity2 is BushPlant bushPlant && sim.farm.IsUnlocked("mazes"))
+				Entity entity = sim.farm.drones[droneId].EntityUnderDrone();
+				if (entity is BushPlant bushPlant && sim.farm.IsUnlocked("mazes"))
 				{
-					int num3 = 1 << sim.farm.NumUnlocked("mazes") - 1;
-					if (num2 % num3 != 0)
+					int num4 = 1 << sim.farm.NumUnlocked("mazes") - 1;
+					if (num3 % num4 != 0)
 					{
 						sim.simRunner.Logger.LogWarning(Localizer.Localize("warning_weird_substance_not_divisible"), States[droneId]);
 					}
-					int num4 = num2 / num3;
-					if (num4 < 1)
+					int num5 = num3 / num4;
+					if (num5 < 1)
 					{
 						bushPlant.ToggleWeird();
 						break;
 					}
-					bushPlant.GenerateHedgeMaze(num4);
+					bushPlant.GenerateHedgeMaze(num5);
 					flag4 = true;
 					useActionTicks = flag4;
 				}
-				else if (entity2 is Treasure treasure && sim.farm.IsUnlocked("mazes"))
+				else if (entity is Treasure treasure && sim.farm.IsUnlocked("mazes"))
 				{
-					int num5 = num2 / (1 << sim.farm.NumUnlocked("mazes") - 1);
-					if (num5 >= 1)
+					int num6 = num3 / (1 << sim.farm.NumUnlocked("mazes") - 1);
+					if (num6 >= 1)
 					{
-						flag4 = treasure.RepositionTreasure(num5, out useActionTicks);
+						flag4 = treasure.RepositionTreasure(num6, out useActionTicks);
 					}
 				}
-				else if (entity2 is Growable growable2 && growable2.objectSO.canBeWeird)
+				else if (entity is Growable growable && growable.objectSO.canBeWeird)
 				{
-					growable2.ToggleWeird();
+					growable.ToggleWeird();
 					flag4 = true;
 					useActionTicks = flag4;
 				}
@@ -1689,18 +1700,18 @@ public class Execution
 			}
 			case "dynamite":
 			{
-				num2 = 1;
+				num3 = 1;
 				flag4 = true;
 				useActionTicks = true;
-				Vector2Int pos4 = sim.farm.drones[droneId].pos;
-				Dynamite.Explode(pos: new Vector3Int(pos4.x, pos4.y, sim.farm.grid.CellAt(pos4).depth), grid: sim.farm.grid, explosionEnergy: Dynamite.GetExplosionEnergy(sim.farm));
+				Vector2Int pos2 = sim.farm.drones[droneId].pos;
+				Dynamite.Explode(pos: new Vector3Int(pos2.x, pos2.y, sim.farm.grid.CellAt(pos2).depth), grid: sim.farm.grid, explosionEnergy: Dynamite.GetExplosionEnergy(sim.farm));
 				break;
 			}
 			}
 			programState.ReturnValue = new PyBool(flag4);
 			if (flag4)
 			{
-				sim.farm.Items.RemoveItem(itemSO.itemId, num2);
+				sim.farm.Items.RemoveItem(itemSO2.itemId, num3);
 			}
 			ops = (useActionTicks ? sim.actionOps : sim.operationOps);
 			break;
@@ -1725,8 +1736,8 @@ public class Execution
 			DesignConstants inst = DesignConstants.Inst;
 			GridManager grid = sim.farm.grid;
 			(float, int) tuple = grid.ComputeAverageAndMaxDepth();
-			int num = Mathf.RoundToInt(inst.farmRenderer.FarmDepthOffset(grid.WorldSize, tuple.Item1, tuple.Item2)) + inst.balancingDesignConstants.placeMinDepthBelowOffset;
-			if (sim.farm.drones[droneId].depth <= num)
+			int num2 = Mathf.RoundToInt(inst.farmRenderer.FarmDepthOffset(grid.WorldSize, tuple.Item1, tuple.Item2)) + inst.balancingDesignConstants.placeMinDepthBelowOffset;
+			if (sim.farm.drones[droneId].depth <= num2)
 			{
 				throw new ExecuteException(string.Format(Localizer.Localize("error_place_too_high"), -sim.farm.drones[droneId].depth));
 			}
@@ -1743,18 +1754,18 @@ public class Execution
 		case SideEffect.ChangeHat:
 		{
 			HatSO hatSO = (HatSO)currentSideEffectArgument;
-			Drone drone = sim.farm.drones[droneId];
-			bool flag2 = drone.hat.hatSO.preventHover && drone.fleightHeight == 1;
+			Drone drone2 = sim.farm.drones[droneId];
+			bool flag2 = drone2.hat.hatSO.preventHover && drone2.fleightHeight == 1;
 			if (hatSO.preventHover && !flag2)
 			{
-				if (drone.Hover(1, out ops))
+				if (drone2.Hover(1, out ops))
 				{
-					drone.ChangeHat(hatSO, programState);
+					drone2.ChangeHat(hatSO, programState);
 				}
 			}
 			else
 			{
-				drone.ChangeHat(hatSO, programState);
+				drone2.ChangeHat(hatSO, programState);
 				ops = sim.actionOps;
 			}
 			programState.ReturnValue = new PyNone();
@@ -1765,21 +1776,21 @@ public class Execution
 			ops = sim.operationOps;
 			break;
 		case SideEffect.GetCost:
-			if (currentSideEffectArgument is UnlockSO unlockSO2)
+			if (currentSideEffectArgument is UnlockSO unlockSO3)
 			{
 				int numUnlocked = ((!(currentSideEffectArgument2 is PyNumber pyNumber)) ? (-1) : ((int)(double)pyNumber));
-				States[droneId].ReturnValue = BuiltinFunctions.ItemsToNewDict(sim.farm.GetUnlockCost(unlockSO2, numUnlocked));
+				States[droneId].ReturnValue = BuiltinFunctions.ItemsToNewDict(sim.farm.GetUnlockCost(unlockSO3, numUnlocked));
 			}
-			else if (currentSideEffectArgument is EntitySO entitySO)
+			else if (currentSideEffectArgument is EntitySO entitySO3)
 			{
-				if (string.IsNullOrEmpty(entitySO.yieldUpgradeName))
+				if (string.IsNullOrEmpty(entitySO3.yieldUpgradeName))
 				{
-					States[droneId].ReturnValue = BuiltinFunctions.ItemsToNewDict(entitySO.cost);
+					States[droneId].ReturnValue = BuiltinFunctions.ItemsToNewDict(entitySO3.cost);
 				}
 				else
 				{
-					int num6 = Mathf.Max(0, sim.farm.NumUnlocked(entitySO.yieldUpgradeName) - 1);
-					States[droneId].ReturnValue = BuiltinFunctions.ItemsToNewDict(entitySO.cost * (1 << num6));
+					int num12 = Mathf.Max(0, sim.farm.NumUnlocked(entitySO3.yieldUpgradeName) - 1);
+					States[droneId].ReturnValue = BuiltinFunctions.ItemsToNewDict(entitySO3.cost * (1 << num12));
 				}
 			}
 			ops = sim.operationOps;
@@ -1803,7 +1814,7 @@ public class Execution
 			break;
 		case SideEffect.GetCompanion:
 		{
-			IPyObject returnValue = ((!(sim.farm.grid.CellAt(sim.farm.drones[droneId].pos).entity is Growable growable)) ? new PyNone() : growable.GetCompanion());
+			IPyObject returnValue = ((!(sim.farm.grid.CellAt(sim.farm.drones[droneId].pos).entity is Growable growable2)) ? new PyNone() : growable2.GetCompanion());
 			programState.ReturnValue = returnValue;
 			ops = sim.operationOps;
 			break;
@@ -1816,17 +1827,17 @@ public class Execution
 			break;
 		}
 		case SideEffect.NumUnlocked:
-			if (currentSideEffectArgument is UnlockSO unlockSO3)
+			if (currentSideEffectArgument is UnlockSO unlockSO2)
 			{
-				programState.ReturnValue = new PyNumber(sim.farm.NumUnlocked(unlockSO3));
+				programState.ReturnValue = new PyNumber(sim.farm.NumUnlocked(unlockSO2));
 			}
-			else if (currentSideEffectArgument is ItemSO itemSO2)
+			else if (currentSideEffectArgument is ItemSO itemSO)
 			{
-				programState.ReturnValue = new PyNumber(sim.farm.NumUnlocked(itemSO2.itemName));
+				programState.ReturnValue = new PyNumber(sim.farm.NumUnlocked(itemSO.itemName));
 			}
-			else if (currentSideEffectArgument is EntitySO entitySO2)
+			else if (currentSideEffectArgument is EntitySO entitySO)
 			{
-				programState.ReturnValue = new PyNumber(sim.farm.NumUnlocked(entitySO2.objectName));
+				programState.ReturnValue = new PyNumber(sim.farm.NumUnlocked(entitySO.objectName));
 			}
 			else if (currentSideEffectArgument is HatSO hatSO2)
 			{
@@ -1836,30 +1847,30 @@ public class Execution
 			break;
 		case SideEffect.Measure:
 		{
-			Drone drone2 = sim.farm.drones[droneId];
-			Vector2Int pos;
+			Drone drone3 = sim.farm.drones[droneId];
+			Vector2Int pos3;
 			if (currentSideEffectArgument == null || currentSideEffectArgument is PyNone)
 			{
-				pos = drone2.pos;
+				pos3 = drone3.pos;
 			}
 			else
 			{
-				GridDirection dir = (PyGridDirection)currentSideEffectArgument;
-				pos = sim.farm.grid.Wrap(drone2.pos + dir.GetDirectionVector());
+				GridDirection dir2 = (PyGridDirection)currentSideEffectArgument;
+				pos3 = sim.farm.grid.Wrap(drone3.pos + dir2.GetDirectionVector());
 			}
 			IPyObject pyObject = null;
-			GridManager.Cell cell = sim.farm.grid.CellAt(pos);
+			GridManager.Cell cell = sim.farm.grid.CellAt(pos3);
 			if (cell.entity != null)
 			{
 				pyObject = cell.entity.Measure();
 			}
 			else
 			{
-				Vector3Int pos2 = new Vector3Int(pos.x, pos.y, cell.depth);
-				GridController controller = sim.farm.grid.GroundAt(pos2).groundSo.GetController(sim.farm.grid);
+				Vector3Int pos4 = new Vector3Int(pos3.x, pos3.y, cell.depth);
+				GridController controller = sim.farm.grid.GroundAt(pos4).groundSo.GetController(sim.farm.grid);
 				if (controller != null)
 				{
-					pyObject = controller.Measure(drone2, pos2);
+					pyObject = controller.Measure(drone3, pos4);
 				}
 			}
 			programState.ReturnValue = pyObject ?? new PyNone();
@@ -1868,14 +1879,14 @@ public class Execution
 		}
 		case SideEffect.SetExecutionSpeed:
 		{
-			double num13 = (PyNumber)currentSideEffectArgument;
-			if (double.IsNaN(num13) || num13 > sim.farm.MaxSpeedFactor() || num13 < 0.1)
+			double num = (PyNumber)currentSideEffectArgument;
+			if (double.IsNaN(num) || num > sim.farm.MaxSpeedFactor() || num < 0.1)
 			{
 				sim.ChangeExecutionSpeed(sim.farm.MaxSpeedFactor());
 			}
 			else
 			{
-				sim.ChangeExecutionSpeed(num13);
+				sim.ChangeExecutionSpeed(num);
 			}
 			RescheduleOngoingDigs(droneId);
 			programState.ReturnValue = new PyNone();
@@ -1903,9 +1914,9 @@ public class Execution
 			break;
 		case SideEffect.SpawnDrone:
 		{
-			int num7 = States.Where((ProgramState s) => s != null).Count();
-			int num8 = Helper.NumDrones(sim.farm.NumUnlocked("megafarm"));
-			if (num7 >= num8)
+			int num9 = States.Where((ProgramState s) => s != null).Count();
+			int num10 = Helper.NumDrones(sim.farm.NumUnlocked("megafarm"));
+			if (num9 >= num10)
 			{
 				programState.ReturnValue = PyNone.Instance;
 				ops = sim.operationOps;
@@ -1913,25 +1924,25 @@ public class Execution
 			}
 			PyList obj = (PyList)currentSideEffectArgument;
 			PyFunction pyFunction = (PyFunction)obj[0];
-			Dictionary<object, object> copies2 = new Dictionary<object, object>();
-			pyFunction = (PyFunction)pyFunction.DeepCopy(copies2);
-			int num9 = sim.farm.AddDrone(droneId);
+			Dictionary<object, object> copies3 = new Dictionary<object, object>();
+			pyFunction = (PyFunction)pyFunction.DeepCopy(copies3);
+			int num11 = sim.farm.AddDrone(droneId);
 			FunctionNode functionNode = (FunctionNode)pyFunction.syntaxTree;
 			List<IPyObject> list2 = new List<IPyObject>();
 			foreach (IPyObject item in obj.list.Skip(1))
 			{
-				list2.Add(item.DeepCopy(copies2));
+				list2.Add(item.DeepCopy(copies3));
 			}
 			functionNode.Arguments = list2;
-			AddProgramState(num9, functionNode, GlobalOpCount + sim.actionOps);
-			States[num9].PushScope(new Scope(functionNode, null, pyFunction.parentScope, functionNode.Vars));
-			PyDroneHandle pyDroneHandle2 = new PyDroneHandle(num9, sim.farm.droneGeneration);
-			States[num9].DroneHandle = pyDroneHandle2;
-			States[num9].CurrentExecutingNode = programState.CurrentExecutingNode;
+			AddProgramState(num11, functionNode, GlobalOpCount + sim.actionOps);
+			States[num11].PushScope(new Scope(functionNode, null, pyFunction.parentScope, functionNode.Vars));
+			PyDroneHandle pyDroneHandle2 = new PyDroneHandle(num11, sim.farm.droneGeneration);
+			States[num11].DroneHandle = pyDroneHandle2;
+			States[num11].CurrentExecutingNode = programState.CurrentExecutingNode;
 			programState.ReturnValue = pyDroneHandle2;
 			ops = sim.actionOps;
 			sim.UnlockAchievement("USE_MULTIPLE_DRONES");
-			if (num7 + 1 == 32)
+			if (num9 + 1 == 32)
 			{
 				sim.UnlockAchievement("SWARM");
 			}
@@ -1954,8 +1965,8 @@ public class Execution
 			PyDroneHandle pyDroneHandle = (PyDroneHandle)currentSideEffectArgument;
 			if (pyDroneHandle.returnValue != null)
 			{
-				Dictionary<object, object> copies = new Dictionary<object, object>();
-				programState.ReturnValue = pyDroneHandle.returnValue.DeepCopy(copies);
+				Dictionary<object, object> copies2 = new Dictionary<object, object>();
+				programState.ReturnValue = pyDroneHandle.returnValue.DeepCopy(copies2);
 				ops = sim.operationOps;
 			}
 			else
@@ -1978,15 +1989,15 @@ public class Execution
 			break;
 		case SideEffect.Terminated:
 		{
-			for (int num12 = 0; num12 < States.Count; num12++)
+			for (int i = 0; i < States.Count; i++)
 			{
-				if (States[num12] != null && States[num12].awaitedDroneId == droneId)
+				if (States[i] != null && States[i].awaitedDroneId == droneId)
 				{
-					States[num12].awaitedDroneId = -1;
-					States[num12].OpCount = GlobalOpCount;
-					Dictionary<object, object> copies3 = new Dictionary<object, object>();
-					States[num12].ReturnValue = States[droneId].ReturnValue.DeepCopy(copies3);
-					SimulationMonitor.Current?.Complete(States[num12], sim, sim.operationOps);
+					States[i].awaitedDroneId = -1;
+					States[i].OpCount = GlobalOpCount;
+					Dictionary<object, object> copies = new Dictionary<object, object>();
+					States[i].ReturnValue = States[droneId].ReturnValue.DeepCopy(copies);
+					SimulationMonitor.Current?.Complete(States[i], sim, sim.operationOps);
 				}
 			}
 			if (States[droneId].DroneHandle != null)
@@ -2096,7 +2107,7 @@ public class Execution
 			{
 				throw new ExecuteException(Localizer.Localize("error_dig_not_allowed"));
 			}
-			int num10 = sim.farm.grid.CellAt(sim.farm.drones[droneId].pos).depth;
+			int num7 = sim.farm.grid.CellAt(sim.farm.drones[droneId].pos).depth;
 			Vector2Int vector2Int3 = sim.farm.drones[droneId].pos;
 			DesignConstants.CaveInDesignConstants caveIn = DesignConstants.Inst.caveIn;
 			if (currentSideEffectArgument is PyGridDirection pyGridDirection5)
@@ -2105,9 +2116,9 @@ public class Execution
 			}
 			else
 			{
-				num10++;
+				num7++;
 			}
-			if (sim.farm.grid.IsWithinBounds(vector2Int3) && sim.farm.grid.CellAt(vector2Int3).depth < num10)
+			if (sim.farm.grid.IsWithinBounds(vector2Int3) && sim.farm.grid.CellAt(vector2Int3).depth < num7)
 			{
 				GroundData.Ground ground = sim.farm.grid.GroundAt(vector2Int3);
 				ops = sim.GetDiggingOps(ground.hardness);
@@ -2116,22 +2127,22 @@ public class Execution
 				{
 					int maxUncoveredDepth = sim.farm.grid.maxUncoveredDepth;
 					sim.farm.drones[droneId].Dig(vector2Int3, out ops);
-					Vector3Int vector3Int = new Vector3Int(vector2Int3.x, vector2Int3.y, num10 - 1);
-					float num11 = (float)sim.GetActionTime(ops).Seconds;
+					Vector3Int vector3Int = new Vector3Int(vector2Int3.x, vector2Int3.y, num7 - 1);
+					float num8 = (float)sim.GetActionTime(ops).Seconds;
 					ISimRunner simRunner = sim.simRunner;
 					if (simRunner != null)
 					{
 						Vector3 localPos = GridManager.CellToLocal(vector3Int + new Vector3(0f, 0f, 0.5f));
-						float lifetime = num11;
+						float lifetime = num8;
 						simRunner.PlayEffect(VFXType.block_break, localPos, changeColor: false, default(Color), null, lifetime);
 					}
 					if (caveIn.doCaveins)
 					{
-						sim.farm.grid.ClearGroundWithCaveins(vector2Int3, num10);
+						sim.farm.grid.ClearGroundWithCaveins(vector2Int3, num7);
 					}
 					else
 					{
-						sim.farm.grid.ClearGround(vector2Int3, num10);
+						sim.farm.grid.ClearGround(vector2Int3, num7);
 					}
 					ground.groundSo.GetController(sim.farm.grid)?.OnAfterDig(sim.farm.drones[droneId], vector2Int3);
 					if (sim.farm.grid.maxUncoveredDepth > maxUncoveredDepth)
@@ -2142,11 +2153,11 @@ public class Execution
 					{
 						sim.UnlockAchievement("REACH_DEPTH");
 					}
-					Vector3Int pos5 = vector3Int + GridManager.down;
-					GroundData.Ground ground2 = sim.farm.grid.GroundAt(pos5);
+					Vector3Int pos6 = vector3Int + GridManager.down;
+					GroundData.Ground ground2 = sim.farm.grid.GroundAt(pos6);
 					if (sim.farm.grid.pyramidController.IsPyramidGround(ground2.groundSo))
 					{
-						PyramidController.Pyramid pyramidAtPos = sim.farm.grid.pyramidController.GetPyramidAtPos(pos5);
+						PyramidController.Pyramid pyramidAtPos = sim.farm.grid.pyramidController.GetPyramidAtPos(pos6);
 						if (pyramidAtPos != null)
 						{
 							sim.farm.grid.pyramidController.ClearPyramidIfComplete(pyramidAtPos);
@@ -2213,8 +2224,8 @@ public class Execution
 				programState.ReturnValue = new PyBool(b: false);
 				break;
 			}
-			bool b3 = sim.farm.drones[droneId].Push(pyGridDirection2.dir, out ops);
-			programState.ReturnValue = new PyBool(b3);
+			bool b2 = sim.farm.drones[droneId].Push(pyGridDirection2.dir, out ops);
+			programState.ReturnValue = new PyBool(b2);
 			break;
 		}
 		case SideEffect.CanPush:

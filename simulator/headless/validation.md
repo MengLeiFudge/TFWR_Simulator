@@ -32,6 +32,10 @@
 
 本地已用当前程序集准备固定种子对照。原 `ore-methods` 场景（Mining 5、seed 1）仍与旧归档的 82 条输出及 `334205213850 ns` 完全一致。保持地形与动作不变，Mining 1／2 都完成 1152 次 `dig()`，挖掘计费分别为 8760150／5840100 tick，恰为 1.5 倍。Mining 0 在第一次 `dig()` 返回 `error_missing_x_unlock`，该分支用来检验解锁约束。原始本地报告见 `.codex/tmp/leaderboard-closeout/ore-methods-*.json`。
 
+**构建 26732695 源码与资源表全量对齐（2026-12-01）**：
+- `import_native.py`、`Native/{Execution,Language,Simulation}.cs`、`Native/source.json` 与 `export_assets.py`、`data/assets.json` 已全部同步至构建 `26732695`（`Core.dll = da7373f9...`、`Utils.dll = ff1a4622...`，202 个导出对象中仅 `UnlockSO("mining")` 的展示字段更新，实际挖掘倍率此前已一致），并修正 `decompiled_sources.py` 与 `source-manifest.json` 的真实 `CRLF` 换行标注。
+- Release 构建 0 错误；`refresh_decompiled_sources.py --check`、`--syntax-only` 与 `--hot-spots` 冒烟全部通过；`verify.py` 重放 8 组历史构建（`26462009`/`26410308`）归档时，`ore-methods` 等 7/8 组仍保持逐字输出与 `0 ns` 一致，唯独 `current-reset`（录制于 `26462009` 请求 395）因 `26732695` 新增 `AssignmentNode` 列表解包 `1t` 计费（已于 `4418084` 迁入），在第 407 条消息 `dynamite_cycle 2` 处起产生 `+0.04s` 漂移（总长 `19,716.483s → 19,720.463s`），按项目事实源原则保留原 `26462009` 历史归档不予篡改。
+
 ## 本地覆盖和错误边界
 
 - 当前原版注册的60个函数和5个容器方法，全部在本次本地案例中实际执行过。65/65是调用覆盖，不表示所有参数分支或组合都经过实机对照；部分包含失败返回路径。没有把源码中未注册的Send/Receive等内部方法声称为可调用API。

@@ -912,13 +912,13 @@ public class CallNode : Node
 			throw new ExecuteException(CodeUtilities.LocalizeAndFormat("error_name_not_defined", func.functionName));
 		}
 		SimulationMonitor.Current?.Begin(state, func.functionName, parameters, execution.sim);
-		double ops = func.binding(parameters, execution.sim, execution, state.DroneId);
+		double num = func.binding(parameters, execution.sim, execution, state.DroneId);
 		if (func.isFree && !isStatic)
 		{
-			ops = Math.Max(ops, execution.sim.operationOps);
+			num = Math.Max(num, execution.sim.operationOps);
 		}
-		if (state.currentSideEffect == SideEffect.None) SimulationMonitor.Current?.Complete(state, execution.sim, ops);
-		if (CheckIncrementOpCount(state, execution, ops, apiCall: true))
+		if (state.currentSideEffect == SideEffect.None) SimulationMonitor.Current?.Complete(state, execution.sim, num);
+		if (CheckIncrementOpCount(state, execution, num, apiCall: true))
 		{
 			yield return 0.0;
 		}
@@ -1555,7 +1555,38 @@ public class FunctionNode : Node
 
 	public string GetSignature()
 	{
-		return GetSubstringWithComments(boxedParams.codeWindow.CodeInput.text, boxedParams.wordStart, boxedParams.wordEnd);
+		string text = boxedParams.codeWindow.CodeInput.text;
+		if (!DefinedAt(text, boxedParams.wordStart))
+		{
+			return funcName;
+		}
+		return GetSubstringWithComments(text, boxedParams.wordStart, boxedParams.wordEnd) ?? funcName;
+	}
+
+	private bool DefinedAt(string text, int index)
+	{
+		if (index < 0 || index + "def".Length > text.Length || string.CompareOrdinal(text, index, "def", 0, "def".Length) != 0)
+		{
+			return false;
+		}
+		int i;
+		for (i = index + "def".Length; i < text.Length && (text[i] == ' ' || text[i] == '\t'); i++)
+		{
+		}
+		if (i == index + "def".Length || i + funcName.Length > text.Length || string.CompareOrdinal(text, i, funcName, 0, funcName.Length) != 0)
+		{
+			return false;
+		}
+		int num = i + funcName.Length;
+		if (num != text.Length)
+		{
+			if (!char.IsLetterOrDigit(text[num]))
+			{
+				return text[num] != '_';
+			}
+			return false;
+		}
+		return true;
 	}
 
 	private static string GetSubstringWithComments(string input, int index1, int index2)
@@ -1563,6 +1594,10 @@ public class FunctionNode : Node
 		string[] array = input.Split('\n');
 		int lineIndexFromCharacterIndex = GetLineIndexFromCharacterIndex(array, index1);
 		int lineIndexFromCharacterIndex2 = GetLineIndexFromCharacterIndex(array, index2);
+		if (lineIndexFromCharacterIndex < 0 || lineIndexFromCharacterIndex2 < lineIndexFromCharacterIndex)
+		{
+			return null;
+		}
 		int num = lineIndexFromCharacterIndex;
 		while (num > 0 && array[num - 1].StartsWith('#'))
 		{
@@ -3664,10 +3699,16 @@ public class ProgramState
 			}
 			else
 			{
-				UnityEngine.Debug.LogError($"Unexpected exception during execution: {ex}");
+				currentExecuteException = UnexpectedError(ex);
 			}
 			currentSideEffect = SideEffect.Error;
 		}
+	}
+
+	public static ExecuteException UnexpectedError(Exception e)
+	{
+		UnityEngine.Debug.LogError($"Unexpected exception during execution: {e}");
+		return new ExecuteException(e.Message);
 	}
 
 	public void AddAndConsumeOps(double ops)
