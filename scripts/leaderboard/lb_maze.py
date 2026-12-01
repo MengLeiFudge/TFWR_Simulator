@@ -8,6 +8,8 @@ DRONES = 32
 P = 9
 H = 9
 F = 5
+MISS_DELAY = 20
+HIT_DELAY = 225
 M = P + H + F
 DIRS = [North, East, South, West]
 BACK = [2, 3, 0, 1]
@@ -85,17 +87,6 @@ def deploy(lo, hi, cells, hit_set, start_ws, root=False):
 		return
 	for h in handles:
 		wait_for(h)
-
-
-def return_home(back_dir):
-	tries = 0
-	while not move(back_dir):
-		if num_items(Items.Gold) >= TARGET_GOLD:
-			return
-		tries += 1
-		if tries >= 20:
-			harvest()
-			tries = 0
 
 
 def run_drone(my_id, cells, hit_set, start_ws):
@@ -202,6 +193,9 @@ def run_drone(my_id, cells, hit_set, start_ws):
 		my_pos = (cx, cy)
 		my_hit = set(hit_set)
 		my_hit.remove(my_pos)
+		if idx == 0:
+			stationary_backup(idx, my_hit, base_ws)
+			return
 
 		miss_step = H * COST
 		next_miss_ws = base_ws - (idx + 1) * COST
@@ -241,39 +235,120 @@ def run_drone(my_id, cells, hit_set, start_ws):
 			next_miss_ws -= miss_step
 
 	else:
-		# 纯狙击机 idx (0..F-1)：覆盖 d=0 与开放 d=1
-		my_d1 = {}
-		dx_list = [0, 1, 0, -1]
-		dy_list = [1, 0, -1, 0]
-		for d in range(4):
-			nx = cx + dx_list[d]
-			ny = cy + dy_list[d]
-			if nx >= 0 and nx < WORLD and ny >= 0 and ny < WORLD:
-				my_d1[(nx, ny)] = d
+		sniper(idx, near_cells(cx, cy), hit_set, base_ws)
 
-		last_ws = base_ws
-		while num_items(Items.Gold) < TARGET_GOLD:
-			cur_ws = num_items(Items.Weird_Substance)
-			if cur_ws < last_ws:
-				last_ws = cur_ws
-				if get_entity_type() == Entities.Treasure:
-					harvest()
-					continue
-				t = measure()
-				if t in my_d1:
-					d = my_d1[t]
-					if can_move(DIRS[d]):
-						move(DIRS[d])
-						harvest()
-						return_home(DIRS[BACK[d]])
-					else:
-						harvest()
-			else:
-				if get_entity_type() == Entities.Treasure:
-					harvest()
-				else:
-					for _ in range(3):
-						pass
+
+TICKS_PER_SECOND = 6075
+DX = [0, 1, 0, -1]
+DY = [1, 0, -1, 0]
+
+
+def stationary_backup(idx, my_hit, base_ws):
+    # 原清场轮转照常推进，空闲时处理持续不换代的迷宫。
+    previous = base_ws
+    check_after = 0
+    miss_step = H * COST
+    next_miss_ws = base_ws - (idx + 1) * COST
+
+    while num_items(Items.Gold) < TARGET_GOLD:
+        near_ws = next_miss_ws + COST
+        while num_items(Items.Weird_Substance) > near_ws:
+            if get_entity_type() == Entities.Treasure:
+                harvest()
+                if num_items(Items.Gold) >= TARGET_GOLD:
+                    return
+            if num_items(Items.Gold) >= TARGET_GOLD:
+                return
+            for _ in range(4):
+                pass
+            clock = get_time()
+            if clock >= check_after:
+                ws = num_items(Items.Weird_Substance)
+                if ws == previous and measure() != None and num_items(Items.Weird_Substance) == ws:
+                    harvest()
+                previous = ws
+                check_after = clock + 500 / TICKS_PER_SECOND
+        if get_entity_type() == Entities.Treasure:
+            harvest()
+            if num_items(Items.Gold) >= TARGET_GOLD:
+                return
+        while num_items(Items.Weird_Substance) > next_miss_ws:
+            if num_items(Items.Weird_Substance) <= next_miss_ws:
+                break
+            if num_items(Items.Weird_Substance) <= next_miss_ws:
+                break
+            if num_items(Items.Weird_Substance) <= next_miss_ws:
+                break
+            if num_items(Items.Weird_Substance) <= next_miss_ws:
+                break
+            if num_items(Items.Weird_Substance) <= next_miss_ws:
+                break
+            if get_entity_type() == Entities.Treasure:
+                harvest()
+            if num_items(Items.Gold) >= TARGET_GOLD:
+                return
+            clock = get_time()
+            if clock >= check_after:
+                ws = num_items(Items.Weird_Substance)
+                if ws == previous and measure() != None and num_items(Items.Weird_Substance) == ws:
+                    harvest()
+                previous = ws
+                check_after = clock + 500 / TICKS_PER_SECOND
+        if measure() not in my_hit:
+            harvest()
+        next_miss_ws -= miss_step
+
+
+def near_cells(x, y):
+    near = {}
+    for i in range(4):
+        nx = x + DX[i]
+        ny = y + DY[i]
+        if nx >= 0 and nx < WORLD and ny >= 0 and ny < WORLD:
+            near[(nx, ny)] = i
+    return near
+
+
+def chase(direction, ws):
+    if can_move(DIRS[direction]):
+        if move(DIRS[direction]):
+            if get_entity_type() == Entities.Treasure:
+                harvest()
+            while not move(DIRS[BACK[direction]]):
+                if num_items(Items.Gold) >= TARGET_GOLD:
+                    return
+    elif num_items(Items.Weird_Substance) == ws:
+        harvest()
+
+
+def sniper(index, near, hit_set, base):
+    last = base
+    while num_items(Items.Gold) < TARGET_GOLD:
+        ws = num_items(Items.Weird_Substance)
+        if ws == last:
+            continue
+        last = ws
+        if get_entity_type() == Entities.Treasure:
+            harvest()
+            continue
+        target = measure()
+        if target in near:
+            chase(near[target], ws)
+            continue
+        if target == None:
+            continue
+        age = MISS_DELAY
+        if target in hit_set:
+            age = HIT_DELAY
+        if F > 1:
+            priority = (index - (base - ws) // COST) % F
+            age += priority * 13
+        deadline = get_time() + age / TICKS_PER_SECOND
+        while num_items(Items.Weird_Substance) == ws:
+            if get_time() >= deadline:
+                if measure() != None and num_items(Items.Weird_Substance) == ws:
+                    harvest()
+                break
 
 
 if __name__ == "__main__":

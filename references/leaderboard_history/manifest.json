@@ -1832,6 +1832,14 @@
           "commit": "f718ae01",
           "time_tag": "模拟 38.823s",
           "message": "优化：迷宫双榜32x32流水线重建与单机在线边探边收（均通过7200s全量验收）"
+        },
+        {
+          "file": "20261201_v14_sim_37.017s_a9965b0.py",
+          "path": "references/leaderboard_history/lb_maze/20261201_v14_sim_37.017s_a9965b0.py",
+          "date": "2026-12-01",
+          "commit": "a9965b08",
+          "time_tag": "模拟 37.017s",
+          "message": "优化：多机迷宫迁移次外圈驻点"
         }
       ],
       "rejected": [
@@ -6400,6 +6408,7 @@
     "lb_hay_single:0224fb21": "references/leaderboard_history/lb_hay_single/20260531_v03_2m58.741s_0224fb21.py",
     "lb_maze:45bb4345": "references/leaderboard_history/lb_maze/20261109_v12_1m24.744s_45bb434.py",
     "lb_maze:f718ae01": "references/leaderboard_history/lb_maze/20261125_v13_sim_38.823s_f718ae0.py",
+    "lb_maze:a9965b08": "references/leaderboard_history/lb_maze/20261201_v14_sim_37.017s_a9965b0.py",
     "lb_maze:5bf0cea6": "references/leaderboard_history/lb_maze/20260418_v01_21m12.142s_5bf0cea6.py",
     "lb_maze:8deede45": "references/leaderboard_history/lb_maze/20260424_v02_21m12.142s_8deede45.py",
     "lb_maze:8f27104f": "references/leaderboard_history/lb_maze/20260426_v03_8f27104f.py",
