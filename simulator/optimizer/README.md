@@ -1,6 +1,6 @@
 # 固定脚本生成器
 
-`generate.py`把可读母版按显式标记转换为唯一部署版。它只生成代码，不启动游戏或模拟器，不选择算法或自动替换存档。优化流程与文件职责见[解释器费用说明](../../docs/leaderboards/interpreter_cost_notes.md#母版与固定代码生成)。
+`generate.py` 从带标记的母版或独立策略生成器产出可部署脚本。用模拟器对照选定配方后，再将产物纳入正式入口。流程与文件职责见[解释器费用说明](../../docs/leaderboards/interpreter_cost_notes.md#母版与固定代码生成)。
 
 从仓库根目录生成并核对：
 
@@ -9,7 +9,16 @@ python3 simulator/optimizer/generate.py scripts/templates/leaderboard/lb_sunflow
 python3 simulator/optimizer/generate.py scripts/templates/leaderboard/lb_sunflowers_single.codegen.json --check
 ```
 
-同名配方保存母版、输出路径、选中转换、生成命令及母版／生成器／产物的SHA256。生成会更新产物和配方指纹；`--check`核对生成命令、三个指纹及逐字节重建结果，不写文件。生成链路径通过根`.gitattributes`固定LF，避免Windows检出改变指纹。修改母版或生成器后重新生成，并按[脚本验证要求](../../docs/script-validation.md)验证新产物；已有报告只覆盖报告中的源码指纹。生成物第3行起注明来源与配方，人工修改母版，随后重建产物。
+标记转换配方保存 `template`、`output` 和 `transforms`。独立生成配方保存 `generator`、`output` 和 JSON 对象 `params`，可同时指定 `template`。生成器必须位于 `simulator/optimizer/`，提供 `generate(params, template)` 并返回游戏脚本文本。参数使用 JSON 原生类型。可选母版作为 UTF-8 文本传入，省略时传入 `None`。
+
+生成器返回的前两行是 `from __builtins__ import *` 和 `# 完整轮时间：…`。工具补上来源、配方和修改入口三行。`--check` 只读，逐字节重建产物并核对 `command`、产物以及适用输入的 SHA256。独立模式分别记录 `generator_sha256`、`driver_sha256` 和规范化 JSON 的 `params_sha256`。标记模式的 `generator_sha256` 仍指 `generate.py`。修改 `generate.py` 后核对全部配方。`.gitattributes` 固定生成链使用 LF。
+
+适合离线编译的内容有四类。
+
+1. 静态路径、闭环步序、环绕与物理接缝。
+2. 有限域标量槽和逐格分派。生成后用原版解析器检查，并把源码节点控制在榜单 100,000 上限内。
+3. 多机按需或分机建表。只为实际工作的区域支付初始化费用。
+4. 从整轮批数、目标和单位副作用推导出的累计配额。
 
 支持的转换：
 

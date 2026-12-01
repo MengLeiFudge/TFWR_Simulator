@@ -1,4 +1,4 @@
-"""按已记录配方生成游戏脚本，只转换显式标记的固定循环和环绕路径表。"""
+"""按已记录配方生成并逐字节核对游戏脚本。"""
 from __future__ import annotations
 
 import argparse
@@ -7,6 +7,7 @@ import hashlib
 import json
 from builtins import str
 from pathlib import Path
+from runpy import run_path
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -110,37 +111,80 @@ def render(template: str, transforms: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def recipe_path_inside(value: str, directory: Path = ROOT) -> Path:
+    path = (ROOT / value).resolve()
+    if not path.is_relative_to(directory):
+        raise ValueError(f"配方路径超出允许目录：{value}")
+    return path
+
+
+def build(recipe_path: Path, recipe: dict) -> tuple[Path, bytes, dict, list[str]]:
+    driver = Path(__file__).resolve()
+    if not recipe_path.is_relative_to(ROOT):
+        raise ValueError("配方必须位于仓库内")
+    template = recipe_path_inside(recipe["template"]) if "template" in recipe else None
+    output = recipe_path_inside(recipe["output"])
+    generator = recipe_path_inside(recipe["generator"], driver.parent) if "generator" in recipe else driver
+    if output in (template, generator, driver, recipe_path) or template in (driver, recipe_path, generator):
+        raise ValueError("配方、生成器、母版和产物必须使用独立路径")
+    source = None
+    fingerprints = {}
+    if template is not None:
+        raw = template.read_bytes()
+        source = raw.decode("utf-8")
+        fingerprints["template_sha256"] = digest(raw)
+    fingerprints["generator_sha256"] = digest(generator.read_bytes())
+    if "generator" in recipe:
+        if generator == driver or generator.suffix != ".py" or "transforms" in recipe:
+            raise ValueError("独立生成器须为单独的 Python 文件，且不接受母版转换项")
+        params = recipe["params"]
+        if not isinstance(params, dict):
+            raise ValueError("独立生成器 params 必须为 JSON 对象")
+        normalized = json.dumps(params, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        fingerprints["params_sha256"] = digest(normalized.encode("utf-8"))
+        fingerprints["driver_sha256"] = digest(driver.read_bytes())
+        generated = run_path(str(generator))["generate"](params, source)
+        origin = generator.relative_to(ROOT).as_posix()
+        if template is not None:
+            origin += " + " + template.relative_to(ROOT).as_posix()
+        instruction = "# 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。"
+    else:
+        if source is None or "params" in recipe:
+            raise ValueError("标记转换需要母版，且不接受独立生成参数")
+        generated = render(source, recipe.get("transforms", {}))
+        origin = template.relative_to(ROOT).as_posix()
+        instruction = "# 修改策略请编辑母版并重新生成，勿直接修改本文件。"
+    lines = generated.splitlines()
+    if len(lines) < 2 or lines[0] != "from __builtins__ import *" or not lines[1].startswith("# 完整轮时间："):
+        raise ValueError("生成源码前两行必须为游戏内置导入和完整轮时间状态")
+    relative_recipe = recipe_path.relative_to(ROOT).as_posix()
+    lines[2:2] = [f"# 生成自：{origin}", f"# 生成配置：{relative_recipe}", instruction]
+    data = ("\n".join(lines) + "\n").encode("utf-8")
+    fingerprints["output_sha256"] = digest(data)
+    command = ["python3", driver.relative_to(ROOT).as_posix(), relative_recipe]
+    return output, data, fingerprints, command
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("recipe", type=Path)
-    parser.add_argument("--check", action="store_true", help="只核对产物及三个源码指纹，不写文件")
+    parser.add_argument("--check", action="store_true", help="只核对产物、命令及输入指纹")
     args = parser.parse_args()
     recipe_path = args.recipe.resolve()
     recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
-    template_path = (ROOT / recipe["template"]).resolve()
-    output_path = (ROOT / recipe["output"]).resolve()
-    if not template_path.is_relative_to(ROOT) or not output_path.is_relative_to(ROOT) or output_path == template_path:
-        raise ValueError("母版和独立产物必须位于仓库内")
-    source = template_path.read_text(encoding="utf-8")
-    generated = render(source, recipe.get("transforms", {}))
-    lines = generated.splitlines()
-    if lines[0] != "from __builtins__ import *" or not lines[1].startswith("# 完整轮时间："):
-        raise ValueError("母版前两行必须为游戏内置导入和完整轮时间状态")
-    lines[2:2] = [f"# 生成自：{template_path.relative_to(ROOT).as_posix()}", f"# 生成配置：{recipe_path.relative_to(ROOT).as_posix()}", "# 修改策略请编辑母版并重新生成，勿直接修改本文件。"]
-    data = ("\n".join(lines) + "\n").encode("utf-8")
-    fingerprints = {"template_sha256": digest(template_path.read_bytes()), "generator_sha256": digest(Path(__file__).read_bytes()), "output_sha256": digest(data)}
-    command = ["python3", Path(__file__).relative_to(ROOT).as_posix(), recipe_path.relative_to(ROOT).as_posix()]
+    output, data, fingerprints, command = build(recipe_path, recipe)
     if args.check:
-        if output_path.read_bytes() != data or recipe.get("fingerprints") != fingerprints or recipe.get("command") != command:
+        if not output.is_file() or output.read_bytes() != data or recipe.get("fingerprints") != fingerprints or recipe.get("command") != command:
             raise SystemExit("生成核对失败：产物、命令或输入指纹不匹配，请重新生成并验证")
         print(f"已核对：{recipe['output']}")
         return
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_bytes(data)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(data)
     recipe["command"] = command
     recipe["fingerprints"] = fingerprints
     recipe_path.write_text(json.dumps(recipe, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"已生成：{recipe['output']}（{len(lines)}行）")
+    line_count = data.count(b"\n")
+    print(f"已生成：{recipe['output']}（{line_count}行）")
 
 
 if __name__ == "__main__":
