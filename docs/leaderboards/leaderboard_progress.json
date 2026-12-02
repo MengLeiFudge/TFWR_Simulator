@@ -73,10 +73,10 @@
     },
     "lb_pumpkins_single": {
       "label": "南瓜·单机",
-      "simulation_seconds": 368.6635601325,
-      "simulation_basis": "正式生成物默认游戏随机 20/20 完整轮，累计 7373.271203 游戏秒。均值 368.663560，SD 4.408406，SE 0.985750，自适应 95% CI [364.995190, 372.331931] 秒。零失败、零警告、零截断。墙钟 2.68 秒，首过 7200 游戏秒用 2.698 秒。报告 .codex/tmp/pumpkins/accept-r4-rebuild.json。",
+      "simulation_seconds": 366.035306337,
+      "simulation_basis": "正式生成物默认游戏随机 20/20 完整轮，累计 7320.706127 游戏秒。均值 366.035306，SD 3.601751，SE 0.805376，自适应 95% CI [363.038179, 369.032434] 秒。零失败、零警告、零截断。墙钟 2.08 秒，首过 7200 游戏秒用 2.088 秒。报告 .codex/tmp/pumpkins/accept-r5-stageB.json。",
       "evidence": "lb_pumpkins_single.md",
-      "direction": "前向绕路接回螺旋与最大覆盖两步决策已采用。继续按待查掩码频率和尾段耗时定位剩余差距。"
+      "direction": "暖播见证提前销账，尾段采用稀疏加权分组决策树与前倾感染配额。继续拆补苗折返及未融合接缝绕行。"
     },
     "lb_carrots_single": {
       "label": "胡萝卜·单机",

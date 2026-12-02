@@ -5,7 +5,6 @@ from textwrap import dedent
 
 SIZE = 8
 CELLS = SIZE * SIZE
-WAVES = 52
 TARGET = 10_000_000
 YIELD = CELLS * 6 * 512
 UNTRACKED = 1_000_000_000
@@ -56,7 +55,7 @@ def emit_tuple(name, values):
 
 
 def emit_forward_sowing(lines, links, moves, p, cold=False):
-    # Delay publishing until each observation path has merged back into the spiral.
+    # A cell can be published early only after its last possible observation or repair.
     witnesses = [[] for _ in links]
 
     def rejoin(prior, at, reverse):
@@ -70,7 +69,7 @@ def emit_forward_sowing(lines, links, moves, p, cold=False):
     for slot, neighbors in enumerate(links[:CELLS - 14]):
         later = [(other, back, direction) for other, direction, back in neighbors if other > slot]
         if later:
-            at, direction, reverse = max(later)
+            at, direction, reverse = sorted(later)[-1]
             witnesses[at].append((slot, direction, reverse))
 
     name = 'sow_cold' if cold else 'sow_warm'
@@ -94,35 +93,79 @@ def emit_forward_sowing(lines, links, moves, p, cold=False):
     deadline = lambda slot: f'due[{slot}]' if cold else f'due_{slot}'
     place = 'place_cold' if cold else 'place_warm'
 
-    def observe(slot, direction, reverse, indent):
+    plans = {}
+    last_detour = {}
+    for at, candidates in enumerate(witnesses):
+        for candidate in candidates:
+            prior, direction, reverse = candidate
+            middle = rejoin(prior, at, reverse)
+            if middle is not None:
+                plans[at] = candidate, middle, moves[at]
+        if at in plans:
+            (prior, _, _), middle, _ = plans[at]
+            last_detour[middle] = at
+            for other, _, _ in links[middle]:
+                if other < middle and other != prior:
+                    last_detour[other] = at
+    primary = {slot: at for at, row in enumerate(witnesses) for slot, _, _ in row}
+    last_primary = {}
+    immediate = set()
+    if not cold:
+        last_primary = {slot: at for slot, at in primary.items() if last_detour.get(slot, -1) < at}
+        immediate = set(range(CELLS)) - (primary.keys() | last_detour.keys())
+    zero_deadlines = set()
+    # Warm locals use 0 for retired and -1 for a conservatively known elapsed deadline.
+    retired = 'NEVER' if cold else '0'
+
+    def retire_seen(slot, indent):
+        value = deadline(slot)
+        if slot in zero_deadlines:
+            lines.append(f'{indent}{value} = {retired}')
+        else:
+            lines.extend([f'{indent}if {value} <= get_time():', f'{indent}    {value} = {retired}'])
+
+    def set_replanted(slot, indent, final=False):
+        value = 'get_time() + ETA'
+        line = f'publish_{slot}({value})' if final else f'{deadline(slot)} = {value}'
+        lines.append(f'{indent}{line}')
+
+    def observe(slot, direction, reverse, indent, final=False):
         value = deadline(slot)
         if cold:
             lines.append(f'{indent}cold_observe(due, {slot}, {direction}, {reverse})')
             return
         lines.extend([f'{indent}if get_entity_type({direction}) == DEAD:', f'{indent}    move({direction})',
-                      f'{indent}    {place}()', f'{indent}    {value} = get_time() + ETA',
-                      f'{indent}    move({reverse})', f'{indent}elif {value} <= get_time():',
-                      f'{indent}    {value} = NEVER'])
+                      f'{indent}    {place}()'])
+        set_replanted(slot, indent + '    ', final)
+        lines.append(f'{indent}    move({reverse})')
+        if final:
+            if slot not in zero_deadlines:
+                lines.extend([f'{indent}elif {value} > get_time():',
+                              f'{indent}    publish_{slot}({value})'])
+        elif slot in zero_deadlines:
+            lines.extend([f'{indent}else:', f'{indent}    {value} = {retired}'])
+        else:
+            lines.extend([f'{indent}elif {value} <= get_time():', f'{indent}    {value} = {retired}'])
+        zero_deadlines.discard(slot)
 
     for slot in range(CELLS):
         current_place = 'place_early' if not cold and slot < CELLS - p['warm_cells'] else place
         direct = 'get_time() + ETA'
-        scheduled = [at for at, checks in enumerate(witnesses) if any(q == slot for q, _, _ in checks)]
-        if p['zero_due'] and scheduled and (scheduled[0] - slot) * 400 >= p['eta'] * 6075:
-            direct = '0'
-        lines.extend([f'    {current_place}()', f'    {deadline(slot)} = {direct}'])
-        forward = None
-        if slot + 1 < CELLS:
-            onward = moves[slot]
-            for candidate in witnesses[slot]:
-                prior, direction, reverse = candidate
-                middle = rejoin(prior, slot, reverse)
-                if middle is not None:
-                    forward = candidate, middle, onward
+        witness = primary.get(slot)
+        if p['zero_due'] and witness is not None and (witness - slot) * 400 >= p['eta'] * 6075:
+            direct = '0' if cold else '-1'
+            if not cold:
+                zero_deadlines.add(slot)
+        lines.append(f'    {current_place}()')
+        if slot in immediate:
+            lines.append(f'    publish_{slot}({direct})')
+        else:
+            lines.append(f'    {deadline(slot)} = {direct}')
+        forward = plans.get(slot)
         for candidate in witnesses[slot]:
             if not forward or candidate != forward[0]:
                 prior, direction, reverse = candidate
-                observe(prior, direction, reverse, '    ')
+                observe(prior, direction, reverse, '    ', prior in last_primary)
         if forward:
             (prior, direction, reverse), middle, onward = forward
             if cold:
@@ -131,71 +174,111 @@ def emit_forward_sowing(lines, links, moves, p, cold=False):
                 visits = '(' + ','.join(extras) + (',' if extras else '') + ')'
                 lines.append(f'    cold_rejoin(due, {prior}, {middle}, {direction}, {onward}, {reverse}, {visits})')
                 continue
-            lines.extend([f'    if get_entity_type({direction}) == DEAD:', f'        move({direction})',
-                          f'        {place}()', f'        {deadline(prior)} = get_time() + ETA', f'        move({onward})',
+            final = prior in last_primary
+            lines.extend([f'    if get_entity_type({direction}) == DEAD:', f'        move({direction})', f'        {place}()'])
+            set_replanted(prior, '        ', final)
+            lines.extend([f'        move({onward})',
                           '        if get_entity_type() == DEAD:', f'            {place}()',
                           f'            {deadline(middle)} = get_time() + ETA', '        elif can_harvest():',
-                          f'            {deadline(middle)} = NEVER'])
+                          f'            {deadline(middle)} = {retired}'])
+            prior_is_zero = prior in zero_deadlines
+            zero_deadlines.discard(prior)
+            zero_deadlines.discard(middle)
             peers = [(other, look, back) for other, look, back in links[middle]
                      if other < slot and other != prior and other < middle]
             for peer in peers:
                 other, look, back = peer
                 observe(other, look, back, '        ')
-            lines.extend([f'        move({reverse})', '    else:', f'        if {deadline(prior)} <= get_time():',
-                          f'            {deadline(prior)} = NEVER', f'        move({onward})'])
+            lines.extend([f'        move({reverse})', '    else:'])
+            if final:
+                value = deadline(prior)
+                if not prior_is_zero:
+                    lines.extend([f'        if {value} > get_time():', f'            publish_{prior}({value})'])
+            elif prior_is_zero:
+                lines.append(f'        {deadline(prior)} = {retired}')
+            else:
+                retire_seen(prior, '        ')
+            lines.append(f'        move({onward})')
         elif slot < CELLS - 1:
             lines.append(f'    move({moves[slot]})')
     for slot in range(CELLS):
+        if slot in immediate or slot in last_primary:
+            continue
         value = deadline(slot)
-        lines.extend([f'    if {value} < NEVER:', f'        publish_{slot}({value})'])
+        check = f'{value} < NEVER' if cold else value
+        lines.extend([f'    if {check}:', f'        publish_{slot}({value})'])
     lines.extend(['', ''])
 
 
 def compile_ring():
-    # Four axes followed by the diagonals between successive axes.
+    # The phase normally has only one or two ready cells. Give sparse masks more weight.
     sectors = [((i - 1) % 4 + 4, i, i + 4) for i in range(4)]
-    labels = []
+    widths = list(range(8))
+    groups: list[tuple[int, ...]] = [(i,) for i in widths]
+    groups.extend(tuple((i + j) % 4 + base for j in range(2)) for i in range(4) for base in (0, 4))
+    groups += [tuple(range(0, 4)), tuple(range(4, 8)), tuple(widths)]
+    flags = [sum(1 << mask for mask in range(256) if any(mask & (1 << bit) for bit in group))
+             for group in groups]
+    choice_masks = [0] * 5
     for mask in range(256):
-        coverage = [sum((mask >> bit) & 1 for bit in sector) for sector in sectors]
-        labels.append(coverage.index(max(coverage)) if mask else -1)
+        scores = [sum((mask >> i) & 1 for i in sector) for sector in sectors]
+        candidates = [i for i in range(4) if scores[i] == max(scores)] if mask else [4]
+        for winner in candidates:
+            choice_masks[winner] |= 1 << mask
+    weights = [2 ** (8 - mask.bit_count()) for mask in range(256)]
+    universe = (1 << 256) - 1
 
     @lru_cache(None)
-    def tree(known, bits):
-        masks = [mask for mask in range(256) if mask & known == bits]
-        if len({labels[mask] for mask in masks}) == 1:
-            return 0, 1, labels[masks[0]]
+    def tree(active):
+        for outcome, allowed in enumerate(choice_masks):
+            if active & allowed == active:
+                return 0, 1, -1 if outcome == 4 else outcome
+        mass = 0
+        rest = active
+        while rest:
+            low = rest & -rest
+            mass += weights[low.bit_length() - 1]
+            rest ^= low
         best = None
-        for bit in range(8):
-            flag = 1 << bit
-            if known & flag:
+        for test_index, (group, accepts) in enumerate(zip(groups, flags)):
+            matched = active & accepts
+            if matched == active or not matched:
                 continue
-            yes = tree(known | flag, bits | flag)
-            no = tree(known | flag, bits)
-            cost = (len(masks) + yes[0] + no[0], 1 + yes[1] + no[1])
+            yes = tree(matched)
+            no = tree(active ^ matched)
+            test_cost = 4 if test_index < 8 else 5
+            cost = (mass * test_cost + yes[0] + no[0], 1 + yes[1] + no[1])
             if best is None or cost < best[:2]:
-                best = (*cost, (bit, yes[2], no[2]))
+                best = (*cost, (group, yes[2], no[2]))
         assert best is not None
         return best
 
-    root = tree(0, 0)[2]
-    for mask, expected in enumerate(labels):
+    root = tree(universe)[2]
+    for mask in range(256):
         node = root
         while isinstance(node, tuple):
-            bit, yes, no = node
-            node = yes if mask & (1 << bit) else no
-        assert node == expected
+            group, yes, no = node
+            node = yes if any(mask & (1 << bit) for bit in group) else no
+        assert choice_masks[4 if node < 0 else node] & (1 << mask)
     return root
 
 
 def emit_ring_tree(lines):
-    lines.append('def ring_family(t, a0, a1, a2, a3, a4, a5, a6, a7):')
+    lines.append('def ring_family(t, a0, a1, a2, a3, a4, a5, a6, a7, pos, d0, q0, d1, q1, d2, q2, d3, q3):')
 
     def emit(node, indent):
         if isinstance(node, int):
-            lines.append(f'{indent}return {node}')
+            if node < 0:
+                lines.append(f'{indent}return choose(pos, t)')
+            else:
+                lines.extend([f'{indent}move(d{node})', f'{indent}return q{node}'])
             return
-        bit, yes, no = node
-        lines.append(f'{indent}if a{bit} <= t:')
+        test, yes, no = node
+        if len(test) == 1:
+            ready = f'a{test[0]}'
+        else:
+            ready = 'min(' + ', '.join(f'a{bit}' for bit in test) + ')'
+        lines.append(f'{indent}if {ready} <= t:')
         emit(yes, indent + '    ')
         emit(no, indent)
 
@@ -212,16 +295,16 @@ def emit_scans(lines, links, distance):
                       f'        return repair({other}, {direction})',
                       f'    if eta_{other} <= t:', f'        retire_{other}()']
         lines += [f'    if {slot} in unc:', f'        service({slot})']
-        lines += ['    if not unc:', f'        return empty_next({slot})']
+        lines += ['    if not unc:']
+        lines += [f'        return empty_next({slot})']
         ring = [other for other, gap in enumerate(distance[slot]) if gap == 2]
         axes = [links[step][i][0] for i, (step, _, _) in enumerate(neighbors)]
         diagonals = [links[step][(i + 1) % 4][0] for i, (step, _, _) in enumerate(neighbors)]
         roles = axes + diagonals
         assert set(roles) == set(ring)
         args = ', '.join(f'eta_{other}' for other in roles)
-        lines += [f'    sector = ring_family(t, {args})', '    if sector >= 0:',
-                  f'        direction, step = STEPS[{slot}][sector]', '        move(direction)', '        return step',
-                  f'    return choose({slot}, t)', '', '']
+        exits = ', '.join(f'{direction}, {step}' for step, direction, _ in neighbors)
+        lines += [f'    return ring_family(t, {args}, {slot}, {exits})', '', '']
 
 
 def emit_dense(lines, order, count, ahead):
@@ -245,9 +328,22 @@ def emit_dense(lines, order, count, ahead):
 
 
 def generate(params, template):
-    defaults = dict(eta=0.84, warm_cells=21, fertilizer=14, chain_threshold=93,
-                    frontload=1, dense_count=12, early_water=0.35, warm_water=0.55,
-                    time='未取得', waves=52, lookahead=0.1, unguarded_warm=True, zero_due=True)
+    defaults = dict(
+        eta=0.84,
+        warm_cells=21,
+        early_water=0.35,
+        warm_water=0.55,
+        waves=52,
+        frontload=1,
+        fertilizer=14,
+        chain_threshold=93,
+        dense_count=12,
+        lookahead=0.1,
+        unguarded_warm=True,
+        zero_due=True,
+        time='未取得',
+        quota_curve=1,
+    )
     if template is not None or set(params) - defaults.keys():
         raise ValueError('南瓜生成器仅接受已知的配方参数')
     p = defaults | params
@@ -262,8 +358,11 @@ def generate(params, template):
     infection_limit = (waves * YIELD - TARGET) // 1536
     if waves not in (51, 52):
         raise ValueError('单机南瓜仅支持 51 或 52 波次')
-    quota = [min(infection_limit, 5 + p['frontload'] + (infection_limit - 5) * wave // (waves - 1))
+    # Release the budget earlier in sparse waves, while keeping the final yield above TARGET.
+    quota = [min(infection_limit, 5 + p['frontload'] + ((infection_limit - 5) * wave // (waves - 1)
+                 if p['quota_curve'] == 1 else int((infection_limit - 5) * (wave / (waves - 1)) ** p['quota_curve'])))
              for wave in range(waves)]
+    quota[-1] = infection_limit
     ring = [(x, y) for y in range(SIZE)
             for x in (range(SIZE) if y % 2 == 0 else range(SIZE - 1, -1, -1))]
     loop = [''] * CELLS
@@ -408,12 +507,24 @@ def generate(params, template):
         for name, threshold in [('early', p['early_water']), ('warm', p['warm_water'])]:
             start = lines.index(f'def place_{name}():') + 1
             lines[start:start + 1] = [f'    if get_water() < {threshold}:', '        use_item(Items.Water, 4)']
+    if p['unguarded_warm']:
+        start = lines.index('def place_repair():')
+        lines[start:start + 5] = ['place_repair = place_cold']
+        lines.insert(lines.index('    global tried_edge'), '    global place_repair')
+        start = lines.index('    wave = 0') + 1
+        lines.insert(start, '    place_repair = place_cold')
+        at = lines.index('        wave += 1') + 1
+        lines[at:at] = ['        if wave == 1:', '            place_repair = place_warm']
     lines += ['', '']
     ahead = f't + {p["lookahead"]}' if p['lookahead'] else 't'
     lines += emit_tuple('DIST', [repr(tuple(row)) for row in costs])
     lines += dedent(f'''
         def choose(pos, t):
-            if len(unc) <= 6:
+            count = len(unc)
+            if count == 1:
+                for nearest in unc:
+                    break
+            elif count <= 6:
                 nearest = nearest_active(pos, t)
             else:
                 nearest = ordered_target(pos, t)
@@ -427,14 +538,15 @@ def generate(params, template):
             return step
 
         def nearest_active(pos, t):
+            cutoff = {ahead}
             row = DIST[pos]
             best = 10000
             nearest = -1
             for other in unc:
                 rank = row[other]
-                if DUE[other]() > {ahead}:
+                if DUE[other]() > cutoff:
                     rank += 1000
-                if rank < best or (rank == best and other < nearest):
+                if rank < best:
                     best = rank
                     nearest = other
             return nearest
@@ -442,14 +554,14 @@ def generate(params, template):
     lines += ['', '']
     lines += dedent(f'''
         def ordered_target(pos, t):
+            cutoff = {ahead}
             nearest = -1
-            row = FIRST[pos]
             for other in ORDER[pos]:
                 if other not in unc:
                     continue
                 if nearest < 0:
                     nearest = other
-                if DUE[other]() <= {ahead}:
+                if DUE[other]() <= cutoff:
                     nearest = other
                     break
     ''').strip('\n').splitlines()
@@ -460,7 +572,7 @@ def generate(params, template):
         lines.extend(['', ''])
         emit_dense(lines, order, p['dense_count'], ahead)
     lines += ['', '']
-    lines += dedent('''
+    lines += dedent(f'''
         def empty_next(pos):
             if not tried_edge:
                 direction = BORDER[get_pos_x() + 8 * get_pos_y()]
@@ -481,15 +593,18 @@ def generate(params, template):
             global tried_edge
             global unc
             pos = 63
+            origin_x = (get_pos_x() - {cells[-1][0]}) % 8
+            origin_y = (get_pos_y() - {cells[-1][1]}) % 8
+            edges = EDGE_TABLE[origin_x + 8 * origin_y]
             while True:
-                direction = SEAM[get_pos_x() + 8 * get_pos_y()]
-                if direction != None:
+                direction = edges[pos]
+                if direction:
                     key = measure()
                     if key != None and key == measure(direction) and can_harvest():
                         harvest()
                         for slot in unc:
                             RESET[slot]()
-                        unc = {}
+                        unc = {{}}
                         return
                     if not unc:
     ''').splitlines()
@@ -502,22 +617,11 @@ def generate(params, template):
     lines += ['SCAN = (' + ', '.join(f'scan_{i}' for i in range(CELLS)) + ')', '', '']
     emit_forward_sowing(lines, links, moves, p, cold=True)
     emit_forward_sowing(lines, links, moves, p)
-    lines[lines.index('    pos = 63') + 1:lines.index('    pos = 63') + 1] = [
-        f'    origin_x = (get_pos_x() - {cells[-1][0]}) % 8',
-        f'    origin_y = (get_pos_y() - {cells[-1][1]}) % 8',
-        '    edges, borders = EDGE_TABLE[origin_x + 8 * origin_y]']
-    lines[lines.index('        direction = SEAM[get_pos_x() + 8 * get_pos_y()]')] = '        direction = edges[pos]'
-    lines[lines.index('    if not tried_edge:') + 1] = '        direction = borders[pos]'
-    lines[lines.index('def empty_next(pos):')] = 'def empty_next(pos, borders):'
-    for i, line in enumerate(lines):
-        if 'return empty_next(' in line or 'def scan_' in line or 'pos = SCAN[pos]' in line:
-            lines[i] = line[:line.rindex(')')] + ', borders' + line[line.rindex(')'):]
     table = []
     for y in range(SIZE):
         for x in range(SIZE):
             row = [((x + dx) % SIZE) + SIZE * ((y + dy) % SIZE) for dx, dy in cells]
-            table.append('((' + ', '.join(edges[i] for i in row) + '), ('
-                         + ', '.join(towards[i] for i in row) + '))')
+            table.append('(' + ', '.join(edges[i] for i in row) + ')')
     lines += emit_tuple('EDGE_TABLE', table)
     lines += ['if __name__ == "__main__":', '    lb_pumpkins_single()']
     source = '\n'.join(lines) + '\n'

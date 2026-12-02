@@ -2539,6 +2539,14 @@
           "commit": "6989d65",
           "time_tag": "6m14.708s",
           "message": "8×8 转置螺旋、冷暖波沿途补苗与接缝索引（20轮默认游戏随机，后续复测6:13.626）"
+        },
+        {
+          "file": "20261202_v12_6m08.664s_477a704.py",
+          "path": "references/leaderboard_history/lb_pumpkins_single/20261202_v12_6m08.664s_477a704.py",
+          "date": "2026-12-02",
+          "commit": "477a704",
+          "time_tag": "6m08.664s",
+          "message": "前向绕路补苗与二阶最大覆盖回访（20轮默认游戏随机）"
         }
       ],
       "rejected": [

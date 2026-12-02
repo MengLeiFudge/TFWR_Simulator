@@ -9,12 +9,14 @@ def lb_pumpkins_single():
     global spent
     global repairs
     global wave
+    global place_repair
     global tried_edge
     set_world_size(8)
     clear()
     spent = 0
     repairs = 0
     wave = 0
+    place_repair = place_cold
     while num_items(Items.Pumpkin) < 10000000:
         cap = QUOTA[wave]
         tried_edge = False
@@ -24,11 +26,13 @@ def lb_pumpkins_single():
             sow_warm()
         finish()
         wave += 1
+        if wave == 1:
+            place_repair = place_warm
 
 
 ETA = 0.84
 NEVER = 1000000000
-QUOTA = (6, 8, 11, 14, 16, 19, 22, 25, 27, 30, 33, 36, 38, 41, 44, 47, 49, 52, 55, 58, 60, 63, 66, 69, 71, 74, 77, 80, 82, 85, 88, 91, 93, 96, 99, 102, 104, 107, 110, 113, 115, 118, 121, 124, 126, 129, 132, 135, 137, 140, 143, 145)
+QUOTA = (6, 22, 29, 35, 40, 45, 49, 52, 56, 59, 63, 66, 69, 72, 74, 77, 79, 82, 84, 87, 89, 91, 94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 119, 121, 123, 125, 126, 128, 130, 131, 133, 135, 136, 138, 139, 141, 142, 144, 145)
 PUMPKIN = Entities.Pumpkin
 DEAD = Entities.Dead_Pumpkin
 unc = {}
@@ -1102,11 +1106,7 @@ def place_warm():
         use_item(Items.Water, 4)
     plant(PUMPKIN)
 
-def place_repair():
-    if wave == 0:
-        place_cold()
-    else:
-        place_warm()
+place_repair = place_cold
 
 
 def force(slot):
@@ -1232,7 +1232,11 @@ DIST = (
 )
 
 def choose(pos, t):
-    if len(unc) <= 6:
+    count = len(unc)
+    if count == 1:
+        for nearest in unc:
+            break
+    elif count <= 6:
         nearest = nearest_active(pos, t)
     else:
         nearest = DENSE[pos](pos, t)
@@ -1246,28 +1250,29 @@ def choose(pos, t):
     return step
 
 def nearest_active(pos, t):
+    cutoff = t + 0.1
     row = DIST[pos]
     best = 10000
     nearest = -1
     for other in unc:
         rank = row[other]
-        if DUE[other]() > t + 0.1:
+        if DUE[other]() > cutoff:
             rank += 1000
-        if rank < best or (rank == best and other < nearest):
+        if rank < best:
             best = rank
             nearest = other
     return nearest
 
 
 def ordered_target(pos, t):
+    cutoff = t + 0.1
     nearest = -1
-    row = FIRST[pos]
     for other in ORDER[pos]:
         if other not in unc:
             continue
         if nearest < 0:
             nearest = other
-        if DUE[other]() <= t + 0.1:
+        if DUE[other]() <= cutoff:
             nearest = other
             break
     return nearest
@@ -1646,9 +1651,9 @@ DENSE = (ordered_target, ordered_target, ordered_target, ordered_target, ordered
 
 
 
-def empty_next(pos, borders):
+def empty_next(pos):
     if not tried_edge:
-        direction = borders[pos]
+        direction = BORDER[get_pos_x() + 8 * get_pos_y()]
         if direction == East:
             d, step = STEPS[pos][0]
         elif direction == North:
@@ -1668,10 +1673,10 @@ def finish():
     pos = 63
     origin_x = (get_pos_x() - 5) % 8
     origin_y = (get_pos_y() - 4) % 8
-    edges, borders = EDGE_TABLE[origin_x + 8 * origin_y]
+    edges = EDGE_TABLE[origin_x + 8 * origin_y]
     while True:
         direction = edges[pos]
-        if direction != None:
+        if direction:
             key = measure()
             if key != None and key == measure(direction) and can_harvest():
                 harvest()
@@ -1681,7 +1686,7 @@ def finish():
                 return
             if not unc:
                 tried_edge = True
-        pos = SCAN[pos](get_time(), borders)
+        pos = SCAN[pos](get_time())
 
 
 def reset_0():
@@ -1943,115 +1948,98 @@ def reset_63():
 RESET = (reset_0, reset_1, reset_2, reset_3, reset_4, reset_5, reset_6, reset_7, reset_8, reset_9, reset_10, reset_11, reset_12, reset_13, reset_14, reset_15, reset_16, reset_17, reset_18, reset_19, reset_20, reset_21, reset_22, reset_23, reset_24, reset_25, reset_26, reset_27, reset_28, reset_29, reset_30, reset_31, reset_32, reset_33, reset_34, reset_35, reset_36, reset_37, reset_38, reset_39, reset_40, reset_41, reset_42, reset_43, reset_44, reset_45, reset_46, reset_47, reset_48, reset_49, reset_50, reset_51, reset_52, reset_53, reset_54, reset_55, reset_56, reset_57, reset_58, reset_59, reset_60, reset_61, reset_62, reset_63)
 
 
-def ring_family(t, a0, a1, a2, a3, a4, a5, a6, a7):
+def ring_family(t, a0, a1, a2, a3, a4, a5, a6, a7, pos, d0, q0, d1, q1, d2, q2, d3, q3):
     if a4 <= t:
         if a0 <= t:
             if a5 <= t:
-                if a7 <= t:
-                    return 0
                 if a1 <= t:
-                    return 1
+                    move(d1)
+                    return q1
                 if a2 <= t:
                     if a6 <= t:
-                        return 2
-                    return 0
-                return 0
-            return 0
-        if a5 <= t:
+                        move(d2)
+                        return q2
+                    move(d0)
+                    return q0
+                move(d0)
+                return q0
+            move(d0)
+            return q0
+        if a6 <= t:
+            if a3 <= t:
+                if a5 <= t:
+                    if a1 <= t:
+                        move(d1)
+                        return q1
+                    if a2 <= t:
+                        move(d2)
+                        return q2
+                    move(d3)
+                    return q3
+                move(d3)
+                return q3
             if a1 <= t:
-                return 1
-            if a6 <= t:
+                move(d1)
+                return q1
+            if a7 <= t:
                 if a2 <= t:
-                    return 2
-                if a7 <= t:
-                    if a3 <= t:
-                        return 3
-                    return 0
-                return 1
-            if a7 <= t:
-                return 0
-            return 1
+                    move(d2)
+                    return q2
+                move(d0)
+                return q0
+            move(d2)
+            return q2
         if a7 <= t:
-            if a3 <= t:
-                if a6 <= t:
-                    return 3
-                return 0
-            return 0
-        if a1 <= t:
-            return 1
-        if a6 <= t:
-            if a2 <= t:
-                return 2
-            if a3 <= t:
-                return 3
-            return 0
-        return 0
+            if a1 <= t:
+                move(d1)
+                return q1
+            move(d0)
+            return q0
+        move(d1)
+        return q1
     if a5 <= t:
-        if a6 <= t:
-            if a2 <= t:
-                return 2
-            if a7 <= t:
-                if a3 <= t:
-                    return 3
-                if a0 <= t:
-                    return 0
-                if a1 <= t:
-                    return 1
-                return 2
-            if a1 <= t:
-                return 1
-            return 2
-        if a0 <= t:
-            if a7 <= t:
-                return 0
-            if a1 <= t:
-                return 1
-            if a2 <= t:
-                return 2
-            return 0
-        if a1 <= t:
-            return 1
         if a2 <= t:
-            return 2
-        if a7 <= t:
+            move(d2)
+            return q2
+        if min(a6, a7) <= t:
             if a3 <= t:
-                return 3
-            return 0
-        return 1
-    if a6 <= t:
-        if a2 <= t:
-            if a7 <= t:
-                if a3 <= t:
-                    return 3
-                if a0 <= t:
-                    return 0
-                return 2
-            return 2
-        if a3 <= t:
-            return 3
-        if a0 <= t:
-            return 0
-        if a7 <= t:
-            return 3
-        if a1 <= t:
-            return 1
-        return 2
-    if a0 <= t:
-        return 0
-    if a7 <= t:
-        if a3 <= t:
-            return 3
-        return 0
-    if a1 <= t:
-        return 1
-    if a2 <= t:
-        return 2
+                move(d3)
+                return q3
+            if a6 <= t:
+                move(d2)
+                return q2
+            if a0 <= t:
+                move(d0)
+                return q0
+            move(d1)
+            return q1
+        move(d1)
+        return q1
     if a3 <= t:
-        return 3
-    return -1
+        move(d3)
+        return q3
+    if a0 <= t:
+        if a2 <= t:
+            if a6 <= t:
+                move(d2)
+                return q2
+            move(d0)
+            return q0
+        move(d0)
+        return q0
+    if a2 <= t:
+        move(d2)
+        return q2
+    if min(a6, a7) <= t:
+        move(d3)
+        return q3
+    if a1 <= t:
+        move(d1)
+        return q1
+    return choose(pos, t)
 
 
-def scan_0(t, borders):
+def scan_0(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(1, East)
     if eta_1 <= t:
@@ -2071,16 +2059,11 @@ def scan_0(t, borders):
     if 0 in unc:
         service(0)
     if not unc:
-        return empty_next(0, borders)
-    sector = ring_family(t, eta_10, eta_22, eta_18, eta_14, eta_8, eta_6, eta_4, eta_2)
-    if sector >= 0:
-        direction, step = STEPS[0][sector]
-        move(direction)
-        return step
-    return choose(0, t)
+        return empty_next(0)
+    return ring_family(t, eta_10, eta_22, eta_18, eta_14, eta_8, eta_6, eta_4, eta_2, 0, East, 1, North, 7, West, 5, South, 3)
 
 
-def scan_1(t, borders):
+def scan_1(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(10, East)
     if eta_10 <= t:
@@ -2100,16 +2083,11 @@ def scan_1(t, borders):
     if 1 in unc:
         service(1)
     if not unc:
-        return empty_next(1, borders)
-    sector = ring_family(t, eta_27, eta_23, eta_5, eta_13, eta_9, eta_7, eta_3, eta_11)
-    if sector >= 0:
-        direction, step = STEPS[1][sector]
-        move(direction)
-        return step
-    return choose(1, t)
+        return empty_next(1)
+    return ring_family(t, eta_27, eta_23, eta_5, eta_13, eta_9, eta_7, eta_3, eta_11, 1, East, 10, North, 8, West, 0, South, 2)
 
 
-def scan_2(t, borders):
+def scan_2(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(11, East)
     if eta_11 <= t:
@@ -2129,16 +2107,11 @@ def scan_2(t, borders):
     if 2 in unc:
         service(2)
     if not unc:
-        return empty_next(2, borders)
-    sector = ring_family(t, eta_28, eta_8, eta_4, eta_32, eta_10, eta_0, eta_14, eta_12)
-    if sector >= 0:
-        direction, step = STEPS[2][sector]
-        move(direction)
-        return step
-    return choose(2, t)
+        return empty_next(2)
+    return ring_family(t, eta_28, eta_8, eta_4, eta_32, eta_10, eta_0, eta_14, eta_12, 2, East, 11, North, 1, West, 3, South, 13)
 
 
-def scan_3(t, borders):
+def scan_3(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(2, East)
     if eta_2 <= t:
@@ -2158,16 +2131,11 @@ def scan_3(t, borders):
     if 3 in unc:
         service(3)
     if not unc:
-        return empty_next(3, borders)
-    sector = ring_family(t, eta_11, eta_7, eta_17, eta_33, eta_1, eta_5, eta_15, eta_13)
-    if sector >= 0:
-        direction, step = STEPS[3][sector]
-        move(direction)
-        return step
-    return choose(3, t)
+        return empty_next(3)
+    return ring_family(t, eta_11, eta_7, eta_17, eta_33, eta_1, eta_5, eta_15, eta_13, 3, East, 2, North, 0, West, 4, South, 14)
 
 
-def scan_4(t, borders):
+def scan_4(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(3, East)
     if eta_3 <= t:
@@ -2187,16 +2155,11 @@ def scan_4(t, borders):
     if 4 in unc:
         service(4)
     if not unc:
-        return empty_next(4, borders)
-    sector = ring_family(t, eta_2, eta_6, eta_38, eta_34, eta_0, eta_18, eta_16, eta_14)
-    if sector >= 0:
-        direction, step = STEPS[4][sector]
-        move(direction)
-        return step
-    return choose(4, t)
+        return empty_next(4)
+    return ring_family(t, eta_2, eta_6, eta_38, eta_34, eta_0, eta_18, eta_16, eta_14, 4, East, 3, North, 5, West, 17, South, 15)
 
 
-def scan_5(t, borders):
+def scan_5(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(0, East)
     if eta_0 <= t:
@@ -2216,16 +2179,11 @@ def scan_5(t, borders):
     if 5 in unc:
         service(5)
     if not unc:
-        return empty_next(5, borders)
-    sector = ring_family(t, eta_1, eta_21, eta_39, eta_15, eta_7, eta_19, eta_17, eta_3)
-    if sector >= 0:
-        direction, step = STEPS[5][sector]
-        move(direction)
-        return step
-    return choose(5, t)
+        return empty_next(5)
+    return ring_family(t, eta_1, eta_21, eta_39, eta_15, eta_7, eta_19, eta_17, eta_3, 5, East, 0, North, 6, West, 18, South, 4)
 
 
-def scan_6(t, borders):
+def scan_6(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(7, East)
     if eta_7 <= t:
@@ -2245,16 +2203,11 @@ def scan_6(t, borders):
     if 6 in unc:
         service(6)
     if not unc:
-        return empty_next(6, borders)
-    sector = ring_family(t, eta_8, eta_44, eta_40, eta_4, eta_22, eta_20, eta_18, eta_0)
-    if sector >= 0:
-        direction, step = STEPS[6][sector]
-        move(direction)
-        return step
-    return choose(6, t)
+        return empty_next(6)
+    return ring_family(t, eta_8, eta_44, eta_40, eta_4, eta_22, eta_20, eta_18, eta_0, 6, East, 7, North, 21, West, 19, South, 5)
 
 
-def scan_7(t, borders):
+def scan_7(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(8, East)
     if eta_8 <= t:
@@ -2274,16 +2227,11 @@ def scan_7(t, borders):
     if 7 in unc:
         service(7)
     if not unc:
-        return empty_next(7, borders)
-    sector = ring_family(t, eta_9, eta_45, eta_19, eta_3, eta_23, eta_21, eta_5, eta_1)
-    if sector >= 0:
-        direction, step = STEPS[7][sector]
-        move(direction)
-        return step
-    return choose(7, t)
+        return empty_next(7)
+    return ring_family(t, eta_9, eta_45, eta_19, eta_3, eta_23, eta_21, eta_5, eta_1, 7, East, 8, North, 22, West, 6, South, 0)
 
 
-def scan_8(t, borders):
+def scan_8(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(9, East)
     if eta_9 <= t:
@@ -2303,16 +2251,11 @@ def scan_8(t, borders):
     if 8 in unc:
         service(8)
     if not unc:
-        return empty_next(8, borders)
-    sector = ring_family(t, eta_26, eta_46, eta_6, eta_2, eta_24, eta_22, eta_0, eta_10)
-    if sector >= 0:
-        direction, step = STEPS[8][sector]
-        move(direction)
-        return step
-    return choose(8, t)
+        return empty_next(8)
+    return ring_family(t, eta_26, eta_46, eta_6, eta_2, eta_24, eta_22, eta_0, eta_10, 8, East, 9, North, 23, West, 7, South, 1)
 
 
-def scan_9(t, borders):
+def scan_9(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(26, East)
     if eta_26 <= t:
@@ -2332,16 +2275,11 @@ def scan_9(t, borders):
     if 9 in unc:
         service(9)
     if not unc:
-        return empty_next(9, borders)
-    sector = ring_family(t, eta_51, eta_47, eta_7, eta_11, eta_25, eta_23, eta_1, eta_27)
-    if sector >= 0:
-        direction, step = STEPS[9][sector]
-        move(direction)
-        return step
-    return choose(9, t)
+        return empty_next(9)
+    return ring_family(t, eta_51, eta_47, eta_7, eta_11, eta_25, eta_23, eta_1, eta_27, 9, East, 26, North, 24, West, 8, South, 10)
 
 
-def scan_10(t, borders):
+def scan_10(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(27, East)
     if eta_27 <= t:
@@ -2361,16 +2299,11 @@ def scan_10(t, borders):
     if 10 in unc:
         service(10)
     if not unc:
-        return empty_next(10, borders)
-    sector = ring_family(t, eta_52, eta_24, eta_0, eta_12, eta_26, eta_8, eta_2, eta_28)
-    if sector >= 0:
-        direction, step = STEPS[10][sector]
-        move(direction)
-        return step
-    return choose(10, t)
+        return empty_next(10)
+    return ring_family(t, eta_52, eta_24, eta_0, eta_12, eta_26, eta_8, eta_2, eta_28, 10, East, 27, North, 9, West, 1, South, 11)
 
 
-def scan_11(t, borders):
+def scan_11(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(28, East)
     if eta_28 <= t:
@@ -2390,16 +2323,11 @@ def scan_11(t, borders):
     if 11 in unc:
         service(11)
     if not unc:
-        return empty_next(11, borders)
-    sector = ring_family(t, eta_53, eta_9, eta_3, eta_31, eta_27, eta_1, eta_13, eta_29)
-    if sector >= 0:
-        direction, step = STEPS[11][sector]
-        move(direction)
-        return step
-    return choose(11, t)
+        return empty_next(11)
+    return ring_family(t, eta_53, eta_9, eta_3, eta_31, eta_27, eta_1, eta_13, eta_29, 11, East, 28, North, 10, West, 2, South, 12)
 
 
-def scan_12(t, borders):
+def scan_12(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(29, East)
     if eta_29 <= t:
@@ -2419,16 +2347,11 @@ def scan_12(t, borders):
     if 12 in unc:
         service(12)
     if not unc:
-        return empty_next(12, borders)
-    sector = ring_family(t, eta_54, eta_10, eta_14, eta_58, eta_28, eta_2, eta_32, eta_30)
-    if sector >= 0:
-        direction, step = STEPS[12][sector]
-        move(direction)
-        return step
-    return choose(12, t)
+        return empty_next(12)
+    return ring_family(t, eta_54, eta_10, eta_14, eta_58, eta_28, eta_2, eta_32, eta_30, 12, East, 29, North, 11, West, 13, South, 31)
 
 
-def scan_13(t, borders):
+def scan_13(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(12, East)
     if eta_12 <= t:
@@ -2448,16 +2371,11 @@ def scan_13(t, borders):
     if 13 in unc:
         service(13)
     if not unc:
-        return empty_next(13, borders)
-    sector = ring_family(t, eta_29, eta_1, eta_15, eta_59, eta_11, eta_3, eta_33, eta_31)
-    if sector >= 0:
-        direction, step = STEPS[13][sector]
-        move(direction)
-        return step
-    return choose(13, t)
+        return empty_next(13)
+    return ring_family(t, eta_29, eta_1, eta_15, eta_59, eta_11, eta_3, eta_33, eta_31, 13, East, 12, North, 2, West, 14, South, 32)
 
 
-def scan_14(t, borders):
+def scan_14(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(13, East)
     if eta_13 <= t:
@@ -2477,16 +2395,11 @@ def scan_14(t, borders):
     if 14 in unc:
         service(14)
     if not unc:
-        return empty_next(14, borders)
-    sector = ring_family(t, eta_12, eta_0, eta_16, eta_60, eta_2, eta_4, eta_34, eta_32)
-    if sector >= 0:
-        direction, step = STEPS[14][sector]
-        move(direction)
-        return step
-    return choose(14, t)
+        return empty_next(14)
+    return ring_family(t, eta_12, eta_0, eta_16, eta_60, eta_2, eta_4, eta_34, eta_32, 14, East, 13, North, 3, West, 15, South, 33)
 
 
-def scan_15(t, borders):
+def scan_15(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(14, East)
     if eta_14 <= t:
@@ -2506,16 +2419,11 @@ def scan_15(t, borders):
     if 15 in unc:
         service(15)
     if not unc:
-        return empty_next(15, borders)
-    sector = ring_family(t, eta_13, eta_5, eta_37, eta_61, eta_3, eta_17, eta_35, eta_33)
-    if sector >= 0:
-        direction, step = STEPS[15][sector]
-        move(direction)
-        return step
-    return choose(15, t)
+        return empty_next(15)
+    return ring_family(t, eta_13, eta_5, eta_37, eta_61, eta_3, eta_17, eta_35, eta_33, 15, East, 14, North, 4, West, 16, South, 34)
 
 
-def scan_16(t, borders):
+def scan_16(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(15, East)
     if eta_15 <= t:
@@ -2535,16 +2443,11 @@ def scan_16(t, borders):
     if 16 in unc:
         service(16)
     if not unc:
-        return empty_next(16, borders)
-    sector = ring_family(t, eta_14, eta_18, eta_54, eta_62, eta_4, eta_38, eta_36, eta_34)
-    if sector >= 0:
-        direction, step = STEPS[16][sector]
-        move(direction)
-        return step
-    return choose(16, t)
+        return empty_next(16)
+    return ring_family(t, eta_14, eta_18, eta_54, eta_62, eta_4, eta_38, eta_36, eta_34, 16, East, 15, North, 17, West, 37, South, 35)
 
 
-def scan_17(t, borders):
+def scan_17(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(4, East)
     if eta_4 <= t:
@@ -2564,16 +2467,11 @@ def scan_17(t, borders):
     if 17 in unc:
         service(17)
     if not unc:
-        return empty_next(17, borders)
-    sector = ring_family(t, eta_3, eta_19, eta_53, eta_35, eta_5, eta_39, eta_37, eta_15)
-    if sector >= 0:
-        direction, step = STEPS[17][sector]
-        move(direction)
-        return step
-    return choose(17, t)
+        return empty_next(17)
+    return ring_family(t, eta_3, eta_19, eta_53, eta_35, eta_5, eta_39, eta_37, eta_15, 17, East, 4, North, 18, West, 38, South, 16)
 
 
-def scan_18(t, borders):
+def scan_18(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(5, East)
     if eta_5 <= t:
@@ -2593,16 +2491,11 @@ def scan_18(t, borders):
     if 18 in unc:
         service(18)
     if not unc:
-        return empty_next(18, borders)
-    sector = ring_family(t, eta_0, eta_20, eta_52, eta_16, eta_6, eta_40, eta_38, eta_4)
-    if sector >= 0:
-        direction, step = STEPS[18][sector]
-        move(direction)
-        return step
-    return choose(18, t)
+        return empty_next(18)
+    return ring_family(t, eta_0, eta_20, eta_52, eta_16, eta_6, eta_40, eta_38, eta_4, 18, East, 5, North, 19, West, 39, South, 17)
 
 
-def scan_19(t, borders):
+def scan_19(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(6, East)
     if eta_6 <= t:
@@ -2622,16 +2515,11 @@ def scan_19(t, borders):
     if 19 in unc:
         service(19)
     if not unc:
-        return empty_next(19, borders)
-    sector = ring_family(t, eta_7, eta_43, eta_51, eta_17, eta_21, eta_41, eta_39, eta_5)
-    if sector >= 0:
-        direction, step = STEPS[19][sector]
-        move(direction)
-        return step
-    return choose(19, t)
+        return empty_next(19)
+    return ring_family(t, eta_7, eta_43, eta_51, eta_17, eta_21, eta_41, eta_39, eta_5, 19, East, 6, North, 20, West, 40, South, 18)
 
 
-def scan_20(t, borders):
+def scan_20(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(21, East)
     if eta_21 <= t:
@@ -2651,16 +2539,11 @@ def scan_20(t, borders):
     if 20 in unc:
         service(20)
     if not unc:
-        return empty_next(20, borders)
-    sector = ring_family(t, eta_22, eta_62, eta_50, eta_18, eta_44, eta_42, eta_40, eta_6)
-    if sector >= 0:
-        direction, step = STEPS[20][sector]
-        move(direction)
-        return step
-    return choose(20, t)
+        return empty_next(20)
+    return ring_family(t, eta_22, eta_62, eta_50, eta_18, eta_44, eta_42, eta_40, eta_6, 20, East, 21, North, 43, West, 41, South, 19)
 
 
-def scan_21(t, borders):
+def scan_21(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(22, East)
     if eta_22 <= t:
@@ -2680,16 +2563,11 @@ def scan_21(t, borders):
     if 21 in unc:
         service(21)
     if not unc:
-        return empty_next(21, borders)
-    sector = ring_family(t, eta_23, eta_61, eta_41, eta_5, eta_45, eta_43, eta_19, eta_7)
-    if sector >= 0:
-        direction, step = STEPS[21][sector]
-        move(direction)
-        return step
-    return choose(21, t)
+        return empty_next(21)
+    return ring_family(t, eta_23, eta_61, eta_41, eta_5, eta_45, eta_43, eta_19, eta_7, 21, East, 22, North, 44, West, 20, South, 6)
 
 
-def scan_22(t, borders):
+def scan_22(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(23, East)
     if eta_23 <= t:
@@ -2709,16 +2587,11 @@ def scan_22(t, borders):
     if 22 in unc:
         service(22)
     if not unc:
-        return empty_next(22, borders)
-    sector = ring_family(t, eta_24, eta_60, eta_20, eta_0, eta_46, eta_44, eta_6, eta_8)
-    if sector >= 0:
-        direction, step = STEPS[22][sector]
-        move(direction)
-        return step
-    return choose(22, t)
+        return empty_next(22)
+    return ring_family(t, eta_24, eta_60, eta_20, eta_0, eta_46, eta_44, eta_6, eta_8, 22, East, 23, North, 45, West, 21, South, 7)
 
 
-def scan_23(t, borders):
+def scan_23(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(24, East)
     if eta_24 <= t:
@@ -2738,16 +2611,11 @@ def scan_23(t, borders):
     if 23 in unc:
         service(23)
     if not unc:
-        return empty_next(23, borders)
-    sector = ring_family(t, eta_25, eta_59, eta_21, eta_1, eta_47, eta_45, eta_7, eta_9)
-    if sector >= 0:
-        direction, step = STEPS[23][sector]
-        move(direction)
-        return step
-    return choose(23, t)
+        return empty_next(23)
+    return ring_family(t, eta_25, eta_59, eta_21, eta_1, eta_47, eta_45, eta_7, eta_9, 23, East, 24, North, 46, West, 22, South, 8)
 
 
-def scan_24(t, borders):
+def scan_24(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(25, East)
     if eta_25 <= t:
@@ -2767,16 +2635,11 @@ def scan_24(t, borders):
     if 24 in unc:
         service(24)
     if not unc:
-        return empty_next(24, borders)
-    sector = ring_family(t, eta_50, eta_58, eta_22, eta_10, eta_48, eta_46, eta_8, eta_26)
-    if sector >= 0:
-        direction, step = STEPS[24][sector]
-        move(direction)
-        return step
-    return choose(24, t)
+        return empty_next(24)
+    return ring_family(t, eta_50, eta_58, eta_22, eta_10, eta_48, eta_46, eta_8, eta_26, 24, East, 25, North, 47, West, 23, South, 9)
 
 
-def scan_25(t, borders):
+def scan_25(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(50, East)
     if eta_50 <= t:
@@ -2796,16 +2659,11 @@ def scan_25(t, borders):
     if 25 in unc:
         service(25)
     if not unc:
-        return empty_next(25, borders)
-    sector = ring_family(t, eta_41, eta_57, eta_23, eta_27, eta_49, eta_47, eta_9, eta_51)
-    if sector >= 0:
-        direction, step = STEPS[25][sector]
-        move(direction)
-        return step
-    return choose(25, t)
+        return empty_next(25)
+    return ring_family(t, eta_41, eta_57, eta_23, eta_27, eta_49, eta_47, eta_9, eta_51, 25, East, 50, North, 48, West, 24, South, 26)
 
 
-def scan_26(t, borders):
+def scan_26(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(51, East)
     if eta_51 <= t:
@@ -2825,16 +2683,11 @@ def scan_26(t, borders):
     if 26 in unc:
         service(26)
     if not unc:
-        return empty_next(26, borders)
-    sector = ring_family(t, eta_40, eta_48, eta_8, eta_28, eta_50, eta_24, eta_10, eta_52)
-    if sector >= 0:
-        direction, step = STEPS[26][sector]
-        move(direction)
-        return step
-    return choose(26, t)
+        return empty_next(26)
+    return ring_family(t, eta_40, eta_48, eta_8, eta_28, eta_50, eta_24, eta_10, eta_52, 26, East, 51, North, 25, West, 9, South, 27)
 
 
-def scan_27(t, borders):
+def scan_27(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(52, East)
     if eta_52 <= t:
@@ -2854,16 +2707,11 @@ def scan_27(t, borders):
     if 27 in unc:
         service(27)
     if not unc:
-        return empty_next(27, borders)
-    sector = ring_family(t, eta_39, eta_25, eta_1, eta_29, eta_51, eta_9, eta_11, eta_53)
-    if sector >= 0:
-        direction, step = STEPS[27][sector]
-        move(direction)
-        return step
-    return choose(27, t)
+        return empty_next(27)
+    return ring_family(t, eta_39, eta_25, eta_1, eta_29, eta_51, eta_9, eta_11, eta_53, 27, East, 52, North, 26, West, 10, South, 28)
 
 
-def scan_28(t, borders):
+def scan_28(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(53, East)
     if eta_53 <= t:
@@ -2883,16 +2731,11 @@ def scan_28(t, borders):
     if 28 in unc:
         service(28)
     if not unc:
-        return empty_next(28, borders)
-    sector = ring_family(t, eta_38, eta_26, eta_2, eta_30, eta_52, eta_10, eta_12, eta_54)
-    if sector >= 0:
-        direction, step = STEPS[28][sector]
-        move(direction)
-        return step
-    return choose(28, t)
+        return empty_next(28)
+    return ring_family(t, eta_38, eta_26, eta_2, eta_30, eta_52, eta_10, eta_12, eta_54, 28, East, 53, North, 27, West, 11, South, 29)
 
 
-def scan_29(t, borders):
+def scan_29(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(54, East)
     if eta_54 <= t:
@@ -2912,16 +2755,11 @@ def scan_29(t, borders):
     if 29 in unc:
         service(29)
     if not unc:
-        return empty_next(29, borders)
-    sector = ring_family(t, eta_37, eta_27, eta_13, eta_57, eta_53, eta_11, eta_31, eta_55)
-    if sector >= 0:
-        direction, step = STEPS[29][sector]
-        move(direction)
-        return step
-    return choose(29, t)
+        return empty_next(29)
+    return ring_family(t, eta_37, eta_27, eta_13, eta_57, eta_53, eta_11, eta_31, eta_55, 29, East, 54, North, 28, West, 12, South, 30)
 
 
-def scan_30(t, borders):
+def scan_30(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(55, East)
     if eta_55 <= t:
@@ -2941,16 +2779,11 @@ def scan_30(t, borders):
     if 30 in unc:
         service(30)
     if not unc:
-        return empty_next(30, borders)
-    sector = ring_family(t, eta_36, eta_28, eta_32, eta_48, eta_54, eta_12, eta_58, eta_56)
-    if sector >= 0:
-        direction, step = STEPS[30][sector]
-        move(direction)
-        return step
-    return choose(30, t)
+        return empty_next(30)
+    return ring_family(t, eta_36, eta_28, eta_32, eta_48, eta_54, eta_12, eta_58, eta_56, 30, East, 55, North, 29, West, 31, South, 57)
 
 
-def scan_31(t, borders):
+def scan_31(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(30, East)
     if eta_30 <= t:
@@ -2970,16 +2803,11 @@ def scan_31(t, borders):
     if 31 in unc:
         service(31)
     if not unc:
-        return empty_next(31, borders)
-    sector = ring_family(t, eta_55, eta_11, eta_33, eta_47, eta_29, eta_13, eta_59, eta_57)
-    if sector >= 0:
-        direction, step = STEPS[31][sector]
-        move(direction)
-        return step
-    return choose(31, t)
+        return empty_next(31)
+    return ring_family(t, eta_55, eta_11, eta_33, eta_47, eta_29, eta_13, eta_59, eta_57, 31, East, 30, North, 12, West, 32, South, 58)
 
 
-def scan_32(t, borders):
+def scan_32(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(31, East)
     if eta_31 <= t:
@@ -2999,16 +2827,11 @@ def scan_32(t, borders):
     if 32 in unc:
         service(32)
     if not unc:
-        return empty_next(32, borders)
-    sector = ring_family(t, eta_30, eta_2, eta_34, eta_46, eta_12, eta_14, eta_60, eta_58)
-    if sector >= 0:
-        direction, step = STEPS[32][sector]
-        move(direction)
-        return step
-    return choose(32, t)
+        return empty_next(32)
+    return ring_family(t, eta_30, eta_2, eta_34, eta_46, eta_12, eta_14, eta_60, eta_58, 32, East, 31, North, 13, West, 33, South, 59)
 
 
-def scan_33(t, borders):
+def scan_33(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(32, East)
     if eta_32 <= t:
@@ -3028,16 +2851,11 @@ def scan_33(t, borders):
     if 33 in unc:
         service(33)
     if not unc:
-        return empty_next(33, borders)
-    sector = ring_family(t, eta_31, eta_3, eta_35, eta_45, eta_13, eta_15, eta_61, eta_59)
-    if sector >= 0:
-        direction, step = STEPS[33][sector]
-        move(direction)
-        return step
-    return choose(33, t)
+        return empty_next(33)
+    return ring_family(t, eta_31, eta_3, eta_35, eta_45, eta_13, eta_15, eta_61, eta_59, 33, East, 32, North, 14, West, 34, South, 60)
 
 
-def scan_34(t, borders):
+def scan_34(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(33, East)
     if eta_33 <= t:
@@ -3057,16 +2875,11 @@ def scan_34(t, borders):
     if 34 in unc:
         service(34)
     if not unc:
-        return empty_next(34, borders)
-    sector = ring_family(t, eta_32, eta_4, eta_36, eta_44, eta_14, eta_16, eta_62, eta_60)
-    if sector >= 0:
-        direction, step = STEPS[34][sector]
-        move(direction)
-        return step
-    return choose(34, t)
+        return empty_next(34)
+    return ring_family(t, eta_32, eta_4, eta_36, eta_44, eta_14, eta_16, eta_62, eta_60, 34, East, 33, North, 15, West, 35, South, 61)
 
 
-def scan_35(t, borders):
+def scan_35(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(34, East)
     if eta_34 <= t:
@@ -3086,16 +2899,11 @@ def scan_35(t, borders):
     if 35 in unc:
         service(35)
     if not unc:
-        return empty_next(35, borders)
-    sector = ring_family(t, eta_33, eta_17, eta_55, eta_43, eta_15, eta_37, eta_63, eta_61)
-    if sector >= 0:
-        direction, step = STEPS[35][sector]
-        move(direction)
-        return step
-    return choose(35, t)
+        return empty_next(35)
+    return ring_family(t, eta_33, eta_17, eta_55, eta_43, eta_15, eta_37, eta_63, eta_61, 35, East, 34, North, 16, West, 36, South, 62)
 
 
-def scan_36(t, borders):
+def scan_36(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(35, East)
     if eta_35 <= t:
@@ -3115,16 +2923,11 @@ def scan_36(t, borders):
     if 36 in unc:
         service(36)
     if not unc:
-        return empty_next(36, borders)
-    sector = ring_family(t, eta_34, eta_38, eta_30, eta_42, eta_16, eta_54, eta_56, eta_62)
-    if sector >= 0:
-        direction, step = STEPS[36][sector]
-        move(direction)
-        return step
-    return choose(36, t)
+        return empty_next(36)
+    return ring_family(t, eta_34, eta_38, eta_30, eta_42, eta_16, eta_54, eta_56, eta_62, 36, East, 35, North, 37, West, 55, South, 63)
 
 
-def scan_37(t, borders):
+def scan_37(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(16, East)
     if eta_16 <= t:
@@ -3144,16 +2947,11 @@ def scan_37(t, borders):
     if 37 in unc:
         service(37)
     if not unc:
-        return empty_next(37, borders)
-    sector = ring_family(t, eta_15, eta_39, eta_29, eta_63, eta_17, eta_53, eta_55, eta_35)
-    if sector >= 0:
-        direction, step = STEPS[37][sector]
-        move(direction)
-        return step
-    return choose(37, t)
+        return empty_next(37)
+    return ring_family(t, eta_15, eta_39, eta_29, eta_63, eta_17, eta_53, eta_55, eta_35, 37, East, 16, North, 38, West, 54, South, 36)
 
 
-def scan_38(t, borders):
+def scan_38(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(17, East)
     if eta_17 <= t:
@@ -3173,16 +2971,11 @@ def scan_38(t, borders):
     if 38 in unc:
         service(38)
     if not unc:
-        return empty_next(38, borders)
-    sector = ring_family(t, eta_4, eta_40, eta_28, eta_36, eta_18, eta_52, eta_54, eta_16)
-    if sector >= 0:
-        direction, step = STEPS[38][sector]
-        move(direction)
-        return step
-    return choose(38, t)
+        return empty_next(38)
+    return ring_family(t, eta_4, eta_40, eta_28, eta_36, eta_18, eta_52, eta_54, eta_16, 38, East, 17, North, 39, West, 53, South, 37)
 
 
-def scan_39(t, borders):
+def scan_39(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(18, East)
     if eta_18 <= t:
@@ -3202,16 +2995,11 @@ def scan_39(t, borders):
     if 39 in unc:
         service(39)
     if not unc:
-        return empty_next(39, borders)
-    sector = ring_family(t, eta_5, eta_41, eta_27, eta_37, eta_19, eta_51, eta_53, eta_17)
-    if sector >= 0:
-        direction, step = STEPS[39][sector]
-        move(direction)
-        return step
-    return choose(39, t)
+        return empty_next(39)
+    return ring_family(t, eta_5, eta_41, eta_27, eta_37, eta_19, eta_51, eta_53, eta_17, 39, East, 18, North, 40, West, 52, South, 38)
 
 
-def scan_40(t, borders):
+def scan_40(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(19, East)
     if eta_19 <= t:
@@ -3231,16 +3019,11 @@ def scan_40(t, borders):
     if 40 in unc:
         service(40)
     if not unc:
-        return empty_next(40, borders)
-    sector = ring_family(t, eta_6, eta_42, eta_26, eta_38, eta_20, eta_50, eta_52, eta_18)
-    if sector >= 0:
-        direction, step = STEPS[40][sector]
-        move(direction)
-        return step
-    return choose(40, t)
+        return empty_next(40)
+    return ring_family(t, eta_6, eta_42, eta_26, eta_38, eta_20, eta_50, eta_52, eta_18, 40, East, 19, North, 41, West, 51, South, 39)
 
 
-def scan_41(t, borders):
+def scan_41(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(20, East)
     if eta_20 <= t:
@@ -3260,16 +3043,11 @@ def scan_41(t, borders):
     if 41 in unc:
         service(41)
     if not unc:
-        return empty_next(41, borders)
-    sector = ring_family(t, eta_21, eta_63, eta_25, eta_39, eta_43, eta_49, eta_51, eta_19)
-    if sector >= 0:
-        direction, step = STEPS[41][sector]
-        move(direction)
-        return step
-    return choose(41, t)
+        return empty_next(41)
+    return ring_family(t, eta_21, eta_63, eta_25, eta_39, eta_43, eta_49, eta_51, eta_19, 41, East, 20, North, 42, West, 50, South, 40)
 
 
-def scan_42(t, borders):
+def scan_42(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(43, East)
     if eta_43 <= t:
@@ -3289,16 +3067,11 @@ def scan_42(t, borders):
     if 42 in unc:
         service(42)
     if not unc:
-        return empty_next(42, borders)
-    sector = ring_family(t, eta_44, eta_36, eta_48, eta_40, eta_62, eta_56, eta_50, eta_20)
-    if sector >= 0:
-        direction, step = STEPS[42][sector]
-        move(direction)
-        return step
-    return choose(42, t)
+        return empty_next(42)
+    return ring_family(t, eta_44, eta_36, eta_48, eta_40, eta_62, eta_56, eta_50, eta_20, 42, East, 43, North, 63, West, 49, South, 41)
 
 
-def scan_43(t, borders):
+def scan_43(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(44, East)
     if eta_44 <= t:
@@ -3318,16 +3091,11 @@ def scan_43(t, borders):
     if 43 in unc:
         service(43)
     if not unc:
-        return empty_next(43, borders)
-    sector = ring_family(t, eta_45, eta_35, eta_49, eta_19, eta_61, eta_63, eta_41, eta_21)
-    if sector >= 0:
-        direction, step = STEPS[43][sector]
-        move(direction)
-        return step
-    return choose(43, t)
+        return empty_next(43)
+    return ring_family(t, eta_45, eta_35, eta_49, eta_19, eta_61, eta_63, eta_41, eta_21, 43, East, 44, North, 62, West, 42, South, 20)
 
 
-def scan_44(t, borders):
+def scan_44(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(45, East)
     if eta_45 <= t:
@@ -3347,16 +3115,11 @@ def scan_44(t, borders):
     if 44 in unc:
         service(44)
     if not unc:
-        return empty_next(44, borders)
-    sector = ring_family(t, eta_46, eta_34, eta_42, eta_6, eta_60, eta_62, eta_20, eta_22)
-    if sector >= 0:
-        direction, step = STEPS[44][sector]
-        move(direction)
-        return step
-    return choose(44, t)
+        return empty_next(44)
+    return ring_family(t, eta_46, eta_34, eta_42, eta_6, eta_60, eta_62, eta_20, eta_22, 44, East, 45, North, 61, West, 43, South, 21)
 
 
-def scan_45(t, borders):
+def scan_45(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(46, East)
     if eta_46 <= t:
@@ -3376,16 +3139,11 @@ def scan_45(t, borders):
     if 45 in unc:
         service(45)
     if not unc:
-        return empty_next(45, borders)
-    sector = ring_family(t, eta_47, eta_33, eta_43, eta_7, eta_59, eta_61, eta_21, eta_23)
-    if sector >= 0:
-        direction, step = STEPS[45][sector]
-        move(direction)
-        return step
-    return choose(45, t)
+        return empty_next(45)
+    return ring_family(t, eta_47, eta_33, eta_43, eta_7, eta_59, eta_61, eta_21, eta_23, 45, East, 46, North, 60, West, 44, South, 22)
 
 
-def scan_46(t, borders):
+def scan_46(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(47, East)
     if eta_47 <= t:
@@ -3405,16 +3163,11 @@ def scan_46(t, borders):
     if 46 in unc:
         service(46)
     if not unc:
-        return empty_next(46, borders)
-    sector = ring_family(t, eta_48, eta_32, eta_44, eta_8, eta_58, eta_60, eta_22, eta_24)
-    if sector >= 0:
-        direction, step = STEPS[46][sector]
-        move(direction)
-        return step
-    return choose(46, t)
+        return empty_next(46)
+    return ring_family(t, eta_48, eta_32, eta_44, eta_8, eta_58, eta_60, eta_22, eta_24, 46, East, 47, North, 59, West, 45, South, 23)
 
 
-def scan_47(t, borders):
+def scan_47(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(48, East)
     if eta_48 <= t:
@@ -3434,16 +3187,11 @@ def scan_47(t, borders):
     if 47 in unc:
         service(47)
     if not unc:
-        return empty_next(47, borders)
-    sector = ring_family(t, eta_49, eta_31, eta_45, eta_9, eta_57, eta_59, eta_23, eta_25)
-    if sector >= 0:
-        direction, step = STEPS[47][sector]
-        move(direction)
-        return step
-    return choose(47, t)
+        return empty_next(47)
+    return ring_family(t, eta_49, eta_31, eta_45, eta_9, eta_57, eta_59, eta_23, eta_25, 47, East, 48, North, 58, West, 46, South, 24)
 
 
-def scan_48(t, borders):
+def scan_48(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(49, East)
     if eta_49 <= t:
@@ -3463,16 +3211,11 @@ def scan_48(t, borders):
     if 48 in unc:
         service(48)
     if not unc:
-        return empty_next(48, borders)
-    sector = ring_family(t, eta_42, eta_30, eta_46, eta_26, eta_56, eta_58, eta_24, eta_50)
-    if sector >= 0:
-        direction, step = STEPS[48][sector]
-        move(direction)
-        return step
-    return choose(48, t)
+        return empty_next(48)
+    return ring_family(t, eta_42, eta_30, eta_46, eta_26, eta_56, eta_58, eta_24, eta_50, 48, East, 49, North, 57, West, 47, South, 25)
 
 
-def scan_49(t, borders):
+def scan_49(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(42, East)
     if eta_42 <= t:
@@ -3492,16 +3235,11 @@ def scan_49(t, borders):
     if 49 in unc:
         service(49)
     if not unc:
-        return empty_next(49, borders)
-    sector = ring_family(t, eta_43, eta_55, eta_47, eta_51, eta_63, eta_57, eta_25, eta_41)
-    if sector >= 0:
-        direction, step = STEPS[49][sector]
-        move(direction)
-        return step
-    return choose(49, t)
+        return empty_next(49)
+    return ring_family(t, eta_43, eta_55, eta_47, eta_51, eta_63, eta_57, eta_25, eta_41, 49, East, 42, North, 56, West, 48, South, 50)
 
 
-def scan_50(t, borders):
+def scan_50(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(41, East)
     if eta_41 <= t:
@@ -3521,16 +3259,11 @@ def scan_50(t, borders):
     if 50 in unc:
         service(50)
     if not unc:
-        return empty_next(50, borders)
-    sector = ring_family(t, eta_20, eta_56, eta_24, eta_52, eta_42, eta_48, eta_26, eta_40)
-    if sector >= 0:
-        direction, step = STEPS[50][sector]
-        move(direction)
-        return step
-    return choose(50, t)
+        return empty_next(50)
+    return ring_family(t, eta_20, eta_56, eta_24, eta_52, eta_42, eta_48, eta_26, eta_40, 50, East, 41, North, 49, West, 25, South, 51)
 
 
-def scan_51(t, borders):
+def scan_51(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(40, East)
     if eta_40 <= t:
@@ -3550,16 +3283,11 @@ def scan_51(t, borders):
     if 51 in unc:
         service(51)
     if not unc:
-        return empty_next(51, borders)
-    sector = ring_family(t, eta_19, eta_49, eta_9, eta_53, eta_41, eta_25, eta_27, eta_39)
-    if sector >= 0:
-        direction, step = STEPS[51][sector]
-        move(direction)
-        return step
-    return choose(51, t)
+        return empty_next(51)
+    return ring_family(t, eta_19, eta_49, eta_9, eta_53, eta_41, eta_25, eta_27, eta_39, 51, East, 40, North, 50, West, 26, South, 52)
 
 
-def scan_52(t, borders):
+def scan_52(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(39, East)
     if eta_39 <= t:
@@ -3579,16 +3307,11 @@ def scan_52(t, borders):
     if 52 in unc:
         service(52)
     if not unc:
-        return empty_next(52, borders)
-    sector = ring_family(t, eta_18, eta_50, eta_10, eta_54, eta_40, eta_26, eta_28, eta_38)
-    if sector >= 0:
-        direction, step = STEPS[52][sector]
-        move(direction)
-        return step
-    return choose(52, t)
+        return empty_next(52)
+    return ring_family(t, eta_18, eta_50, eta_10, eta_54, eta_40, eta_26, eta_28, eta_38, 52, East, 39, North, 51, West, 27, South, 53)
 
 
-def scan_53(t, borders):
+def scan_53(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(38, East)
     if eta_38 <= t:
@@ -3608,16 +3331,11 @@ def scan_53(t, borders):
     if 53 in unc:
         service(53)
     if not unc:
-        return empty_next(53, borders)
-    sector = ring_family(t, eta_17, eta_51, eta_11, eta_55, eta_39, eta_27, eta_29, eta_37)
-    if sector >= 0:
-        direction, step = STEPS[53][sector]
-        move(direction)
-        return step
-    return choose(53, t)
+        return empty_next(53)
+    return ring_family(t, eta_17, eta_51, eta_11, eta_55, eta_39, eta_27, eta_29, eta_37, 53, East, 38, North, 52, West, 28, South, 54)
 
 
-def scan_54(t, borders):
+def scan_54(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(37, East)
     if eta_37 <= t:
@@ -3637,16 +3355,11 @@ def scan_54(t, borders):
     if 54 in unc:
         service(54)
     if not unc:
-        return empty_next(54, borders)
-    sector = ring_family(t, eta_16, eta_52, eta_12, eta_56, eta_38, eta_28, eta_30, eta_36)
-    if sector >= 0:
-        direction, step = STEPS[54][sector]
-        move(direction)
-        return step
-    return choose(54, t)
+        return empty_next(54)
+    return ring_family(t, eta_16, eta_52, eta_12, eta_56, eta_38, eta_28, eta_30, eta_36, 54, East, 37, North, 53, West, 29, South, 55)
 
 
-def scan_55(t, borders):
+def scan_55(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(36, East)
     if eta_36 <= t:
@@ -3666,16 +3379,11 @@ def scan_55(t, borders):
     if 55 in unc:
         service(55)
     if not unc:
-        return empty_next(55, borders)
-    sector = ring_family(t, eta_35, eta_53, eta_31, eta_49, eta_37, eta_29, eta_57, eta_63)
-    if sector >= 0:
-        direction, step = STEPS[55][sector]
-        move(direction)
-        return step
-    return choose(55, t)
+        return empty_next(55)
+    return ring_family(t, eta_35, eta_53, eta_31, eta_49, eta_37, eta_29, eta_57, eta_63, 55, East, 36, North, 54, West, 30, South, 56)
 
 
-def scan_56(t, borders):
+def scan_56(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(63, East)
     if eta_63 <= t:
@@ -3695,16 +3403,11 @@ def scan_56(t, borders):
     if 56 in unc:
         service(56)
     if not unc:
-        return empty_next(56, borders)
-    sector = ring_family(t, eta_62, eta_54, eta_58, eta_50, eta_36, eta_30, eta_48, eta_42)
-    if sector >= 0:
-        direction, step = STEPS[56][sector]
-        move(direction)
-        return step
-    return choose(56, t)
+        return empty_next(56)
+    return ring_family(t, eta_62, eta_54, eta_58, eta_50, eta_36, eta_30, eta_48, eta_42, 56, East, 63, North, 55, West, 57, South, 49)
 
 
-def scan_57(t, borders):
+def scan_57(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(56, East)
     if eta_56 <= t:
@@ -3724,16 +3427,11 @@ def scan_57(t, borders):
     if 57 in unc:
         service(57)
     if not unc:
-        return empty_next(57, borders)
-    sector = ring_family(t, eta_63, eta_29, eta_59, eta_25, eta_55, eta_31, eta_47, eta_49)
-    if sector >= 0:
-        direction, step = STEPS[57][sector]
-        move(direction)
-        return step
-    return choose(57, t)
+        return empty_next(57)
+    return ring_family(t, eta_63, eta_29, eta_59, eta_25, eta_55, eta_31, eta_47, eta_49, 57, East, 56, North, 30, West, 58, South, 48)
 
 
-def scan_58(t, borders):
+def scan_58(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(57, East)
     if eta_57 <= t:
@@ -3753,16 +3451,11 @@ def scan_58(t, borders):
     if 58 in unc:
         service(58)
     if not unc:
-        return empty_next(58, borders)
-    sector = ring_family(t, eta_56, eta_12, eta_60, eta_24, eta_30, eta_32, eta_46, eta_48)
-    if sector >= 0:
-        direction, step = STEPS[58][sector]
-        move(direction)
-        return step
-    return choose(58, t)
+        return empty_next(58)
+    return ring_family(t, eta_56, eta_12, eta_60, eta_24, eta_30, eta_32, eta_46, eta_48, 58, East, 57, North, 31, West, 59, South, 47)
 
 
-def scan_59(t, borders):
+def scan_59(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(58, East)
     if eta_58 <= t:
@@ -3782,16 +3475,11 @@ def scan_59(t, borders):
     if 59 in unc:
         service(59)
     if not unc:
-        return empty_next(59, borders)
-    sector = ring_family(t, eta_57, eta_13, eta_61, eta_23, eta_31, eta_33, eta_45, eta_47)
-    if sector >= 0:
-        direction, step = STEPS[59][sector]
-        move(direction)
-        return step
-    return choose(59, t)
+        return empty_next(59)
+    return ring_family(t, eta_57, eta_13, eta_61, eta_23, eta_31, eta_33, eta_45, eta_47, 59, East, 58, North, 32, West, 60, South, 46)
 
 
-def scan_60(t, borders):
+def scan_60(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(59, East)
     if eta_59 <= t:
@@ -3811,16 +3499,11 @@ def scan_60(t, borders):
     if 60 in unc:
         service(60)
     if not unc:
-        return empty_next(60, borders)
-    sector = ring_family(t, eta_58, eta_14, eta_62, eta_22, eta_32, eta_34, eta_44, eta_46)
-    if sector >= 0:
-        direction, step = STEPS[60][sector]
-        move(direction)
-        return step
-    return choose(60, t)
+        return empty_next(60)
+    return ring_family(t, eta_58, eta_14, eta_62, eta_22, eta_32, eta_34, eta_44, eta_46, 60, East, 59, North, 33, West, 61, South, 45)
 
 
-def scan_61(t, borders):
+def scan_61(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(60, East)
     if eta_60 <= t:
@@ -3840,16 +3523,11 @@ def scan_61(t, borders):
     if 61 in unc:
         service(61)
     if not unc:
-        return empty_next(61, borders)
-    sector = ring_family(t, eta_59, eta_15, eta_63, eta_21, eta_33, eta_35, eta_43, eta_45)
-    if sector >= 0:
-        direction, step = STEPS[61][sector]
-        move(direction)
-        return step
-    return choose(61, t)
+        return empty_next(61)
+    return ring_family(t, eta_59, eta_15, eta_63, eta_21, eta_33, eta_35, eta_43, eta_45, 61, East, 60, North, 34, West, 62, South, 44)
 
 
-def scan_62(t, borders):
+def scan_62(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(61, East)
     if eta_61 <= t:
@@ -3869,16 +3547,11 @@ def scan_62(t, borders):
     if 62 in unc:
         service(62)
     if not unc:
-        return empty_next(62, borders)
-    sector = ring_family(t, eta_60, eta_16, eta_56, eta_20, eta_34, eta_36, eta_42, eta_44)
-    if sector >= 0:
-        direction, step = STEPS[62][sector]
-        move(direction)
-        return step
-    return choose(62, t)
+        return empty_next(62)
+    return ring_family(t, eta_60, eta_16, eta_56, eta_20, eta_34, eta_36, eta_42, eta_44, 62, East, 61, North, 35, West, 63, South, 43)
 
 
-def scan_63(t, borders):
+def scan_63(t):
     if get_entity_type(East) != PUMPKIN:
         return repair(62, East)
     if eta_62 <= t:
@@ -3898,13 +3571,8 @@ def scan_63(t, borders):
     if 63 in unc:
         service(63)
     if not unc:
-        return empty_next(63, borders)
-    sector = ring_family(t, eta_61, eta_37, eta_57, eta_41, eta_35, eta_55, eta_49, eta_43)
-    if sector >= 0:
-        direction, step = STEPS[63][sector]
-        move(direction)
-        return step
-    return choose(63, t)
+        return empty_next(63)
+    return ring_family(t, eta_61, eta_37, eta_57, eta_41, eta_35, eta_55, eta_49, eta_43, 63, East, 62, North, 36, West, 56, South, 42)
 
 
 SCAN = (scan_0, scan_1, scan_2, scan_3, scan_4, scan_5, scan_6, scan_7, scan_8, scan_9, scan_10, scan_11, scan_12, scan_13, scan_14, scan_15, scan_16, scan_17, scan_18, scan_19, scan_20, scan_21, scan_22, scan_23, scan_24, scan_25, scan_26, scan_27, scan_28, scan_29, scan_30, scan_31, scan_32, scan_33, scan_34, scan_35, scan_36, scan_37, scan_38, scan_39, scan_40, scan_41, scan_42, scan_43, scan_44, scan_45, scan_46, scan_47, scan_48, scan_49, scan_50, scan_51, scan_52, scan_53, scan_54, scan_55, scan_56, scan_57, scan_58, scan_59, scan_60, scan_61, scan_62, scan_63)
@@ -4294,16 +3962,16 @@ def sow_warm():
     due_3 = get_time() + ETA
     move(West)
     place_early()
-    due_4 = 0
+    due_4 = -1
     move(North)
     place_early()
-    due_5 = 0
+    due_5 = -1
     move(North)
     place_early()
-    due_6 = 0
+    due_6 = -1
     move(East)
     place_early()
-    due_7 = 0
+    due_7 = -1
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
@@ -4313,20 +3981,20 @@ def sow_warm():
             place_warm()
             due_1 = get_time() + ETA
         elif can_harvest():
-            due_1 = NEVER
+            due_1 = 0
         move(North)
     else:
         if due_0 <= get_time():
-            due_0 = NEVER
+            due_0 = 0
         move(East)
     place_early()
-    due_8 = 0
+    due_8 = -1
     move(East)
     place_early()
-    due_9 = 0
+    due_9 = -1
     move(South)
     place_early()
-    due_10 = 0
+    due_10 = -1
     if get_entity_type(West) == DEAD:
         move(West)
         place_warm()
@@ -4336,20 +4004,20 @@ def sow_warm():
             place_warm()
             due_2 = get_time() + ETA
         elif can_harvest():
-            due_2 = NEVER
+            due_2 = 0
         move(East)
     else:
         if due_1 <= get_time():
-            due_1 = NEVER
+            due_1 = 0
         move(South)
     place_early()
-    due_11 = 0
+    due_11 = -1
     move(South)
     place_early()
-    due_12 = 0
+    due_12 = -1
     move(West)
     place_early()
-    due_13 = 0
+    due_13 = -1
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
@@ -4359,21 +4027,21 @@ def sow_warm():
             place_warm()
             due_3 = get_time() + ETA
         elif can_harvest():
-            due_3 = NEVER
+            due_3 = 0
         if get_entity_type(North) == DEAD:
             move(North)
             place_warm()
             due_0 = get_time() + ETA
             move(South)
         elif due_0 <= get_time():
-            due_0 = NEVER
+            due_0 = 0
         move(South)
     else:
         if due_2 <= get_time():
-            due_2 = NEVER
+            due_2 = 0
         move(West)
     place_early()
-    due_14 = 0
+    due_14 = -1
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
@@ -4383,20 +4051,20 @@ def sow_warm():
             place_warm()
             due_4 = get_time() + ETA
         elif can_harvest():
-            due_4 = NEVER
+            due_4 = 0
         move(South)
     else:
         if due_3 <= get_time():
-            due_3 = NEVER
+            due_3 = 0
         move(West)
     place_early()
-    due_15 = 0
+    due_15 = -1
     move(West)
     place_early()
-    due_16 = 0
+    due_16 = -1
     move(North)
     place_early()
-    due_17 = 0
+    due_17 = -1
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
@@ -4406,21 +4074,21 @@ def sow_warm():
             place_warm()
             due_5 = get_time() + ETA
         elif can_harvest():
-            due_5 = NEVER
+            due_5 = 0
         if get_entity_type(East) == DEAD:
             move(East)
             place_warm()
             due_0 = get_time() + ETA
             move(West)
         elif due_0 <= get_time():
-            due_0 = NEVER
+            due_0 = 0
         move(West)
     else:
         if due_4 <= get_time():
-            due_4 = NEVER
+            due_4 = 0
         move(North)
     place_early()
-    due_18 = 0
+    due_18 = -1
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
@@ -4430,20 +4098,20 @@ def sow_warm():
             place_warm()
             due_6 = get_time() + ETA
         elif can_harvest():
-            due_6 = NEVER
+            due_6 = 0
         move(West)
     else:
         if due_5 <= get_time():
-            due_5 = NEVER
+            due_5 = 0
         move(North)
     place_early()
-    due_19 = 0
+    due_19 = -1
     move(North)
     place_early()
-    due_20 = 0
+    due_20 = -1
     move(East)
     place_early()
-    due_21 = 0
+    due_21 = -1
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
@@ -4453,21 +4121,21 @@ def sow_warm():
             place_warm()
             due_7 = get_time() + ETA
         elif can_harvest():
-            due_7 = NEVER
+            due_7 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_0 = get_time() + ETA
             move(North)
         elif due_0 <= get_time():
-            due_0 = NEVER
+            due_0 = 0
         move(North)
     else:
         if due_6 <= get_time():
-            due_6 = NEVER
+            due_6 = 0
         move(East)
     place_early()
-    due_22 = 0
+    due_22 = -1
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
@@ -4477,21 +4145,21 @@ def sow_warm():
             place_warm()
             due_8 = get_time() + ETA
         elif can_harvest():
-            due_8 = NEVER
+            due_8 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_1 = get_time() + ETA
             move(North)
         elif due_1 <= get_time():
-            due_1 = NEVER
+            due_1 = 0
         move(North)
     else:
         if due_7 <= get_time():
-            due_7 = NEVER
+            due_7 = 0
         move(East)
     place_early()
-    due_23 = 0
+    due_23 = -1
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
@@ -4501,20 +4169,20 @@ def sow_warm():
             place_warm()
             due_9 = get_time() + ETA
         elif can_harvest():
-            due_9 = NEVER
+            due_9 = 0
         move(North)
     else:
         if due_8 <= get_time():
-            due_8 = NEVER
+            due_8 = 0
         move(East)
     place_early()
-    due_24 = 0
+    due_24 = -1
     move(East)
     place_early()
-    due_25 = 0
+    due_25 = -1
     move(South)
     place_early()
-    due_26 = 0
+    due_26 = -1
     if get_entity_type(West) == DEAD:
         move(West)
         place_warm()
@@ -4524,163 +4192,163 @@ def sow_warm():
             place_warm()
             due_10 = get_time() + ETA
         elif can_harvest():
-            due_10 = NEVER
+            due_10 = 0
         if get_entity_type(West) == DEAD:
             move(West)
             place_warm()
             due_1 = get_time() + ETA
             move(East)
         elif due_1 <= get_time():
-            due_1 = NEVER
+            due_1 = 0
         move(East)
     else:
         if due_9 <= get_time():
-            due_9 = NEVER
+            due_9 = 0
         move(South)
     place_early()
-    due_27 = 0
+    due_27 = -1
     if get_entity_type(West) == DEAD:
         move(West)
         place_warm()
-        due_10 = get_time() + ETA
+        publish_10(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
             place_warm()
             due_11 = get_time() + ETA
         elif can_harvest():
-            due_11 = NEVER
+            due_11 = 0
         if get_entity_type(West) == DEAD:
             move(West)
             place_warm()
             due_2 = get_time() + ETA
             move(East)
         elif due_2 <= get_time():
-            due_2 = NEVER
+            due_2 = 0
         move(East)
     else:
-        if due_10 <= get_time():
-            due_10 = NEVER
+        if due_10 > get_time():
+            publish_10(due_10)
         move(South)
     place_early()
-    due_28 = 0
+    due_28 = -1
     if get_entity_type(West) == DEAD:
         move(West)
         place_warm()
-        due_11 = get_time() + ETA
+        publish_11(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
             place_warm()
             due_12 = get_time() + ETA
         elif can_harvest():
-            due_12 = NEVER
+            due_12 = 0
         move(East)
     else:
-        if due_11 <= get_time():
-            due_11 = NEVER
+        if due_11 > get_time():
+            publish_11(due_11)
         move(South)
     place_early()
-    due_29 = 0
+    due_29 = -1
     move(South)
     place_early()
-    due_30 = 0
+    due_30 = -1
     move(West)
     place_early()
-    due_31 = 0
+    due_31 = -1
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_12 = get_time() + ETA
+        publish_12(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_13 = get_time() + ETA
         elif can_harvest():
-            due_13 = NEVER
+            due_13 = 0
         if get_entity_type(North) == DEAD:
             move(North)
             place_warm()
             due_2 = get_time() + ETA
             move(South)
         elif due_2 <= get_time():
-            due_2 = NEVER
+            due_2 = 0
         move(South)
     else:
-        if due_12 <= get_time():
-            due_12 = NEVER
+        if due_12 > get_time():
+            publish_12(due_12)
         move(West)
     place_early()
-    due_32 = 0
+    due_32 = -1
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_13 = get_time() + ETA
+        publish_13(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_14 = get_time() + ETA
         elif can_harvest():
-            due_14 = NEVER
+            due_14 = 0
         if get_entity_type(North) == DEAD:
             move(North)
             place_warm()
             due_3 = get_time() + ETA
             move(South)
         elif due_3 <= get_time():
-            due_3 = NEVER
+            due_3 = 0
         move(South)
     else:
-        if due_13 <= get_time():
-            due_13 = NEVER
+        if due_13 > get_time():
+            publish_13(due_13)
         move(West)
     place_early()
-    due_33 = 0
+    due_33 = -1
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_14 = get_time() + ETA
+        publish_14(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_15 = get_time() + ETA
         elif can_harvest():
-            due_15 = NEVER
+            due_15 = 0
         if get_entity_type(North) == DEAD:
             move(North)
             place_warm()
             due_4 = get_time() + ETA
             move(South)
         elif due_4 <= get_time():
-            due_4 = NEVER
+            due_4 = 0
         move(South)
     else:
-        if due_14 <= get_time():
-            due_14 = NEVER
+        if due_14 > get_time():
+            publish_14(due_14)
         move(West)
     place_early()
-    due_34 = 0
+    due_34 = -1
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_15 = get_time() + ETA
+        publish_15(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_16 = get_time() + ETA
         elif can_harvest():
-            due_16 = NEVER
+            due_16 = 0
         move(South)
     else:
-        if due_15 <= get_time():
-            due_15 = NEVER
+        if due_15 > get_time():
+            publish_15(due_15)
         move(West)
     place_early()
-    due_35 = 0
+    due_35 = -1
     move(West)
     place_early()
-    due_36 = 0
+    due_36 = -1
     move(North)
     place_early()
-    due_37 = 0
+    due_37 = -1
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
@@ -4690,21 +4358,21 @@ def sow_warm():
             place_warm()
             due_17 = get_time() + ETA
         elif can_harvest():
-            due_17 = NEVER
+            due_17 = 0
         if get_entity_type(East) == DEAD:
             move(East)
             place_warm()
             due_4 = get_time() + ETA
             move(West)
         elif due_4 <= get_time():
-            due_4 = NEVER
+            due_4 = 0
         move(West)
     else:
         if due_16 <= get_time():
-            due_16 = NEVER
+            due_16 = 0
         move(North)
     place_early()
-    due_38 = 0
+    due_38 = -1
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
@@ -4714,21 +4382,21 @@ def sow_warm():
             place_warm()
             due_18 = get_time() + ETA
         elif can_harvest():
-            due_18 = NEVER
+            due_18 = 0
         if get_entity_type(East) == DEAD:
             move(East)
             place_warm()
             due_5 = get_time() + ETA
             move(West)
         elif due_5 <= get_time():
-            due_5 = NEVER
+            due_5 = 0
         move(West)
     else:
         if due_17 <= get_time():
-            due_17 = NEVER
+            due_17 = 0
         move(North)
     place_early()
-    due_39 = 0
+    due_39 = -1
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
@@ -4738,18 +4406,18 @@ def sow_warm():
             place_warm()
             due_19 = get_time() + ETA
         elif can_harvest():
-            due_19 = NEVER
+            due_19 = 0
         if get_entity_type(East) == DEAD:
             move(East)
             place_warm()
             due_6 = get_time() + ETA
             move(West)
         elif due_6 <= get_time():
-            due_6 = NEVER
+            due_6 = 0
         move(West)
     else:
         if due_18 <= get_time():
-            due_18 = NEVER
+            due_18 = 0
         move(North)
     place_early()
     due_40 = get_time() + ETA
@@ -4762,20 +4430,20 @@ def sow_warm():
             place_warm()
             due_20 = get_time() + ETA
         elif can_harvest():
-            due_20 = NEVER
+            due_20 = 0
         move(West)
     else:
         if due_19 <= get_time():
-            due_19 = NEVER
+            due_19 = 0
         move(North)
     place_early()
     due_41 = get_time() + ETA
     move(North)
     place_early()
-    due_42 = 0
+    due_42 = -1
     move(East)
     place_warm()
-    due_43 = 0
+    due_43 = -1
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
@@ -4785,21 +4453,21 @@ def sow_warm():
             place_warm()
             due_21 = get_time() + ETA
         elif can_harvest():
-            due_21 = NEVER
+            due_21 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_6 = get_time() + ETA
             move(North)
         elif due_6 <= get_time():
-            due_6 = NEVER
+            due_6 = 0
         move(North)
     else:
         if due_20 <= get_time():
-            due_20 = NEVER
+            due_20 = 0
         move(East)
     place_warm()
-    due_44 = 0
+    due_44 = -1
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
@@ -4809,21 +4477,21 @@ def sow_warm():
             place_warm()
             due_22 = get_time() + ETA
         elif can_harvest():
-            due_22 = NEVER
+            due_22 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_7 = get_time() + ETA
             move(North)
         elif due_7 <= get_time():
-            due_7 = NEVER
+            due_7 = 0
         move(North)
     else:
         if due_21 <= get_time():
-            due_21 = NEVER
+            due_21 = 0
         move(East)
     place_warm()
-    due_45 = 0
+    due_45 = -1
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
@@ -4833,21 +4501,21 @@ def sow_warm():
             place_warm()
             due_23 = get_time() + ETA
         elif can_harvest():
-            due_23 = NEVER
+            due_23 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_8 = get_time() + ETA
             move(North)
         elif due_8 <= get_time():
-            due_8 = NEVER
+            due_8 = 0
         move(North)
     else:
         if due_22 <= get_time():
-            due_22 = NEVER
+            due_22 = 0
         move(East)
     place_warm()
-    due_46 = 0
+    due_46 = -1
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
@@ -4857,18 +4525,18 @@ def sow_warm():
             place_warm()
             due_24 = get_time() + ETA
         elif can_harvest():
-            due_24 = NEVER
+            due_24 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_9 = get_time() + ETA
             move(North)
         elif due_9 <= get_time():
-            due_9 = NEVER
+            due_9 = 0
         move(North)
     else:
         if due_23 <= get_time():
-            due_23 = NEVER
+            due_23 = 0
         move(East)
     place_warm()
     due_47 = get_time() + ETA
@@ -4881,11 +4549,11 @@ def sow_warm():
             place_warm()
             due_25 = get_time() + ETA
         elif can_harvest():
-            due_25 = NEVER
+            due_25 = 0
         move(North)
     else:
         if due_24 <= get_time():
-            due_24 = NEVER
+            due_24 = 0
         move(East)
     place_warm()
     due_48 = get_time() + ETA
@@ -4894,14 +4562,14 @@ def sow_warm():
     due_49 = get_time() + ETA
     move(South)
     place_warm()
-    due_50 = get_time() + ETA
+    publish_50(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
         place_warm()
         due_25 = get_time() + ETA
         move(East)
     elif due_25 <= get_time():
-        due_25 = NEVER
+        due_25 = 0
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
@@ -4911,637 +4579,533 @@ def sow_warm():
             place_warm()
             due_40 = get_time() + ETA
         elif can_harvest():
-            due_40 = NEVER
+            due_40 = 0
         if get_entity_type(East) == DEAD:
             move(East)
             place_warm()
             due_19 = get_time() + ETA
             move(West)
         elif due_19 <= get_time():
-            due_19 = NEVER
+            due_19 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_39 = get_time() + ETA
             move(North)
-        elif due_39 <= get_time():
-            due_39 = NEVER
+        else:
+            due_39 = 0
         move(West)
     else:
         if due_41 <= get_time():
-            due_41 = NEVER
+            due_41 = 0
         move(South)
     place_warm()
-    due_51 = get_time() + ETA
+    publish_51(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
         place_warm()
-        due_26 = get_time() + ETA
+        publish_26(get_time() + ETA)
         move(East)
-    elif due_26 <= get_time():
-        due_26 = NEVER
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
-        due_40 = get_time() + ETA
+        publish_40(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
             place_warm()
             due_39 = get_time() + ETA
         elif can_harvest():
-            due_39 = NEVER
+            due_39 = 0
         if get_entity_type(East) == DEAD:
             move(East)
             place_warm()
             due_18 = get_time() + ETA
             move(West)
         elif due_18 <= get_time():
-            due_18 = NEVER
+            due_18 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_38 = get_time() + ETA
             move(North)
-        elif due_38 <= get_time():
-            due_38 = NEVER
+        else:
+            due_38 = 0
         move(West)
     else:
-        if due_40 <= get_time():
-            due_40 = NEVER
+        if due_40 > get_time():
+            publish_40(due_40)
         move(South)
     place_warm()
-    due_52 = get_time() + ETA
+    publish_52(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
         place_warm()
-        due_27 = get_time() + ETA
+        publish_27(get_time() + ETA)
         move(East)
-    elif due_27 <= get_time():
-        due_27 = NEVER
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
-        due_39 = get_time() + ETA
+        publish_39(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
             place_warm()
             due_38 = get_time() + ETA
         elif can_harvest():
-            due_38 = NEVER
+            due_38 = 0
         if get_entity_type(East) == DEAD:
             move(East)
             place_warm()
             due_17 = get_time() + ETA
             move(West)
         elif due_17 <= get_time():
-            due_17 = NEVER
+            due_17 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_37 = get_time() + ETA
             move(North)
-        elif due_37 <= get_time():
-            due_37 = NEVER
+        else:
+            due_37 = 0
         move(West)
     else:
-        if due_39 <= get_time():
-            due_39 = NEVER
+        if due_39 > get_time():
+            publish_39(due_39)
         move(South)
     place_warm()
-    due_53 = get_time() + ETA
+    publish_53(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
         place_warm()
-        due_28 = get_time() + ETA
+        publish_28(get_time() + ETA)
         move(East)
-    elif due_28 <= get_time():
-        due_28 = NEVER
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
-        due_38 = get_time() + ETA
+        publish_38(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
             place_warm()
             due_37 = get_time() + ETA
         elif can_harvest():
-            due_37 = NEVER
+            due_37 = 0
         if get_entity_type(East) == DEAD:
             move(East)
             place_warm()
             due_16 = get_time() + ETA
             move(West)
         elif due_16 <= get_time():
-            due_16 = NEVER
+            due_16 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_36 = get_time() + ETA
             move(North)
-        elif due_36 <= get_time():
-            due_36 = NEVER
+        else:
+            due_36 = 0
         move(West)
     else:
-        if due_38 <= get_time():
-            due_38 = NEVER
+        if due_38 > get_time():
+            publish_38(due_38)
         move(South)
     place_warm()
-    due_54 = get_time() + ETA
+    publish_54(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
         place_warm()
-        due_29 = get_time() + ETA
+        publish_29(get_time() + ETA)
         move(East)
-    elif due_29 <= get_time():
-        due_29 = NEVER
     if get_entity_type(East) == DEAD:
         move(East)
         place_warm()
-        due_37 = get_time() + ETA
+        publish_37(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
             place_warm()
             due_36 = get_time() + ETA
         elif can_harvest():
-            due_36 = NEVER
+            due_36 = 0
         if get_entity_type(East) == DEAD:
             move(East)
             place_warm()
             due_35 = get_time() + ETA
             move(West)
-        elif due_35 <= get_time():
-            due_35 = NEVER
+        else:
+            due_35 = 0
         move(West)
     else:
-        if due_37 <= get_time():
-            due_37 = NEVER
+        if due_37 > get_time():
+            publish_37(due_37)
         move(South)
     place_warm()
-    due_55 = get_time() + ETA
+    publish_55(get_time() + ETA)
     move(South)
     place_warm()
-    due_56 = get_time() + ETA
+    publish_56(get_time() + ETA)
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
-        due_49 = get_time() + ETA
+        publish_49(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_48 = get_time() + ETA
         elif can_harvest():
-            due_48 = NEVER
+            due_48 = 0
         if get_entity_type(West) == DEAD:
             move(West)
             place_warm()
             due_47 = get_time() + ETA
             move(East)
         elif due_47 <= get_time():
-            due_47 = NEVER
+            due_47 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_25 = get_time() + ETA
             move(North)
         elif due_25 <= get_time():
-            due_25 = NEVER
+            due_25 = 0
         move(North)
     else:
-        if due_49 <= get_time():
-            due_49 = NEVER
+        if due_49 > get_time():
+            publish_49(due_49)
         move(West)
     place_warm()
-    due_57 = get_time() + ETA
+    publish_57(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_30 = get_time() + ETA
+        publish_30(get_time() + ETA)
         move(South)
-    elif due_30 <= get_time():
-        due_30 = NEVER
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
-        due_48 = get_time() + ETA
+        publish_48(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_47 = get_time() + ETA
         elif can_harvest():
-            due_47 = NEVER
+            due_47 = 0
         if get_entity_type(West) == DEAD:
             move(West)
             place_warm()
             due_46 = get_time() + ETA
             move(East)
-        elif due_46 <= get_time():
-            due_46 = NEVER
+        else:
+            due_46 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_24 = get_time() + ETA
             move(North)
         elif due_24 <= get_time():
-            due_24 = NEVER
+            due_24 = 0
         move(North)
     else:
-        if due_48 <= get_time():
-            due_48 = NEVER
+        if due_48 > get_time():
+            publish_48(due_48)
         move(West)
     place_warm()
-    due_58 = get_time() + ETA
+    publish_58(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_31 = get_time() + ETA
+        publish_31(get_time() + ETA)
         move(South)
-    elif due_31 <= get_time():
-        due_31 = NEVER
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
-        due_47 = get_time() + ETA
+        publish_47(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_46 = get_time() + ETA
         elif can_harvest():
-            due_46 = NEVER
+            due_46 = 0
         if get_entity_type(West) == DEAD:
             move(West)
             place_warm()
             due_45 = get_time() + ETA
             move(East)
-        elif due_45 <= get_time():
-            due_45 = NEVER
+        else:
+            due_45 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_23 = get_time() + ETA
             move(North)
         elif due_23 <= get_time():
-            due_23 = NEVER
+            due_23 = 0
         move(North)
     else:
-        if due_47 <= get_time():
-            due_47 = NEVER
+        if due_47 > get_time():
+            publish_47(due_47)
         move(West)
     place_warm()
-    due_59 = get_time() + ETA
+    publish_59(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_32 = get_time() + ETA
+        publish_32(get_time() + ETA)
         move(South)
-    elif due_32 <= get_time():
-        due_32 = NEVER
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
-        due_46 = get_time() + ETA
+        publish_46(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_45 = get_time() + ETA
         elif can_harvest():
-            due_45 = NEVER
+            due_45 = 0
         if get_entity_type(West) == DEAD:
             move(West)
             place_warm()
             due_44 = get_time() + ETA
             move(East)
-        elif due_44 <= get_time():
-            due_44 = NEVER
+        else:
+            due_44 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_22 = get_time() + ETA
             move(North)
         elif due_22 <= get_time():
-            due_22 = NEVER
+            due_22 = 0
         move(North)
     else:
-        if due_46 <= get_time():
-            due_46 = NEVER
+        if due_46 > get_time():
+            publish_46(due_46)
         move(West)
     place_warm()
-    due_60 = get_time() + ETA
+    publish_60(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_33 = get_time() + ETA
+        publish_33(get_time() + ETA)
         move(South)
-    elif due_33 <= get_time():
-        due_33 = NEVER
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
-        due_45 = get_time() + ETA
+        publish_45(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_44 = get_time() + ETA
         elif can_harvest():
-            due_44 = NEVER
+            due_44 = 0
         if get_entity_type(West) == DEAD:
             move(West)
             place_warm()
             due_43 = get_time() + ETA
             move(East)
-        elif due_43 <= get_time():
-            due_43 = NEVER
+        else:
+            due_43 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_21 = get_time() + ETA
             move(North)
         elif due_21 <= get_time():
-            due_21 = NEVER
+            due_21 = 0
         move(North)
     else:
-        if due_45 <= get_time():
-            due_45 = NEVER
+        if due_45 > get_time():
+            publish_45(due_45)
         move(West)
     place_warm()
-    due_61 = get_time() + ETA
+    publish_61(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_34 = get_time() + ETA
+        publish_34(get_time() + ETA)
         move(South)
-    elif due_34 <= get_time():
-        due_34 = NEVER
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
-        due_44 = get_time() + ETA
+        publish_44(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_43 = get_time() + ETA
         elif can_harvest():
-            due_43 = NEVER
+            due_43 = 0
         if get_entity_type(West) == DEAD:
             move(West)
             place_warm()
             due_42 = get_time() + ETA
             move(East)
-        elif due_42 <= get_time():
-            due_42 = NEVER
+        else:
+            due_42 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_20 = get_time() + ETA
             move(North)
         elif due_20 <= get_time():
-            due_20 = NEVER
+            due_20 = 0
         move(North)
     else:
-        if due_44 <= get_time():
-            due_44 = NEVER
+        if due_44 > get_time():
+            publish_44(due_44)
         move(West)
     place_warm()
-    due_62 = get_time() + ETA
+    publish_62(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_35 = get_time() + ETA
+        publish_35(get_time() + ETA)
         move(South)
-    elif due_35 <= get_time():
-        due_35 = NEVER
+    elif due_35 > get_time():
+        publish_35(due_35)
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
-        due_43 = get_time() + ETA
+        publish_43(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
             place_warm()
             due_42 = get_time() + ETA
         elif can_harvest():
-            due_42 = NEVER
+            due_42 = 0
         if get_entity_type(South) == DEAD:
             move(South)
             place_warm()
             due_41 = get_time() + ETA
             move(North)
         elif due_41 <= get_time():
-            due_41 = NEVER
+            due_41 = 0
         move(North)
     else:
-        if due_43 <= get_time():
-            due_43 = NEVER
+        if due_43 > get_time():
+            publish_43(due_43)
         move(West)
     place_warm()
-    due_63 = get_time() + ETA
+    publish_63(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
         place_warm()
-        due_36 = get_time() + ETA
+        publish_36(get_time() + ETA)
         move(South)
-    elif due_36 <= get_time():
-        due_36 = NEVER
+    elif due_36 > get_time():
+        publish_36(due_36)
     if get_entity_type(South) == DEAD:
         move(South)
         place_warm()
-        due_42 = get_time() + ETA
+        publish_42(get_time() + ETA)
         move(North)
-    elif due_42 <= get_time():
-        due_42 = NEVER
-    if due_0 < NEVER:
-        publish_0(due_0)
-    if due_1 < NEVER:
-        publish_1(due_1)
-    if due_2 < NEVER:
-        publish_2(due_2)
-    if due_3 < NEVER:
-        publish_3(due_3)
-    if due_4 < NEVER:
-        publish_4(due_4)
-    if due_5 < NEVER:
-        publish_5(due_5)
-    if due_6 < NEVER:
-        publish_6(due_6)
-    if due_7 < NEVER:
-        publish_7(due_7)
-    if due_8 < NEVER:
-        publish_8(due_8)
-    if due_9 < NEVER:
-        publish_9(due_9)
-    if due_10 < NEVER:
-        publish_10(due_10)
-    if due_11 < NEVER:
-        publish_11(due_11)
-    if due_12 < NEVER:
-        publish_12(due_12)
-    if due_13 < NEVER:
-        publish_13(due_13)
-    if due_14 < NEVER:
-        publish_14(due_14)
-    if due_15 < NEVER:
-        publish_15(due_15)
-    if due_16 < NEVER:
-        publish_16(due_16)
-    if due_17 < NEVER:
-        publish_17(due_17)
-    if due_18 < NEVER:
-        publish_18(due_18)
-    if due_19 < NEVER:
-        publish_19(due_19)
-    if due_20 < NEVER:
-        publish_20(due_20)
-    if due_21 < NEVER:
-        publish_21(due_21)
-    if due_22 < NEVER:
-        publish_22(due_22)
-    if due_23 < NEVER:
-        publish_23(due_23)
-    if due_24 < NEVER:
-        publish_24(due_24)
-    if due_25 < NEVER:
-        publish_25(due_25)
-    if due_26 < NEVER:
-        publish_26(due_26)
-    if due_27 < NEVER:
-        publish_27(due_27)
-    if due_28 < NEVER:
-        publish_28(due_28)
-    if due_29 < NEVER:
-        publish_29(due_29)
-    if due_30 < NEVER:
-        publish_30(due_30)
-    if due_31 < NEVER:
-        publish_31(due_31)
-    if due_32 < NEVER:
-        publish_32(due_32)
-    if due_33 < NEVER:
-        publish_33(due_33)
-    if due_34 < NEVER:
-        publish_34(due_34)
-    if due_35 < NEVER:
-        publish_35(due_35)
-    if due_36 < NEVER:
-        publish_36(due_36)
-    if due_37 < NEVER:
-        publish_37(due_37)
-    if due_38 < NEVER:
-        publish_38(due_38)
-    if due_39 < NEVER:
-        publish_39(due_39)
-    if due_40 < NEVER:
-        publish_40(due_40)
-    if due_41 < NEVER:
-        publish_41(due_41)
-    if due_42 < NEVER:
+    elif due_42 > get_time():
         publish_42(due_42)
-    if due_43 < NEVER:
-        publish_43(due_43)
-    if due_44 < NEVER:
-        publish_44(due_44)
-    if due_45 < NEVER:
-        publish_45(due_45)
-    if due_46 < NEVER:
-        publish_46(due_46)
-    if due_47 < NEVER:
-        publish_47(due_47)
-    if due_48 < NEVER:
-        publish_48(due_48)
-    if due_49 < NEVER:
-        publish_49(due_49)
-    if due_50 < NEVER:
-        publish_50(due_50)
-    if due_51 < NEVER:
-        publish_51(due_51)
-    if due_52 < NEVER:
-        publish_52(due_52)
-    if due_53 < NEVER:
-        publish_53(due_53)
-    if due_54 < NEVER:
-        publish_54(due_54)
-    if due_55 < NEVER:
-        publish_55(due_55)
-    if due_56 < NEVER:
-        publish_56(due_56)
-    if due_57 < NEVER:
-        publish_57(due_57)
-    if due_58 < NEVER:
-        publish_58(due_58)
-    if due_59 < NEVER:
-        publish_59(due_59)
-    if due_60 < NEVER:
-        publish_60(due_60)
-    if due_61 < NEVER:
-        publish_61(due_61)
-    if due_62 < NEVER:
-        publish_62(due_62)
-    if due_63 < NEVER:
-        publish_63(due_63)
+    if due_0:
+        publish_0(due_0)
+    if due_1:
+        publish_1(due_1)
+    if due_2:
+        publish_2(due_2)
+    if due_3:
+        publish_3(due_3)
+    if due_4:
+        publish_4(due_4)
+    if due_5:
+        publish_5(due_5)
+    if due_6:
+        publish_6(due_6)
+    if due_7:
+        publish_7(due_7)
+    if due_8:
+        publish_8(due_8)
+    if due_9:
+        publish_9(due_9)
+    if due_16:
+        publish_16(due_16)
+    if due_17:
+        publish_17(due_17)
+    if due_18:
+        publish_18(due_18)
+    if due_19:
+        publish_19(due_19)
+    if due_20:
+        publish_20(due_20)
+    if due_21:
+        publish_21(due_21)
+    if due_22:
+        publish_22(due_22)
+    if due_23:
+        publish_23(due_23)
+    if due_24:
+        publish_24(due_24)
+    if due_25:
+        publish_25(due_25)
+    if due_41:
+        publish_41(due_41)
 
 
 EDGE_TABLE = (
-    ((West, South, North, West, East, East, East, West, None, None, South, North, None, None, West, East, None, North, South, None, None, East, West, None, None, None, None, South, North, None, None, None, None, West, East, None, None, None, North, South, None, None, None, None, East, West, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, East, None, None), (West, South, North, West, East, East, East, West, West, South, South, North, North, West, West, East, East, North, South, East, East, East, West, West, West, South, South, South, North, North, North, West, West, West, East, East, East, North, North, South, South, East, East, East, East, West, West, West, West, East, South, South, South, North, North, North, East, West, West, West, West, East, East, East)),
-    ((South, South, North, North, West, West, West, None, None, None, South, North, None, None, None, West, East, East, East, East, East, West, None, None, None, None, None, South, North, None, None, None, None, None, West, East, None, None, North, South, None, None, None, East, West, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, East, None), (South, South, North, North, West, West, West, West, South, South, South, North, North, North, West, West, East, East, East, East, East, West, West, West, South, South, South, South, North, North, North, North, West, West, West, East, East, East, North, South, East, East, East, East, West, West, West, West, East, East, East, South, South, North, North, East, East, East, West, West, West, West, East, East)),
-    ((South, South, North, North, North, South, None, None, None, None, South, North, None, None, None, None, West, West, West, West, West, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, West, East), (South, South, North, North, North, South, West, South, South, South, South, North, North, North, North, West, West, West, West, West, West, West, West, South, South, East, South, South, North, North, East, North, North, West, West, West, East, East, East, East, East, East, East, West, West, West, West, East, East, East, East, East, South, North, East, East, East, East, East, West, West, West, West, East)),
-    ((South, South, North, North, North, South, None, None, None, None, South, North, None, None, None, None, None, North, South, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West), (South, South, North, North, North, South, South, South, South, South, South, North, North, North, North, North, West, North, South, West, West, West, South, South, East, East, East, South, North, East, East, East, North, North, West, West, West, West, West, West, West, West, West, West, West, West, East, East, East, East, East, East, East, East, East, East, East, East, East, East, West, West, West, West)),
-    ((South, South, North, North, North, South, None, None, None, None, South, North, None, None, None, None, None, North, South, None, None, None, None, None, None, East, East, East, East, East, East, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None), (South, South, North, North, North, South, South, South, South, East, South, North, East, North, North, North, North, North, South, South, West, South, South, East, East, East, East, East, East, East, East, East, East, North, North, West, West, West, North, South, West, West, West, West, West, East, East, East, East, West, West, West, West, West, West, West, West, East, East, East, East, West, West, West)),
-    ((South, South, North, North, North, South, None, None, None, East, East, East, East, None, None, None, None, North, South, None, None, None, None, None, East, West, West, West, West, West, West, East, None, None, None, None, None, None, North, South, None, None, None, None, None, None, None, East, West, None, None, None, South, North, None, None, None, West, East, None, None, None, None, None), (South, South, North, North, North, South, South, South, East, East, East, East, East, East, North, North, North, North, South, South, South, South, East, East, East, West, West, West, West, West, West, East, East, East, North, North, West, North, North, South, South, West, West, West, East, East, East, East, West, West, West, West, South, North, West, West, West, West, East, East, East, East, West, West)),
-    ((South, East, East, North, North, South, None, None, East, West, West, West, West, East, None, None, None, North, South, None, None, None, None, East, West, None, None, South, North, None, None, West, East, None, None, None, None, None, North, South, None, None, None, None, None, None, East, West, None, None, None, None, South, North, None, None, None, None, West, East, None, None, None, None), (South, East, East, North, North, South, South, East, East, West, West, West, West, East, East, North, North, North, South, South, South, East, East, East, West, West, West, South, North, West, West, West, East, East, East, North, North, North, North, South, South, South, West, East, East, East, East, West, West, West, West, South, South, North, North, West, West, West, West, East, East, East, East, West)),
-    ((East, West, West, East, North, South, None, East, West, None, South, North, None, West, East, None, None, North, South, None, None, None, East, West, None, None, None, South, North, None, None, None, West, East, None, None, None, None, North, South, None, None, None, None, None, East, West, None, None, None, None, None, South, North, None, None, None, None, None, West, East, None, None, None), (East, West, West, East, North, South, East, East, West, West, South, North, West, West, East, East, North, North, South, South, East, East, East, West, West, West, South, South, North, North, West, West, West, East, East, East, North, North, North, South, South, South, East, East, East, East, West, West, West, West, South, South, South, North, North, North, West, West, West, West, East, East, East, East)),
-    ((West, None, South, West, East, East, East, West, None, None, None, South, North, North, West, East, North, South, None, None, None, East, West, None, None, None, None, None, South, North, None, None, None, West, East, None, None, North, South, None, None, None, None, None, East, West, None, None, None, None, None, None, None, South, North, None, None, None, None, None, West, East, None, None), (West, West, South, West, East, East, East, West, West, West, South, South, North, North, West, East, North, South, East, East, East, East, West, West, West, West, South, South, South, North, North, North, West, West, East, East, North, North, South, South, East, East, East, East, East, West, West, West, West, East, East, South, South, South, North, North, North, North, West, West, West, East, East, East)),
-    ((None, None, South, South, West, West, West, None, None, None, None, South, North, North, North, West, East, East, East, East, East, West, None, None, None, None, None, None, South, North, None, None, None, None, West, East, None, North, South, None, None, None, None, East, West, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, East, None), (West, South, South, South, West, West, West, West, West, South, South, South, North, North, North, West, East, East, East, East, East, West, West, West, West, East, South, South, South, North, North, North, North, West, West, East, East, North, South, East, East, East, East, East, West, West, West, West, East, East, East, East, South, South, North, North, East, North, North, West, West, West, East, East)),
-    ((None, None, South, South, South, None, None, None, None, None, None, South, North, North, North, North, West, West, West, West, West, None, None, None, None, None, None, None, South, North, None, None, None, None, None, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, East), (South, South, South, South, South, West, West, West, South, South, South, South, North, North, North, North, West, West, West, West, West, West, West, West, East, East, East, South, South, North, North, North, North, North, West, West, East, East, East, East, East, East, East, West, West, West, West, East, East, East, East, East, East, South, North, East, East, East, North, North, West, West, West, East)),
-    ((None, None, South, South, South, None, None, None, None, None, None, South, North, North, North, North, North, South, None, None, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West), (South, South, South, South, South, South, West, South, South, East, South, South, North, North, North, North, North, South, West, West, West, West, West, East, East, East, East, East, South, North, East, North, North, North, North, West, West, West, West, West, West, West, West, West, West, West, East, East, East, East, East, East, East, East, East, East, East, East, East, North, North, West, West, West)),
-    ((None, None, South, South, South, None, None, None, None, None, None, South, North, North, North, North, North, South, None, None, None, None, None, None, None, East, East, East, East, East, East, None, None, None, None, None, None, North, South, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None), (South, South, South, South, South, South, South, South, East, East, East, South, North, North, North, North, North, South, South, West, West, West, East, East, East, East, East, East, East, East, East, East, North, North, North, North, West, North, South, West, West, West, West, West, West, East, East, East, East, West, West, West, West, West, West, West, West, East, East, East, North, North, West, West)),
-    ((None, None, South, South, South, None, None, None, None, East, East, East, East, North, North, North, North, South, None, None, None, None, None, None, East, West, West, West, West, West, West, East, None, None, None, None, None, North, South, None, None, None, None, None, None, None, None, East, West, None, None, None, None, South, North, None, None, West, East, None, None, None, None, None), (South, East, South, South, South, South, South, East, East, East, East, East, East, North, North, North, North, South, South, South, West, East, East, East, East, West, West, West, West, West, West, East, East, North, North, North, North, North, South, South, West, West, West, West, East, East, East, East, West, West, West, West, West, South, North, West, West, West, East, East, East, North, North, West)),
-    ((None, East, East, South, South, None, None, None, East, West, West, West, West, East, North, North, North, South, None, None, None, None, None, East, West, None, None, None, South, North, None, West, East, None, None, None, None, North, South, None, None, None, None, None, None, None, East, West, None, None, None, None, None, South, North, None, None, None, West, East, None, None, None, None), (East, East, East, South, South, South, East, East, East, West, West, West, West, East, North, North, North, South, South, South, East, East, East, East, West, West, West, West, South, North, West, West, East, East, North, North, North, North, South, South, South, West, West, East, East, East, East, West, West, West, West, West, South, South, North, North, West, West, West, East, East, East, North, North)),
-    ((East, West, West, East, South, None, None, East, West, None, None, South, North, West, East, North, North, South, None, None, None, None, East, West, None, None, None, None, South, North, None, None, West, East, None, None, None, North, South, None, None, None, None, None, None, East, West, None, None, None, None, None, None, South, North, None, None, None, None, West, East, None, None, None), (East, West, West, East, South, East, East, East, West, West, West, South, North, West, East, North, North, South, South, East, East, East, East, West, West, West, West, South, South, North, North, West, West, East, East, North, North, North, South, South, South, East, East, East, East, East, West, West, West, West, West, South, South, South, North, North, North, West, West, West, East, East, East, North)),
-    ((West, None, None, West, East, East, East, West, None, None, None, None, South, South, West, East, South, None, None, None, None, East, West, None, None, None, None, None, None, South, North, North, North, West, East, North, North, South, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, South, North, None, None, None, None, West, East, None, None), (West, West, West, West, East, East, East, West, West, West, West, South, South, South, West, East, South, East, East, East, East, East, West, West, West, West, West, South, South, South, North, North, North, West, East, North, North, South, South, East, East, East, East, East, East, West, West, West, North, North, East, East, South, South, South, North, North, North, North, West, West, East, East, North)),
-    ((None, None, None, None, West, West, West, None, None, None, None, None, South, South, South, West, East, East, East, East, East, West, None, None, None, None, None, None, None, South, North, North, North, North, West, East, North, South, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, West, East, None), (West, West, South, West, West, West, West, West, West, West, South, South, South, South, South, West, East, East, East, East, East, West, West, West, West, East, East, South, South, South, North, North, North, North, West, East, North, South, East, East, East, East, East, East, West, West, West, North, North, East, East, East, East, South, South, North, North, North, North, North, West, West, East, East)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, South, South, South, South, West, West, West, West, West, None, None, None, None, None, None, None, None, South, North, North, North, North, North, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, East), (West, South, South, South, West, West, West, West, West, East, South, South, South, South, South, South, West, West, West, West, West, West, West, West, East, East, East, East, South, South, North, North, North, North, North, West, East, East, East, East, East, East, East, West, West, West, North, North, East, East, East, East, East, East, South, North, East, North, North, North, North, West, West, East)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, South, South, South, South, South, None, None, None, None, None, None, None, None, None, None, None, None, South, North, North, North, North, North, North, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West), (South, South, South, South, South, West, West, West, East, East, East, South, South, South, South, South, South, West, West, West, West, West, West, East, East, East, East, East, East, South, North, North, North, North, North, North, West, West, West, West, West, West, West, West, West, North, North, East, East, East, East, East, East, East, East, East, East, East, North, North, North, North, West, West)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, South, South, South, South, South, None, None, None, None, None, None, None, None, East, East, East, East, East, East, North, North, North, North, North, North, South, None, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None), (South, East, South, South, South, South, West, East, East, East, East, East, South, South, South, South, South, South, West, West, West, West, East, East, East, East, East, East, East, East, East, North, North, North, North, North, North, South, West, West, West, West, West, West, North, North, East, East, East, West, West, West, West, West, West, West, West, East, East, North, North, North, North, West)),
-    ((None, None, None, None, None, None, None, None, None, East, East, East, East, South, South, South, South, None, None, None, None, None, None, None, East, West, West, West, West, West, West, East, North, North, North, North, North, South, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, South, North, None, West, East, None, None, None, None, None), (East, East, East, South, South, South, East, East, East, East, East, East, East, South, South, South, South, South, South, West, West, East, East, East, East, West, West, West, West, West, West, East, North, North, North, North, North, South, South, West, West, West, West, North, North, East, East, East, West, West, West, West, West, West, South, North, West, West, East, East, North, North, North, North)),
-    ((None, East, East, None, None, None, None, None, East, West, West, West, West, East, South, South, South, None, None, None, None, None, None, East, West, None, None, None, None, South, North, West, East, North, North, North, North, South, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, South, North, None, None, West, East, None, None, None, None), (East, East, East, East, South, East, East, East, East, West, West, West, West, East, South, South, South, South, South, East, East, East, East, East, West, West, West, West, West, South, North, West, East, North, North, North, North, South, South, South, West, West, North, North, East, East, East, West, West, West, West, West, West, South, South, North, North, West, West, East, East, North, North, North)),
-    ((East, West, West, East, None, None, None, East, West, None, None, None, South, West, East, South, South, None, None, None, None, None, East, West, None, None, None, None, None, South, North, North, West, East, North, North, North, South, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, South, North, None, None, None, West, East, None, None, None), (East, West, West, East, East, East, East, East, West, West, West, West, South, West, East, South, South, South, East, East, East, East, East, West, West, West, West, West, South, South, North, North, West, East, North, North, North, South, South, South, East, East, North, East, East, East, West, West, West, North, West, West, South, South, South, North, North, North, West, West, East, East, North, North)),
-    ((West, None, None, West, East, East, East, West, None, None, None, None, None, None, West, East, None, None, None, None, None, East, West, None, None, None, None, None, None, None, South, South, South, West, East, South, South, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, None, South, North, North, North, North, West, East, North, North), (West, West, West, West, East, East, East, West, West, West, West, West, South, West, West, East, East, East, East, East, East, East, West, West, West, North, West, West, South, South, South, South, South, West, East, South, South, South, East, East, East, East, North, East, East, West, West, North, North, North, North, East, East, South, South, South, North, North, North, North, West, East, North, North)),
-    ((None, None, None, None, West, West, West, None, None, None, None, None, None, None, None, West, East, East, East, East, East, West, None, None, None, None, None, None, None, None, South, South, South, South, West, East, South, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, None, None, South, North, North, North, North, North, West, East, North), (West, West, West, West, West, West, West, West, West, West, West, South, South, South, West, West, East, East, East, East, East, West, West, West, North, North, East, East, South, South, South, South, South, South, West, East, South, East, East, East, East, East, East, East, West, West, North, North, North, North, East, East, East, East, South, South, North, North, North, North, North, West, East, North)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, None, None, None, None, None, None, None, None, None, South, South, South, South, South, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, None, None, None, None, South, North, North, North, North, North, North, West, East), (West, West, South, West, West, West, West, West, West, East, East, South, South, South, South, West, West, West, West, West, West, West, West, North, North, East, East, East, East, South, South, South, South, South, South, West, East, East, East, East, East, East, East, West, West, North, North, North, North, East, East, East, East, East, East, South, North, North, North, North, North, North, West, East)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, South, South, South, South, South, South, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, North, North, North, North, North, North, West), (West, East, South, South, West, West, West, West, East, East, East, East, South, South, South, South, West, West, West, West, West, West, North, North, East, East, East, East, East, East, South, South, South, South, South, South, West, West, West, West, West, West, West, West, North, North, North, North, East, East, East, East, East, East, East, East, East, North, North, North, North, North, North, West)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, East, East, East, East, East, East, South, South, South, South, South, South, None, None, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, North, North, North, North, North, North), (East, East, East, South, South, West, West, East, East, East, East, East, East, South, South, South, South, West, West, West, West, North, North, East, East, East, East, East, East, East, East, South, South, South, South, South, South, West, West, West, West, West, West, North, North, North, North, East, East, West, West, West, West, West, West, West, West, East, North, North, North, North, North, North)),
-    ((None, None, None, None, None, None, None, None, None, East, East, East, East, None, None, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, East, South, South, South, South, South, None, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, South, North, West, East, North, North, North, North, North), (East, East, East, East, South, East, East, East, East, East, East, East, East, East, South, South, South, South, West, West, North, North, East, East, East, West, West, West, West, West, West, East, South, South, South, South, South, South, West, West, West, West, North, North, North, North, East, East, West, West, West, West, West, West, West, South, North, West, East, North, North, North, North, North)),
-    ((None, East, East, None, None, None, None, None, East, West, West, West, West, East, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, South, West, East, South, South, South, South, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, South, North, North, West, East, North, North, North, North), (East, East, East, East, East, East, East, East, East, West, West, West, West, East, East, South, South, South, East, East, North, East, East, East, West, West, West, West, West, West, South, West, East, South, South, South, South, South, South, West, West, North, North, North, North, East, East, West, West, North, West, West, West, West, South, South, North, North, West, East, North, North, North, North)),
-    ((East, West, West, East, None, None, None, East, West, None, None, None, None, West, East, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, South, South, West, East, South, South, South, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, South, North, North, North, West, East, North, North, North), (East, West, West, East, East, East, East, East, West, West, West, West, West, West, East, East, South, East, East, East, East, East, East, West, West, West, West, West, West, South, South, South, West, East, South, South, South, South, South, East, East, North, North, North, East, East, West, West, North, North, North, West, West, South, South, South, North, North, North, West, East, North, North, North)),
-    ((West, None, None, West, East, East, East, West, None, None, None, None, None, None, West, East, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, None, None, West, East, None, None, None, None, None, None, None, North, North, East, West, North, North, North, North, None, None, None, None, None, None, South, South, South, South, West, East, South, South), (West, West, West, West, East, East, East, West, West, West, West, West, West, West, West, East, East, East, East, East, East, East, West, West, North, North, North, West, West, South, South, South, West, West, East, East, South, East, East, East, East, North, North, North, East, West, North, North, North, North, North, North, East, East, South, South, South, South, South, South, West, East, South, South)),
-    ((None, None, None, None, West, West, West, None, None, None, None, None, None, None, None, West, East, East, East, East, East, West, None, None, None, None, None, None, None, None, None, None, None, None, West, East, None, None, None, None, None, None, North, East, West, North, North, North, North, North, None, None, None, None, None, None, South, South, South, South, South, West, East, South), (West, West, West, West, West, West, West, West, West, North, West, West, South, West, West, West, East, East, East, East, East, West, West, North, North, North, North, East, East, South, South, South, South, West, West, East, East, East, East, East, East, East, North, East, West, North, North, North, North, North, North, East, East, East, East, South, South, South, South, South, South, West, East, South)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, North, North, North, North, North, North, None, None, None, None, None, None, South, South, South, South, South, South, West, East), (West, West, West, West, West, West, West, West, North, North, East, East, South, South, West, West, West, West, West, West, West, West, North, North, North, North, East, East, East, East, South, South, South, South, West, West, East, East, East, East, East, East, East, West, North, North, North, North, North, North, East, East, East, East, East, East, South, South, South, South, South, South, West, East)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, West, West, North, North, North, North, North, North, East, East, East, East, East, East, East, East, South, South, South, South, South, South, West), (West, East, East, West, West, West, West, North, North, East, East, East, East, South, South, West, West, West, West, West, West, North, North, North, North, East, East, East, East, East, East, South, South, South, South, West, West, West, West, West, West, West, West, North, North, North, North, North, North, East, East, East, East, East, East, East, East, South, South, South, South, South, South, West)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, East, East, East, East, East, East, None, None, None, None, None, None, None, None, None, None, None, North, North, North, North, North, North, East, West, West, West, West, West, West, West, West, East, South, South, South, South, South, South), (East, East, East, East, West, West, North, North, East, East, East, East, East, East, South, South, West, West, West, West, North, North, North, North, East, East, East, East, East, East, East, East, South, South, South, South, West, West, West, West, West, West, North, North, North, North, North, North, East, West, West, West, West, West, West, West, West, East, South, South, South, South, South, South)),
-    ((None, None, None, None, None, None, None, None, None, East, East, East, East, None, None, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, East, None, None, None, None, None, None, None, None, None, None, North, North, North, North, North, East, West, North, None, None, None, None, None, None, South, West, East, South, South, South, South, South), (East, East, East, East, East, East, North, East, East, East, East, East, East, East, East, South, South, West, West, North, North, North, North, East, East, West, West, West, West, West, West, East, East, South, South, South, South, West, West, West, West, North, North, North, North, North, North, East, West, North, West, West, West, West, West, West, South, West, East, South, South, South, South, South)),
-    ((None, East, East, None, None, None, None, None, East, West, West, West, West, East, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, West, East, None, None, None, None, None, None, None, None, None, North, North, North, North, East, West, North, North, None, None, None, None, None, None, South, South, West, East, South, South, South, South), (East, East, East, East, East, East, East, East, East, West, West, West, West, East, East, East, South, East, East, North, North, North, East, East, West, West, West, West, West, West, West, West, East, East, South, South, South, South, West, West, North, North, North, North, North, North, East, West, North, North, North, West, West, West, West, South, South, South, West, East, South, South, South, South)),
-    ((East, West, West, East, None, None, None, East, West, None, None, None, None, West, East, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, West, East, None, None, None, None, None, None, None, None, North, North, North, East, West, North, North, North, None, None, None, None, None, None, South, South, South, West, East, South, South, South), (East, West, West, East, East, East, East, East, West, West, West, West, West, West, East, East, East, East, East, East, North, East, East, West, West, North, West, West, West, West, South, West, West, East, East, South, South, South, East, East, North, North, North, North, North, East, West, North, North, North, North, North, West, West, South, South, South, South, South, West, East, South, South, South)),
-    ((West, None, None, West, East, East, East, West, None, None, None, None, None, None, West, East, None, None, None, None, North, East, West, North, North, North, None, None, None, None, None, None, None, West, East, None, None, None, None, None, None, North, South, South, East, West, South, South, South, South, North, None, None, None, None, None, None, None, None, None, West, East, None, None), (West, West, West, West, East, East, East, West, West, North, West, West, West, West, West, East, East, East, East, East, North, East, West, North, North, North, North, North, West, West, South, West, West, West, East, East, East, East, East, East, North, North, South, South, East, West, South, South, South, South, North, North, North, East, East, South, South, South, South, West, West, East, East, South)),
-    ((None, None, None, None, West, West, West, None, None, None, None, None, None, None, None, West, East, East, East, East, East, West, North, North, North, North, None, None, None, None, None, None, None, None, West, East, None, None, None, None, None, North, South, East, West, South, South, South, South, South, North, None, None, None, None, None, None, None, None, None, None, West, East, None), (West, West, West, West, West, West, West, West, North, North, North, West, West, West, West, West, East, East, East, East, East, West, North, North, North, North, North, North, East, East, South, South, West, West, West, East, East, East, East, East, East, North, South, East, West, South, South, South, South, South, North, North, East, East, East, East, South, South, South, South, West, West, East, East)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, North, North, North, North, North, None, None, None, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, South, South, South, South, South, South, North, None, None, None, None, None, None, None, None, None, None, None, West, East), (West, North, West, West, West, West, West, North, North, North, North, East, East, West, West, West, West, West, West, West, West, North, North, North, North, North, North, East, East, East, East, South, South, West, West, West, East, East, East, East, East, East, East, West, South, South, South, South, South, South, North, East, East, East, East, East, East, South, South, South, South, West, West, East)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, North, North, North, North, North, North, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, West, West, South, South, South, South, South, South, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West), (North, North, East, West, West, West, North, North, North, North, East, East, East, East, West, West, West, West, West, West, North, North, North, North, North, North, East, East, East, East, East, East, South, South, West, West, West, West, West, West, West, West, West, South, South, South, South, South, South, East, East, East, East, East, East, East, East, East, South, South, South, South, West, West)),
-    ((None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, North, North, North, North, North, East, East, East, East, East, East, None, None, None, None, None, None, None, None, None, None, North, South, South, South, South, South, South, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None), (North, East, East, East, West, North, North, North, North, East, East, East, East, East, East, West, West, West, West, North, North, North, North, North, North, East, East, East, East, East, East, East, East, South, South, West, West, West, West, West, West, North, South, South, South, South, South, South, East, West, West, West, West, West, West, West, West, East, East, South, South, South, South, West)),
-    ((None, None, None, None, None, None, None, None, None, East, East, East, East, None, None, None, None, None, None, None, North, North, North, North, East, West, West, West, West, West, West, East, None, None, None, None, None, None, None, None, None, North, South, South, South, South, South, East, West, South, North, None, None, None, None, None, None, West, East, None, None, None, None, None), (East, East, East, East, East, North, North, North, East, East, East, East, East, East, East, East, West, West, North, North, North, North, North, North, East, West, West, West, West, West, West, East, East, East, South, South, West, West, West, West, North, North, South, South, South, South, South, East, West, South, North, West, West, West, West, West, West, West, East, East, South, South, South, South)),
-    ((None, East, East, None, None, None, None, None, East, West, West, West, West, East, None, None, None, None, None, None, North, North, North, East, West, North, None, None, None, None, None, West, East, None, None, None, None, None, None, None, None, North, South, South, South, South, East, West, South, South, North, None, None, None, None, None, None, None, West, East, None, None, None, None), (East, East, East, East, East, East, North, East, East, West, West, West, West, East, East, East, East, East, North, North, North, North, North, East, West, North, West, West, West, West, West, West, East, East, East, South, South, West, West, North, North, North, South, South, South, South, East, West, South, South, North, North, West, West, West, West, South, West, West, East, East, South, South, South)),
-    ((East, West, West, East, None, None, None, East, West, None, None, None, None, West, East, None, None, None, None, None, North, North, East, West, North, North, None, None, None, None, None, None, West, East, None, None, None, None, None, None, None, North, South, South, South, East, West, South, South, South, North, None, None, None, None, None, None, None, None, West, East, None, None, None), (East, West, West, East, East, East, East, East, West, West, West, West, West, West, East, East, East, East, East, North, North, North, East, West, North, North, North, West, West, West, West, West, West, East, East, East, South, East, East, North, North, North, South, South, South, East, West, South, South, South, North, North, North, West, West, South, South, South, West, West, East, East, South, South)),
-    ((West, None, None, West, East, East, East, West, North, North, None, None, None, None, West, East, None, None, None, North, South, East, West, South, South, South, North, None, None, None, None, None, None, West, East, None, None, None, None, None, North, South, None, None, East, West, None, None, None, None, South, North, None, None, None, None, None, None, None, None, West, East, None, None), (West, West, West, West, East, East, East, West, North, North, North, West, West, West, West, East, East, East, East, North, South, East, West, South, South, South, North, North, North, West, West, West, West, West, East, East, East, East, East, North, North, South, South, East, East, West, West, South, South, South, South, North, North, North, East, East, South, South, West, West, West, East, East, East)),
-    ((None, None, None, None, West, West, West, North, North, North, None, None, None, None, None, West, East, East, East, East, East, West, South, South, South, South, North, None, None, None, None, None, None, None, West, East, None, None, None, None, North, South, None, East, West, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, None, West, East, None), (West, North, West, West, West, West, West, North, North, North, North, North, West, West, West, West, East, East, East, East, East, West, South, South, South, South, North, North, North, East, East, West, West, West, West, East, East, East, East, East, North, South, East, East, West, West, South, South, South, South, South, North, North, East, East, East, East, South, South, West, West, West, East, East)),
-    ((None, None, None, None, None, None, North, North, North, North, None, None, None, None, None, None, West, West, West, West, West, South, South, South, South, South, North, None, None, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, None, None, West, East), (North, North, North, West, West, West, North, North, North, North, North, North, East, West, West, West, West, West, West, West, West, South, South, South, South, South, North, North, East, East, East, East, West, West, West, West, East, East, East, East, East, East, East, West, West, South, South, South, South, East, South, North, East, East, East, East, East, East, South, South, West, West, West, East)),
-    ((None, None, None, None, None, None, North, North, North, North, None, None, None, None, None, None, None, None, None, North, South, South, South, South, South, South, North, None, None, None, None, None, None, None, None, None, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West), (North, North, North, North, West, North, North, North, North, North, North, East, East, East, West, West, West, West, West, North, South, South, South, South, South, South, North, East, East, East, East, East, East, West, West, West, West, West, West, West, West, West, West, West, South, South, South, South, East, East, East, East, East, East, East, East, East, East, East, South, South, West, West, West)),
-    ((None, None, None, None, None, None, North, North, North, North, None, None, None, None, None, None, None, None, None, North, South, South, South, South, South, East, East, East, East, East, East, None, None, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None), (North, North, East, North, North, North, North, North, North, North, East, East, East, East, East, West, West, West, North, North, South, South, South, South, South, East, East, East, East, East, East, East, East, East, West, West, West, West, West, West, North, South, West, South, South, South, South, East, East, West, West, West, West, West, West, West, West, East, East, East, South, South, West, West)),
-    ((None, None, None, None, None, None, North, North, North, East, East, East, East, None, None, None, None, None, None, North, South, South, South, South, East, West, West, West, West, West, West, East, None, None, None, None, None, None, None, None, North, South, None, None, None, None, None, East, West, None, South, North, None, None, None, None, None, West, East, None, None, None, None, None), (North, East, East, East, North, North, North, North, North, East, East, East, East, East, East, East, West, North, North, North, South, South, South, South, East, West, West, West, West, West, West, East, East, East, East, West, West, West, West, North, North, South, South, South, South, South, East, East, West, West, South, North, West, West, West, West, West, West, East, East, East, South, South, West)),
-    ((None, East, East, None, None, None, North, North, East, West, West, West, West, East, None, None, None, None, None, North, South, South, South, East, West, South, North, None, None, None, None, West, East, None, None, None, None, None, None, None, North, South, None, None, None, None, East, West, None, None, South, North, None, None, None, None, None, None, West, East, None, None, None, None), (East, East, East, East, East, North, North, North, East, West, West, West, West, East, East, East, East, North, North, North, South, South, South, East, West, South, North, West, West, West, West, West, East, East, East, East, West, West, North, North, North, South, South, South, South, East, East, West, West, South, South, North, North, West, West, West, West, West, West, East, East, East, South, South)),
-    ((East, West, West, East, None, None, North, East, West, North, None, None, None, West, East, None, None, None, None, North, South, South, East, West, South, South, North, None, None, None, None, None, West, East, None, None, None, None, None, None, North, South, None, None, None, East, West, None, None, None, South, North, None, None, None, None, None, None, None, West, East, None, None, None), (East, West, West, East, East, East, North, East, West, North, West, West, West, West, East, East, East, East, North, North, South, South, East, West, South, South, North, North, West, West, West, West, West, East, East, East, East, East, North, North, North, South, South, South, East, East, West, West, South, South, South, North, North, North, West, West, South, West, West, West, East, East, East, South)),
-    ((West, North, None, West, East, East, East, West, South, South, North, None, None, None, West, East, None, None, North, South, None, East, West, None, None, None, South, North, None, None, None, None, None, West, East, None, None, None, None, North, South, None, None, None, East, West, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, East, None, None), (West, North, West, West, East, East, East, West, South, South, North, North, West, West, West, East, East, East, North, South, East, East, West, West, South, South, South, North, North, North, West, West, West, West, East, East, East, East, North, North, South, South, East, East, East, West, West, West, South, South, South, South, North, North, North, East, East, West, West, West, West, East, East, East)),
-    ((North, North, None, None, West, West, West, South, South, South, North, None, None, None, None, West, East, East, East, East, East, West, None, None, None, None, South, North, None, None, None, None, None, None, West, East, None, None, None, North, South, None, None, East, West, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, West, East, None), (North, North, North, West, West, West, West, South, South, South, North, North, North, West, West, West, East, East, East, East, East, West, West, South, South, South, South, North, North, North, East, West, West, West, West, East, East, East, East, North, South, East, East, East, West, West, West, South, South, East, South, South, North, North, East, East, East, East, West, West, West, West, East, East)),
-    ((North, North, None, None, None, North, South, South, South, South, North, None, None, None, None, None, West, West, West, West, West, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, None, West, East), (North, North, North, North, West, North, South, South, South, South, North, North, North, North, West, West, West, West, West, West, West, West, South, South, South, South, South, North, North, East, East, East, West, West, West, West, East, East, East, East, East, East, East, West, West, West, South, South, East, East, East, South, North, East, East, East, East, East, East, West, West, West, West, East)),
-    ((North, North, None, None, None, North, South, South, South, South, North, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West), (North, North, North, North, North, North, South, South, South, South, North, North, East, North, North, West, West, West, North, South, West, South, South, South, South, East, South, North, East, East, East, East, East, West, West, West, West, West, West, West, West, West, West, West, West, South, South, East, East, East, East, East, East, East, East, East, East, East, East, East, West, West, West, West)),
-    ((North, North, None, None, None, North, South, South, South, South, North, None, None, None, None, None, None, None, North, South, None, None, None, None, None, East, East, East, East, East, East, None, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None), (North, North, North, North, North, North, South, South, South, South, North, East, East, East, North, North, West, North, North, South, South, South, South, South, East, East, East, East, East, East, East, East, East, East, West, West, West, West, West, North, South, West, West, West, South, South, East, East, East, West, West, West, West, West, West, West, West, East, East, East, East, West, West, West)),
-    ((North, North, None, None, None, North, South, South, South, East, East, East, East, None, None, None, None, None, North, South, None, None, None, None, East, West, West, West, West, West, West, East, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, East, West, None, None, South, North, None, None, None, None, West, East, None, None, None, None, None), (North, North, East, North, North, North, South, South, South, East, East, East, East, East, East, North, North, North, North, South, South, South, South, East, East, West, West, West, West, West, West, East, East, East, East, West, West, West, North, North, South, South, West, South, South, East, East, East, West, West, West, South, North, West, West, West, West, West, East, East, East, East, West, West)),
-    ((North, East, East, None, None, North, South, South, East, West, West, West, West, East, None, None, None, None, North, South, None, None, None, East, West, None, South, North, None, None, None, West, East, None, None, None, None, None, None, North, South, None, None, None, None, None, East, West, None, None, None, South, North, None, None, None, None, None, West, East, None, None, None, None), (North, East, East, East, North, North, South, South, East, West, West, West, West, East, East, East, North, North, North, South, South, South, East, East, West, West, South, North, West, West, West, West, East, East, East, East, West, North, North, North, South, South, South, South, East, East, East, West, West, West, South, South, North, North, West, West, West, West, West, East, East, East, East, West)),
-    ((East, West, West, East, None, North, South, East, West, South, North, None, None, West, East, None, None, None, North, South, None, None, East, West, None, None, South, North, None, None, None, None, West, East, None, None, None, None, None, North, South, None, None, None, None, East, West, None, None, None, None, South, North, None, None, None, None, None, None, West, East, None, None, None), (East, West, West, East, East, North, South, East, West, South, North, West, West, West, East, East, East, North, North, South, South, East, East, West, West, South, South, North, North, West, West, West, West, East, East, East, East, North, North, North, South, South, South, East, East, East, West, West, West, South, South, South, North, North, North, West, West, West, West, West, East, East, East, East)),
+    (West, South, North, West, East, East, East, West, None, None, South, North, None, None, West, East, None, North, South, None, None, East, West, None, None, None, None, South, North, None, None, None, None, West, East, None, None, None, North, South, None, None, None, None, East, West, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, East, None, None),
+    (South, South, North, North, West, West, West, None, None, None, South, North, None, None, None, West, East, East, East, East, East, West, None, None, None, None, None, South, North, None, None, None, None, None, West, East, None, None, North, South, None, None, None, East, West, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, East, None),
+    (South, South, North, North, North, South, None, None, None, None, South, North, None, None, None, None, West, West, West, West, West, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, West, East),
+    (South, South, North, North, North, South, None, None, None, None, South, North, None, None, None, None, None, North, South, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West),
+    (South, South, North, North, North, South, None, None, None, None, South, North, None, None, None, None, None, North, South, None, None, None, None, None, None, East, East, East, East, East, East, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None),
+    (South, South, North, North, North, South, None, None, None, East, East, East, East, None, None, None, None, North, South, None, None, None, None, None, East, West, West, West, West, West, West, East, None, None, None, None, None, None, North, South, None, None, None, None, None, None, None, East, West, None, None, None, South, North, None, None, None, West, East, None, None, None, None, None),
+    (South, East, East, North, North, South, None, None, East, West, West, West, West, East, None, None, None, North, South, None, None, None, None, East, West, None, None, South, North, None, None, West, East, None, None, None, None, None, North, South, None, None, None, None, None, None, East, West, None, None, None, None, South, North, None, None, None, None, West, East, None, None, None, None),
+    (East, West, West, East, North, South, None, East, West, None, South, North, None, West, East, None, None, North, South, None, None, None, East, West, None, None, None, South, North, None, None, None, West, East, None, None, None, None, North, South, None, None, None, None, None, East, West, None, None, None, None, None, South, North, None, None, None, None, None, West, East, None, None, None),
+    (West, None, South, West, East, East, East, West, None, None, None, South, North, North, West, East, North, South, None, None, None, East, West, None, None, None, None, None, South, North, None, None, None, West, East, None, None, North, South, None, None, None, None, None, East, West, None, None, None, None, None, None, None, South, North, None, None, None, None, None, West, East, None, None),
+    (None, None, South, South, West, West, West, None, None, None, None, South, North, North, North, West, East, East, East, East, East, West, None, None, None, None, None, None, South, North, None, None, None, None, West, East, None, North, South, None, None, None, None, East, West, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, East, None),
+    (None, None, South, South, South, None, None, None, None, None, None, South, North, North, North, North, West, West, West, West, West, None, None, None, None, None, None, None, South, North, None, None, None, None, None, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, East),
+    (None, None, South, South, South, None, None, None, None, None, None, South, North, North, North, North, North, South, None, None, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West),
+    (None, None, South, South, South, None, None, None, None, None, None, South, North, North, North, North, North, South, None, None, None, None, None, None, None, East, East, East, East, East, East, None, None, None, None, None, None, North, South, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None),
+    (None, None, South, South, South, None, None, None, None, East, East, East, East, North, North, North, North, South, None, None, None, None, None, None, East, West, West, West, West, West, West, East, None, None, None, None, None, North, South, None, None, None, None, None, None, None, None, East, West, None, None, None, None, South, North, None, None, West, East, None, None, None, None, None),
+    (None, East, East, South, South, None, None, None, East, West, West, West, West, East, North, North, North, South, None, None, None, None, None, East, West, None, None, None, South, North, None, West, East, None, None, None, None, North, South, None, None, None, None, None, None, None, East, West, None, None, None, None, None, South, North, None, None, None, West, East, None, None, None, None),
+    (East, West, West, East, South, None, None, East, West, None, None, South, North, West, East, North, North, South, None, None, None, None, East, West, None, None, None, None, South, North, None, None, West, East, None, None, None, North, South, None, None, None, None, None, None, East, West, None, None, None, None, None, None, South, North, None, None, None, None, West, East, None, None, None),
+    (West, None, None, West, East, East, East, West, None, None, None, None, South, South, West, East, South, None, None, None, None, East, West, None, None, None, None, None, None, South, North, North, North, West, East, North, North, South, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, South, North, None, None, None, None, West, East, None, None),
+    (None, None, None, None, West, West, West, None, None, None, None, None, South, South, South, West, East, East, East, East, East, West, None, None, None, None, None, None, None, South, North, North, North, North, West, East, North, South, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, West, East, None),
+    (None, None, None, None, None, None, None, None, None, None, None, None, South, South, South, South, West, West, West, West, West, None, None, None, None, None, None, None, None, South, North, North, North, North, North, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, West, East),
+    (None, None, None, None, None, None, None, None, None, None, None, None, South, South, South, South, South, None, None, None, None, None, None, None, None, None, None, None, None, South, North, North, North, North, North, North, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West),
+    (None, None, None, None, None, None, None, None, None, None, None, None, South, South, South, South, South, None, None, None, None, None, None, None, None, East, East, East, East, East, East, North, North, North, North, North, North, South, None, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None),
+    (None, None, None, None, None, None, None, None, None, East, East, East, East, South, South, South, South, None, None, None, None, None, None, None, East, West, West, West, West, West, West, East, North, North, North, North, North, South, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, South, North, None, West, East, None, None, None, None, None),
+    (None, East, East, None, None, None, None, None, East, West, West, West, West, East, South, South, South, None, None, None, None, None, None, East, West, None, None, None, None, South, North, West, East, North, North, North, North, South, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, South, North, None, None, West, East, None, None, None, None),
+    (East, West, West, East, None, None, None, East, West, None, None, None, South, West, East, South, South, None, None, None, None, None, East, West, None, None, None, None, None, South, North, North, West, East, North, North, North, South, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, South, North, None, None, None, West, East, None, None, None),
+    (West, None, None, West, East, East, East, West, None, None, None, None, None, None, West, East, None, None, None, None, None, East, West, None, None, None, None, None, None, None, South, South, South, West, East, South, South, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, None, South, North, North, North, North, West, East, North, North),
+    (None, None, None, None, West, West, West, None, None, None, None, None, None, None, None, West, East, East, East, East, East, West, None, None, None, None, None, None, None, None, South, South, South, South, West, East, South, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, None, None, South, North, North, North, North, North, West, East, North),
+    (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, None, None, None, None, None, None, None, None, None, South, South, South, South, South, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, None, None, None, None, South, North, North, North, North, North, North, West, East),
+    (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, South, South, South, South, South, South, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, North, North, North, North, North, North, West),
+    (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, East, East, East, East, East, East, South, South, South, South, South, South, None, None, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, North, North, North, North, North, North),
+    (None, None, None, None, None, None, None, None, None, East, East, East, East, None, None, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, East, South, South, South, South, South, None, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, South, North, West, East, North, North, North, North, North),
+    (None, East, East, None, None, None, None, None, East, West, West, West, West, East, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, South, West, East, South, South, South, South, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, South, North, North, West, East, North, North, North, North),
+    (East, West, West, East, None, None, None, East, West, None, None, None, None, West, East, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, South, South, West, East, South, South, South, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, South, North, North, North, West, East, North, North, North),
+    (West, None, None, West, East, East, East, West, None, None, None, None, None, None, West, East, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, None, None, West, East, None, None, None, None, None, None, None, North, North, East, West, North, North, North, North, None, None, None, None, None, None, South, South, South, South, West, East, South, South),
+    (None, None, None, None, West, West, West, None, None, None, None, None, None, None, None, West, East, East, East, East, East, West, None, None, None, None, None, None, None, None, None, None, None, None, West, East, None, None, None, None, None, None, North, East, West, North, North, North, North, North, None, None, None, None, None, None, South, South, South, South, South, West, East, South),
+    (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, North, North, North, North, North, North, None, None, None, None, None, None, South, South, South, South, South, South, West, East),
+    (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, West, West, North, North, North, North, North, North, East, East, East, East, East, East, East, East, South, South, South, South, South, South, West),
+    (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, East, East, East, East, East, East, None, None, None, None, None, None, None, None, None, None, None, North, North, North, North, North, North, East, West, West, West, West, West, West, West, West, East, South, South, South, South, South, South),
+    (None, None, None, None, None, None, None, None, None, East, East, East, East, None, None, None, None, None, None, None, None, None, None, None, East, West, West, West, West, West, West, East, None, None, None, None, None, None, None, None, None, None, North, North, North, North, North, East, West, North, None, None, None, None, None, None, South, West, East, South, South, South, South, South),
+    (None, East, East, None, None, None, None, None, East, West, West, West, West, East, None, None, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, West, East, None, None, None, None, None, None, None, None, None, North, North, North, North, East, West, North, North, None, None, None, None, None, None, South, South, West, East, South, South, South, South),
+    (East, West, West, East, None, None, None, East, West, None, None, None, None, West, East, None, None, None, None, None, None, None, East, West, None, None, None, None, None, None, None, None, West, East, None, None, None, None, None, None, None, None, North, North, North, East, West, North, North, North, None, None, None, None, None, None, South, South, South, West, East, South, South, South),
+    (West, None, None, West, East, East, East, West, None, None, None, None, None, None, West, East, None, None, None, None, North, East, West, North, North, North, None, None, None, None, None, None, None, West, East, None, None, None, None, None, None, North, South, South, East, West, South, South, South, South, North, None, None, None, None, None, None, None, None, None, West, East, None, None),
+    (None, None, None, None, West, West, West, None, None, None, None, None, None, None, None, West, East, East, East, East, East, West, North, North, North, North, None, None, None, None, None, None, None, None, West, East, None, None, None, None, None, North, South, East, West, South, South, South, South, South, North, None, None, None, None, None, None, None, None, None, None, West, East, None),
+    (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, North, North, North, North, North, None, None, None, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, South, South, South, South, South, South, North, None, None, None, None, None, None, None, None, None, None, None, West, East),
+    (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, North, North, North, North, North, North, None, None, None, None, None, None, None, None, None, None, West, West, West, West, West, West, West, South, South, South, South, South, South, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West),
+    (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, North, North, North, North, North, East, East, East, East, East, East, None, None, None, None, None, None, None, None, None, None, North, South, South, South, South, South, South, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None),
+    (None, None, None, None, None, None, None, None, None, East, East, East, East, None, None, None, None, None, None, None, North, North, North, North, East, West, West, West, West, West, West, East, None, None, None, None, None, None, None, None, None, North, South, South, South, South, South, East, West, South, North, None, None, None, None, None, None, West, East, None, None, None, None, None),
+    (None, East, East, None, None, None, None, None, East, West, West, West, West, East, None, None, None, None, None, None, North, North, North, East, West, North, None, None, None, None, None, West, East, None, None, None, None, None, None, None, None, North, South, South, South, South, East, West, South, South, North, None, None, None, None, None, None, None, West, East, None, None, None, None),
+    (East, West, West, East, None, None, None, East, West, None, None, None, None, West, East, None, None, None, None, None, North, North, East, West, North, North, None, None, None, None, None, None, West, East, None, None, None, None, None, None, None, North, South, South, South, East, West, South, South, South, North, None, None, None, None, None, None, None, None, West, East, None, None, None),
+    (West, None, None, West, East, East, East, West, North, North, None, None, None, None, West, East, None, None, None, North, South, East, West, South, South, South, North, None, None, None, None, None, None, West, East, None, None, None, None, None, North, South, None, None, East, West, None, None, None, None, South, North, None, None, None, None, None, None, None, None, West, East, None, None),
+    (None, None, None, None, West, West, West, North, North, North, None, None, None, None, None, West, East, East, East, East, East, West, South, South, South, South, North, None, None, None, None, None, None, None, West, East, None, None, None, None, North, South, None, East, West, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, None, West, East, None),
+    (None, None, None, None, None, None, North, North, North, North, None, None, None, None, None, None, West, West, West, West, West, South, South, South, South, South, North, None, None, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, None, None, West, East),
+    (None, None, None, None, None, None, North, North, North, North, None, None, None, None, None, None, None, None, None, North, South, South, South, South, South, South, North, None, None, None, None, None, None, None, None, None, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West),
+    (None, None, None, None, None, None, North, North, North, North, None, None, None, None, None, None, None, None, None, North, South, South, South, South, South, East, East, East, East, East, East, None, None, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None),
+    (None, None, None, None, None, None, North, North, North, East, East, East, East, None, None, None, None, None, None, North, South, South, South, South, East, West, West, West, West, West, West, East, None, None, None, None, None, None, None, None, North, South, None, None, None, None, None, East, West, None, South, North, None, None, None, None, None, West, East, None, None, None, None, None),
+    (None, East, East, None, None, None, North, North, East, West, West, West, West, East, None, None, None, None, None, North, South, South, South, East, West, South, North, None, None, None, None, West, East, None, None, None, None, None, None, None, North, South, None, None, None, None, East, West, None, None, South, North, None, None, None, None, None, None, West, East, None, None, None, None),
+    (East, West, West, East, None, None, North, East, West, North, None, None, None, West, East, None, None, None, None, North, South, South, East, West, South, South, North, None, None, None, None, None, West, East, None, None, None, None, None, None, North, South, None, None, None, East, West, None, None, None, South, North, None, None, None, None, None, None, None, West, East, None, None, None),
+    (West, North, None, West, East, East, East, West, South, South, North, None, None, None, West, East, None, None, North, South, None, East, West, None, None, None, South, North, None, None, None, None, None, West, East, None, None, None, None, North, South, None, None, None, East, West, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, East, None, None),
+    (North, North, None, None, West, West, West, South, South, South, North, None, None, None, None, West, East, East, East, East, East, West, None, None, None, None, South, North, None, None, None, None, None, None, West, East, None, None, None, North, South, None, None, East, West, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, West, East, None),
+    (North, North, None, None, None, North, South, South, South, South, North, None, None, None, None, None, West, West, West, West, West, None, None, None, None, None, South, North, None, None, None, None, None, None, None, West, East, East, East, East, East, East, East, West, None, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, None, West, East),
+    (North, North, None, None, None, North, South, South, South, South, North, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, South, North, None, None, None, None, None, None, None, None, West, West, West, West, West, West, West, None, None, None, None, None, None, East, East, East, East, East, East, East, East, None, None, None, None, None, None, West),
+    (North, North, None, None, None, North, South, South, South, South, North, None, None, None, None, None, None, None, North, South, None, None, None, None, None, East, East, East, East, East, East, None, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, None, East, West, West, West, West, West, West, West, West, East, None, None, None, None, None, None),
+    (North, North, None, None, None, North, South, South, South, East, East, East, East, None, None, None, None, None, North, South, None, None, None, None, East, West, West, West, West, West, West, East, None, None, None, None, None, None, None, North, South, None, None, None, None, None, None, East, West, None, None, South, North, None, None, None, None, West, East, None, None, None, None, None),
+    (North, East, East, None, None, North, South, South, East, West, West, West, West, East, None, None, None, None, North, South, None, None, None, East, West, None, South, North, None, None, None, West, East, None, None, None, None, None, None, North, South, None, None, None, None, None, East, West, None, None, None, South, North, None, None, None, None, None, West, East, None, None, None, None),
+    (East, West, West, East, None, North, South, East, West, South, North, None, None, West, East, None, None, None, North, South, None, None, East, West, None, None, South, North, None, None, None, None, West, East, None, None, None, None, None, North, South, None, None, None, None, East, West, None, None, None, None, South, North, None, None, None, None, None, None, West, East, None, None, None),
 )
 
 if __name__ == "__main__":
