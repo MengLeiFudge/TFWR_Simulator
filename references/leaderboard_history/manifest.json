@@ -737,6 +737,14 @@
           "commit": "ead31f5",
           "time_tag": "未记录",
           "message": "优化：减少恐龙区域计算与主回路循环开销"
+        },
+        {
+          "file": "20261126_v15_10m37.741s_996beaf.py",
+          "path": "references/leaderboard_history/lb_dinosaur/20261126_v15_10m37.741s_996beaf.py",
+          "date": "2026-11-26",
+          "commit": "996beaf",
+          "time_tag": "10m37.741s",
+          "message": "优化：采用交错网格追果并保留梳形回路收尾"
         }
       ],
       "rejected": [
@@ -6377,6 +6385,7 @@
     "lb_dinosaur:d30b5f59": "references/leaderboard_history/lb_dinosaur/20261030_v12_13m20.066s_f66370a4.py",
     "lb_dinosaur:13bcd149": "references/leaderboard_history/lb_dinosaur/20261112_v13_13bcd149.py",
     "lb_dinosaur:ead31f5": "references/leaderboard_history/lb_dinosaur/20261112_v14_ead31f5.py",
+    "lb_dinosaur:996beaf": "references/leaderboard_history/lb_dinosaur/20261126_v15_10m37.741s_996beaf.py",
     "lb_fastest_reset:cb9a63d7": "scripts/leaderboard/lb_fastest_reset.py",
     "lb_fastest_reset:5b9ac6d": "references/leaderboard_history/lb_fastest_reset/20261125_v44_real_27m05.106s_5b9ac6d.py",
     "lb_fastest_reset:5bf0cea6": "references/leaderboard_history/lb_fastest_reset/20260418_v01_5bf0cea6.py",
