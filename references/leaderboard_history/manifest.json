@@ -2531,6 +2531,14 @@
           "commit": "fba4bee",
           "time_tag": "6m17.534s",
           "message": "8×8 螺旋、两步标量回访与感染配额（20轮默认游戏随机）"
+        },
+        {
+          "file": "20261202_v11_6m14.708s_6989d65.py",
+          "path": "references/leaderboard_history/lb_pumpkins_single/20261202_v11_6m14.708s_6989d65.py",
+          "date": "2026-12-02",
+          "commit": "6989d65",
+          "time_tag": "6m14.708s",
+          "message": "8×8 转置螺旋、冷暖波沿途补苗与接缝索引（20轮默认游戏随机，后续复测6:13.626）"
         }
       ],
       "rejected": [
