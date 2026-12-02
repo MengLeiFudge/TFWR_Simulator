@@ -1,82 +1,84 @@
 from __builtins__ import *
-# 完整轮时间：本地游戏随机 12 轮均值 27:02.921（12/12 达标，95% 自适应区间半宽 18.459 秒）。
-# 恐龙路径 Copyright (c) [2026] [lywlucas]，MIT 见 lywlucas_LICENSE.txt。小迷宫沿用 zzlg-git 的合法独立收取实现。
+# 完整轮时间：本地游戏随机 12 轮均值 26:51.031（12/12 达标，95% 自适应区间半宽 33.176 秒）。
+# 小迷宫沿用 zzlg-git 的独立收取实现。
 
 
 def lb_fastest_reset():
-    # 注释是参考路线的游戏时间。只按库存实付，同秒采购按清单次序。
+    # 第三列保留原供料阶段编号。
     route = [
-        (Unlocks.Expand, 1),  # 0:16
-        (Unlocks.Plant, 1),  # 0:42
-        (Unlocks.Speed, 1),  # 1:06
-        (Unlocks.Speed, 2),  # 1:20
-        (Unlocks.Expand, 2),  # 1:46
-        (Unlocks.Carrots, 1),  # 2:21
-        (Unlocks.Trees, 1),  # 3:42
-        (Unlocks.Watering, 1),  # 4:00
-        (Unlocks.Speed, 3),  # 4:55
-        (Unlocks.Grass, 2),  # 5:04
-        (Unlocks.Trees, 2),  # 5:15
-        (Unlocks.Grass, 3),  # 5:45
-        (Unlocks.Trees, 3),  # 5:59
-        (Unlocks.Expand, 3),  # 6:03
-        (Unlocks.Carrots, 2),  # 6:16
-        (Unlocks.Carrots, 3),  # 6:57
-        (Unlocks.Watering, 2),  # 7:04
-        (Unlocks.Speed, 4),  # 7:51
-        (Unlocks.Watering, 3),  # 7:51
-        (Unlocks.Fertilizer, 1),  # 7:51
-        (Unlocks.Expand, 4),  # 7:57
-        (Unlocks.Sunflowers, 1),  # 8:59
-        (Unlocks.Watering, 4),  # 9:29
-        (Unlocks.Grass, 4),  # 9:59
-        (Unlocks.Speed, 5),  # 10:08
-        (Unlocks.Mazes, 1),  # 10:18
-        (Unlocks.Megafarm, 1),  # 10:48
-        (Unlocks.Pumpkins, 1),  # 11:05
-        (Unlocks.Expand, 5),  # 11:32
-        (Unlocks.Carrots, 4),  # 11:53
-        (Unlocks.Pumpkins, 2),  # 11:53
-        (Unlocks.Megafarm, 2),  # 12:48
-        (Unlocks.Polyculture, 1),  # 13:19
-        (Unlocks.Pumpkins, 3),  # 13:34
-        (Unlocks.Fertilizer, 2),  # 13:34
-        (Unlocks.Trees, 4),  # 13:38
-        (Unlocks.Watering, 5),  # 13:43
-        (Unlocks.Cactus, 1),  # 14:01
-        (Unlocks.Expand, 6),  # 14:35
-        (Unlocks.Mazes, 2),  # 14:47
-        (Unlocks.Dinosaurs, 1),  # 14:47
-        (Unlocks.Polyculture, 2),  # 15:22
-        (Unlocks.Megafarm, 3),  # 16:03
-        (Unlocks.Carrots, 5),  # 16:26
-        (Unlocks.Watering, 6),  # 16:36
-        (Unlocks.Pumpkins, 4),  # 16:36
-        (Unlocks.Pumpkins, 5),  # 16:52
-        (Unlocks.Expand, 7),  # 17:23
-        (Unlocks.Fertilizer, 3),  # 17:23
-        (Unlocks.Cactus, 2),  # 17:32
-        (Unlocks.Mazes, 3),  # 17:42
-        (Unlocks.Megafarm, 4),  # 18:23
-        (Unlocks.Cactus, 3),  # 19:07
-        (Unlocks.Mazes, 4),  # 19:23
-        (Unlocks.Dinosaurs, 2),  # 19:23
-        (Unlocks.Dinosaurs, 3),  # 19:27
-        (Unlocks.Dinosaurs, 4),  # 19:44
-        (Unlocks.Dinosaurs, 5),  # 20:47
-        (Unlocks.Fertilizer, 4),  # 20:47
-        (Unlocks.Leaderboard, 1),  # 24:49
+        (Unlocks.Expand, 1, 0),
+        (Unlocks.Plant, 1, 1),
+        (Unlocks.Speed, 1, 2),
+        (Unlocks.Speed, 2, 3),
+        (Unlocks.Expand, 2, 4),
+        (Unlocks.Carrots, 1, 5),
+        (Unlocks.Trees, 1, 6),
+        (Unlocks.Watering, 1, 7),
+        (Unlocks.Speed, 3, 8),
+        (Unlocks.Grass, 2, 9),
+        (Unlocks.Trees, 2, 10),
+        (Unlocks.Grass, 3, 11),
+        (Unlocks.Trees, 3, 12),
+        (Unlocks.Expand, 3, 13),
+        (Unlocks.Carrots, 2, 14),
+        (Unlocks.Carrots, 3, 15),
+        (Unlocks.Watering, 2, 16),
+        (Unlocks.Speed, 4, 17),
+        (Unlocks.Watering, 3, 18),
+        (Unlocks.Fertilizer, 1, 19),
+        (Unlocks.Expand, 4, 20),
+        (Unlocks.Sunflowers, 1, 21),
+        (Unlocks.Watering, 4, 22),
+        (Unlocks.Grass, 4, 23),
+        (Unlocks.Speed, 5, 24),
+        (Unlocks.Mazes, 1, 25),
+        (Unlocks.Megafarm, 1, 26),
+        (Unlocks.Pumpkins, 1, 27),
+        (Unlocks.Expand, 5, 28),
+        (Unlocks.Pumpkins, 2, 30),
+        (Unlocks.Megafarm, 2, 31),
+        (Unlocks.Polyculture, 1, 32),
+        (Unlocks.Carrots, 4, 29),
+        (Unlocks.Pumpkins, 3, 33),
+        (Unlocks.Fertilizer, 2, 34),
+        (Unlocks.Trees, 4, 35),
+        (Unlocks.Watering, 5, 36),
+        (Unlocks.Cactus, 1, 37),
+        (Unlocks.Expand, 6, 38),
+        (Unlocks.Mazes, 2, 39),
+        (Unlocks.Dinosaurs, 1, 40),
+        (Unlocks.Polyculture, 2, 41),
+        (Unlocks.Megafarm, 3, 42),
+        (Unlocks.Carrots, 5, 43),
+        (Unlocks.Watering, 6, 44),
+        (Unlocks.Pumpkins, 4, 45),
+        (Unlocks.Pumpkins, 5, 46),
+        (Unlocks.Expand, 7, 47),
+        (Unlocks.Fertilizer, 3, 48),
+        (Unlocks.Cactus, 2, 49),
+        (Unlocks.Mazes, 3, 50),
+        (Unlocks.Megafarm, 4, 51),
+        (Unlocks.Cactus, 3, 52),
+        (Unlocks.Mazes, 4, 53),
+        (Unlocks.Dinosaurs, 2, 54),
+        (Unlocks.Dinosaurs, 3, 55),
+        (Unlocks.Dinosaurs, 4, 56),
+        (Unlocks.Dinosaurs, 5, 57),
+        (Unlocks.Fertilizer, 4, 58),
+        (Unlocks.Leaderboard, 1, 59),
     ]
     for index in range(len(route)):
-        tech, level = route[index]
+        tech, level, supply_stage = route[index]
         if num_unlocked(tech) != level - 1:
             quick_print("wrong_level", index, tech, num_unlocked(tech))
             return
         cost = get_cost(tech)
-        if not pay_materials(cost, tech, level, index) or not unlock(tech):
+        began = get_time()
+        if not pay_materials(cost, tech, level, supply_stage) or not unlock(tech):
             quick_print("unpaid", index, tech, level, get_time(), cost, num_items(Items.Hay), num_items(Items.Wood), num_items(Items.Carrot))
             return
         quick_print("paid", index, tech, num_unlocked(tech), get_time(), num_items(Items.Hay), num_items(Items.Wood), num_items(Items.Carrot), num_items(Items.Pumpkin), num_items(Items.Weird_Substance), num_items(Items.Gold), num_items(Items.Cactus), num_items(Items.Bone), num_items(Items.Power))
+        quick_print("reset_order", index + 1, supply_stage + 1, get_time() - began, num_items(Items.Water), num_items(Items.Fertilizer))
         if tech == Unlocks.Sunflowers and not ensure_power(100):
             return
 
@@ -85,6 +87,9 @@ def pay_materials(cost, tech, level, i):
     # 8×8 现有南瓜田同时供应相邻两笔采购及 12×12 第一田的仙人掌种子。
     if tech == Unlocks.Cactus and level == 1:
         if not ensure_power(260) or not pumpkin_stock(get_cost(Unlocks.Cactus)[Items.Pumpkin] + get_cost(Unlocks.Expand)[Items.Pumpkin] + 288):
+            return False
+    if tech == Unlocks.Expand and level == 7:
+        if not pumpkin_stock(cost[Items.Pumpkin] + get_cost(Unlocks.Cactus)[Items.Pumpkin]):
             return False
     # Carrots5 前的采购准备。
     if tech == Unlocks.Carrots and level == 5:
@@ -166,7 +171,7 @@ def tend(crop, water, infect):
     kind = get_entity_type()
     if kind != None and can_harvest():
         if kind == Entities.Tree and infect:
-            if num_items(Items.Fertilizer) > 0:
+            if num_items(Items.Fertilizer) >= max_drones():
                 use_item(Items.Fertilizer)
             elif num_items(Items.Weird_Substance) > 0:
                 use_item(Items.Weird_Substance)
@@ -375,11 +380,6 @@ def bones_stock(target):
 
 
 REVERSE = {East: West, West: East, North: South, South: North}
-farm_size = 32
-cycle_deadline = 0
-main_area = None
-
-
 def stock_anchors(cost, companions=True):
     # 原料订单复用现成田；所有工人回收后才允许调用方切换机制。
     if affordable(cost):
@@ -1018,367 +1018,785 @@ def move_cactus_line_to(forward, backward, target, deadline):
     return get_time() < deadline
 
 
+# 方向表与分带改自 9d7e489 恐龙母版。
 def run_dinosaur_chase_loop(size, cactus_floor, safe_cycle=False):
-    global farm_size
-    global cycle_deadline
-    global main_area
-    farm_size = size
-    cycle_deadline = min(7000, get_time() + 12)
-    A = size ** 2
-    turn_point = A // 2
-    if size == 10:
-        turn_point = 32
-    elif size == 16:
-        turn_point = 100
-    if safe_cycle:
-        turn_point = 1
-    main_area = ((1, size - 1), size - 1, West, North)
-    global cycle_rows
-    cycle_rows = []
-    main_move = []
-    for _ in range(A):
-        main_move.append(North)
-    for x in range(size):
-        row = []
-        for y in range(size):
-            if x == 0:
-                pos = size - y
-                direction = South
-                if y == 0:
-                    direction = East
-            elif y % 2 == 0:
-                pos = size + (size-1)*y + x
-                direction = East
-                if x == size-1:
-                    direction = North
-            else:
-                pos = size + (size-1)*y + size-x
-                direction = West
-                if x == 1 and y < size-1:
-                    direction = North
-            row.append(pos)
-            main_move[pos % A] = direction
-        cycle_rows.append(row)
-    cnt = 1
-    next_x, next_y = measure()  # ty: ignore[not-iterable]  此处位于Apple上，measure返回下一苹果坐标。
-    next_id = cycle_index(next_x, next_y)
-    while get_time() < cycle_deadline:
-        x, y = (get_pos_x(), get_pos_y())
-        id = cycle_index(x, y)
-        if id == next_id:
-            cycle_deadline = min(7000, get_time() + 12)
-            cnt += 1
-            next_x, next_y = measure()  # ty: ignore[not-iterable]  此处位于Apple上，measure返回下一苹果坐标。
-            next_id = cycle_index(next_x, next_y)
-        if cnt >= turn_point:
-            quick_print('dinosaur_finish', cnt, get_time())
-            fill_main_cycle(id, main_move, next_id, cactus_floor)
-            break
-        ccnt = cnt - size + cnt // size
-        if id < ccnt:
-            if id < next_id <= ccnt:
-                l = next_id - id
-                for _ in range(l):
-                    move(main_move[id])
-                    id += 1
-                continue
-            else:
-                l = ccnt - id
-                for _ in range(l):
-                    move(main_move[id])
-                    id += 1
-                continue
-        elif x == 0:
-            move(main_move[id])
-            continue
-        else:
-            next_target, new_cnt = collect_in_region((next_x, next_y), main_area, cnt)
-            next_x, next_y = next_target
-            next_id = cycle_index(next_x, next_y)
-            cnt = new_cnt
-    return
-
-
-def cycle_index(x, y):
-    return cycle_rows[x][y]
-
-
-def in_region(location, area, upper=False, can_equal=True):
-    size = farm_size
-    (x_n, y_n), width, dir, up = area
-    x, y = location
-    if width == farm_size - 1:
-        if upper == False:
-            return x != 0
-        else:
-            a, b = (get_pos_x(), get_pos_y())
-            return size < cycle_index(a, b) <= cycle_index(x, y)
-    if upper == True:
-        a, b = (get_pos_x(), get_pos_y())
-        flg = False
-        if in_region((a, b), area) == False:
-            return False
-        if up == East:
-            if a > x:
-                return False
-            elif a == x:
-                if can_equal == False:
-                    return False
-                else:
-                    flg = True
-        elif up == West:
-            if a < x:
-                return False
-            elif a == x:
-                if can_equal == False:
-                    return False
-                else:
-                    flg = True
-        elif up == North:
-            if b > y:
-                return False
-            elif b == y:
-                if can_equal == False:
-                    return False
-                else:
-                    flg = True
-        elif b < y:
-            return False
-        elif b == y:
-            if can_equal == False:
-                return False
-            else:
-                flg = True
-        if flg != False:
-            d = region_step(area, (a, b))
-            if a > x:
-                if d != West:
-                    return False
-            elif a < x:
-                if d != East:
-                    return False
-            elif b > y:
-                if d != South:
-                    return False
-            elif b < y:
-                if d != North:
-                    return False
-    if dir == East:
-        if x <= x_n - width or x > x_n:
-            return False
-    elif dir == West:
-        if x < x_n or x >= x_n + width:
-            return False
-    elif dir == North:
-        if y > y_n or y <= y_n - width:
-            return False
-    elif y < y_n or y >= y_n + width:
-        return False
-    if up == North:
-        if y > y_n:
-            return False
-    elif up == West:
-        if x < x_n:
-            return False
-    elif up == South:
-        if y < y_n:
-            return False
-    elif x > x_n:
-        return False
-    return True
-
-
-def region_step(area, simulating=None):
-    (x_n, y_n), width, dir, up = area
-    if simulating == None:
-        x, y = (get_pos_x(), get_pos_y())
-        if in_region((x, y), area) == False:
-            return None
-    else:
-        x, y = simulating
-    if dir == East or dir == West:
-        up_dist = abs(y - y_n)
-        hor_dist = abs(x - x_n)
-    else:
-        up_dist = abs(x - x_n)
-        hor_dist = abs(y - y_n)
-    new_dir = dir
-    if up_dist % 2 == 0:
-        if hor_dist == 0 and up_dist != 0:
-            new_dir = up
-        else:
-            pass
-    elif hor_dist == width - 1:
-        new_dir = up
-    else:
-        new_dir = REVERSE[dir]
-    if simulating == None:
-        move(new_dir)
-    return new_dir
-
-
-def reach_in_region(target, area):
-    a, b = target
-    (x_n, y_n), width, dir, up = area
-    break_point = None
-    x, y = (get_pos_x(), get_pos_y())
-    if in_region((x, y), area) == False:
-        return None
-    if in_region(target, area, True, True) == False:
-        reach_in_region((x_n, y_n), area)
-        region_step(area)
-        return None
-    horizontal = dir == East or dir == West
-    u, v, across, along = y, x, b, a
-    positive, negative = North, South
-    if horizontal:
-        u, v, across, along = x, y, a, b
-        positive, negative = East, West
-    while get_time() < cycle_deadline:
-        if u == across:
-            for _ in range(abs(along - v)):
-                if not move(up):
-                    return None
-            if horizontal:
-                return (u,v)
-            return (v,u)
-        if horizontal:
-            direction = region_step(area, (u,v))
-        else:
-            direction = region_step(area, (v,u))
-        if direction == positive and u < across or direction == negative and u > across:
-            for _ in range(abs(across-u)):
-                if not move(direction):
-                    return None
-            u = across
-        else:
-            if not move(up):
-                return None
-            if up == East or up == North:
-                v += 1
-            else:
-                v -= 1
-    return None
-
-
-def leave_region(area):
-    (x_n, y_n), width, dir, up = area
-    x, y = (get_pos_x(), get_pos_y())
-    if in_region((x, y), area) == False:
-        return True
-    if up == North or up == South:
-        if y != y_n:
-            move(up)
-        for _ in range(abs(x - x_n) + 1):
-            move(dir)
-    else:
-        if x != x_n:
-            move(up)
-        for _ in range(abs(y - y_n) + 1):
-            move(dir)
-
-
-def collect_in_region(target, area, cnt):
-    global cycle_deadline
-    if get_time() >= cycle_deadline:
-        return (target, cnt)
-    (x_n, y_n), width, dir, up = area
-    a, b = target
-    x, y = (get_pos_x(), get_pos_y())
-    if in_region((x, y), area) == False:
-        return (target, cnt)
-    if a == 0:
-        reach_in_region((x_n, y_n), area)
-        region_step(area)
-        return (target, cnt)
-    last_break = reach_in_region(target, area)
-    if last_break == None:
-        return (target, cnt)
-    cnt += 1
-    x, y = (get_pos_x(), get_pos_y())
-    if x != a or y != b:
-        return (target, cnt)
-    cycle_deadline = min(7000, get_time() + 12)
-    newt = measure()
-    if in_region(newt, area, True) == True:
-        newt, cnt = collect_in_region(newt, area, cnt)
-    else:
-        # 目标需要跨区时才计算转折带；外侧区域仅在内侧不可达时构造。
-        x_b, y_b = last_break
-        x_g, y_g = (x, y)
-        x_f, y_f = (x, y)
-        if up == North or up == South:
-            warn = abs(y - y_n)
-            n_width = abs(y - y_b)
-            if dir == East:
-                x_f = x_n - width + 1
-                x_g = x_n
-            else:
-                x_f = x_n + width - 1
-                x_g = x_n
-        else:
-            warn = abs(x - x_n)
-            n_width = abs(x - x_b)
-            if dir == North:
-                y_f = y_n - width + 1
-                y_g = y_n
-            else:
-                y_f = y_n + width - 1
-                y_g = y_n
-        if warn != 0:
-            area_ins = ((x_g, y_g), n_width - 1, up, dir)
-            if in_region(newt, area_ins, True, False) == True:
-                move(dir)
-                newt, cnt = collect_in_region(newt, area_ins, cnt)
-                newt, cnt = collect_in_region(newt, area, cnt)
-            else:
-                area_out = ((x_f, y_f), n_width - 1, up, REVERSE[dir])
-                if in_region(newt, area_out, True, False) == True:
-                    move(REVERSE[dir])
-                    newt, cnt = collect_in_region(newt, area_out, cnt)
-                    newt, cnt = collect_in_region(newt, area, cnt)
-    if width < farm_size - 1:
-        leave_region(area)
-    elif cnt <= y * 2 + 1:
-        leave_region(area)
-    else:
-        reach_in_region((x_n, y_n), area)
-        region_step(area)
-    return (newt, cnt)
-
-
-def fill_main_cycle(start, moves, apple_index, cactus_floor):
-    count = len(moves)
-    start = start % count
-    if cactus_floor >= 0:
-        apple_index = apple_index % count
-        if num_items(Items.Cactus) <= cactus_floor:
-            return
-        if get_entity_type() == Entities.Apple:
-            if not move(moves[start]):
-                return
-            start = (start + 1) % count
-        while num_items(Items.Cactus) > cactus_floor:
-            if start > apple_index:
-                for i in range(start, count):
-                    if not move(moves[i]):
-                        return
-                start = 0
-            for i in range(start, apple_index):
-                if not move(moves[i]):
-                    return
-            x, y = measure()  # ty: ignore[not-iterable]  此时沿已知回路到达唯一Apple。
-            following = cycle_index(x, y) % count
-            if not move(moves[apple_index]):
-                return
-            start = (apple_index + 1) % count
-            apple_index = following
+    # 由 bones_stock 换帽与结算。本核只控制蛇的移动。
+    if safe_cycle or size == 4:
+        dino_small_safe(size, cactus_floor)
         return
+    if size == 16:
+        config = dino_small_tables_16
+        switch, maximum = (136, 6)
+    elif size == 12:
+        config = dino_small_tables_12
+        switch, maximum = (72, 4)
+    elif size == 10:
+        config = dino_small_tables_10
+        switch, maximum = (60, 2)
+    else:
+        return
+    goal = size * size - 1
+    if cactus_floor >= 0:
+        fee = get_cost(Entities.Apple)[Items.Cactus]
+        goal = min(goal, (num_items(Items.Cactus) - cactus_floor) // fee)
+    if goal <= 0:
+        return
+    last = size - 1
+    pair_width = size * 2
+    band_count = size // 2
+    policy, unwind, pairs, walks, positions, best, numbers, run_codes, rim, next_north, next_west = config()
+    c = 0
+    eaten = 0
+    ac = 0
+
     while True:
-        for i in range(start, count):
-            if not move(moves[i]):
+        if c == ac:
+            eaten += 1
+            target = measure()
+            if target == None:
                 return
-        start = 0
+            ax, ay = target
+            ac = ax + size * ay
+            row = policy[ac]
+            if eaten >= switch or eaten == goal:
+                break
+        direction, stride, fallback, alternate = pairs[row[c]]
+
+        if move(direction):
+            c += stride
+        elif move(fallback):
+            c += alternate
+        else:
+            return
+    # 连续沿固定主环走过整条蛇身后，才允许重排头尾间的空带。
+    if eaten > 1 and eaten < goal:
+        unwound = 0
+        while c != 0 or unwound < eaten + 2:
+            if c == ac:
+                eaten += 1
+                if eaten == goal:
+                    direction, stride, fallback, alternate = pairs[unwind[c]]
+                    if not move(direction):
+                        move(fallback)
+                    return
+                target = measure()
+                if target == None:
+                    return
+                ax, ay = target
+                ac = ax + ay * size
+            direction, stride, fallback, alternate = pairs[unwind[c]]
+            if move(direction):
+                c += stride
+                unwound += 1
+            elif move(fallback):
+                c += alternate
+                unwound = 0
+            else:
+                return
+
+    # 分带路径保持两个端点和全部格子。整段位于头尾之间的前向空弧时才重排。
+    if eaten == goal:
+        direction, stride, fallback, alternate = pairs[policy[ac][c]]
+        if not move(direction):
+            move(fallback)
+        return
+    sizes = []
+    selected = []
+    for _ in range(band_count):
+        sizes.append(2)
+        selected.append(0)
+    ac, eaten = dino_small_band(size, goal, rim, "", 0, 0, ac, eaten, last, numbers, run_codes)
+    while eaten < goal:
+        tooth = 0
+        while tooth < band_count and eaten < goal:
+            anchor = tooth * pair_width
+            height = sizes[tooth]
+            free = size * size - 1 - eaten
+            if height * last - 1 <= free:
+                target = ac
+                if ac == anchor + 1 and eaten + 1 < goal:
+                    preview = measure()
+                    if preview == None:
+                        return
+                    ax, ay = preview
+                    target = ax + ay * size
+                wanted = 2
+                if target % size != 0:
+                    wanted = 2 * ((target - anchor) // pair_width + 1)
+                limit = (free + 1) // (2 * last) * 2
+                if limit > maximum:
+                    limit = maximum
+                if limit > (band_count - tooth) * 2:
+                    limit = (band_count - tooth) * 2
+                if wanted > limit or wanted <= 0:
+                    wanted = 2
+                span = height
+                while span < wanted:
+                    span += sizes[tooth + span // 2]
+                if span <= limit:
+                    offset = 0
+                    while offset < span // 2:
+                        sizes[tooth + offset] = 2
+                        selected[tooth + offset] = 0
+                        offset += 1
+                    height = wanted
+                    sizes[tooth] = height
+                    local = target - anchor
+                    if local >= 0 and local < height * size:
+                        selected[tooth] = numbers[best[height // 2 - 1][local]]
+            index = height // 2 - 1
+            choice = selected[tooth]
+            tooth += height // 2
+            closing = next_north
+            if tooth == band_count:
+                closing = next_west
+            ac, eaten = dino_small_band(size, goal, walks[index][choice] + closing, positions[index][choice], anchor, height, ac, eaten, 0, numbers, run_codes)
+        if eaten < goal:
+            ac, eaten = dino_small_band(size, goal, rim, "", 0, 0, ac, eaten, 0, numbers, run_codes)
+
+
+def dino_small_offset(size, ac, anchor, height, positions, end, numbers):
+    last = size - 1
+    if height == 0:
+        if ac % size == 0:
+            return last - ac // size
+    else:
+        local = ac - anchor
+        if local >= 0 and local < height * size and ac % size != 0:
+            return numbers[positions[local]]
+    return end
+
+
+def dino_small_band(size, goal, walk, positions, anchor, height, ac, eaten, at, numbers, run_codes):
+    end = height * (size - 1)
+    if height == 0:
+        end = size
+    stop = dino_small_offset(size, ac, anchor, height, positions, end, numbers)
+    run_end = 0
+    for code in walk:
+        direction, steps = run_codes[code]
+        run_end += steps
+        if run_end <= at:
+            continue
+        while stop < run_end:
+            if not dino_small_straight(direction, stop - at):
+                return ac, goal
+            at = stop
+            eaten += 1
+            if eaten == goal:
+                move(direction)
+                return ac, eaten
+            preview = measure()
+            if preview == None:
+                return ac, goal
+            ax, ay = preview
+            ac = ax + ay * size
+            stop = dino_small_offset(size, ac, anchor, height, positions, end, numbers)
+        if not dino_small_straight(direction, run_end - at):
+            return ac, goal
+        at = run_end
+    return ac, eaten
+
+
+def dino_small_straight(direction, steps):
+    while steps >= 8:
+        if not (move(direction) and move(direction) and move(direction) and move(direction) and move(direction) and move(direction) and move(direction) and move(direction)):
+            return False
+        steps -= 8
+    if steps >= 4:
+        if not (move(direction) and move(direction) and move(direction) and move(direction)):
+            return False
+        steps -= 4
+    if steps >= 2:
+        if not (move(direction) and move(direction)):
+            return False
+        steps -= 2
+    return steps == 0 or move(direction)
+
+
+def dino_small_safe(size, cactus_floor):
+    # 固定哈密顿环为补单和重试保底，在原点起步，沿首列返回。
+    path = []
+    for y in range(size):
+        step = East
+        if y % 2:
+            step = West
+        count = size - 2
+        if y == 0 or y == size - 1:
+            count = size - 1
+        for _ in range(count):
+            path.append(step)
+        if y < size - 1:
+            path.append(North)
+    for _ in range(size - 1):
+        path.append(South)
+    while True:
+        for direction in path:
+            if not move(direction):
+                return
+            if cactus_floor >= 0 and num_items(Items.Cactus) <= cactus_floor:
+                return
+
+
+
+def dino_small_tables_10():
+    policy = [
+        '3030303030567676767642404040405676565656424240404056767656564242424040567676765642424242405676767676',
+        '3030303030567676767642404040405676565656424240404056767656564242424040567676765642424242405676767676',
+        '3230303030515676767642424040405656765656324242404056567676563242424240565676767632424242405656767676',
+        '3230303030515676767642424040405656765656324242404056567676563242424240565676767632424242405656767676',
+        '3232303030515156767642424240405156567656423242424056565676763232424240565656767632324242405656567676',
+        '3232303030515156767642424240405156567656423242424056565676763232424240565656767632324242405656567676',
+        '3232323030515151567642424242405151565676424232424051565656764232324240565656567632323242405656565676',
+        '3232323030515151567642424242405151565676424232424051565656764232324240565656567632323242405656565676',
+        '3232323230515151515642424242405151515656424242324051515656564242323240515656565642323232405656565656',
+        '3232323230515151515642424242405151515656424242324051515656564242323240515656565642323232405656565656',
+        '3030303030567676767640404040405656565656424040404056765656564242404040567676565642424240405676767656',
+        '3030303030517676767642404040405656565656324240404056567656563242424040565676765632424242405656767676',
+        '3030303030515676767632404040405656565656324240404056567656563242424040565676765632424242405656767676',
+        '3230303030515176767642424040405156565656423242404056565676563232424240565656767632324242405656567676',
+        '3030303030515156767632324040405156565656423242404056565676563232424240565656767632324242405656567676',
+        '3232303030515151767642424240405151565656424232424051565656764232324240565656567632323242405656565676',
+        '3030303030515151567632323240405151565656424232424051565656764232324240565656567632323242405656565676',
+        '3232323030515151517642424242405151515656424242324051515656564242323240515656565642323232405656565656',
+        '3030303030515151515632323232405151515656424242324051515656564242323240515656565642323232405656565656',
+        '3232323230515151515642424242405151515156424242424051515156564242423240515156565642423232405656565656',
+        '3030303030517171717130404040405676767676424040404056765656564242404040567676565642424240405676767656',
+        '3030303030517676767630404040405656565656424040404056765656564242404040567676565642424240405676767656',
+        '3030303030517171717132404040405156767676424240404056567656563242424040565676765632424242405656767676',
+        '3030303030515176767632304040405156565656424240404056567656563242424040565676765632424242405656767676',
+        '3030303030515171717132324040405151567676424242404051565676564232424240565656767632324242405656567676',
+        '3030303030515151767632323040405151565656424242404051565676564232424240565656767632324242405656567676',
+        '3030303030515151717132323240405151515676424242424051515656764242324240515656567642323242405656565676',
+        '3030303030515151517632323230405151515656424242424051515656764242324240515656567642323242405656565676',
+        '3030303030515151517132323232405151515156424242424051515156564242423240515156565642423232405656565656',
+        '3030303030515151515132323232305151515156424242424051515156564242423240515156565642423232405656565656',
+        '3030303030517171717130404040405676767676404040404056565656564240404040567656565642424040405676765656',
+        '3030303030517171717130404040405176767676424040404056565656563242404040565676565632424240405656767656',
+        '3230303030517171717130304040405156767676324040404056565656563242404040565676565632424240405656767656',
+        '3230303030517171717132304040405151767676424240404051565656564232424040565656765632324242405656567676',
+        '3032303030515171717130303040405151567676323240404051565656564232424040565656765632324242405656567676',
+        '3032303030515171717132323040405151517676424242404051515656564242324240515656567642323242405656565676',
+        '3030323030515151717130303030405151515676323232404051515656564242324240515656567642323242405656565676',
+        '3030323030515151717132323230405151515176424242424051515156564242423240515156565642423232405656565656',
+        '3030303230515151517130303030305151515156323232324051515156564242423240515156565642423232405656565656',
+        '3030303230515151517132323232305151515156424242424051515151564242424240515151565642424232405656565656',
+        '3030303030517171717130404040405171717171304040404056767676764240404040567656565642424040405676765656',
+        '3030303030517671717130304040405176767676304040404056565656564240404040567656565642424040405676765656',
+        '3030303030517671717130304040405171717171324040404051567676764242404040565676565632424240405656767656',
+        '3230303030517176717130303040405151767676323040404051565656564242404040565676565632424240405656767656',
+        '3230303030517176717130303040405151717171323240404051515676764242424040515656765642324242405656567676',
+        '3032303030515171767130303030405151517676323230404051515656564242424040515656765642324242405656567676',
+        '3032303030515171767130303030405151517171323232404051515156764242424240515156567642423242405656565676',
+        '3030323030515151717630303030305151515176323232304051515156564242424240515156567642423242405656565676',
+        '3030323030515151717630303030305151515171323232324051515151564242424240515151565642424232405656565656',
+        '3030303230515151517130303030305151515151323232323051515151564242424240515151565642424232405656565656',
+        '3030303030517671717130304040405171717171304040404056767676764040404040565656565642404040405676565656',
+        '3030303030517671717130304040405171717171304040404051767676764240404040565656565632424040405656765656',
+        '3230303030517176717132303040405171717171303040404051567676763240404040565656565632424040405656765656',
+        '3230303030517176717132303040405171717171323040404051517676764242404040515656565642324240405656567656',
+        '3232303030517171767130323030405151717171303030404051515676763232404040515656565642324240405656567656',
+        '3232303030517171767130323030405151717171323230404051515176764242424040515156565642423242405656565676',
+        '3032323030515171717630303230305151517171303030304051515156763232324040515156565642423242405656565676',
+        '3032323030515171717630303230305151517171323232304051515151764242424240515151565642424232405656565656',
+        '3030323230515151717130303032305151515171303030303051515151563232323240515151565642424232405656565656',
+        '3030323230515151717130303032305151515171323232323051515151564242424240515151515642424242405656565656',
+        '3030303030517671717130304040405171717171304040404051717171713040404040567676767642404040405676565656',
+        '3030303030517676717130303040405176717171303040404051767676763040404040565656565642404040405676565656',
+        '3030303030517676717130303040405176717171303040404051717171713240404040515676767642424040405656765656',
+        '3230303030517176767132303030405171767171303030404051517676763230404040515656565642424040405656765656',
+        '3230303030517176767132303030405171767171303030404051517171713232404040515156767642424240405656567656',
+        '3232303030517171767630323030305151717671303030304051515176763232304040515156565642424240405656567656',
+        '3232303030517171767630323030305151717671303030304051515171713232324040515151567642424242405656565676',
+        '3032323030515171717630303230305151517176303030303051515151763232323040515151565642424242405656565676',
+        '3032323030515171717630303230305151517176303030303051515151713232323240515151515642424242405656565656',
+        '3030323230515151717130303032305151515171303030303051515151513232323230515151515642424242405656565656',
+        '3030303030517676717130303040405176717171303040404051717171713040404040567676767640404040405656565656',
+        '3030303030517676717130303040405176717171303040404051717171713040404040517676767642404040405656565656',
+        '3230303030517176767132303030405171767171323030404051717171713030404040515676767632404040405656565656',
+        '3230303030517176767132303030405171767171323030404051717171713230404040515176767642424040405656565656',
+        '3232303030517171767632323030305171717671303230304051517171713030304040515156767632324040405656565656',
+        '3232303030517171767632323030305171717671303230304051517171713232304040515151767642424240405656565656',
+        '3232323030517171717630323230305151717176303032303051515171713030303040515151567632323240405656565656',
+        '3232323030517171717630323230305151717176303032303051515171713232323040515151517642424242405656565656',
+        '3032323230515171717130303232305151517171303030323051515151713030303030515151515632323232405656565656',
+        '3032323230515171717130303232305151517171303030323051515151713232323230515151515642424242405656565656',
+        '3030303030517676717130303040405176717171303040404051717171713040404040517171717130404040405676767676',
+        '3030303030517676767130303030405176767171303030404051767171713030404040517676767630404040405656565656',
+        '3030303030517676767130303030405176767171303030404051767171713030404040517171717132404040405656767676',
+        '3230303030517176767632303030305171767671323030304051717671713030304040515176767632304040405656565656',
+        '3230303030517176767632303030305171767671323030304051717671713030304040515171717132324040405656567676',
+        '3232303030517171767632323030305171717676303230303051517176713030303040515151767632323040405656565656',
+        '3232303030517171767632323030305171717676303230303051517176713030303040515151717132323240405656565676',
+        '3232323030517171717630323230305151717176303032303051515171763030303030515151517632323230405656565656',
+        '3232323030517171717630323230305151717176303032303051515171763030303030515151517132323232405656565656',
+        '3032323230515171717130303232305151517171303030323051515151713030303030515151515132323232305656565656',
+        '3030303030517676767130303030405176767171303030404051767171713030404040517171717130404040405676767676',
+        '3030303030517676767130303030405176767171303030404051767171713030404040517171717130404040405676767676',
+        '3230303030517176767632303030305171767671323030304051717671713230304040517171717132304040405656767676',
+        '3230303030517176767632303030305171767671323030304051717671713230304040517171717132304040405656767676',
+        '3232303030517171767632323030305171717676323230303051717176713032303040515171717132323040405656567676',
+        '3232303030517171767632323030305171717676323230303051717176713032303040515171717132323040405656567676',
+        '3232323030517171717632323230305171717176303232303051517171763030323030515151717132323230405656565676',
+        '3232323030517171717632323230305171717176303232303051517171763030323030515151717132323230405656565676',
+        '3232323230517171717130323232305151717171303032323051515171713030303230515151517132323232305656565656',
+        '3232323230517171717130323232305151717171303032323051515171713030303230515151517132323232305656565656'
+    ]
+    walks = [
+        ['儑儀儥']
+    ]
+    positions = [
+        ['一一丁丂七丄丅丆万丈一丑丐丏与不丌下上三']
+    ]
+    best = [
+        '一一一一一一一一一一一一一一一一一一一一'
+    ]
+    numbers = {'一': 0, '丁': 1, '丂': 2, '七': 3, '丄': 4, '丅': 5, '丆': 6, '万': 7, '丈': 8, '三': 9, '上': 10, '下': 11, '丌': 12, '不': 13, '与': 14, '丏': 15, '丐': 16, '丑': 17, '丒': 18, '专': 19}
+    run_codes = {'儀': (North, 1), '儊': (East, 1), '儑': (East, 8), '儜': (South, 9), '儞': (West, 1), '儥': (West, 8)}
+    return policy, '3232323230517676767642323232305176767676423232323051767676764232323230517676767642323232305676767676', {'0': (North, 10, East, 1), '1': (North, 10, West, -1), '2': (East, 1, North, 10), '3': (East, 1, South, -10), '4': (South, -10, East, 1), '5': (South, -10, West, -1), '6': (West, -1, North, 10), '7': (West, -1, South, -10)}, walks, positions, best, numbers, run_codes, '儜儊', '儀', '儞'
+
+
+def dino_small_tables_12():
+    policy = [
+        '303030303030567676767676424040404040567656565656424240404040567676565656424242404040567676765656424242424040567676767656424242424240567676767676',
+        '303030303030567676767676424040404040567656565656424240404040567676565656424242404040567676765656424242424040567676767656424242424240567676767676',
+        '323030303030515676767676424240404040565676565656324242404040565676765656324242424040565676767656324242424240565676767676324242424240565676767676',
+        '323030303030515676767676424240404040565676565656324242404040565676765656324242424040565676767656324242424240565676767676324242424240565676767676',
+        '323230303030515156767676424242404040515656765656423242424040565656767656323242424240565656767676323242424240565656767676323242424240565656767676',
+        '323230303030515156767676424242404040515656765656423242424040565656767656323242424240565656767676323242424240565656767676323242424240565656767676',
+        '323232303030515151567676424242424040515156567656424232424240515656567676423232424240565656567676323232424240565656567676323232424240565656567676',
+        '323232303030515151567676424242424040515156567656424232424240515656567676423232424240565656567676323232424240565656567676323232424240565656567676',
+        '323232323030515151515676424242424240515151565676424242324240515156565676424232324240515656565676423232324240565656565676323232324240565656565676',
+        '323232323030515151515676424242424240515151565676424242324240515156565676424232324240515656565676423232324240565656565676323232324240565656565676',
+        '323232323230515151515156424242424240515151515656424242423240515151565656424242323240515156565656424232323240515656565656423232323240565656565656',
+        '323232323230515151515156424242424240515151515656424242423240515151565656424242323240515156565656424232323240515656565656423232323240565656565656',
+        '303030303030567676767676404040404040565656565656424040404040567656565656424240404040567676565656424242404040567676765656424242424040567676767656',
+        '303030303030517676767676424040404040565656565656324240404040565676565656324242404040565676765656324242424040565676767656324242424240565676767676',
+        '303030303030515676767676324040404040565656565656324240404040565676565656324242404040565676765656324242424040565676767656324242424240565676767676',
+        '323030303030515176767676424240404040515656565656423242404040565656765656323242424040565656767656323242424240565656767676323242424240565656767676',
+        '303030303030515156767676323240404040515656565656423242404040565656765656323242424040565656767656323242424240565656767676323242424240565656767676',
+        '323230303030515151767676424242404040515156565656424232424040515656567656423232424240565656567676323232424240565656567676323232424240565656567676',
+        '303030303030515151567676323232404040515156565656424232424040515656567656423232424240565656567676323232424240565656567676323232424240565656567676',
+        '323232303030515151517676424242424040515151565656424242324240515156565676424232324240515656565676423232324240565656565676323232324240565656565676',
+        '303030303030515151515676323232324040515151565656424242324240515156565676424232324240515656565676423232324240565656565676323232324240565656565676',
+        '323232323030515151515176424242424240515151515656424242423240515151565656424242323240515156565656424232323240515656565656423232323240565656565656',
+        '303030303030515151515156323232323240515151515656424242423240515151565656424242323240515156565656424232323240515656565656423232323240565656565656',
+        '323232323230515151515156424242424240515151515156424242424240515151515656424242423240515151565656424242323240515156565656424232323240565656565656',
+        '303030303030517171717171304040404040567676767676424040404040567656565656424240404040567676565656424242404040567676765656424242424040567676767656',
+        '303030303030517676767676304040404040565656565656424040404040567656565656424240404040567676565656424242404040567676765656424242424040567676767656',
+        '303030303030517171717171324040404040515676767676424240404040565676565656324242404040565676765656324242424040565676767656324242424240565676767676',
+        '303030303030515176767676323040404040515656565656424240404040565676565656324242404040565676765656324242424040565676767656324242424240565676767676',
+        '303030303030515171717171323240404040515156767676424242404040515656765656423242424040565656767656323242424240565656767676323242424240565656767676',
+        '303030303030515151767676323230404040515156565656424242404040515656765656423242424040565656767656323242424240565656767676323242424240565656767676',
+        '303030303030515151717171323232404040515151567676424242424040515156567656424232424240515656567676423232424240565656567676323232424240565656567676',
+        '303030303030515151517676323232304040515151565656424242424040515156567656424232424240515656567676423232424240565656567676323232424240565656567676',
+        '303030303030515151517171323232324040515151515676424242424240515151565676424242324240515156565676424232324240515656565676423232324240565656565676',
+        '303030303030515151515176323232323040515151515656424242424240515151565676424242324240515156565676424232324240515656565676423232324240565656565676',
+        '303030303030515151515171323232323240515151515156424242424240515151515656424242423240515151565656424242323240515156565656424232323240565656565656',
+        '303030303030515151515151323232323230515151515156424242424240515151515656424242423240515151565656424242323240515156565656424232323240565656565656',
+        '303030303030517171717171304040404040567676767676404040404040565656565656424040404040567656565656424240404040567676565656424242404040567676765656',
+        '303030303030517171717171304040404040517676767676424040404040565656565656324240404040565676565656324242404040565676765656324242424040565676767656',
+        '323030303030517171717171303040404040515676767676324040404040565656565656324240404040565676565656324242404040565676765656324242424040565676767656',
+        '323030303030517171717171323040404040515176767676424240404040515656565656423242404040565656765656323242424040565656767656323242424240565656767676',
+        '303230303030515171717171303030404040515156767676323240404040515656565656423242404040565656765656323242424040565656767656323242424240565656767676',
+        '303230303030515171717171323230404040515151767676424242404040515156565656424232424040515656567656423232424240565656567676323232424240565656567676',
+        '303032303030515151717171303030304040515151567676323232404040515156565656424232424040515656567656423232424240565656567676323232424240565656567676',
+        '303032303030515151717171323232304040515151517676424242424040515151565656424242324240515156565676424232324240515656565676423232324240565656565676',
+        '303030323030515151517171303030303040515151515676323232324040515151565656424242324240515156565676424232324240515656565676423232324240565656565676',
+        '303030323030515151517171323232323040515151515176424242424240515151515656424242423240515151565656424242323240515156565656424232323240565656565656',
+        '303030303230515151515171303030303030515151515156323232323240515151515656424242423240515151565656424242323240515156565656424232323240565656565656',
+        '303030303230515151515171323232323230515151515156424242424240515151515156424242424240515151515656424242423240515151565656424242323240565656565656',
+        '303030303030517171717171304040404040517171717171304040404040567676767676424040404040567656565656424240404040567676565656424242404040567676765656',
+        '303030303030517671717171303040404040517676767676304040404040565656565656424040404040567656565656424240404040567676565656424242404040567676765656',
+        '303030303030517671717171303040404040517171717171324040404040515676767676424240404040565676565656324242404040565676765656324242424040565676767656',
+        '323030303030517176717171303030404040515176767676323040404040515656565656424240404040565676565656324242404040565676765656324242424040565676767656',
+        '323030303030517176717171303030404040515171717171323240404040515156767676424242404040515656765656423242424040565656767656323242424240565656767676',
+        '303230303030515171767171303030304040515151767676323230404040515156565656424242404040515656765656423242424040565656767656323242424240565656767676',
+        '303230303030515171767171303030304040515151717171323232404040515151567676424242424040515156567656424232424240515656567676423232424240565656567676',
+        '303032303030515151717671303030303040515151517676323232304040515151565656424242424040515156567656424232424240515656567676423232424240565656567676',
+        '303032303030515151717671303030303040515151517171323232324040515151515676424242424240515151565676424242324240515156565676424232324240565656565676',
+        '303030323030515151517176303030303030515151515176323232323040515151515656424242424240515151565676424242324240515156565676424232324240565656565676',
+        '303030323030515151517176303030303030515151515171323232323240515151515156424242424240515151515656424242423240515151565656424242323240565656565656',
+        '303030303230515151515171303030303030515151515151323232323230515151515156424242424240515151515656424242423240515151565656424242323240565656565656',
+        '303030303030517671717171303040404040517171717171304040404040567676767676404040404040565656565656424040404040567656565656424240404040567676565656',
+        '303030303030517671717171303040404040517171717171304040404040517676767676424040404040565656565656324240404040565676565656324242404040565676765656',
+        '323030303030517176717171323030404040517171717171303040404040515676767676324040404040565656565656324240404040565676565656324242404040565676765656',
+        '323030303030517176717171323030404040517171717171323040404040515176767676424240404040515656565656423242404040565656765656323242424040565656767656',
+        '323230303030517171767171303230304040515171717171303030404040515156767676323240404040515656565656423242404040565656765656323242424040565656767656',
+        '323230303030517171767171303230304040515171717171323230404040515151767676424242404040515156565656424232424040515656567656423232424240565656567676',
+        '303232303030515171717671303032303040515151717171303030304040515151567676323232404040515156565656424232424040515656567656423232424240565656567676',
+        '303232303030515171717671303032303040515151717171323232304040515151517676424242424040515151565656424242324240515156565676424232324240565656565676',
+        '303032323030515151717176303030323030515151517171303030303040515151515676323232324040515151565656424242324240515156565676424232324240565656565676',
+        '303032323030515151717176303030323030515151517171323232323040515151515176424242424240515151515656424242423240515151565656424242323240565656565656',
+        '303030323230515151517171303030303230515151515171303030303030515151515156323232323240515151515656424242423240515151565656424242323240565656565656',
+        '303030323230515151517171303030303230515151515171323232323230515151515156424242424240515151515156424242424240515151515656424242423240565656565656',
+        '303030303030517671717171303040404040517171717171304040404040517171717171304040404040567676767676424040404040567656565656424240404040567676565656',
+        '303030303030517676717171303030404040517671717171303040404040517676767676304040404040565656565656424040404040567656565656424240404040567676565656',
+        '303030303030517676717171303030404040517671717171303040404040517171717171324040404040515676767676424240404040565676565656324242404040565676765656',
+        '323030303030517176767171323030304040517176717171303030404040515176767676323040404040515656565656424240404040565676565656324242404040565676765656',
+        '323030303030517176767171323030304040517176717171303030404040515171717171323240404040515156767676424242404040515656765656423242424040565656767656',
+        '323230303030517171767671303230303040515171767171303030304040515151767676323230404040515156565656424242404040515656765656423242424040565656767656',
+        '323230303030517171767671303230303040515171767171303030304040515151717171323232404040515151567676424242424040515156567656424232424240565656567676',
+        '303232303030515171717676303032303030515151717671303030303040515151517676323232304040515151565656424242424040515156567656424232424240565656567676',
+        '303232303030515171717676303032303030515151717671303030303040515151517171323232324040515151515676424242424240515151565676424242324240565656565676',
+        '303032323030515151717176303030323030515151517176303030303030515151515176323232323040515151515656424242424240515151565676424242324240565656565676',
+        '303032323030515151717176303030323030515151517176303030303030515151515171323232323240515151515156424242424240515151515656424242423240565656565656',
+        '303030323230515151517171303030303230515151515171303030303030515151515151323232323230515151515156424242424240515151515656424242423240565656565656',
+        '303030303030517676717171303030404040517671717171303040404040517171717171304040404040567676767676404040404040565656565656424040404040567656565656',
+        '303030303030517676717171303030404040517671717171303040404040517171717171304040404040517676767676424040404040565656565656324240404040565676565656',
+        '323030303030517176767171323030304040517176717171323030404040517171717171303040404040515676767676324040404040565656565656324240404040565676565656',
+        '323030303030517176767171323030304040517176717171323030404040517171717171323040404040515176767676424240404040515656565656423242404040565656765656',
+        '323230303030517171767671323230303040517171767171303230304040515171717171303030404040515156767676323240404040515656565656423242404040565656765656',
+        '323230303030517171767671323230303040517171767171303230304040515171717171323230404040515151767676424242404040515156565656424232424040565656567656',
+        '323232303030517171717676303232303030515171717671303032303040515151717171303030304040515151567676323232404040515156565656424232424040565656567656',
+        '323232303030517171717676303232303030515171717671303032303040515151717171323232304040515151517676424242424040515151565656424242324240565656565676',
+        '303232323030515171717176303032323030515151717176303030323030515151517171303030303040515151515676323232324040515151565656424242324240565656565676',
+        '303232323030515171717176303032323030515151717176303030323030515151517171323232323040515151515176424242424240515151515656424242423240565656565656',
+        '303032323230515151717171303030323230515151517171303030303230515151515171303030303030515151515156323232323240515151515656424242423240565656565656',
+        '303032323230515151717171303030323230515151517171303030303230515151515171323232323230515151515156424242424240515151515156424242424240565656565656',
+        '303030303030517676717171303030404040517671717171303040404040517171717171304040404040517171717171304040404040567676767676424040404040567656565656',
+        '303030303030517676767171303030304040517676717171303030404040517671717171303040404040517676767676304040404040565656565656424040404040567656565656',
+        '303030303030517676767171303030304040517676717171303030404040517671717171303040404040517171717171324040404040515676767676424240404040565676565656',
+        '323030303030517176767671323030303040517176767171323030304040517176717171303030404040515176767676323040404040515656565656424240404040565676565656',
+        '323030303030517176767671323030303040517176767171323030304040517176717171303030404040515171717171323240404040515156767676424242404040565656765656',
+        '323230303030517171767676323230303030517171767671303230303040515171767171303030304040515151767676323230404040515156565656424242404040565656765656',
+        '323230303030517171767676323230303030517171767671303230303040515171767171303030304040515151717171323232404040515151567676424242424040565656567656',
+        '323232303030517171717676303232303030515171717676303032303030515151717671303030303040515151517676323232304040515151565656424242424040565656567656',
+        '323232303030517171717676303232303030515171717676303032303030515151717671303030303040515151517171323232324040515151515676424242424240565656565676',
+        '303232323030515171717176303032323030515151717176303030323030515151517176303030303030515151515176323232323040515151515656424242424240565656565676',
+        '303232323030515171717176303032323030515151717176303030323030515151517176303030303030515151515171323232323240515151515156424242424240565656565656',
+        '303032323230515151717171303030323230515151517171303030303230515151515171303030303030515151515151323232323230515151515156424242424240565656565656',
+        '303030303030517676767171303030304040517676717171303030404040517671717171303040404040517171717171304040404040567676767676404040404040565656565656',
+        '303030303030517676767171303030304040517676717171303030404040517671717171303040404040517171717171304040404040517676767676424040404040565656565656',
+        '323030303030517176767671323030303040517176767171323030304040517176717171323030404040517171717171303040404040515676767676324040404040565656565656',
+        '323030303030517176767671323030303040517176767171323030304040517176717171323030404040517171717171323040404040515176767676424240404040565656565656',
+        '323230303030517171767676323230303030517171767671323230303040517171767171303230304040515171717171303030404040515156767676323240404040565656565656',
+        '323230303030517171767676323230303030517171767671323230303040517171767171303230304040515171717171323230404040515151767676424242404040565656565656',
+        '323232303030517171717676323232303030517171717676303232303030515171717671303032303040515151717171303030304040515151567676323232404040565656565656',
+        '323232303030517171717676323232303030517171717676303232303030515171717671303032303040515151717171323232304040515151517676424242424040565656565656',
+        '323232323030517171717176303232323030515171717176303032323030515151717176303030323030515151517171303030303040515151515676323232324040565656565656',
+        '323232323030517171717176303232323030515171717176303032323030515151717176303030323030515151517171323232323040515151515176424242424240565656565656',
+        '303232323230515171717171303032323230515151717171303030323230515151517171303030303230515151515171303030303030515151515156323232323240565656565656',
+        '303232323230515171717171303032323230515151717171303030323230515151517171303030303230515151515171323232323230515151515156424242424240565656565656',
+        '303030303030517676767171303030304040517676717171303030404040517671717171303040404040517171717171304040404040517171717171304040404040567676767676',
+        '303030303030517676767671303030303040517676767171303030304040517676717171303030404040517671717171303040404040517676767676304040404040565656565656',
+        '303030303030517676767671303030303040517676767171303030304040517676717171303030404040517671717171303040404040517171717171324040404040565676767676',
+        '323030303030517176767676323030303030517176767671323030303040517176767171323030304040517176717171303030404040515176767676323040404040565656565656',
+        '323030303030517176767676323030303030517176767671323030303040517176767171323030304040517176717171303030404040515171717171323240404040565656767676',
+        '323230303030517171767676323230303030517171767676323230303030517171767671303230303040515171767171303030304040515151767676323230404040565656565656',
+        '323230303030517171767676323230303030517171767676323230303030517171767671303230303040515171767171303030304040515151717171323232404040565656567676',
+        '323232303030517171717676323232303030517171717676303232303030515171717676303032303030515151717671303030303040515151517676323232304040565656565656',
+        '323232303030517171717676323232303030517171717676303232303030515171717676303032303030515151717671303030303040515151517171323232324040565656565676',
+        '323232323030517171717176303232323030515171717176303032323030515151717176303030323030515151517176303030303030515151515176323232323040565656565656',
+        '323232323030517171717176303232323030515171717176303032323030515151717176303030323030515151517176303030303030515151515171323232323240565656565656',
+        '303232323230515171717171303032323230515151717171303030323230515151517171303030303230515151515171303030303030515151515151323232323230565656565656',
+        '303030303030517676767671303030303040517676767171303030304040517676717171303030404040517671717171303040404040517171717171304040404040567676767676',
+        '303030303030517676767671303030303040517676767171303030304040517676717171303030404040517671717171303040404040517171717171304040404040567676767676',
+        '323030303030517176767676323030303030517176767671323030303040517176767171323030304040517176717171323030404040517171717171323040404040565676767676',
+        '323030303030517176767676323030303030517176767671323030303040517176767171323030304040517176717171323030404040517171717171323040404040565676767676',
+        '323230303030517171767676323230303030517171767676323230303030517171767671323230303040517171767171303230304040515171717171323230404040565656767676',
+        '323230303030517171767676323230303030517171767676323230303030517171767671323230303040517171767171303230304040515171717171323230404040565656767676',
+        '323232303030517171717676323232303030517171717676323232303030517171717676303232303030515171717671303032303040515151717171323232304040565656567676',
+        '323232303030517171717676323232303030517171717676323232303030517171717676303232303030515171717671303032303040515151717171323232304040565656567676',
+        '323232323030517171717176323232323030517171717176303232323030515171717176303032323030515151717176303030323030515151517171323232323040565656565676',
+        '323232323030517171717176323232323030517171717176303232323030515171717176303032323030515151717176303030323030515151517171323232323040565656565676',
+        '323232323230517171717171303232323230515171717171303032323230515151717171303030323230515151517171303030303230515151515171323232323230565656565656',
+        '323232323230517171717171303232323230515171717171303032323230515151717171303030323230515151517171303030303230515151515171323232323230565656565656'
+    ]
+    walks = [
+        ['儕儀儭'],
+        ['儕儀儭儀儕儀儭', '儕儂儬儘儓儘儬儁', '儁儌儙儔儀儫儀儓儀儭', '儁儎儘儥儘儔儀儩儀儑儀儭', '儁儐儘儧儘儔儀儧儀儏儀儭', '儁儒儘儩儘儔儀儥儀儍儀儭', '儁儔儘儫儘儔儂儭']
+    ]
+    positions = [
+        ['一一丁丂七丄丅丆万丈三上一丕且专丒丑丐丏与不丌下'],
+        ['一一丁丂七丄丅丆万丈三上一丕且专丒丑丐丏与不丌下一世丗丘丙业丛东丝丞丟丠一丫个丩丨丧並严两丣丢両', '一一丁丂七丄丅丆万丈三上一丩丨丧並严两丣丢両丠下一个丗丘丙业丛东丝丞丟丌一丫世丕且专丒丑丐丏与不', '一一丅丆万丈三上下丌不与一丁丄丗世丕且专丒丑丐丏一丂七丘丙业丛东丝丞丟丠一丫个丩丨丧並严两丣丢両', '一一三上下丌不与丏丐丑丒一丁丈万丆丙丘丗世丕且专一丂七丄丅业丛东丝丞丟丠一丫个丩丨丧並严两丣丢両', '一一不与丏丐丑丒专且丕世一丁丌下上三丈丛业丙丘丗一丂七丄丅丆万东丝丞丟丠一丫个丩丨丧並严两丣丢両', '一一丑丒专且丕世丗丘丙业一丁丐丏与不丌下上丝东丛一丂七丄丅丆万丈三丞丟丠一丫个丩丨丧並严两丣丢両', '一一丕世丗丘丙业丛东丝丞一丁且专丒丑丐丏与不丌丟一丂七丄丅丆万丈三上下丠一丫个丩丨丧並严两丣丢両']
+    ]
+    best = [
+        '一一一一一一一一一一一一一一一一一一一一一一一一',
+        '一一一一一一一一一一一一一丂丂七七丄丄丅丅一一一一丂丂七七丄丄丅丅丆丆丁一一丁丁丁丁丁丁丁丁丁丁'
+    ]
+    numbers = {'一': 0, '丁': 1, '丂': 2, '七': 3, '丄': 4, '丅': 5, '丆': 6, '万': 7, '丈': 8, '三': 9, '上': 10, '下': 11, '丌': 12, '不': 13, '与': 14, '丏': 15, '丐': 16, '丑': 17, '丒': 18, '专': 19, '且': 20, '丕': 21, '世': 22, '丗': 23, '丘': 24, '丙': 25, '业': 26, '丛': 27, '东': 28, '丝': 29, '丞': 30, '丟': 31, '丠': 32, '両': 33, '丢': 34, '丣': 35, '两': 36, '严': 37, '並': 38, '丧': 39, '丨': 40, '丩': 41, '个': 42, '丫': 43, '丬': 44, '中': 45, '丮': 46, '丯': 47}
+    run_codes = {'儀': (North, 1), '儁': (North, 2), '儂': (North, 3), '儌': (East, 1), '儍': (East, 2), '儎': (East, 3), '儏': (East, 4), '儐': (East, 5), '儑': (East, 6), '儒': (East, 7), '儓': (East, 8), '儔': (East, 9), '儕': (East, 10), '儘': (South, 1), '儙': (South, 2), '儢': (South, 11), '儤': (West, 1), '儥': (West, 2), '儧': (West, 4), '儩': (West, 6), '儫': (West, 8), '儬': (West, 9), '儭': (West, 10)}
+    return policy, '323232323230517676767676423232323230517676767676423232323230517676767676423232323230517676767676423232323230517676767676423232323230567676767676', {'0': (North, 12, East, 1), '1': (North, 12, West, -1), '2': (East, 1, North, 12), '3': (East, 1, South, -12), '4': (South, -12, East, 1), '5': (South, -12, West, -1), '6': (West, -1, North, 12), '7': (West, -1, South, -12)}, walks, positions, best, numbers, run_codes, '儢儌', '儀', '儤'
+
+
+def dino_small_tables_16():
+    policy = [
+        '3030303030303030567676767676767642404040404040405676565656565656424240404040404056767656565656564242424040404040567676765656565642424242404040405676767676565656424242424240404056767676767656564242424242424040567676767676765642424242424242405676767676767676',
+        '3030303030303030567676767676767642404040404040405676565656565656424240404040404056767656565656564242424040404040567676765656565642424242404040405676767676565656424242424240404056767676767656564242424242424040567676767676765642424242424242405676767676767676',
+        '3230303030303030515676767676767642424040404040405656765656565656324242404040404056567676565656563242424240404040565676767656565632424242424040405656767676765656324242424242404056567676767676563242424242424240565676767676767632424242424242405656767676767676',
+        '3230303030303030515676767676767642424040404040405656765656565656324242404040404056567676565656563242424240404040565676767656565632424242424040405656767676765656324242424242404056567676767676563242424242424240565676767676767632424242424242405656767676767676',
+        '3232303030303030515156767676767642424240404040405156567656565656423242424040404056565676765656563232424242404040565656767676565632324242424240405656567676767656323242424242424056565676767676763232424242424240565656767676767632324242424242405656567676767676',
+        '3232303030303030515156767676767642424240404040405156567656565656423242424040404056565676765656563232424242404040565656767676565632324242424240405656567676767656323242424242424056565676767676763232424242424240565656767676767632324242424242405656567676767676',
+        '3232323030303030515151567676767642424242404040405151565676565656424232424240404051565656767656564232324242424040565656567676765632323242424242405656565676767676323232424242424056565656767676763232324242424240565656567676767632323242424242405656565676767676',
+        '3232323030303030515151567676767642424242404040405151565676565656424232424240404051565656767656564232324242424040565656567676765632323242424242405656565676767676323232424242424056565656767676763232324242424240565656567676767632323242424242405656565676767676',
+        '3232323230303030515151515676767642424242424040405151515656765656424242324242404051515656567676564242323242424240515656565676767642323232424242405656565656767676323232324242424056565656567676763232323242424240565656565676767632323232424242405656565656767676',
+        '3232323230303030515151515676767642424242424040405151515656765656424242324242404051515656567676564242323242424240515656565676767642323232424242405656565656767676323232324242424056565656567676763232323242424240565656565676767632323232424242405656565656767676',
+        '3232323232303030515151515156767642424242424240405151515156567656424242423242424051515156565676764242423232424240515156565656767642423232324242405156565656567676423232323242424056565656565676763232323232424240565656565656767632323232324242405656565656567676',
+        '3232323232303030515151515156767642424242424240405151515156567656424242423242424051515156565676764242423232424240515156565656767642423232324242405156565656567676423232323242424056565656565676763232323232424240565656565656767632323232324242405656565656567676',
+        '3232323232323030515151515151567642424242424242405151515151565676424242424232424051515151565656764242424232324240515151565656567642424232323242405151565656565676424232323232424051565656565656764232323232324240565656565656567632323232323242405656565656565676',
+        '3232323232323030515151515151567642424242424242405151515151565676424242424232424051515151565656764242424232324240515151565656567642424232323242405151565656565676424232323232424051565656565656764232323232324240565656565656567632323232323242405656565656565676',
+        '3232323232323230515151515151515642424242424242405151515151515656424242424242324051515151515656564242424242323240515151515656565642424242323232405151515656565656424242323232324051515656565656564242323232323240515656565656565642323232323232405656565656565656',
+        '3232323232323230515151515151515642424242424242405151515151515656424242424242324051515151515656564242424242323240515151515656565642424242323232405151515656565656424242323232324051515656565656564242323232323240515656565656565642323232323232405656565656565656',
+        '3030303030303030567676767676767640404040404040405656565656565656424040404040404056765656565656564242404040404040567676565656565642424240404040405676767656565656424242424040404056767676765656564242424242404040567676767676565642424242424240405676767676767656',
+        '3030303030303030517676767676767642404040404040405656565656565656324240404040404056567656565656563242424040404040565676765656565632424242404040405656767676565656324242424240404056567676767656563242424242424040565676767676765632424242424242405656767676767676',
+        '3030303030303030515676767676767632404040404040405656565656565656324240404040404056567656565656563242424040404040565676765656565632424242404040405656767676565656324242424240404056567676767656563242424242424040565676767676765632424242424242405656767676767676',
+        '3230303030303030515176767676767642424040404040405156565656565656423242404040404056565676565656563232424240404040565656767656565632324242424040405656567676765656323242424242404056565676767676563232424242424240565656767676767632324242424242405656567676767676',
+        '3030303030303030515156767676767632324040404040405156565656565656423242404040404056565676565656563232424240404040565656767656565632324242424040405656567676765656323242424242404056565676767676563232424242424240565656767676767632324242424242405656567676767676',
+        '3232303030303030515151767676767642424240404040405151565656565656424232424040404051565656765656564232324242404040565656567676565632323242424240405656565676767656323232424242424056565656767676763232324242424240565656567676767632323242424242405656565676767676',
+        '3030303030303030515151567676767632323240404040405151565656565656424232424040404051565656765656564232324242404040565656567676565632323242424240405656565676767656323232424242424056565656767676763232324242424240565656567676767632323242424242405656565676767676',
+        '3232323030303030515151517676767642424242404040405151515656565656424242324240404051515656567656564242323242424040515656565676765642323232424242405656565656767676323232324242424056565656567676763232323242424240565656565676767632323232424242405656565656767676',
+        '3030303030303030515151515676767632323232404040405151515656565656424242324240404051515656567656564242323242424040515656565676765642323232424242405656565656767676323232324242424056565656567676763232323242424240565656565676767632323232424242405656565656767676',
+        '3232323230303030515151515176767642424242424040405151515156565656424242423242404051515156565676564242423232424240515156565656767642423232324242405156565656567676423232323242424056565656565676763232323232424240565656565656767632323232324242405656565656567676',
+        '3030303030303030515151515156767632323232324040405151515156565656424242423242404051515156565676564242423232424240515156565656767642423232324242405156565656567676423232323242424056565656565676763232323232424240565656565656767632323232324242405656565656567676',
+        '3232323232303030515151515151767642424242424240405151515151565656424242424232424051515151565656764242424232324240515151565656567642424232323242405151565656565676424232323232424051565656565656764232323232324240565656565656567632323232323242405656565656565676',
+        '3030303030303030515151515151567632323232323240405151515151565656424242424232424051515151565656764242424232324240515151565656567642424232323242405151565656565676424232323232424051565656565656764232323232324240565656565656567632323232323242405656565656565676',
+        '3232323232323030515151515151517642424242424242405151515151515656424242424242324051515151515656564242424242323240515151515656565642424242323232405151515656565656424242323232324051515656565656564242323232323240515656565656565642323232323232405656565656565656',
+        '3030303030303030515151515151515632323232323232405151515151515656424242424242324051515151515656564242424242323240515151515656565642424242323232405151515656565656424242323232324051515656565656564242323232323240515656565656565642323232323232405656565656565656',
+        '3232323232323230515151515151515642424242424242405151515151515156424242424242424051515151515156564242424242423240515151515156565642424242423232405151515156565656424242423232324051515156565656564242423232323240515156565656565642423232323232405656565656565656',
+        '3030303030303030517171717171717130404040404040405676767676767676424040404040404056765656565656564242404040404040567676565656565642424240404040405676767656565656424242424040404056767676765656564242424242404040567676767676565642424242424240405676767676767656',
+        '3030303030303030517676767676767630404040404040405656565656565656424040404040404056765656565656564242404040404040567676565656565642424240404040405676767656565656424242424040404056767676765656564242424242404040567676767676565642424242424240405676767676767656',
+        '3030303030303030517171717171717132404040404040405156767676767676424240404040404056567656565656563242424040404040565676765656565632424242404040405656767676565656324242424240404056567676767656563242424242424040565676767676765632424242424242405656767676767676',
+        '3030303030303030515176767676767632304040404040405156565656565656424240404040404056567656565656563242424040404040565676765656565632424242404040405656767676565656324242424240404056567676767656563242424242424040565676767676765632424242424242405656767676767676',
+        '3030303030303030515171717171717132324040404040405151567676767676424242404040404051565676565656564232424240404040565656767656565632324242424040405656567676765656323242424242404056565676767676563232424242424240565656767676767632324242424242405656567676767676',
+        '3030303030303030515151767676767632323040404040405151565656565656424242404040404051565676565656564232424240404040565656767656565632324242424040405656567676765656323242424242404056565676767676563232424242424240565656767676767632324242424242405656567676767676',
+        '3030303030303030515151717171717132323240404040405151515676767676424242424040404051515656765656564242324242404040515656567676565642323242424240405656565676767656323232424242424056565656767676763232324242424240565656567676767632323242424242405656565676767676',
+        '3030303030303030515151517676767632323230404040405151515656565656424242424040404051515656765656564242324242404040515656567676565642323242424240405656565676767656323232424242424056565656767676763232324242424240565656567676767632323242424242405656565676767676',
+        '3030303030303030515151517171717132323232404040405151515156767676424242424240404051515156567656564242423242424040515156565676765642423232424242405156565656767676423232324242424056565656567676763232323242424240565656565676767632323232424242405656565656767676',
+        '3030303030303030515151515176767632323232304040405151515156565656424242424240404051515156567656564242423242424040515156565676765642423232424242405156565656767676423232324242424056565656567676763232323242424240565656565676767632323232424242405656565656767676',
+        '3030303030303030515151515171717132323232324040405151515151567676424242424242404051515151565676564242424232424240515151565656767642424232324242405151565656567676424232323242424051565656565676764232323232424240565656565656767632323232324242405656565656567676',
+        '3030303030303030515151515151767632323232323040405151515151565656424242424242404051515151565676564242424232424240515151565656767642424232324242405151565656567676424232323242424051565656565676764232323232424240565656565656767632323232324242405656565656567676',
+        '3030303030303030515151515151717132323232323240405151515151515676424242424242424051515151515656764242424242324240515151515656567642424242323242405151515656565676424242323232424051515656565656764242323232324240515656565656567642323232323242405656565656565676',
+        '3030303030303030515151515151517632323232323230405151515151515656424242424242424051515151515656764242424242324240515151515656567642424242323242405151515656565676424242323232424051515656565656764242323232324240515656565656567642323232323242405656565656565676',
+        '3030303030303030515151515151517132323232323232405151515151515156424242424242424051515151515156564242424242423240515151515156565642424242423232405151515156565656424242423232324051515156565656564242423232323240515156565656565642423232323232405656565656565656',
+        '3030303030303030515151515151515132323232323232305151515151515156424242424242424051515151515156564242424242423240515151515156565642424242423232405151515156565656424242423232324051515156565656564242423232323240515156565656565642423232323232405656565656565656',
+        '3030303030303030517171717171717130404040404040405676767676767676404040404040404056565656565656564240404040404040567656565656565642424040404040405676765656565656424242404040404056767676565656564242424240404040567676767656565642424242424040405676767676765656',
+        '3030303030303030517171717171717130404040404040405176767676767676424040404040404056565656565656563242404040404040565676565656565632424240404040405656767656565656324242424040404056567676765656563242424242404040565676767676565632424242424240405656767676767656',
+        '3230303030303030517171717171717130304040404040405156767676767676324040404040404056565656565656563242404040404040565676565656565632424240404040405656767656565656324242424040404056567676765656563242424242404040565676767676565632424242424240405656767676767656',
+        '3230303030303030517171717171717132304040404040405151767676767676424240404040404051565656565656564232424040404040565656765656565632324242404040405656567676565656323242424240404056565676767656563232424242424040565656767676765632324242424242405656567676767676',
+        '3032303030303030515171717171717130303040404040405151567676767676323240404040404051565656565656564232424040404040565656765656565632324242404040405656567676565656323242424240404056565676767656563232424242424040565656767676765632324242424242405656567676767676',
+        '3032303030303030515171717171717132323040404040405151517676767676424242404040404051515656565656564242324240404040515656567656565642323242424040405656565676765656323232424242404056565656767676563232324242424240565656567676767632323242424242405656565676767676',
+        '3030323030303030515151717171717130303030404040405151515676767676323232404040404051515656565656564242324240404040515656567656565642323242424040405656565676765656323232424242404056565656767676563232324242424240565656567676767632323242424242405656565676767676',
+        '3030323030303030515151717171717132323230404040405151515176767676424242424040404051515156565656564242423242404040515156565676565642423232424240405156565656767656423232324242424056565656567676763232323242424240565656565676767632323232424242405656565656767676',
+        '3030303230303030515151517171717130303030304040405151515156767676323232324040404051515156565656564242423242404040515156565676565642423232424240405156565656767656423232324242424056565656567676763232323242424240565656565676767632323232424242405656565656767676',
+        '3030303230303030515151517171717132323232304040405151515151767676424242424240404051515151565656564242424232424040515151565656765642424232324242405151565656567676424232323242424051565656565676764232323232424240565656565656767632323232324242405656565656567676',
+        '3030303032303030515151515171717130303030303040405151515151567676323232323240404051515151565656564242424232424040515151565656765642424232324242405151565656567676424232323242424051565656565676764232323232424240565656565656767632323232324242405656565656567676',
+        '3030303032303030515151515171717132323232323040405151515151517676424242424242404051515151515656564242424242324240515151515656567642424242323242405151515656565676424242323232424051515656565656764242323232324240515656565656567642323232323242405656565656565676',
+        '3030303030323030515151515151717130303030303030405151515151515676323232323232404051515151515656564242424242324240515151515656567642424242323242405151515656565676424242323232424051515656565656764242323232324240515656565656567642323232323242405656565656565676',
+        '3030303030323030515151515151717132323232323230405151515151515176424242424242424051515151515156564242424242423240515151515156565642424242423232405151515156565656424242423232324051515156565656564242423232323240515156565656565642423232323232405656565656565656',
+        '3030303030303230515151515151517130303030303030305151515151515156323232323232324051515151515156564242424242423240515151515156565642424242423232405151515156565656424242423232324051515156565656564242423232323240515156565656565642423232323232405656565656565656',
+        '3030303030303230515151515151517132323232323232305151515151515156424242424242424051515151515151564242424242424240515151515151565642424242424232405151515151565656424242424232324051515151565656564242424232323240515151565656565642424232323232405656565656565656',
+        '3030303030303030517171717171717130404040404040405171717171717171304040404040404056767676767676764240404040404040567656565656565642424040404040405676765656565656424242404040404056767676565656564242424240404040567676767656565642424242424040405676767676765656',
+        '3030303030303030517671717171717130304040404040405176767676767676304040404040404056565656565656564240404040404040567656565656565642424040404040405676765656565656424242404040404056767676565656564242424240404040567676767656565642424242424040405676767676765656',
+        '3030303030303030517671717171717130304040404040405171717171717171324040404040404051567676767676764242404040404040565676565656565632424240404040405656767656565656324242424040404056567676765656563242424242404040565676767676565632424242424240405656767676767656',
+        '3230303030303030517176717171717130303040404040405151767676767676323040404040404051565656565656564242404040404040565676565656565632424240404040405656767656565656324242424040404056567676765656563242424242404040565676767676565632424242424240405656767676767656',
+        '3230303030303030517176717171717130303040404040405151717171717171323240404040404051515676767676764242424040404040515656765656565642324242404040405656567676565656323242424240404056565676767656563232424242424040565656767676765632324242424242405656567676767676',
+        '3032303030303030515171767171717130303030404040405151517676767676323230404040404051515656565656564242424040404040515656765656565642324242404040405656567676565656323242424240404056565676767656563232424242424040565656767676765632324242424242405656567676767676',
+        '3032303030303030515171767171717130303030404040405151517171717171323232404040404051515156767676764242424240404040515156567656565642423242424040405156565676765656423232424242404056565656767676563232324242424240565656567676767632323242424242405656565676767676',
+        '3030323030303030515151717671717130303030304040405151515176767676323232304040404051515156565656564242424240404040515156567656565642423242424040405156565676765656423232424242404056565656767676563232324242424240565656567676767632323242424242405656565676767676',
+        '3030323030303030515151717671717130303030304040405151515171717171323232324040404051515151567676764242424242404040515151565676565642424232424240405151565656767656424232324242424051565656567676764232323242424240565656565676767632323232424242405656565656767676',
+        '3030303230303030515151517176717130303030303040405151515151767676323232323040404051515151565656564242424242404040515151565676565642424232424240405151565656767656424232324242424051565656567676764232323242424240565656565676767632323232424242405656565656767676',
+        '3030303230303030515151517176717130303030303040405151515151717171323232323240404051515151515676764242424242424040515151515656765642424242324242405151515656567676424242323242424051515656565676764242323232424240515656565656767642323232324242405656565656567676',
+        '3030303032303030515151515171767130303030303030405151515151517676323232323230404051515151515656564242424242424040515151515656765642424242324242405151515656567676424242323242424051515656565676764242323232424240515656565656767642323232324242405656565656567676',
+        '3030303032303030515151515171767130303030303030405151515151517171323232323232404051515151515156764242424242424240515151515156567642424242423242405151515156565676424242423232424051515156565656764242423232324240515156565656567642423232323242405656565656565676',
+        '3030303030323030515151515151717630303030303030305151515151515176323232323232304051515151515156564242424242424240515151515156567642424242423242405151515156565676424242423232424051515156565656764242423232324240515156565656567642423232323242405656565656565676',
+        '3030303030323030515151515151717630303030303030305151515151515171323232323232324051515151515151564242424242424240515151515151565642424242424232405151515151565656424242424232324051515151565656564242424232323240515151565656565642424232323232405656565656565656',
+        '3030303030303230515151515151517130303030303030305151515151515151323232323232323051515151515151564242424242424240515151515151565642424242424232405151515151565656424242424232324051515151565656564242424232323240515151565656565642424232323232405656565656565656',
+        '3030303030303030517671717171717130304040404040405171717171717171304040404040404056767676767676764040404040404040565656565656565642404040404040405676565656565656424240404040404056767656565656564242424040404040567676765656565642424242404040405676767676565656',
+        '3030303030303030517671717171717130304040404040405171717171717171304040404040404051767676767676764240404040404040565656565656565632424040404040405656765656565656324242404040404056567676565656563242424240404040565676767656565632424242424040405656767676765656',
+        '3230303030303030517176717171717132303040404040405171717171717171303040404040404051567676767676763240404040404040565656565656565632424040404040405656765656565656324242404040404056567676565656563242424240404040565676767656565632424242424040405656767676765656',
+        '3230303030303030517176717171717132303040404040405171717171717171323040404040404051517676767676764242404040404040515656565656565642324240404040405656567656565656323242424040404056565676765656563232424242404040565656767676565632324242424240405656567676767656',
+        '3232303030303030517171767171717130323030404040405151717171717171303030404040404051515676767676763232404040404040515656565656565642324240404040405656567656565656323242424040404056565676765656563232424242404040565656767676565632324242424240405656567676767656',
+        '3232303030303030517171767171717130323030404040405151717171717171323230404040404051515176767676764242424040404040515156565656565642423242404040405156565676565656423232424240404056565656767656563232324242424040565656567676765632323242424242405656565676767676',
+        '3032323030303030515171717671717130303230304040405151517171717171303030304040404051515156767676763232324040404040515156565656565642423242404040405156565676565656423232424240404056565656767656563232324242424040565656567676765632323242424242405656565676767676',
+        '3032323030303030515171717671717130303230304040405151517171717171323232304040404051515151767676764242424240404040515151565656565642424232424040405151565656765656424232324242404051565656567676564232323242424240565656565676767632323232424242405656565656767676',
+        '3030323230303030515151717176717130303032303040405151515171717171303030303040404051515151567676763232323240404040515151565656565642424232424040405151565656765656424232324242404051565656567676564232323242424240565656565676767632323232424242405656565656767676',
+        '3030323230303030515151717176717130303032303040405151515171717171323232323040404051515151517676764242424242404040515151515656565642424242324240405151515656567656424242323242424051515656565676764242323232424240515656565656767642323232324242405656565656567676',
+        '3030303232303030515151517171767130303030323030405151515151717171303030303030404051515151515676763232323232404040515151515656565642424242324240405151515656567656424242323242424051515656565676764242323232424240515656565656767642323232324242405656565656567676',
+        '3030303232303030515151517171767130303030323030405151515151717171323232323230404051515151515176764242424242424040515151515156565642424242423242405151515156565676424242423232424051515156565656764242423232324240515156565656567642423232323242405656565656565676',
+        '3030303032323030515151515171717630303030303230305151515151517171303030303030304051515151515156763232323232324040515151515156565642424242423242405151515156565676424242423232424051515156565656764242423232324240515156565656567642423232323242405656565656565676',
+        '3030303032323030515151515171717630303030303230305151515151517171323232323232304051515151515151764242424242424240515151515151565642424242424232405151515151565656424242424232324051515151565656564242424232323240515151565656565642424232323232405656565656565656',
+        '3030303030323230515151515151717130303030303032305151515151515171303030303030303051515151515151563232323232323240515151515151565642424242424232405151515151565656424242424232324051515151565656564242424232323240515151565656565642424232323232405656565656565656',
+        '3030303030323230515151515151717130303030303032305151515151515171323232323232323051515151515151564242424242424240515151515151515642424242424242405151515151515656424242424242324051515151515656564242424242323240515151515656565642424242323232405656565656565656',
+        '3030303030303030517671717171717130304040404040405171717171717171304040404040404051717171717171713040404040404040567676767676767642404040404040405676565656565656424240404040404056767656565656564242424040404040567676765656565642424242404040405676767676565656',
+        '3030303030303030517676717171717130303040404040405176717171717171303040404040404051767676767676763040404040404040565656565656565642404040404040405676565656565656424240404040404056767656565656564242424040404040567676765656565642424242404040405676767676565656',
+        '3030303030303030517676717171717130303040404040405176717171717171303040404040404051717171717171713240404040404040515676767676767642424040404040405656765656565656324242404040404056567676565656563242424240404040565676767656565632424242424040405656767676765656',
+        '3230303030303030517176767171717132303030404040405171767171717171303030404040404051517676767676763230404040404040515656565656565642424040404040405656765656565656324242404040404056567676565656563242424240404040565676767656565632424242424040405656767676765656',
+        '3230303030303030517176767171717132303030404040405171767171717171303030404040404051517171717171713232404040404040515156767676767642424240404040405156567656565656423242424040404056565676765656563232424242404040565656767676565632324242424240405656567676767656',
+        '3232303030303030517171767671717130323030304040405151717671717171303030304040404051515176767676763232304040404040515156565656565642424240404040405156567656565656423242424040404056565676765656563232424242404040565656767676565632324242424240405656567676767656',
+        '3232303030303030517171767671717130323030304040405151717671717171303030304040404051515171717171713232324040404040515151567676767642424242404040405151565676565656424232424240404051565656767656564232324242424040565656567676765632323242424242405656565676767676',
+        '3032323030303030515171717676717130303230303040405151517176717171303030303040404051515151767676763232323040404040515151565656565642424242404040405151565676565656424232424240404051565656767656564232324242424040565656567676765632323242424242405656565676767676',
+        '3032323030303030515171717676717130303230303040405151517176717171303030303040404051515151717171713232323240404040515151515676767642424242424040405151515656765656424242324242404051515656567676564242323242424240515656565676767642323232424242405656565656767676',
+        '3030323230303030515151717176767130303032303030405151515171767171303030303030404051515151517676763232323230404040515151515656565642424242424040405151515656765656424242324242404051515656567676564242323242424240515656565676767642323232424242405656565656767676',
+        '3030323230303030515151717176767130303032303030405151515171767171303030303030404051515151517171713232323232404040515151515156767642424242424240405151515156567656424242423242424051515156565676764242423232424240515156565656767642423232324242405656565656567676',
+        '3030303232303030515151517171767630303030323030305151515151717671303030303030304051515151515176763232323232304040515151515156565642424242424240405151515156567656424242423242424051515156565676764242423232424240515156565656767642423232324242405656565656567676',
+        '3030303232303030515151517171767630303030323030305151515151717671303030303030304051515151515171713232323232324040515151515151567642424242424242405151515151565676424242424232424051515151565656764242424232324240515151565656567642424232323242405656565656565676',
+        '3030303032323030515151515171717630303030303230305151515151517176303030303030303051515151515151763232323232323040515151515151565642424242424242405151515151565676424242424232424051515151565656764242424232324240515151565656567642424232323242405656565656565676',
+        '3030303032323030515151515171717630303030303230305151515151517176303030303030303051515151515151713232323232323240515151515151515642424242424242405151515151515656424242424242324051515151515656564242424242323240515151515656565642424242323232405656565656565656',
+        '3030303030323230515151515151717130303030303032305151515151515171303030303030303051515151515151513232323232323230515151515151515642424242424242405151515151515656424242424242324051515151515656564242424242323240515151515656565642424242323232405656565656565656',
+        '3030303030303030517676717171717130303040404040405176717171717171303040404040404051717171717171713040404040404040567676767676767640404040404040405656565656565656424040404040404056765656565656564242404040404040567676565656565642424240404040405676767656565656',
+        '3030303030303030517676717171717130303040404040405176717171717171303040404040404051717171717171713040404040404040517676767676767642404040404040405656565656565656324240404040404056567656565656563242424040404040565676765656565632424242404040405656767676565656',
+        '3230303030303030517176767171717132303030404040405171767171717171323030404040404051717171717171713030404040404040515676767676767632404040404040405656565656565656324240404040404056567656565656563242424040404040565676765656565632424242404040405656767676565656',
+        '3230303030303030517176767171717132303030404040405171767171717171323030404040404051717171717171713230404040404040515176767676767642424040404040405156565656565656423242404040404056565676565656563232424240404040565656767656565632324242424040405656567676765656',
+        '3232303030303030517171767671717132323030304040405171717671717171303230304040404051517171717171713030304040404040515156767676767632324040404040405156565656565656423242404040404056565676565656563232424240404040565656767656565632324242424040405656567676765656',
+        '3232303030303030517171767671717132323030304040405171717671717171303230304040404051517171717171713232304040404040515151767676767642424240404040405151565656565656424232424040404051565656765656564232324242404040565656567676565632323242424240405656565676767656',
+        '3232323030303030517171717676717130323230303040405151717176717171303032303040404051515171717171713030303040404040515151567676767632323240404040405151565656565656424232424040404051565656765656564232324242404040565656567676565632323242424240405656565676767656',
+        '3232323030303030517171717676717130323230303040405151717176717171303032303040404051515171717171713232323040404040515151517676767642424242404040405151515656565656424242324240404051515656567656564242323242424040515656565676765642323232424242405656565656767676',
+        '3032323230303030515171717176767130303232303030405151517171767171303030323030404051515151717171713030303030404040515151515676767632323232404040405151515656565656424242324240404051515656567656564242323242424040515656565676765642323232424242405656565656767676',
+        '3032323230303030515171717176767130303232303030405151517171767171303030323030404051515151717171713232323230404040515151515176767642424242424040405151515156565656424242423242404051515156565676564242423232424240515156565656767642423232324242405656565656567676',
+        '3030323232303030515151717171767630303032323030305151515171717671303030303230304051515151517171713030303030304040515151515156767632323232324040405151515156565656424242423242404051515156565676564242423232424240515156565656767642423232324242405656565656567676',
+        '3030323232303030515151717171767630303032323030305151515171717671303030303230304051515151517171713232323232304040515151515151767642424242424240405151515151565656424242424232424051515151565656764242424232324240515151565656567642424232323242405656565656565676',
+        '3030303232323030515151517171717630303030323230305151515151717176303030303032303051515151515171713030303030303040515151515151567632323232323240405151515151565656424242424232424051515151565656764242424232324240515151565656567642424232323242405656565656565676',
+        '3030303232323030515151517171717630303030323230305151515151717176303030303032303051515151515171713232323232323040515151515151517642424242424242405151515151515656424242424242324051515151515656564242424242323240515151515656565642424242323232405656565656565656',
+        '3030303032323230515151515171717130303030303232305151515151517171303030303030323051515151515151713030303030303030515151515151515632323232323232405151515151515656424242424242324051515151515656564242424242323240515151515656565642424242323232405656565656565656',
+        '3030303032323230515151515171717130303030303232305151515151517171303030303030323051515151515151713232323232323230515151515151515642424242424242405151515151515156424242424242424051515151515156564242424242423240515151515156565642424242423232405656565656565656',
+        '3030303030303030517676717171717130303040404040405176717171717171303040404040404051717171717171713040404040404040517171717171717130404040404040405676767676767676424040404040404056765656565656564242404040404040567676565656565642424240404040405676767656565656',
+        '3030303030303030517676767171717130303030404040405176767171717171303030404040404051767171717171713030404040404040517676767676767630404040404040405656565656565656424040404040404056765656565656564242404040404040567676565656565642424240404040405676767656565656',
+        '3030303030303030517676767171717130303030404040405176767171717171303030404040404051767171717171713030404040404040517171717171717132404040404040405156767676767676424240404040404056567656565656563242424040404040565676765656565632424242404040405656767676565656',
+        '3230303030303030517176767671717132303030304040405171767671717171323030304040404051717671717171713030304040404040515176767676767632304040404040405156565656565656424240404040404056567656565656563242424040404040565676765656565632424242404040405656767676565656',
+        '3230303030303030517176767671717132303030304040405171767671717171323030304040404051717671717171713030304040404040515171717171717132324040404040405151567676767676424242404040404051565676565656564232424240404040565656767656565632324242424040405656567676765656',
+        '3232303030303030517171767676717132323030303040405171717676717171303230303040404051517176717171713030303040404040515151767676767632323040404040405151565656565656424242404040404051565676565656564232424240404040565656767656565632324242424040405656567676765656',
+        '3232303030303030517171767676717132323030303040405171717676717171303230303040404051517176717171713030303040404040515151717171717132323240404040405151515676767676424242424040404051515656765656564242324242404040515656567676565642323242424240405656565676767656',
+        '3232323030303030517171717676767130323230303030405151717176767171303032303030404051515171767171713030303030404040515151517676767632323230404040405151515656565656424242424040404051515656765656564242324242404040515656567676565642323242424240405656565676767656',
+        '3232323030303030517171717676767130323230303030405151717176767171303032303030404051515171767171713030303030404040515151517171717132323232404040405151515156767676424242424240404051515156567656564242423242424040515156565676765642423232424242405656565656767676',
+        '3032323230303030515171717176767630303232303030305151517171767671303030323030304051515151717671713030303030304040515151515176767632323232304040405151515156565656424242424240404051515156567656564242423242424040515156565676765642423232424242405656565656767676',
+        '3032323230303030515171717176767630303232303030305151517171767671303030323030304051515151717671713030303030304040515151515171717132323232324040405151515151567676424242424242404051515151565676564242424232424240515151565656767642424232324242405656565656567676',
+        '3030323232303030515151717171767630303032323030305151515171717676303030303230303051515151517176713030303030303040515151515151767632323232323040405151515151565656424242424242404051515151565676564242424232424240515151565656767642424232324242405656565656567676',
+        '3030323232303030515151717171767630303032323030305151515171717676303030303230303051515151517176713030303030303040515151515151717132323232323240405151515151515676424242424242424051515151515656764242424242324240515151515656567642424242323242405656565656565676',
+        '3030303232323030515151517171717630303030323230305151515151717176303030303032303051515151515171763030303030303030515151515151517632323232323230405151515151515656424242424242424051515151515656764242424242324240515151515656567642424242323242405656565656565676',
+        '3030303232323030515151517171717630303030323230305151515151717176303030303032303051515151515171763030303030303030515151515151517132323232323232405151515151515156424242424242424051515151515156564242424242423240515151515156565642424242423232405656565656565656',
+        '3030303032323230515151515171717130303030303232305151515151517171303030303030323051515151515151713030303030303030515151515151515132323232323232305151515151515156424242424242424051515151515156564242424242423240515151515156565642424242423232405656565656565656',
+        '3030303030303030517676767171717130303030404040405176767171717171303030404040404051767171717171713030404040404040517171717171717130404040404040405676767676767676404040404040404056565656565656564240404040404040567656565656565642424040404040405676765656565656',
+        '3030303030303030517676767171717130303030404040405176767171717171303030404040404051767171717171713030404040404040517171717171717130404040404040405176767676767676424040404040404056565656565656563242404040404040565676565656565632424240404040405656767656565656',
+        '3230303030303030517176767671717132303030304040405171767671717171323030304040404051717671717171713230304040404040517171717171717130304040404040405156767676767676324040404040404056565656565656563242404040404040565676565656565632424240404040405656767656565656',
+        '3230303030303030517176767671717132303030304040405171767671717171323030304040404051717671717171713230304040404040517171717171717132304040404040405151767676767676424240404040404051565656565656564232424040404040565656765656565632324242404040405656567676565656',
+        '3232303030303030517171767676717132323030303040405171717676717171323230303040404051717176717171713032303040404040515171717171717130303040404040405151567676767676323240404040404051565656565656564232424040404040565656765656565632324242404040405656567676565656',
+        '3232303030303030517171767676717132323030303040405171717676717171323230303040404051717176717171713032303040404040515171717171717132323040404040405151517676767676424242404040404051515656565656564242324240404040515656567656565642323242424040405656565676765656',
+        '3232323030303030517171717676767132323230303030405171717176767171303232303030404051517171767171713030323030404040515151717171717130303030404040405151515676767676323232404040404051515656565656564242324240404040515656567656565642323242424040405656565676765656',
+        '3232323030303030517171717676767132323230303030405171717176767171303232303030404051517171767171713030323030404040515151717171717132323230404040405151515176767676424242424040404051515156565656564242423242404040515156565676565642423232424240405656565656767656',
+        '3232323230303030517171717176767630323232303030305151717171767671303032323030304051515171717671713030303230304040515151517171717130303030304040405151515156767676323232324040404051515156565656564242423242404040515156565676565642423232424240405656565656767656',
+        '3232323230303030517171717176767630323232303030305151717171767671303032323030304051515171717671713030303230304040515151517171717132323232304040405151515151767676424242424240404051515151565656564242424232424040515151565656765642424232324242405656565656567676',
+        '3032323232303030515171717171767630303232323030305151517171717676303030323230303051515151717176713030303032303040515151515171717130303030303040405151515151567676323232323240404051515151565656564242424232424040515151565656765642424232324242405656565656567676',
+        '3032323232303030515171717171767630303232323030305151517171717676303030323230303051515151717176713030303032303040515151515171717132323232323040405151515151517676424242424242404051515151515656564242424242324240515151515656567642424242323242405656565656565676',
+        '3030323232323030515151717171717630303032323230305151515171717176303030303232303051515151517171763030303030323030515151515151717130303030303030405151515151515676323232323232404051515151515656564242424242324240515151515656567642424242323242405656565656565676',
+        '3030323232323030515151717171717630303032323230305151515171717176303030303232303051515151517171763030303030323030515151515151717132323232323230405151515151515176424242424242424051515151515156564242424242423240515151515156565642424242423232405656565656565656',
+        '3030303232323230515151517171717130303030323232305151515151717171303030303032323051515151515171713030303030303230515151515151517130303030303030305151515151515156323232323232324051515151515156564242424242423240515151515156565642424242423232405656565656565656',
+        '3030303232323230515151517171717130303030323232305151515151717171303030303032323051515151515171713030303030303230515151515151517132323232323232305151515151515156424242424242424051515151515151564242424242424240515151515151565642424242424232405656565656565656',
+        '3030303030303030517676767171717130303030404040405176767171717171303030404040404051767171717171713030404040404040517171717171717130404040404040405171717171717171304040404040404056767676767676764240404040404040567656565656565642424040404040405676765656565656',
+        '3030303030303030517676767671717130303030304040405176767671717171303030304040404051767671717171713030304040404040517671717171717130304040404040405176767676767676304040404040404056565656565656564240404040404040567656565656565642424040404040405676765656565656',
+        '3030303030303030517676767671717130303030304040405176767671717171303030304040404051767671717171713030304040404040517671717171717130304040404040405171717171717171324040404040404051567676767676764242404040404040565676565656565632424240404040405656767656565656',
+        '3230303030303030517176767676717132303030303040405171767676717171323030303040404051717676717171713230303040404040517176717171717130303040404040405151767676767676323040404040404051565656565656564242404040404040565676565656565632424240404040405656767656565656',
+        '3230303030303030517176767676717132303030303040405171767676717171323030303040404051717676717171713230303040404040517176717171717130303040404040405151717171717171323240404040404051515676767676764242424040404040515656765656565642324242404040405656567676565656',
+        '3232303030303030517171767676767132323030303030405171717676767171323230303030404051717176767171713032303030404040515171767171717130303030404040405151517676767676323230404040404051515656565656564242424040404040515656765656565642324242404040405656567676565656',
+        '3232303030303030517171767676767132323030303030405171717676767171323230303030404051717176767171713032303030404040515171767171717130303030404040405151517171717171323232404040404051515156767676764242424240404040515156567656565642423242424040405656565676765656',
+        '3232323030303030517171717676767632323230303030305171717176767671303232303030304051517171767671713030323030304040515151717671717130303030304040405151515176767676323232304040404051515156565656564242424240404040515156567656565642423242424040405656565676765656',
+        '3232323030303030517171717676767632323230303030305171717176767671303232303030304051517171767671713030323030304040515151717671717130303030304040405151515171717171323232324040404051515151567676764242424242404040515151565676565642424232424240405656565656767656',
+        '3232323230303030517171717176767630323232303030305151717171767676303032323030303051515171717676713030303230303040515151517176717130303030303040405151515151767676323232323040404051515151565656564242424242404040515151565676565642424232424240405656565656767656',
+        '3232323230303030517171717176767630323232303030305151717171767676303032323030303051515171717676713030303230303040515151517176717130303030303040405151515151717171323232323240404051515151515676764242424242424040515151515656765642424242324242405656565656567676',
+        '3032323232303030515171717171767630303232323030305151517171717676303030323230303051515151717176763030303032303030515151515171767130303030303030405151515151517676323232323230404051515151515656564242424242424040515151515656765642424242324242405656565656567676',
+        '3032323232303030515171717171767630303232323030305151517171717676303030323230303051515151717176763030303032303030515151515171767130303030303030405151515151517171323232323232404051515151515156764242424242424240515151515156567642424242423242405656565656565676',
+        '3030323232323030515151717171717630303032323230305151515171717176303030303232303051515151517171763030303030323030515151515151717630303030303030305151515151515176323232323232304051515151515156564242424242424240515151515156567642424242423242405656565656565676',
+        '3030323232323030515151717171717630303032323230305151515171717176303030303232303051515151517171763030303030323030515151515151717630303030303030305151515151515171323232323232324051515151515151564242424242424240515151515151565642424242424232405656565656565656',
+        '3030303232323230515151517171717130303030323232305151515151717171303030303032323051515151515171713030303030303230515151515151517130303030303030305151515151515151323232323232323051515151515151564242424242424240515151515151565642424242424232405656565656565656',
+        '3030303030303030517676767671717130303030304040405176767671717171303030304040404051767671717171713030304040404040517671717171717130304040404040405171717171717171304040404040404056767676767676764040404040404040565656565656565642404040404040405676565656565656',
+        '3030303030303030517676767671717130303030304040405176767671717171303030304040404051767671717171713030304040404040517671717171717130304040404040405171717171717171304040404040404051767676767676764240404040404040565656565656565632424040404040405656765656565656',
+        '3230303030303030517176767676717132303030303040405171767676717171323030303040404051717676717171713230303040404040517176717171717132303040404040405171717171717171303040404040404051567676767676763240404040404040565656565656565632424040404040405656765656565656',
+        '3230303030303030517176767676717132303030303040405171767676717171323030303040404051717676717171713230303040404040517176717171717132303040404040405171717171717171323040404040404051517676767676764242404040404040515656565656565642324240404040405656567656565656',
+        '3232303030303030517171767676767132323030303030405171717676767171323230303030404051717176767171713232303030404040517171767171717130323030404040405151717171717171303030404040404051515676767676763232404040404040515656565656565642324240404040405656567656565656',
+        '3232303030303030517171767676767132323030303030405171717676767171323230303030404051717176767171713232303030404040517171767171717130323030404040405151717171717171323230404040404051515176767676764242424040404040515156565656565642423242404040405656565676565656',
+        '3232323030303030517171717676767632323230303030305171717176767671323232303030304051717171767671713032323030304040515171717671717130303230304040405151517171717171303030304040404051515156767676763232324040404040515156565656565642423242404040405656565676565656',
+        '3232323030303030517171717676767632323230303030305171717176767671323232303030304051717171767671713032323030304040515171717671717130303230304040405151517171717171323232304040404051515151767676764242424240404040515151565656565642424232424040405656565656765656',
+        '3232323230303030517171717176767632323232303030305171717171767676303232323030303051517171717676713030323230303040515151717176717130303032303040405151515171717171303030303040404051515151567676763232323240404040515151565656565642424232424040405656565656765656',
+        '3232323230303030517171717176767632323232303030305171717171767676303232323030303051517171717676713030323230303040515151717176717130303032303040405151515171717171323232323040404051515151517676764242424242404040515151515656565642424242324240405656565656567656',
+        '3232323232303030517171717171767630323232323030305151717171717676303032323230303051515171717176763030303232303030515151517171767130303030323030405151515151717171303030303030404051515151515676763232323232404040515151515656565642424242324240405656565656567656',
+        '3232323232303030517171717171767630323232323030305151717171717676303032323230303051515171717176763030303232303030515151517171767130303030323030405151515151717171323232323230404051515151515176764242424242424040515151515156565642424242423242405656565656565676',
+        '3032323232323030515171717171717630303232323230305151517171717176303030323232303051515151717171763030303032323030515151515171717630303030303230305151515151517171303030303030304051515151515156763232323232324040515151515156565642424242423242405656565656565676',
+        '3032323232323030515171717171717630303232323230305151517171717176303030323232303051515151717171763030303032323030515151515171717630303030303230305151515151517171323232323232304051515151515151764242424242424240515151515151565642424242424232405656565656565656',
+        '3030323232323230515151717171717130303032323232305151515171717171303030303232323051515151517171713030303030323230515151515151717130303030303032305151515151515171303030303030303051515151515151563232323232323240515151515151565642424242424232405656565656565656',
+        '3030323232323230515151717171717130303032323232305151515171717171303030303232323051515151517171713030303030323230515151515151717130303030303032305151515151515171323232323232323051515151515151564242424242424240515151515151515642424242424242405656565656565656',
+        '3030303030303030517676767671717130303030304040405176767671717171303030304040404051767671717171713030304040404040517671717171717130304040404040405171717171717171304040404040404051717171717171713040404040404040567676767676767642404040404040405676565656565656',
+        '3030303030303030517676767676717130303030303040405176767676717171303030303040404051767676717171713030303040404040517676717171717130303040404040405176717171717171303040404040404051767676767676763040404040404040565656565656565642404040404040405676565656565656',
+        '3030303030303030517676767676717130303030303040405176767676717171303030303040404051767676717171713030303040404040517676717171717130303040404040405176717171717171303040404040404051717171717171713240404040404040515676767676767642424040404040405656765656565656',
+        '3230303030303030517176767676767132303030303030405171767676767171323030303030404051717676767171713230303030404040517176767171717132303030404040405171767171717171303030404040404051517676767676763230404040404040515656565656565642424040404040405656765656565656',
+        '3230303030303030517176767676767132303030303030405171767676767171323030303030404051717676767171713230303030404040517176767171717132303030404040405171767171717171303030404040404051517171717171713232404040404040515156767676767642424240404040405656567656565656',
+        '3232303030303030517171767676767632323030303030305171717676767671323230303030304051717176767671713232303030304040517171767671717130323030304040405151717671717171303030304040404051515176767676763232304040404040515156565656565642424240404040405656567656565656',
+        '3232303030303030517171767676767632323030303030305171717676767671323230303030304051717176767671713232303030304040517171767671717130323030304040405151717671717171303030304040404051515171717171713232324040404040515151567676767642424242404040405656565676565656',
+        '3232323030303030517171717676767632323230303030305171717176767676323232303030303051717171767676713032323030303040515171717676717130303230303040405151517176717171303030303040404051515151767676763232323040404040515151565656565642424242404040405656565676565656',
+        '3232323030303030517171717676767632323230303030305171717176767676323232303030303051717171767676713032323030303040515171717676717130303230303040405151517176717171303030303040404051515151717171713232323240404040515151515676767642424242424040405656565656765656',
+        '3232323230303030517171717176767632323232303030305171717171767676303232323030303051517171717676763030323230303030515151717176767130303032303030405151515171767171303030303030404051515151517676763232323230404040515151515656565642424242424040405656565656765656',
+        '3232323230303030517171717176767632323232303030305171717171767676303232323030303051517171717676763030323230303030515151717176767130303032303030405151515171767171303030303030404051515151517171713232323232404040515151515156767642424242424240405656565656567656',
+        '3232323232303030517171717171767630323232323030305151717171717676303032323230303051515171717176763030303232303030515151517171767630303030323030305151515151717671303030303030304051515151515176763232323232304040515151515156565642424242424240405656565656567656',
+        '3232323232303030517171717171767630323232323030305151717171717676303032323230303051515171717176763030303232303030515151517171767630303030323030305151515151717671303030303030304051515151515171713232323232324040515151515151567642424242424242405656565656565676',
+        '3032323232323030515171717171717630303232323230305151517171717176303030323232303051515151717171763030303032323030515151515171717630303030303230305151515151517176303030303030303051515151515151763232323232323040515151515151565642424242424242405656565656565676',
+        '3032323232323030515171717171717630303232323230305151517171717176303030323232303051515151717171763030303032323030515151515171717630303030303230305151515151517176303030303030303051515151515151713232323232323240515151515151515642424242424242405656565656565656',
+        '3030323232323230515151717171717130303032323232305151515171717171303030303232323051515151517171713030303030323230515151515151717130303030303032305151515151515171303030303030303051515151515151513232323232323230515151515151515642424242424242405656565656565656',
+        '3030303030303030517676767676717130303030303040405176767676717171303030303040404051767676717171713030303040404040517676717171717130303040404040405176717171717171303040404040404051717171717171713040404040404040567676767676767640404040404040405656565656565656',
+        '3030303030303030517676767676717130303030303040405176767676717171303030303040404051767676717171713030303040404040517676717171717130303040404040405176717171717171303040404040404051717171717171713040404040404040517676767676767642404040404040405656565656565656',
+        '3230303030303030517176767676767132303030303030405171767676767171323030303030404051717676767171713230303030404040517176767171717132303030404040405171767171717171323030404040404051717171717171713030404040404040515676767676767632404040404040405656565656565656',
+        '3230303030303030517176767676767132303030303030405171767676767171323030303030404051717676767171713230303030404040517176767171717132303030404040405171767171717171323030404040404051717171717171713230404040404040515176767676767642424040404040405656565656565656',
+        '3232303030303030517171767676767632323030303030305171717676767671323230303030304051717176767671713232303030304040517171767671717132323030304040405171717671717171303230304040404051517171717171713030304040404040515156767676767632324040404040405656565656565656',
+        '3232303030303030517171767676767632323030303030305171717676767671323230303030304051717176767671713232303030304040517171767671717132323030304040405171717671717171303230304040404051517171717171713232304040404040515151767676767642424240404040405656565656565656',
+        '3232323030303030517171717676767632323230303030305171717176767676323232303030303051717171767676713232323030303040517171717676717130323230303040405151717176717171303032303040404051515171717171713030303040404040515151567676767632323240404040405656565656565656',
+        '3232323030303030517171717676767632323230303030305171717176767676323232303030303051717171767676713232323030303040517171717676717130323230303040405151717176717171303032303040404051515171717171713232323040404040515151517676767642424242404040405656565656565656',
+        '3232323230303030517171717176767632323232303030305171717171767676323232323030303051717171717676763032323230303030515171717176767130303232303030405151517171767171303030323030404051515151717171713030303030404040515151515676767632323232404040405656565656565656',
+        '3232323230303030517171717176767632323232303030305171717171767676323232323030303051717171717676763032323230303030515171717176767130303232303030405151517171767171303030323030404051515151717171713232323230404040515151515176767642424242424040405656565656565656',
+        '3232323232303030517171717171767632323232323030305171717171717676303232323230303051517171717176763030323232303030515151717171767630303032323030305151515171717671303030303230304051515151517171713030303030304040515151515156767632323232324040405656565656565656',
+        '3232323232303030517171717171767632323232323030305171717171717676303232323230303051517171717176763030323232303030515151717171767630303032323030305151515171717671303030303230304051515151517171713232323232304040515151515151767642424242424240405656565656565656',
+        '3232323232323030517171717171717630323232323230305151717171717176303032323232303051515171717171763030303232323030515151517171717630303030323230305151515151717176303030303032303051515151515171713030303030303040515151515151567632323232323240405656565656565656',
+        '3232323232323030517171717171717630323232323230305151717171717176303032323232303051515171717171763030303232323030515151517171717630303030323230305151515151717176303030303032303051515151515171713232323232323040515151515151517642424242424242405656565656565656',
+        '3032323232323230515171717171717130303232323232305151517171717171303030323232323051515151717171713030303032323230515151515171717130303030303232305151515151517171303030303030323051515151515151713030303030303030515151515151515632323232323232405656565656565656',
+        '3032323232323230515171717171717130303232323232305151517171717171303030323232323051515151717171713030303032323230515151515171717130303030303232305151515151517171303030303030323051515151515151713232323232323230515151515151515642424242424242405656565656565656',
+        '3030303030303030517676767676717130303030303040405176767676717171303030303040404051767676717171713030303040404040517676717171717130303040404040405176717171717171303040404040404051717171717171713040404040404040517171717171717130404040404040405676767676767676',
+        '3030303030303030517676767676767130303030303030405176767676767171303030303030404051767676767171713030303030404040517676767171717130303030404040405176767171717171303030404040404051767171717171713030404040404040517676767676767630404040404040405656565656565656',
+        '3030303030303030517676767676767130303030303030405176767676767171303030303030404051767676767171713030303030404040517676767171717130303030404040405176767171717171303030404040404051767171717171713030404040404040517171717171717132404040404040405656767676767676',
+        '3230303030303030517176767676767632303030303030305171767676767671323030303030304051717676767671713230303030304040517176767671717132303030304040405171767671717171323030304040404051717671717171713030304040404040515176767676767632304040404040405656565656565656',
+        '3230303030303030517176767676767632303030303030305171767676767671323030303030304051717676767671713230303030304040517176767671717132303030304040405171767671717171323030304040404051717671717171713030304040404040515171717171717132324040404040405656567676767676',
+        '3232303030303030517171767676767632323030303030305171717676767676323230303030303051717176767676713232303030303040517171767676717132323030303040405171717676717171303230303040404051517176717171713030303040404040515151767676767632323040404040405656565656565656',
+        '3232303030303030517171767676767632323030303030305171717676767676323230303030303051717176767676713232303030303040517171767676717132323030303040405171717676717171303230303040404051517176717171713030303040404040515151717171717132323240404040405656565676767676',
+        '3232323030303030517171717676767632323230303030305171717176767676323232303030303051717171767676763232323030303030517171717676767130323230303030405151717176767171303032303030404051515171767171713030303030404040515151517676767632323230404040405656565656565656',
+        '3232323030303030517171717676767632323230303030305171717176767676323232303030303051717171767676763232323030303030517171717676767130323230303030405151717176767171303032303030404051515171767171713030303030404040515151517171717132323232404040405656565656767676',
+        '3232323230303030517171717176767632323232303030305171717171767676323232323030303051717171717676763032323230303030515171717176767630303232303030305151517171767671303030323030304051515151717671713030303030304040515151515176767632323232304040405656565656565656',
+        '3232323230303030517171717176767632323232303030305171717171767676323232323030303051717171717676763032323230303030515171717176767630303232303030305151517171767671303030323030304051515151717671713030303030304040515151515171717132323232324040405656565656567676',
+        '3232323232303030517171717171767632323232323030305171717171717676303232323230303051517171717176763030323232303030515151717171767630303032323030305151515171717676303030303230303051515151517176713030303030303040515151515151767632323232323040405656565656565656',
+        '3232323232303030517171717171767632323232323030305171717171717676303232323230303051517171717176763030323232303030515151717171767630303032323030305151515171717676303030303230303051515151517176713030303030303040515151515151717132323232323240405656565656565676',
+        '3232323232323030517171717171717630323232323230305151717171717176303032323232303051515171717171763030303232323030515151517171717630303030323230305151515151717176303030303032303051515151515171763030303030303030515151515151517632323232323230405656565656565656',
+        '3232323232323030517171717171717630323232323230305151717171717176303032323232303051515171717171763030303232323030515151517171717630303030323230305151515151717176303030303032303051515151515171763030303030303030515151515151517132323232323232405656565656565656',
+        '3032323232323230515171717171717130303232323232305151517171717171303030323232323051515151717171713030303032323230515151515171717130303030303232305151515151517171303030303030323051515151515151713030303030303030515151515151515132323232323232305656565656565656',
+        '3030303030303030517676767676767130303030303030405176767676767171303030303030404051767676767171713030303030404040517676767171717130303030404040405176767171717171303030404040404051767171717171713030404040404040517171717171717130404040404040405676767676767676',
+        '3030303030303030517676767676767130303030303030405176767676767171303030303030404051767676767171713030303030404040517676767171717130303030404040405176767171717171303030404040404051767171717171713030404040404040517171717171717130404040404040405676767676767676',
+        '3230303030303030517176767676767632303030303030305171767676767671323030303030304051717676767671713230303030304040517176767671717132303030304040405171767671717171323030304040404051717671717171713230304040404040517171717171717132304040404040405656767676767676',
+        '3230303030303030517176767676767632303030303030305171767676767671323030303030304051717676767671713230303030304040517176767671717132303030304040405171767671717171323030304040404051717671717171713230304040404040517171717171717132304040404040405656767676767676',
+        '3232303030303030517171767676767632323030303030305171717676767676323230303030303051717176767676713232303030303040517171767676717132323030303040405171717676717171323230303040404051717176717171713032303040404040515171717171717132323040404040405656567676767676',
+        '3232303030303030517171767676767632323030303030305171717676767676323230303030303051717176767676713232303030303040517171767676717132323030303040405171717676717171323230303040404051717176717171713032303040404040515171717171717132323040404040405656567676767676',
+        '3232323030303030517171717676767632323230303030305171717176767676323232303030303051717171767676763232323030303030517171717676767132323230303030405171717176767171303232303030404051517171767171713030323030404040515151717171717132323230404040405656565676767676',
+        '3232323030303030517171717676767632323230303030305171717176767676323232303030303051717171767676763232323030303030517171717676767132323230303030405171717176767171303232303030404051517171767171713030323030404040515151717171717132323230404040405656565676767676',
+        '3232323230303030517171717176767632323232303030305171717171767676323232323030303051717171717676763232323230303030517171717176767630323232303030305151717171767671303032323030304051515171717671713030303230304040515151517171717132323232304040405656565656767676',
+        '3232323230303030517171717176767632323232303030305171717171767676323232323030303051717171717676763232323230303030517171717176767630323232303030305151717171767671303032323030304051515171717671713030303230304040515151517171717132323232304040405656565656767676',
+        '3232323232303030517171717171767632323232323030305171717171717676323232323230303051717171717176763032323232303030515171717171767630303232323030305151517171717676303030323230303051515151717176713030303032303040515151515171717132323232323040405656565656567676',
+        '3232323232303030517171717171767632323232323030305171717171717676323232323230303051717171717176763032323232303030515171717171767630303232323030305151517171717676303030323230303051515151717176713030303032303040515151515171717132323232323040405656565656567676',
+        '3232323232323030517171717171717632323232323230305171717171717176303232323232303051517171717171763030323232323030515151717171717630303032323230305151515171717176303030303232303051515151517171763030303030323030515151515151717132323232323230405656565656565676',
+        '3232323232323030517171717171717632323232323230305171717171717176303232323232303051517171717171763030323232323030515151717171717630303032323230305151515171717176303030303232303051515151517171763030303030323030515151515151717132323232323230405656565656565676',
+        '3232323232323230517171717171717130323232323232305151717171717171303032323232323051515171717171713030303232323230515151517171717130303030323232305151515151717171303030303032323051515151515171713030303030303230515151515151517132323232323232305656565656565656',
+        '3232323232323230517171717171717130323232323232305151717171717171303032323232323051515171717171713030303232323230515151517171717130303030323232305151515151717171303030303032323051515151515171713030303030303230515151515151517132323232323232305656565656565656'
+    ]
+    walks = [
+        ['儝儀儽'],
+        ['儝儀儽儀儝儀儽', '儝儂儼儠儛儠儼儁', '儁儐儡儜儀儻儀儛儀儽', '儁儒儠儱儠儜儀儹儀儙儀儽', '儁儔儠儳儠儜儀儷儀儗儀儽', '儁儖儠儵儠儜儀儵儀儕儀儽', '儁儘儠儷儠儜儀儳儀儓儀儽', '儁儚儠儹儠儜儀儱儀儑儀儽', '儁儜儠儻儠儜儂儽'],
+        ['儝儀儽儀儝儀儽儀儝儀儽', '儝億儼儠儛儠儻儠儛儠儼儃', '儁儐儡儜儀儻儀儛儀儻儀儛儀儼儡儰儁', '儁儒儠儱儠儜儀儹儀儙儀儹儀儙儀儼儠儑儠儲儁', '儁儔儠儳儠儜儀儷儀儗儀儷儀儗儀儼儠儓儠儴儁', '儁儖儠儵儠儜儀儵儀儕儀儵儀儕儀儼儠儕儠儶儁', '儁儘儠儷儠儜儀儳儀儓儀儳儀儓儀儼儠儗儠儸儁', '儁儚儠儹儠儜儀儱儀儑儀儱儀儑儀儼儠儙儠儺儁', '儁儜儠儻儠儜億儼儠儛儠儼儁', '儃儐儣儜儀儻儀儛儀儻儀儛儀儽', '儃儒儠儱儠儑儠儱儠儜儀儹儀儙儀儹儀儙儀儽', '儃儔儠儳儠儓儠儳儠儜儀儷儀儗儀儷儀儗儀儽', '儃儖儠儵儠儕儠儵儠儜儀儵儀儕儀儵儀儕儀儽', '儃儘儠儷儠儗儠儷儠儜儀儳儀儓儀儳儀儓儀儽', '儃儚儠儹儠儙儠儹儠儜儀儱儀儑儀儱儀儑儀儽', '儃儜儠儻儠儛儠儻儠儜億儽']
+    ]
+    positions = [
+        ['一一丁丂七丄丅丆万丈三上下丌不与一丝东丛业丙丘丗世丕且专丒丑丐丏'],
+        ['一一丁丂七丄丅丆万丈三上下丌不与一丝东丛业丙丘丗世丕且专丒丑丐丏一丞丟丠両丢丣两严並丧丨丩个丫丬一主为丹丸丷丶丵临丳串丱丰丯丮中', '一一丁丂七丄丅丆万丈三上下丌不与一丹丸丷丶丵临丳串丱丰丯丮中丬丏一为丟丠両丢丣两严並丧丨丩个丫丐一主丞丝东丛业丙丘丗世丕且专丒丑', '一一丅丆万丈三上下丌不与丏丐丑丒一丁丄丟丞丝东丛业丙丘丗世丕且专一丂七丠両丢丣两严並丧丨丩个丫丬一主为丹丸丷丶丵临丳串丱丰丯丮中', '一一三上下丌不与丏丐丑丒专且丕世一丁丈万丆両丠丟丞丝东丛业丙丘丗一丂七丄丅丢丣两严並丧丨丩个丫丬一主为丹丸丷丶丵临丳串丱丰丯丮中', '一一不与丏丐丑丒专且丕世丗丘丙业一丁丌下上三丈丣丢両丠丟丞丝东丛一丂七丄丅丆万两严並丧丨丩个丫丬一主为丹丸丷丶丵临丳串丱丰丯丮中', '一一丑丒专且丕世丗丘丙业丛东丝丞一丁丐丏与不丌下上严两丣丢両丠丟一丂七丄丅丆万丈三並丧丨丩个丫丬一主为丹丸丷丶丵临丳串丱丰丯丮中', '一一丕世丗丘丙业丛东丝丞丟丠両丢一丁且专丒丑丐丏与不丌丧並严两丣一丂七丄丅丆万丈三上下丨丩个丫丬一主为丹丸丷丶丵临丳串丱丰丯丮中', '一一丙业丛东丝丞丟丠両丢丣两严並一丁丘丗世丕且专丒丑丐丏与丩丨丧一丂七丄丅丆万丈三上下丌不个丫丬一主为丹丸丷丶丵临丳串丱丰丯丮中', '一一丝丞丟丠両丢丣两严並丧丨丩个一丁东丛业丙丘丗世丕且专丒丑丐丫一丂七丄丅丆万丈三上下丌不与丏丬一主为丹丸丷丶丵临丳串丱丰丯丮中'],
+        ['一一丁丂七丄丅丆万丈三上下丌不与一丝东丛业丙丘丗世丕且专丒丑丐丏一丞丟丠両丢丣两严並丧丨丩个丫丬一主为丹丸丷丶丵临丳串丱丰丯丮中一丼丽举丿乀乁乂乃乄久乆乇么义乊一乙乘乗乖乕乔乓乒乑乐乏乎乍乌之', '一一丁丂七丄丅丆万丈三上下丌不与一乕乔乓乒乑乐乏乎乍乌之乊义么丏一乖主丼丽举丿乀乁乂乃乄久乆乇丐一乗为丹丸丷丶丵临丳串丱丰丯丮丑一乘両丢丣两严並丧丨丩个丫丬中丒一乙丠丟丞丝东丛业丙丘丗世丕且专', '一一丅丆万丈三上下丌不与丏丐丑丒一丁丄丟丞丝东丛业丙丘丗世丕且专一丂七丠両丢丣两严並丧丨丩个丫丬一乗乖丹丸丷丶丵临丳串丱丰丯丮中一乘乕为主丼丽举丿乀乁乂乃乄久乆一乙乔乓乒乑乐乏乎乍乌之乊义么乇', '一一三上下丌不与丏丐丑丒专且丕世一丁丈万丆両丠丟丞丝东丛业丙丘丗一丂七丄丅丢丣两严並丧丨丩个丫丬一乗乖乕乔丷丶丵临丳串丱丰丯丮中一乘乑乒乓丸丹为主丼丽举丿乀乁乂一乙乐乏乎乍乌之乊义么乇乆久乄乃', '一一不与丏丐丑丒专且丕世丗丘丙业一丁丌下上三丈丣丢両丠丟丞丝东丛一丂七丄丅丆万两严並丧丨丩个丫丬一乗乖乕乔乓乒丵临丳串丱丰丯丮中一乘乍乎乏乐乑丶丷丸丹为主丼丽举一乙乌之乊义么乇乆久乄乃乂乁乀丿', '一一丑丒专且丕世丗丘丙业丛东丝丞一丁丐丏与不丌下上严两丣丢両丠丟一丂七丄丅丆万丈三並丧丨丩个丫丬一乗乖乕乔乓乒乑乐丳串丱丰丯丮中一乘义乊之乌乍乎乏临丵丶丷丸丹为一乙么乇乆久乄乃乂乁乀丿举丽丼主', '一一丕世丗丘丙业丛东丝丞丟丠両丢一丁且专丒丑丐丏与不丌丧並严两丣一丂七丄丅丆万丈三上下丨丩个丫丬一乗乖乕乔乓乒乑乐乏乎丱丰丯丮中一乘久乆乇么义乊之乌乍串丳临丵丶一乙乄乃乂乁乀丿举丽丼主为丹丸丷', '一一丙业丛东丝丞丟丠両丢丣两严並一丁丘丗世丕且专丒丑丐丏与丩丨丧一丂七丄丅丆万丈三上下丌不个丫丬一乗乖乕乔乓乒乑乐乏乎乍乌丯丮中一乘乁乂乃乄久乆乇么义乊之丰丱串一乙乀丿举丽丼主为丹丸丷丶丵临丳', '一一丝丞丟丠両丢丣两严並丧丨丩个一丁东丛业丙丘丗世丕且专丒丑丐丫一丂七丄丅丆万丈三上下丌不与丏丬一乗乖乕乔乓乒乑乐乏乎乍乌之乊中一乘丽举丿乀乁乂乃乄久乆乇么义丮一乙丼主为丹丸丷丶丵临丳串丱丰丯', '一一三上下丌不与丏丐丑丒专且丕世一丁丈丣丢両丠丟丞丝东丛业丙丘丗一丂万两严並丧丨丩个丫丬中丮丯丰一七丆丽丼主为丹丸丷丶丵临丳串丱一丄丅举丿乀乁乂乃乄久乆乇么义乊一乙乘乗乖乕乔乓乒乑乐乏乎乍乌之', '一一丑丒专且丕世丗丘丙业丛东丝丞一丁丐丏与丩丨丧並严两丣丢両丠丟一丂下丌不个丫丬中丮丯丰丱串丳临一七上三丈丿举丽丼主为丹丸丷丶丵一丄丅丆万乀乁乂乃乄久乆乇么义乊一乙乘乗乖乕乔乓乒乑乐乏乎乍乌之', '一一丙业丛东丝丞丟丠両丢丣两严並一丁丘丗世丕且丯丮中丬丫个丩丨丧一丂丏丐丑丒专丰丱串丳临丵丶丷丸一七与不丌下上乁乀丿举丽丼主为丹一丄丅丆万丈三乂乃乄久乆乇么义乊一乙乘乗乖乕乔乓乒乑乐乏乎乍乌之', '一一両丢丣两严並丧丨丩个丫丬中丮一丁丠丟丞丝东丛业丵临丳串丱丰丯一丂专且丕世丗丘丙丶丷丸丹为主丼一七丒丑丐丏与不丌乃乂乁乀丿举丽一丄丅丆万丈三上下乄久乆乇么义乊一乙乘乗乖乕乔乓乒乑乐乏乎乍乌之', '一一丩个丫丬中丮丯丰丱串丳临丵丶一丁丨丧並严两丣丢両丠主为丹丸丷一丂丗丘丙业丛东丝丞丟丼丽举丿乀一七世丕且专丒丑丐丏与久乄乃乂乁一丄丅丆万丈三上下丌不乆乇么义乊一乙乘乗乖乕乔乓乒乑乐乏乎乍乌之', '一一丱串丳临丵丶丷丸丹为主丼丽举一丁丰丯丮中丬丫个丩丨丧並乁乀丿一丂丛东丝丞丟丠両丢丣两严乂乃乄一七业丙丘丗世丕且专丒丑丐乇乆久一丄丅丆万丈三上下丌不与丏么义乊一乙乘乗乖乕乔乓乒乑乐乏乎乍乌之', '一一丹为主丼丽举丿乀乁乂乃乄久乆一丁丸丷丶丵临丳串丱丰丯丮中丬乇一丂丟丠両丢丣两严並丧丨丩个丫么一七丞丝东丛业丙丘丗世丕且专丒义一丄丅丆万丈三上下丌不与丏丐丑乊一乙乘乗乖乕乔乓乒乑乐乏乎乍乌之']
+    ]
+    best = [
+        '一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一一',
+        '一一一一一一一一一一一一一一一一一丂丂七七丄丄丅丅丆丆万万一一一一丂丂七七丄丄丅丅丆丆万万丈丈丁一一丁丁丁丁丁丁丁丁丁丁丁丁丁丁',
+        '一一一一一一一一一一一一一一一一一丂丂七七丄丄丅丅丆丆万万一一一一丂丂七七丄丄丅丅丆丆万万丈丈丁一三三上上下下丌丌不不与与丏丏丁一三三上上下下丌丌不不与与丏丏丁一一丁丁丁丁丁丁丁丁丁丁丁丁丁丁'
+    ]
+    numbers = {'一': 0, '丁': 1, '丂': 2, '七': 3, '丄': 4, '丅': 5, '丆': 6, '万': 7, '丈': 8, '三': 9, '上': 10, '下': 11, '丌': 12, '不': 13, '与': 14, '丏': 15, '丐': 16, '丑': 17, '丒': 18, '专': 19, '且': 20, '丕': 21, '世': 22, '丗': 23, '丘': 24, '丙': 25, '业': 26, '丛': 27, '东': 28, '丝': 29, '丞': 30, '丟': 31, '丠': 32, '両': 33, '丢': 34, '丣': 35, '两': 36, '严': 37, '並': 38, '丧': 39, '丨': 40, '丩': 41, '个': 42, '丫': 43, '丬': 44, '中': 45, '丮': 46, '丯': 47, '丰': 48, '丱': 49, '串': 50, '丳': 51, '临': 52, '丵': 53, '丶': 54, '丷': 55, '丸': 56, '丹': 57, '为': 58, '主': 59, '丼': 60, '丽': 61, '举': 62, '丿': 63, '乀': 64, '乁': 65, '乂': 66, '乃': 67, '乄': 68, '久': 69, '乆': 70, '乇': 71, '么': 72, '义': 73, '乊': 74, '之': 75, '乌': 76, '乍': 77, '乎': 78, '乏': 79, '乐': 80, '乑': 81, '乒': 82, '乓': 83, '乔': 84, '乕': 85, '乖': 86, '乗': 87, '乘': 88, '乙': 89, '乚': 90, '乛': 91, '乜': 92, '九': 93, '乞': 94, '也': 95}
+    run_codes = {'儀': (North, 1), '儁': (North, 2), '儂': (North, 3), '儃': (North, 4), '億': (North, 5), '儐': (East, 1), '儑': (East, 2), '儒': (East, 3), '儓': (East, 4), '儔': (East, 5), '儕': (East, 6), '儖': (East, 7), '儗': (East, 8), '儘': (East, 9), '儙': (East, 10), '儚': (East, 11), '儛': (East, 12), '儜': (East, 13), '儝': (East, 14), '儠': (South, 1), '儡': (South, 2), '儣': (South, 4), '儮': (South, 15), '儰': (West, 1), '儱': (West, 2), '儲': (West, 3), '儳': (West, 4), '儴': (West, 5), '儵': (West, 6), '儶': (West, 7), '儷': (West, 8), '儸': (West, 9), '儹': (West, 10), '儺': (West, 11), '儻': (West, 12), '儼': (West, 13), '儽': (West, 14)}
+    return policy, '3232323232323230517676767676767642323232323232305176767676767676423232323232323051767676767676764232323232323230517676767676767642323232323232305176767676767676423232323232323051767676767676764232323232323230517676767676767642323232323232305676767676767676', {'0': (North, 16, East, 1), '1': (North, 16, West, -1), '2': (East, 1, North, 16), '3': (East, 1, South, -16), '4': (South, -16, East, 1), '5': (South, -16, West, -1), '6': (West, -1, North, 16), '7': (West, -1, South, -16)}, walks, positions, best, numbers, run_codes, '儮儐', '儀', '儰'
 
 
 def small_maze_gold(target, n=None):
@@ -1823,7 +2241,7 @@ def stock_cell(cost, bounds, deadline, companions, prepared):
             if num_items(Items.Weird_Substance) > 0:
                 if not use_item(Items.Weird_Substance, 1):
                     return False
-            elif num_items(Items.Fertilizer) > 0:
+            elif num_items(Items.Fertilizer) >= max_drones():
                 if not use_item(Items.Fertilizer):
                     return False
             else:
@@ -1872,10 +2290,10 @@ def stock_cell(cost, bounds, deadline, companions, prepared):
 
 
 def stock_companion_inside(position, bounds):
-    # 偶行偶列留给主作物。其余格子可以跨分区种伴生植物。
+    # 偶行偶列留给主作物。支撑格只由所属分区种植，避免草与胡萝卜同时翻地。
     x, y = position
     x0, x1, y0, y1 = bounds
-    return x % 2 != 0 or y % 2 != 0
+    return x0 <= x < x1 and y0 <= y < y1 and (x % 2 != 0 or y % 2 != 0)
 
 
 def stock_seed_budget(cost, margin):

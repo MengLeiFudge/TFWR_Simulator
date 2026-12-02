@@ -1315,6 +1315,15 @@
           "time_tag": "实机 27m05.106s；本地随机 27m26.759s",
           "message": "优化：双快速重置榜提速并根治地下重置查层与并发竞态失败",
           "sha256": "3897cfb18f8798b3df09dabc8b31a13f30ee72cad0e5bb15969cd6dffaa712f1"
+        },
+        {
+          "file": "20261130_v45_sim_27m02.921s_11cf02d.py",
+          "path": "references/leaderboard_history/lb_fastest_reset/20261130_v45_sim_27m02.921s_11cf02d.py",
+          "date": "2026-11-30",
+          "commit": "11cf02d",
+          "time_tag": "本地随机 27:02.921（12/12，19,475.050 游戏秒）",
+          "message": "优化：快速重置用仙人掌联产与迷宫流水线筹金",
+          "sha256": "91a5ef68dd11b38859a6479c4d10bb8b3901388c296b629f85ee5586802425e0"
         }
       ],
       "rejected": [
@@ -6396,6 +6405,7 @@
     "lb_dinosaur:ead31f5": "references/leaderboard_history/lb_dinosaur/20261112_v14_ead31f5.py",
     "lb_dinosaur:996beaf": "references/leaderboard_history/lb_dinosaur/20261126_v15_10m37.741s_996beaf.py",
     "lb_fastest_reset:cb9a63d7": "scripts/leaderboard/lb_fastest_reset.py",
+    "lb_fastest_reset:11cf02d": "references/leaderboard_history/lb_fastest_reset/20261130_v45_sim_27m02.921s_11cf02d.py",
     "lb_fastest_reset:5b9ac6d": "references/leaderboard_history/lb_fastest_reset/20261125_v44_real_27m05.106s_5b9ac6d.py",
     "lb_fastest_reset:5bf0cea6": "references/leaderboard_history/lb_fastest_reset/20260418_v01_5bf0cea6.py",
     "lb_fastest_reset:aa7209f3": "references/leaderboard_history/lb_fastest_reset/20260422_v02_aa7209f3.py",
