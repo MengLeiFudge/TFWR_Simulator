@@ -5,7 +5,14 @@
     "eta": 0.8,
     "edge_wait": 0.23,
     "active_choose": true,
-    "ready_penalty": 2,
+    "ready_penalty": 1000,
+    "warm_cells": 21,
+    "sow_chain": true,
+    "indexed_edge": true,
+    "inline_water": true,
+    "lookahead": 0.1,
+    "cold_scan": true,
+    "pattern": "transpose",
     "time": "该版本未实机打榜"
   },
   "command": [
@@ -14,9 +21,9 @@
     "scripts/templates/leaderboard/lb_pumpkins_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "dd4a65b0d445681639e47457355e5aad4216fb68962ca5f369b505e669802d90",
-    "params_sha256": "f2b87c189b2e791f9de7e088624f127935b65b06cacc3f48d9162cd5270b5e8b",
+    "generator_sha256": "056c5447804333f0ecf541f1db0173fead0b57ae3e8ac4dbefc3df66e4d02fcd",
+    "params_sha256": "b87941962acf0fe150ea8ad8e801ec2f24f0c201b932338e032be648999d0e6c",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "3ae196890811400eac42c85d9b1f122945d4342d38a7716e69354cb5cd5984e7"
+    "output_sha256": "892df08f1c62e34efed6e2920a33ac5db07f00899e154ba10846600c4c962372"
   }
 }

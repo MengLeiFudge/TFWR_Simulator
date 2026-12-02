@@ -2498,6 +2498,14 @@
           "commit": "fc73f0a1",
           "time_tag": "6m45.227s",
           "message": "6×6 固定巡查与小田收尾（请求577，18轮官方完整统计）"
+        },
+        {
+          "file": "20261202_v10_6m17.534s_fba4bee.py",
+          "path": "references/leaderboard_history/lb_pumpkins_single/20261202_v10_6m17.534s_fba4bee.py",
+          "date": "2026-12-02",
+          "commit": "fba4bee",
+          "time_tag": "6m17.534s",
+          "message": "8×8 螺旋、两步标量回访与感染配额（20轮默认游戏随机）"
         }
       ],
       "rejected": [
