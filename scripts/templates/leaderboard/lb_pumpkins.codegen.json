@@ -2,11 +2,7 @@
   "generator": "simulator/optimizer/pumpkin_multi_gen.py",
   "output": "scripts/leaderboard/lb_pumpkins.py",
   "params": {
-    "one_pass": false,
-    "fifo": true,
-    "merge_peek": true,
-    "balanced": true,
-    "mirror": true,
+    "time": "该版本未实机打榜",
     "blocks": [
       [
         0,
@@ -96,9 +92,9 @@
     "scripts/templates/leaderboard/lb_pumpkins.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "f6e6c2e8bff916dac100417f36af04ea10ad77bc5b5d4478b9dbd1ff07f61fad",
-    "params_sha256": "50a52ef22575a7bc5302b2702eba3de45a1c798acd4d6918f8ec5b0ad9653c2c",
+    "generator_sha256": "1632e1be7073b6b48efa720e7e435c10a798e0a2ff74039b234973170d8318de",
+    "params_sha256": "47a9c33d131ab7824c33578544ccc47e60b8517e306753389a68ae4ab86621fb",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "6bf2a0adc72a02a66e9d40f32cf6ca606e9a66ede0b75c2f4d32ba7b0fcb3332"
+    "output_sha256": "a2e6df13393a7028d989a13fd8810c371ae4e7cde64ec6cc4504ef01c0d67342"
   }
 }

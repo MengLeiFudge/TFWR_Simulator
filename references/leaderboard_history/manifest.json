@@ -2373,6 +2373,14 @@
           "commit": "fa567eb1",
           "time_tag": "6m11.860s",
           "message": "826 格混合布局、双趟巡查（本地默认随机均值）"
+        },
+        {
+          "file": "20261202_v10_6m05.710s_0e14c296.py",
+          "path": "references/leaderboard_history/lb_pumpkins/20261202_v10_6m05.710s_0e14c296.py",
+          "date": "2026-12-02",
+          "commit": "0e14c296",
+          "time_tag": "6m05.710s",
+          "message": "852 格双机闭环、分区水位与 FIFO 修补（本地默认随机均值）"
         }
       ],
       "rejected": [
@@ -6517,6 +6525,7 @@
     "lb_pumpkins:6a12900b": "references/leaderboard_history/lb_pumpkins/20260425_v07_6a12900b.py",
     "lb_pumpkins:0224fb21": "references/leaderboard_history/lb_pumpkins/20260531_v08_6m40.273s_0224fb21.py",
     "lb_pumpkins:66c59099": "references/leaderboard_history/lb_pumpkins/20260531_v08_6m40.273s_0224fb21.py",
+    "lb_pumpkins:0e14c296": "references/leaderboard_history/lb_pumpkins/20261202_v10_6m05.710s_0e14c296.py",
     "lb_pumpkins_single:727a77ef": "scripts/leaderboard/lb_pumpkins_single.py",
     "lb_pumpkins_single:d8541c9f": "scripts/leaderboard/lb_pumpkins_single.py",
     "lb_pumpkins_single:d30b5f59": "references/leaderboard_history/lb_pumpkins_single/20261107_v08_7m35.284s_d30b5f5.py",

@@ -1,14 +1,12 @@
-"""Generate closed routes for the two workers in each pumpkin block."""
+"""Generate closed paired routes and compile moves for the multiplayer pumpkin board."""
+
 import ast
-from textwrap import dedent
+from collections import deque
+from itertools import pairwise
 
 WORLD = 32
-TARGET = 200_000_000
-# Coordinates are lower-left corners, not dispatch positions.
-BLOCKS = [(0, 0, 6), (7, 0, 8), (16, 0, 8), (26, 0, 6), (0, 8, 8),
-          (9, 9, 7), (16, 16, 7), (17, 9, 6), (9, 17, 6), (24, 16, 8),
-          (24, 7, 8), (0, 17, 8), (0, 26, 6), (8, 24, 8), (17, 24, 8), (26, 26, 6)]
 DIRECTIONS = ((1, 0, 'East'), (0, 1, 'North'), (-1, 0, 'West'), (0, -1, 'South'))
+STEP = {(0, 1): 'North', (1, 0): 'East', (0, -1): 'South', (-1, 0): 'West'}
 
 
 def cycle(width, height):
@@ -65,27 +63,6 @@ def compact_path(cells):
     return path
 
 
-def describe(width, height, points=None, mirror=False):
-    if points is None:
-        points = cycle(width, height)
-    if mirror:
-        points = [(width - 1 - x, y) for x, y in points]
-    indices = {point: i for i, point in enumerate(points)}
-    steps = [direction(nx - x, ny - y) for (x, y), (nx, ny) in zip(points, points[1:])]
-    neighbors = [[(d, indices[x + dx, y + dy]) for dx, dy, d in DIRECTIONS
-                  if (x + dx, y + dy) in indices] for x, y in points]
-    rank = [indices.get((x, y), -1) for y in range(height) for x in range(width)]
-    x, y = points[-1]
-    nx, ny = points[0]
-    closing = ([direction(nx - x, 0)] * int(abs(nx - x))
-               + [direction(0, ny - y)] * int(abs(ny - y)))
-    if (nx, y) not in indices:
-        closing.reverse()
-    ns = ', '.join('(' + ', '.join(f'({d}, {j})' for d, j in row) + ')' for row in neighbors)
-    return (f'({tuple(points)}, ({", ".join(steps)}), ({ns}), {tuple(rank)}, '
-            f'({", ".join(closing)},))')
-
-
 def checked_blocks(blocks):
     occupied = {}
     for index, (x, y, size) in enumerate(blocks):
@@ -104,271 +81,352 @@ def checked_blocks(blocks):
     return blocks
 
 
-def generate(params, template):
-    defaults = dict(one_pass=True, water='tiered', fertilizer='tail', fertilize_limit=2,
-                    early_seconds=90, force_count=3, time='该版本未实机打榜',
-                    blocks=None, telemetry=False, fifo=False, merge_peek=False, sow_water=True,
-                    wait_near=False, repair_water_only=False, balanced=False, mirror=False,
-                    sow_repair=False, tight_eta=False, stop_at_last=False,
-                    steady_water=(0.80, 0.70, 0.60))
-    if template is not None or set(params) - defaults.keys():
-        raise ValueError('多机南瓜生成器仅接受已知配方项')
-    p = defaults | params
-    blocks = checked_blocks(p['blocks'] or BLOCKS)
-    jobs = tuple(map(tuple, blocks))
-    if not 0 <= p['fertilize_limit'] <= 2:
-        raise ValueError('每个半区每波最多施肥两次')
-    lines = ['from __builtins__ import *', f'# 完整轮时间：{p["time"]}。', '', 'def lb_pumpkins():',
-             '    set_world_size(32)', '    clear()', f'    dispatch(0, {len(jobs)})', '', f'JOBS = {jobs}',
-             f'TARGET = {TARGET}', 'PUMPKIN = Entities.Pumpkin', 'DEAD = Entities.Dead_Pumpkin', '']
-    for size in (6, 7, 8):
-        left = describe(size // 2, size, mirror=p['mirror'])
-        right = describe(size - size // 2, size)
-        if size == 7 and p['balanced']:
-            cells = {(x, y) for y in range(7) for x in range(7)}
-            own = {(x, y) for x, y in cells if x < 3 or (x == 3 and y < 3)}
-            left = describe(7, 7, compact_path(own))
-            right = describe(7, 7, compact_path(cells - own))
-        lines += [f'def paths_{size}():']
-        if left == right:
-            lines += [f'    route = {left}', '    return route, route', '']
-        else:
-            lines += [f'    return {left}, {right}', '']
-    lines += dedent(f'''
-        def dispatch(first, last):
-            if last - first == 1:
-                x, y, size = JOBS[first]
-                work(x, y, size)
-                return
-            middle = (first + last) // 2
-            child = spawn_drone(dispatch, middle, last)
-            dispatch(first, middle)
-            wait_for(child)
+def route_data(size, lane):
+    width = (size + lane) // 2
+    if size != 7:
+        points = cycle(width, size)
+        if lane:
+            return [(x + size // 2, y) for x, y in points]
+        return [(width - 1 - x, y) for x, y in points]
+    cells = {(x, y) for x in range(size) for y in range(size)}
+    left = {(x, y) for x, y in cells if x < 3 or x == 3 and y < 3}
+    return compact_path(cells - left if lane else left)
 
-        def walk_to(x, y):
-            dx = (x - get_pos_x()) % 32
-            dy = (y - get_pos_y()) % 32
-            if dx > 16:
-                for _ in range(32 - dx):
-                    move(West)
-            else:
-                for _ in range(dx):
-                    move(East)
-            if dy > 16:
-                for _ in range(32 - dy):
-                    move(South)
-            else:
-                for _ in range(dy):
-                    move(North)
 
-        def work(x, y, size):
-            width = size // 2
-            if size == 6:
-                own, other = paths_6()
-            elif size == 7:
-                own, other = paths_7()
-            else:
-                own, other = paths_8()
-            balanced = {p['balanced']} and size == 7
-            if balanced:
-                walk_to(x + 3, y)
-            else:
-                walk_to(x + width - 1, y)
-            cold = True
-            wave = 0
-            began = get_time()
-            while num_items(Items.Pumpkin) < TARGET:
-                start_y = get_pos_y()
-                w = water_line(size)
-                if balanced:
-                    entry = x + 3
-                    if start_y - y < 3:
-                        entry = x + 4
-                    child = spawn_drone(assist, x, y, entry, 7, other, cold, w)
-                    ready = half(x, y, 7, own, cold, w)
-                else:
-                    child = spawn_drone(assist, x + width, y, x + width, size - width, other, cold, w)
-                    ready = half(x, y, width, own, cold, w)
-                child_ready = wait_for(child)
-                if not ready or not child_ready or num_items(Items.Pumpkin) >= TARGET:
-                    break
-                harvest()
-                cold = False
-                wave += 1
-    ''').strip('\n').splitlines()
-    if p['telemetry']:
-        lines += ['    quick_print("block", size, x, y, wave, get_time() - began)']
-    lines += ['', '']
-    if p['water'] == 'tiered':
-        lines += ['def water_line(size):', f'    if get_time() < {p["early_seconds"]}:', '        return 0.40',
-                  '    if size == 6:', f'        return {p["steady_water"][0]}',
-                  '    if size == 7:', f'        return {p["steady_water"][1]}',
-                  f'    return {p["steady_water"][2]}', '']
+def neighbors(points):
+    indices = {point: i for i, point in enumerate(points)}
+    return [{indices[x + dx, y + dy]: step for (dx, dy), step in STEP.items()
+             if (x + dx, y + dy) in indices} for x, y in points]
+
+
+def shortest(edges, start):
+    paths = {start: ()}
+    queue = deque([start])
+    while queue:
+        here = queue.popleft()
+        for nxt, d in edges[here].items():
+            if nxt not in paths:
+                paths[nxt] = (*paths[here], (nxt, d))
+                queue.append(nxt)
+    assert len(paths) == len(edges)
+    return paths
+
+
+def unpack(seq):
+    return '(' + ''.join(f'{entry}, ' for entry in seq) + ')'
+
+
+def compile_routes(sizes):
+    shapes = [(size, route_data(size, lane)) for size in sizes for lane in (0, 1)]
+    lines = []
+    jumps = {}
+    for i, (size, shape) in enumerate(shapes):
+        points = tuple(shape)
+        edges = neighbors(points)
+        paths = [shortest(edges, start) for start in range(len(points))]
+        rotation = [direction(b[0] - a[0], b[1] - a[1]) for a, b in pairwise(points)]
+        end = tuple(d for _, d in paths[-1][0])
+        rotation.append(end[0])
+        # 闭环末步可能经过一个中间格，由表中第二个方向补齐。
+        steps = [(d, 'None', (j + 1) % len(points)) for j, d in enumerate(rotation)]
+        if len(end) == 2:
+            steps[-1] = (end[0], end[1], 0)
+        assert len(end) <= 2
+        lines.extend([f'P{i} = {points}', f'S{i} = ' + unpack(f'({a}, {b}, {j})' for a, b, j in steps)])
+        rank = tuple(points.index((x, y)) if (x, y) in points else -1 for y in range(size) for x in range(size))
+        lines.append(f'R{i} = {rank}')
+        rows = []
+        for start, path_row in enumerate(paths):
+            row = []
+            for end_index in range(len(points)):
+                path = path_row[end_index]
+                pre = tuple(d for _, d in path[:-1])
+                jid = jumps.setdefault(pre, len(jumps))
+                near = path[-2][0] if len(path) >= 2 else start
+                final = path[-1][1] if path else 'None'
+                row.append(f'({jid}, {near}, {final})')
+            rows.append(unpack(row))
+        lines.append(f'H{i} = ' + unpack(rows))
+        lines.append(f'V{i} = ' + unpack(unpack(f'({other}, {d})' for other, d in links.items()) for links in edges))
+        # 每个落点可直接执行接下来的四次种植和移动。
+        for j, _ in enumerate(points):
+            lines.append(f'def sow_{i}_{j}():')
+            current = j
+            for _ in range(4):
+                a, b, current = steps[current]
+                lines.extend(['    plant(PUMPKIN)', f'    move({a})'])
+                if b != 'None':
+                    lines.append(f'    move({b})')
+            lines.extend([f'    return {current}', ''])
+        lines.append(f'W{i} = ' + unpack(f'sow_{i}_{j}' for j in range(len(points))))
+    for path, i in jumps.items():
+        lines.append(f'def jump_{i}():')
+        lines.extend(f'    move({d})' for d in path)
+        if not path:
+            lines.append('    return')
+    lines.append('JUMPS = ' + unpack(f'jump_{i}' for i in range(len(jumps))))
+    lines.append('ROUTES = ' + unpack(f'(P{i}, S{i}, R{i}, H{i}, V{i}, W{i})' for i in range(len(shapes))))
+    return '\n'.join(lines)
+
+
+ENTRY = """def lb_pumpkins():
+    set_world_size(32)
+    clear()
+    dispatch(0, len(JOBS))
+"""
+
+CONSTANTS = """SINGLE = 99
+BULK = False
+WATER_RESERVE = 32
+FORCE_LIMIT = 2
+FORCE_COUNT = 2
+FERT_RESERVE = 32"""
+
+BODY = '''
+PUMPKIN = Entities.Pumpkin
+DEAD = Entities.Dead_Pumpkin
+TARGET = 200000000
+
+
+def dispatch(lo, hi):
+    if hi - lo == 1:
+        work(JOBS[lo])
+        return
+    mid = (lo + hi) // 2
+    child = spawn_drone(dispatch, mid, hi)
+    dispatch(lo, mid)
+    wait_for(child)
+
+
+def cross_help(other_rank, points, pos, size, look, back, dx):
+    x, y = points[pos]
+    x += dx
+    if x >= 0 and x < size and other_rank[x + size * y] >= 0:
+        if get_entity_type(look) == DEAD:
+            move(look)
+            plant(PUMPKIN)
+            move(back)
+
+
+def work(job):
+    x, y, s, own_id, aux_id = job
+    own = ROUTES[own_id]
+    aux = ROUTES[aux_id]
+    points, steps, rank, paths, nearby, warm = own
+    x0, y0 = points[0]
+    walk_to(x + x0, y + y0)
+    pos = 0
+    cold = True
+    while num_items(Items.Pumpkin) < TARGET:
+        cx, cy = points[pos]
+        w = 0.4
+        if get_time() >= 90:
+            w = 0.75
+        entry = FIRST[own_id // 2][cy]
+        child = spawn_drone(assist, entry - cx, aux, aux[2][entry + s * cy], cold, w, s, rank)
+        pos = half(own, pos, cold, w, s)
+        if pos >= 0 and not has_finished(child):
+            cross_help(aux[2], points, pos, s, East, West, 1)
+        right = wait_for(child)
+        if pos < 0 or not right or num_items(Items.Pumpkin) >= TARGET:
+            return
+        harvest()
+        cold = False
+
+
+def assist(distance, route, pos, cold, w, s, other_rank):
+    while distance:
+        move(East)
+        distance -= 1
+    pos = half(route, pos, cold, w, s)
+    if pos >= 0:
+        cross_help(other_rank, route[0], pos, s, West, East, -1)
+        return True
+    return False
+
+
+def walk_to(x, y):
+    dx = (x - get_pos_x()) % 32
+    dy = (y - get_pos_y()) % 32
+    if dx > 16:
+        for i in range(32 - dx):
+            move(West)
     else:
-        lines += ['def water_line(size):', '    return 0.80', '']
-    lines += dedent('''
-        def assist(x, y, entry, width, route, cold, w):
-            for _ in range(entry - get_pos_x()):
-                move(East)
-            return half(x, y, width, route, cold, w)
+        for i in range(dx):
+            move(East)
+    if dy > 16:
+        for i in range(32 - dy):
+            move(South)
+    else:
+        for i in range(dy):
+            move(North)
 
-        def wet(w):
-            if get_water() < w and num_items(Items.Water) >= 32:
-                use_item(Items.Water)
 
-    ''').strip('\n').splitlines()
-    lines += ['', '', 'def ready_by():', '    water = get_water()', '    now = get_time()']
-    if p['tight_eta']:
-        # Use the previous conservative bound to bound the number of decay ticks.
-        lines += ['    if water >= 0.44:', '        return now + 3.81 / (1 + 3.32 * water)',
-                  '    if water >= 0.20:', '        return now + 3.81 / (1 + 3.10 * water)',
-                  '    if water >= 0.05:', '        return now + 3.81 / (1 + 2.83 * water)']
-    lines += ['    return now + 3.81 / (1 + 2.7 * water)', '', '']
-    lines += dedent('''
+def wet(w):
+    water = get_water()
+    if water < w:
+        if BULK and water <= w - 0.23 and num_items(Items.Water) >= 64:
+            use_item(Items.Water, 2)
+            water += 0.5
+        elif num_items(Items.Water) >= WATER_RESERVE:
+            use_item(Items.Water)
+            water += 0.25
+    return min(water, 1)
 
-        def advance(pos, count, steps, closing):
-            if pos + 1 < count:
-                move(steps[pos])
-                return pos + 1
-            for d in closing:
-                move(d)
-            return 0
 
-        def step_to(cx, cy, x, y):
-            for _ in range(x - cx):
-                move(East)
-            for _ in range(cx - x):
-                move(West)
-            for _ in range(y - cy):
-                move(North)
-            for _ in range(cy - y):
-                move(South)
+def best_due(w):
+    water = wet(w)
+    return get_time() + 3.81 / (1 + 2.7 * water)
 
-        def go_near(cx, cy, x, y):
-            if x < cx:
-                step_to(cx, cy, x + 1, y)
-                return West
-            if x > cx:
-                step_to(cx, cy, x - 1, y)
-                return East
-            if y < cy:
-                step_to(cx, cy, x, y + 1)
-                return South
-            if y > cy:
-                step_to(cx, cy, x, y - 1)
-                return North
-            return None
 
-        def half(x0, y0, width, route, cold, w):
-            points, steps, neighbors, rank, closing = route
-            count = len(points)
-            pos = rank[get_pos_x() - x0 + width * (get_pos_y() - y0)]
-            eta = {}
-            started = get_time()
-            for i in range(count):
-                if i % 4 == 0 and num_items(Items.Pumpkin) >= TARGET:
-                    return False
-                if cold:
-                    till()
+def place_stamped(w):
+    plant(PUMPKIN)
+    return best_due(w)
+
+
+def half(route, pos, cold, w, s):
+    points, steps, rank, paths, nearby, warm = route
+    n = len(points)
+    due = {}
+    pending = []
+    if s >= SINGLE:
+        for i in range(n):
+            if cold:
+                till()
+            due[pos] = place_stamped(w)
+            pending.append(pos)
+            now = get_time()
+            for peer, look in nearby[pos]:
+                if peer in due and due[peer] <= now:
+                    if get_entity_type(look) == PUMPKIN:
+                        due.pop(peer)
+            step, extra, pos = steps[pos]
+            move(step)
+            if extra:
+                move(extra)
+    else:
+        if cold:
+            for i in range(n):
+                till()
                 plant(PUMPKIN)
-    ''').strip('\n').splitlines()
-    if p['one_pass']:
-        if p['sow_water']:
-            lines.append('        wet(w)')
-        lines += ['        eta[pos] = ready_by()', '        now = get_time()',
-                  '        for d, cell in neighbors[pos]:']
-        if p['sow_repair']:
-            lines += ['            if cell in eta:', '                entity = get_entity_type(d)',
-                      '                if entity == DEAD:', '                    move(d)', '                    plant(PUMPKIN)',
-                      '                    wet(w)', '                    eta[cell] = ready_by()',
-                      '                    move(BACK[d])', '                elif eta[cell] <= now and entity == PUMPKIN:',
-                      '                    eta.pop(cell)']
-            lines.insert(lines.index('def half(x0, y0, width, route, cold, w):'),
-                         'BACK = {East: West, West: East, North: South, South: North}\n')
+                step, extra, pos = steps[pos]
+                move(step)
+                if extra:
+                    move(extra)
         else:
-            lines += ['            if cell in eta and eta[cell] <= now:',
-                      '                entity = get_entity_type(d)', '                if entity == PUMPKIN:',
-                      '                    eta.pop(cell)', '                elif entity == DEAD:', '                    eta[cell] = 0']
-    lines += ['        pos = advance(pos, count, steps, closing)']
-    if not p['one_pass']:
-        lines += ['    for i in range(count):', '        if i % 4 == 0 and num_items(Items.Pumpkin) >= TARGET:',
-                  '            return False', '        if not can_harvest():', '            if get_entity_type() == DEAD:',
-                  '                plant(PUMPKIN)',
-                  '                wet(w)' if p['repair_water_only'] else '            wet(w)',
-                  '            eta[pos] = ready_by()']
-        if p['stop_at_last']:
-            lines += ['        if i + 1 < count:', '            pos = advance(pos, count, steps, closing)']
-        else:
-            lines.append('        pos = advance(pos, count, steps, closing)')
-    lines += [
-        *(['    pending = list(eta)', '    index = 0'] if p['fifo'] else []),
-        '    doses = 0', '    visits = 0', '    while eta:',
-        '        if visits % 4 == 0 and num_items(Items.Pumpkin) >= TARGET:', '            return False',
-        '        visits += 1', '        now = get_time()', '        cx, cy = points[pos]',
-        *(['        if index >= len(pending):', '            pending = list(eta)', '            index = 0',
-           '        target = pending[index]', '        index += 1'] if p['fifo'] else
-          ['        target = pick(eta, points, cx, cy, now)']), '        x, y = points[target]',
-        *(['        if width == 7:',
-           '            if cx == 3 and x != 3 and cy != y:',
-           '                step_to(cx, cy, x, cy)', '                cx = x',
-           '            elif x == 3 and cx != 3:',
-           '                step_to(cx, cy, cx, y)', '                cy = y'] if p['balanced'] else []),
-        '        d = go_near(cx, cy, x, y)', '        if d != None:',
-        '            px = get_pos_x() - x0', '            py = get_pos_y() - y0', '            pos = rank[px + width * py]',
-        *(['            key = measure()', '            if key != None and key == measure(d):',
-           '                eta.pop(target)', '                continue'] if p['merge_peek'] else []),
-        *(['            if len(eta) <= 3 and get_time() < eta[target]:',
-           '                while get_time() < eta[target] and get_entity_type(d) == PUMPKIN:',
-           '                    pass'] if p['wait_near'] else []),
-        '            if eta[target] <= get_time() and get_entity_type(d) == PUMPKIN:',
-        '                eta.pop(target)', '                continue', '            move(d)', '            pos = target',
-        '        if can_harvest():', '            eta.pop(target)', '            continue',
-        '        if get_entity_type() != PUMPKIN:', '            plant(PUMPKIN)', '            wet(w)',
-        '            eta[target] = ready_by()']
-    if p['fertilizer'] != 'off':
-        condition = f'len(eta) <= {p["force_count"]}'
-        if p['fertilizer'] == 'delay':
-            condition = 'get_time() - started > 5.5'
-        if p['fertilizer'] == 'window':
-            condition += ' and get_time() - started > count * 0.13'
-        lines += [f'        if {condition} and doses < {p["fertilize_limit"]}:',
-                  '            spent, grown = force(w)', '            doses += spent', '            if grown:',
-                  '                eta.pop(target)', '                continue', '            if spent:', '                eta[target] = ready_by()']
-    lines += ['    return True', '', '']
-    lines += dedent('''
-        def pick(eta, points, cx, cy, now):
-            best = 10000
-            target = 0
-            for cell in eta:
-                x, y = points[cell]
-                distance = abs(cx - x) + abs(cy - y)
-                delay = eta[cell] - now
-                if delay > 0:
-                    distance += delay * 14
-                if distance < best:
-                    best = distance
-                    target = cell
-            return target
+            for i in range(n // 4):
+                pos = warm[pos]()
+            for i in range(n % 4):
+                plant(PUMPKIN)
+                step, extra, pos = steps[pos]
+                move(step)
+                if extra:
+                    move(extra)
+        for i in range(n):
+            if not can_harvest():
+                if get_entity_type() == DEAD:
+                    plant(PUMPKIN)
+                due[pos] = best_due(w)
+                pending.append(pos)
+            step, extra, pos = steps[pos]
+            move(step)
+            if extra:
+                move(extra)
+    return finish(pos, pending, due, paths, w)
 
-        def force(w):
-            units = 1
-            if get_water() < 0.50:
-                units = 2
-            # Leave one action per drone in stock and room for two live doses per half.
-            if num_items(Items.Fertilizer) < 32 * units or num_items(Items.Weird_Substance) >= 491520:
-                return 0, False
-            if not use_item(Items.Fertilizer, units):
-                return 0, False
+
+def finish(pos, pending, due, paths, w):
+    doses = 0
+    active = len(due)
+    checks = 0
+    fertilizer = True
+    while active:
+        if checks == 0 and num_items(Items.Pumpkin) >= TARGET:
+            return -1
+        checks = (checks + 1) % 12
+        rest = []
+        for target in pending:
+            approach, near, look = paths[pos][target]
+            if approach:
+                JUMPS[approach]()
+            pos = near
+            if look:
+                t = get_time()
+                key = measure()
+                if key != None and key == measure(look):
+                    due.pop(target)
+                    active -= 1
+                    continue
+                move(look)
+                pos = target
+            if active == 1:
+                return settle_last(target, w, doses)
+            if can_harvest():
+                due.pop(target)
+                active -= 1
+                continue
             if get_entity_type() == DEAD:
-                plant(PUMPKIN)
-                wet(w)
-                return 1, False
-            return 1, can_harvest()
+                due[target] = place_stamped(w)
+            if fertilizer and active <= FORCE_COUNT and doses < FORCE_LIMIT:
+                if num_items(Items.Fertilizer) >= FERT_RESERVE:
+                    if num_items(Items.Pumpkin) < 199500000 and use_item(Items.Fertilizer):
+                        doses += 1
+                        if can_harvest():
+                            due.pop(target)
+                            active -= 1
+                            continue
+                        if get_entity_type() == DEAD:
+                            due[target] = place_stamped(w)
+                else:
+                    fertilizer = False
+            rest.append(target)
+        pending = rest
+    return pos
 
-        if __name__ == "__main__":
-            lb_pumpkins()
-    ''').strip('\n').splitlines()
-    source = '\n'.join(lines) + '\n'
-    if sum(1 for _ in ast.walk(ast.parse(source))) >= 100_000:
-        raise ValueError('多机南瓜生成物须低于 100,000 个 AST 节点')
+
+def settle_last(pos, w, doses):
+    until = get_time() + 0.12
+    stopped = 0
+    while not can_harvest():
+        if get_entity_type() == DEAD:
+            plant(PUMPKIN)
+            wet(w)
+            until = get_time() + 0.12
+        if doses < FORCE_LIMIT and get_time() >= until:
+            if num_items(Items.Fertilizer) >= FERT_RESERVE and num_items(Items.Pumpkin) < 199500000:
+                if use_item(Items.Fertilizer):
+                    doses += 1
+            else:
+                doses = FORCE_LIMIT
+            until = get_time() + 0.12
+        stopped += 1
+        if stopped == 96:
+            if num_items(Items.Pumpkin) >= TARGET:
+                return -1
+            stopped = 0
+    return pos
+
+
+if __name__ == "__main__":
+    lb_pumpkins()
+'''
+
+
+def generate(params, template):
+    if template is not None or set(params) != {'blocks', 'time'}:
+        raise ValueError('多机南瓜配方要求分区坐标和时间注记')
+    blocks = checked_blocks(tuple(map(tuple, params['blocks'])))
+    sizes = sorted({size for _, _, size in blocks})
+    ids = {size: i for i, size in enumerate(sizes)}
+    jobs = tuple((x, y, size, 2 * ids[size], 2 * ids[size] + 1) for x, y, size in blocks)
+    first = []
+    for size in sizes:
+        right = route_data(size, 1)
+        first.append(tuple(min(x for x, y in right if y == row) for row in range(size)))
+    source = '\n'.join([
+        'from __builtins__ import *', f'# 完整轮时间：{params["time"]}。', '', ENTRY,
+        f'JOBS = {jobs}', f'FIRST = {tuple(first)}', CONSTANTS, compile_routes(sizes), BODY,
+    ])
+    if sum(1 for _ in ast.walk(ast.parse(source))) >= 95_000:
+        raise ValueError('多机南瓜生成物须低于 95,000 个 CPython AST 节点')
     return source
