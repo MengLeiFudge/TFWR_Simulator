@@ -1524,6 +1524,7 @@ public class Execution
 		{
 		case SideEffect.Harvest:
 		{
+			SimulationMonitor.Current?.Barrier?.BeforeHarvest(sim);
 			bool flag7 = sim.farm.drones[droneId].Harvest();
 			programState.ReturnValue = new PyBool(flag7);
 			ops = (flag7 ? sim.actionOps : sim.operationOps);
@@ -2291,7 +2292,7 @@ public class Execution
 				programState.AddAndConsumeOps(ops);
 			}
 		}
-		if (programState != null && programState.awaitedDroneId < 0) SimulationMonitor.Current?.Complete(programState, sim, ops);
+		if (programState != null && programState.awaitedDroneId < 0) SimulationMonitor.Current?.Complete(programState, sim, ops, currentSideEffect == SideEffect.Error);
 		return ops;
 	}
 }

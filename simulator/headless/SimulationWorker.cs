@@ -35,14 +35,15 @@ public static class SimulationWorker
             string? output = options.SeedOutput(options.Output, seed);
             string? trace = options.SeedOutput(options.Trace, seed);
             string? profile = options.SeedOutput(options.HotSpots, seed);
-            if (new[] { options.Output, options.Trace, options.HotSpots, output, trace, profile }
+            string? barrier = options.SeedOutput(options.BarrierTrace, seed);
+            if (new[] { options.Output, options.Trace, options.HotSpots, options.BarrierTrace, output, trace, profile, barrier }
                 .Any(path => path != null && workspace.SourceHashes.ContainsKey(path)))
                 throw new ArgumentException("Diagnostic outputs cannot overwrite a source module");
             if (options.SyntaxOnly)
                 return JsonSerializer.SerializeToNode(new { backend = "csharp-native", stop_reason = "syntax_valid", script = options.Script,
                     dependencies = workspace.SourceHashes, wall_seconds = watch.Elapsed.TotalSeconds, error = (string?)null })!.AsObject();
             scenario ??= SimulationScenario.Load(options.Scenario, options.Preset, options.Leaderboard, options.Save, options.Items, options.Unlocks);
-            return RunRound(options, seed, watch, validation, scenario, syntax, workspace, assemblyHash, resourcesHash!, gameVersion, trace, profile);
+            return RunRound(options, seed, watch, validation, scenario, syntax, workspace, assemblyHash, resourcesHash!, gameVersion, trace, profile, barrier);
         }
 
         private static string Hash(string path) => Convert.ToHexStringLower(
@@ -51,12 +52,13 @@ public static class SimulationWorker
 
     private static JsonObject RunRound(SimulationOptions options, int seed, Stopwatch watch, double validation,
         SimulationScenario scenario, Node syntax, Workspace workspace, string assemblyHash, string resourcesHash,
-        GameVersionGuard.Fingerprint gameVersion, string? trace, string? profile)
+        GameVersionGuard.Fingerprint gameVersion, string? trace, string? profile, string? barrierPath)
     {
         double[] initial = (double[])scenario.Items.items.Clone();
         var runner = new HeadlessRunner();
         var oracle = options.HasCounterfactual ? new Counterfactual(options.ActionCosts, options.PollRipe) : null;
-        using var monitor = new SimulationMonitor(watch, options.WallSeconds, options.MaxCalls, options.MaxNodes, trace, profile, oracle);
+        using var barrier = barrierPath != null ? new BarrierTrace(barrierPath, seed, options.Script) : null;
+        using var monitor = new SimulationMonitor(watch, options.WallSeconds, options.MaxCalls, options.MaxNodes, trace, profile, oracle, barrier);
         SimulationMonitor.Current = monitor;
         var sim = scenario.Create(runner, seed, options.Size, options.LeaderboardRandom == "seeded");
         var farm = sim.farm;
@@ -105,6 +107,7 @@ public static class SimulationWorker
             leaderboard = scenario.Leaderboard?.leaderboardName,
             random_mode = scenario.Leaderboard == null ? "seeded_simulate" : options.LeaderboardRandom == "game" ? "game_leaderboard_random" : "seeded_leaderboard_screening",
             dependencies = workspace.SourceHashes, input_hashes = scenario.InputHashes,
+            scenario_parameters = new { world_size_override = options.Size, item_overrides = options.Items, unlock_overrides = options.Unlocks },
             goal = scenario.Goal,
             leaderboard_has_overrides = scenario.Leaderboard == null ? (bool?)null : scenario.HasOverrides || options.Size > 0,
             leaderboard_goal = scenario.Leaderboard == null ? null : new
@@ -116,7 +119,8 @@ public static class SimulationWorker
             },
             assembly_sha256 = assemblyHash, resources_sha256 = resourcesHash,
             game_assemblies = gameVersion.Assemblies, game_build_id = gameVersion.SteamBuildId,
-            diagnostics = new { trace = trace != null, hot_spots = profile != null },
+            diagnostics = new { trace = trace != null, hot_spots = profile != null, barrier_trace = barrierPath != null },
+            barrier_trace = barrierPath,
             counterfactual = options.HasCounterfactual,
             counterfactual_rules = options.HasCounterfactual ? options.CounterfactualRules : null,
             counterfactual_hits = oracle?.Hits,

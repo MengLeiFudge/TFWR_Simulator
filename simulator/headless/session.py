@@ -24,7 +24,7 @@ ADAPTIVE_CONFIDENCE_LEVEL = 0.99
 FIXED_CONFIDENCE_LEVEL = 0.95
 DEFAULT_FIXED_SAMPLE_RUNS = 30
 COMPARISON_ENVIRONMENT = ('backend', 'preset', 'leaderboard', 'random_mode', 'input_hashes',
-                          'initial_state', 'goal', 'leaderboard_goal', 'leaderboard_has_overrides',
+                          'initial_state', 'scenario_parameters', 'goal', 'leaderboard_goal', 'leaderboard_has_overrides',
                           'assembly_sha256', 'resources_sha256', 'game_build_id', 'game_assemblies', 'limits')
 BACKGROUND_WORKER_FLAGS = (getattr(subprocess, 'CREATE_NO_WINDOW', 0) |
                            getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
@@ -424,7 +424,7 @@ def main():
                              'warnings': [m for m in report.get('messages', []) if m.startswith('Warning: ')],
                              'output_dropped': report.get('output_dropped', 0),
                              **{key: report[key] for key in ('state_complete', 'world_nanoseconds', 'wall_phases',
-                                                           'phases', 'checkpoints', 'counterfactual_hits') if key in report}})
+                                                           'phases', 'checkpoints', 'counterfactual_hits', 'barrier_trace') if key in report}})
                 if report.get('random_mode') is not None:
                     modes.add(report['random_mode'])
                 if reached:

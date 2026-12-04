@@ -21,8 +21,9 @@ public sealed class SimulationMonitor : IDisposable
     public string? LimitReason { get; private set; }
     public ExecutionProfile? Profile { get; }
     public Counterfactual? Oracle { get; }
+    public BarrierTrace? Barrier { get; }
 
-    public SimulationMonitor(Stopwatch clock, double wallLimit, long callLimit, long nodeLimit, string? tracePath, string? profilePath = null, Counterfactual? oracle = null)
+    public SimulationMonitor(Stopwatch clock, double wallLimit, long callLimit, long nodeLimit, string? tracePath, string? profilePath = null, Counterfactual? oracle = null, BarrierTrace? barrier = null)
     {
         this.clock = clock;
         this.wallLimit = wallLimit;
@@ -31,6 +32,7 @@ public sealed class SimulationMonitor : IDisposable
         if (tracePath != null) trace = new StreamWriter(tracePath, false, System.Text.Encoding.UTF8);
         this.profilePath = profilePath;
         Oracle = oracle;
+        Barrier = barrier;
         if (profilePath != null) Profile = new ExecutionProfile();
     }
     public void CheckNode(Node node, ProgramState state)
@@ -50,11 +52,13 @@ public sealed class SimulationMonitor : IDisposable
         Calls[name] = Calls.GetValueOrDefault(name) + 1;
         pending[state] = (CallCount, name, trace == null ? [] : args.Select(a => Value(a)).ToArray(),
                           Profile?.Begin(state.CurrentExecutingNode, state), sim.CurrentTime.nanoseconds);
+        Barrier?.Begin(state, name, args, sim);
     }
-    public void Complete(ProgramState state, Simulation sim, double ticks)
+    public void Complete(ProgramState state, Simulation sim, double ticks, bool failed = false)
     {
         if (!pending.Remove(state, out var call)) return;
         ApiTicks[call.name] = ApiTicks.GetValueOrDefault(call.name) + ticks;
+        Barrier?.Complete(state, sim, ticks, failed);
         if (call.fee != null) ExecutionProfile.Complete(call.fee, call.name, ticks, sim.CurrentTime.nanoseconds - call.startedNs);
         if (trace != null)
             trace.WriteLine(JsonSerializer.Serialize(new { id = call.id, function = call.name, drone = state.DroneId,

@@ -25,6 +25,7 @@ public sealed class SimulationOptions
     public string? Output { get; private set; }
     public string? Trace { get; private set; }
     public string? HotSpots { get; private set; }
+    public string? BarrierTrace { get; private set; }
     internal List<Counterfactual.Rule> ActionCosts { get; } = [];
     internal List<(string Spec, Counterfactual.Site Site)> PollRipe { get; } = [];
     public bool HasCounterfactual => ActionCosts.Count != 0 || PollRipe.Count != 0;
@@ -50,6 +51,7 @@ public sealed class SimulationOptions
           --max-nodes 50000000     原版AST节点执行上限
           --syntax-only           仅检查入口及全部导入模块的游戏语法
           --trace trace.jsonl     记录API应用时刻、参数、返回值与tick
+          --barrier-trace waves.jsonl  记录多机动作、机位代次和收割波次
           --hot-spots costs.json  源码行级实际费用与分机账单，不改变游戏计时
           --act-cost SPEC         反事实动作费用，如 move=0.5，可重复
           --poll-ripe MODULE:LINE  反事实提前结算该行 can_harvest() 的成熟，可重复
@@ -93,6 +95,7 @@ public sealed class SimulationOptions
                 case "--json": result.Output = Path.GetFullPath(value); break;
                 case "--trace": result.Trace = Path.GetFullPath(value); break;
                 case "--hot-spots": result.HotSpots = Path.GetFullPath(value); break;
+                case "--barrier-trace": result.BarrierTrace = Path.GetFullPath(value); break;
                 case "--act-cost":
                     if (result.ActionCosts.Any(rule => rule.Spec == value)) throw new ArgumentException($"Duplicate action cost: {value}");
                     result.ActionCosts.Add(Counterfactual.ParseAction(value));
@@ -143,11 +146,23 @@ public sealed class SimulationOptions
             throw new ArgumentException("Worker recycling requires --worker-batch");
         if (result.Save != null && result.Preset != null) throw new ArgumentException("Use save or preset, not both");
         var inputs = new[] { result.Script, result.Scenario, result.Save }.Where(p => p != null).ToArray();
-        var outputs = new[] { result.Output, result.Trace, result.HotSpots }.Where(p => p != null).ToArray();
+        var diagnostics = new[] { result.Trace, result.HotSpots, result.BarrierTrace }.Where(p => p != null);
+        var outputs = diagnostics.Append(result.Output).Where(p => p != null).ToArray();
+        if (result.BarrierTrace != null && !result.Worker && (result.WorkerBatch || result.Seeds.Length > 1))
+        {
+            var perSeed = result.WorkerBatch ? outputs : diagnostics;
+            var generated = result.Seeds.SelectMany(seed => perSeed.Select(path => result.SeedOutput(path, seed)));
+            if (!result.WorkerBatch && result.Output != null) generated = generated.Append(result.Output);
+            var paths = generated.ToArray();
+            if (paths.Distinct(StringComparer.OrdinalIgnoreCase).Count() != paths.Length ||
+                paths.Any(path => inputs.Contains(path, StringComparer.OrdinalIgnoreCase)))
+                throw new ArgumentException("Generated per-seed output paths collide with another input or output");
+        }
         if (outputs.Any(p => string.Equals(Path.GetExtension(p), ".py", StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException("Report, trace and hot-spot paths cannot name Python source files");
         if (outputs.Distinct(StringComparer.OrdinalIgnoreCase).Count() != outputs.Length || outputs.Any(p => inputs.Contains(p, StringComparer.OrdinalIgnoreCase)))
             throw new ArgumentException("Input and diagnostic output paths must be different");
+        if (result.SyntaxOnly && result.BarrierTrace != null) throw new ArgumentException("Barrier tracing requires script execution");
         if (result.SyntaxOnly && result.HasCounterfactual) throw new ArgumentException("Counterfactuals require script execution");
         if (result.SyntaxOnly && result.HotSpots != null) throw new ArgumentException("Hot spots require script execution, not syntax-only mode");
         return result;
@@ -164,7 +179,8 @@ public sealed class SimulationOptions
             ("--seconds",GameSeconds.ToString("R",CultureInfo.InvariantCulture)), ("--max-api-calls",MaxCalls.ToString()),
             ("--max-nodes",MaxNodes.ToString()), ("--size",Size.ToString()), ("--preset",Preset),
             ("--scenario",Scenario), ("--leaderboard",Leaderboard), ("--leaderboard-random",LeaderboardRandom), ("--save",Save),
-            ("--trace",batch ? Trace : SeedOutput(Trace, seeds[0])), ("--hot-spots",batch ? HotSpots : SeedOutput(HotSpots, seeds[0])) })
+            ("--trace",batch ? Trace : SeedOutput(Trace, seeds[0])), ("--hot-spots",batch ? HotSpots : SeedOutput(HotSpots, seeds[0])),
+            ("--barrier-trace",batch ? BarrierTrace : SeedOutput(BarrierTrace, seeds[0])) })
             if (pair.value != null) { yield return pair.name; yield return pair.value; }
         foreach (var item in Items) { yield return "--item"; yield return $"{item.Key}={item.Value.ToString("R",CultureInfo.InvariantCulture)}"; }
         foreach (var unlock in Unlocks) { yield return "--unlock"; yield return $"{unlock.Key}={unlock.Value}"; }

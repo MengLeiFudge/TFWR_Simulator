@@ -59,6 +59,19 @@ python simulator/headless/pair_report.py baseline.json candidate.json --json pai
 
 反事实报告标记 `counterfactual`，记录配置和每轮 `counterfactual_hits`。`session.py` 只接受固定样本并留空正式均值字段。配对差反映所设干预在给定场景下的效果，用于筛选值得优化的机制。
 
+### 多机收割屏障诊断
+
+```text
+dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus.py --leaderboard cactus --seeds 1,2,3,4,5 --seconds 30 --wall-seconds 120 --barrier-trace cactus.jsonl
+python simulator/headless/barrier_diag.py "cactus.seed-*.jsonl" --harvest-item cactus --min-gain 1000 --json cactus-hol.json
+```
+
+`--barrier-trace` 默认关闭。开启后逐次记录收割、种植、交换、用物品、起飞子机、等待、移动和翻地的源码位置、无人机及代次、前后坐标、发起和原生提交时间、计费与成功状态。`wait_for()` 的完成时间是收到返回的时刻，普通动作的完成时间是效果结算时刻，动作后等待的 tick 单列。多 seed 自动分文件，`session.py` 可通过 `--extra` 传入该选项。
+
+默认按成功收割划波。可以用 `--harvest-site MODULE.py:LINE` 选定结算行，或用 `--harvest-item` 与 `--min-gain` 选择立即入库的批量收割。用可重复的 `--signal MODULE.py:LINE` 指定协议中的就绪信号，汇总最后一次匹配信号到收割的间隔。
+
+每个机位的完成时间从上一波收割算到它最后一次成功工作，首波从世界时间零点起算。随机抬升为 `mean(max_d T) − max_d mean(T)`，静态不均为 `max_d mean(T) − mean_d mean(T)`。临时机位阵容变化时，按相同阵容统计，并补充所有样本共有机位的对照。头两机差、队头排行、末次工作和收割的间隔使用各波实际参与的全部机位。这些时间用于定位值得检查的机位和源码行，显式就绪协议可以用信号间隔进一步核实。
+
 ### 自动抽样区间
 
 每计入一轮就检查累计时长和轮数。结束后计算均值区间。结果可以乱序返回，统计按抽取顺序计入，避免较短轮次先进入均值。区间半宽为 Student t 临界值乘以标准误，标准误为单轮样本标准差除以轮数的平方根。按累计时长自动停采时，将置信区间的总错误概率按 `11 / ((n−1) × n)` 分配到可能停止的第 `n` 轮（`n ≥ 12`），权重总和为 1。报告用 `confidence_level` 和 `mean_ci_half_width_game_seconds` 给出采用的置信度与区间半宽。`mean_ci95_half_width_game_seconds` 另列 95% 区间半宽，便于读取和对照历史报告。遇到失败时保留已计入轮次并结束自动抽样，正式均值留空，保留成功轮的描述统计。长尾明显时应结合逐轮分布解读区间。模拟与实机的系统偏差通过同版实机对照衡量。
