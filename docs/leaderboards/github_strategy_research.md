@@ -152,3 +152,33 @@
 `kenny245/Pumpkins` 固定版本的 `pumpkins_rank8_final.py` 保留 enihsyou 的 MIT 声明。参考其从当前格进入闭环、90 秒分档用水、按尺寸反序选水位和尾段施肥后立即补死苗的策略。其 824 格布局按实际路径起点换算到左下角后通过跨区 2×2 检验，迁到我们独立编写的生成路径后 seed 1 为 367.712732 秒。公开作者的约 5:59 是外部成绩。 [固定版本](https://github.com/kenny245/Pumpkins/blob/e57d196bc05ff706c52cd534d58336ce5dc669f1/pumpkins_rank8_final.py)
 
 最终用本地搜索的 852 格布局替代参考坐标，7×7 半区以 24/25 格独立生成闭合路线。双趟仍胜过直接迁入的单机式单趟确认，说明半区路程和共享供水决定了能省下多少重扫。见[配对消融和验收](lb_pumpkins.md#闭环与分区消融)。
+
+## 2026-12-04：`u9g/the-farmer-was-replaced` 深度拆解与工作流吸收
+
+审阅本地镜像仓库 [u9g/the-farmer-was-replaced](https://github.com/u9g/the-farmer-was-replaced)（HEAD `94f7a3d`，其中 `run_reset.py` 为 `43efcca`/`cd0a827`，`cactus_lb_entry.py` 为 `18e47e6`，`maze_lb_entry.py` 为 `56c46bb`；**根目录未附 `LICENSE`**，因此所有直接照抄/适配的本地基线均严守仅本地模拟与实机研究、绝不对外 push 或发布）。详细逐文件拆解留存 `.codex/drafts/u9g_repo_analysis.md`。
+
+| 外部文件 | 对应榜单 | 作者 Rust 模拟自测（非本机实测） | 我方现行最优 / 公开 `#1` | 处置与核心价值 |
+| --- | --- | ---: | ---: | --- |
+| `cactus_lb_entry.py`（post20） | [仙人掌·多机](lb_cactus.md) | 6.718s（AST 82,288） | 10.938s / 6.981s | **P0 直接照抄适配并本机 C# 复测**；突破公开 `#1` 的关键基线 |
+| `run_reset.py`（17,853 行） | [快速重置](lb_fastest_reset.md) | ~18:50（AST 98,214） | 26:51.031 / 19:37.135 | **P0 直接照抄适配并本机 C# 复测**；突破公开 `#1` 的关键基线 |
+| `run_reset.py` 内 `play()` | [恐龙](lb_dinosaur.md) | 16×16 五阶段 40 模式块库 | 9:12.453 / 5:14.900 | **P1 吸收思想**至 32×32 恐龙榜（`U_TAB` DAG + 40 模式 4 行块库） |
+| `maze_lb_entry.py` / `maze.py` | [迷宫·多机](lb_maze.md) | 106.0s（16×8×8 双机） | **36.538s** / 29.274s | 不照抄整脚本；仅吸收**树 2-中位零通信切分**与 `run_reset` 的**树篱下 `till()` 共享已访位图** |
+| `pumpkins.py` / `dinosaurs.py` / `cactus.py` / `carrots.py` / `weird.py` / `wheat.py` | 通用刷资源脚本 | 非打榜特化 | 均弱于我方专榜脚本 | 仅作语法与防死锁参照，不照抄 |
+
+### 此前未想到的核心机制清单
+
+1. **多机仙人掌（`cactus_lb_entry.py`）**：
+   - **混宽（2 宽 + 3 宽）削尖反对角带 + `candG_18_26` 零 5-格枢纽布局**：连接口旁削掉远对角格消除大枢纽方差；纯低/纯高边单调可交换，无需波次锁。
+   - **播种与排序解耦 + C 优化器 `opt_v16b.c` 最小化 $E[\max_d T_d]$**：Round-A 由极坐标 Steiner-Kraft 派生树（嵌套函数消除首派前顶层 `def` tick）径向散开，直接优化 32 机经验次序统计量最大值而非均值。
+   - **Round-B 3 宽列“两格推播”+ 数值路由（`pkB`/`pkC`）**：中格 `plant → swap → plant` 以 6 动作替 7 动作并顺手按 `measure()` 推向极值侧。
+   - **离线 AST 抽象解释（`static_touch.py`）+ 静态非 `None` 证明**：数学证明安全无早换格以解锁多格浇水与跨轮预浇（`TOP4_PREWAT`），并在 `126/133` 星点省去 `while measure(d) == None:` 轮询。
+   - **动态尾修窃活（`own`/`hlp`）+ VM 微优化**：超截止线时向空闲机槽 `spawn_drone(hlp)` 拆分尾修；`q = 0`（0 tick）替 `pass`（1 tick）做忙等体；`tl + 0.9676s` 扣减末株 `plant()` 200t 偏移（`GSUB`）；Round-B 按环面距离用匈牙利算法重配区块并把通勤塞进 Round-A 余量。
+2. **快速重置（`run_reset.py`）**：
+   - **树篱下 `till()` 共享已访位图**：迷宫只动树篱不改土壤，各机在棋盘偶格顺手 `till()` 并以 `get_ground_type(dir)`（1t）充当零通信多机共享内存，消除重复探图。
+   - **零回炉跨阶段链式接力（`mixed_pk` / `pk_chain12` / `pk_chain_setup`）**：胡萝卜机原位切南瓜 → 1 号机收瓜并买 `Expand 7` → 全体在线机不退出直接种 `power_round2` 向日葵并直通 `16×16` 仙人掌或迷宫。
+   - **早期几何三大定律**：`1×3` 条带先收首熟灌木留草使第二株伴生命中翻倍（`1/6→1/3`）；`3×3` 湿格 `(2,2)` 双重利用 + `Trees 1` 先于 `Speed 3` + 五树循环原地等湿树成熟；`4×4` 四主对角线阶梯晶格达到曼哈顿距离 3 理论极值 `P_hit = 30.56%`；`6×6` 树落感染奇偶位并用 `4×4 power_mini rep 2` 砍掉单机 `6×6` 补电轮。
+   - **中后期并轨**：`12×12` 迷宫中途买 `Megafarm 4` 让 4 台新机 `0.4s` 内热加入；`16×16` 193 格带仙人掌每轮 `1.58s` 并联产终局迷宫所需诡异物质、批内直接买 `Dinosaurs 1..5` 与 `Mazes 4`；终局双蛇采用五阶段 40 模式 4 行块库并由辅助机并行建表。
+
+### 吸收进打榜工作流的工程方法论
+
+已正式合入[机制推导与对照口径](README.md#机制推导与对照口径)：① **上限神谕前置（Ceiling-Check-Before-Rewrite）**；② **局部窗口期末库存影子价格计价（`GIVE_AT` + `STOCK_PRICE`）**；③ **多机同步屏障按队头最慢机与次序统计量拆账（Head-of-Line, $E[\max_d T_d]$）**；④ **覆盖率驱动 AST 回收与受控变异扫参**。下一步按“直接照抄适配 → 本机 C# 完整验收 → 吸收思想继续优化”顺序，优先对 `lb_cactus` 与 `lb_fastest_reset` 做本机实测。
