@@ -49,6 +49,14 @@
           "commit": "b73eae3f",
           "time_tag": "11.637s",
           "message": "稀疏阶梯链前两轮种644格，末轮沿用分段并种512格（游戏随机模拟960轮均11.637秒）"
+        },
+        {
+          "file": "20261204_v07_10.938s_8cf5e8f.py",
+          "path": "references/leaderboard_history/lb_cactus/20261204_v07_10.938s_8cf5e8f.py",
+          "date": "2026-12-04",
+          "commit": "8cf5e8f",
+          "time_tag": "本地随机 0:10.938",
+          "message": "优化：725格偶宽带两轮水信号确认（替换为 u9g 适配基线前归档）"
         }
       ],
       "rejected": [
