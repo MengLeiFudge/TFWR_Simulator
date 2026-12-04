@@ -1324,6 +1324,14 @@
           "time_tag": "本地随机 27:02.921（12/12，19,475.050 游戏秒）",
           "message": "优化：快速重置用仙人掌联产与迷宫流水线筹金",
           "sha256": "91a5ef68dd11b38859a6479c4d10bb8b3901388c296b629f85ee5586802425e0"
+        },
+        {
+          "file": "20261204_v46_sim_26m51.031s_f278b2b.py",
+          "path": "references/leaderboard_history/lb_fastest_reset/20261204_v46_sim_26m51.031s_f278b2b.py",
+          "date": "2026-12-04",
+          "commit": "f278b2b",
+          "time_tag": "本地随机 26:51.031",
+          "message": "优化：小图恐龙方向表、分带追果与分区伴生供料（替换为 u9g 适配基线前归档）"
         }
       ],
       "rejected": [
