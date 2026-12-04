@@ -2297,6 +2297,14 @@
           "time_tag": "未记录",
           "source_codex": ".codex/leaderboard-astra/maze-single-path-scan/lb_maze_single_path_scan.py",
           "explicitly_cited": false
+        },
+        {
+          "file": "20261204_ref_vehn_single_base_lca.py",
+          "path": "references/leaderboard_history/lb_maze_single/20261204_ref_vehn_single_base_lca.py",
+          "date": "20261204",
+          "time_tag": "参考示例（离线30轮纯动作115.71s）",
+          "source_codex": "user_prompt_20261204",
+          "explicitly_cited": true
         }
       ]
     },
