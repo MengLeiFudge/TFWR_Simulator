@@ -263,6 +263,14 @@
           "commit": "4f99c999",
           "time_tag": "未记录",
           "message": "优化：迁入炸药差集推理与仙人掌局部巡航并记录结构筛选"
+        },
+        {
+          "file": "20261109_v09_15.518s_bb379e4b.py",
+          "path": "references/leaderboard_history/lb_cactus_single/20261109_v09_15.518s_bb379e4b.py",
+          "date": "2026-11-09",
+          "commit": "bb379e4b",
+          "time_tag": "15.518s",
+          "message": "修复：补齐蘑菇失败恢复并记录十二榜实机成绩"
         }
       ],
       "rejected": [
