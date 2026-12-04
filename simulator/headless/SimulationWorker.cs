@@ -55,7 +55,8 @@ public static class SimulationWorker
     {
         double[] initial = (double[])scenario.Items.items.Clone();
         var runner = new HeadlessRunner();
-        using var monitor = new SimulationMonitor(watch, options.WallSeconds, options.MaxCalls, options.MaxNodes, trace, profile);
+        var oracle = options.HasCounterfactual ? new Counterfactual(options.ActionCosts, options.PollRipe) : null;
+        using var monitor = new SimulationMonitor(watch, options.WallSeconds, options.MaxCalls, options.MaxNodes, trace, profile, oracle);
         SimulationMonitor.Current = monitor;
         var sim = scenario.Create(runner, seed, options.Size, options.LeaderboardRandom == "seeded");
         var farm = sim.farm;
@@ -99,7 +100,7 @@ public static class SimulationWorker
         monitor.WriteProfile(sim, stateComplete, workspace.SourceHashes);
         var report = new
         {
-            schema_version = 1, backend = "csharp-native", kind = "local_prediction",
+            schema_version = 1, backend = "csharp-native", kind = options.HasCounterfactual ? "counterfactual" : "local_prediction",
             script = options.Script, seed, preset = scenario.Preset,
             leaderboard = scenario.Leaderboard?.leaderboardName,
             random_mode = scenario.Leaderboard == null ? "seeded_simulate" : options.LeaderboardRandom == "game" ? "game_leaderboard_random" : "seeded_leaderboard_screening",
@@ -116,7 +117,9 @@ public static class SimulationWorker
             assembly_sha256 = assemblyHash, resources_sha256 = resourcesHash,
             game_assemblies = gameVersion.Assemblies, game_build_id = gameVersion.SteamBuildId,
             diagnostics = new { trace = trace != null, hot_spots = profile != null },
-            counterfactual = false,
+            counterfactual = options.HasCounterfactual,
+            counterfactual_rules = options.HasCounterfactual ? options.CounterfactualRules : null,
+            counterfactual_hits = oracle?.Hits,
             initial_state = initialState,
             stop_reason = reason, state_complete = stateComplete,
             goal_reached = scenario.GoalReached(farm),

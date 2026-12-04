@@ -51,6 +51,14 @@ python simulator/headless/pair_report.py baseline.json candidate.json --json pai
 
 工具按 seed 对齐，列出任一侧失败的轮次，并对共同成功轮计算候选减基线的均差、标准差、标准误、95% t 区间、胜率和极值。同名数值型 `phases` 或 `checkpoints` 也按共同成功轮比较，单位使用游戏秒。只接受可按 seed 重放的报告，固定种子结果用于筛选。
 
+### 动作计费与成熟反事实
+
+`--act-cost swap=0.05` 将成功交换的原生动作费用缩放到 5%。`--act-cost move:lb_dinosaur.py:10-200=0.5` 只缩放该模块指定行范围内的成功移动。支持 `move`、`swap`、`plant`、`harvest`、`till`、`use_item`、`unlock`、`spawn_drone`。因子 `1` 保留原费用，其余因子按最近整数计费，最低 1 tick。多条匹配时最后指定的规则生效。
+
+`--poll-ripe MODULE.py:LINE` 在该行的 `can_harvest()` 遇到未成熟作物时立即执行该作物的原生成熟逻辑，可能改变成熟事件驱动的随机结果及其他无人机所见的状态。多条规则可以分别指定源码位置。两类选项可直接传给模拟器，也可通过 `session.py --extra "--act-cost swap=0.05" --sample-runs 20 --seed-start 1` 做配对反事实实验。
+
+反事实报告标记 `counterfactual`，记录配置和每轮 `counterfactual_hits`。`session.py` 只接受固定样本并留空正式均值字段。配对差反映所设干预在给定场景下的效果，用于筛选值得优化的机制。
+
 ### 自动抽样区间
 
 每计入一轮就检查累计时长和轮数。结束后计算均值区间。结果可以乱序返回，统计按抽取顺序计入，避免较短轮次先进入均值。区间半宽为 Student t 临界值乘以标准误，标准误为单轮样本标准差除以轮数的平方根。按累计时长自动停采时，将置信区间的总错误概率按 `11 / ((n−1) × n)` 分配到可能停止的第 `n` 轮（`n ≥ 12`），权重总和为 1。报告用 `confidence_level` 和 `mean_ci_half_width_game_seconds` 给出采用的置信度与区间半宽。`mean_ci95_half_width_game_seconds` 另列 95% 区间半宽，便于读取和对照历史报告。遇到失败时保留已计入轮次并结束自动抽样，正式均值留空，保留成功轮的描述统计。长尾明显时应结合逐轮分布解读区间。模拟与实机的系统偏差通过同版实机对照衡量。

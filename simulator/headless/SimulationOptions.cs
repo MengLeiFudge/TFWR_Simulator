@@ -25,6 +25,10 @@ public sealed class SimulationOptions
     public string? Output { get; private set; }
     public string? Trace { get; private set; }
     public string? HotSpots { get; private set; }
+    internal List<Counterfactual.Rule> ActionCosts { get; } = [];
+    internal List<(string Spec, Counterfactual.Site Site)> PollRipe { get; } = [];
+    public bool HasCounterfactual => ActionCosts.Count != 0 || PollRipe.Count != 0;
+    public object CounterfactualRules => new { act_cost = ActionCosts.Select(rule => rule.Spec), poll_ripe = PollRipe.Select(rule => rule.Spec) };
     public Dictionary<string, double> Items { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, int> Unlocks { get; } = new(StringComparer.OrdinalIgnoreCase);
     public static string Help => """
@@ -47,6 +51,8 @@ public sealed class SimulationOptions
           --syntax-only           仅检查入口及全部导入模块的游戏语法
           --trace trace.jsonl     记录API应用时刻、参数、返回值与tick
           --hot-spots costs.json  源码行级实际费用与分机账单，不改变游戏计时
+          --act-cost SPEC         反事实动作费用，如 move=0.5，可重复
+          --poll-ripe MODULE:LINE  反事实提前结算该行 can_harvest() 的成熟，可重复
           --json report.json      写报告（别名 --output）
         """;
 
@@ -62,7 +68,7 @@ public sealed class SimulationOptions
         for (int i = 1; i < args.Length; i++)
         {
             string option = args[i] switch { "--game-seconds" => "--seconds", "--timeout" => "--wall-seconds", "--output" => "--json", _ => args[i] };
-            if (option is not ("--item" or "--unlock") && !seen.Add(option)) throw new ArgumentException($"Repeated option: {option}");
+            if (option is not ("--item" or "--unlock" or "--act-cost" or "--poll-ripe") && !seen.Add(option)) throw new ArgumentException($"Repeated option: {option}");
             if (option == "--worker") { result.Worker = true; continue; }
             if (option == "--worker-batch") { result.WorkerBatch = true; continue; }
             if (option == "--recycle-slow-worker") { result.RecycleSlowWorker = true; continue; }
@@ -87,6 +93,14 @@ public sealed class SimulationOptions
                 case "--json": result.Output = Path.GetFullPath(value); break;
                 case "--trace": result.Trace = Path.GetFullPath(value); break;
                 case "--hot-spots": result.HotSpots = Path.GetFullPath(value); break;
+                case "--act-cost":
+                    if (result.ActionCosts.Any(rule => rule.Spec == value)) throw new ArgumentException($"Duplicate action cost: {value}");
+                    result.ActionCosts.Add(Counterfactual.ParseAction(value));
+                    break;
+                case "--poll-ripe":
+                    if (result.PollRipe.Any(rule => rule.Spec == value)) throw new ArgumentException($"Duplicate ripening site: {value}");
+                    result.PollRipe.Add((value, Counterfactual.ParsePoll(value)));
+                    break;
                 case "--item":
                     var item = Pair(value);
                     if (!result.Items.TryAdd(SimulationScenario.Normalize(item.name), Double(item.value)))
@@ -134,6 +148,7 @@ public sealed class SimulationOptions
             throw new ArgumentException("Report, trace and hot-spot paths cannot name Python source files");
         if (outputs.Distinct(StringComparer.OrdinalIgnoreCase).Count() != outputs.Length || outputs.Any(p => inputs.Contains(p, StringComparer.OrdinalIgnoreCase)))
             throw new ArgumentException("Input and diagnostic output paths must be different");
+        if (result.SyntaxOnly && result.HasCounterfactual) throw new ArgumentException("Counterfactuals require script execution");
         if (result.SyntaxOnly && result.HotSpots != null) throw new ArgumentException("Hot spots require script execution, not syntax-only mode");
         return result;
     }
@@ -153,6 +168,8 @@ public sealed class SimulationOptions
             if (pair.value != null) { yield return pair.name; yield return pair.value; }
         foreach (var item in Items) { yield return "--item"; yield return $"{item.Key}={item.Value.ToString("R",CultureInfo.InvariantCulture)}"; }
         foreach (var unlock in Unlocks) { yield return "--unlock"; yield return $"{unlock.Key}={unlock.Value}"; }
+        foreach (var rule in ActionCosts) { yield return "--act-cost"; yield return rule.Spec; }
+        foreach (var rule in PollRipe) { yield return "--poll-ripe"; yield return rule.Spec; }
         if (SyntaxOnly) yield return "--syntax-only";
     }
     public string? SeedOutput(string? path, int seed) => path == null || Worker || (!WorkerBatch && Seeds.Length == 1) ? path

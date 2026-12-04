@@ -20,8 +20,9 @@ public sealed class SimulationMonitor : IDisposable
     public long NodeCount { get; private set; }
     public string? LimitReason { get; private set; }
     public ExecutionProfile? Profile { get; }
+    public Counterfactual? Oracle { get; }
 
-    public SimulationMonitor(Stopwatch clock, double wallLimit, long callLimit, long nodeLimit, string? tracePath, string? profilePath = null)
+    public SimulationMonitor(Stopwatch clock, double wallLimit, long callLimit, long nodeLimit, string? tracePath, string? profilePath = null, Counterfactual? oracle = null)
     {
         this.clock = clock;
         this.wallLimit = wallLimit;
@@ -29,6 +30,7 @@ public sealed class SimulationMonitor : IDisposable
         this.nodeLimit = nodeLimit;
         if (tracePath != null) trace = new StreamWriter(tracePath, false, System.Text.Encoding.UTF8);
         this.profilePath = profilePath;
+        Oracle = oracle;
         if (profilePath != null) Profile = new ExecutionProfile();
     }
     public void CheckNode(Node node, ProgramState state)

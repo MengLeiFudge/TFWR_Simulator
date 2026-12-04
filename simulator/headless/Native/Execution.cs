@@ -1530,6 +1530,7 @@ public class Execution
 			break;
 		}
 		case SideEffect.CanHarvest:
+			SimulationMonitor.Current?.Oracle?.Ripen(programState, sim.farm.drones[droneId]);
 			programState.ReturnValue = new PyBool(sim.farm.drones[droneId].CanHarvest());
 			ops = sim.operationOps;
 			break;
@@ -1934,13 +1935,13 @@ public class Execution
 				list2.Add(item.DeepCopy(copies3));
 			}
 			functionNode.Arguments = list2;
-			AddProgramState(num11, functionNode, GlobalOpCount + sim.actionOps);
+			ops = SimulationMonitor.Current?.Oracle?.Charge(currentSideEffect, programState, sim.actionOps) ?? sim.actionOps;
+			AddProgramState(num11, functionNode, GlobalOpCount + ops);
 			States[num11].PushScope(new Scope(functionNode, null, pyFunction.parentScope, functionNode.Vars));
 			PyDroneHandle pyDroneHandle2 = new PyDroneHandle(num11, sim.farm.droneGeneration);
 			States[num11].DroneHandle = pyDroneHandle2;
 			States[num11].CurrentExecutingNode = programState.CurrentExecutingNode;
 			programState.ReturnValue = pyDroneHandle2;
-			ops = sim.actionOps;
 			sim.UnlockAchievement("USE_MULTIPLE_DRONES");
 			if (num9 + 1 == 32)
 			{
@@ -2281,6 +2282,8 @@ public class Execution
 		{
 			if (flag)
 			{
+				if (currentSideEffect != SideEffect.SpawnDrone)
+					ops = SimulationMonitor.Current?.Oracle?.Charge(currentSideEffect, programState, ops) ?? ops;
 				programState.OpCount += ops;
 			}
 			else

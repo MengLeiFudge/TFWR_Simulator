@@ -64,6 +64,11 @@ public static class SimulatorCli
         {
             report = new System.Text.Json.Nodes.JsonObject { ["backend"] = "csharp-native", ["stop_reason"] = "error", ["state_complete"] = false, ["error"] = ex.ToString() };
         }
+        if (options?.HasCounterfactual == true && report["counterfactual"] == null)
+        {
+            report["counterfactual"] = true;
+            report["counterfactual_rules"] = JsonSerializer.SerializeToNode(options.CounterfactualRules);
+        }
         try
         {
             if (options?.Output != null) File.WriteAllText(options.Output, report.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
@@ -101,6 +106,11 @@ public static class SimulatorCli
             catch (Exception ex)
             {
                 round = SimulationSupervisor.Failure(seed, "error", ex.ToString());
+                if (options.HasCounterfactual)
+                {
+                    round["counterfactual"] = true;
+                    round["counterfactual_rules"] = JsonSerializer.SerializeToNode(options.CounterfactualRules);
+                }
             }
             failed |= round["error"] != null;
             // Long rounds amortize startup on their own. Recycle before allocating another large world.

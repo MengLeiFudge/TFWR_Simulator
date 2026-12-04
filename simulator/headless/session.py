@@ -364,6 +364,9 @@ def main():
         args.output = temp_root / f'{args.leaderboard or script.stem}-sample.json'
     adaptive = bool(board) and args.sample_runs is None and args.seed_start is None
     args.board = board
+    counterfactual = bool({'--act-cost', '--poll-ripe'}.intersection(args.extra))
+    if counterfactual and adaptive:
+        parser.error('反事实只支持固定样本，请指定 --sample-runs 或 --seed-start')
     if adaptive and {'--seed', '--seeds'}.intersection(args.extra):
         parser.error('固定种子筛选请使用 --seed-start 或显式指定 --sample-runs')
     if {'--jobs', '--worker', '--worker-batch', '--recycle-slow-worker'}.intersection(args.extra):
@@ -450,7 +453,7 @@ def main():
     se = sd / math.sqrt(len(times)) if sd is not None else None
     mode = next(iter(modes)) if len(modes) == 1 else None
     margin = margin95 = None
-    if valid and se is not None and mode == 'game_leaderboard_random':
+    if valid and not counterfactual and se is not None and mode == 'game_leaderboard_random':
         count = len(times)
         # 按累计时长停采时，对所有可能的停止轮数分配错误概率。
         alpha_weight = (MIN_SAMPLE_RUNS - 1) / ((count - 1) * count) if adaptive else 1
@@ -471,13 +474,14 @@ def main():
         'valid': valid, 'invalid_reason': reason,
         'runs_with_warnings': sum(bool(run['warnings']) for run in runs),
         'output_dropped': sum(run['output_dropped'] for run in runs),
-        'mean_game_seconds': mean if valid else None,
+        'mean_game_seconds': mean if valid and not counterfactual else None,
         'successful_mean_game_seconds': mean,
         'stdev_game_seconds': sd, 'stderr_game_seconds': se,
         'mean_ci_half_width_game_seconds': margin,
         'mean_ci95_half_width_game_seconds': margin95,
         'min_game_seconds': min(times) if times else None, 'max_game_seconds': max(times) if times else None,
-        'mean_clock': clocktext(mean) if valid and mean is not None else None,
+        'mean_clock': clocktext(mean) if valid and not counterfactual and mean is not None else None,
+        'counterfactual': counterfactual,
         'wall_seconds': round(wall, 2), 'environment_error': environment_error, 'detail': runs,
         **(provenance or {})}
     if args.output:

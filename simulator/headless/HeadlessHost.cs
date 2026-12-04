@@ -73,6 +73,19 @@ public class CodeWindow {
     public CodeInput CodeInput=new();
     public Dictionary<string,FunctionNode> parsedFunctions=new();
     private Program program;
+    private int[] newlines;
+    public int LineAt(int offset)
+    {
+        if (newlines == null)
+        {
+            var positions = new List<int>();
+            string text = CodeInput.text;
+            for (int i = 0; i < text.Length; i++) if (text[i] == '\n') positions.Add(i);
+            newlines = positions.ToArray();
+        }
+        int index = Array.BinarySearch(newlines, offset);
+        return (index >= 0 ? index : ~index) + 1;
+    }
     public Node Parse(Token[] cachedTokens = null, Action<Token[]> saveTokens = null) {
         if (program == null)
         {
