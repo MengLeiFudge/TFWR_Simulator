@@ -2,7 +2,7 @@
 
 ## 当前策略与成绩
 
-2026-12-04 经完整阅读拆解 [u9g/the-farmer-was-replaced](github_strategy_research.md#2026-12-04u9gthe-farmer-was-replaced-深度拆解与工作流吸收)（commit `18e47e6`, `post20`，无 `LICENSE`，**严守仅本地研究与打榜、绝不对外 push**）并写出结构化分析报告后，直接照抄适配其 `cactus_lb_entry.py` 为本地强基线：
+2026-12-04 经作者本人授权并完成深度源码审计（[u9g/the-farmer-was-replaced](github_strategy_research.md#2026-12-04u9gthe-farmer-was-replaced-深度拆解四路源码审计与工作流吸收)，commit `18e47e6`, `post20`，本仓库仍按流程不对外 push），直接适配其 `cactus_lb_entry.py` 为本地强基线（静检对比证实同为 725 格，最大混合点连通分量由旧版 `71` 格压至 `4` 格，且旧版全动作 32 机均摊已达 `6.932s` 超过新版整轮 `6.717s`）：
 - **混宽削尖反对角带 + 零 5-格枢纽布局（`candG_18_26`, 725 格两轮收 `33,640,000`）**：2 宽与 3 宽带混排并在连接口旁削掉远对角格消除大枢纽方差；纯低格与纯高格之间做单调可交换 CAS，永不级联、无需波次锁。
 - **播种与排序解耦 + 极坐标 Steiner-Kraft 派生树**：Round-A 32 机经嵌套函数派生树（消除首派前顶层 `def` tick）径向散开，由离线 C 语言 VRP / KDE-CDF 优化器直接最小化 32 机次序统计量期望 $E[\max_d T_d]$；Round-B 按环面距离用匈牙利算法重配区块并把通勤塞进 Round-A 余量。
 - **Round-B 3 宽列“两格推播”+ 数值路由（`pkB`/`pkC`）**：中格 `plant → swap → plant` 仅 6 动作替 7 动作，并按 `measure()` 顺手把极值推向目标侧。
