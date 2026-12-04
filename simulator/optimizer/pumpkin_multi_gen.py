@@ -178,9 +178,7 @@ ENTRY = """def lb_pumpkins():
 CONSTANTS = """SINGLE = 99
 BULK = False
 WATER_RESERVE = 32
-FORCE_LIMIT = 2
-FORCE_COUNT = 2
-FERT_RESERVE = 32"""
+FORCE_LIMIT = 2"""
 
 BODY = '''
 PUMPKIN = Entities.Pumpkin
@@ -332,14 +330,12 @@ def half(route, pos, cold, w, s):
             move(step)
             if extra:
                 move(extra)
-    return finish(pos, pending, due, paths, w)
+    return finish(pos, pending, due, paths, w, s)
 
 
-def finish(pos, pending, due, paths, w):
-    doses = 0
+def finish(pos, pending, due, paths, w, s):
     active = len(due)
     checks = 0
-    fertilizer = True
     while active:
         if checks == 0 and num_items(Items.Pumpkin) >= TARGET:
             return -1
@@ -360,40 +356,35 @@ def finish(pos, pending, due, paths, w):
                 move(look)
                 pos = target
             if active == 1:
-                return settle_last(target, w, doses)
+                return settle_last(target, w, s)
             if can_harvest():
                 due.pop(target)
                 active -= 1
                 continue
             if get_entity_type() == DEAD:
                 due[target] = place_stamped(w)
-            if fertilizer and active <= FORCE_COUNT and doses < FORCE_LIMIT:
-                if num_items(Items.Fertilizer) >= FERT_RESERVE:
-                    if num_items(Items.Pumpkin) < 199500000 and use_item(Items.Fertilizer):
-                        doses += 1
-                        if can_harvest():
-                            due.pop(target)
-                            active -= 1
-                            continue
-                        if get_entity_type() == DEAD:
-                            due[target] = place_stamped(w)
-                else:
-                    fertilizer = False
             rest.append(target)
         pending = rest
     return pos
 
 
-def settle_last(pos, w, doses):
+def settle_last(pos, w, s):
+    doses = 0
     until = get_time() + 0.12
     stopped = 0
+    reserve = 64
+    if s == 8:
+        reserve = {large_fert_reserve}
     while not can_harvest():
         if get_entity_type() == DEAD:
             plant(PUMPKIN)
             wet(w)
+            if doses < FORCE_LIMIT and num_items(Items.Fertilizer) >= reserve and num_items(Items.Pumpkin) < 199500000:
+                if use_item(Items.Fertilizer):
+                    doses += 1
             until = get_time() + 0.12
         if doses < FORCE_LIMIT and get_time() >= until:
-            if num_items(Items.Fertilizer) >= FERT_RESERVE and num_items(Items.Pumpkin) < 199500000:
+            if num_items(Items.Fertilizer) >= reserve and num_items(Items.Pumpkin) < 199500000:
                 if use_item(Items.Fertilizer):
                     doses += 1
             else:
@@ -423,9 +414,12 @@ def generate(params, template):
     for size in sizes:
         right = route_data(size, 1)
         first.append(tuple(min(x for x, y in right if y == row) for row in range(size)))
+    # 每个 8×8 半区最多有一台无人机同时通过低库存门槛。
+    large_fert_reserve = 2 * sum(size == 8 for _, _, size in blocks)
     source = '\n'.join([
         'from __builtins__ import *', f'# 完整轮时间：{params["time"]}。', '', ENTRY,
-        f'JOBS = {jobs}', f'FIRST = {tuple(first)}', CONSTANTS, compile_routes(sizes), BODY,
+        f'JOBS = {jobs}', f'FIRST = {tuple(first)}', CONSTANTS, compile_routes(sizes),
+        BODY.replace('{large_fert_reserve}', str(large_fert_reserve)),
     ])
     if sum(1 for _ in ast.walk(ast.parse(source))) >= 95_000:
         raise ValueError('多机南瓜生成物须低于 95,000 个 CPython AST 节点')

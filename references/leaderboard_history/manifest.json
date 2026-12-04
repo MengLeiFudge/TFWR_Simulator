@@ -2381,6 +2381,14 @@
           "commit": "0e14c296",
           "time_tag": "6m05.710s",
           "message": "852 格双机闭环、分区水位与 FIFO 修补（本地默认随机均值）"
+        },
+        {
+          "file": "20261204_v11_6m02.667s_b6c96eb0.py",
+          "path": "references/leaderboard_history/lb_pumpkins/20261204_v11_6m02.667s_b6c96eb0.py",
+          "date": "2026-12-04",
+          "commit": "b6c96eb0",
+          "time_tag": "6m02.667s",
+          "message": "852 格闭环编译、脚边跨线补苗与后段补水（本地默认随机均值）"
         }
       ],
       "rejected": [
@@ -6526,6 +6534,7 @@
     "lb_pumpkins:0224fb21": "references/leaderboard_history/lb_pumpkins/20260531_v08_6m40.273s_0224fb21.py",
     "lb_pumpkins:66c59099": "references/leaderboard_history/lb_pumpkins/20260531_v08_6m40.273s_0224fb21.py",
     "lb_pumpkins:0e14c296": "references/leaderboard_history/lb_pumpkins/20261202_v10_6m05.710s_0e14c296.py",
+    "lb_pumpkins:b6c96eb0": "references/leaderboard_history/lb_pumpkins/20261204_v11_6m02.667s_b6c96eb0.py",
     "lb_pumpkins_single:727a77ef": "scripts/leaderboard/lb_pumpkins_single.py",
     "lb_pumpkins_single:d8541c9f": "scripts/leaderboard/lb_pumpkins_single.py",
     "lb_pumpkins_single:d30b5f59": "references/leaderboard_history/lb_pumpkins_single/20261107_v08_7m35.284s_d30b5f5.py",

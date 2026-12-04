@@ -15,8 +15,6 @@ SINGLE = 99
 BULK = False
 WATER_RESERVE = 32
 FORCE_LIMIT = 2
-FORCE_COUNT = 2
-FERT_RESERVE = 32
 P0 = ((2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (1, 5), (0, 5), (0, 4), (1, 4), (1, 3), (0, 3), (0, 2), (1, 2), (1, 1), (0, 1), (0, 0), (1, 0))
 S0 = ((North, None, 1), (North, None, 2), (North, None, 3), (North, None, 4), (North, None, 5), (West, None, 6), (West, None, 7), (South, None, 8), (East, None, 9), (South, None, 10), (West, None, 11), (South, None, 12), (East, None, 13), (South, None, 14), (West, None, 15), (South, None, 16), (East, None, 17), (East, None, 0), )
 R0 = (16, 17, 0, -1, -1, -1, 15, 14, 1, -1, -1, -1, 12, 13, 2, -1, -1, -1, 11, 10, 3, -1, -1, -1, 8, 9, 4, -1, -1, -1, 7, 6, 5, -1, -1, -1)
@@ -2612,14 +2610,12 @@ def half(route, pos, cold, w, s):
             move(step)
             if extra:
                 move(extra)
-    return finish(pos, pending, due, paths, w)
+    return finish(pos, pending, due, paths, w, s)
 
 
-def finish(pos, pending, due, paths, w):
-    doses = 0
+def finish(pos, pending, due, paths, w, s):
     active = len(due)
     checks = 0
-    fertilizer = True
     while active:
         if checks == 0 and num_items(Items.Pumpkin) >= TARGET:
             return -1
@@ -2640,40 +2636,35 @@ def finish(pos, pending, due, paths, w):
                 move(look)
                 pos = target
             if active == 1:
-                return settle_last(target, w, doses)
+                return settle_last(target, w, s)
             if can_harvest():
                 due.pop(target)
                 active -= 1
                 continue
             if get_entity_type() == DEAD:
                 due[target] = place_stamped(w)
-            if fertilizer and active <= FORCE_COUNT and doses < FORCE_LIMIT:
-                if num_items(Items.Fertilizer) >= FERT_RESERVE:
-                    if num_items(Items.Pumpkin) < 199500000 and use_item(Items.Fertilizer):
-                        doses += 1
-                        if can_harvest():
-                            due.pop(target)
-                            active -= 1
-                            continue
-                        if get_entity_type() == DEAD:
-                            due[target] = place_stamped(w)
-                else:
-                    fertilizer = False
             rest.append(target)
         pending = rest
     return pos
 
 
-def settle_last(pos, w, doses):
+def settle_last(pos, w, s):
+    doses = 0
     until = get_time() + 0.12
     stopped = 0
+    reserve = 64
+    if s == 8:
+        reserve = 16
     while not can_harvest():
         if get_entity_type() == DEAD:
             plant(PUMPKIN)
             wet(w)
+            if doses < FORCE_LIMIT and num_items(Items.Fertilizer) >= reserve and num_items(Items.Pumpkin) < 199500000:
+                if use_item(Items.Fertilizer):
+                    doses += 1
             until = get_time() + 0.12
         if doses < FORCE_LIMIT and get_time() >= until:
-            if num_items(Items.Fertilizer) >= FERT_RESERVE and num_items(Items.Pumpkin) < 199500000:
+            if num_items(Items.Fertilizer) >= reserve and num_items(Items.Pumpkin) < 199500000:
                 if use_item(Items.Fertilizer):
                     doses += 1
             else:

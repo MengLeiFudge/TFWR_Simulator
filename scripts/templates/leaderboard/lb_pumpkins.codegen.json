@@ -92,9 +92,9 @@
     "scripts/templates/leaderboard/lb_pumpkins.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "1632e1be7073b6b48efa720e7e435c10a798e0a2ff74039b234973170d8318de",
+    "generator_sha256": "882760cc99c02b55ef0bf51f3820cc80b9cebb31bbc80e4716c858ea7ef6d3d4",
     "params_sha256": "47a9c33d131ab7824c33578544ccc47e60b8517e306753389a68ae4ab86621fb",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "a2e6df13393a7028d989a13fd8810c371ae4e7cde64ec6cc4504ef01c0d67342"
+    "output_sha256": "07d1e1cb052181b1e12e71c8a2dc8583cb7e68cf928f0fd7778e1fd87567101a"
   }
 }
