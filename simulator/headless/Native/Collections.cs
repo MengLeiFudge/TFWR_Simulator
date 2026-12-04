@@ -342,6 +342,8 @@ public sealed class BufferedCryptoRandom : System.Random
 
 	private static int instances;
 
+	internal static void ResetInstances() => instances = 0;
+
 	private readonly byte[] buffer;
 
 	private int position;

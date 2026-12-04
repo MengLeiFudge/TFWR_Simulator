@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Platforms;
 using UnityEngine;
 
@@ -34,12 +35,19 @@ public static class SimulatorCli
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
         if (args.Length == 0 || args[0] == "--help") { Console.WriteLine(SimulationOptions.Help); return 0; }
         SimulationOptions? options = null;
-        System.Text.Json.Nodes.JsonObject report;
+        JsonObject report;
+        var validation = Stopwatch.StartNew();
         try
         {
             options = SimulationOptions.Parse(args);
             GameVersionGuard.EnsureUpToDate();
-            report = options.Worker ? SimulationWorker.Run(options) : await SimulationSupervisor.Run(options);
+            if (options.Worker || options.WorkerBatch)
+            {
+                var worker = new SimulationWorker.Batch(options, validation.Elapsed.TotalSeconds);
+                if (options.WorkerBatch) return RunBatch(options, worker);
+                report = worker.Run(options.Seed);
+            }
+            else report = await SimulationSupervisor.Run(options);
         }
         catch (GameVersionMismatchException ex)
         {
@@ -70,9 +78,39 @@ public static class SimulatorCli
             report["error"] = $"Cannot write report: {ex.Message}";
             report["stop_reason"] = "report_write_error";
         }
-        Console.WriteLine(report.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine(report.ToJsonString(new JsonSerializerOptions {
+            WriteIndented = !args.Contains("--worker-batch", StringComparer.Ordinal)
+        }));
         if (report["reports"] is System.Text.Json.Nodes.JsonArray reports)
             return report["error"] != null || reports.Any(r => r?["error"] != null) ? 1 : 0;
         return report["error"] != null ? 1 : 0;
+    }
+
+    private static int RunBatch(SimulationOptions options, SimulationWorker.Batch worker)
+    {
+        bool failed = false;
+        foreach (int seed in options.Seeds)
+        {
+            JsonObject round;
+            try
+            {
+                round = worker.Run(seed);
+                if (options.SeedOutput(options.Output, seed) is string path)
+                    File.WriteAllText(path, round.ToJsonString() + "\n");
+            }
+            catch (Exception ex)
+            {
+                round = SimulationSupervisor.Failure(seed, "error", ex.ToString());
+            }
+            failed |= round["error"] != null;
+            // Long rounds amortize startup on their own. Recycle before allocating another large world.
+            bool recycle = options.RecycleSlowWorker && seed != options.Seeds[^1] &&
+                round["wall_phases"]?["execute"]?.GetValue<double>() > 1;
+            if (recycle) round["worker_recycle"] = true;
+            Console.WriteLine(round.ToJsonString());
+            Console.Out.Flush();
+            if (recycle) break;
+        }
+        return failed ? 1 : 0;
     }
 }

@@ -39,6 +39,8 @@ python3 simulator/headless/session.py scripts/leaderboard/lb_maze.py --leaderboa
 
 报告默认写入 `.codex/tmp/sessions/<榜单或脚本>-sample.json`，同名重跑会覆盖文件。加 `--no-output` 只打印摘要。`--run-seconds` 是每轮的游戏时间上限，默认 7200 秒。`first_7200_wall_seconds` 记录从命令开始到成功轮次累计达到 7200 游戏秒的现实秒数。报错或中止前尚未累计满 7200 游戏秒时，该字段为空。自动抽样按抽取顺序接收结果，同一批并行进程也能先计入已返回的连续轮次。
 
+固定样本和自动估计都将种子分到并行工作进程。每个进程串行运行至多 8 轮，复用资源和词法结果，每轮重新解析并建立独立世界。单轮执行超过 1 秒时主动更换进程，以控制长轮累积的运行开销。工作进程逐轮返回 JSON，遇到超时或异常退出时，已经收到的结果照常使用，剩余轮次在预算内重新分配。直接调试可用 `--worker-batch --seeds 1,2,3`，标准输出每行一份 JSON，预算按轮生效。
+
 每计入一轮就检查累计时长和轮数。结束后计算均值区间。结果可以乱序返回，统计按抽取顺序计入，避免较短轮次先进入均值。区间半宽为 Student t 临界值乘以标准误，标准误为单轮样本标准差除以轮数的平方根。按累计时长自动停采时，将置信区间的总错误概率按 `11 / ((n−1) × n)` 分配到可能停止的第 `n` 轮（`n ≥ 12`），权重总和为 1。报告用 `confidence_level` 和 `mean_ci_half_width_game_seconds` 给出采用的置信度与区间半宽。`mean_ci95_half_width_game_seconds` 另列 95% 区间半宽，便于读取和对照历史报告。遇到失败时保留已计入轮次并结束自动抽样，正式均值留空，保留成功轮的描述统计。长尾明显时应结合逐轮分布解读区间。模拟与实机的系统偏差通过同版实机对照衡量。
 
 `runs_with_warnings` 统计有已记录警告的轮数，逐轮 `detail[].warnings` 保留警告原文。检查模拟结果时同时核对这些警告和 `output_dropped`。缺料警告列出物品、请求量、实际库存、无人机、源码行与调用链。库存不足时游戏返回 `False`，本轮仍可能完成目标。
@@ -60,7 +62,7 @@ python3 simulator/headless/session.py scripts/leaderboard/lb_maze.py --leaderboa
 - 原版Tokenizer、Parser、AST和内置函数：游戏语言、模块导入、作用域、容器、错误和操作计费。不会把游戏脚本交给CPython执行。
 - 原版199t调度、纳秒事件、无人机状态及随机流；等待子机返回、取消子机和资源竞争沿用原版实现。
 - 地上作物、伴生、水肥、南瓜合并、仙人掌、恐龙、迷宫；地下生成、开采、爆炸、塌方、矿物、蘑菇、金字塔、扫雷和藏宝图。
-- 30个原版排行榜资源场景。原版对资源榜和Reset使用加密随机源；本工具默认启用同一类随机流，独立工作进程各抽一个种子，报告标记 `game_leaderboard_random`。给 `--seed` 或 `--seeds` 才改为按种子重放，报告标记 `seeded_leaderboard_screening`，该模式只用于同一随机下的配对筛选。
+- 30个原版排行榜资源场景。原版对资源榜和Reset使用加密随机源，本工具每轮重新抽取种子，报告标记 `game_leaderboard_random`。给 `--seed` 或 `--seeds` 才改为按种子重放，报告标记 `seeded_leaderboard_screening`，该模式只用于同一随机下的配对筛选。
 - 不模拟画面、音效、鼠标拾取或Steam成就到账。原版模拟内部的递归 `simulate/leaderboard_run` 保留警告行为；由CLI选择要模拟的脚本和场景。`tap` 保留模拟内计时，不发送外部点击。
 - 警告和错误以原版消息键报告，不载入游戏的中文本地化资源。图形变换只服务不影响机制的显示调用；不支持的拾取/加权动画求值明确抛错。世界生成内部异常也会使运行失败，不静默产出有效报告。
 - **启动版本一致性硬校验**：每次启动 `TFWRSimulator` 或 `session.py` 时都会即时计算本机已安装 `Core.dll` / `Utils.dll`（若已配置 `TFWR_GAME_ROOT`）的 SHA256，并与 `data/assets.json`、`Native/source.json` 及 `references/DecompiledSource/source-manifest.json` 比对；一旦不一致立即以 `game_version_mismatch` 中止并提示同步反编译、导出资源与重编译指令，不提供绕过参数。
@@ -76,12 +78,13 @@ python3 simulator/headless/session.py scripts/leaderboard/lb_maze.py --leaderboa
 | `game_seconds` | 模拟世界推进的游戏时间 | 计算资源产出速率、游戏任务及成就窗口 |
 | `efficiency.items.<资源>.net_change` | 本次实际入库净增长，消耗可以为负 | 扣除初始库存，保留运行材料消耗 |
 | `efficiency.items.<资源>.net_per_game_second` | 净增长除以实际游戏秒 | 连续产出对照和重置路线计价 |
-| 单seed报告的 `wall_seconds` | 工作进程开始到生成报告时的实际耗时，含资源加载、解析和模拟 | 观察执行器的本地计算开销 |
+| 单seed报告的 `wall_seconds` | 该轮从准备到生成报告时的实际耗时 | 观察执行器的本地计算开销 |
+| `wall_phases` | 校验、准备、执行、构造报告的实际耗时（秒） | 校验只在每个工作进程的首轮计入，进程启动与 JSON 写出可用外部时钟衡量 |
 | 性能对照中的 `command_seconds` | 外部计时器测得整条命令从启动到退出的实际耗时，含进程启动、报告输出和回收 | 衡量用户等待时间，比较完整命令速度 |
 
 `efficiency.elapsed_game_seconds`与`game_seconds`相同，计入本次初始化、执行、移动、成熟和同步。状态快照完整且时间大于0时，`efficiency.valid=true`；错误、中途打断导致不完整状态或零时间时，速率为null。正常到达游戏窗口、或在调度步之间到达墙钟预算，可以报告已观测到的平均速率。该标记只说明速率可以计算，不证明批量生产已经结算，也不代表允许部署。运行中购买科技时，整段平均速率不能当作升级后稳定速率。重置路线的投资比较见[科技路线计价](../../docs/leaderboards/README.md#重置榜的科技路线计价)。
 
-`command_seconds`由外部性能采样记录，不是单seed CLI的固定输出字段；多seed报告顶层的 `wall_seconds` 表示整批实际耗时，子报告仍表示各工作进程耗时。这些时间不相加。例如20游戏秒、1.391工作进程秒、1.706命令秒，表示约1.706秒现实时间算完20秒游戏过程；按命令计约11.7倍游戏速度。
+`command_seconds` 由外部性能采样记录。多seed报告顶层的 `wall_seconds` 表示整批实际耗时，子报告表示各轮耗时。并行时各轮耗时可以重叠。例如20游戏秒、1.391单轮秒、1.706命令秒，表示约1.706秒现实时间算完20秒游戏过程，按命令计约11.7倍游戏速度。
 
 - `finished`：脚本正常结束。`goal_reached` 另行判断库存/科技目标。
 - `game_time_limit`、`wall_time_limit`、`api_call_limit`、`node_limit`：预算耗尽，不能标作完整任务成功。

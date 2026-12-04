@@ -24,7 +24,9 @@ public class Workspace
 {
     public Dictionary<string, CodeWindow> codeWindows = new(StringComparer.Ordinal);
     public Dictionary<string, string> SourceHashes { get; } = new();
-    public Node Load(string entry)
+    public sealed record Source(string Text, string Hash, Token[] Tokens);
+
+    public Node Load(string entry, Dictionary<string, Source> sources = null)
     {
         string folder = Path.GetDirectoryName(entry);
         string name = Path.GetFileNameWithoutExtension(entry);
@@ -35,11 +37,16 @@ public class Workspace
             if (module is "__builtins__" or "builtins" || codeWindows.ContainsKey(module)) continue;
             if (module != name && !System.Text.RegularExpressions.Regex.IsMatch(module, @"^[a-zA-Z_]\w*$")) throw new ArgumentException($"Invalid game module: {module}");
             string path = Path.Combine(folder, module + ".py");
-            byte[] bytes = File.ReadAllBytes(path);
-            var window = new CodeWindow { fileName = module, SourcePath = path, CodeInput = new CodeInput { text = System.Text.Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF').Replace("\r\n", "\n") } };
+            if (sources == null || !sources.TryGetValue(path, out var source))
+            {
+                byte[] bytes = File.ReadAllBytes(path);
+                string text = System.Text.Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF').Replace("\r\n", "\n");
+                source = new Source(text, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)), null);
+            }
+            var window = new CodeWindow { fileName = module, SourcePath = path, CodeInput = new CodeInput { text = source.Text } };
             codeWindows.Add(module, window);
-            window.Parse();
-            SourceHashes[path] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
+            window.Parse(source.Tokens, tokens => { if (sources != null) sources[path] = source with { Tokens = tokens }; });
+            SourceHashes[path] = source.Hash;
             foreach (string imported in window.Imports) queue.Enqueue(imported);
         }
         return codeWindows[name].Parse();
@@ -66,12 +73,23 @@ public class CodeWindow {
     public CodeInput CodeInput=new();
     public Dictionary<string,FunctionNode> parsedFunctions=new();
     private Program program;
-    public Node Parse() {
+    public Node Parse(Token[] cachedTokens = null, Action<Token[]> saveTokens = null) {
         if (program == null)
         {
             try
             {
-                Tokenizer.Tokenize(CodeInput.text, out var stream);
+                TokenStream stream;
+                if (cachedTokens == null)
+                {
+                    Tokenizer.Tokenize(CodeInput.text, out stream);
+                    saveTokens?.Invoke(stream.ToList().ToArray());
+                }
+                else
+                {
+                    // Parser consumes its stream. The cache only retains lexical tokens, never runtime nodes.
+                    stream = new TokenStream();
+                    foreach (var token in cachedTokens) stream.Add(token);
+                }
                 program = Parser.Parse(stream, this);
                 program.syntaxTree.CheckForNonsensicalCode();
             }

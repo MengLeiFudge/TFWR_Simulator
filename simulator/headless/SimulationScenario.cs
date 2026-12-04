@@ -144,7 +144,7 @@ public sealed class SimulationScenario
     {
         var board = Leaderboard;
         // 排行榜默认用加密随机，同游戏无法据种子预测；seeded仅供同一随机的配对筛选。
-        var sim = new Simulation(runner, board != null && board.dlc == EDlcType.None ? EDlcMask.None : EDlcMask.All, UnlockStrings, Items,
+        var sim = new Simulation(runner, board != null && board.dlc == EDlcType.None ? EDlcMask.None : EDlcMask.All, UnlockStrings, new ItemBlock(Items),
             board?.leaderboardName ?? "", board?.steamLeaderboardName ?? "", board?.leaderboardType ?? LeaderboardType.simulation,
             board?.fullyGenerateUnderground ?? true, seed, worldSizeOverride: size == 0 ? default : new Vector2Int(size, size),
             whitelistedGroundFeatureUnlocks: board?.whitelistedGroundFeatureUnlocks,

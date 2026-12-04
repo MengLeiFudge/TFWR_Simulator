@@ -1,12 +1,13 @@
 """用完整模拟轮次估计单轮期望时间。"""
 import argparse
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
+from queue import Empty, Queue
 import re
 import secrets
 import statistics
@@ -184,110 +185,128 @@ def ensure_game_version_current(root, assembly):
         )
 
 
-def runbatch(root, assemblies, script, args, count, seeds, output):
-    command = [args.dotnet, str(assemblies), str(script), '--jobs', str(count)]
-    if seeds:
-        command += ['--seeds', ','.join(str(seed) for seed in seeds)]
-    command += ['--seconds', f'{args.run_seconds:g}', '--wall-seconds', f'{args.wall_seconds:g}',
-                '--max-api-calls', str(args.max_api_calls), '--max-nodes', str(args.max_nodes), '--json', output]
-    command.extend(args.extra)
-    started = time.monotonic()
-    process = subprocess.run(command, cwd=root, capture_output=True, text=True, encoding='utf-8-sig',
-                             timeout=args.wall_seconds * 2 + 60,
-                             creationflags=BACKGROUND_WORKER_FLAGS)
-    elapsed = time.monotonic() - started
-    path = root / output
-    if not path.is_file():
-        raise SystemExit(f'模拟器执行失败（{elapsed:.1f}秒）：{process.stdout[-800:]}{process.stderr[-800:]}')
-    report = json.loads(path.read_text(encoding='utf-8-sig'))
-    reports = report.get('reports', [report])
-    if len(reports) != count or any('seed' not in row for row in reports):
-        raise SystemExit(f'模拟器未返回 {count} 轮报告：{process.stdout[-800:]}{process.stderr[-800:]}')
-    return reports, elapsed
-
-
-def fixed_reports(root, assemblies, script, args, temp_root):
-    remaining = args.sample_runs or DEFAULT_FIXED_SAMPLE_RUNS
+def sample_reports(root, assemblies, script, args, temp_root):
+    remaining = None if args.adaptive else args.sample_runs or DEFAULT_FIXED_SAMPLE_RUNS
     seed = args.seed_start if args.seed_start is not None else (None if args.board else 1)
-    while remaining:
-        count = min(args.jobs, remaining, 64)
-        seeds = list(range(seed, seed + count)) if seed is not None else []
-        if seed is not None:
-            seed += count
-        with tempfile.TemporaryDirectory(prefix='batch-', dir=temp_root) as directory:
-            yield runbatch(root, assemblies, script, args, count, seeds, str(Path(directory) / 'report.json'))
-        remaining -= count
-
-
-def adaptive_reports(root, assemblies, script, args):
-    command = [args.dotnet, str(assemblies), str(script), '--worker',
+    explicit = args.explicit_seeds
+    random_mode = 'game' if args.board and seed is None and explicit is None else 'seeded'
+    command = [args.dotnet, str(assemblies), str(script), '--worker-batch', '--recycle-slow-worker',
                '--seconds', f'{args.run_seconds:g}', '--wall-seconds', f'{args.wall_seconds:g}',
                '--max-api-calls', str(args.max_api_calls), '--max-nodes', str(args.max_nodes)]
     if '--leaderboard-random' not in args.extra:
-        command += ['--leaderboard-random', 'game']
+        command += ['--leaderboard-random', random_mode]
+    active = {}
     lock = Lock()
-    active = set()
     stopped = False
-
-    def run_one(seed):
-        extra = args.extra.copy()
-        for option in ('--trace', '--hot-spots', '--json', '--output'):
-            if option in extra:
-                index = extra.index(option) + 1
-                if index < len(extra):
-                    path = Path(extra[index])
-                    extra[index] = str(path.with_name(f'{path.stem}.seed-{seed}{path.suffix}'))
-        argv = [*command, '--seed', str(seed), *extra]
-        with lock:
-            if stopped:
-                return None
-            process = subprocess.Popen(argv, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                       text=True, encoding='utf-8-sig', creationflags=BACKGROUND_WORKER_FLAGS)
-            active.add(process)
-        try:
-            try:
-                output, errors = process.communicate(timeout=args.wall_seconds + 1)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.communicate()
-                return {'seed': seed, 'stop_reason': 'hard_timeout', 'error': '模拟进程超过单轮墙钟上限'}
-            try:
-                report = json.loads(output)
-            except ValueError:
-                return {'seed': seed, 'stop_reason': 'worker_error', 'error': (output + errors)[-800:]}
-            report.setdefault('seed', seed)
-            return report
-        finally:
-            with lock:
-                active.remove(process)
-
+    packets = Queue()
+    drawn = set()
     last = time.monotonic()
-    pending = {}
-    ready = {}
-    submitted = taken = 0
+
+    def run_chunk(chunk):
+        # Each completed frame survives a crashed worker. The failed seed is recorded once,
+        # and a fresh worker takes only the unstarted tail.
+        next_run = 0
+        while next_run < len(chunk):
+            seeds = ','.join(str(value) for _, value in chunk[next_run:])
+            with tempfile.TemporaryFile(dir=temp_root) as errors:
+                with lock:
+                    if stopped:
+                        return
+                    with_args = [*command, '--seeds', seeds, *args.extra]
+                    process = subprocess.Popen(with_args, cwd=root, stdout=subprocess.PIPE, stderr=errors,
+                                               text=True, encoding='utf-8-sig', creationflags=BACKGROUND_WORKER_FLAGS)
+                    status = [time.monotonic() + args.wall_seconds + 1, False]
+                    active[process] = status
+                failure = None
+                recycle = False
+                try:
+                    for line in process.stdout:
+                        try:
+                            data = json.loads(line)
+                            if not isinstance(data, dict):
+                                raise ValueError('工作进程报告不是 JSON 对象')
+                            if 'seed' not in data and data.get('error') and next_run == 0:
+                                for index, value in chunk:
+                                    packets.put((index, {**data, 'seed': value}))
+                                return
+                            index, value = chunk[next_run]
+                            if data.get('seed') != value:
+                                raise ValueError('工作进程报告的 seed 与提交顺序不一致')
+                        except (ValueError, IndexError) as error:
+                            failure = str(error)
+                            break
+                        next_run += 1
+                        with lock:
+                            status[0] = time.monotonic() + args.wall_seconds + 1
+                        recycle = data.pop('worker_recycle', False)
+                        packets.put((index, data))
+                        if recycle:
+                            break
+                finally:
+                    with lock:
+                        active.pop(process)
+                        if process.poll() is None:
+                            process.kill()
+                    process.stdout.close()
+                    process.wait()
+                if not recycle and next_run < len(chunk):
+                    errors.seek(max(0, errors.seek(0, os.SEEK_END) - 800))
+                    detail = errors.read().decode('utf-8', errors='replace').strip()
+                    index, value = chunk[next_run]
+                    packets.put((index, {'seed': value, 'stop_reason': 'hard_timeout' if status[1] else 'worker_error',
+                                         'error': failure or detail or '工作进程未返回完整轮次'}))
+                    next_run += 1
+
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         try:
-            while True:
-                while len(pending) < args.jobs and submitted - taken < 2 * args.jobs:
-                    future = pool.submit(run_one, secrets.randbelow(2_147_483_647))
-                    pending[future] = submitted
-                    submitted += 1
-                if taken not in ready:
-                    completed, _ = wait(pending, return_when=FIRST_COMPLETED)
-                    for future in completed:
-                        ready[pending.pop(future)] = future.result()
-                    continue
-                # 先跑完的短轮可能更快。按抽取顺序计入可避免完成顺序改变样本。
-                report = ready.pop(taken)
-                taken += 1
-                now = time.monotonic()
-                yield [report], now - last
-                last = now
+            while remaining is None or remaining > 0:
+                count = args.jobs * 8 if remaining is None else min(remaining, args.jobs * 8)
+                seeds = []
+                for _ in range(count):
+                    if explicit is not None:
+                        value = next(explicit)
+                    elif seed is not None:
+                        value = seed
+                        seed += 1
+                    else:
+                        value = secrets.randbelow(2_147_483_647)
+                        while value in drawn:
+                            value = secrets.randbelow(2_147_483_647)
+                        drawn.add(value)
+                    seeds.append(value)
+                assignments = list(enumerate(seeds))
+                lanes = min(args.jobs, count)
+                workers = [pool.submit(run_chunk, assignments[i::lanes]) for i in range(lanes)]
+                ready = {}
+                for i in range(count):
+                    while i not in ready:
+                        try:
+                            index, report = packets.get(timeout=0.1)
+                            ready[index] = report
+                        except Empty:
+                            for worker in workers:
+                                if worker.done():
+                                    worker.result()
+                        with lock:
+                            now = time.monotonic()
+                            for process, status in active.items():
+                                if status[0] <= now and process.poll() is None:
+                                    status[1] = True
+                                    process.kill()
+                    now = time.monotonic()
+                    # Count results in draw order even when short rounds complete first.
+                    yield [ready.pop(i)], now - last
+                    last = now
+                for worker in workers:
+                    worker.result()
+                if remaining is not None:
+                    remaining -= count
         finally:
             with lock:
                 stopped = True
                 for process in active:
-                    process.kill()
+                    if process.poll() is None:
+                        process.kill()
 
 
 def main():
@@ -310,7 +329,7 @@ def main():
     parser.add_argument('--no-output', action='store_true', help='只在标准输出打印结论，不写报告文件')
     args = parser.parse_args()
     cpu_count = getattr(os, 'process_cpu_count', os.cpu_count)
-    args.jobs = cpu_count() or 1
+    args.jobs = min(cpu_count() or 1, int(os.environ.get('PI_HEAVY_WORKERS', '64')), 64)
     if args.sample_runs is not None and args.sample_runs < 1:
         parser.error('--sample-runs 须为正整数')
     root = Path(__file__).resolve().parents[2]
@@ -344,9 +363,25 @@ def main():
     args.board = board
     if adaptive and {'--seed', '--seeds'}.intersection(args.extra):
         parser.error('固定种子筛选请使用 --seed-start 或显式指定 --sample-runs')
-    if {'--jobs', '--worker'}.intersection(args.extra):
+    if {'--jobs', '--worker', '--worker-batch', '--recycle-slow-worker'}.intersection(args.extra):
         parser.error('抽样器自行分配工作进程')
-    stream = adaptive_reports(root, assemblies, script, args) if adaptive else fixed_reports(root, assemblies, script, args, temp_root)
+    args.adaptive = adaptive
+    args.explicit_seeds = None
+    seed_options = [i for i, flag in enumerate(args.extra) if flag in ('--seed', '--seeds')]
+    if seed_options:
+        if len(seed_options) != 1 or args.seed_start is not None:
+            parser.error('固定抽样只能指定一份 seed 清单')
+        index = seed_options[0]
+        try:
+            seeds = [int(value) for value in args.extra[index + 1].split(',')]
+        except (IndexError, ValueError):
+            parser.error('seed 清单必须由非负整数组成')
+        if (len(seeds) != (args.sample_runs or DEFAULT_FIXED_SAMPLE_RUNS) or len(set(seeds)) != len(seeds)
+                or any(value < 0 or value >= 2**31 for value in seeds)):
+            parser.error('seed 清单必须与抽样轮数一致，且为互异的非负 32 位整数')
+        args.explicit_seeds = iter(seeds)
+        del args.extra[index:index + 2]
+    stream = sample_reports(root, assemblies, script, args, temp_root)
     confidence = ADAPTIVE_CONFIDENCE_LEVEL if adaptive else FIXED_CONFIDENCE_LEVEL
     runs = []
     times = []
@@ -376,7 +411,7 @@ def main():
                 elif reason is None:
                     reason = (f"seed={report.get('seed')} stop_reason={report.get('stop_reason')} "
                               f"error={report.get('error')}")
-            if not adaptive or len(runs) % args.jobs == 0:
+            if len(runs) % args.jobs == 0:
                 print(f'模拟墙钟={wall:.1f}秒 已抽样={len(runs)}轮 累计={total:.1f}游戏秒', file=sys.stderr)
             if not adaptive:
                 continue

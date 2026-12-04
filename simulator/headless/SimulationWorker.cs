@@ -4,27 +4,60 @@ using System.Text.Json.Nodes;
 
 public static class SimulationWorker
 {
-    /// <summary>在独立工作进程中执行脚本，按实际初始状态和已推进时间生成报告。</summary>
-    /// <param name="options">已校验的输入与有限预算。</param>
-    /// <returns>状态、源码依据及观测速率；不完整快照或零时间不提供有效速率。</returns>
-    public static JsonObject Run(SimulationOptions options)
+    public sealed class Batch(SimulationOptions options, double validationSeconds)
     {
-        var watch = Stopwatch.StartNew();
-        string dataPath = Path.Combine(AppContext.BaseDirectory, "data", "assets.json");
-        AssetLoader.Load(dataPath);
-        var workspace = MainSim.Inst.workspace;
-        Node syntax = workspace.Load(options.Script);
-        if (new[] { options.Output, options.Trace, options.HotSpots }.Any(path => path != null && workspace.SourceHashes.ContainsKey(path)))
-            throw new ArgumentException("Diagnostic outputs cannot overwrite a source module");
-        if (options.SyntaxOnly)
-            return JsonSerializer.SerializeToNode(new { backend = "csharp-native", stop_reason = "syntax_valid", script = options.Script,
-                dependencies = workspace.SourceHashes, wall_seconds = watch.Elapsed.TotalSeconds, error = (string?)null })!.AsObject();
-        var scenario = SimulationScenario.Load(options.Scenario, options.Preset, options.Leaderboard, options.Save, options.Items, options.Unlocks);
+        private readonly Dictionary<string, Workspace.Source> sources = new(StringComparer.Ordinal);
+        private SimulationScenario? scenario;
+        private string? assemblyHash;
+        private string? resourcesHash;
+        private bool first = true;
+
+        public JsonObject Run(int seed)
+        {
+            var watch = Stopwatch.StartNew();
+            double validation = first ? validationSeconds : 0;
+            first = false;
+            if (assemblyHash == null)
+            {
+                string dataPath = Path.Combine(AppContext.BaseDirectory, "data", "assets.json");
+                AssetLoader.Load(dataPath);
+                resourcesHash = Hash(dataPath);
+                assemblyHash = Hash(typeof(SimulationWorker).Assembly.Location);
+            }
+
+            // Only assets, text and tokens persist. The game mutates syntax nodes while executing.
+            MainSim.Inst = new MainSim();
+            Achievements.Unlocked.Clear();
+            GroundData.defaultGround = default;
+            BufferedCryptoRandom.ResetInstances();
+            var workspace = MainSim.Inst.workspace;
+            Node syntax = workspace.Load(options.Script, options.WorkerBatch ? sources : null);
+            string? output = options.SeedOutput(options.Output, seed);
+            string? trace = options.SeedOutput(options.Trace, seed);
+            string? profile = options.SeedOutput(options.HotSpots, seed);
+            if (new[] { options.Output, options.Trace, options.HotSpots, output, trace, profile }
+                .Any(path => path != null && workspace.SourceHashes.ContainsKey(path)))
+                throw new ArgumentException("Diagnostic outputs cannot overwrite a source module");
+            if (options.SyntaxOnly)
+                return JsonSerializer.SerializeToNode(new { backend = "csharp-native", stop_reason = "syntax_valid", script = options.Script,
+                    dependencies = workspace.SourceHashes, wall_seconds = watch.Elapsed.TotalSeconds, error = (string?)null })!.AsObject();
+            scenario ??= SimulationScenario.Load(options.Scenario, options.Preset, options.Leaderboard, options.Save, options.Items, options.Unlocks);
+            return RunRound(options, seed, watch, validation, scenario, syntax, workspace, assemblyHash, resourcesHash!, trace, profile);
+        }
+
+        private static string Hash(string path) => Convert.ToHexStringLower(
+            System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path)));
+    }
+
+    private static JsonObject RunRound(SimulationOptions options, int seed, Stopwatch watch, double validation,
+        SimulationScenario scenario, Node syntax, Workspace workspace, string assemblyHash, string resourcesHash,
+        string? trace, string? profile)
+    {
         double[] initial = (double[])scenario.Items.items.Clone();
         var runner = new HeadlessRunner();
-        using var monitor = new SimulationMonitor(watch, options.WallSeconds, options.MaxCalls, options.MaxNodes, options.Trace, options.HotSpots);
+        using var monitor = new SimulationMonitor(watch, options.WallSeconds, options.MaxCalls, options.MaxNodes, trace, profile);
         SimulationMonitor.Current = monitor;
-        var sim = scenario.Create(runner, options.Seed, options.Size, options.LeaderboardRandom == "seeded");
+        var sim = scenario.Create(runner, seed, options.Size, options.LeaderboardRandom == "seeded");
         var farm = sim.farm;
         var initialState = new
         {
@@ -33,6 +66,7 @@ public static class SimulationWorker
             items = ResourceManager.GetAllItems().ToDictionary(x => x.itemName, x => initial[x.itemId])
         };
         var execution = new Execution(sim, syntax, 1);
+        double prepared = watch.Elapsed.TotalSeconds;
         sim.StartProgramExecution(execution);
         var goal = Duration.FromSeconds(options.GameSeconds);
         object gate = new();
@@ -53,6 +87,7 @@ public static class SimulationWorker
             }
         }
         catch (Exception ex) { internalError = ex.ToString(); }
+        double executed = watch.Elapsed.TotalSeconds;
         string? error = monitor.LimitReason != null ? null : internalError ?? runner.Logger.Error;
         string reason = monitor.LimitReason ?? (error != null ? "error" : !sim.IsExecuting() ? "finished" : sim.CurrentTime >= goal ? "game_time_limit" : sim.Paused ? "paused" : "wall_time_limit");
         bool stateComplete = error == null && monitor.LimitReason == null;
@@ -65,7 +100,7 @@ public static class SimulationWorker
         var report = new
         {
             schema_version = 1, backend = "csharp-native", kind = "local_prediction",
-            script = options.Script, seed = options.Seed, preset = scenario.Preset,
+            script = options.Script, seed, preset = scenario.Preset,
             leaderboard = scenario.Leaderboard?.leaderboardName,
             random_mode = scenario.Leaderboard == null ? "seeded_simulate" : options.LeaderboardRandom == "game" ? "game_leaderboard_random" : "seeded_leaderboard_screening",
             dependencies = workspace.SourceHashes, input_hashes = scenario.InputHashes,
@@ -78,15 +113,15 @@ public static class SimulationWorker
                 unlock = scenario.Leaderboard.leaderboardType != LeaderboardType.reset ? null
                     : scenario.Leaderboard.dlc == Platforms.EDlcType.Mining ? "underground_leaderboard" : "leaderboard"
             },
-            assembly_sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(typeof(SimulationWorker).Assembly.Location))),
-            resources_sha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(dataPath))),
+            assembly_sha256 = assemblyHash, resources_sha256 = resourcesHash,
             initial_state = initialState,
             stop_reason = reason, state_complete = stateComplete,
             goal_reached = scenario.GoalReached(farm),
             game_seconds = sim.CurrentTime.Seconds, nanoseconds = sim.CurrentTime.nanoseconds,
+            world_nanoseconds = sim.CurrentTime.nanoseconds,
             wall_seconds = watch.Elapsed.TotalSeconds, steps, interpreter_nodes = monitor.NodeCount,
             api_calls = monitor.Calls, api_ticks = monitor.ApiTicks, total_calls = monitor.CallCount,
-            hot_spots = options.HotSpots,
+            hot_spots = profile,
             inventory, net_inventory = net,
             efficiency = new
             {
@@ -109,6 +144,12 @@ public static class SimulationWorker
             limits = new { game_seconds = options.GameSeconds, wall_seconds = options.WallSeconds, api_calls = options.MaxCalls, nodes = options.MaxNodes },
             achievement_verification = "not_recorded"
         };
-        return JsonSerializer.SerializeToNode(report)!.AsObject();
+        var result = JsonSerializer.SerializeToNode(report)!.AsObject();
+        result["wall_phases"] = new JsonObject
+        {
+            ["validation"] = validation, ["prepare"] = prepared, ["execute"] = executed - prepared,
+            ["report"] = watch.Elapsed.TotalSeconds - executed
+        };
+        return result;
     }
 }

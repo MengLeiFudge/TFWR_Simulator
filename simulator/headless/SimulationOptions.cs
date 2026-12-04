@@ -14,6 +14,8 @@ public sealed class SimulationOptions
     public long MaxCalls { get; private set; } = 2_000_000;
     public long MaxNodes { get; private set; } = 50_000_000;
     public bool Worker { get; private set; }
+    public bool WorkerBatch { get; private set; }
+    public bool RecycleSlowWorker { get; private set; }
     public bool SyntaxOnly { get; private set; }
     public string? Preset { get; private set; }
     public string? Scenario { get; private set; }
@@ -37,6 +39,7 @@ public sealed class SimulationOptions
           --seed 1                用种子1跑一轮，排行榜据此重放随机
           --seeds 1,2,3           用种子1到3各跑一轮，默认按核数并行
           --jobs 8                并行轮数；只给jobs时按游戏方式随机取8个种子
+          --worker-batch          单进程按输入顺序执行 --seeds，stdout 逐轮输出 JSONL
           --seconds 30            游戏时间上限（别名 --game-seconds）
           --wall-seconds 10       墙钟上限，最大600秒（别名 --timeout）
           --max-api-calls 2000000 内置函数调用上限
@@ -61,6 +64,8 @@ public sealed class SimulationOptions
             string option = args[i] switch { "--game-seconds" => "--seconds", "--timeout" => "--wall-seconds", "--output" => "--json", _ => args[i] };
             if (option is not ("--item" or "--unlock") && !seen.Add(option)) throw new ArgumentException($"Repeated option: {option}");
             if (option == "--worker") { result.Worker = true; continue; }
+            if (option == "--worker-batch") { result.WorkerBatch = true; continue; }
+            if (option == "--recycle-slow-worker") { result.RecycleSlowWorker = true; continue; }
             if (option == "--syntax-only") { result.SyntaxOnly = true; continue; }
             if (++i >= args.Length) throw new ArgumentException($"Missing value: {option}");
             string value = args[i];
@@ -118,6 +123,10 @@ public sealed class SimulationOptions
             || !double.IsFinite(result.GameSeconds) || result.GameSeconds <= 0 || result.GameSeconds > 86400
             || !double.IsFinite(result.WallSeconds) || result.WallSeconds <= 0 || result.WallSeconds > 600)
             throw new ArgumentException("Invalid seed or simulation budget");
+        if (result.WorkerBatch && (result.Worker || !seen.Contains("--seeds") || result.SyntaxOnly || seen.Contains("--jobs")))
+            throw new ArgumentException("Worker batch requires --seeds and excludes --worker, --syntax-only and --jobs");
+        if (result.RecycleSlowWorker && !result.WorkerBatch)
+            throw new ArgumentException("Worker recycling requires --worker-batch");
         if (result.Save != null && result.Preset != null) throw new ArgumentException("Use save or preset, not both");
         var inputs = new[] { result.Script, result.Scenario, result.Save }.Where(p => p != null).ToArray();
         var outputs = new[] { result.Output, result.Trace, result.HotSpots }.Where(p => p != null).ToArray();
@@ -129,21 +138,24 @@ public sealed class SimulationOptions
         return result;
     }
 
-    public IEnumerable<string> WorkerArguments(int seed, double seconds)
+    public IEnumerable<string> WorkerArguments(int[] seeds, double seconds)
     {
-        yield return Script; yield return "--worker";
+        bool batch = seeds.Length > 1;
+        yield return Script;
+        yield return batch ? "--worker-batch" : "--worker";
+        if (batch) yield return "--recycle-slow-worker";
         foreach (var pair in new (string name, string? value)[] {
-            ("--seed",seed.ToString()), ("--wall-seconds",seconds.ToString("R",CultureInfo.InvariantCulture)),
+            (batch ? "--seeds" : "--seed", string.Join(',', seeds)), ("--wall-seconds",seconds.ToString("R",CultureInfo.InvariantCulture)),
             ("--seconds",GameSeconds.ToString("R",CultureInfo.InvariantCulture)), ("--max-api-calls",MaxCalls.ToString()),
             ("--max-nodes",MaxNodes.ToString()), ("--size",Size.ToString()), ("--preset",Preset),
             ("--scenario",Scenario), ("--leaderboard",Leaderboard), ("--leaderboard-random",LeaderboardRandom), ("--save",Save),
-            ("--trace",SeedOutput(Trace, seed)), ("--hot-spots",SeedOutput(HotSpots, seed)) })
+            ("--trace",batch ? Trace : SeedOutput(Trace, seeds[0])), ("--hot-spots",batch ? HotSpots : SeedOutput(HotSpots, seeds[0])) })
             if (pair.value != null) { yield return pair.name; yield return pair.value; }
         foreach (var item in Items) { yield return "--item"; yield return $"{item.Key}={item.Value.ToString("R",CultureInfo.InvariantCulture)}"; }
         foreach (var unlock in Unlocks) { yield return "--unlock"; yield return $"{unlock.Key}={unlock.Value}"; }
         if (SyntaxOnly) yield return "--syntax-only";
     }
-    private string? SeedOutput(string? path, int seed) => path == null || Seeds.Length == 1 ? path
+    public string? SeedOutput(string? path, int seed) => path == null || Worker || (!WorkerBatch && Seeds.Length == 1) ? path
         : Path.Combine(Path.GetDirectoryName(path)!, $"{Path.GetFileNameWithoutExtension(path)}.seed-{seed}{Path.GetExtension(path)}");
     private static int Int(string value) => int.Parse(value, CultureInfo.InvariantCulture);
     private static double Double(string value) => double.Parse(value, CultureInfo.InvariantCulture);
