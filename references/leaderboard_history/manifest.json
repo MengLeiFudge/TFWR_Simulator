@@ -1340,6 +1340,15 @@
           "commit": "f278b2b",
           "time_tag": "本地随机 26:51.031",
           "message": "优化：小图恐龙方向表、分带追果与分区伴生供料（替换为 u9g 适配基线前归档）"
+        },
+        {
+          "file": "20261204_v47_sim_18m55.832s_a514ae4.py",
+          "path": "references/leaderboard_history/lb_fastest_reset/20261204_v47_sim_18m55.832s_a514ae4.py",
+          "date": "2026-12-04",
+          "commit": "a514ae4",
+          "time_tag": "本地游戏随机 18:55.832（12/12）",
+          "message": "优化：本地适配u9g快速重置强基线至18分55秒",
+          "sha256": "d18be109ca70998560cfaa0a39eab86e5f9949ace333c68453e3fbbf85b81c72"
         }
       ],
       "rejected": [
@@ -6461,6 +6470,7 @@
     "lb_dinosaur:ead31f5": "references/leaderboard_history/lb_dinosaur/20261112_v14_ead31f5.py",
     "lb_dinosaur:996beaf": "references/leaderboard_history/lb_dinosaur/20261126_v15_10m37.741s_996beaf.py",
     "lb_fastest_reset:cb9a63d7": "scripts/leaderboard/lb_fastest_reset.py",
+    "lb_fastest_reset:a514ae4": "references/leaderboard_history/lb_fastest_reset/20261204_v47_sim_18m55.832s_a514ae4.py",
     "lb_fastest_reset:11cf02d": "references/leaderboard_history/lb_fastest_reset/20261130_v45_sim_27m02.921s_11cf02d.py",
     "lb_fastest_reset:5b9ac6d": "references/leaderboard_history/lb_fastest_reset/20261125_v44_real_27m05.106s_5b9ac6d.py",
     "lb_fastest_reset:5bf0cea6": "references/leaderboard_history/lb_fastest_reset/20260418_v01_5bf0cea6.py",
