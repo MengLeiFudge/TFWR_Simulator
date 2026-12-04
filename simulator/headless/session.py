@@ -23,6 +23,9 @@ MIN_SAMPLE_RUNS = 12
 ADAPTIVE_CONFIDENCE_LEVEL = 0.99
 FIXED_CONFIDENCE_LEVEL = 0.95
 DEFAULT_FIXED_SAMPLE_RUNS = 30
+COMPARISON_ENVIRONMENT = ('backend', 'preset', 'leaderboard', 'random_mode', 'input_hashes',
+                          'initial_state', 'goal', 'leaderboard_goal', 'leaderboard_has_overrides',
+                          'assembly_sha256', 'resources_sha256', 'game_build_id', 'game_assemblies', 'limits')
 BACKGROUND_WORKER_FLAGS = (getattr(subprocess, 'CREATE_NO_WINDOW', 0) |
                            getattr(subprocess, 'BELOW_NORMAL_PRIORITY_CLASS', 0))
 
@@ -390,18 +393,37 @@ def main():
 
     reason = None
     modes = set()
+    provenance = None
+    environment_error = None
     with closing(stream) as reports_stream:
         for reports, elapsed in reports_stream:
             wall += elapsed
             for report in reports:
+                if 'initial_state' in report:
+                    context = {
+                        'environment': {key: report[key] for key in COMPARISON_ENVIRONMENT},
+                        'script_sha256': report['dependencies'][report['script']],
+                        'dependencies': report['dependencies'],
+                        'diagnostics': report['diagnostics'],
+                        'counterfactual': report['counterfactual'],
+                        'counterfactual_rules': report.get('counterfactual_rules', {}),
+                    }
+                    if provenance is None:
+                        provenance = context
+                    elif context != provenance:
+                        environment_error = f"seed={report['seed']} 的脚本或运行环境在抽样期间变化"
+                        reason = environment_error
                 reached = report.get('goal_reached') is True and report.get('stop_reason') == 'finished'
                 runs.append({'seed': report.get('seed'), 'game_seconds': report.get('game_seconds'),
                              'goal_reached': reached, 'stop_reason': report.get('stop_reason'),
                              'random_mode': report.get('random_mode'),
                              'error': report.get('error'),
                              'warnings': [m for m in report.get('messages', []) if m.startswith('Warning: ')],
-                             'output_dropped': report.get('output_dropped', 0)})
-                modes.add(report.get('random_mode'))
+                             'output_dropped': report.get('output_dropped', 0),
+                             **{key: report[key] for key in ('state_complete', 'world_nanoseconds', 'wall_phases',
+                                                           'phases', 'checkpoints', 'counterfactual_hits') if key in report}})
+                if report.get('random_mode') is not None:
+                    modes.add(report['random_mode'])
                 if reached:
                     times.append(report['game_seconds'])
                     total += times[-1]
@@ -456,7 +478,8 @@ def main():
         'mean_ci95_half_width_game_seconds': margin95,
         'min_game_seconds': min(times) if times else None, 'max_game_seconds': max(times) if times else None,
         'mean_clock': clocktext(mean) if valid and mean is not None else None,
-        'wall_seconds': round(wall, 2), 'detail': runs}
+        'wall_seconds': round(wall, 2), 'environment_error': environment_error, 'detail': runs,
+        **(provenance or {})}
     if args.output:
         path = args.output if args.output.is_absolute() else root / args.output
         path.parent.mkdir(parents=True, exist_ok=True)

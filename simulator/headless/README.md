@@ -41,6 +41,18 @@ python3 simulator/headless/session.py scripts/leaderboard/lb_maze.py --leaderboa
 
 固定样本和自动估计都将种子分到并行工作进程。每个进程串行运行至多 8 轮，复用资源和词法结果，每轮重新解析并建立独立世界。单轮执行超过 1 秒时主动更换进程，以控制长轮累积的运行开销。工作进程逐轮返回 JSON，遇到超时或异常退出时，已经收到的结果照常使用，剩余轮次在预算内重新分配。直接调试可用 `--worker-batch --seeds 1,2,3`，标准输出每行一份 JSON，预算按轮生效。
 
+### 固定种子配对筛选
+
+用 `session.py --sample-runs 20 --seed-start 1` 分别生成两份报告。两侧使用相同盘面、初始状态、资源表、程序集和单轮预算。入口和依赖各自记录 SHA-256，允许比较不同版本的脚本。
+
+```text
+python simulator/headless/pair_report.py baseline.json candidate.json --json pairs.json
+```
+
+工具按 seed 对齐，列出任一侧失败的轮次，并对共同成功轮计算候选减基线的均差、标准差、标准误、95% t 区间、胜率和极值。同名数值型 `phases` 或 `checkpoints` 也按共同成功轮比较，单位使用游戏秒。只接受可按 seed 重放的报告，固定种子结果用于筛选。
+
+### 自动抽样区间
+
 每计入一轮就检查累计时长和轮数。结束后计算均值区间。结果可以乱序返回，统计按抽取顺序计入，避免较短轮次先进入均值。区间半宽为 Student t 临界值乘以标准误，标准误为单轮样本标准差除以轮数的平方根。按累计时长自动停采时，将置信区间的总错误概率按 `11 / ((n−1) × n)` 分配到可能停止的第 `n` 轮（`n ≥ 12`），权重总和为 1。报告用 `confidence_level` 和 `mean_ci_half_width_game_seconds` 给出采用的置信度与区间半宽。`mean_ci95_half_width_game_seconds` 另列 95% 区间半宽，便于读取和对照历史报告。遇到失败时保留已计入轮次并结束自动抽样，正式均值留空，保留成功轮的描述统计。长尾明显时应结合逐轮分布解读区间。模拟与实机的系统偏差通过同版实机对照衡量。
 
 `runs_with_warnings` 统计有已记录警告的轮数，逐轮 `detail[].warnings` 保留警告原文。检查模拟结果时同时核对这些警告和 `output_dropped`。缺料警告列出物品、请求量、实际库存、无人机、源码行与调用链。库存不足时游戏返回 `False`，本轮仍可能完成目标。

@@ -10,7 +10,9 @@ public sealed class GameVersionMismatchException : Exception
 /// <summary>每次启动无界面模拟器时核对本机游戏 DLL、反编译清单、Native 源码与资源表指纹。</summary>
 public static class GameVersionGuard
 {
-    public static void EnsureUpToDate()
+    public sealed record Fingerprint(string? SteamBuildId, IReadOnlyDictionary<string, string> Assemblies);
+
+    public static Fingerprint EnsureUpToDate()
     {
         string? repoRoot = FindRepoRoot();
         string assetsPath = Path.Combine(AppContext.BaseDirectory, "data", "assets.json");
@@ -156,6 +158,9 @@ public static class GameVersionGuard
                 "  3. 重新导出资源表：python simulator/headless/export_assets.py simulator/headless/data/assets.json\n" +
                 "  4. 重新构建模拟器：dotnet build simulator/headless/TFWRSimulator.csproj -c Release");
         }
+        var assemblies = manifestAssemblies.ToDictionary(p => p.Key, p => p.Value.AssemblySha, StringComparer.OrdinalIgnoreCase);
+        foreach (var assembly in assetAssemblies) assemblies[assembly.Key] = assembly.Value;
+        return new Fingerprint(recordedBuild ?? installedBuild, assemblies);
     }
 
     private static string? FindRepoRoot()

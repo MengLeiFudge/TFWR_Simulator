@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 public static class SimulationWorker
 {
-    public sealed class Batch(SimulationOptions options, double validationSeconds)
+    public sealed class Batch(SimulationOptions options, double validationSeconds, GameVersionGuard.Fingerprint gameVersion)
     {
         private readonly Dictionary<string, Workspace.Source> sources = new(StringComparer.Ordinal);
         private SimulationScenario? scenario;
@@ -42,7 +42,7 @@ public static class SimulationWorker
                 return JsonSerializer.SerializeToNode(new { backend = "csharp-native", stop_reason = "syntax_valid", script = options.Script,
                     dependencies = workspace.SourceHashes, wall_seconds = watch.Elapsed.TotalSeconds, error = (string?)null })!.AsObject();
             scenario ??= SimulationScenario.Load(options.Scenario, options.Preset, options.Leaderboard, options.Save, options.Items, options.Unlocks);
-            return RunRound(options, seed, watch, validation, scenario, syntax, workspace, assemblyHash, resourcesHash!, trace, profile);
+            return RunRound(options, seed, watch, validation, scenario, syntax, workspace, assemblyHash, resourcesHash!, gameVersion, trace, profile);
         }
 
         private static string Hash(string path) => Convert.ToHexStringLower(
@@ -51,7 +51,7 @@ public static class SimulationWorker
 
     private static JsonObject RunRound(SimulationOptions options, int seed, Stopwatch watch, double validation,
         SimulationScenario scenario, Node syntax, Workspace workspace, string assemblyHash, string resourcesHash,
-        string? trace, string? profile)
+        GameVersionGuard.Fingerprint gameVersion, string? trace, string? profile)
     {
         double[] initial = (double[])scenario.Items.items.Clone();
         var runner = new HeadlessRunner();
@@ -114,6 +114,9 @@ public static class SimulationWorker
                     : scenario.Leaderboard.dlc == Platforms.EDlcType.Mining ? "underground_leaderboard" : "leaderboard"
             },
             assembly_sha256 = assemblyHash, resources_sha256 = resourcesHash,
+            game_assemblies = gameVersion.Assemblies, game_build_id = gameVersion.SteamBuildId,
+            diagnostics = new { trace = trace != null, hot_spots = profile != null },
+            counterfactual = false,
             initial_state = initialState,
             stop_reason = reason, state_complete = stateComplete,
             goal_reached = scenario.GoalReached(farm),

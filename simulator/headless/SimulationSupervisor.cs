@@ -32,7 +32,11 @@ public static class SimulationSupervisor
                 }
             }
         }));
-        if (reports.Length == 1) return reports[0];
+        if (reports.Length == 1)
+        {
+            reports[0]["shared_wall_limit"] = options.WallSeconds;
+            return reports[0];
+        }
         return new JsonObject
         {
             ["backend"] = "csharp-native", ["kind"] = "seed_batch", ["wall_seconds"] = clock.Elapsed.TotalSeconds,

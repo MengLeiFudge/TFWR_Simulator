@@ -40,10 +40,10 @@ public static class SimulatorCli
         try
         {
             options = SimulationOptions.Parse(args);
-            GameVersionGuard.EnsureUpToDate();
+            var gameVersion = GameVersionGuard.EnsureUpToDate();
             if (options.Worker || options.WorkerBatch)
             {
-                var worker = new SimulationWorker.Batch(options, validation.Elapsed.TotalSeconds);
+                var worker = new SimulationWorker.Batch(options, validation.Elapsed.TotalSeconds, gameVersion);
                 if (options.WorkerBatch) return RunBatch(options, worker);
                 report = worker.Run(options.Seed);
             }
