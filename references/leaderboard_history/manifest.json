@@ -461,6 +461,15 @@
           "commit": "9d2d3c31",
           "time_tag": "4m36.794s",
           "message": "优化：迁入七项实机上榜策略并记录完整统计"
+        },
+        {
+          "file": "20261103_v12_3m51.429s_d8541c9f.py",
+          "path": "references/leaderboard_history/lb_carrots/20261103_v12_3m51.429s_d8541c9f.py",
+          "date": "2026-11-03",
+          "commit": "d8541c9f4833debebd45c11f1cbfc6ed63505f65",
+          "time_tag": "3m51.429s",
+          "message": "四乘八独占区动态预约支撑与补水（实机请求 251，32 轮均值 3:51.429）",
+          "sha256": "e37e57038d1597e6382166587e57be7a81677502cb5c7fabb927bfdce0ff5671"
         }
       ],
       "rejected": [

@@ -1,149 +1,148 @@
 from __builtins__ import *
-# 完整轮时间：3:51.429（2026-11-03，build26385848，官方完整32轮，request251）。
+# 完整轮时间：3:42.419（原版游戏随机 33 轮，累计 7339.833 游戏秒，95% 自适应 CI ±0.411 秒）。
 # Copyright (c) 2026 enihsyou；MIT许可见enihsyou_LICENSE.txt。
 # 来源：enihsyou/The-Farmer-Was-Replaced，blob 0f9dcb9479abcf8219819eaa38c0bd6f785196b3。
+
 
 def lb_carrots():
     set_world_size(32)
     clear()
-    child = spawn_drone(straight_move_do(BLOCK_H, North, spawn_drone_task1(North)))
-    spawn_drone_task1(South)()
-    wait_for(child)
-
-W = 0.15
-BLOCK_W, BLOCK_H = 4, 8
+    dispatch(0, 32)
 
 
-def traverse_rectangle(fn, w, h):
-    fn()
-    move(North)
-    for i in range(w, 0, -2):
-        for j in range(h, 1, -1):
-            fn()
-            if j != 2:
-                move(North)
-        move(East)
-        for j in range(h, 1, -1):
-            fn()
-            if j != 2:
-                move(South)
-        if i != 2:
+def dispatch(lo, hi):
+    handles = []
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        handle = spawn_drone(dispatch, mid, hi)
+        handles.append(handle)
+        hi = mid
+    x0 = lo % COLS * BW
+    y0 = lo // COLS * BH
+    walk((x0 - get_pos_x()) % 32, (y0 - get_pos_y()) % 32)
+    farm_block(x0, y0)
+    for handle in handles:
+        wait_for(handle)
+
+
+def walk(dx, dy):
+    if dx > 16:
+        dx -= 32
+    if dy > 16:
+        dy -= 32
+    if dx > 0:
+        for _ in range(dx):
             move(East)
-    move(South)
-    for _ in range(1, w):
-        fn()
-        move(West)
+    else:
+        for _ in range(-dx):
+            move(West)
+    if dy > 0:
+        for _ in range(dy):
+            move(North)
+    else:
+        for _ in range(-dy):
+            move(South)
 
 
-def traverse_rectangle_if(fn, w, h):
-    if fn():
-        return False
-    move(North)
-    for i in range(w, 0, -2):
-        for j in range(h, 1, -1):
-            if fn():
-                return False
-            if j != 2:
-                move(North)
-        move(East)
-        for j in range(h, 1, -1):
-            if fn():
-                return False
-            if j != 2:
-                move(South)
-        if i != 2:
-            move(East)
-    move(South)
-    for _ in range(1, w):
-        if fn():
-            return False
-        move(West)
-
-    return True
-
-
-def work_drone_task():
-    wants = {}
-    x_lower, y_lower = get_pos_x(), get_pos_y()
-    x_upper, y_upper = x_lower + 4, y_lower + 8
-
-    def on_eachcell():
-        t = (get_pos_x(), get_pos_y())
-
-        # 满足当前位置的种植需求
-        if t in wants:
-            c = wants.pop(t)
-            if get_entity_type() != c:
+def farm_block(x0, y0):
+    x1 = x0 + BW
+    y1 = y0 + BH
+    wants = []
+    plants = []
+    soils = []
+    for _ in range(32):
+        wants.append(None)
+        plants.append(Entities.Grass)
+        soils.append(False)
+    cursor = 0
+    while True:
+        closing = num_items(Items.Carrot) >= 1930000000
+        for p in ORDER:
+            target = wants[p]
+            current = plants[p]
+            if target != None:
+                wants[p] = None
+                if current == target:
+                    continue
+                for direction in PATHS[cursor][p]:
+                    move(direction)
+                cursor = p
+                if current != Entities.Grass:
+                    harvest()
+                plant(target)
+                plants[p] = target
+                continue
+            for direction in PATHS[cursor][p]:
+                move(direction)
+            cursor = p
+            if current == Entities.Carrot and not can_harvest():
+                # 下圈再收时，沿用这株胡萝卜的区内支撑。
+                c, (px, py) = get_companion()
+                if x0 <= px < x1 and y0 <= py < y1:
+                    q = (py - y0) * BW + px - x0
+                    if wants[q] == None:
+                        wants[q] = c
+                continue
+            if not soils[p]:
+                till()
+                soils[p] = True
+            elif current != Entities.Grass and current != None:
                 harvest()
-                plant(c)
-            return
-
-        if get_water() < W and num_items(Items.Water) > 32:
-            use_item(Items.Water)
-        while True:
-            harvest()
-            plant(Entities.Carrot)
-            c, p = get_companion()
-            x, y = p
-            if x_lower <= x < x_upper and y_lower <= y < y_upper:
-                if p in wants and wants[p] != c:
-                    continue  # 和其他植物的请求种植的冲突
-                wants[p] = c  # 标记格子接下来要种植的作物
-                break
-        return
-
-    def first_round():
-        till()
-        on_eachcell()
-
-    def while_round():
-        on_eachcell()
-        return num_items(Items.Carrot) >= 2000000000
-
-    traverse_rectangle(first_round, 4, 8)
-    while traverse_rectangle_if(while_round, 4, 8):
-        continue
+            if get_water() < W and num_items(Items.Water) > 35:
+                use_item(Items.Water)
+            while True:
+                plant(Entities.Carrot)
+                c, (px, py) = get_companion()
+                if x0 <= px < x1 and y0 <= py < y1:
+                    ix = (py - y0) * BW + px - x0
+                    if wants[ix] == None or wants[ix] == c:
+                        wants[ix] = c
+                        break
+                harvest()
+            plants[p] = Entities.Carrot
+            if closing and num_items(Items.Carrot) >= 2000000000:
+                return
 
 
-def straight_move_do(side_length, d, do):
-    def fn():
-        for _ in range(side_length):
-            move(d)
-        do()
-
-    return fn
-
-
-def spawn_drone_task1(face):
-    def fn():
-        child = spawn_drone(straight_move_do(BLOCK_H, face, spawn_drone_task2()))
-        spawn_drone_task2()()
-        wait_for(child)
-
-    return fn
-
-
-def spawn_drone_task2():
-    def fn():
-        child = spawn_drone(straight_move_do(BLOCK_W, East, spawn_drone_task3(East)))
-        spawn_drone_task3(West)()
-        wait_for(child)
-
-    return fn
-
-
-def spawn_drone_task3(face):
-    def fn():
-        children = []
-        for _ in range(3):
-            children.append(spawn_drone(work_drone_task))
-            for _ in range(BLOCK_W):
-                move(face)
-        work_drone_task()
-        for child in children:
-            wait_for(child)
-
-    return fn
+W = 0.25
+BW = 4
+BH = 8
+COLS = 8
+ORDER = [0, 4, 8, 12, 16, 20, 24, 28, 29, 25, 21, 17, 13, 9, 5, 6, 10, 14, 18, 22, 26, 30, 31, 27, 23, 19, 15, 11, 7, 3, 2, 1]
+PATHS = [
+    [[], [East], [East, East], [East, East, East], [North], [East, North], [East, East, North], [East, East, East, North], [North, North], [East, North, North], [East, East, North, North], [East, East, East, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North], [East, East, East, North, North, North], [North, North, North, North], [East, North, North, North, North], [East, East, North, North, North, North], [East, East, East, North, North, North, North], [North, North, North, North, North], [East, North, North, North, North, North], [East, East, North, North, North, North, North], [East, East, East, North, North, North, North, North], [North, North, North, North, North, North], [East, North, North, North, North, North, North], [East, East, North, North, North, North, North, North], [East, East, East, North, North, North, North, North, North], [North, North, North, North, North, North, North], [East, North, North, North, North, North, North, North], [East, East, North, North, North, North, North, North, North], [East, East, East, North, North, North, North, North, North, North]],
+    [[West], [], [East], [East, East], [West, North], [North], [East, North], [East, East, North], [West, North, North], [North, North], [East, North, North], [East, East, North, North], [West, North, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North], [West, North, North, North, North], [North, North, North, North], [East, North, North, North, North], [East, East, North, North, North, North], [West, North, North, North, North, North], [North, North, North, North, North], [East, North, North, North, North, North], [East, East, North, North, North, North, North], [West, North, North, North, North, North, North], [North, North, North, North, North, North], [East, North, North, North, North, North, North], [East, East, North, North, North, North, North, North], [West, North, North, North, North, North, North, North], [North, North, North, North, North, North, North], [East, North, North, North, North, North, North, North], [East, East, North, North, North, North, North, North, North]],
+    [[West, West], [West], [], [East], [West, West, North], [West, North], [North], [East, North], [West, West, North, North], [West, North, North], [North, North], [East, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North], [East, North, North, North], [West, West, North, North, North, North], [West, North, North, North, North], [North, North, North, North], [East, North, North, North, North], [West, West, North, North, North, North, North], [West, North, North, North, North, North], [North, North, North, North, North], [East, North, North, North, North, North], [West, West, North, North, North, North, North, North], [West, North, North, North, North, North, North], [North, North, North, North, North, North], [East, North, North, North, North, North, North], [West, West, North, North, North, North, North, North, North], [West, North, North, North, North, North, North, North], [North, North, North, North, North, North, North], [East, North, North, North, North, North, North, North]],
+    [[West, West, West], [West, West], [West], [], [West, West, West, North], [West, West, North], [West, North], [North], [West, West, West, North, North], [West, West, North, North], [West, North, North], [North, North], [West, West, West, North, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North], [West, West, West, North, North, North, North], [West, West, North, North, North, North], [West, North, North, North, North], [North, North, North, North], [West, West, West, North, North, North, North, North], [West, West, North, North, North, North, North], [West, North, North, North, North, North], [North, North, North, North, North], [West, West, West, North, North, North, North, North, North], [West, West, North, North, North, North, North, North], [West, North, North, North, North, North, North], [North, North, North, North, North, North], [West, West, West, North, North, North, North, North, North, North], [West, West, North, North, North, North, North, North, North], [West, North, North, North, North, North, North, North], [North, North, North, North, North, North, North]],
+    [[South], [East, South], [East, East, South], [East, East, East, South], [], [East], [East, East], [East, East, East], [North], [East, North], [East, East, North], [East, East, East, North], [North, North], [East, North, North], [East, East, North, North], [East, East, East, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North], [East, East, East, North, North, North], [North, North, North, North], [East, North, North, North, North], [East, East, North, North, North, North], [East, East, East, North, North, North, North], [North, North, North, North, North], [East, North, North, North, North, North], [East, East, North, North, North, North, North], [East, East, East, North, North, North, North, North], [North, North, North, North, North, North], [East, North, North, North, North, North, North], [East, East, North, North, North, North, North, North], [East, East, East, North, North, North, North, North, North]],
+    [[West, South], [South], [East, South], [East, East, South], [West], [], [East], [East, East], [West, North], [North], [East, North], [East, East, North], [West, North, North], [North, North], [East, North, North], [East, East, North, North], [West, North, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North], [West, North, North, North, North], [North, North, North, North], [East, North, North, North, North], [East, East, North, North, North, North], [West, North, North, North, North, North], [North, North, North, North, North], [East, North, North, North, North, North], [East, East, North, North, North, North, North], [West, North, North, North, North, North, North], [North, North, North, North, North, North], [East, North, North, North, North, North, North], [East, East, North, North, North, North, North, North]],
+    [[West, West, South], [West, South], [South], [East, South], [West, West], [West], [], [East], [West, West, North], [West, North], [North], [East, North], [West, West, North, North], [West, North, North], [North, North], [East, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North], [East, North, North, North], [West, West, North, North, North, North], [West, North, North, North, North], [North, North, North, North], [East, North, North, North, North], [West, West, North, North, North, North, North], [West, North, North, North, North, North], [North, North, North, North, North], [East, North, North, North, North, North], [West, West, North, North, North, North, North, North], [West, North, North, North, North, North, North], [North, North, North, North, North, North], [East, North, North, North, North, North, North]],
+    [[West, West, West, South], [West, West, South], [West, South], [South], [West, West, West], [West, West], [West], [], [West, West, West, North], [West, West, North], [West, North], [North], [West, West, West, North, North], [West, West, North, North], [West, North, North], [North, North], [West, West, West, North, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North], [West, West, West, North, North, North, North], [West, West, North, North, North, North], [West, North, North, North, North], [North, North, North, North], [West, West, West, North, North, North, North, North], [West, West, North, North, North, North, North], [West, North, North, North, North, North], [North, North, North, North, North], [West, West, West, North, North, North, North, North, North], [West, West, North, North, North, North, North, North], [West, North, North, North, North, North, North], [North, North, North, North, North, North]],
+    [[South, South], [East, South, South], [East, East, South, South], [East, East, East, South, South], [South], [East, South], [East, East, South], [East, East, East, South], [], [East], [East, East], [East, East, East], [North], [East, North], [East, East, North], [East, East, East, North], [North, North], [East, North, North], [East, East, North, North], [East, East, East, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North], [East, East, East, North, North, North], [North, North, North, North], [East, North, North, North, North], [East, East, North, North, North, North], [East, East, East, North, North, North, North], [North, North, North, North, North], [East, North, North, North, North, North], [East, East, North, North, North, North, North], [East, East, East, North, North, North, North, North]],
+    [[West, South, South], [South, South], [East, South, South], [East, East, South, South], [West, South], [South], [East, South], [East, East, South], [West], [], [East], [East, East], [West, North], [North], [East, North], [East, East, North], [West, North, North], [North, North], [East, North, North], [East, East, North, North], [West, North, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North], [West, North, North, North, North], [North, North, North, North], [East, North, North, North, North], [East, East, North, North, North, North], [West, North, North, North, North, North], [North, North, North, North, North], [East, North, North, North, North, North], [East, East, North, North, North, North, North]],
+    [[West, West, South, South], [West, South, South], [South, South], [East, South, South], [West, West, South], [West, South], [South], [East, South], [West, West], [West], [], [East], [West, West, North], [West, North], [North], [East, North], [West, West, North, North], [West, North, North], [North, North], [East, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North], [East, North, North, North], [West, West, North, North, North, North], [West, North, North, North, North], [North, North, North, North], [East, North, North, North, North], [West, West, North, North, North, North, North], [West, North, North, North, North, North], [North, North, North, North, North], [East, North, North, North, North, North]],
+    [[West, West, West, South, South], [West, West, South, South], [West, South, South], [South, South], [West, West, West, South], [West, West, South], [West, South], [South], [West, West, West], [West, West], [West], [], [West, West, West, North], [West, West, North], [West, North], [North], [West, West, West, North, North], [West, West, North, North], [West, North, North], [North, North], [West, West, West, North, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North], [West, West, West, North, North, North, North], [West, West, North, North, North, North], [West, North, North, North, North], [North, North, North, North], [West, West, West, North, North, North, North, North], [West, West, North, North, North, North, North], [West, North, North, North, North, North], [North, North, North, North, North]],
+    [[South, South, South], [East, South, South, South], [East, East, South, South, South], [East, East, East, South, South, South], [South, South], [East, South, South], [East, East, South, South], [East, East, East, South, South], [South], [East, South], [East, East, South], [East, East, East, South], [], [East], [East, East], [East, East, East], [North], [East, North], [East, East, North], [East, East, East, North], [North, North], [East, North, North], [East, East, North, North], [East, East, East, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North], [East, East, East, North, North, North], [North, North, North, North], [East, North, North, North, North], [East, East, North, North, North, North], [East, East, East, North, North, North, North]],
+    [[West, South, South, South], [South, South, South], [East, South, South, South], [East, East, South, South, South], [West, South, South], [South, South], [East, South, South], [East, East, South, South], [West, South], [South], [East, South], [East, East, South], [West], [], [East], [East, East], [West, North], [North], [East, North], [East, East, North], [West, North, North], [North, North], [East, North, North], [East, East, North, North], [West, North, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North], [West, North, North, North, North], [North, North, North, North], [East, North, North, North, North], [East, East, North, North, North, North]],
+    [[West, West, South, South, South], [West, South, South, South], [South, South, South], [East, South, South, South], [West, West, South, South], [West, South, South], [South, South], [East, South, South], [West, West, South], [West, South], [South], [East, South], [West, West], [West], [], [East], [West, West, North], [West, North], [North], [East, North], [West, West, North, North], [West, North, North], [North, North], [East, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North], [East, North, North, North], [West, West, North, North, North, North], [West, North, North, North, North], [North, North, North, North], [East, North, North, North, North]],
+    [[West, West, West, South, South, South], [West, West, South, South, South], [West, South, South, South], [South, South, South], [West, West, West, South, South], [West, West, South, South], [West, South, South], [South, South], [West, West, West, South], [West, West, South], [West, South], [South], [West, West, West], [West, West], [West], [], [West, West, West, North], [West, West, North], [West, North], [North], [West, West, West, North, North], [West, West, North, North], [West, North, North], [North, North], [West, West, West, North, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North], [West, West, West, North, North, North, North], [West, West, North, North, North, North], [West, North, North, North, North], [North, North, North, North]],
+    [[South, South, South, South], [East, South, South, South, South], [East, East, South, South, South, South], [East, East, East, South, South, South, South], [South, South, South], [East, South, South, South], [East, East, South, South, South], [East, East, East, South, South, South], [South, South], [East, South, South], [East, East, South, South], [East, East, East, South, South], [South], [East, South], [East, East, South], [East, East, East, South], [], [East], [East, East], [East, East, East], [North], [East, North], [East, East, North], [East, East, East, North], [North, North], [East, North, North], [East, East, North, North], [East, East, East, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North], [East, East, East, North, North, North]],
+    [[West, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [East, East, South, South, South, South], [West, South, South, South], [South, South, South], [East, South, South, South], [East, East, South, South, South], [West, South, South], [South, South], [East, South, South], [East, East, South, South], [West, South], [South], [East, South], [East, East, South], [West], [], [East], [East, East], [West, North], [North], [East, North], [East, East, North], [West, North, North], [North, North], [East, North, North], [East, East, North, North], [West, North, North, North], [North, North, North], [East, North, North, North], [East, East, North, North, North]],
+    [[West, West, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [West, West, South, South, South], [West, South, South, South], [South, South, South], [East, South, South, South], [West, West, South, South], [West, South, South], [South, South], [East, South, South], [West, West, South], [West, South], [South], [East, South], [West, West], [West], [], [East], [West, West, North], [West, North], [North], [East, North], [West, West, North, North], [West, North, North], [North, North], [East, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North], [East, North, North, North]],
+    [[West, West, West, South, South, South, South], [West, West, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [West, West, West, South, South, South], [West, West, South, South, South], [West, South, South, South], [South, South, South], [West, West, West, South, South], [West, West, South, South], [West, South, South], [South, South], [West, West, West, South], [West, West, South], [West, South], [South], [West, West, West], [West, West], [West], [], [West, West, West, North], [West, West, North], [West, North], [North], [West, West, West, North, North], [West, West, North, North], [West, North, North], [North, North], [West, West, West, North, North, North], [West, West, North, North, North], [West, North, North, North], [North, North, North]],
+    [[South, South, South, South, South], [East, South, South, South, South, South], [East, East, South, South, South, South, South], [East, East, East, South, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [East, East, South, South, South, South], [East, East, East, South, South, South, South], [South, South, South], [East, South, South, South], [East, East, South, South, South], [East, East, East, South, South, South], [South, South], [East, South, South], [East, East, South, South], [East, East, East, South, South], [South], [East, South], [East, East, South], [East, East, East, South], [], [East], [East, East], [East, East, East], [North], [East, North], [East, East, North], [East, East, East, North], [North, North], [East, North, North], [East, East, North, North], [East, East, East, North, North]],
+    [[West, South, South, South, South, South], [South, South, South, South, South], [East, South, South, South, South, South], [East, East, South, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [East, East, South, South, South, South], [West, South, South, South], [South, South, South], [East, South, South, South], [East, East, South, South, South], [West, South, South], [South, South], [East, South, South], [East, East, South, South], [West, South], [South], [East, South], [East, East, South], [West], [], [East], [East, East], [West, North], [North], [East, North], [East, East, North], [West, North, North], [North, North], [East, North, North], [East, East, North, North]],
+    [[West, West, South, South, South, South, South], [West, South, South, South, South, South], [South, South, South, South, South], [East, South, South, South, South, South], [West, West, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [West, West, South, South, South], [West, South, South, South], [South, South, South], [East, South, South, South], [West, West, South, South], [West, South, South], [South, South], [East, South, South], [West, West, South], [West, South], [South], [East, South], [West, West], [West], [], [East], [West, West, North], [West, North], [North], [East, North], [West, West, North, North], [West, North, North], [North, North], [East, North, North]],
+    [[West, West, West, South, South, South, South, South], [West, West, South, South, South, South, South], [West, South, South, South, South, South], [South, South, South, South, South], [West, West, West, South, South, South, South], [West, West, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [West, West, West, South, South, South], [West, West, South, South, South], [West, South, South, South], [South, South, South], [West, West, West, South, South], [West, West, South, South], [West, South, South], [South, South], [West, West, West, South], [West, West, South], [West, South], [South], [West, West, West], [West, West], [West], [], [West, West, West, North], [West, West, North], [West, North], [North], [West, West, West, North, North], [West, West, North, North], [West, North, North], [North, North]],
+    [[South, South, South, South, South, South], [East, South, South, South, South, South, South], [East, East, South, South, South, South, South, South], [East, East, East, South, South, South, South, South, South], [South, South, South, South, South], [East, South, South, South, South, South], [East, East, South, South, South, South, South], [East, East, East, South, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [East, East, South, South, South, South], [East, East, East, South, South, South, South], [South, South, South], [East, South, South, South], [East, East, South, South, South], [East, East, East, South, South, South], [South, South], [East, South, South], [East, East, South, South], [East, East, East, South, South], [South], [East, South], [East, East, South], [East, East, East, South], [], [East], [East, East], [East, East, East], [North], [East, North], [East, East, North], [East, East, East, North]],
+    [[West, South, South, South, South, South, South], [South, South, South, South, South, South], [East, South, South, South, South, South, South], [East, East, South, South, South, South, South, South], [West, South, South, South, South, South], [South, South, South, South, South], [East, South, South, South, South, South], [East, East, South, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [East, East, South, South, South, South], [West, South, South, South], [South, South, South], [East, South, South, South], [East, East, South, South, South], [West, South, South], [South, South], [East, South, South], [East, East, South, South], [West, South], [South], [East, South], [East, East, South], [West], [], [East], [East, East], [West, North], [North], [East, North], [East, East, North]],
+    [[West, West, South, South, South, South, South, South], [West, South, South, South, South, South, South], [South, South, South, South, South, South], [East, South, South, South, South, South, South], [West, West, South, South, South, South, South], [West, South, South, South, South, South], [South, South, South, South, South], [East, South, South, South, South, South], [West, West, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [West, West, South, South, South], [West, South, South, South], [South, South, South], [East, South, South, South], [West, West, South, South], [West, South, South], [South, South], [East, South, South], [West, West, South], [West, South], [South], [East, South], [West, West], [West], [], [East], [West, West, North], [West, North], [North], [East, North]],
+    [[West, West, West, South, South, South, South, South, South], [West, West, South, South, South, South, South, South], [West, South, South, South, South, South, South], [South, South, South, South, South, South], [West, West, West, South, South, South, South, South], [West, West, South, South, South, South, South], [West, South, South, South, South, South], [South, South, South, South, South], [West, West, West, South, South, South, South], [West, West, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [West, West, West, South, South, South], [West, West, South, South, South], [West, South, South, South], [South, South, South], [West, West, West, South, South], [West, West, South, South], [West, South, South], [South, South], [West, West, West, South], [West, West, South], [West, South], [South], [West, West, West], [West, West], [West], [], [West, West, West, North], [West, West, North], [West, North], [North]],
+    [[South, South, South, South, South, South, South], [East, South, South, South, South, South, South, South], [East, East, South, South, South, South, South, South, South], [East, East, East, South, South, South, South, South, South, South], [South, South, South, South, South, South], [East, South, South, South, South, South, South], [East, East, South, South, South, South, South, South], [East, East, East, South, South, South, South, South, South], [South, South, South, South, South], [East, South, South, South, South, South], [East, East, South, South, South, South, South], [East, East, East, South, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [East, East, South, South, South, South], [East, East, East, South, South, South, South], [South, South, South], [East, South, South, South], [East, East, South, South, South], [East, East, East, South, South, South], [South, South], [East, South, South], [East, East, South, South], [East, East, East, South, South], [South], [East, South], [East, East, South], [East, East, East, South], [], [East], [East, East], [East, East, East]],
+    [[West, South, South, South, South, South, South, South], [South, South, South, South, South, South, South], [East, South, South, South, South, South, South, South], [East, East, South, South, South, South, South, South, South], [West, South, South, South, South, South, South], [South, South, South, South, South, South], [East, South, South, South, South, South, South], [East, East, South, South, South, South, South, South], [West, South, South, South, South, South], [South, South, South, South, South], [East, South, South, South, South, South], [East, East, South, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [East, East, South, South, South, South], [West, South, South, South], [South, South, South], [East, South, South, South], [East, East, South, South, South], [West, South, South], [South, South], [East, South, South], [East, East, South, South], [West, South], [South], [East, South], [East, East, South], [West], [], [East], [East, East]],
+    [[West, West, South, South, South, South, South, South, South], [West, South, South, South, South, South, South, South], [South, South, South, South, South, South, South], [East, South, South, South, South, South, South, South], [West, West, South, South, South, South, South, South], [West, South, South, South, South, South, South], [South, South, South, South, South, South], [East, South, South, South, South, South, South], [West, West, South, South, South, South, South], [West, South, South, South, South, South], [South, South, South, South, South], [East, South, South, South, South, South], [West, West, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [East, South, South, South, South], [West, West, South, South, South], [West, South, South, South], [South, South, South], [East, South, South, South], [West, West, South, South], [West, South, South], [South, South], [East, South, South], [West, West, South], [West, South], [South], [East, South], [West, West], [West], [], [East]],
+    [[West, West, West, South, South, South, South, South, South, South], [West, West, South, South, South, South, South, South, South], [West, South, South, South, South, South, South, South], [South, South, South, South, South, South, South], [West, West, West, South, South, South, South, South, South], [West, West, South, South, South, South, South, South], [West, South, South, South, South, South, South], [South, South, South, South, South, South], [West, West, West, South, South, South, South, South], [West, West, South, South, South, South, South], [West, South, South, South, South, South], [South, South, South, South, South], [West, West, West, South, South, South, South], [West, West, South, South, South, South], [West, South, South, South, South], [South, South, South, South], [West, West, West, South, South, South], [West, West, South, South, South], [West, South, South, South], [South, South, South], [West, West, West, South, South], [West, West, South, South], [West, South, South], [South, South], [West, West, West, South], [West, West, South], [West, South], [South], [West, West, West], [West, West], [West], []]
+]
 
 
 if __name__ == "__main__":
