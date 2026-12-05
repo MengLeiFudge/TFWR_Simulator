@@ -2329,6 +2329,15 @@
           "commit": "d30b5f5",
           "time_tag": "2m06.355s",
           "message": "重构：按模拟器、游戏控制和脚本用途整理项目结构（实机57轮2:06.355）"
+        },
+        {
+          "file": "20261125_v12_sim_1m59.513s_f718ae01.py",
+          "path": "references/leaderboard_history/lb_maze_single/20261125_v12_sim_1m59.513s_f718ae01.py",
+          "date": "2026-11-25",
+          "commit": "f718ae01",
+          "time_tag": "本地游戏随机 1:59.513（61/61）",
+          "message": "优化：迷宫双榜32x32流水线重建与单机在线边探边收（均通过7200s全量验收）",
+          "sha256": "6928483781529cddf912e25b0ad58dce7189f0a14eefe424fb100fbfae00bc86"
         }
       ],
       "rejected": [
@@ -6660,6 +6669,7 @@
     "lb_maze_single:087d0ad9": "references/leaderboard_history/lb_maze_single/20260609_v08_2m43.788s_087d0ad9.py",
     "lb_maze_single:df88665c": "references/leaderboard_history/lb_maze_single/20260609_v09_2m43.788s_df88665c.py",
     "lb_maze_single:9d2d3c31": "references/leaderboard_history/lb_maze_single/20261027_v10_2m25.112s_9d2d3c31.py",
+    "lb_maze_single:f718ae01": "references/leaderboard_history/lb_maze_single/20261125_v12_sim_1m59.513s_f718ae01.py",
     "lb_pumpkins:727a77ef": "scripts/leaderboard/lb_pumpkins.py",
     "lb_pumpkins:d8541c9f": "scripts/leaderboard/lb_pumpkins.py",
     "lb_pumpkins:d30b5f59": "scripts/leaderboard/lb_pumpkins.py",
