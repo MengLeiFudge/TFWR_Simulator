@@ -4592,6 +4592,14 @@
           "commit": "0cd0f82",
           "time_tag": "4m20.318s",
           "message": "修复：对齐游戏乘法类型并修正竹子炸药初始化（2026-11-16 request541 28轮官方实机4:20.318）"
+        },
+        {
+          "file": "20261125_v07_3m19.527s_f5b8efcd.py",
+          "path": "references/leaderboard_history/lb_dynamite_single/20261125_v07_3m19.527s_f5b8efcd.py",
+          "date": "2026-11-25",
+          "commit": "f5b8efcd",
+          "time_tag": "3m19.527s",
+          "message": "优化：炸药单双榜连续爆破下潜与异步事件驱动64块调度提速（请求571实机3:19.527，随机模拟3:22.374）"
         }
       ],
       "rejected": [
