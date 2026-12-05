@@ -5101,6 +5101,15 @@
           "commit": "a76923e8",
           "time_tag": "4m34.988s",
           "message": "优化：藏宝图逐字符方向查表并完成同种子实机对照"
+        },
+        {
+          "file": "20261115_v03_sim_26.944s_f589e13.py",
+          "path": "references/leaderboard_history/lb_treasure_map/20261115_v03_sim_26.944s_f589e13.py",
+          "date": "2026-11-15",
+          "commit": "f589e13",
+          "time_tag": "本地游戏随机 0:26.944（1920/1920）",
+          "message": "优化：按公开机制提升八项榜单并接入固定生成",
+          "sha256": "172cf5c308996c95b032eb47530c4eb5c0bb7078cbc8899b86501f699f6eb572"
         }
       ],
       "rejected": [
@@ -6815,6 +6824,7 @@
     "lb_treasure_map:8b327985": "references/leaderboard_history/lb_treasure_map/20261106_v01_4m37.200s_8b327985.py",
     "lb_treasure_map:204dd1a3": "references/leaderboard_history/lb_treasure_map/20261106_v01_4m37.200s_8b327985.py",
     "lb_treasure_map:a76923e8": "references/leaderboard_history/lb_treasure_map/20261106_v02_4m34.988s_a76923e8.py",
+    "lb_treasure_map:f589e13": "references/leaderboard_history/lb_treasure_map/20261115_v03_sim_26.944s_f589e13.py",
     "lb_fastest_underground_reset:cb9a63d7": "scripts/leaderboard/lb_fastest_underground_reset.py",
     "lb_fastest_underground_reset:5b9ac6d": "references/leaderboard_history/lb_fastest_underground_reset/20261125_v20_sim_36m31.994s_5b9ac6d.py",
     "lb_fastest_underground_reset:72793f4": "references/leaderboard_history/lb_fastest_underground_reset/20261204_v21_sim_32m12.358s_72793f4.py",

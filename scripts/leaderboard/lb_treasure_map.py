@@ -1,24 +1,42 @@
 from __builtins__ import *
-# 完整轮时间：本版尚无实机成绩；原版目标本地对照见同名策略文档。
+# 完整轮时间：原版游戏随机模拟 24.423 秒（295 轮，累计 7204.782 游戏秒）。
 
 
 def lb_treasure_map():
-    clear()
-    treasure_move(3, 3)
-    shifts = {"E": 1, "W": -1, "N": 10, "S": -10, "D": 100}
+    size = get_world_size()
+    middle = (size - 1) // 2
+    plane = size * size
+    shifts = {"E": 1, "W": -1, "N": size, "S": -size, "D": plane}
+    neighbors = []
+    for y in range(size):
+        for x in range(size):
+            east = 1
+            west = -1
+            north = size
+            south = -size
+            if x == size - 1:
+                east -= size
+            if x == 0:
+                west += size
+            if y == size - 1:
+                north -= plane
+            if y == 0:
+                south += plane
+            neighbors.append(((east, East), (west, West), (north, North), (south, South)))
     for cycle in range(64):
-        if num_items(Items.Gold) >= 115000:
-            quick_print("treasure_map_done", get_time(), num_items(Items.Gold))
-            return
-        for _ in range(256):
+        # 靠近下一块且井位居中时，沿用当前井比回到地表更省动作。
+        if cycle == 0 or (-get_pos_z()) % 16 < 14 or abs(get_pos_x() - middle) + abs(get_pos_y() - middle) > 3:
+            clear()
+            for _ in range(middle):
+                move(East)
+                move(North)
+        for _ in range(16):
             if get_ground_type() == Grounds.Basalt:
                 break
             if not dig():
-                quick_print("treasure_map_failed", "basalt", cycle)
                 return
         target = measure()
-        if target == None or not treasure_tunnel(target[0], target[1]):  # ty: ignore[not-subscriptable] Basalt测量返回坐标元组。
-            quick_print("treasure_map_failed", "tunnel", cycle)
+        if target == None or not treasure_tunnel(target[0], target[1]):
             return
         for _ in range(32):
             if get_ground_type() == Grounds.Treasure_Map:
@@ -28,61 +46,61 @@ def lb_treasure_map():
         path = measure()
         if path == None:
             return
-        start = get_pos_y() * 10 + get_pos_x()
-        point = start
-        cells = {start}
-        for step in path:  # ty: ignore[not-iterable] Treasure_Map测量返回方向字符串。
-            point += shifts[step]  # ty: ignore[invalid-argument-type] 方向字符串逐字符解析。
-            cells.add(point)
-        goal = point
-        if not dig():
+        start = target[1] * size + target[0]
+        if not treasure_route(path, start, plane, shifts, neighbors):
             return
-        point = start + 100
-        while point != goal:
-            if point + 100 not in cells:
-                point = treasure_exit(cells, point)
-                if point == None:
-                    return
-            if not dig():
-                return
-            point += 100
         if get_entity_type() != Entities.Underground_Treasure or not harvest():
-            quick_print("treasure_map_failed", "reward", cycle)
             return
-        quick_print("treasure_map_cycle", cycle, get_time(), num_items(Items.Gold))
+        if num_items(Items.Gold) >= 115000:
+            return
 
 
-def treasure_exit(cells, start):
-    # 只在公开路径的同一层搜索；下挖仍要求上下两个格子都在路径上。
-    queue = [start]
-    previous = {start: start}
+def treasure_route(path, start, plane, shifts, neighbors):
+    cells = {}
+    point = start
+    for letter in path:
+        point += shifts[letter]
+        cells[point] = True
+    goal = point
+    if not dig():
+        return False
+    point = start + plane
+    while point != goal:
+        below = point + plane
+        if below not in cells:
+            point = treasure_layer(cells, point, plane, neighbors)
+            if point == None:
+                return False
+            below = point + plane
+        if not dig():
+            return False
+        point = below
+    return True
+
+
+def treasure_layer(cells, point, plane, neighbors):
+    queue = [point]
+    came_from = {point: None}
     head = 0
-    found = None
-    while head < len(queue) and found == None:
-        point = queue[head]
+    while head < len(queue):
+        p = queue[head]
         head += 1
-        for offset in [1, -1, 10, -10]:
-            neighbor = point + offset
-            if neighbor in cells and neighbor not in previous:
-                previous[neighbor] = point
-                if neighbor + 100 in cells:
-                    found = neighbor
-                    break
-                queue.append(neighbor)
-    if found == None:
-        quick_print("treasure_map_failed", "exit", start)
-        return None
-    directions = {1: East, -1: West, 10: North, -10: South}
-    route = []
-    point = found
-    while point != start:
-        parent = previous[point]
-        route.append(directions[point - parent])
-        point = parent
-    for i in range(len(route) - 1, -1, -1):
-        if not move(route[i]):
-            return None
-    return found
+        for offset, direction in neighbors[p % plane]:
+            q = p + offset
+            if q in cells and q not in came_from:
+                came_from[q] = (p, direction)
+                if q + plane in cells:
+                    route = []
+                    cursor = q
+                    while cursor != point:
+                        cursor, direction = came_from[cursor]
+                        route.append(direction)
+                    while route:
+                        if not move(route.pop()):
+                            return None
+                    return q
+                queue.append(q)
+    return None
 
 
 def treasure_tunnel(tx, ty):
@@ -107,17 +125,6 @@ def treasure_tunnel(tx, ty):
                 return False
     return True
 
-
-def treasure_move(tx, ty):
-    size = get_world_size()
-    for target, current, positive, negative in [(tx, get_pos_x(), East, West), (ty, get_pos_y(), North, South)]:
-        count = (target - current) % size
-        direction = positive
-        if count > size // 2:
-            direction = negative
-            count = size - count
-        for _ in range(count):
-            move(direction)
 
 
 if __name__ == "__main__":
