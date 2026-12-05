@@ -4184,6 +4184,14 @@
           "commit": "bb379e4",
           "time_tag": "14m21.783s",
           "message": "修复：补齐蘑菇失败恢复并记录十二榜实机成绩（2026-11-16 request543 9轮官方实机14:21.783）"
+        },
+        {
+          "file": "20261125_v06_7m55.942s_f5b8efcd.py",
+          "path": "references/leaderboard_history/lb_dynamite/20261125_v06_7m55.942s_f5b8efcd.py",
+          "date": "2026-11-25",
+          "commit": "f5b8efcd",
+          "time_tag": "7m55.942s",
+          "message": "优化：炸药单双榜连续爆破下潜与异步事件驱动64块调度提速（请求579实机7:55.942，随机模拟7:45.424）"
         }
       ],
       "rejected": [

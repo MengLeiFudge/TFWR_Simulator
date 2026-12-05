@@ -1,7 +1,6 @@
 from __builtins__ import *
 # 完整轮时间：尚无该版本的完整实机成绩。
-# 32x32 多机扫雷：8 机并行预建表 + 异步 has_finished() 64x(4x4) 事件驱动调度
-# + safe_q/clue_q 双优先级边界唤醒 + 延迟 halo 扫描 + 合法连续爆破下潜与深埋保护 + 精确 duds 阈值即时煤灰结算。
+# 32×32 多机扫雷。相邻块继承现场工人的位置，主机异步合并线索并负责煤灰结算。
 
 def lb_dynamite():
     size = get_world_size()
@@ -61,6 +60,34 @@ def lb_dynamite():
         neg3_1025.append(-3)
         zeros1025.append(0)
     neg3_1025[n_cells] = 0
+    geometry = (tile_cells, tile_halo2, near, tile_of, wake_of, cx_tab, cy_tab, o0, o1, o2, o3)
+    # 优先向外接力，把从中心到外圈的路分给相邻工块。
+    relay_of = []
+    for g in range(64):
+        x = g % 8
+        y = g // 8
+        gx = 1
+        gy = 8
+        dx = x - 4
+        dy = y - 4
+        if x < 4:
+            gx = -1
+            dx = 3 - x
+        if y < 4:
+            gy = -8
+            dy = 3 - y
+        choices = []
+        if dx >= dy:
+            if dx < 3:
+                choices.append(g + gx)
+            if dy < 3:
+                choices.append(g + gy)
+        else:
+            if dy < 3:
+                choices.append(g + gy)
+            if dx < 3:
+                choices.append(g + gx)
+        relay_of.append(choices)
     zeros64 = []
     for _ in range(n_tiles):
         zeros64.append(0)
@@ -180,13 +207,25 @@ def lb_dynamite():
                     if tile_done[g] or in_flight[g]:
                         continue
                     tile_dirty[g] = 0
-                    h = spawn_drone(work_tile, g, tile_cells[g], tile_halo2[g], known, near, tile_of, wake_of, cx_tab, cy_tab, o0, o1, o2, o3, size, half, depth, cx, cy)
+                    # 预留邻块，子机飞过去时主机也不能重复派这块。
+                    nxt = -1
+                    if len(running) < 20:
+                        for neighbor in relay_of[g]:
+                            if not tile_done[neighbor] and not in_flight[neighbor]:
+                                nxt = neighbor
+                                in_flight[nxt] = 1
+                                break
+                    h = spawn_drone(work_relay, g, nxt, known, geometry, depth, cx, cy)
                     if h == None:
+                        if nxt >= 0:
+                            in_flight[nxt] = 0
+                            tile_dirty[nxt] = 2
+                            safe_q.append(nxt)
                         tile_dirty[g] = 2
                         safe_q.insert(0, g)
                         break
                     in_flight[g] = 1
-                    running.append((g, h))
+                    running.append((g, nxt, h))
                     spawns += 1
 
                 if not safe_q and clue_q and len(running) < 16:
@@ -195,13 +234,13 @@ def lb_dynamite():
                         if tile_done[g] or in_flight[g] or not tile_dirty[g]:
                             continue
                         tile_dirty[g] = 0
-                        h = spawn_drone(work_tile, g, tile_cells[g], tile_halo2[g], known, near, tile_of, wake_of, cx_tab, cy_tab, o0, o1, o2, o3, size, half, depth, cx, cy)
+                        h = spawn_drone(work_relay, g, -1, known, geometry, depth, cx, cy)
                         if h == None:
                             tile_dirty[g] = 1
                             clue_q.insert(0, g)
                             break
                         in_flight[g] = 1
-                        running.append((g, h))
+                        running.append((g, -1, h))
                         spawns += 1
 
             if running:
@@ -209,14 +248,27 @@ def lb_dynamite():
                 i = 0
                 nr = len(running)
                 while i < nr:
-                    g, h = running[i]
+                    g, nxt, h = running[i]
                     if has_finished(h):
                         got_any = True
                         nr -= 1
                         running[i] = running[nr]
                         running.pop()
                         in_flight[g] = 0
-                        w_g, w_state, updates, prio_touched, clue_touched, is_done = wait_for(h)
+                        w_g, w_state, updates, prio_touched, clue_touched, is_done, next_done, child = wait_for(h)
+                        # 子机沿用邻块的预留，句柄移交给主机统一回收。
+                        if child != None:
+                            running.append((nxt, -1, child))
+                            nr += 1
+                        elif nxt >= 0:
+                            in_flight[nxt] = 0
+                            if next_done:
+                                tile_done[nxt] = 1
+                                done_cnt += 1
+                            elif tile_dirty[nxt] == 2:
+                                safe_q.append(nxt)
+                            elif tile_dirty[nxt] == 1:
+                                clue_q.append(nxt)
                         if w_state == "ended":
                             board_status = "ended"
                             settling = True
@@ -259,8 +311,6 @@ def lb_dynamite():
                             settling = True
                     continue
 
-                for _ in range(28):
-                    pass
                 continue
 
             if board_status != "running" or settling:
@@ -355,8 +405,10 @@ def lb_dynamite():
                             tile_dirty[nti] = 1
                             clue_q.append(nti)
 
-        for g, h in running:
-            wait_for(h)
+        for g, nxt, h in running:
+            _, _, _, _, _, _, child = wait_for(h)
+            if child != None:
+                wait_for(child)
 
         if board_status != "ended":
             if get_ground_type() == Grounds.Soot and measure() != None:
@@ -474,6 +526,28 @@ def build_slice(y0, y1, size, n_cells):
             else:
                 s_wof.append(None)
     return s_near, s_cx, s_cy, s_o0, s_o1, s_o2, s_o3, s_tof, s_wof, s_tc, s_th
+
+
+def work_relay(g, nxt, known, geometry, depth, cx, cy):
+    tile_cells, tile_halo2, near, tile_of, wake_of, cx_tab, cy_tab, o0, o1, o2, o3 = geometry
+    _, state, updates, prio, clues, done = work_tile(g, tile_cells[g], tile_halo2[g], known, near, tile_of, wake_of, cx_tab, cy_tab, o0, o1, o2, o3, 32, 16, depth, cx, cy)
+    next_done = False
+    child = None
+    # 有邻块线索才接力。机位已满时由当前工人直接续扫。
+    if nxt >= 0 and state == "running" and (nxt in prio or nxt in clues):
+        nx = get_pos_x()
+        ny = get_pos_y()
+        child = spawn_drone(work_relay, nxt, -1, known, geometry, depth, nx, ny)
+        if child != None:
+            return g, state, updates, prio, clues, done, next_done, child
+        _, state, more, next_prio, next_clues, next_done = work_tile(nxt, tile_cells[nxt], tile_halo2[nxt], known, near, tile_of, wake_of, cx_tab, cy_tab, o0, o1, o2, o3, 32, 16, depth, nx, ny)
+        for c in more:
+            updates[c] = more[c]
+        for other in next_prio:
+            prio.add(other)
+        for other in next_clues:
+            clues.add(other)
+    return g, state, updates, prio, clues, done, next_done, child
 
 
 def work_tile(g, my_cells, halo_cells, known, near, tile_of, wake_of, cx_tab, cy_tab, o0, o1, o2, o3, size, half, depth, cx, cy):
@@ -742,15 +816,16 @@ def work_tile(g, my_cells, halo_cells, known, near, tile_of, wake_of, cx_tab, cy
                     continue
                 cx, cy = move_to_xy(cx, cy, cx_tab[cell], cy_tab[cell], size, half)
                 in_tile = True
-                if get_pos_z() - depth > 30:
-                    known[cell] = 0
-                    updates[cell] = 0
-                    continue
-                while get_pos_z() > depth:
-                    dig()
-
             cursor = cell
-            dig()
+            z = get_pos_z()
+            if z - depth > 30:
+                known[cell] = 0
+                updates[cell] = 0
+                continue
+            while get_pos_z() > depth:
+                dig()
+            if get_pos_z() == depth:
+                dig()
             number = measure()
             if number == None:
                 return g, "ended", updates, prio_touched, clue_touched, True
