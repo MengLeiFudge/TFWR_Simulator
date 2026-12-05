@@ -127,8 +127,41 @@ def literal_list(rows):
     return "[\n" + ",\n".join("        " + repr(row) for row in rows) + "\n    ]"
 
 
+def direction_pairs_source(pairs):
+    entries = (f"{str(i)!r}: ({DIRECTIONS[d]}, {DELTAS[d]}, {DIRECTIONS[f]}, {DELTAS[f]})"
+               for i, (d, f) in enumerate(pairs))
+    return "{" + ", ".join(entries) + "}"
+
+
+def handoff_source():
+    # 保留交错网格并入梳形环时各格的主方向与备用方向。
+    pair_index = {}
+    codes = []
+    for tile in range(CELLS):
+        x, y = tile % SIZE, tile // SIZE
+        if y % 2:
+            if x % 2:
+                pair = (0, 3) if x == 1 and y < SIZE - 1 else (3, 0)
+            else:
+                pair = (3, 2) if x else (2, 3)
+        elif x % 2:
+            pair = (1, 0) if x < SIZE - 1 else (0, 1)
+        else:
+            pair = (2, 1) if x == 0 and y else (1, 2)
+        codes.append(str(pair_index.setdefault(pair, len(pair_index))))
+    return f"    seam = {''.join(codes)!r}\n    routes = {direction_pairs_source(pair_index)}"
+
+
+def straight_runs_source():
+    return "\n\n".join(
+        f"def run_{steps:02d}(direction):\n" + "\n".join(["    move(direction)"] * steps)
+        for steps in range(1, SIZE + 1)
+    )
+
+
 def band_source(maximum):
     walks, positions, choices = [], [], []
+    closings = (run_symbol(0, 1), run_symbol(3, 1))
     codes = {(0, 1), (3, 1), (1, 1), (2, 31)}
     for height in range(2, maximum + 1, 2):
         variants, best = band_choices(height)
@@ -137,7 +170,8 @@ def band_source(maximum):
             directions = (DELTAS.index(b - a) for a, b in zip(path, path[1:]))
             runs = [(direction, sum(1 for _ in steps)) for direction, steps in groupby(directions)]
             codes.update(runs)
-            encoded_walks.append("".join(run_symbol(d, n) for d, n in runs))
+            walk = "".join(run_symbol(d, n) for d, n in runs)
+            encoded_walks.append(tuple(walk + closing for closing in closings))
             inverse = [0] * (height * SIZE)
             for index, tile in enumerate(path):
                 inverse[tile] = index
@@ -147,7 +181,8 @@ def band_source(maximum):
         choices.append("".join(map(symbol, best)))
     assert max(length for _, length in codes) <= SIZE
     numbers = ", ".join(f"{symbol(n)!r}: {n}" for n in range(SIZE * maximum))
-    run_codes = ", ".join(f"{run_symbol(d, n)!r}: ({DIRECTIONS[d]}, {n})" for d, n in sorted(codes))
+    run_codes = ", ".join(f"{run_symbol(d, n)!r}: (run_{n:02d}, {DIRECTIONS[d]}, {n})"
+                          for d, n in sorted(codes))
     return "\n".join((
         "    walks = " + literal_list(walks),
         "    positions = " + literal_list(positions),
@@ -167,14 +202,14 @@ def generate(params, template):
         raise ValueError("分带上限必须为 2～16 的偶数")
     if not isinstance(time, str) or not time or len(time.splitlines()) != 1:
         raise ValueError("完整轮时间必须为单行文本")
-    pairs = ", ".join(f"{str(i)!r}: ({DIRECTIONS[d]}, {DELTAS[d]}, {DIRECTIONS[f]}, {DELTAS[f]})"
-                      for i, (d, f) in enumerate(PAIRS))
     replacements = {
         "# 完整轮时间：见单榜文档。": "# 完整轮时间：" + time,
         "            if eaten == SWITCH_APPLES:": f"            if eaten == {switch}:",
         "                if limit > MAX_BAND_HEIGHT:\n                    limit = MAX_BAND_HEIGHT":
             f"                if limit > {maximum}:\n                    limit = {maximum}",
-        "    pairs = DIRECTION_PAIRS": "    pairs = {" + pairs + "}",
+        "    pairs = DIRECTION_PAIRS": "    pairs = " + direction_pairs_source(PAIRS),
+        "    #@handoff_tables": handoff_source(),
+        "#@straight_runs": straight_runs_source(),
         "    #@band_tables": band_source(maximum),
         "    #@direction_policy": "    return " + literal_list(pursuit_rows()),
     }

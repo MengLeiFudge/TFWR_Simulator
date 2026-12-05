@@ -778,6 +778,14 @@
           "commit": "996beaf",
           "time_tag": "10m37.741s",
           "message": "优化：采用交错网格追果并保留梳形回路收尾"
+        },
+        {
+          "file": "20261202_v16_9m12.453s_9d7e489.py",
+          "path": "references/leaderboard_history/lb_dinosaur/20261202_v16_9m12.453s_9d7e489.py",
+          "date": "2026-12-02",
+          "commit": "9d7e489",
+          "time_tag": "9m12.453s",
+          "message": "优化：重构恐龙追果方向表与后段分带批处理"
         }
       ],
       "rejected": [

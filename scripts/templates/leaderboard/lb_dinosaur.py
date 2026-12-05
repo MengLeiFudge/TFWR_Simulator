@@ -28,10 +28,7 @@ def lb_dinosaur():
         else:
             change_hat(Hats.Brown_Hat)
             return
-    hx = c % 32
-    hy = c // 32
-    rx = (hx % 2) == 1
-    ry = (hy % 2) == 1
+    #@handoff_tables
     unwound = 0
     while not (unwound >= eaten + 2 and c == 0):
         if c == ac:
@@ -41,118 +38,22 @@ def lb_dinosaur():
             m = measure()
             if m == None:
                 break
-            ax, ay = m  # type: ignore
-            ac = ay * 32 + ax  # type: ignore
-        if ry:
-            if rx:
-                if hx == 1 and hy < 31:
-                    if move(North):
-                        hy += 1
-                        c += 32
-                        ry = False
-                        unwound += 1
-                    else:
-                        move(West)
-                        hx -= 1
-                        c -= 1
-                        rx = False
-                        unwound = 0
-                else:
-                    if move(West):
-                        hx -= 1
-                        c -= 1
-                        rx = False
-                        unwound += 1
-                    else:
-                        move(North)
-                        hy += 1
-                        c += 32
-                        ry = False
-                        unwound = 0
-            else:
-                if hx > 0:
-                    if move(West):
-                        hx -= 1
-                        c -= 1
-                        rx = True
-                        unwound += 1
-                    else:
-                        move(South)
-                        hy -= 1
-                        c -= 32
-                        ry = False
-                        unwound = 0
-                else:
-                    if move(South):
-                        hy -= 1
-                        c -= 32
-                        ry = False
-                        unwound += 1
-                    else:
-                        move(West)
-                        hx -= 1
-                        c -= 1
-                        rx = True
-                        unwound = 0
+            ax, ay = m
+            ac = ay * 32 + ax
+        direction, stride, fallback, alternate = routes[seam[c]]
+        if move(direction):
+            c += stride
+            unwound += 1
         else:
-            if rx:
-                if hx < 31:
-                    if move(East):
-                        hx += 1
-                        c += 1
-                        rx = False
-                        unwound += 1
-                    else:
-                        move(North)
-                        hy += 1
-                        c += 32
-                        ry = True
-                        unwound = 0
-                else:
-                    if move(North):
-                        hy += 1
-                        c += 32
-                        ry = True
-                        unwound += 1
-                    else:
-                        move(East)
-                        hx += 1
-                        c += 1
-                        rx = False
-                        unwound = 0
-            else:
-                if hx == 0 and hy > 0:
-                    if move(South):
-                        hy -= 1
-                        c -= 32
-                        ry = True
-                        unwound += 1
-                    else:
-                        move(East)
-                        hx += 1
-                        c += 1
-                        rx = True
-                        unwound = 0
-                else:
-                    if move(East):
-                        hx += 1
-                        c += 1
-                        rx = True
-                        unwound += 1
-                    else:
-                        move(South)
-                        hy -= 1
-                        c -= 32
-                        ry = True
-                        unwound = 0
+            move(fallback)
+            c += alternate
+            unwound = 0
 
     # 分带路径保持两个端点和全部格子。整段位于头尾之间的前向空弧时才重排。
     sizes = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
     selected = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     walks, positions, best, numbers, run_codes = band_tables()
     rim = '兞儠'
-    next_north = '儀'
-    next_west = '兠'
     ac, eaten = walk_band(rim, "", 0, 0, ac, eaten, 31, numbers, run_codes)
     while eaten < 1023:
         tooth = 0
@@ -192,10 +93,10 @@ def lb_dinosaur():
             index = height // 2 - 1
             choice = selected[tooth]
             tooth += height // 2
-            closing = next_north
+            closing = 0
             if tooth == 16:
-                closing = next_west
-            ac, eaten = walk_band(walks[index][choice] + closing, positions[index][choice], anchor, height, ac, eaten, 0, numbers, run_codes)
+                closing = 1
+            ac, eaten = walk_band(walks[index][choice][closing], positions[index][choice], anchor, height, ac, eaten, 0, numbers, run_codes)
         if eaten < 1023:
             ac, eaten = walk_band(rim, "", 0, 0, ac, eaten, 0, numbers, run_codes)
     change_hat(Hats.Brown_Hat)
@@ -217,23 +118,32 @@ def walk_band(walk, positions, anchor, height, ac, eaten, at, numbers, run_codes
     if height == 0:
         end = 32
     stop = apple_offset(ac, anchor, height, positions, end, numbers)
+    if stop == end and at == 0:
+        for code in walk:
+            runner, direction, steps = run_codes[code]
+            runner(direction)
+        return ac, eaten
     run_end = 0
     for code in walk:
-        direction, steps = run_codes[code]
+        runner, direction, steps = run_codes[code]
         run_end += steps
         if run_end <= at:
             continue
-        while stop < run_end:
-            walk_straight(direction, stop - at)
-            at = stop
-            eaten += 1
-            if eaten == 1023:
-                move(direction)
-                return ac, eaten
-            ax, ay = measure()
-            ac = ax + ay * 32
-            stop = apple_offset(ac, anchor, height, positions, end, numbers)
-        walk_straight(direction, run_end - at)
+        start = run_end - steps
+        if at == start and stop >= run_end:
+            runner(direction)
+        else:
+            while stop < run_end:
+                walk_straight(direction, stop - at)
+                at = stop
+                eaten += 1
+                if eaten == 1023:
+                    move(direction)
+                    return ac, eaten
+                ax, ay = measure()
+                ac = ax + ay * 32
+                stop = apple_offset(ac, anchor, height, positions, end, numbers)
+            walk_straight(direction, run_end - at)
         at = run_end
     return ac, eaten
 
@@ -265,6 +175,9 @@ def walk_straight(direction, steps):
 
 def next_apple():
     return measure()
+
+
+#@straight_runs
 
 
 def band_tables():
