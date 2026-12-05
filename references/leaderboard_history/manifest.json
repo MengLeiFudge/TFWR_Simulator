@@ -3150,6 +3150,14 @@
           "commit": "2cd0d665",
           "time_tag": "4m43.895s",
           "message": "优化：多机木头以独占支撑批次缩短至4分43秒"
+        },
+        {
+          "file": "20261103_v14_4m37.434s_d8541c9f.py",
+          "path": "references/leaderboard_history/lb_wood/20261103_v14_4m37.434s_d8541c9f.py",
+          "date": "2026-11-03",
+          "commit": "d8541c9f",
+          "time_tag": "4m37.434s",
+          "message": "多机木头动态伴生请求版（请求261实机4:37.434，随机模拟4:37.531）"
         }
       ],
       "rejected": [
@@ -6638,9 +6646,9 @@
     "lb_sunflowers_single:6995176d": "references/leaderboard_history/lb_sunflowers_single/20261024_v07_5m38.927s_6995176d.py",
     "lb_sunflowers_single:9d2d3c31": "references/leaderboard_history/lb_sunflowers_single/20261027_v08_5m33.201s_9d2d3c31.py",
     "lb_sunflowers_single:ed91277c": "references/leaderboard_history/lb_sunflowers_single/20261029_v09_5m06.334s_ed91277c.py",
-    "lb_wood:b18905dd": "scripts/leaderboard/lb_wood.py",
-    "lb_wood:d8541c9f": "scripts/leaderboard/lb_wood.py",
-    "lb_wood:d30b5f59": "scripts/leaderboard/lb_wood.py",
+    "lb_wood:b18905dd": "references/leaderboard_history/lb_wood/20261103_v14_4m37.434s_d8541c9f.py",
+    "lb_wood:d8541c9f": "references/leaderboard_history/lb_wood/20261103_v14_4m37.434s_d8541c9f.py",
+    "lb_wood:d30b5f59": "references/leaderboard_history/lb_wood/20261103_v14_4m37.434s_d8541c9f.py",
     "lb_wood:5bf0cea6": "references/leaderboard_history/lb_wood/20260418_v01_5bf0cea6.py",
     "lb_wood:aa7209f3": "references/leaderboard_history/lb_wood/20260422_v02_aa7209f3.py",
     "lb_wood:54907897": "references/leaderboard_history/lb_wood/20260422_v02_aa7209f3.py",

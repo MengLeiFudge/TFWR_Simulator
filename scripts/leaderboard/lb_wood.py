@@ -1,128 +1,100 @@
 from __builtins__ import *
-# 完整轮时间：4:37.434（2026-11-03，build26385848，官方完整26轮，request261）。
+# 完整轮时间：4:07.717（2026-12-05，本地原版游戏随机完整30轮）。
 # Copyright (c) 2026 enihsyou；MIT许可见enihsyou_LICENSE.txt。
 
+
 def lb_wood():
-    global carrot_hay
-    global carrot_wood
+    global carrot_hay_reserve
+    global carrot_wood_reserve
     set_world_size(32)
     clear()
     cost = get_cost(Entities.Carrot)
-    carrot_hay = cost[Items.Hay]
-    carrot_wood = cost[Items.Wood]
+    carrot_hay_reserve = cost[Items.Hay] * 32
+    carrot_wood_reserve = cost[Items.Wood] * 32
     child = spawn_drone(straight_move_do(BLOCK_H, North, spawn_drone_task1(North)))
     spawn_drone_task1(South)()
     wait_for(child)
 
-W = 0.35
+
+W = 0.50
 BLOCK_W, BLOCK_H = 4, 8
 
 
-def traverse_rectangle(fn, w, h):
-    fn()
-    move(North)
-    for i in range(w, 0, -2):
-        for j in range(h, 1, -1):
-            fn()
-            if j != 2:
-                move(North)
-        move(East)
-        for j in range(h, 1, -1):
-            fn()
-            if j != 2:
-                move(South)
-        if i != 2:
-            move(East)
-    move(South)
-    for _ in range(1, w):
-        fn()
-        move(West)
-
-
-def traverse_rectangle_if(fn, w, h):
-    if fn():
-        return False
-    move(North)
-    for i in range(w, 0, -2):
-        for j in range(h, 1, -1):
-            if fn():
-                return False
-            if j != 2:
-                move(North)
-        move(East)
-        for j in range(h, 1, -1):
-            if fn():
-                return False
-            if j != 2:
-                move(South)
-        if i != 2:
-            move(East)
-    move(South)
-    for _ in range(1, w):
-        if fn():
-            return False
-        move(West)
-
-    return True
-
-
-def is_tree_pos(p):
-    x, y = p
-    return (x + y) % 2 == 0
+def field_route(x0, y0):
+    route = [((x0, y0), North)]
+    for x in range(4):
+        if x % 2 == 0:
+            for y in range(1, 7):
+                route.append(((x0 + x, y0 + y), North))
+            route.append(((x0 + x, y0 + 7), East))
+        else:
+            for y in range(7, 1, -1):
+                route.append(((x0 + x, y0 + y), South))
+            if x == 3:
+                route.append(((x0 + x, y0 + 1), South))
+            else:
+                route.append(((x0 + x, y0 + 1), East))
+    for x in range(3, 0, -1):
+        route.append(((x0 + x, y0), West))
+    return route
 
 
 def work_drone_task():
     wants = {}
+    x_lower, y_lower = get_pos_x(), get_pos_y()
+    x_upper, y_upper = x_lower + 4, y_lower + 8
+    route = field_route(x_lower, y_lower)
 
-    def on_eachcell():
-        t = (get_pos_x(), get_pos_y())
-
-        # 满足当前位置的种植需求
+    def on_eachcell(t):
         if t in wants:
             c = wants.pop(t)
-            if get_entity_type() != c:
-                harvest()
-                # 启动期缺Carrot材料时保持原来的Bush退路。
-                if c == Entities.Carrot and (num_items(Items.Hay) < carrot_hay or num_items(Items.Wood) < carrot_wood):
+            entity = get_entity_type()
+            if entity != c:
+                if entity != Entities.Grass:
+                    harvest()
+                # 给并发种植留足种子材料，库存不足时改种灌木。
+                if c == Entities.Carrot and (num_items(Items.Hay) < carrot_hay_reserve or num_items(Items.Wood) < carrot_wood_reserve):
                     plant(Entities.Bush)
                 else:
                     plant(c)
             return
 
-        # 在树的位置种树，其他位置不管
-        if is_tree_pos(t):
-            # 只在树的位置浇水
-            if get_water() < W and num_items(Items.Water) > 32:
-                # 每次巡田至多补一份水，并为并发调用保留库存。
-                use_item(Items.Water)
-            while True:
-                harvest()
-                plant(Entities.Tree)
-                c, p = get_companion()
-                if is_tree_pos(p):
-                    continue  #  和树的位置冲突
-                if p in wants and wants[p] != c:
-                    continue  # 和其他植物的请求种植的冲突
-                wants[p] = c  # 跨区请求不会交给邻机；其低倍率收获按实际收益计入。
-                break
+        x, y = t
+        if (x + y) % 2 != 0:
             return
+        if get_water() < W and num_items(Items.Water) > 32:
+            use_item(Items.Water)
+        while True:
+            harvest()
+            plant(Entities.Tree)
+            c, p = get_companion()
+            px, py = p
+            tree_pos = (px + py) % 2 == 0
+            if tree_pos and c == Entities.Carrot:
+                continue
+            if not (x_lower <= px < x_upper and y_lower <= py < y_upper):
+                # 接受越区奇数格的草请求，支撑类型以收获时的地块状态为准。
+                if not tree_pos and c == Entities.Grass:
+                    return
+                continue
+            if p not in wants or wants[p] == c:
+                wants[p] = c
+                return
 
-    def first_round():
+    for t, direction in route:
         till()
-        on_eachcell()
-
-    def range_round():
-        on_eachcell()
-
-    def while_round():
-        on_eachcell()
-        return num_items(Items.Wood) >= 10000000000
-
-    traverse_rectangle(first_round, 4, 8)
+        on_eachcell(t)
+        move(direction)
     for _ in range(22):
-        traverse_rectangle(range_round, 4, 8)
-    while traverse_rectangle_if(while_round, 4, 8):
-        continue
+        for t, direction in route:
+            on_eachcell(t)
+            move(direction)
+    while True:
+        for t, direction in route:
+            on_eachcell(t)
+            if num_items(Items.Wood) >= 10000000000:
+                return
+            move(direction)
 
 
 def straight_move_do(side_length, d, do):
