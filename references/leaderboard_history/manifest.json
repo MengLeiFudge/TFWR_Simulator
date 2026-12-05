@@ -5386,6 +5386,15 @@
           "time_tag": "本地游戏随机 32:12.358（12/12）",
           "message": "优化：地下重置移植四机地表筹资路线",
           "sha256": "f01de20bea77191631bcecfe804ee09e0c11c4f660705dfce25f7be82b93b25a"
+        },
+        {
+          "file": "20261205_v22_sim_31m27.252s_e2dba82.py",
+          "path": "references/leaderboard_history/lb_fastest_underground_reset/20261205_v22_sim_31m27.252s_e2dba82.py",
+          "date": "2026-12-05",
+          "commit": "e2dba82",
+          "time_tag": "本地游戏随机 31:27.252（12/12）",
+          "message": "优化：地下重置同井复采石英并爆破下探",
+          "sha256": "080fe2b92a1264d44370fe016663cb5eb71af9f09ee43274f43de26b458ea1d9"
         }
       ],
       "rejected": [
@@ -6856,6 +6865,7 @@
     "lb_fastest_underground_reset:cb9a63d7": "scripts/leaderboard/lb_fastest_underground_reset.py",
     "lb_fastest_underground_reset:5b9ac6d": "references/leaderboard_history/lb_fastest_underground_reset/20261125_v20_sim_36m31.994s_5b9ac6d.py",
     "lb_fastest_underground_reset:72793f4": "references/leaderboard_history/lb_fastest_underground_reset/20261204_v21_sim_32m12.358s_72793f4.py",
+    "lb_fastest_underground_reset:e2dba82": "references/leaderboard_history/lb_fastest_underground_reset/20261205_v22_sim_31m27.252s_e2dba82.py",
     "lb_fastest_underground_reset:87447cee": "references/leaderboard_history/lb_fastest_underground_reset/20261106_v01_525m35.109s_87447cee.py",
     "lb_fastest_underground_reset:204dd1a3": "references/leaderboard_history/lb_fastest_underground_reset/20261106_v01_525m35.109s_87447cee.py",
     "lb_fastest_underground_reset:5200e71b": "references/leaderboard_history/lb_fastest_underground_reset/20261106_v02_485m33.641s_5200e71b.py",

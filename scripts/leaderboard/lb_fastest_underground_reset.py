@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：31:27.252（原版地下重置场景游戏随机12/12轮，累计22647.022游戏秒，95% CI ±44.505秒，实机待验证）。
+# 完整轮时间：30:19.157（原版地下重置场景游戏随机 12/12 轮，累计 21,829.890 游戏秒，95% CI ±46.787 秒，实机待验证）。
 
 def lb_fastest_underground_reset():
     if not run_plan(UNLOCK_PLAN):
@@ -9,6 +9,9 @@ def lb_fastest_underground_reset():
         return
     if UR_TRACE:
         quick_print("underground_reset_prefix", get_time(), max_drones(), get_world_size(), num_items(Items.Power))
+
+    if not ur_buy_eight():
+        return
 
     # 地下科技链：按实际支付并按资源依赖倒序筹资（Quartz -> Iron -> Coal），一次筹齐 7600 金。
     stages = [
@@ -72,6 +75,32 @@ def lb_fastest_underground_reset():
 
 
 UR_TRACE = False
+
+
+def ur_buy_eight():
+    goal = get_cost(Unlocks.Megafarm)[Items.Gold]
+    if not ur_shared_maze_gold(goal) or not unlock(Unlocks.Megafarm):
+        quick_print("underground_reset_failed", "buy_eight", get_time())
+        return False
+    clear()
+    return True
+
+
+def ur_shared_maze_gold(goal):
+    size = get_world_size()
+    multiplier = 2 ** (num_unlocked(Unlocks.Mazes) - 1)
+    treasure = size * size * multiplier
+    for _ in range(8):
+        if num_items(Items.Gold) >= goal:
+            return True
+        count = min(300, (goal - num_items(Items.Gold) + treasure - 1) // treasure)
+        weird = (count + 8) * size * multiplier
+        if not ur_power_stock(max(240, (count // 4 + 12) * max_drones())):
+            return False
+        if not basic({Items.Weird_Substance: weird}):
+            return False
+        maze_round(size, goal)
+    return num_items(Items.Gold) >= goal
 
 
 def ur_guarded_use(item, amount=1):
@@ -15423,9 +15452,9 @@ def ur_need(item, goal):
             return pumpkin_stock(goal)
         return basic({item: goal})
     if item == Items.Quartz:
-        return ur_q_stock(goal)
+        return ur_parallel_ore_stock(Items.Quartz, goal)
     if item == Items.Iron and num_unlocked(Unlocks.Prospecting) > 0:
-        return ur_i_stock(goal)
+        return ur_parallel_ore_stock(Items.Iron, goal)
     if item == Items.Coal:
         return ur_c_hour_coal(goal)
     if item == Items.Block or item == Items.Iron:
@@ -15435,12 +15464,8 @@ def ur_need(item, goal):
     elif item == Items.Bamboo:
         size = get_world_size()
         factor = 2 ** (num_unlocked(Unlocks.Bamboo) - 1)
-        rows_per = 1
-        if goal >= 10000:
-            rows_per = size // min(4, max_drones())
-            if rows_per < 1:
-                rows_per = 1
-        stems = min(4, max_drones()) * rows_per * (size - 1)
+        workers, rows = ur_bamboo_shape(size, goal)
+        stems = rows * (size - 1)
         reserve = (stems + 8) * factor
         if not ur_need(Items.Rice, reserve):
             return False
@@ -15515,7 +15540,193 @@ def ur_c_ur_mine_parallel_worker(first, stride, layers, item, goal, deadline):
                         return False
     return True
 
-def ur_i_stock(goal):
+def ur_worker_block(group, groups, size):
+    columns = 4
+    rows = groups // columns
+    x = group % columns
+    y = group // columns
+    return x * size // columns, (x + 1) * size // columns, y * size // rows, (y + 1) * size // rows
+
+
+def ur_bamboo_shape(size, goal):
+    workers = min(size, max_drones())
+    rows = workers
+    if goal >= 10000:
+        rows = size
+    return workers, rows
+
+
+def ur_parallel_ore_stock(item, goal):
+    is_iron = item == Items.Iron
+    fuel = Items.Iron
+    floor = 16
+    refill = 48
+    task = ur_quartz_team
+    if is_iron:
+        fuel = Items.Coal
+        floor = 24
+        refill = 64
+        task = ur_iron_team
+    deadline = min(6900, get_time() + 1800)
+    size = get_world_size()
+    teams = max_drones() // 4
+    dry = 0
+    for cycle in range(128):
+        before = num_items(item)
+        if before >= goal:
+            return True
+        if get_time() >= deadline:
+            return False
+        if num_items(fuel) < floor and not ur_need(fuel, refill):
+            return False
+        clear()
+        # 每队独占列带和等额探费。队内可临时派三架挖矿机。
+        quota = num_items(fuel) // teams
+        handles = []
+        passed = True
+        for index in range(1, teams):
+            h = spawn_drone(task, index, teams, size, quota, goal, deadline)
+            if h == None:
+                passed = False
+                break
+            handles.append(h)
+        if passed:
+            passed = task(0, teams, size, quota, goal, deadline)
+        for h in handles:
+            if not wait_for(h):
+                passed = False
+        if not passed:
+            return False
+        gained = num_items(item) - before
+        if UR_TRACE:
+            quick_print("underground_reset_ore_wave", item, cycle, teams, gained, get_time(), num_items(Items.Power))
+        if gained > 0:
+            dry = 0
+        else:
+            dry += 1
+            if dry >= 2:
+                # 最近矿可能总在相邻列带。清场与补费由主机接回原勘探路径。
+                if is_iron:
+                    return ur_i_stock_single(goal)
+                return ur_q_stock_single(goal)
+    return num_items(item) >= goal
+
+
+def ur_iron_team(index, teams, size, quota, goal, deadline):
+    left = index * size // teams
+    right = (index + 1) * size // teams
+    if not ur_d_move_to((left + right) // 2, index * size // teams, size):
+        return False
+    drilling = 0
+    dry = 0
+    for _ in range(384):
+        if num_items(Items.Iron) >= goal:
+            return True
+        if get_time() >= deadline:
+            break
+        x, y, z = get_pos_x(), get_pos_y(), get_pos_z()
+        if get_ground_type() == Grounds.Iron:
+            if not ur_ore_cluster(ur_i_dig_col, (x, y, z), (left, right), size, goal, deadline):
+                return False
+            drilling = 0
+            dry = 0
+            continue
+        direction = None
+        for d, nx in [(North, x), (East, x + 1), (South, x), (West, x - 1)]:
+            if left <= nx < right and get_ground_type(d) == Grounds.Iron:
+                direction = d
+                break
+        if direction == None and drilling <= 0:
+            if quota < 1:
+                break
+            quota -= 1
+            direction = prospect_iron()
+            if (direction == West and x == left) or (direction == East and x + 1 == right):
+                direction = None
+            if direction == None:
+                drilling = 16
+        if direction != None:
+            if not move(direction):
+                return False
+            drilling = 0
+            continue
+        if z < -80 or get_hardness() >= 10000000:
+            break
+        if not dig():
+            return False
+        drilling -= 1
+        dry += 1
+        if dry >= 64:
+            break
+    return True
+
+
+def ur_quartz_team(index, teams, size, quota, goal, deadline):
+    left = index * size // teams
+    right = (index + 1) * size // teams
+    y = index * size // teams
+    anchors = [(left + 1, y), (left, y + 1)]
+    for layer in range(0, 129, 16):
+        if not ur_q_prepare(left, y, -layer, deadline, size):
+            break
+        for _ in range(3):
+            if num_items(Items.Quartz) >= goal or quota < 3 or get_time() >= deadline:
+                return True
+            if not ur_d_move_to(left, y, size):
+                return False
+            z = get_pos_z()
+            near = prospect_quartz()
+            quota -= 1
+            if near == None:
+                break
+            target = (left, y, z)
+            if near > 0:
+                samples = [(left, y, z, near)]
+                for sx, sy in anchors:
+                    if not ur_d_move_to(sx, sy, size):
+                        return False
+                    distance = prospect_quartz()
+                    quota -= 1
+                    if distance == None:
+                        break
+                    samples.append((sx, sy, get_pos_z(), distance))
+                if len(samples) < 3:
+                    break
+                target = ur_q_locate(samples, size, left, right)
+                if target == None:
+                    break
+            before = num_items(Items.Quartz)
+            if not ur_ore_cluster(ur_q_dig_col, target, (left, right), size, goal, deadline):
+                return False
+            if num_items(Items.Quartz) == before:
+                break
+    return True
+
+
+def ur_ore_cluster(worker, target, band, size, goal, deadline):
+    tx, ty, tz = target
+    left, right = band
+    handles = []
+    ok = True
+    for dx, dy in [(0, 1), (0, -1), (1, 0), (-1, 0)]:
+        x, y = tx + dx, ty + dy
+        if left <= x < right and 0 <= y < size:
+            h = spawn_drone(worker, x, y, tz, size, goal, deadline)
+            if h == None:
+                ok = False
+                break
+            handles.append(h)
+            if len(handles) == 3:
+                break
+    if ok:
+        ok = worker(tx, ty, tz, size, goal, deadline)
+    for h in handles:
+        if not wait_for(h):
+            ok = False
+    return ok
+
+
+def ur_i_stock_single(goal):
     # 主机用 prospect_iron 定位铁矿脉，命中后派 4 机并行掘目标柱及相邻三柱。
     deadline = min(6900, get_time() + 1800)
     size = get_world_size()
@@ -15612,7 +15823,7 @@ def ur_i_dig_col(tx, ty, tz, size, goal, deadline):
             return False
     return True
 
-def ur_q_stock(goal):
+def ur_q_stock_single(goal):
     # 浅表三角定位 + 4 机并行掘邻柱（借坍塌降覆土并同时揭露矿团）。
     deadline = min(6900, get_time() + 1800)
     size = get_world_size()
@@ -15658,7 +15869,7 @@ def ur_q_stock(goal):
                 cols = [(tx, ty)]
                 for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
                     nx, ny = tx + dx, ty + dy
-                    if 0 <= nx < size and 0 <= ny < size and len(cols) < max_drones():
+                    if 0 <= nx < size and 0 <= ny < size and len(cols) < min(4, max_drones()):
                         cols.append((nx, ny))
                 handles = []
                 ok = True
@@ -15845,7 +16056,7 @@ def ur_dynamite_stock(goal):
     ur_d_WORK_LAYOUTS = {}
 
     def ur_d_make_near(size):
-        workers = min(size, max_drones())
+        workers = max_drones()
         handles = []
         for group in range(1, workers):
             handle = spawn_drone(ur_d_plan_strip, group, workers, size)
@@ -15871,12 +16082,7 @@ def ur_dynamite_stock(goal):
         return near, ur_d_work_layout(group, groups, size)
 
     def ur_d_work_layout(group, groups, size):
-        columns = min(8, groups)
-        rows = groups // columns
-        left = (group % columns) * size // columns
-        right = (group % columns + 1) * size // columns
-        bottom = (group // columns) * size // rows
-        top = (group // columns + 1) * size // rows
+        left, right, bottom, top = ur_worker_block(group, groups, size)
         owned = []
         for y in range(bottom, top):
             if (y - bottom) % 2 == 0:
@@ -15942,8 +16148,11 @@ def ur_dynamite_stock(goal):
             exploded = True
             status = ur_d_settle(size, depth)
         gained = num_items(Items.Dynamite) - before
-        if UR_TRACE or exploded:
+        if exploded:
             quick_print("Warning: underground_reset_sweeper_cycle", cycle, depth, status, exploded, phases, gained,
+                    get_time(), num_items(Items.Dynamite))
+        elif UR_TRACE:
+            quick_print("underground_reset_sweeper_cycle", cycle, depth, status, exploded, phases, gained,
                     get_time(), num_items(Items.Dynamite))
         if status != "ended" or exploded or gained < 1000:
             need_clear = True
@@ -15953,7 +16162,7 @@ def ur_d_solve(size, depth, near, number):
     for cell in range(size * size):
         known.append(UR_D_UNKNOWN)
     known[(size // 2) * (size + 1)] = number
-    groups = min(max_drones(), size)
+    groups = max_drones()
     rounds = 0
     exploded = False
     for phase in range(UR_D_PHASE_LIMIT):
@@ -16676,9 +16885,7 @@ def small_maze_gold(target, n=None):
         quick_print("directed_failed", "maze_size_invalid", get_time(), n)
         return False
     cols = WORLD // n
-    if DRONES > cols * cols:
-        quick_print("directed_failed", "maze_capacity", get_time(), DRONES, cols)
-        return False
+    DRONES = min(DRONES, cols * cols)
     deadline = min(7000, get_time() + 800)
     # 金币/Weird比为宫边长；另付创建、到位登记和并行超收的完整储备。
     required = (max(0, target - num_items(Items.Gold)) + n - 1) // n + 8 * n * MULT * DRONES + 2 * DRONES
@@ -17347,11 +17554,13 @@ def ur_c_hour_coal_worker(worker, workers, goal, deadline):
             return False
     return False
 
-def ur_q_locate(samples, size):
+def ur_q_locate(samples, size, left=0, right=None):
     # 只枚举公开距离允许的整数坐标；三点的最近矿可能变化，失配就放弃定位。
     x0, y0, z0, d0 = samples[0]
     best = None
-    for x in range(size):
+    if right == None:
+        right = size
+    for x in range(left, right):
         for y in range(size):
             square = d0 * d0 - (x - x0) ** 2 - (y - y0) ** 2
             if square < 0:
@@ -17376,19 +17585,14 @@ def ur_q_locate(samples, size):
 def ur_bamboo_stock(goal):
     clear()
     size = get_world_size()
-    workers = min(4, max_drones())
-    rows_per = 1
-    if goal >= 10000:
-        rows_per = size // workers
-        if rows_per < 1:
-            rows_per = 1
+    workers, rows = ur_bamboo_shape(size, goal)
     deadline = min(6900, get_time() + 900)
     handles = []
     for w in range(1, workers):
-        h = spawn_drone(ur_b_worker, w, workers, rows_per, size, goal, deadline)
+        h = spawn_drone(ur_b_worker, w, workers, rows, size, goal, deadline)
         if h != None:
             handles.append(h)
-    ok = ur_b_worker(0, workers, rows_per, size, goal, deadline)
+    ok = ur_b_worker(0, workers, rows, size, goal, deadline)
     for h in handles:
         if not wait_for(h):
             ok = False
@@ -17415,14 +17619,8 @@ def ur_b_water(target):
             lv = get_water()
     return lv
 
-def ur_b_worker(w, workers, rows_per, size, goal, deadline):
-    rows = []
-    for r in range(rows_per):
-        ry = w * rows_per + r
-        if ry < size:
-            rows.append(ry)
-    if not rows:
-        return True
+def ur_b_worker(w, workers, row_count, size, goal, deadline):
+    rows = range(w * row_count // workers, (w + 1) * row_count // workers)
     flowers = {}
     lowest = 1.0
     max_g1 = 4
@@ -17550,8 +17748,13 @@ def ur_m_dig_columns(first_x, stride, size, target):
 
 def ur_m_make_blocks():
     size = get_world_size()
-    limit = max(1, size // 4)
     capacity = max_drones()
+    if capacity > 4:
+        blocks = []
+        for group in range(capacity):
+            blocks.append(ur_worker_block(group, capacity, size))
+        return blocks
+    limit = max(1, size // 4)
     gx = 1
     gy = 1
     best = 1
