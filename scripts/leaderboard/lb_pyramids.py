@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：本地原版游戏随机完整抽样见 docs/leaderboards/lb_pyramids.md。
+# 完整轮时间：10:22.216（本地原版游戏随机完整抽样，12 轮）。
 
 
 def lb_pyramids():
@@ -163,44 +163,25 @@ def lb_pyramids():
             n_er = len(true_eroded)
             if n_er > 0:
                 h_dig = spawn_drone(pyramid_dispatch_dig_eroded, true_eroded, floor)
-                cone_lists = pyramid_dispatch_compute_cones(true_eroded, x0, x1, y0, y1, H)
-                affected = {}
-                n_cl = len(cone_lists)
-                for c_id in range(n_cl):
-                    for px, py, d2, h_cell in cone_lists[c_id]:
-                        k = px * 32 + py
-                        if k not in affected or d2 < affected[k][0]:
-                            affected[k] = (d2, h_cell, px, py, c_id)
-
-                cone_cols = []
-                cone_weights = []
-                for _ in range(n_cl):
-                    cone_cols.append([])
-                    cone_weights.append(0)
-                layer_counts = []
+                cone_plans = pyramid_plan_cones(true_eroded, 0, n_er, x0, x1, y0, y1, H)
+                layer_delta = []
                 for _ in range(H + 1):
-                    layer_counts.append(0)
+                    layer_delta.append(0)
                 total_needed = 0
                 apex_missing_top = False
-                for k in affected:
-                    d2, h_cell, px, py, c_id = affected[k]
-                    h_cur = d2
-                    if h_cur == 0:
-                        h_cur = 1
-                    if h_cur < h_cell:
-                        top_worker = h_cell
-                        if px == cx and py == cy and top_worker == H:
-                            top_worker = H - 1
-                            apex_missing_top = True
-                        if h_cur < top_worker:
-                            span = top_worker - h_cur
-                            cone_cols[c_id].append((px, py, h_cur, top_worker, span))
-                            cone_weights[c_id] += span
-                            L = h_cur + 1
-                            while L <= top_worker:
-                                layer_counts[L] += 1
-                                total_needed += 1
-                                L += 1
+                non_empty = []
+                ne_weights = []
+                total_cols = 0
+                for cols, weight, delta, apex in cone_plans:
+                    if len(cols) > 0:
+                        non_empty.append(cols)
+                        ne_weights.append(weight)
+                        total_cols += len(cols)
+                        total_needed += weight
+                        for L in range(2, H):
+                            layer_delta[L] += delta[L]
+                    if apex:
+                        apex_missing_top = True
 
                 if h_dig != None:
                     wait_for(h_dig)
@@ -215,24 +196,13 @@ def lb_pyramids():
                 active_layers = []
                 thresholds = []
                 rem_block = num_items(Items.Block)
+                c = 0
                 for L in range(2, H):
-                    c = layer_counts[L]
+                    c += layer_delta[L]
                     if c > 0:
                         rem_block -= c
                         active_layers.append(L)
                         thresholds.append(rem_block)
-
-                non_empty = []
-                ne_weights = []
-                total_cols = 0
-                total_w = 0
-                for c_id in range(n_cl):
-                    cols = cone_cols[c_id]
-                    if len(cols) > 0:
-                        non_empty.append(cols)
-                        ne_weights.append(cone_weights[c_id])
-                        total_cols += len(cols)
-                        total_w += cone_weights[c_id]
 
                 if len(active_layers) > 0 and total_cols > 0:
                     worker_jobs = []
@@ -246,7 +216,7 @@ def lb_pyramids():
                         alloc = []
                         used = 0
                         for ci in range(n_cones):
-                            w = (ne_weights[ci] * budget) // total_w
+                            w = (ne_weights[ci] * budget) // total_needed
                             if w < 1:
                                 w = 1
                             if w > len(non_empty[ci]):
@@ -285,14 +255,6 @@ def lb_pyramids():
                                 for px, py, hc, ht, sp in cols:
                                     worker_jobs.append([(px, py, hc, ht)])
                             else:
-                                for i in range(1, nc):
-                                    v = cols[i]
-                                    vk = v[0] * 32 + v[1]
-                                    j = i - 1
-                                    while j >= 0 and (cols[j][0] * 32 + cols[j][1]) > vk:
-                                        cols[j + 1] = cols[j]
-                                        j -= 1
-                                    cols[j + 1] = v
                                 packed = pyramid_pack_jobs(cols, nw, ne_weights[ci])
                                 for job in packed:
                                     worker_jobs.append(job)
@@ -407,78 +369,83 @@ def pyramid_dispatch_dig_eroded(eroded, floor):
     return True
 
 
-def pyramid_dispatch_compute_cones(eroded, x0, x1, y0, y1, H):
-    n = len(eroded)
-    if n == 1:
-        ex, ey = eroded[0]
-        d_ex = ex - x0
-        t_ex = x1 - ex
-        if t_ex < d_ex:
-            d_ex = t_ex
-        d_ey = ey - y0
-        t_ey = y1 - ey
-        if t_ey < d_ey:
-            d_ey = t_ey
-        eh = 1 + d_ex
-        if d_ey < d_ex:
-            eh = 1 + d_ey
-        rad = eh - 1
-        max_r = (H - 1) // 2
-        if rad > max_r:
-            rad = max_r
-        if rad < 0:
-            rad = 0
-        xmin = ex - rad
-        if xmin < x0:
-            xmin = x0
-        xmax = ex + rad
-        if xmax > x1:
-            xmax = x1
-        out = []
-        for px in range(xmin, xmax + 1):
-            adx = px - ex
-            if adx < 0:
-                adx = -adx
-            rem = rad - adx
-            dx_edge = px - x0
-            if x1 - px < dx_edge:
-                dx_edge = x1 - px
-            py_lo = ey - rem
-            if py_lo < y0:
-                py_lo = y0
-            py_hi = ey + rem
-            if py_hi > y1:
-                py_hi = y1
-            for py in range(py_lo, py_hi + 1):
-                ady = py - ey
-                if ady < 0:
-                    ady = -ady
-                d2 = 2 * (adx + ady)
-                dy_edge = py - y0
-                if y1 - py < dy_edge:
-                    dy_edge = y1 - py
-                h_cell = 1 + dx_edge
-                if dy_edge < dx_edge:
-                    h_cell = 1 + dy_edge
-                if d2 < h_cell:
-                    out.append((px, py, d2, h_cell))
-        return [out]
-    mid = n // 2
-    right_slice = []
-    for i in range(mid, n):
-        right_slice.append(eroded[i])
-    left_slice = []
-    for i in range(mid):
-        left_slice.append(eroded[i])
-    h = spawn_drone(pyramid_dispatch_compute_cones, right_slice, x0, x1, y0, y1, H)
-    left = pyramid_dispatch_compute_cones(left_slice, x0, x1, y0, y1, H)
+def pyramid_plan_cones(eroded, lo, hi, x0, x1, y0, y1, H):
+    if hi - lo == 1:
+        return [pyramid_plan_cone(eroded, lo, x0, x1, y0, y1, H)]
+    mid = (lo + hi) // 2
+    h = spawn_drone(pyramid_plan_cones, eroded, mid, hi, x0, x1, y0, y1, H)
+    left = pyramid_plan_cones(eroded, lo, mid, x0, x1, y0, y1, H)
     if h == None:
-        right = pyramid_dispatch_compute_cones(right_slice, x0, x1, y0, y1, H)
+        right = pyramid_plan_cones(eroded, mid, hi, x0, x1, y0, y1, H)
     else:
         right = wait_for(h)
-    for item in right:
-        left.append(item)
+    for result in right:
+        left.append(result)
     return left
+
+
+def pyramid_plan_cone(eroded, owner, x0, x1, y0, y1, H):
+    ex, ey = eroded[owner]
+    radius = min(ex - x0, x1 - ex, ey - y0, y1 - ey, (H - 1) // 2)
+    competitors = []
+    for i in range(len(eroded)):
+        if i != owner:
+            ox, oy = eroded[i]
+            gap = abs(ox - ex) + abs(oy - ey)
+            other_radius = min(ox - x0, x1 - ox, oy - y0, y1 - oy, (H - 1) // 2)
+            if gap <= radius + other_radius:
+                earlier = 0
+                if i < owner:
+                    earlier = 1
+                competitors.append((ox, oy, earlier))
+
+    cx = x0 + H - 1
+    cy = y0 + H - 1
+    cols = []
+    weight = 0
+    delta = []
+    for _ in range(H + 1):
+        delta.append(0)
+    apex = False
+    for x in range(ex - radius, ex + radius + 1):
+        dx = abs(x - ex)
+        span = radius - dx
+        x_height = H - abs(x - cx)
+        y_start = ey - span
+        y_stop = ey + span + 1
+        step = 1
+        if x % 2 != 0:
+            y_start = ey + span
+            y_stop = ey - span - 1
+            step = -1
+        for y in range(y_start, y_stop, step):
+            dist = dx + abs(y - ey)
+            bottom = 2 * dist
+            top = min(x_height, H - abs(y - cy))
+            if bottom >= top:
+                continue
+
+            # 最近的缺柱决定剩余沙层。距离相同时沿用发现顺序。
+            keep = True
+            for ox, oy, earlier in competitors:
+                if abs(x - ox) + abs(y - oy) < dist + earlier:
+                    keep = False
+                    break
+            if not keep:
+                continue
+
+            if bottom == 0:
+                bottom = 1
+            if x == cx and y == cy and top == H:
+                top -= 1
+                apex = True
+            if bottom < top:
+                blocks = top - bottom
+                cols.append((x, y, bottom, top, blocks))
+                weight += blocks
+                delta[bottom + 1] += 1
+                delta[top + 1] -= 1
+    return cols, weight, delta, apex
 
 
 def pyramid_dispatch_repair(worker_jobs, floor, active_layers, thresholds, deadline):
@@ -595,7 +562,7 @@ def pyramid_build_octant_tasks(x0, x1, y0, y1, floor, H):
             for oi in range(8):
                 if oct_segs[oi] != None:
                     outer_tasks.append([oct_segs[oi]])
-        elif r == 4 or r == 10:
+        elif r == 4 or (r == 8 and H >= 14) or (r == 10 and H < 14):
             for oi in range(8):
                 if oct_segs[oi] != None:
                     grp_a[oi].append(oct_segs[oi])

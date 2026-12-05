@@ -4798,6 +4798,15 @@
           "time_tag": "11m34.467s",
           "message": "多机竖井跨层、四射线定位、偶环清土和分层修复（实机请求574均值11:34.467 #3）",
           "sha256": "54cc8fedbfd8171348fe5c2435e061fd560eeed322259cec30d1b472f0232625"
+        },
+        {
+          "file": "20261205_v07_sim_10m59.015s_81f4184.py",
+          "path": "references/leaderboard_history/lb_pyramids/20261205_v07_sim_10m59.015s_81f4184.py",
+          "date": "2026-12-05",
+          "commit": "81f418432e997925ab3df4464e8d95a99b635eb9",
+          "time_tag": "本地原版游戏随机 10:59.015（12/12）",
+          "message": "优化：金字塔多机接力清土与提前走位",
+          "sha256": "3d21d0c10a7303e7abf13fecf91bc0bf5d5261c548f1fc7bed7f10d15447dc75"
         }
       ],
       "rejected": [
@@ -6812,6 +6821,7 @@
     "lb_pyramids:d30b5f59": "references/leaderboard_history/lb_pyramids/20261107_v03_24m40.702s_6bb1cb16.py",
     "lb_pyramids:feca66ac": "references/leaderboard_history/lb_pyramids/20261108_v04_22m18.123s_feca66ac.py",
     "lb_pyramids:bb379e4b": "references/leaderboard_history/lb_pyramids/20261108_v04_22m18.123s_feca66ac.py",
+    "lb_pyramids:81f4184": "references/leaderboard_history/lb_pyramids/20261205_v07_sim_10m59.015s_81f4184.py",
     "lb_pyramids_single:feca66ac": "scripts/leaderboard/lb_pyramids_single.py",
     "lb_pyramids_single:bb379e4b": "scripts/leaderboard/lb_pyramids_single.py",
     "lb_pyramids_single:6f2a77df": "references/leaderboard_history/lb_pyramids_single/20261106_v01_67m59.887s_6f2a77df.py",
