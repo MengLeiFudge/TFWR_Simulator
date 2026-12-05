@@ -3016,6 +3016,17 @@
           "commit": "ed91277c",
           "time_tag": "5m06.334s",
           "message": "优化：单机向日葵分瓣用水并修正分桶巡收"
+        },
+        {
+          "file": "20261115_v10_4m32.418s_f589e139.py",
+          "path": "references/leaderboard_history/lb_sunflowers_single/20261115_v10_4m32.418s_f589e139.py",
+          "date": "2026-11-15",
+          "commit": "f589e13907c739afc6ababaf112ab50a903c0bd4",
+          "time_tag": "4m32.418s",
+          "message": "较低瓣滚动补种、按瓣成熟选择和固定环绕表（实机请求 539，均值 4:32.418）。旧母版和配方见该提交的 scripts/templates/leaderboard。",
+          "sha256": "c87eb8214ab6c9c71144ed91dfd48043f88825f4eb86eeab9ac678c9d196b473",
+          "template_sha256": "d2aa0a41cee854457147cb7e706b34e30c810d4505a25bd48c17b42cded812d5",
+          "recipe_sha256": "5b9acadb569fc88a46b0130f2ff2a98311666e231d13ee38de99dbe7addaee78"
         }
       ],
       "rejected": [
@@ -6672,6 +6683,7 @@
     "lb_sunflowers_single:6995176d": "references/leaderboard_history/lb_sunflowers_single/20261024_v07_5m38.927s_6995176d.py",
     "lb_sunflowers_single:9d2d3c31": "references/leaderboard_history/lb_sunflowers_single/20261027_v08_5m33.201s_9d2d3c31.py",
     "lb_sunflowers_single:ed91277c": "references/leaderboard_history/lb_sunflowers_single/20261029_v09_5m06.334s_ed91277c.py",
+    "lb_sunflowers_single:f589e139": "references/leaderboard_history/lb_sunflowers_single/20261115_v10_4m32.418s_f589e139.py",
     "lb_wood:b18905dd": "references/leaderboard_history/lb_wood/20261103_v14_4m37.434s_d8541c9f.py",
     "lb_wood:d8541c9f": "references/leaderboard_history/lb_wood/20261103_v14_4m37.434s_d8541c9f.py",
     "lb_wood:d30b5f59": "references/leaderboard_history/lb_wood/20261103_v14_4m37.434s_d8541c9f.py",
