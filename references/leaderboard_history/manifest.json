@@ -4760,6 +4760,15 @@
           "time_tag": "20m14.332s",
           "message": "三维二维稳定采样、树形派发清理与逐层同步维修（2026-11-16实机6轮均值20:14.332 #6）",
           "sha256": "d9e74d15be6cd4ec851896540bbcbfb598b25bea38a14058e5f4fea9249b9b4b"
+        },
+        {
+          "file": "20261125_v06_11m34.467s_8c9e7b3.py",
+          "path": "references/leaderboard_history/lb_pyramids/20261125_v06_11m34.467s_8c9e7b3.py",
+          "date": "2026-11-25",
+          "commit": "8c9e7b3b9be5a89fb6c3bca65c5720b7d46e02f0",
+          "time_tag": "11m34.467s",
+          "message": "多机竖井跨层、四射线定位、偶环清土和分层修复（实机请求574均值11:34.467 #3）",
+          "sha256": "54cc8fedbfd8171348fe5c2435e061fd560eeed322259cec30d1b472f0232625"
         }
       ],
       "rejected": [

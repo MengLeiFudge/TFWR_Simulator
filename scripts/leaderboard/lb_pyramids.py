@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：本版尚未实机；本地默认随机完整验收结果见同名策略文档。
+# 完整轮时间：本地原版游戏随机完整抽样见 docs/leaderboards/lb_pyramids.md。
 
 
 def lb_pyramids():
@@ -70,50 +70,71 @@ def lb_pyramids():
         z_center = get_pos_z()
         chunk_bot = chunk_top - 15
 
-        # 阶段一：4 机并行十字射线定位 (x0, x1, y0, y1, floor) 并为偶环清土建立多米诺起点
-        h_e = spawn_drone(pyramid_ray_probe, 14, 14, z_center, 1, 0, E, chunk_bot)
-        h_w = spawn_drone(pyramid_ray_probe, 14, 14, z_center, -1, 0, W, chunk_bot)
-        h_n = spawn_drone(pyramid_ray_probe, 14, 14, z_center, 0, 1, N, chunk_bot)
-        h_s = spawn_drone(pyramid_ray_probe, 14, 14, z_center, 0, -1, S, chunk_bot)
-        res_e = wait_for(h_e)
-        res_w = wait_for(h_w)
-        res_n = wait_for(h_n)
-        res_s = wait_for(h_s)
+        apex_ring = None
+        apex_tasks = None
+        if z_center == chunk_top:
+            h_probe = spawn_drone(pyramid_apex_probe, chunk_bot)
+            if h_probe != None:
+                apex_tasks = pyramid_build_octant_tasks(0, 28, 0, 28, chunk_bot, 15)
+                apex_ring = wait_for(h_probe)
 
-        x1 = res_e[0]
-        x0 = res_w[0]
-        y1 = res_n[0]
-        y0 = res_s[0]
-        width = x1 - x0 + 1
-        height_y = y1 - y0 + 1
-        ok_bounds = (width == height_y and width >= w_min and width % 2 == 1)
-        floor = chunk_bot
-        if ok_bounds:
-            d_c = min(14 - x0, x1 - 14, 14 - y0, y1 - 14)
-            floor = z_center - 1 - d_c
-            if floor < chunk_bot or floor > chunk_top - 3:
-                ok_bounds = False
-        if ok_bounds:
-            for rx, ry, rz in [res_e[1], res_w[1], res_n[1], res_s[1]]:
-                if rx >= 0:
-                    if rz != floor + 1 + min(rx - x0, x1 - rx, ry - y0, y1 - ry):
-                        ok_bounds = False
-        if not ok_bounds:
-            chunk_top -= 16
-            continue
+        ray_eroded = []
+        if apex_ring != None:
+            x0 = 0
+            x1 = 28
+            y0 = 0
+            y1 = 28
+            width = 29
+            floor = chunk_bot
+        else:
+            h_e = spawn_drone(pyramid_ray_probe, 14, 14, z_center, 1, 0, E, chunk_bot)
+            h_w = spawn_drone(pyramid_ray_probe, 14, 14, z_center, -1, 0, W, chunk_bot)
+            h_n = spawn_drone(pyramid_ray_probe, 14, 14, z_center, 0, 1, N, chunk_bot)
+            h_s = spawn_drone(pyramid_ray_probe, 14, 14, z_center, 0, -1, S, chunk_bot)
+            res_e = wait_for(h_e)
+            res_w = wait_for(h_w)
+            res_n = wait_for(h_n)
+            res_s = wait_for(h_s)
+
+            x1 = res_e[0]
+            x0 = res_w[0]
+            y1 = res_n[0]
+            y0 = res_s[0]
+            width = x1 - x0 + 1
+            height_y = y1 - y0 + 1
+            ok_bounds = (width == height_y and width >= w_min and width % 2 == 1)
+            floor = chunk_bot
+            if ok_bounds:
+                d_c = min(14 - x0, x1 - 14, 14 - y0, y1 - 14)
+                floor = z_center - 1 - d_c
+                if floor < chunk_bot or floor > chunk_top - 3:
+                    ok_bounds = False
+            if ok_bounds:
+                for rx, ry, rz in [res_e[1], res_w[1], res_n[1], res_s[1]]:
+                    if rx >= 0:
+                        if rz != floor + 1 + min(rx - x0, x1 - rx, ry - y0, y1 - ry):
+                            ok_bounds = False
+            if not ok_bounds:
+                chunk_top -= 16
+                continue
+            for lst in [res_e[2], res_w[2], res_n[2], res_s[2]]:
+                for cell in lst:
+                    ray_eroded.append(cell)
 
         H = width // 2 + 1
         cx = (x0 + x1) // 2
         cy = (y0 + y1) // 2
 
-        ray_eroded = []
-        for lst in [res_e[2], res_w[2], res_n[2], res_s[2]]:
-            for cell in lst:
-                ray_eroded.append(cell)
-
-        # 阶段二：32 机八分偶环多米诺防塌清土 + 1t 向内窥视奇环，零二次全扫描
-        tasks = pyramid_build_octant_tasks(x0, x1, y0, y1, floor, H)
+        if apex_ring != None:
+            tasks = apex_tasks
+            tasks[4] = tasks[len(tasks) - 1]
+            tasks.pop()
+        else:
+            tasks = pyramid_build_octant_tasks(x0, x1, y0, y1, floor, H)
         eroded_all = pyramid_dispatch_rings(tasks)
+        if apex_ring != None:
+            for cell in apex_ring:
+                eroded_all.append(cell)
         for cell in ray_eroded:
             eroded_all.append(cell)
 
@@ -272,31 +293,9 @@ def lb_pyramids():
                                         cols[j + 1] = cols[j]
                                         j -= 1
                                     cols[j + 1] = v
-                                rem_w = ne_weights[ci]
-                                idx = 0
-                                for wi in range(nw):
-                                    rem_workers = nw - wi
-                                    target_w = rem_w / rem_workers
-                                    bkt = []
-                                    cur_w = 0
-                                    max_idx = nc - (rem_workers - 1)
-                                    while idx < max_idx:
-                                        px, py, hc, ht, sp = cols[idx]
-                                        if len(bkt) > 0 and cur_w + sp > target_w and cur_w >= target_w * 0.65:
-                                            break
-                                        bkt.append((px, py, hc, ht))
-                                        cur_w += sp
-                                        idx += 1
-                                        if wi + 1 < nw and cur_w >= target_w:
-                                            break
-                                    if wi + 1 == nw:
-                                        while idx < nc:
-                                            px, py, hc, ht, sp = cols[idx]
-                                            bkt.append((px, py, hc, ht))
-                                            cur_w += sp
-                                            idx += 1
-                                    rem_w -= cur_w
-                                    worker_jobs.append(bkt)
+                                packed = pyramid_pack_jobs(cols, nw, ne_weights[ci])
+                                for job in packed:
+                                    worker_jobs.append(job)
 
                     deadline = get_time() + 60
                     h_rep = spawn_drone(pyramid_dispatch_repair, worker_jobs, floor, active_layers, thresholds, deadline)
@@ -321,6 +320,50 @@ def lb_pyramids():
             chunk_top -= 16
 
     quick_print("pyramids_done", True, towers, get_time(), num_items(Power))
+
+
+def pyramid_apex_probe(chunk_bot):
+    # (14,14) 在 chunk 顶部露沙时就是塔尖。只有 W=29 能覆盖 (28,14)。
+    for _ in range(14):
+        move(East)
+    z = get_pos_z()
+    if z > chunk_bot + 31:
+        return None
+    target = chunk_bot + 1
+    while z > target:
+        g = get_ground_type()
+        if g == Grounds.Sand or g == Grounds.Limestone:
+            return None
+        dig()
+        z = get_pos_z()
+    if z == target and get_ground_type() == Grounds.Sand:
+        return pyramid_run_ring_task([(28, 14, target, North, 13, West, 2, 26)])
+    return None
+
+
+def pyramid_pack_jobs(cols, workers, weight):
+    jobs = []
+    index = 0
+    n_cols = len(cols)
+    for wi in range(workers):
+        left = workers - wi
+        target = weight / left
+        limit = n_cols - left + 1
+        bucket = []
+        used = 0
+        while index < limit:
+            x, y, bottom, top, span = cols[index]
+            if left > 1 and used > 0:
+                if used + span > target and used >= target * 0.65:
+                    break
+            bucket.append((x, y, bottom, top))
+            used += span
+            index += 1
+            if left > 1 and used >= target:
+                break
+        jobs.append(bucket)
+        weight -= used
+    return jobs
 
 
 def pyramid_shaft_dig(n):
@@ -462,69 +505,42 @@ def pyramid_run_repair(cols, floor, active_layers, thresholds, deadline):
     Block = Items.Block
     n_layers = len(active_layers)
     n_cols = len(cols)
-    if n_cols == 1:
-        px, py, h_cur, h_top = cols[0]
-        pyramid_move_30(px, py)
-        for li in range(n_layers):
-            L = active_layers[li]
-            if h_cur < L and h_top >= L:
-                if li + 1 == n_layers and get_pos_z() == floor:
-                    return True
-                place(Sand)
-            if li + 1 < n_layers:
-                thresh = thresholds[li]
-                spins = 0
-                while num_items(Block) > thresh:
-                    spins += 1
-                    if spins > 4000:
-                        if get_time() > deadline:
-                            return False
-                        spins = 0
-                    w = 0
-                    while w < 6:
-                        w += 1
-        return True
     cur_x = get_pos_x()
     cur_y = get_pos_y()
     for li in range(n_layers):
         L = active_layers[li]
-        thresh = thresholds[li]
-        is_last = (li + 1 == n_layers)
-        if li % 2 == 0:
-            for ci in range(n_cols):
-                px, py, h_cur, h_top = cols[ci]
-                if h_cur < L and h_top >= L:
-                    if cur_x != px or cur_y != py:
-                        pyramid_move_from_to_30(cur_x, cur_y, px, py)
-                        cur_x = px
-                        cur_y = py
-                    if is_last and get_pos_z() == floor:
-                        return True
-                    place(Sand)
-        else:
+        is_last = li + 1 == n_layers
+        pending = li > 0
+        ci = 0
+        step = 1
+        if li % 2 == 1:
             ci = n_cols - 1
-            while ci >= 0:
-                px, py, h_cur, h_top = cols[ci]
-                if h_cur < L and h_top >= L:
-                    if cur_x != px or cur_y != py:
-                        pyramid_move_from_to_30(cur_x, cur_y, px, py)
-                        cur_x = px
-                        cur_y = py
-                    if is_last and get_pos_z() == floor:
-                        return True
-                    place(Sand)
-                ci -= 1
-        if not is_last:
-            spins = 0
-            while num_items(Block) > thresh:
-                spins += 1
-                if spins > 4000:
-                    if get_time() > deadline:
-                        return False
+            step = -1
+        for _ in range(n_cols):
+            px, py, h_cur, h_top = cols[ci]
+            ci += step
+            if h_cur < L and h_top >= L:
+                if cur_x != px or cur_y != py:
+                    pyramid_move_from_to_30(cur_x, cur_y, px, py)
+                    cur_x = px
+                    cur_y = py
+                # 空层无需轮询。入场移动可与前一层余下放置重叠。
+                if pending:
+                    thresh = thresholds[li - 1]
                     spins = 0
-                w = 0
-                while w < 6:
-                    w += 1
+                    while num_items(Block) > thresh:
+                        spins += 1
+                        if spins > 4000:
+                            if get_time() > deadline:
+                                return False
+                            spins = 0
+                        delay = 0
+                        while delay < 6:
+                            delay += 1
+                    pending = False
+                if is_last and get_pos_z() == floor:
+                    return True
+                place(Sand)
     return True
 
 
