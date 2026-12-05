@@ -4018,6 +4018,15 @@
           "time_tag": "12m37.850s",
           "message": "优化：蘑菇单机先挑候选再配对，配对三seed同向快2.1秒",
           "sha256": "55ae9b0a5bbbdf2251190461cbbd8d2125f9854d721007fe871ee86a42307b2e"
+        },
+        {
+          "file": "20261125_v05_5m24.838s_06899954.py",
+          "path": "references/leaderboard_history/lb_mushrooms_single/20261125_v05_5m24.838s_06899954.py",
+          "date": "2026-11-25",
+          "commit": "068999541f26bd85f2216c3f807e22a13207ba45",
+          "time_tag": "5m24.838s",
+          "message": "多米诺揭盖、埋压栈缓存和两步异色蓄色（实机请求 567，均值 5:24.838）",
+          "sha256": "f20fd350eb3468e3a5f4d90c853dc5b43ffcd46ed15f4c46da30db0913d548de"
         }
       ],
       "rejected": [

@@ -1,8 +1,7 @@
 from __builtins__ import *
-# 完整轮时间：5:22.248（本地7200游戏秒完整抽样23轮，游戏随机，SD=6.848s，95%自适应CI±5.366s，0失败0警告；尚无本版实机）。
+# 完整轮时间：5:13.606（原版游戏随机 23 轮，累计 7212.938 游戏秒，95% 自适应 CI ±6.296 秒）。
 
 def lb_mushrooms_single():
-    init_topo()
     h_min = 5
     early_stop = 96
     max_idle = 10
@@ -36,11 +35,9 @@ def lb_mushrooms_single():
 
         z_arr = []
         c_arr = []
-        buried = []
         for _ in range(64):
             z_arr.append(0)
             c_arr.append(-1)
-            buried.append([])
 
         rem_blocks = 0
         zc = get_pos_z()
@@ -58,7 +55,22 @@ def lb_mushrooms_single():
         for idx in range(1, 28):
             move(SPINE_DIRS[idx - 1])
             sc = SPINE_CELLS[idx]
+            # 桥接格由相邻脊线揭盖，这里只走过。
+            if sc in (15, 23, 32, 40):
+                continue
             zc = get_pos_z()
+            # 外侧两条脊线顺手向上一格配对，侧边仍有覆盖就继续挖开。
+            if idx < 8 or idx > 18 and idx != 20:
+                previous = SPINE_CELLS[idx - 1]
+                if get_pos_z() > z_arr[previous] and z_arr[previous] >= top - 2:
+                    color = measure()
+                    if color != None and color == c_arr[previous]:
+                        if zc == top and rem_matches > 0 and push(SPINE_BACK[idx - 1]):
+                            rem_matches -= 1
+                            z_arr[previous] -= 1
+                            c_arr[previous] = measure(SPINE_BACK[idx - 1])
+                            rem_blocks -= 1
+                            zc = get_pos_z()
             if zc == top:
                 dig()
                 zc -= 1
@@ -173,18 +185,12 @@ def lb_mushrooms_single():
                     z_arr[cur] = zu
                     zv = z_arr[v] - 1
                     z_arr[v] = zv
-                    bu = buried[cur]
-                    if bu:
-                        nc = bu.pop()
-                    elif zu > bottom:
+                    if zu > bottom:
                         nc = measure()
                     else:
                         nc = -1
                     c_arr[cur] = nc
-                    bv = buried[v]
-                    if bv:
-                        nv = bv.pop()
-                    elif zv > bottom:
+                    if zv > bottom:
                         nv = measure(d)
                     else:
                         nv = -1
@@ -205,18 +211,12 @@ def lb_mushrooms_single():
                     z_arr[cur] = zc
                     zu -= 1
                     z_arr[old] = zu
-                    bu = buried[cur]
-                    if bu:
-                        nc = bu.pop()
-                    elif zc > bottom:
+                    if zc > bottom:
                         nc = measure()
                     else:
                         nc = -1
                     c_arr[cur] = nc
-                    bv = buried[old]
-                    if bv:
-                        nv = bv.pop()
-                    elif zu > bottom:
+                    if zu > bottom:
                         nv = measure(rbd)
                     else:
                         nv = -1
@@ -228,142 +228,10 @@ def lb_mushrooms_single():
                         add_edges(old, nv, zu, z_arr, c_arr, ready)
                     continue
 
-            # 3：一步移至邻格前推（400t）。
-            fv = -1
-            nb = N0[cur]
-            cv = c_arr[nb]
-            if cv >= 0:
-                zv = z_arr[nb]
-                w = N0[nb]
-                if c_arr[w] == cv and z_arr[w] < zv:
-                    fv = nb
-                    fw = w
-                    md = North
-                    pd = North
-                else:
-                    w = N1[nb]
-                    if c_arr[w] == cv and z_arr[w] < zv:
-                        fv = nb
-                        fw = w
-                        md = North
-                        pd = East
-                    else:
-                        w = N3[nb]
-                        if c_arr[w] == cv and z_arr[w] < zv:
-                            fv = nb
-                            fw = w
-                            md = North
-                            pd = West
-            if fv < 0:
-                nb = N1[cur]
-                cv = c_arr[nb]
-                if cv >= 0:
-                    zv = z_arr[nb]
-                    w = N0[nb]
-                    if c_arr[w] == cv and z_arr[w] < zv:
-                        fv = nb
-                        fw = w
-                        md = East
-                        pd = North
-                    else:
-                        w = N1[nb]
-                        if c_arr[w] == cv and z_arr[w] < zv:
-                            fv = nb
-                            fw = w
-                            md = East
-                            pd = East
-                        else:
-                            w = N2[nb]
-                            if c_arr[w] == cv and z_arr[w] < zv:
-                                fv = nb
-                                fw = w
-                                md = East
-                                pd = South
-            if fv < 0:
-                nb = N2[cur]
-                cv = c_arr[nb]
-                if cv >= 0:
-                    zv = z_arr[nb]
-                    w = N1[nb]
-                    if c_arr[w] == cv and z_arr[w] < zv:
-                        fv = nb
-                        fw = w
-                        md = South
-                        pd = East
-                    else:
-                        w = N2[nb]
-                        if c_arr[w] == cv and z_arr[w] < zv:
-                            fv = nb
-                            fw = w
-                            md = South
-                            pd = South
-                        else:
-                            w = N3[nb]
-                            if c_arr[w] == cv and z_arr[w] < zv:
-                                fv = nb
-                                fw = w
-                                md = South
-                                pd = West
-            if fv < 0:
-                nb = N3[cur]
-                cv = c_arr[nb]
-                if cv >= 0:
-                    zv = z_arr[nb]
-                    w = N0[nb]
-                    if c_arr[w] == cv and z_arr[w] < zv:
-                        fv = nb
-                        fw = w
-                        md = West
-                        pd = North
-                    else:
-                        w = N2[nb]
-                        if c_arr[w] == cv and z_arr[w] < zv:
-                            fv = nb
-                            fw = w
-                            md = West
-                            pd = South
-                        else:
-                            w = N3[nb]
-                            if c_arr[w] == cv and z_arr[w] < zv:
-                                fv = nb
-                                fw = w
-                                md = West
-                                pd = West
-            if fv >= 0:
-                move(md)
-                cur = fv
-                push(pd)
-                zc = z_arr[cur] - 1
-                z_arr[cur] = zc
-                zw = z_arr[fw] - 1
-                z_arr[fw] = zw
-                bu = buried[cur]
-                if bu:
-                    nc = bu.pop()
-                elif zc > bottom:
-                    nc = measure()
-                else:
-                    nc = -1
-                c_arr[cur] = nc
-                bv = buried[fw]
-                if bv:
-                    nv = bv.pop()
-                elif zw > bottom:
-                    nv = measure(pd)
-                else:
-                    nv = -1
-                c_arr[fw] = nv
-                rem_blocks -= 2
-                rem_matches -= 1
-                idle = 0
-                if nv >= 0:
-                    add_edges(fw, nv, zw, z_arr, c_arr, ready)
-                continue
-
             # 4：展开式两步过桥（600t）与双邻汇合（800t）。
-            if cu >= 0:
-                bm = -1
-                fm = -1
+            bm = -1
+            fm = -1
+            while cu >= 0:
                 m = N0[cur]
                 zm = z_arr[m]
                 if zm < zu:
@@ -375,241 +243,231 @@ def lb_mushrooms_single():
                             bw = w
                             md1 = North
                             pd2 = North
-                        elif zw >= zm + 2:
+                            break
+                        if fm < 0 and zw >= zm + 2:
                             fm = m
                             fw = w
                             fmd1 = North
                             fpd2 = South
-                    if bm < 0:
-                        w = N1[m]
-                        if c_arr[w] == cu:
-                            zw = z_arr[w]
-                            if zw <= zm:
-                                bm = m
-                                bw = w
-                                md1 = North
-                                pd2 = East
-                            elif fm < 0 and zw >= zm + 2:
-                                fm = m
-                                fw = w
-                                fmd1 = North
-                                fpd2 = West
-                    if bm < 0:
-                        w = N3[m]
-                        if c_arr[w] == cu:
-                            zw = z_arr[w]
-                            if zw <= zm:
-                                bm = m
-                                bw = w
-                                md1 = North
-                                pd2 = West
-                            elif fm < 0 and zw >= zm + 2:
-                                fm = m
-                                fw = w
-                                fmd1 = North
-                                fpd2 = East
-                if bm < 0:
-                    m = N1[cur]
-                    zm = z_arr[m]
-                    if zm < zu:
-                        w = N0[m]
-                        if c_arr[w] == cu:
-                            zw = z_arr[w]
-                            if zw <= zm:
-                                bm = m
-                                bw = w
-                                md1 = East
-                                pd2 = North
-                            elif fm < 0 and zw >= zm + 2:
-                                fm = m
-                                fw = w
-                                fmd1 = East
-                                fpd2 = South
-                        if bm < 0:
-                            w = N1[m]
-                            if c_arr[w] == cu:
-                                zw = z_arr[w]
-                                if zw <= zm:
-                                    bm = m
-                                    bw = w
-                                    md1 = East
-                                    pd2 = East
-                                elif fm < 0 and zw >= zm + 2:
-                                    fm = m
-                                    fw = w
-                                    fmd1 = East
-                                    fpd2 = West
-                        if bm < 0:
-                            w = N2[m]
-                            if c_arr[w] == cu:
-                                zw = z_arr[w]
-                                if zw <= zm:
-                                    bm = m
-                                    bw = w
-                                    md1 = East
-                                    pd2 = South
-                                elif fm < 0 and zw >= zm + 2:
-                                    fm = m
-                                    fw = w
-                                    fmd1 = East
-                                    fpd2 = North
-                if bm < 0:
-                    m = N2[cur]
-                    zm = z_arr[m]
-                    if zm < zu:
-                        w = N1[m]
-                        if c_arr[w] == cu:
-                            zw = z_arr[w]
-                            if zw <= zm:
-                                bm = m
-                                bw = w
-                                md1 = South
-                                pd2 = East
-                            elif fm < 0 and zw >= zm + 2:
-                                fm = m
-                                fw = w
-                                fmd1 = South
-                                fpd2 = West
-                        if bm < 0:
-                            w = N2[m]
-                            if c_arr[w] == cu:
-                                zw = z_arr[w]
-                                if zw <= zm:
-                                    bm = m
-                                    bw = w
-                                    md1 = South
-                                    pd2 = South
-                                elif fm < 0 and zw >= zm + 2:
-                                    fm = m
-                                    fw = w
-                                    fmd1 = South
-                                    fpd2 = North
-                        if bm < 0:
-                            w = N3[m]
-                            if c_arr[w] == cu:
-                                zw = z_arr[w]
-                                if zw <= zm:
-                                    bm = m
-                                    bw = w
-                                    md1 = South
-                                    pd2 = West
-                                elif fm < 0 and zw >= zm + 2:
-                                    fm = m
-                                    fw = w
-                                    fmd1 = South
-                                    fpd2 = East
-                if bm < 0:
-                    m = N3[cur]
-                    zm = z_arr[m]
-                    if zm < zu:
-                        w = N0[m]
-                        if c_arr[w] == cu:
-                            zw = z_arr[w]
-                            if zw <= zm:
-                                bm = m
-                                bw = w
-                                md1 = West
-                                pd2 = North
-                            elif fm < 0 and zw >= zm + 2:
-                                fm = m
-                                fw = w
-                                fmd1 = West
-                                fpd2 = South
-                        if bm < 0:
-                            w = N2[m]
-                            if c_arr[w] == cu:
-                                zw = z_arr[w]
-                                if zw <= zm:
-                                    bm = m
-                                    bw = w
-                                    md1 = West
-                                    pd2 = South
-                                elif fm < 0 and zw >= zm + 2:
-                                    fm = m
-                                    fw = w
-                                    fmd1 = West
-                                    fpd2 = North
-                        if bm < 0:
-                            w = N3[m]
-                            if c_arr[w] == cu:
-                                zw = z_arr[w]
-                                if zw <= zm:
-                                    bm = m
-                                    bw = w
-                                    md1 = West
-                                    pd2 = West
-                                elif fm < 0 and zw >= zm + 2:
-                                    fm = m
-                                    fw = w
-                                    fmd1 = West
-                                    fpd2 = East
+                    w = N1[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = North
+                            pd2 = East
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = North
+                            fpd2 = West
+                    w = N3[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = North
+                            pd2 = West
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = North
+                            fpd2 = East
+                m = N1[cur]
+                zm = z_arr[m]
+                if zm < zu:
+                    w = N0[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = East
+                            pd2 = North
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = East
+                            fpd2 = South
+                    w = N1[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = East
+                            pd2 = East
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = East
+                            fpd2 = West
+                    w = N2[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = East
+                            pd2 = South
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = East
+                            fpd2 = North
+                m = N2[cur]
+                zm = z_arr[m]
+                if zm < zu:
+                    w = N1[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = South
+                            pd2 = East
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = South
+                            fpd2 = West
+                    w = N2[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = South
+                            pd2 = South
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = South
+                            fpd2 = North
+                    w = N3[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = South
+                            pd2 = West
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = South
+                            fpd2 = East
+                m = N3[cur]
+                zm = z_arr[m]
+                if zm < zu:
+                    w = N0[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = West
+                            pd2 = North
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = West
+                            fpd2 = South
+                    w = N2[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = West
+                            pd2 = South
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = West
+                            fpd2 = North
+                    w = N3[m]
+                    if c_arr[w] == cu:
+                        zw = z_arr[w]
+                        if zw <= zm:
+                            bm = m
+                            bw = w
+                            md1 = West
+                            pd2 = West
+                            break
+                        if fm < 0 and zw >= zm + 2:
+                            fm = m
+                            fw = w
+                            fmd1 = West
+                            fpd2 = East
+                break
 
-                if bm >= 0:
-                    push(md1)
-                    zu -= 1
-                    z_arr[cur] = zu
-                    bu = buried[cur]
-                    if bu:
-                        nc = bu.pop()
-                    elif zu > bottom:
-                        nc = measure()
-                    else:
-                        nc = -1
-                    c_arr[cur] = nc
-                    old = cur
-                    move(md1)
-                    cur = bm
-                    push(pd2)
-                    zw = z_arr[bw] - 1
-                    z_arr[bw] = zw
-                    bv = buried[bw]
-                    if bv:
-                        nv = bv.pop()
-                    elif zw > bottom:
-                        nv = measure(pd2)
-                    else:
-                        nv = -1
-                    c_arr[bw] = nv
-                    rem_blocks -= 2
-                    rem_matches -= 1
-                    idle = 0
-                    if nc >= 0:
-                        add_edges(old, nc, zu, z_arr, c_arr, ready)
-                    if nv >= 0:
-                        add_edges(bw, nv, zw, z_arr, c_arr, ready)
-                    continue
+            if bm >= 0:
+                push(md1)
+                zu -= 1
+                z_arr[cur] = zu
+                if zu > bottom:
+                    nc = measure()
+                else:
+                    nc = -1
+                c_arr[cur] = nc
+                old = cur
+                move(md1)
+                cur = bm
+                push(pd2)
+                zw = z_arr[bw] - 1
+                z_arr[bw] = zw
+                if zw > bottom:
+                    nv = measure(pd2)
+                else:
+                    nv = -1
+                c_arr[bw] = nv
+                rem_blocks -= 2
+                rem_matches -= 1
+                idle = 0
+                if nc >= 0:
+                    add_edges(old, nc, zu, z_arr, c_arr, ready)
+                if nv >= 0:
+                    add_edges(bw, nv, zw, z_arr, c_arr, ready)
+                continue
 
-                if fm >= 0:
-                    push(fmd1)
-                    zu -= 1
-                    z_arr[cur] = zu
-                    bu = buried[cur]
-                    if bu:
-                        nc = bu.pop()
-                    elif zu > bottom:
-                        nc = measure()
-                    else:
-                        nc = -1
-                    c_arr[cur] = nc
-                    old = cur
-                    cur = move_xy(cur, fw)
-                    push(fpd2)
-                    zw = z_arr[fw] - 1
-                    z_arr[fw] = zw
-                    bv = buried[fw]
-                    if bv:
-                        nv = bv.pop()
-                    elif zw > bottom:
-                        nv = measure()
-                    else:
-                        nv = -1
-                    c_arr[fw] = nv
-                    rem_blocks -= 2
-                    rem_matches -= 1
-                    idle = 0
-                    if nc >= 0:
-                        add_edges(old, nc, zu, z_arr, c_arr, ready)
-                    continue
+            if fm >= 0:
+                push(fmd1)
+                zu -= 1
+                z_arr[cur] = zu
+                if zu > bottom:
+                    nc = measure()
+                else:
+                    nc = -1
+                c_arr[cur] = nc
+                old = cur
+                cur = move_xy(cur, fw)
+                push(fpd2)
+                zw = z_arr[fw] - 1
+                z_arr[fw] = zw
+                if zw > bottom:
+                    nv = measure()
+                else:
+                    nv = -1
+                c_arr[fw] = nv
+                rem_blocks -= 2
+                rem_matches -= 1
+                idle = 0
+                if nc >= 0:
+                    add_edges(old, nc, zu, z_arr, c_arr, ready)
+                continue
 
             # 5：弹出LIFO就绪边；若距离>=3优先原地0移动异色堆叠蓄色。
             fa = -1
@@ -650,13 +508,8 @@ def lb_mushrooms_single():
                                 z_arr[cur] = zu
                                 zv = z_arr[sv] + 1
                                 z_arr[sv] = zv
-                                if c_arr[sv] >= 0:
-                                    buried[sv].append(c_arr[sv])
                                 c_arr[sv] = cu
-                                bu = buried[cur]
-                                if bu:
-                                    nc = bu.pop()
-                                elif zu > bottom:
+                                if zu > bottom:
                                     nc = measure()
                                 else:
                                     nc = -1
@@ -679,18 +532,12 @@ def lb_mushrooms_single():
                 z_arr[fa] = za
                 zb = z_arr[fb] - 1
                 z_arr[fb] = zb
-                bu = buried[fa]
-                if bu:
-                    nc = bu.pop()
-                elif za > bottom:
+                if za > bottom:
                     nc = measure()
                 else:
                     nc = -1
                 c_arr[fa] = nc
-                bv = buried[fb]
-                if bv:
-                    nv = bv.pop()
-                elif zb > bottom:
+                if zb > bottom:
                     nv = measure(fd)
                 else:
                     nv = -1
@@ -734,13 +581,8 @@ def lb_mushrooms_single():
                     z_arr[cur] = zu
                     zv = z_arr[sv] + 1
                     z_arr[sv] = zv
-                    if c_arr[sv] >= 0:
-                        buried[sv].append(c_arr[sv])
                     c_arr[sv] = cu
-                    bu = buried[cur]
-                    if bu:
-                        nc = bu.pop()
-                    elif zu > bottom:
+                    if zu > bottom:
                         nc = measure()
                     else:
                         nc = -1
@@ -792,13 +634,8 @@ def lb_mushrooms_single():
             z_arr[sa] = za
             zv = z_arr[sv] + 1
             z_arr[sv] = zv
-            if c_arr[sv] >= 0:
-                buried[sv].append(c_arr[sv])
             c_arr[sv] = ca
-            bu = buried[sa]
-            if bu:
-                nc = bu.pop()
-            elif za > bottom:
+            if za > bottom:
                 nc = measure()
             else:
                 nc = -1
@@ -807,65 +644,241 @@ def lb_mushrooms_single():
             add_edges(sv, ca, zv, z_arr, c_arr, ready)
 
 
-def init_topo():
-    if N0:
-        return
-    for y in range(8):
-        for x in range(8):
-            CELL_X.append(x)
-            CELL_Y.append(y)
-            N0.append(x + ((y + 1) % 8) * 8)
-            N1.append(((x + 1) % 8) + y * 8)
-            N2.append(x + ((y - 1) % 8) * 8)
-            N3.append(((x - 1) % 8) + y * 8)
-    claimed = set(SPINE_CELLS)
-    for sc in SPINE_CELLS:
-        sx = CELL_X[sc]
-        sy = CELL_Y[sc]
-        reads = []
-        if sy < 7:
-            nb = N0[sc]
-            if nb not in claimed:
-                claimed.add(nb)
-                reads.append((nb, North))
-        if sx < 7:
-            nb = N1[sc]
-            if nb not in claimed:
-                claimed.add(nb)
-                reads.append((nb, East))
-        if sy > 0:
-            nb = N2[sc]
-            if nb not in claimed:
-                claimed.add(nb)
-                reads.append((nb, South))
-        if sx > 0:
-            nb = N3[sc]
-            if nb not in claimed:
-                claimed.add(nb)
-                reads.append((nb, West))
-        SPINE_READS.append(reads)
-
-
 def move_xy(cur, target):
-    dx = STEP_D[CELL_X[target] - CELL_X[cur]]
-    if dx > 0:
-        while dx:
-            move(East)
-            dx -= 1
-    elif dx < 0:
-        while dx:
-            move(West)
-            dx += 1
-    dy = STEP_D[CELL_Y[target] - CELL_Y[cur]]
-    if dy > 0:
-        while dy:
-            move(North)
-            dy -= 1
-    elif dy < 0:
-        while dy:
-            move(South)
-            dy += 1
+    dx = CELL_X[target] - CELL_X[cur]
+    dy = CELL_Y[target] - CELL_Y[cur]
+    for d in ROUTES[dx * 15 + dy + 112]:
+        move(d)
     return target
+
+
+ROUTES = [
+    (East, North),
+    (East, North, North),
+    (East, North, North, North),
+    (East, North, North, North, North),
+    (East, South, South, South),
+    (East, South, South),
+    (East, South),
+    (East,),
+    (East, North),
+    (East, North, North),
+    (East, North, North, North),
+    (East, North, North, North, North),
+    (East, South, South, South),
+    (East, South, South),
+    (East, South),
+    (East, East, North),
+    (East, East, North, North),
+    (East, East, North, North, North),
+    (East, East, North, North, North, North),
+    (East, East, South, South, South),
+    (East, East, South, South),
+    (East, East, South),
+    (East, East),
+    (East, East, North),
+    (East, East, North, North),
+    (East, East, North, North, North),
+    (East, East, North, North, North, North),
+    (East, East, South, South, South),
+    (East, East, South, South),
+    (East, East, South),
+    (East, East, East, North),
+    (East, East, East, North, North),
+    (East, East, East, North, North, North),
+    (East, East, East, North, North, North, North),
+    (East, East, East, South, South, South),
+    (East, East, East, South, South),
+    (East, East, East, South),
+    (East, East, East),
+    (East, East, East, North),
+    (East, East, East, North, North),
+    (East, East, East, North, North, North),
+    (East, East, East, North, North, North, North),
+    (East, East, East, South, South, South),
+    (East, East, East, South, South),
+    (East, East, East, South),
+    (East, East, East, East, North),
+    (East, East, East, East, North, North),
+    (East, East, East, East, North, North, North),
+    (East, East, East, East, North, North, North, North),
+    (East, East, East, East, South, South, South),
+    (East, East, East, East, South, South),
+    (East, East, East, East, South),
+    (East, East, East, East),
+    (East, East, East, East, North),
+    (East, East, East, East, North, North),
+    (East, East, East, East, North, North, North),
+    (East, East, East, East, North, North, North, North),
+    (East, East, East, East, South, South, South),
+    (East, East, East, East, South, South),
+    (East, East, East, East, South),
+    (West, West, West, North),
+    (West, West, West, North, North),
+    (West, West, West, North, North, North),
+    (West, West, West, North, North, North, North),
+    (West, West, West, South, South, South),
+    (West, West, West, South, South),
+    (West, West, West, South),
+    (West, West, West),
+    (West, West, West, North),
+    (West, West, West, North, North),
+    (West, West, West, North, North, North),
+    (West, West, West, North, North, North, North),
+    (West, West, West, South, South, South),
+    (West, West, West, South, South),
+    (West, West, West, South),
+    (West, West, North),
+    (West, West, North, North),
+    (West, West, North, North, North),
+    (West, West, North, North, North, North),
+    (West, West, South, South, South),
+    (West, West, South, South),
+    (West, West, South),
+    (West, West),
+    (West, West, North),
+    (West, West, North, North),
+    (West, West, North, North, North),
+    (West, West, North, North, North, North),
+    (West, West, South, South, South),
+    (West, West, South, South),
+    (West, West, South),
+    (West, North),
+    (West, North, North),
+    (West, North, North, North),
+    (West, North, North, North, North),
+    (West, South, South, South),
+    (West, South, South),
+    (West, South),
+    (West,),
+    (West, North),
+    (West, North, North),
+    (West, North, North, North),
+    (West, North, North, North, North),
+    (West, South, South, South),
+    (West, South, South),
+    (West, South),
+    (North,),
+    (North, North),
+    (North, North, North),
+    (North, North, North, North),
+    (South, South, South),
+    (South, South),
+    (South,),
+    (),
+    (North,),
+    (North, North),
+    (North, North, North),
+    (North, North, North, North),
+    (South, South, South),
+    (South, South),
+    (South,),
+    (East, North),
+    (East, North, North),
+    (East, North, North, North),
+    (East, North, North, North, North),
+    (East, South, South, South),
+    (East, South, South),
+    (East, South),
+    (East,),
+    (East, North),
+    (East, North, North),
+    (East, North, North, North),
+    (East, North, North, North, North),
+    (East, South, South, South),
+    (East, South, South),
+    (East, South),
+    (East, East, North),
+    (East, East, North, North),
+    (East, East, North, North, North),
+    (East, East, North, North, North, North),
+    (East, East, South, South, South),
+    (East, East, South, South),
+    (East, East, South),
+    (East, East),
+    (East, East, North),
+    (East, East, North, North),
+    (East, East, North, North, North),
+    (East, East, North, North, North, North),
+    (East, East, South, South, South),
+    (East, East, South, South),
+    (East, East, South),
+    (East, East, East, North),
+    (East, East, East, North, North),
+    (East, East, East, North, North, North),
+    (East, East, East, North, North, North, North),
+    (East, East, East, South, South, South),
+    (East, East, East, South, South),
+    (East, East, East, South),
+    (East, East, East),
+    (East, East, East, North),
+    (East, East, East, North, North),
+    (East, East, East, North, North, North),
+    (East, East, East, North, North, North, North),
+    (East, East, East, South, South, South),
+    (East, East, East, South, South),
+    (East, East, East, South),
+    (East, East, East, East, North),
+    (East, East, East, East, North, North),
+    (East, East, East, East, North, North, North),
+    (East, East, East, East, North, North, North, North),
+    (East, East, East, East, South, South, South),
+    (East, East, East, East, South, South),
+    (East, East, East, East, South),
+    (East, East, East, East),
+    (East, East, East, East, North),
+    (East, East, East, East, North, North),
+    (East, East, East, East, North, North, North),
+    (East, East, East, East, North, North, North, North),
+    (East, East, East, East, South, South, South),
+    (East, East, East, East, South, South),
+    (East, East, East, East, South),
+    (West, West, West, North),
+    (West, West, West, North, North),
+    (West, West, West, North, North, North),
+    (West, West, West, North, North, North, North),
+    (West, West, West, South, South, South),
+    (West, West, West, South, South),
+    (West, West, West, South),
+    (West, West, West),
+    (West, West, West, North),
+    (West, West, West, North, North),
+    (West, West, West, North, North, North),
+    (West, West, West, North, North, North, North),
+    (West, West, West, South, South, South),
+    (West, West, West, South, South),
+    (West, West, West, South),
+    (West, West, North),
+    (West, West, North, North),
+    (West, West, North, North, North),
+    (West, West, North, North, North, North),
+    (West, West, South, South, South),
+    (West, West, South, South),
+    (West, West, South),
+    (West, West),
+    (West, West, North),
+    (West, West, North, North),
+    (West, West, North, North, North),
+    (West, West, North, North, North, North),
+    (West, West, South, South, South),
+    (West, West, South, South),
+    (West, West, South),
+    (West, North),
+    (West, North, North),
+    (West, North, North, North),
+    (West, North, North, North, North),
+    (West, South, South, South),
+    (West, South, South),
+    (West, South),
+    (West,),
+    (West, North),
+    (West, North, North),
+    (West, North, North, North),
+    (West, North, North, North, North),
+    (West, South, South, South),
+    (West, South, South),
+    (West, South)
+]
 
 
 def add_edges(p, cp, zp, z_arr, c_arr, ready):
@@ -899,13 +912,43 @@ def add_edges(p, cp, zp, z_arr, c_arr, ready):
             ready.append((nb, p, East))
 
 
-N0 = []
-N1 = []
-N2 = []
-N3 = []
-CELL_X = []
-CELL_Y = []
-SPINE_READS = []
+CELL_X = [0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7]
+CELL_Y = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7]
+N0 = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 0, 1, 2, 3, 4, 5, 6, 7]
+N1 = [1, 2, 3, 4, 5, 6, 7, 0, 9, 10, 11, 12, 13, 14, 15, 8, 17, 18, 19, 20, 21, 22, 23, 16, 25, 26, 27, 28, 29, 30, 31, 24, 33, 34, 35, 36, 37, 38, 39, 32, 41, 42, 43, 44, 45, 46, 47, 40, 49, 50, 51, 52, 53, 54, 55, 48, 57, 58, 59, 60, 61, 62, 63, 56]
+N2 = [56, 57, 58, 59, 60, 61, 62, 63, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55]
+N3 = [7, 0, 1, 2, 3, 4, 5, 6, 15, 8, 9, 10, 11, 12, 13, 14, 23, 16, 17, 18, 19, 20, 21, 22, 31, 24, 25, 26, 27, 28, 29, 30, 39, 32, 33, 34, 35, 36, 37, 38, 47, 40, 41, 42, 43, 44, 45, 46, 55, 48, 49, 50, 51, 52, 53, 54, 63, 56, 57, 58, 59, 60, 61, 62]
+SPINE_BACK = [West, West, West, West, West, West, West, South, South, South, East, East, East, East, East, East, East, South, South, South, West, West, West, West, West, West, West]
+SPINE_READS = [
+    [(8, North)],
+    [(9, North)],
+    [(10, North)],
+    [(11, North)],
+    [(12, North)],
+    [(13, North)],
+    [(14, North)],
+    [(15, North)],
+    [],
+    [],
+    [(39, North), (23, South)],
+    [(38, North), (22, South)],
+    [(37, North), (21, South)],
+    [(36, North), (20, South)],
+    [(35, North), (19, South)],
+    [(34, North), (18, South)],
+    [(33, North), (17, South)],
+    [(32, North), (16, South)],
+    [],
+    [],
+    [(56, North), (40, South)],
+    [(57, North), (41, South)],
+    [(58, North), (42, South)],
+    [(59, North), (43, South)],
+    [(60, North), (44, South)],
+    [(61, North), (45, South)],
+    [(62, North), (46, South)],
+    [(63, North), (47, South)]
+]
 
 DX = [0, 1, 2, 3, 4, 3, 2, 1]
 STEP_D = [0, 1, 2, 3, 4, -3, -2, -1]
