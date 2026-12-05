@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：90.326秒（本地C#构建26732695，game_leaderboard_random 80轮累计7226.053秒，SD 2.468秒，标准95%CI±0.549秒／自适应95%CI±1.142秒，0失败0警告；尚待实机验证）。
+# 完整轮时间：85.321秒（原版构建26732695，游戏随机85轮累计7252.301秒，SD 2.383秒，自适应95% CI ±1.075秒，0失败0警告0丢输出）。
 
 
 def lb_ores():
@@ -7,7 +7,8 @@ def lb_ores():
     workers = min(size, max_drones())
     deadline = get_time() + 7200
     goal = 20000
-    order = ore_spawn_order(workers, size)
+    # 32×32 点阵按环面距离降序。
+    order = (13, 18, 10, 14, 17, 21, 9, 12, 19, 5, 22, 26, 15, 16, 20, 6, 2, 25, 11, 29, 23, 4, 1, 27, 8, 30, 3, 28, 24, 7, 0, 31)
     for cycle in range(128):
         cur_q = num_items(Items.Quartz)
         if cur_q >= goal:
@@ -30,27 +31,25 @@ def lb_ores():
             t_start = cycle_start + 25.0
             t_hard = t_start + 5.0
         else:
-            t_start = cycle_start + 13.5
-            t_hard = t_start + 1.0
-        handles = []
-        ok = True
-        for i in range(workers - 1):
-            wid = order[i]
-            h = spawn_drone(ore_worker, wid, size, goal, need_iron, iron_cap, t_start, t_hard, deadline)
-            if h == None:
-                ok = False
-                break
-            handles.append(h)
-        if not ore_worker(order[workers - 1], size, goal, need_iron, iron_cap, t_start, t_hard, deadline):
-            ok = False
-        for h in handles:
-            if not wait_for(h):
-                ok = False
+            t_start = cycle_start + 13.0
+            t_hard = t_start + 0.65
+        ok = ore_launch(0, workers, order, size, goal, need_iron, iron_cap, t_start, t_hard, deadline)
         quick_print("ores_cycle", cycle, ok, num_items(Items.Quartz) - before, get_time(), num_items(Items.Quartz), num_items(Items.Iron))
         if not ok:
             quick_print("ores_failed", "cycle", cycle)
             return
     quick_print("ores_failed", "cycle_limit", get_time(), num_items(Items.Quartz))
+
+
+def ore_launch(lo, hi, order, size, goal, need_iron, iron_cap, t_start, t_hard, deadline):
+    if hi - lo == 1:
+        return ore_worker(order[lo], size, goal, need_iron, iron_cap, t_start, t_hard, deadline)
+    mid = (lo + hi) // 2
+    handle = spawn_drone(ore_launch, lo, mid, order, size, goal, need_iron, iron_cap, t_start, t_hard, deadline)
+    if handle == None:
+        return False
+    ok = ore_launch(mid, hi, order, size, goal, need_iron, iron_cap, t_start, t_hard, deadline)
+    return wait_for(handle) and ok
 
 
 def ore_start_xy(wid):
@@ -63,34 +62,6 @@ def ore_start_xy(wid):
     else:
         sx = col * 8 + 6
     return (sx, sy)
-
-
-def ore_spawn_order(workers, size):
-    # Spawn farthest lattice anchors first on the 32x32 torus so all 32 drones arrive together.
-    pairs = []
-    for wid in range(workers):
-        sx, sy = ore_start_xy(wid)
-        dx = sx
-        if dx > size // 2:
-            dx = size - dx
-        dy = sy
-        if dy > size // 2:
-            dy = size - dy
-        pairs.append((dx + dy, wid))
-    n = len(pairs)
-    for i in range(n):
-        best = i
-        for j in range(i + 1, n):
-            if pairs[j][0] > pairs[best][0]:
-                best = j
-        if best != i:
-            tmp = pairs[i]
-            pairs[i] = pairs[best]
-            pairs[best] = tmp
-    res = []
-    for i in range(n):
-        res.append(pairs[i][1])
-    return res
 
 
 def ore_harvest_iron_cluster(size, cap_iron):
@@ -189,10 +160,9 @@ def ore_worker(wid, size, goal, need_iron, iron_cap, t_start, t_hard, deadline):
             return True
         if num_items(Items.Iron) < 36:
             return True
-        adj = ore_check_adj_quartz(size)
-        if adj != None:
-            tx, ty, tz = adj
-            if not ore_move_to(tx, ty, size):
+        direction = ore_adjacent_quartz(size)
+        if direction != None:
+            if not move(direction):
                 return False
             for _ in range(20):
                 if get_ground_type() == Grounds.Quartz:
@@ -218,12 +188,21 @@ def ore_worker(wid, size, goal, need_iron, iron_cap, t_start, t_hard, deadline):
                 continue
             return True
         r0 = (d0 * d0 + 0.5) // 1
-        if veins >= 1 and z0 <= -32 and r0 > 225:
+        if veins >= 1 and z0 <= -32 and r0 > 256:
             return True
         target = None
         if just_mined and r0 <= 2:
             target = ore_track_shift(x0, y0, z0, r0, size)
             just_mined = False
+            if target == None:
+                # 偏移探测可能已走到别列，后续方程从实际坐标重新采样。
+                x0 = get_pos_x()
+                y0 = get_pos_y()
+                z0 = get_pos_z()
+                d0 = prospect_quartz()
+                if d0 == None:
+                    return True
+                r0 = (d0 * d0 + 0.5) // 1
         if target == None:
             res = ore_triangulate(x0, y0, z0, r0, size, tried)
             if res == None:
@@ -234,7 +213,7 @@ def ore_worker(wid, size, goal, need_iron, iron_cap, t_start, t_hard, deadline):
                 return True
             if res[0] == -1:
                 fails += 1
-                if fails >= 4:
+                if fails >= 6:
                     return True
                 if not ore_move_to(res[1], res[2], size):
                     return False
@@ -249,10 +228,14 @@ def ore_worker(wid, size, goal, need_iron, iron_cap, t_start, t_hard, deadline):
             tried[(tx, ty)] = get_pos_z()
             skips += 1
             just_mined = False
-            if skips >= 3:
+            if skips >= 5:
                 return True
-            jx = (tx + 4 * (1 - 2 * (wid % 2))) % size
-            jy = (ty + 4 * (1 - 2 * ((wid // 2) % 2))) % size
+            jx = tx
+            jy = ty
+            if (wid + skips) % 2 == 0:
+                jx = (tx + 3 * (1 - 2 * ((wid // 2) % 2))) % size
+            else:
+                jy = (ty + 3 * (1 - 2 * ((wid // 4) % 2))) % size
             if not ore_move_to(jx, jy, size):
                 return False
             continue
@@ -282,26 +265,30 @@ def ore_worker(wid, size, goal, need_iron, iron_cap, t_start, t_hard, deadline):
             tried[(tx, ty)] = get_pos_z()
             skips += 1
             just_mined = False
-            if skips >= 3:
+            if skips >= 5:
                 return True
-            jx = (tx + 4 * (1 - 2 * (wid % 2))) % size
-            jy = (ty + 4 * (1 - 2 * ((wid // 2) % 2))) % size
+            jx = tx
+            jy = ty
+            if (wid + skips) % 2 == 0:
+                jx = (tx + 3 * (1 - 2 * ((wid // 2) % 2))) % size
+            else:
+                jy = (ty + 3 * (1 - 2 * ((wid // 4) % 2))) % size
             if not ore_move_to(jx, jy, size):
                 return False
     return True
 
 
-def ore_check_adj_quartz(size):
+def ore_adjacent_quartz(size):
     x = get_pos_x()
-    y = get_pos_y()
     if x + 1 < size and get_ground_type(East) == Grounds.Quartz:
-        return (x + 1, y, get_pos_z(East))
+        return East
     if x > 0 and get_ground_type(West) == Grounds.Quartz:
-        return (x - 1, y, get_pos_z(West))
+        return West
+    y = get_pos_y()
     if y + 1 < size and get_ground_type(North) == Grounds.Quartz:
-        return (x, y + 1, get_pos_z(North))
+        return North
     if y > 0 and get_ground_type(South) == Grounds.Quartz:
-        return (x, y - 1, get_pos_z(South))
+        return South
     return None
 
 
@@ -452,6 +439,25 @@ def ore_track_shift(x0, y0, z0, r0, size):
         else:
             ny = y0 - 1
             oy = y0 + 1
+        if tx == nx:
+            dy_dir = South
+            if ny > y0:
+                dy_dir = North
+            if not move(dy_dir):
+                return None
+            if get_ground_type() == Grounds.Quartz:
+                return (tx, ny, get_pos_z())
+            z2 = get_pos_z()
+            d2 = prospect_quartz()
+            if d2 == None:
+                return None
+            r2 = (d2 * d2 + 0.5) // 1
+            dz2 = z0 - z2
+            if r2 == 0 or r2 == dz2 * dz2:
+                return (tx, ny, z0)
+            if oy >= 0 and oy < size and (r2 == 4 or r2 == 4 + dz2 * dz2):
+                return (tx, oy, z0)
+            return None
         if not ore_move_to(x0, ny, size):
             return None
         z2 = get_pos_z()
@@ -506,69 +512,35 @@ def ore_triangulate(x0, y0, z0, r0, size, tried):
         return None
     r1 = (d1 * d1 + 0.5) // 1
 
-    if z0 > -32:
-        if not move(dy_dir):
-            return None
-        z2 = get_pos_z()
-        d2 = prospect_quartz()
-        if d2 == None:
-            return None
-        r2 = (d2 * d2 + 0.5) // 1
-        p = ore_solve_l_shape(nx1, y0, z1, r1, x0, z0, r0, ny2, z2, r2, size, tried)
-        if p != None:
-            return p
-        if not move(back_x):
-            return None
-        z3 = get_pos_z()
-        d3 = prospect_quartz()
-        if d3 == None:
-            return None
-        r3 = (d3 * d3 + 0.5) // 1
-        p = ore_solve_l_shape(x0, y0, z0, r0, nx1, z1, r1, ny2, z3, r3, size, tried)
-        if p != None:
-            return p
-        p = ore_solve_l_shape(x0, ny2, z3, r3, nx1, z2, r2, y0, z0, r0, size, tried)
-        if p != None:
-            return p
-        p = ore_solve_l_shape(nx1, ny2, z2, r2, x0, z3, r3, y0, z1, r1, size, tried)
-        if p != None:
-            return p
-        return ore_voronoi_escape(x0, y0, r0, nx1, y0, r1, x0, ny2, r3, nx1, ny2, r2, size)
-
-    if not move(back_x):
-        return None
     if not move(dy_dir):
         return None
-    if get_ground_type() == Grounds.Quartz:
-        return (x0, ny2, get_pos_z())
     z2 = get_pos_z()
+    if get_ground_type() == Grounds.Quartz:
+        return (nx1, ny2, z2)
     d2 = prospect_quartz()
     if d2 == None:
         return None
     r2 = (d2 * d2 + 0.5) // 1
-
-    p = ore_solve_l_shape(x0, y0, z0, r0, nx1, z1, r1, ny2, z2, r2, size, tried)
+    p = ore_solve_l_shape(nx1, y0, z1, r1, x0, z0, r0, ny2, z2, r2, size, tried)
     if p != None:
         return p
-
-    if not move(dx_dir):
+    if not move(back_x):
         return None
     z3 = get_pos_z()
     d3 = prospect_quartz()
     if d3 == None:
         return None
     r3 = (d3 * d3 + 0.5) // 1
-
-    p = ore_solve_l_shape(nx1, ny2, z3, r3, x0, z2, r2, y0, z1, r1, size, tried)
+    p = ore_solve_l_shape(x0, y0, z0, r0, nx1, z1, r1, ny2, z3, r3, size, tried)
     if p != None:
         return p
-    p = ore_solve_l_shape(nx1, y0, z1, r1, x0, z0, r0, ny2, z3, r3, size, tried)
+    p = ore_solve_l_shape(x0, ny2, z3, r3, nx1, z2, r2, y0, z0, r0, size, tried)
     if p != None:
         return p
-    p = ore_solve_l_shape(x0, ny2, z2, r2, nx1, z3, r3, y0, z0, r0, size, tried)
+    p = ore_solve_l_shape(nx1, ny2, z2, r2, x0, z3, r3, y0, z1, r1, size, tried)
     if p != None:
         return p
-    return ore_voronoi_escape(x0, y0, r0, nx1, y0, r1, x0, ny2, r2, nx1, ny2, r3, size)
+    return ore_voronoi_escape(x0, y0, r0, nx1, y0, r1, x0, ny2, r3, nx1, ny2, r2, size)
 
 
 def ore_voronoi_escape(x0, y0, r0, x1, y1, r1, x2, y2, r2, x3, y3, r3, size):
@@ -624,7 +596,7 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
                     y = ny2 // 2
                     if y >= 0 and y < size:
                         if (x - x0) ** 2 + (y - y0) ** 2 == r0:
-                            if not ((x, y) in tried and z0 > tried[(x, y)]):
+                            if not ((x, y) in tried and z0 >= tried[(x, y)]):
                                 return (x, y, z0)
 
     z0_sq = z0 * z0
@@ -653,18 +625,31 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
             return None
         for z in [z0 - dz, z0 + dz]:
             if z <= -32 and z >= -47:
-                if not ((bx, by) in tried and z > tried[(bx, by)]):
+                if not ((bx, by) in tried and z >= tried[(bx, by)]):
                     return (bx, by, z)
         return None
-    for z in range(-32, z_end, -1):
+    # x 与 y 都是深度的一次式，代入距离平方后直接解两个整数根。
+    ux = bx + mx * z0 - x0
+    uy = by + my * z0 - y0
+    a = mx * mx + my * my + 1
+    b = ux * mx + uy * my
+    c = ux * ux + uy * uy - r0
+    discriminant = b * b - a * c
+    if discriminant < 0:
+        return None
+    root = (discriminant ** 0.5 + 0.5) // 1
+    if root * root != discriminant:
+        return None
+    for numerator in (root - b, -root - b):
+        if numerator % a != 0:
+            continue
+        z = z0 + numerator // a
+        if z > -32 or z <= z_end:
+            continue
         x = bx + mx * z
-        if x < 0 or x >= size:
-            continue
         y = by + my * z
-        if y < 0 or y >= size:
-            continue
-        if (x - x0) ** 2 + (y - y0) ** 2 + (z - z0) ** 2 == r0:
-            if not ((x, y) in tried and z > tried[(x, y)]):
+        if 0 <= x and x < size and 0 <= y and y < size:
+            if not ((x, y) in tried and z >= tried[(x, y)]):
                 return (x, y, z)
     return None
 
