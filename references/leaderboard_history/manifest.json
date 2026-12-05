@@ -5342,6 +5342,15 @@
           "time_tag": "本地游戏随机 36:31.994（12/12）；实机 36:43.926（请求 575）",
           "message": "优化：双快速重置榜提速并根治地下重置查层与并发竞态失败",
           "sha256": "a8cbdd065240702714f5e37e620a6f5943a6224240f9312e91a6568214d69621"
+        },
+        {
+          "file": "20261204_v21_sim_32m12.358s_72793f4.py",
+          "path": "references/leaderboard_history/lb_fastest_underground_reset/20261204_v21_sim_32m12.358s_72793f4.py",
+          "date": "2026-12-04",
+          "commit": "72793f4",
+          "time_tag": "本地游戏随机 32:12.358（12/12）",
+          "message": "优化：地下重置移植四机地表筹资路线",
+          "sha256": "f01de20bea77191631bcecfe804ee09e0c11c4f660705dfce25f7be82b93b25a"
         }
       ],
       "rejected": [
@@ -6808,6 +6817,7 @@
     "lb_treasure_map:a76923e8": "references/leaderboard_history/lb_treasure_map/20261106_v02_4m34.988s_a76923e8.py",
     "lb_fastest_underground_reset:cb9a63d7": "scripts/leaderboard/lb_fastest_underground_reset.py",
     "lb_fastest_underground_reset:5b9ac6d": "references/leaderboard_history/lb_fastest_underground_reset/20261125_v20_sim_36m31.994s_5b9ac6d.py",
+    "lb_fastest_underground_reset:72793f4": "references/leaderboard_history/lb_fastest_underground_reset/20261204_v21_sim_32m12.358s_72793f4.py",
     "lb_fastest_underground_reset:87447cee": "references/leaderboard_history/lb_fastest_underground_reset/20261106_v01_525m35.109s_87447cee.py",
     "lb_fastest_underground_reset:204dd1a3": "references/leaderboard_history/lb_fastest_underground_reset/20261106_v01_525m35.109s_87447cee.py",
     "lb_fastest_underground_reset:5200e71b": "references/leaderboard_history/lb_fastest_underground_reset/20261106_v02_485m33.641s_5200e71b.py",

@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：32:12.358（原版地下重置场景游戏随机12/12轮，累计23188.299游戏秒，95% CI ±43.126秒，实机待验证）。
+# 完整轮时间：31:27.252（原版地下重置场景游戏随机12/12轮，累计22647.022游戏秒，95% CI ±44.505秒，实机待验证）。
 
 def lb_fastest_underground_reset():
     if not run_plan(UNLOCK_PLAN):
@@ -7,7 +7,8 @@ def lb_fastest_underground_reset():
     if get_world_size() != 8 or max_drones() != 4 or num_drones() != 1 or num_unlocked(Unlocks.Polyculture) != 1 or num_unlocked(Unlocks.Fertilizer) != 2:
         quick_print("underground_reset_failed", "surface_handoff", get_time())
         return
-    quick_print("underground_reset_prefix", get_time(), max_drones(), get_world_size(), num_items(Items.Power))
+    if UR_TRACE:
+        quick_print("underground_reset_prefix", get_time(), max_drones(), get_world_size(), num_items(Items.Power))
 
     # 地下科技链：按实际支付并按资源依赖倒序筹资（Quartz -> Iron -> Coal），一次筹齐 7600 金。
     stages = [
@@ -65,8 +66,24 @@ def lb_fastest_underground_reset():
             if not ready or not unlock(tech):
                 quick_print("underground_reset_failed", "unlock", tech)
                 return
-            quick_print("underground_reset_upgrade", tech, num_unlocked(tech), get_time(), num_items(Items.Power))
+            if UR_TRACE:
+                quick_print("underground_reset_upgrade", tech, num_unlocked(tech), get_time(), num_items(Items.Power))
     quick_print("underground_reset_done", num_unlocked(Unlocks.Underground_Leaderboard) > 0, get_time())
+
+
+UR_TRACE = False
+
+
+def ur_guarded_use(item, amount=1):
+    stock = num_items(item)
+    if (item == Items.Water or item == Items.Fertilizer) and stock < amount * max_drones():
+        return False
+    return stock >= amount and use_item(item, amount)
+
+
+def ur_guarded_carrot(crop):
+    cost = get_cost(crop)
+    return num_items(Items.Hay) >= cost[Items.Hay] and num_items(Items.Wood) >= cost[Items.Wood] and plant(crop)
 
 
 # 地表前缀据 u9g/the-farmer-was-replaced@fa01a2a 适配。
@@ -396,7 +413,7 @@ def e_3_go(target_x, target_y):
 def e_3_w7():
 	if num_items(ITEM_WATER):
 		if get_water() < 0.7:
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 
 def e_3_b_unr():
 	e = get_entity_type()
@@ -419,10 +436,10 @@ def e_3_pc0(w3):
 		EARLY_3X3_COL0_CARROT_COUNT += 1
 		if EARLY_3X3_COL0_CARROT_COUNT >= 3:
 			EARLY_3X3_COL0_ALL_CARROTS = True
-	plant(ENTITY_CARROT)
+	ur_guarded_carrot(ENTITY_CARROT)
 	if w3:
 		if get_water() < w3:
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 
 def e_3_c0_unr(w3, clim):
 	global EARLY_3X3_COL0_CARROT_COUNT
@@ -437,7 +454,7 @@ def e_3_c0_unr(w3, clim):
 		else:
 			if w3:
 				if w < w3:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 			if not EARLY_3X3_COL0_ALL_CARROTS:
 				EARLY_3X3_COL0_CARROT_COUNT += 1
 				if EARLY_3X3_COL0_CARROT_COUNT >= 3:
@@ -477,24 +494,24 @@ def e_3_c0_hi_unr(clim):
 			if num_items(ITEM_WOOD) < 50:
 				plant(ENTITY_BUSH)
 				return False
-		plant(ENTITY_CARROT)
+		ur_guarded_carrot(ENTITY_CARROT)
 	return False
 
 def e_3_pl_cw():
-	plant(ENTITY_CARROT)
+	ur_guarded_carrot(ENTITY_CARROT)
 	if num_items(ITEM_WATER):
 		if get_water() < 0.25:
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 
 def e_3_pl_c(should_water):
 	if not EARLY_3X3_COL0_ALL_CARROTS:
 		if get_ground_type() != GROUND_SOIL:
 			till()
-	plant(ENTITY_CARROT)
+	ur_guarded_carrot(ENTITY_CARROT)
 	if should_water:
 		if num_items(ITEM_WATER):
 			if get_water() < 0.25:
-				use_item(ITEM_WATER)
+				ur_guarded_use(ITEM_WATER)
 
 def e_3_c2_c0():
 	global EARLY_3X3_CAR5_NEW
@@ -519,7 +536,7 @@ def e_3_c2_c0():
 				if num_items(ITEM_WOOD) >= 4:
 					if e:
 						harvest()
-					plant(ENTITY_CARROT)
+					ur_guarded_carrot(ENTITY_CARROT)
 					EARLY_3X3_CAR5_NEW = False
 
 def e_3_c2_car(e3):
@@ -547,7 +564,7 @@ def e_3_c2_car(e3):
 						if e:
 							harvest()
 						if EARLY_3X3_COL0_ALL_CARROTS:
-							plant(ENTITY_CARROT)
+							ur_guarded_carrot(ENTITY_CARROT)
 						else:
 							e_3_pl_c(False)
 	return False
@@ -615,7 +632,7 @@ def e_3_e3_01(wt):
 def e_3_c0f(mv):
 	if can_harvest():
 		harvest()
-		plant(ENTITY_CARROT)
+		ur_guarded_carrot(ENTITY_CARROT)
 	else:
 		e_3_c0_unr(0, 0)
 	move(mv)
@@ -748,7 +765,7 @@ def _run_3x3():
 					c0b = True
 					wlim = 35
 				else:
-					plant(ENTITY_CARROT)
+					ur_guarded_carrot(ENTITY_CARROT)
 			move(mv)
 		if t1:
 			break
@@ -781,9 +798,9 @@ def _run_3x3():
 				harvest()
 			plant(ENTITY_TREE)
 		if get_water() < 0.55:
-			if use_item(ITEM_WATER):
+			if ur_guarded_use(ITEM_WATER):
 				if get_water() < 0.55:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 		move(North)
 		if get_entity_type() != ENTITY_BUSH:
 			if can_harvest():
@@ -804,9 +821,9 @@ def _run_3x3():
 					# instead of another carrot (which costs wood)
 					plant(ENTITY_BUSH)
 				elif num_items(ITEM_WOOD) >= 1 and num_items(ITEM_HAY) >= 1:
-					plant(ENTITY_CARROT)
+					ur_guarded_carrot(ENTITY_CARROT)
 					if get_water() < 0.2:
-						use_item(ITEM_WATER)
+						ur_guarded_use(ITEM_WATER)
 				elif num_items(ITEM_HAY) < 1:
 					plant(ENTITY_GRASS)
 				else:
@@ -831,9 +848,9 @@ def _run_3x3():
 					# instead of another carrot (which costs wood)
 					plant(ENTITY_BUSH)
 				elif num_items(ITEM_WOOD) >= 1 and num_items(ITEM_HAY) >= 1:
-					plant(ENTITY_CARROT)
+					ur_guarded_carrot(ENTITY_CARROT)
 					if get_water() < 0.2:
-						use_item(ITEM_WATER)
+						ur_guarded_use(ITEM_WATER)
 				elif num_items(ITEM_HAY) < 1:
 					plant(ENTITY_GRASS)
 				else:
@@ -847,7 +864,7 @@ def _run_3x3():
 			break
 		plant(ENTITY_TREE)
 		if get_water() < 0.55:
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 		move(North)
 		move(East)
 	# Phase 3: Grass 2 (300h) + Trees 2 (300h) burst on (2,2)!
@@ -872,10 +889,10 @@ def _run_3x3():
 					break
 				wv = get_water()
 				if wv < 0.65:
-					if use_item(ITEM_WATER):
+					if ur_guarded_use(ITEM_WATER):
 						wv += 0.25
 						if wv < 0.65:
-							if use_item(ITEM_WATER):
+							if ur_guarded_use(ITEM_WATER):
 								wv += 0.25
 				if ih <= 250 and wv >= 0.65:
 					e_o_h10()
@@ -898,7 +915,7 @@ def _run_3x3():
 					break
 				wv = get_water()
 				if wv < 0.65:
-					if use_item(ITEM_WATER):
+					if ur_guarded_use(ITEM_WATER):
 						wv += 0.25
 				if ih <= 200 and wv >= 0.65:
 					e_o_h10()
@@ -1017,7 +1034,7 @@ def _run_3x3():
 				break
 			wv = get_water()
 			if wv < 0.65:
-				if use_item(ITEM_WATER):
+				if ur_guarded_use(ITEM_WATER):
 					wv += 0.25
 			if ih <= 1000 and wv >= 0.65:
 				e_o_h10()
@@ -1083,7 +1100,7 @@ def e_pm_go(mc, mtab):
 		move(d)
 	MINI_POWER_CURRENT_FLOWERS = mc
 	if not can_harvest():
-		use_item(ITEM_WATER)
+		ur_guarded_use(ITEM_WATER)
 		while not can_harvest():
 			continue
 	harvest()
@@ -1156,11 +1173,11 @@ def e_pm_pf1(bk, c):
 	if wv:
 		if m >= 12:
 			if True:
-				if use_item(ITEM_WATER):
+				if ur_guarded_use(ITEM_WATER):
 					wv += 0.25
 		bk[m][c] = get_time() + 1.75 / (0.25 + wv)
 	elif m >= 10:
-		if use_item(ITEM_WATER):
+		if ur_guarded_use(ITEM_WATER):
 			bk[m][c] = get_time() + 3.5
 		else:
 			bk[m][c] = get_time() + 7.0
@@ -1247,7 +1264,7 @@ def power_mini():
 			till()
 		plant(ENTITY_SUNFLOWER)
 		if get_water() < 0.28:
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 		c = px * 7 + py
 		if not (py - px) % 4:
 			MINI_POWER_CURRENT_FLOWERS = e_pm4_walk(bk, c, North, East, South, West, n4c, e4c, s4c, w4c)
@@ -1389,7 +1406,7 @@ def power_mini():
 			wv2 = get_water()
 			if m2 >= 12:
 				if wv2 < 0.45:
-					if use_item(ITEM_WATER):
+					if ur_guarded_use(ITEM_WATER):
 						wv2 += 0.25
 			r2 = get_time() + 1.75 / (0.25 + wv2)
 			bk[m2][MINI_POWER_CURRENT_FLOWERS] = r2
@@ -1517,7 +1534,7 @@ def e_4_m_fb(g3, d1a, d1pa):
 				elif not d1pa:
 					e_4_d1_unr(d1a)
 				if get_water() < 0.3:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 			else:
 				all1 = False
 		else:
@@ -1533,7 +1550,7 @@ def e_4_sun_unr():
 	if tile_crop != ENTITY_CARROT:
 		if tile_crop:
 			harvest()
-		plant(ENTITY_CARROT)
+		ur_guarded_carrot(ENTITY_CARROT)
 
 def e_4_sun_d0_u(d0a, chk_h):
 	e = get_entity_type()
@@ -1558,7 +1575,7 @@ def e_4_t_w55():
 			unlock(UNLOCK_CARROTS)
 		plant(ENTITY_TREE)
 	if get_water() < 0.55:
-		use_item(ITEM_WATER)
+		ur_guarded_use(ITEM_WATER)
 
 def e_4_d3_w():
 	e_4_t_w55()
@@ -1577,14 +1594,14 @@ def e_4_c3_d1w():
 	move(North)
 	if can_harvest():
 		harvest()
-		plant(ENTITY_CARROT)
+		ur_guarded_carrot(ENTITY_CARROT)
 	move(East)
 
 def e_4_pc(da):
 	if not da:
 		if get_ground_type() != GROUND_SOIL:
 			till()
-	plant(ENTITY_CARROT)
+	ur_guarded_carrot(ENTITY_CARROT)
 
 def e_4_d1_unr(d1a):
 	e = get_entity_type()
@@ -1604,9 +1621,9 @@ def e_4_c3_tail(rem):
 		if num_items(ITEM_WOOD) >= 4:
 			if can_harvest():
 				harvest()
-				plant(ENTITY_CARROT)
+				ur_guarded_carrot(ENTITY_CARROT)
 			if get_water() < 0.3:
-				use_item(ITEM_WATER)
+				ur_guarded_use(ITEM_WATER)
 		move(East)
 
 def e_4_c3_t(d0a):
@@ -1618,12 +1635,12 @@ def e_4_c3_t(d0a):
 	elif not d0a:
 		e_3_pt()
 	if get_water() < 0.55:
-		use_item(ITEM_WATER)
+		ur_guarded_use(ITEM_WATER)
 
 def e_4_sc(mv):
 	if can_harvest():
 		harvest()
-		plant(ENTITY_CARROT)
+		ur_guarded_carrot(ENTITY_CARROT)
 	else:
 		e_4_sun_unr()
 	move(mv)
@@ -1636,7 +1653,7 @@ def e_4_sc540(mv):
 			unlock(UNLOCK_SUNFLOWERS)
 			EARLY_4X4_HAS_SUNFLOWERS = True
 			return True
-		plant(ENTITY_CARROT)
+		ur_guarded_carrot(ENTITY_CARROT)
 	else:
 		e_4_sun_unr()
 	move(mv)
@@ -1759,7 +1776,7 @@ def _run_4x4():
 								break
 							plant(ENTITY_TREE)
 						if get_water() < 0.55:
-							use_item(ITEM_WATER)
+							ur_guarded_use(ITEM_WATER)
 						move(East)
 						harvest()
 						move(North)
@@ -1778,7 +1795,7 @@ def _run_4x4():
 						if num_items(ITEM_WOOD) >= 2:
 							if can_harvest():
 								harvest()
-								plant(ENTITY_CARROT)
+								ur_guarded_carrot(ENTITY_CARROT)
 						move(East)
 				else:
 					for s4 in r4s:
@@ -1790,11 +1807,11 @@ def _run_4x4():
 								break
 							plant(ENTITY_TREE)
 						if get_water() < 0.55:
-							use_item(ITEM_WATER)
+							ur_guarded_use(ITEM_WATER)
 						move(North)
 						if can_harvest():
 							harvest()
-							plant(ENTITY_CARROT)
+							ur_guarded_carrot(ENTITY_CARROT)
 						move(East)
 		done_m = False
 		EARLY_4X4_HAS_SUNFLOWERS = False
@@ -1834,9 +1851,9 @@ def _run_4x4():
 											harvest()
 											if s4:
 												wneed = 350.0 - num_items(ITEM_CARROT) * 0.45
-											plant(ENTITY_CARROT)
+											ur_guarded_carrot(ENTITY_CARROT)
 									if get_water() < 0.3:
-										use_item(ITEM_WATER)
+										ur_guarded_use(ITEM_WATER)
 									move(East)
 								continue
 				g3, done_m, d1a, d1pa = e_4_m_fb(True, d1a, d1pa)
@@ -1859,7 +1876,7 @@ def _run_4x4():
 									if not d0a:
 										if get_ground_type() != GROUND_SOIL:
 											till()
-									plant(ENTITY_CARROT)
+									ur_guarded_carrot(ENTITY_CARROT)
 								else:
 									all0 = False
 							else:
@@ -2201,7 +2218,7 @@ def mixed_blk(i, d, n, w, lp, goal):
 			else:
 				plant(ENTITY_TREE)
 				if num_items(ITEM_WATER) and get_water() < 0.25:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 				cp = None
 				for loc_r in (1, 1, 1, 1, 0):
 					cp = get_companion()
@@ -2237,10 +2254,10 @@ def mixed_blk(i, d, n, w, lp, goal):
 				break
 			if get_ground_type() != GROUND_SOIL:
 				till()
-			if plant(ENTITY_CARROT):
+			if ur_guarded_carrot(ENTITY_CARROT):
 				wv = get_water()
 				if (wv < 0.25 and num_items(ITEM_WATER) >= 1) or (wv < 0.65 and num_items(ITEM_WATER) >= 45):
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 					wv += 0.25
 					if wv > 1.0:
 						wv = 1.0
@@ -2253,7 +2270,7 @@ def mixed_blk(i, d, n, w, lp, goal):
 						if num_items(ITEM_WOOD) < CARROT_SEED_WOOD_COST or num_items(ITEM_HAY) < CARROT_SEED_HAY_COST:
 							break
 						harvest()
-						if not plant(ENTITY_CARROT):
+						if not ur_guarded_carrot(ENTITY_CARROT):
 							comp = False
 							break
 				if comp != False:
@@ -2305,14 +2322,14 @@ MIXED_JOB_WATER_FLAG = False
 def e_mj_c(move_dir):
 	if can_harvest():
 		harvest()
-		plant(ENTITY_CARROT)
+		ur_guarded_carrot(ENTITY_CARROT)
 	else:
 		tile_crop = get_entity_type()
 		if tile_crop != ENTITY_CARROT:
 			if not tile_crop or tile_crop == ENTITY_GRASS:
 				if tile_crop:
 					harvest()
-				plant(ENTITY_CARROT)
+				ur_guarded_carrot(ENTITY_CARROT)
 	move(move_dir)
 
 def e_mj_c_pl0():
@@ -2321,9 +2338,9 @@ def e_mj_c_pl0():
 	elif not MIXED_ALL_CARROT_TILES_TILLED:
 		if get_ground_type() != GROUND_SOIL:
 			till()
-	plant(ENTITY_CARROT)
+	ur_guarded_carrot(ENTITY_CARROT)
 	if get_water() < 0.01:
-		use_item(ITEM_WATER)
+		ur_guarded_use(ITEM_WATER)
 
 def e_mj_pl():
 	if MIXED_JOB_HAS_WATER:
@@ -2365,7 +2382,7 @@ def e_mj_c_unr(hw_ok):
 				harvest()
 			if not MIXED_ALL_CARROT_TILES_TILLED and get_ground_type() != GROUND_SOIL:
 				till()
-			plant(ENTITY_CARROT)
+			ur_guarded_carrot(ENTITY_CARROT)
 			return True
 	return False
 
@@ -2377,7 +2394,7 @@ def e_mj_tu(dw):
 				harvest()
 			if plant(ENTITY_TREE) and dw:
 				if get_water() < TREE_MIN_WATER_LEVEL:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 
 def e_mj_t_nw(mv):
 	if num_items(ITEM_WOOD) >= 400 and num_unlocked(Unlocks.Fertilizer):
@@ -2403,7 +2420,7 @@ def e_mj_t_f1():
 			return True
 		plant(ENTITY_TREE)
 		if get_water() < TREE_MIN_WATER_LEVEL:
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 	else:
 		e_mj_tu(True)
 	return False
@@ -2566,7 +2583,7 @@ def mixed_job(i, d, need, flags):
 										rem = wk[nx:]
 										break
 									if fp:
-										plant(ENTITY_CARROT)
+										ur_guarded_carrot(ENTITY_CARROT)
 									elif not e_mj_pl():
 										all_c = False
 								else:
@@ -2627,7 +2644,7 @@ def mixed_job(i, d, need, flags):
 					plant(c)
 					for iter_idx in (0, 1, 2):
 						if get_water() < 0.75:
-							use_item(ITEM_WATER)
+							ur_guarded_use(ITEM_WATER)
 			if step % 2:
 				move(East)
 			else:
@@ -2642,7 +2659,7 @@ def mixed_job(i, d, need, flags):
 			if not (get_pos_x() + get_pos_y()) % 2:
 				if get_ground_type() != GROUND_SOIL:
 					till()
-				plant(ENTITY_CARROT)
+				ur_guarded_carrot(ENTITY_CARROT)
 			move(North)
 			if not get_pos_y():
 				move(East)
@@ -2800,9 +2817,9 @@ def mh_wat(water_target):
 		water_stock = num_items(ITEM_WATER)
 		if water_stock:
 			if water_stock >= 4:
-				use_item(ITEM_WATER)
+				ur_guarded_use(ITEM_WATER)
 			elif tile_water < TREE_MIN_WATER_LEVEL:
-				use_item(ITEM_WATER)
+				ur_guarded_use(ITEM_WATER)
 
 def mh_pt(tree_yield):
 	global PENDING_WOOD_RESERVE
@@ -2816,7 +2833,7 @@ def mh_pc(carrot_yield, carrot_water_target):
 	global PENDING_CARROT_RESERVE
 	if get_ground_type() != GROUND_SOIL:
 		till()
-	if plant(ENTITY_CARROT):
+	if ur_guarded_carrot(ENTITY_CARROT):
 		PENDING_CARROT_RESERVE += carrot_yield
 		mh_wat(carrot_water_target)
 		return True
@@ -2834,7 +2851,7 @@ def mh_s2_tc_nc(seg, s2_t, y_tree, y_car, wc_c):
 		move(m0)
 		if can_harvest():
 			harvest()
-			if plant(ENTITY_CARROT):
+			if ur_guarded_carrot(ENTITY_CARROT):
 				PENDING_CARROT_RESERVE += y_car
 				mh_wat(wc_c)
 			else:
@@ -2858,7 +2875,7 @@ def mh_s2_tc(seg, s2_t, m, chk1, g0, v0, y_tree, y_car, wc_c):
 					harvest()
 					if num_items(g0) >= v0:
 						return 0
-					if plant(ENTITY_CARROT):
+					if ur_guarded_carrot(ENTITY_CARROT):
 						PENDING_CARROT_RESERVE += y_car
 						mh_wat(wc_c)
 					else:
@@ -2990,14 +3007,14 @@ def mh_wat2(thr, lim):
 		iw = num_items(ITEM_WATER)
 		if iw:
 			if iw >= lim:
-				use_item(ITEM_WATER)
+				ur_guarded_use(ITEM_WATER)
 			elif wv < MIXED_CROP_MIN_WATER:
-				use_item(ITEM_WATER)
+				ur_guarded_use(ITEM_WATER)
 
 def mh_wat1():
 	if get_water() < MIXED_CROP_MIN_WATER:
 		if num_items(ITEM_WATER):
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 
 def mh_g10():
 	for rr in LOOP_RANGE_10:
@@ -3433,7 +3450,7 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 															if num_items(ITEM_HAY) >= CARROT_SEED_HAY_COST:
 																if get_ground_type() != GROUND_SOIL:
 																	till()
-																plant(ENTITY_CARROT)
+																ur_guarded_carrot(ENTITY_CARROT)
 													else:
 														plant(cc)
 											if dx:
@@ -3477,7 +3494,7 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 								if c == ENTITY_CARROT:
 									if get_ground_type() != GROUND_SOIL:
 										till()
-									if plant(ENTITY_CARROT):
+									if ur_guarded_carrot(ENTITY_CARROT):
 										PENDING_CARROT_RESERVE += y_car
 										mc = False
 										if car_q_all or not wc:
@@ -3522,7 +3539,7 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 													req[idx] = 0
 													break
 												harvest()
-												if not plant(ENTITY_CARROT):
+												if not ur_guarded_carrot(ENTITY_CARROT):
 													req[idx] = 0
 													break
 										else:
@@ -3631,7 +3648,7 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 									if plant(ENTITY_PUMPKIN):
 										if get_water() < PUMPKIN_MIN_WATER_LEVEL:
 											if num_items(ITEM_WATER):
-												use_item(ITEM_WATER)
+												ur_guarded_use(ITEM_WATER)
 									if pf_v:
 										if num_items(ITEM_CARROT) >= pf_v:
 											return (k, COMPANION_REQUESTS)
@@ -3663,7 +3680,7 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 								if plant(ENTITY_PUMPKIN):
 									if get_water() < PUMPKIN_MIN_WATER_LEVEL:
 										if num_items(ITEM_WATER):
-											use_item(ITEM_WATER)
+											ur_guarded_use(ITEM_WATER)
 								move(mv)
 							if not pk_lap:
 								if not nk:
@@ -3722,7 +3739,7 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 											continue
 									if get_ground_type() != GROUND_SOIL:
 										till()
-									if plant(ENTITY_CARROT):
+									if ur_guarded_carrot(ENTITY_CARROT):
 										PENDING_CARROT_RESERVE += y_car
 										cc, (cx, cy) = get_companion()
 										li, pc = loc[cx][cy]
@@ -3807,7 +3824,7 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 									elif c == ENTITY_CARROT:
 										if get_ground_type() != GROUND_SOIL:
 											till()
-										if plant(ENTITY_CARROT):
+										if ur_guarded_carrot(ENTITY_CARROT):
 											PENDING_CARROT_RESERVE += y_car
 											cc, (cx, cy) = get_companion()
 											li, pc = loc[cx][cy]
@@ -4042,7 +4059,7 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 												if chk1:
 													if num_items(g0) >= v0:
 														return (k, COMPANION_REQUESTS)
-												if plant(ENTITY_CARROT):
+												if ur_guarded_carrot(ENTITY_CARROT):
 													PENDING_CARROT_RESERVE += y_car
 													mh_wat(wc_c)
 												else:
@@ -4458,7 +4475,7 @@ def mz_serve_1d(goal, per, cost, g0):
 		cur = c
 		da = db
 		ea0 = eb0
-		if use_item(ITEM_WEIRD_SUBSTANCE, cost):
+		if ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost):
 			continue
 		if mz_endh(lim, cost):
 			MAZE_CURRENT_TILE = cur
@@ -4611,7 +4628,7 @@ def mz_serve_1d(goal, per, cost, g0):
 						has_lms = True
 			da = db
 			ea0 = eb0
-			if not use_item(ITEM_WEIRD_SUBSTANCE, cost):
+			if not ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost):
 				if mz_endh(lim, cost):
 					MAZE_CURRENT_TILE = cur
 					return 2
@@ -4627,7 +4644,7 @@ def mz_serve_1d(goal, per, cost, g0):
 			cur = c
 			da = db
 			ea0 = eb0
-			if use_item(ITEM_WEIRD_SUBSTANCE, cost):
+			if ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost):
 				continue
 			if mz_endh(lim, cost):
 				MAZE_CURRENT_TILE = cur
@@ -4647,7 +4664,7 @@ def mz_serve_1d(goal, per, cost, g0):
 			cur = c
 			da = db
 			ea0 = eb0
-			if use_item(ITEM_WEIRD_SUBSTANCE, cost):
+			if ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost):
 				continue
 			if mz_endh(lim, cost):
 				MAZE_CURRENT_TILE = cur
@@ -5047,7 +5064,7 @@ def mz_gprobe(cur, c, t, md, dx, dy, own_t, paths, tm, goal_h, goal, lim, cost, 
 				harvest()
 			if num_items(ITEM_GOLD) >= goal:
 				return (c, None, 0)
-		if use_item(ITEM_WEIRD_SUBSTANCE, cost):
+		if ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost):
 			nt2 = measure()
 			if nt2:
 				if nt2 in own_t:
@@ -5112,7 +5129,7 @@ def mz_do_race(race_path_dirs, treasure_coords, substance_cost):
 		move(step_dir)
 		has_stepped = True
 	if not race_aborted:
-		return (False, None, use_item(ITEM_WEIRD_SUBSTANCE, substance_cost))
+		return (False, None, ur_guarded_use(ITEM_WEIRD_SUBSTANCE, substance_cost))
 	return (True, new_treasure_coords, False)
 
 def mz_try_harv(harvest_gold_threshold, gold_goal):
@@ -5576,7 +5593,7 @@ def mz_serve3(goal, per, cost, g0, park):
 						if not hr:
 							return 0
 						break
-				if use_item(ITEM_WEIRD_SUBSTANCE, cost):
+				if ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost):
 					g_now += per
 					pno = None
 					last = -1
@@ -6280,7 +6297,7 @@ def mz_serve3(goal, per, cost, g0, park):
 										if not hr:
 											return 0
 										continue
-								fok = use_item(ITEM_WEIRD_SUBSTANCE, cost)
+								fok = ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 								did_f = True
 							else:
 								pref_t = t
@@ -6313,7 +6330,7 @@ def mz_serve3(goal, per, cost, g0, park):
 										if not hr:
 											return 0
 										break
-								fok = use_item(ITEM_WEIRD_SUBSTANCE, cost)
+								fok = ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 								did_f = True
 								break
 							if t in race_p:
@@ -6502,7 +6519,7 @@ def mz_serve3(goal, per, cost, g0, park):
 						x = get_pos_x() + get_pos_y() * n
 						p = mz_seek(c, True)
 						if get_pos_x() + get_pos_y() * n == c:
-							use_item(ITEM_WEIRD_SUBSTANCE, cost)
+							ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 							if x in known:
 								pd = MAZE_PARENT_DIR
 								adj = MAZE_OPEN_NEIGHBORS
@@ -6623,7 +6640,7 @@ def mz_serve3(goal, per, cost, g0, park):
 						if not hr:
 							return 0
 						continue
-				fok = use_item(ITEM_WEIRD_SUBSTANCE, cost)
+				fok = ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 				did_f = True
 			elif t in race_p:
 				if g_now < lim_h4:
@@ -6764,7 +6781,7 @@ def mz_serve3(goal, per, cost, g0, park):
 						if not hr:
 							return 0
 						continue
-				ok = use_item(ITEM_WEIRD_SUBSTANCE, cost)
+				ok = ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 				if ok:
 					g_now += per
 					pno = None
@@ -6836,7 +6853,7 @@ def tc():
 			harvest()
 	if get_ground_type() != GROUND_SOIL:
 		till()
-	if plant(ENTITY_CARROT):
+	if ur_guarded_carrot(ENTITY_CARROT):
 		PENDING_CARROT_RESERVE += CARROT_COMPANION_YIELD
 
 def mixed_round(item_goals, plan_index=-1):
@@ -6886,14 +6903,14 @@ def mz_park():
 def e_ws_th(wst, idx):
 	if wst[idx]:
 		wst[idx] = 0
-	elif not use_item(ITEM_WEIRD_SUBSTANCE):
-		use_item(ITEM_FERTILIZER)
+	elif not ur_guarded_use(ITEM_WEIRD_SUBSTANCE):
+		ur_guarded_use(ITEM_FERTILIZER)
 	harvest()
 
 def e_ws_pt():
 	plant(ENTITY_TREE)
 	if get_water() < 0.01:
-		use_item(ITEM_WATER)
+		ur_guarded_use(ITEM_WATER)
 
 def e_ws_g0(wst, gc):
 	gnb, gn4 = gc
@@ -6910,7 +6927,7 @@ def e_ws_g0(wst, gc):
 				till()
 			e = get_entity_type()
 		if e:
-			if use_item(ITEM_WEIRD_SUBSTANCE):
+			if ur_guarded_use(ITEM_WEIRD_SUBSTANCE):
 				for t in gnb:
 					wst[t] = not wst[t]
 
@@ -6923,7 +6940,7 @@ def e_ws_gtog(wst, gc):
 		c = wst[t2]
 		d = wst[t3]
 		if a + b + c + d <= 1:
-			if use_item(ITEM_WEIRD_SUBSTANCE):
+			if ur_guarded_use(ITEM_WEIRD_SUBSTANCE):
 				wst[t0] = not a
 				wst[t1] = not b
 				wst[t2] = not c
@@ -6936,7 +6953,7 @@ def e_ws_gtog(wst, gc):
 			return
 		if wst[t2]:
 			return
-		if use_item(ITEM_WEIRD_SUBSTANCE):
+		if ur_guarded_use(ITEM_WEIRD_SUBSTANCE):
 			wst[t0] = 1
 			wst[t1] = 1
 			wst[t2] = 1
@@ -7056,7 +7073,7 @@ def wsub_job(i, d, goal, b):
 						wst[idx] = 0
 						e_ws_pt()
 					elif get_water() < 0.01:
-						use_item(ITEM_WATER)
+						ur_guarded_use(ITEM_WATER)
 				move(mv)
 				if gc:
 					e_ws_g0(wst, gc)
@@ -7142,9 +7159,9 @@ def wsub_job(i, d, goal, b):
 					if can_harvest():
 						if e == ENTITY_TREE or ws >= g16:
 							if ws:
-								use_item(ITEM_WEIRD_SUBSTANCE)
+								ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 							elif num_items(ITEM_FERTILIZER):
-								use_item(ITEM_FERTILIZER)
+								ur_guarded_use(ITEM_FERTILIZER)
 							harvest()
 							if num_items(ITEM_WEIRD_SUBSTANCE) >= goal:
 								return 0
@@ -7352,13 +7369,13 @@ def sun_plant2(i, d, wet, b):
 			e = get_entity_type()
 			if e:
 				if e == ENTITY_TREE and can_harvest():
-					use_item(ITEM_WEIRD_SUBSTANCE)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 				harvest()
 			plant(ENTITY_TREE)
-			use_item(ITEM_WEIRD_SUBSTANCE)
+			ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 			iw = num_items(ITEM_WATER)
 			if iw and get_water() < 0.2:
-				use_item(ITEM_WATER, min(iw, 2))
+				ur_guarded_use(ITEM_WATER, min(iw, 2))
 	is_w3 = w0 == 3
 	if is_w3:
 		w3_p = w3 + 0.25
@@ -7401,7 +7418,7 @@ def sun_plant2(i, d, wet, b):
 							w_raw = 1.25
 						k = (w_raw - w_cur - 0.01) // 0.25
 						if num_items(ITEM_WATER) >= k:
-							use_item(ITEM_WATER, k)
+							ur_guarded_use(ITEM_WATER, k)
 							w_cur = get_water()
 			elif w0 == 2:
 				ci -= 1
@@ -7409,7 +7426,7 @@ def sun_plant2(i, d, wet, b):
 					if m >= 11:
 						if w_cur < 0.2:
 							if num_items(ITEM_WATER):
-								use_item(ITEM_WATER, 1)
+								ur_guarded_use(ITEM_WATER, 1)
 								w_cur = get_water()
 			if fz:
 				if fz == 2:
@@ -7419,7 +7436,7 @@ def sun_plant2(i, d, wet, b):
 						m = measure()
 					mine.append(m)
 				if m:
-					use_item(ITEM_FERTILIZER)
+					ur_guarded_use(ITEM_FERTILIZER)
 					by[m].append((x, y, 0))
 			else:
 				t = get_time() + gm4 / (0.25 + w_cur)
@@ -7437,7 +7454,7 @@ def sun_plant2(i, d, wet, b):
 				ready = t
 	if fz:
 		go_n(fz_c[0], fz_c[1], n)
-		use_item(ITEM_WEIRD_SUBSTANCE)
+		ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 		t = get_time()
 		ready = t
 		for v in range(7, 16):
@@ -7690,7 +7707,7 @@ def sun_cut2(drone_index, total_drones, cut_args):
 						if (target_x + target_y) % 2 == 0:
 							plant(ENTITY_TREE)
 						elif num_items(ITEM_HAY) >= carrot_seed_cost and num_items(ITEM_WOOD) >= carrot_seed_cost:
-							plant(ENTITY_CARROT)
+							ur_guarded_carrot(ENTITY_CARROT)
 			else:
 				if sun_wt_e():
 					harvest()
@@ -8367,20 +8384,20 @@ def pk_replant(current_crop, still_unripe, tile_entry, is_multi_round, initial_p
 			if num_items(ITEM_FERTILIZER):
 				if tile_water < 0.225:
 					if num_items(ITEM_WATER) >= min_water_stock:
-						use_item(ITEM_WATER)
-				use_item(ITEM_FERTILIZER)
+						ur_guarded_use(ITEM_WATER)
+				ur_guarded_use(ITEM_FERTILIZER)
 				return 2
 		if tile_water < replant_water_limit:
 			if is_small_farm:
 				if num_items(ITEM_WATER) >= min_water_stock:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 			else:
 				water_stock = num_items(ITEM_WATER)
 				if water_stock >= 12:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 				elif water_stock:
 					if tile_water < 0.25:
-						use_item(ITEM_WATER)
+						ur_guarded_use(ITEM_WATER)
 		if still_unripe != None:
 			still_unripe.append(tile_entry)
 		return 1
@@ -8592,7 +8609,7 @@ def pk_pass(L, Lm1, wwg, seed, i, n, a, first, pdir_init, all_t2, start_at, gxy,
 						plant(ENTITY_PUMPKIN)
 				if get_water() < PUMPKIN_MIN_WATER_LEVEL:
 					if num_items(ITEM_WATER) >= wwg:
-						use_item(ITEM_WATER)
+						ur_guarded_use(ITEM_WATER)
 				todo.append(item)
 			elif not can_harvest():
 				todo.append(item)
@@ -8606,13 +8623,13 @@ def pk_pass(L, Lm1, wwg, seed, i, n, a, first, pdir_init, all_t2, start_at, gxy,
 				return -1
 			if get_water() < PUMPKIN_MIN_WATER_LEVEL:
 				if num_items(ITEM_WATER) >= wwg:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 			move(d_m)
 		if not plant(ENTITY_PUMPKIN):
 			return -1
 		if get_water() < PUMPKIN_MIN_WATER_LEVEL:
 			if num_items(ITEM_WATER) >= wwg:
-				use_item(ITEM_WATER)
+				ur_guarded_use(ITEM_WATER)
 		todo = ts
 	at, ax, d_at = ts[Lm1]
 	ay = 0
@@ -8724,8 +8741,8 @@ def pk_pass(L, Lm1, wwg, seed, i, n, a, first, pdir_init, all_t2, start_at, gxy,
 					if num_items(ITEM_FERTILIZER):
 						if get_water() < 0.225:
 							if num_items(ITEM_WATER) >= wwg:
-								use_item(ITEM_WATER)
-						use_item(ITEM_FERTILIZER)
+								ur_guarded_use(ITEM_WATER)
+						ur_guarded_use(ITEM_FERTILIZER)
 						continue
 					nt.append(item)
 					break
@@ -8747,7 +8764,7 @@ def pk_pass(L, Lm1, wwg, seed, i, n, a, first, pdir_init, all_t2, start_at, gxy,
 			if e == ENTITY_PUMPKIN:
 				if get_time() >= tf:
 					if num_items(ITEM_FERTILIZER):
-						use_item(ITEM_FERTILIZER)
+						ur_guarded_use(ITEM_FERTILIZER)
 			else:
 				rc = pk_replant(e, None, None, a_pos, p0, pk_hi, w_rep, w_lt16, wwg, get_time() >= tf)
 				if rc < 0:
@@ -9017,7 +9034,7 @@ def b3_pk_gt(should_track_water, target_water, min_water_level, latest_ready_tim
 		water_level = get_water()
 		if water_level < target_water:
 			if num_items(ITEM_WATER):
-				use_item(ITEM_WATER)
+				ur_guarded_use(ITEM_WATER)
 				water_level = get_water()
 		if water_level < min_water_level:
 			min_water_level = water_level
@@ -9199,7 +9216,7 @@ def b3_f3_u2(t2, go_after, x0, y0):
 	while get_time() < t2:
 		continue
 	c_pre = num_items(ITEM_CACTUS)
-	use_item(ITEM_WEIRD_SUBSTANCE, 2)
+	ur_guarded_use(ITEM_WEIRD_SUBSTANCE, 2)
 	if go_after:
 		go_n(x0, y0, 16)
 	return c_pre
@@ -9238,12 +9255,12 @@ def b3_pk_f3(r, rm1, gt, w0_r, wf_sh, rl, need_go, x0, y0):
 						return b3_f3_u2(gt + 0.048, go_after, x0, y0)
 		while get_time() < t1:
 			continue
-		use_item(ITEM_WEIRD_SUBSTANCE)
+		ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 		t2 = gt + 0.048
 		while get_time() < t2:
 			continue
 		c_pre = num_items(ITEM_CACTUS)
-		use_item(ITEM_WEIRD_SUBSTANCE)
+		ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 		if go_after:
 			go_n(x0, y0, 16)
 		return c_pre
@@ -9990,7 +10007,7 @@ def b3_jw1(can_water, latest_ready_time):
 	if water_level < 0.12:
 		if can_water:
 			if num_items(ITEM_WATER) >= 14:
-				use_item(ITEM_WATER, 2)
+				ur_guarded_use(ITEM_WATER, 2)
 				water_level = get_water()
 	ready_time = get_time() + 0.2631578947368421 / (0.2631578947368421 + water_level)
 	if ready_time > latest_ready_time:
@@ -10002,7 +10019,7 @@ def b3_jw2(can_water, latest_ready_time):
 	if water_level < 0.20:
 		if can_water:
 			if num_items(ITEM_WATER) >= 14:
-				use_item(ITEM_WATER, 2)
+				ur_guarded_use(ITEM_WATER, 2)
 				water_level = get_water()
 	if water_level > 0.30:
 		ready_time = get_time() + 0.4672897196261682
@@ -10017,11 +10034,11 @@ def b3_jw3(can_water, latest_ready_time):
 	if water_level < 0.28:
 		if can_water:
 			if num_items(ITEM_WATER) >= 14:
-				use_item(ITEM_WATER, 2)
+				ur_guarded_use(ITEM_WATER, 2)
 				water_level = get_water()
 			elif water_level < 0.22:
 				if num_items(ITEM_WATER) >= 3:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 					water_level = get_water()
 	if water_level > 0.22:
 		ready_time = get_time() + 0.5446623093681917
@@ -10354,7 +10371,7 @@ def b3_wgw(latest_ready_time, water_threshold):
 	water_level = get_water()
 	if water_level < water_threshold:
 		if num_items(ITEM_WATER) >= 4:
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 			water_level = get_water()
 	ready_time = get_time() + 0.2564102564102564 / (0.2564102564102564 + water_level)
 	if ready_time > latest_ready_time:
@@ -10505,13 +10522,13 @@ def b3_do_wc16(i, n):
 		go_n(cx, cy, n)
 		if num_items(ITEM_WEIRD_SUBSTANCE) >= 1:
 			if get_entity_type() == ENTITY_CACTUS:
-				use_item(ITEM_WEIRD_SUBSTANCE)
+				ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 
 def b3_w75(da, db):
 	move(da)
 	wx = get_water()
 	if wx < 0.75:
-		use_item(ITEM_WATER, (0.75 - wx) // 0.25 + 1)
+		ur_guarded_use(ITEM_WATER, (0.75 - wx) // 0.25 + 1)
 	move(db)
 
 def b3_w14(x0, y0, n):
@@ -10523,7 +10540,7 @@ def b3_w14(x0, y0, n):
 			nw = (0.85 - ws_d14) // 0.25 + 1
 			if nw > 3:
 				nw = 3
-			use_item(ITEM_WATER, nw)
+			ur_guarded_use(ITEM_WATER, nw)
 
 def b3_r4_mid(is_i0):
 	if is_i0:
@@ -11009,10 +11026,10 @@ def b3_cw(can_water, target_water_level, min_water_stock):
 	water_level = get_water()
 	if can_water:
 		if water_level < 0.25 and num_items(ITEM_WATER) >= 3:
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 			water_level = get_water()
 		elif water_level < target_water_level and num_items(ITEM_WATER) >= min_water_stock:
-			use_item(ITEM_WATER)
+			ur_guarded_use(ITEM_WATER)
 			water_level = get_water()
 	return water_level
 
@@ -11100,10 +11117,10 @@ def b3_d12_run2(can_wat, is_r0, is_f):
 		if w < 0.30:
 			if w < 0.25:
 				if num_items(ITEM_WATER) >= 3:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 					w = get_water()
 			elif num_items(ITEM_WATER) >= 14:
-				use_item(ITEM_WATER, 2)
+				ur_guarded_use(ITEM_WATER, 2)
 				w = get_water()
 	else:
 		w = b3_cw(can_wat, 0.50, 15)
@@ -11323,13 +11340,13 @@ def b3_wt(water_level):
 def b3_wt2(water_level, water_stock):
 	if water_level < 0.24:
 		if water_stock >= 18:
-			use_item(ITEM_WATER, 3)
+			ur_guarded_use(ITEM_WATER, 3)
 			return get_water()
 	if water_stock >= 14:
-		use_item(ITEM_WATER, 2)
+		ur_guarded_use(ITEM_WATER, 2)
 		return get_water()
 	if water_stock:
-		use_item(ITEM_WATER)
+		ur_guarded_use(ITEM_WATER)
 		return get_water()
 	return water_level
 
@@ -11338,10 +11355,10 @@ def b3_w34():
 	if water_level < 0.34:
 		if water_level < 0.25:
 			if num_items(ITEM_WATER) >= 3:
-				use_item(ITEM_WATER)
+				ur_guarded_use(ITEM_WATER)
 				return get_water()
 		elif num_items(ITEM_WATER) >= 14:
-			use_item(ITEM_WATER, 2)
+			ur_guarded_use(ITEM_WATER, 2)
 			return get_water()
 	return water_level
 
@@ -11644,13 +11661,13 @@ def b3_job16(i, d, a):
 					if nw > st - 1:
 						nw = st - 1
 					if nw >= 1:
-						use_item(ITEM_WATER, nw)
+						ur_guarded_use(ITEM_WATER, nw)
 						w = get_water()
 				elif w < 0.12 and st >= 1:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 					w = get_water()
 				elif w < 0.25 and st > 18:
-					use_item(ITEM_WATER)
+					ur_guarded_use(ITEM_WATER)
 					w = get_water()
 			gt = b3_gt1(w, gt)
 		if jmeta != None:
@@ -11694,14 +11711,14 @@ def b3_job16(i, d, a):
 					continue
 				wf1 = w_fast and (not wf_sh and rl <= 1 or num_items(ITEM_WEIRD_SUBSTANCE) <= w0 - 26)
 				if not wf1:
-					use_item(ITEM_WEIRD_SUBSTANCE)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 				while get_time() < gt:
 					continue
 				c_pre = num_items(ITEM_CACTUS)
 				if wf1:
-					use_item(ITEM_WEIRD_SUBSTANCE, 2)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE, 2)
 				else:
-					use_item(ITEM_WEIRD_SUBSTANCE)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 				if go_after:
 					go_n(x0, y0, n)
 		else:
@@ -11855,7 +11872,7 @@ def b3_job16(i, d, a):
 					gt17 = gt + 0.015
 					while get_time() < gt17:
 						continue
-					use_item(ITEM_WEIRD_SUBSTANCE)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 				gt16 = gt + 0.048
 				while get_time() < gt16:
 					continue
@@ -11864,9 +11881,9 @@ def b3_job16(i, d, a):
 					rm1 = R - 1
 				c_pre = num_items(ITEM_CACTUS)
 				if want_1:
-					use_item(ITEM_WEIRD_SUBSTANCE, 2)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE, 2)
 				else:
-					use_item(ITEM_WEIRD_SUBSTANCE)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE)
 				if go_after:
 					go_n(x0, y0, n)
 		else:
@@ -11926,17 +11943,17 @@ def b3_job16(i, d, a):
 					st_w = num_items(ITEM_WATER)
 					if w < 0.24:
 						if st_w >= 18:
-							use_item(ITEM_WATER, 3)
+							ur_guarded_use(ITEM_WATER, 3)
 							w = get_water()
 						elif st_w >= 12:
-							use_item(ITEM_WATER, 2)
+							ur_guarded_use(ITEM_WATER, 2)
 							w = get_water()
 						elif w < 0.22:
 							if st_w >= 3:
-								use_item(ITEM_WATER)
+								ur_guarded_use(ITEM_WATER)
 								w = get_water()
 					elif st_w >= 12:
-						use_item(ITEM_WATER, 2)
+						ur_guarded_use(ITEM_WATER, 2)
 						w = get_water()
 				if w > 0.42:
 					if r >= 2:
@@ -12311,7 +12328,7 @@ def mz_life2(drone_id, gold_goal, stop_time, start_tiles, maze_start_time, shoul
 	if len(start_tiles) == 1:
 		root_tile = get_pos_x() + get_pos_y() * maze_size
 		plant(Entities.Bush)
-		use_item(Items.Weird_Substance, substance_cost)
+		ur_guarded_use(Items.Weird_Substance, substance_cost)
 	else:
 		root_tile = start_tiles[drone_id]
 		go_n(root_tile % maze_size, root_tile // maze_size, maze_size)
@@ -12321,7 +12338,7 @@ def mz_life2(drone_id, gold_goal, stop_time, start_tiles, maze_start_time, shoul
 			plant(Entities.Bush)
 			while get_time() < maze_start_time:
 				pass
-			use_item(Items.Weird_Substance, substance_cost)
+			ur_guarded_use(Items.Weird_Substance, substance_cost)
 	while True:
 		# wait for the maze on my start cell
 		entity_type = get_entity_type()
@@ -12366,7 +12383,7 @@ def mz_explore_edges4(me, si, n, cost, goal, ret_state):
 	till()
 	if get_entity_type() == ENTITY_TREASURE:
 		if num_items(ITEM_GOLD) < goal:
-			use_item(ITEM_WEIRD_SUBSTANCE, cost)
+			ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 	h2 = n // 2
 	x0 = (me % 2) * h2
 	y0 = (me // 2) * h2
@@ -12483,7 +12500,7 @@ def mz_explore_edges4(me, si, n, cost, goal, ret_state):
 		move(fd)
 		if get_entity_type() == ENTITY_TREASURE:
 			if num_items(ITEM_GOLD) < goal:
-				use_item(ITEM_WEIRD_SUBSTANCE, cost)
+				ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 		if ret_state:
 			oac = ac
 			ac.append(nc)
@@ -12594,7 +12611,7 @@ def mz_explore_edges(me, si, n, cost, goal, ret_state):
 	till()
 	if get_entity_type() == ENTITY_TREASURE:
 		if num_items(ITEM_GOLD) < goal:
-			use_item(ITEM_WEIRD_SUBSTANCE, cost)
+			ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 	dp = {}
 	for sc in si:
 		dp[sc] = -1
@@ -12693,7 +12710,7 @@ def mz_explore_edges(me, si, n, cost, goal, ret_state):
 		move(fd)
 		if get_entity_type() == ENTITY_TREASURE:
 			if num_items(ITEM_GOLD) < goal:
-				use_item(ITEM_WEIRD_SUBSTANCE, cost)
+				ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 		if ret_state:
 			oac = ac
 			ac.append(nc)
@@ -12800,7 +12817,7 @@ def mz_sun_exp(drone_id, gold_goal, stop_time, start_tiles, maze_start_time, sho
 		plant(Entities.Bush)
 		while get_time() < maze_start_time:
 			pass
-		use_item(Items.Weird_Substance, substance_cost)
+		ur_guarded_use(Items.Weird_Substance, substance_cost)
 	entity_type = get_entity_type()
 	while entity_type != Entities.Hedge and entity_type != Entities.Treasure:
 		entity_type = get_entity_type()
@@ -12903,7 +12920,7 @@ def mz_dfs_pocket(cur, u, k0, adj, dp, pd, order, own, cnt, cost, goal, flood):
 				continue
 			if get_entity_type() == ENTITY_TREASURE:
 				if num_items(ITEM_GOLD) < goal:
-					use_item(ITEM_WEIRD_SUBSTANCE, cost)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 			if x in adj:
 				ax = adj[x]
 			else:
@@ -13098,7 +13115,7 @@ def mz_wait_and_solve(r0, hs_sc, n, cost, goal):
 			if cur == tc:
 				if measure() in lt1:
 					if num_items(ITEM_GOLD) < goal:
-						use_item(ITEM_WEIRD_SUBSTANCE, cost)
+						ur_guarded_use(ITEM_WEIRD_SUBSTANCE, cost)
 	bridges = []
 	open_d = []
 	dirs = ALL_DIRECTIONS
@@ -13577,7 +13594,7 @@ def maze_round(requested_size, gold_goal):
 	plant(Entities.Bush)
 	while get_time() < maze_ready_time:
 		pass
-	use_item(Items.Weird_Substance, substance_cost)
+	ur_guarded_use(Items.Weird_Substance, substance_cost)
 	MAZE_STARTING_GOLD = num_items(Items.Gold)
 	MAZE_START_TIME = get_time()
 	main_explore_result = mz_explore_edges(0, start_tile_owners, maze_size, substance_cost, gold_goal, True)
@@ -13652,7 +13669,7 @@ def mz_explore3(si):
 				tx0, ty0 = t0
 				tc0 = tx0 + ty0 * n
 				if c == tc0:
-					use_item(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
 					used = True
 					t0 = measure()
 					if t0:
@@ -13693,7 +13710,7 @@ def mz_explore3(si):
 						continue
 				move(fd)
 				if nc == tc0:
-					use_item(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
 					used = True
 					t0 = measure()
 					if t0:
@@ -13789,7 +13806,7 @@ def mz_explore3(si):
 	till()
 	if get_entity_type() == ENTITY_TREASURE:
 		if num_items(ITEM_GOLD) < MAZE_GOLD_GOAL:
-			use_item(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
+			ur_guarded_use(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
 	pd = {c: (North, North, c)}
 	dp = {}
 	for sc in si:
@@ -13919,7 +13936,7 @@ def mz_explore3(si):
 							move(fy)
 						if get_entity_type() == ENTITY_TREASURE:
 							if num_items(ITEM_GOLD) < MAZE_GOLD_GOAL:
-								use_item(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
+								ur_guarded_use(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
 						for ry, fy in down:
 							move(ry)
 						for rx, fx in up[::-1]:
@@ -13930,7 +13947,7 @@ def mz_explore3(si):
 		if nc == loc_tc:
 			if get_entity_type() == ENTITY_TREASURE:
 				if num_items(ITEM_GOLD) < MAZE_GOLD_GOAL:
-					use_item(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
+					ur_guarded_use(ITEM_WEIRD_SUBSTANCE, MAZE_SUBSTANCE_COST)
 		if get_ground_type() == GROUND_SOIL:
 			if nc not in adj:
 				pd[nc] = (rd, fd, c)
@@ -15318,7 +15335,8 @@ def run_plan(unlock_plan):
 				quick_print("underground_reset_failed", "surface_resource", unlock_item, target_item)
 				return False
 		if unlock_item in (UNLOCK_SUNFLOWERS, UNLOCK_MEGAFARM, UNLOCK_POLYCULTURE, UNLOCK_CARROTS, Unlocks.Fertilizer):
-			quick_print("underground_reset_surface", unlock_item, target_level, get_time(), num_items(ITEM_POWER))
+			if UR_TRACE:
+				quick_print("underground_reset_surface", unlock_item, target_level, get_time(), num_items(ITEM_POWER))
 	return True
 
 UNLOCK_PLAN = (
@@ -15397,7 +15415,8 @@ def ur_power_stock(goal):
 def ur_need(item, goal):
     if num_items(item) >= goal:
         return True
-    quick_print("underground_reset_collect", item, goal, get_time())
+    if UR_TRACE:
+        quick_print("underground_reset_collect", item, goal, get_time())
     if item == Items.Hay or item == Items.Wood or item == Items.Carrot or item == Items.Pumpkin:
         clear()
         if item == Items.Pumpkin:
@@ -15597,7 +15616,7 @@ def ur_q_stock(goal):
     # 浅表三角定位 + 4 机并行掘邻柱（借坍塌降覆土并同时揭露矿团）。
     deadline = min(6900, get_time() + 1800)
     size = get_world_size()
-    anchors = [(0, 0), (1, 0), (0, 1)]
+    anchors = [(1, 0), (0, 1)]
     for cycle in range(128):
         if num_items(Items.Quartz) >= goal:
             return True
@@ -15606,53 +15625,60 @@ def ur_q_stock(goal):
         if num_items(Items.Iron) < 16 and not ur_need(Items.Iron, 48):
             return False
         clear()
-        before = num_items(Items.Quartz)
         for layer in range(0, 129, 16):
             if not ur_q_prepare(0, 0, -layer, deadline, size):
                 break
-            if num_items(Items.Quartz) >= goal:
-                return True
-            if num_items(Items.Iron) < 4:
-                break
-            if prospect_quartz() == None:
-                continue
-            samples = []
-            for point in anchors:
-                if not ur_d_move_to(point[0], point[1], size):
+            # 先吃完这口井还能定位的针脉，再向下探。
+            for _ in range(3):
+                if num_items(Items.Quartz) >= goal:
+                    return True
+                if num_items(Items.Iron) < 4:
+                    break
+                if not ur_d_move_to(0, 0, size):
                     return False
-                distance = prospect_quartz()
-                if distance == None:
+                before = num_items(Items.Quartz)
+                first = prospect_quartz()
+                if first == None:
                     break
-                samples.append((get_pos_x(), get_pos_y(), get_pos_z(), distance))
-            if len(samples) != 3:
-                continue
-            target = ur_q_locate(samples, size)
-            if target == None:
-                continue
-            tx, ty, tz = target
-            # 最多 4 机并行下挖目标柱及其相邻柱，利用邻柱坍塌并同步开采整团石英。
-            cols = [(tx, ty)]
-            for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
-                nx, ny = tx + dx, ty + dy
-                if 0 <= nx < size and 0 <= ny < size and len(cols) < max_drones():
-                    cols.append((nx, ny))
-            handles = []
-            ok = True
-            for idx in range(1, len(cols)):
-                h = spawn_drone(ur_q_dig_col, cols[idx][0], cols[idx][1], tz, size, goal, deadline)
-                if h == None:
-                    ok = False
+                samples = [(0, 0, get_pos_z(), first)]
+                for point in anchors:
+                    if not ur_d_move_to(point[0], point[1], size):
+                        return False
+                    distance = prospect_quartz()
+                    if distance == None:
+                        break
+                    samples.append((get_pos_x(), get_pos_y(), get_pos_z(), distance))
+                if len(samples) != 3:
                     break
-                handles.append(h)
-            if ok:
-                ok = ur_q_dig_col(cols[0][0], cols[0][1], tz, size, goal, deadline)
-            for h in handles:
-                if not wait_for(h):
-                    ok = False
-            if not ok:
-                return False
-            if num_items(Items.Quartz) >= goal:
-                return True
+                target = ur_q_locate(samples, size)
+                if target == None:
+                    break
+                tx, ty, tz = target
+                # 最多 4 机并行下挖目标柱及其相邻柱，利用邻柱坍塌并同步开采整团石英。
+                cols = [(tx, ty)]
+                for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                    nx, ny = tx + dx, ty + dy
+                    if 0 <= nx < size and 0 <= ny < size and len(cols) < max_drones():
+                        cols.append((nx, ny))
+                handles = []
+                ok = True
+                for idx in range(1, len(cols)):
+                    h = spawn_drone(ur_q_dig_col, cols[idx][0], cols[idx][1], tz, size, goal, deadline)
+                    if h == None:
+                        ok = False
+                        break
+                    handles.append(h)
+                if ok:
+                    ok = ur_q_dig_col(cols[0][0], cols[0][1], tz, size, goal, deadline)
+                for h in handles:
+                    if not wait_for(h):
+                        ok = False
+                if not ok:
+                    return False
+                if num_items(Items.Quartz) >= goal:
+                    return True
+                if num_items(Items.Quartz) == before:
+                    break
     return num_items(Items.Quartz) >= goal
 
 def ur_q_dig_col(tx, ty, tz, size, goal, deadline):
@@ -15693,7 +15719,8 @@ def ur_rice_stock(goal):
     deadline = min(6900, get_time() + 1800)
     for batch in range(128):
         if num_items(Items.Rice) >= goal:
-            quick_print("rice_done", True, batch, get_time(), num_items(Items.Rice))
+            if UR_TRACE:
+                quick_print("rice_done", True, batch, get_time(), num_items(Items.Rice))
             return
         clear()
         handles = []
@@ -15732,7 +15759,7 @@ def ur_r_rice_columns(first, stride, size, goal, deadline):
                     if not plant(Entities.Rice):
                         return False
                     if get_water() < 0.6 and num_items(Items.Water) >= 2 * max_drones():
-                        use_item(Items.Water)
+                        ur_guarded_use(Items.Water)
                     planted.append((x, y))
                 if not move(North):
                     return False
@@ -15751,7 +15778,7 @@ def ur_r_rice_columns(first, stride, size, goal, deadline):
                         return False
                 else:
                     if get_water() < 0.5 and num_items(Items.Water) >= 2 * max_drones():
-                        use_item(Items.Water)
+                        ur_guarded_use(Items.Water)
                     retry.append((x, y))
             planted = retry
     return True
@@ -15762,7 +15789,8 @@ def ur_mushroom_stock(goal):
     need_clear = True
     for batch in range(256):
         if num_items(Items.Mushroom) >= goal:
-            quick_print("mushrooms_done", True, get_time(), num_items(Items.Mushroom))
+            if UR_TRACE:
+                quick_print("mushrooms_done", True, get_time(), num_items(Items.Mushroom))
             return
         if get_time() > deadline:
             return
@@ -15800,7 +15828,8 @@ def ur_mushroom_stock(goal):
         if result == None:
             need_clear = True
             continue
-        quick_print("mushrooms_batch", batch, top, height, result[0], get_time(), num_items(Items.Mushroom))
+        if UR_TRACE:
+            quick_print("mushrooms_batch", batch, top, height, result[0], get_time(), num_items(Items.Mushroom))
         # 挖完当前蘑菇层后直接从该层底部继续下探，免 clear 重来。
         if not ur_m_move_to(0, 0):
             need_clear = True
@@ -15868,7 +15897,8 @@ def ur_dynamite_stock(goal):
     need_clear = True
     for cycle in range(512):
         if num_items(Items.Dynamite) >= goal:
-            quick_print("dynamite_done", True, get_time(), num_items(Items.Dynamite))
+            if UR_TRACE:
+                quick_print("dynamite_done", True, get_time(), num_items(Items.Dynamite))
             return
         if get_time() > deadline:
             return
@@ -15879,11 +15909,23 @@ def ur_dynamite_stock(goal):
             need_clear = True
             continue
         covers = 0
+        fired = 0
         cover_limit = 224
         if get_pos_z() <= -250:
             cover_limit = 420
         while get_ground_type() != Grounds.Dynamite and covers < cover_limit:
-            if get_time() > deadline or get_hardness() >= 10000000 or not dig():
+            hardness = get_hardness()
+            if get_time() > deadline or hardness >= 10000000:
+                break
+            depth = -get_pos_z()
+            offset = depth % 112
+            if fired < 30 and num_items(Items.Dynamite) > 20 and hardness >= 5 and (offset < 30 or offset >= 96) and get_ground_type() != Grounds.Soot:
+                if use_item(Items.Dynamite):
+                    fired += 1
+                    if -get_pos_z() > depth:
+                        covers += -get_pos_z() - depth
+                        continue
+            if not dig():
                 break
             covers += 1
         if get_ground_type() != Grounds.Dynamite:
@@ -15900,7 +15942,8 @@ def ur_dynamite_stock(goal):
             exploded = True
             status = ur_d_settle(size, depth)
         gained = num_items(Items.Dynamite) - before
-        quick_print("dynamite_cycle", cycle, depth, status, exploded, phases, gained,
+        if UR_TRACE or exploded:
+            quick_print("Warning: underground_reset_sweeper_cycle", cycle, depth, status, exploded, phases, gained,
                     get_time(), num_items(Items.Dynamite))
         if status != "ended" or exploded or gained < 1000:
             need_clear = True
@@ -16163,9 +16206,9 @@ def tend(crop, water, infect):
     if kind != None and can_harvest():
         if kind == Entities.Tree and infect:
             if num_items(Items.Fertilizer) > 0:
-                use_item(Items.Fertilizer)
+                ur_guarded_use(Items.Fertilizer)
             elif num_items(Items.Weird_Substance) > 0:
-                use_item(Items.Weird_Substance)
+                ur_guarded_use(Items.Weird_Substance)
         if not harvest():
             return False
         kind = None
@@ -16186,7 +16229,7 @@ def tend(crop, water, infect):
             if get_ground_type() == Grounds.Soil:
                 till()
     if water and get_water() < 0.45 and num_items(Items.Water) >= max_drones():
-        use_item(Items.Water)
+        ur_guarded_use(Items.Water)
     return True
 
 def mixed_stock(cost, stage):
@@ -16265,7 +16308,7 @@ def nursery(cost, stage, deadline):
                 if not tend(Entities.Grass, False, False):
                     return False
                 if wet and get_water() < 0.84 and num_items(Items.Water) > 0 and (stage != 11 or num_items(Items.Water) > 3):
-                    use_item(Items.Water, min(3, num_items(Items.Water)))  # ty: ignore[invalid-argument-type]  水箱库存按整箱增减。
+                    ur_guarded_use(Items.Water, min(3, num_items(Items.Water)))  # ty: ignore[invalid-argument-type]  水箱库存按整箱增减。
                 span = 0
                 if carrots and num_items(Items.Hay) < 20:
                     span = 2
@@ -16338,7 +16381,8 @@ def stock_anchors(cost, companions=True):
     for handle in handles:
         if not wait_for(handle):
             passed = False
-    quick_print("persistent_stock", passed, began, get_time(), cost,
+    if UR_TRACE:
+        quick_print("persistent_stock", passed, began, get_time(), cost,
                 num_items(Items.Hay), num_items(Items.Wood), num_items(Items.Carrot),
                 num_items(Items.Weird_Substance))
     return passed and affordable(cost)
@@ -16402,7 +16446,8 @@ def pumpkin_stock(target):
             return False
         before = num_items(Items.Pumpkin)
         harvest()
-        quick_print("directed_pumpkin", get_time(), num_items(Items.Pumpkin) - before)
+        if UR_TRACE:
+            quick_print("directed_pumpkin", get_time(), num_items(Items.Pumpkin) - before)
     return True
 
 def pumpkin_strip(worker, workers, size, start_stock):
@@ -16438,11 +16483,11 @@ def pumpkin_strip(worker, workers, size, start_stock):
                     return False
                 if get_water() < 0.45:
                     if num_items(Items.Water) >= 2 * workers:
-                        use_item(Items.Water, 2)
+                        ur_guarded_use(Items.Water, 2)
                     elif num_items(Items.Water) >= workers:
-                        use_item(Items.Water)
+                        ur_guarded_use(Items.Water)
                 if not first and len(pending) <= 3 and num_items(Items.Fertilizer) > 1:
-                    use_item(Items.Fertilizer)
+                    ur_guarded_use(Items.Fertilizer)
             if not can_harvest():
                 retry.append((x, y))
         pending = retry
@@ -16538,7 +16583,7 @@ def solar_harvest_rank(points, deadline):
             if get_time() > deadline:
                 return False
             if get_water() < 0.5 and num_items(Items.Water) >= max_drones():
-                use_item(Items.Water)
+                ur_guarded_use(Items.Water)
         if not harvest():
             return False
     return True
@@ -16588,7 +16633,8 @@ def parallel_solar_reserve(size, target=0):
                         break
             if not solar_wave(0,workers,batches,num_items(Items.Wood),fee,workers,lowest,deadline):
                 return False
-            quick_print('solar_wave',get_time()-started,num_items(Items.Power))
+            if UR_TRACE:
+                quick_print('solar_wave',get_time()-started,num_items(Items.Power))
             return True
     for petals in range(15, 6, -1):
         # 同花瓣工人全部回收后检查库存，末段够用即停止；target=0收完整田。
@@ -16611,7 +16657,8 @@ def parallel_solar_reserve(size, target=0):
         if not passed:
             quick_print("directed_failed", "solar_rank_workers", petals, get_time())
             return False
-    quick_print("directed_parallel_solar", get_time(), workers, get_time() - started, num_items(Items.Power))
+    if UR_TRACE:
+        quick_print("directed_parallel_solar", get_time(), workers, get_time() - started, num_items(Items.Power))
     return True
 
 def small_maze_gold(target, n=None):
@@ -16862,7 +16909,7 @@ def small_maze_gold(target, n=None):
                 # 300次成功迁移后只正常收取一次末箱，再重建本宫。
                 harvest()
                 return relocations + 1
-            use_item(Items.Weird_Substance, cost)
+            ur_guarded_use(Items.Weird_Substance, cost)
             relocations += 1
         return relocations
 
@@ -16908,11 +16955,12 @@ def small_maze_gold(target, n=None):
                         break
                     harvest()
                 if get_water() < 0.55 and num_items(Items.Water) >= 2:
-                    use_item(Items.Water, 2)
+                    ur_guarded_use(Items.Water, 2)
             for rank in range(15,8,-1):
                 for x,y in buckets[rank]:
                     if num_items(Items.Gold) >= TARGET_GOLD:
-                        quick_print('margin_power',get_time()-began,num_items(Items.Power))
+                        if UR_TRACE:
+                            quick_print('margin_power',get_time()-began,num_items(Items.Power))
                         return
                     go(x,y)
                     while not can_harvest() and get_time()<deadline:
@@ -16937,7 +16985,7 @@ def small_maze_gold(target, n=None):
             plant(Entities.Grass)
         # 每台感染再恢复草，合计2*DRONES次消耗构成全部到位的屏障。
         for _ in range(2):
-            use_item(Items.Weird_Substance, 1)
+            ur_guarded_use(Items.Weird_Substance, 1)
         while num_items(Items.Weird_Substance) > start_stock - 2 * DRONES:
             if get_time() > deadline:
                 return (n, 0, 0)
@@ -16953,7 +17001,7 @@ def small_maze_gold(target, n=None):
             if get_entity_type() != None:
                 harvest()
             plant(Entities.Bush)
-            use_item(Items.Weird_Substance, n * MULT)
+            ur_guarded_use(Items.Weird_Substance, n * MULT)
             mapped = explore(n, grid, home)
             generations += 1
             if mapped == None:
@@ -16975,7 +17023,8 @@ def small_maze_gold(target, n=None):
     for handle in handles:
         wait_for(handle)
     clear()
-    quick_print("reset_small_maze_gold", get_time(), num_items(Items.Gold))
+    if UR_TRACE:
+        quick_print("reset_small_maze_gold", get_time(), num_items(Items.Gold))
     return num_items(Items.Gold) >= target
 
 def stock_worker(worker, workers, cost, deadline, companions=True):
@@ -17037,7 +17086,7 @@ def stock_cell(cost, bounds, deadline, companions, prepared):
     if entity in [Entities.Grass, Entities.Bush, Entities.Tree, Entities.Carrot]:
         if not can_harvest():
             if get_water() < 0.5 and num_items(Items.Water) >= 2 * max_drones():
-                use_item(Items.Water, 2)
+                ur_guarded_use(Items.Water, 2)
             return True
         companion = None
         if companions and (prepared == None or point not in prepared):
@@ -17051,10 +17100,10 @@ def stock_cell(cost, bounds, deadline, companions, prepared):
                         return False
         if entity == Entities.Tree and missing(cost, Items.Weird_Substance) > 0:
             if num_items(Items.Weird_Substance) > 0:
-                if not use_item(Items.Weird_Substance, 1):
+                if not ur_guarded_use(Items.Weird_Substance, 1):
                     return False
             elif num_items(Items.Fertilizer) > 0:
-                if not use_item(Items.Fertilizer):
+                if not ur_guarded_use(Items.Fertilizer):
                     return False
             else:
                 return True
@@ -17088,7 +17137,7 @@ def stock_cell(cost, bounds, deadline, companions, prepared):
         if companion != None and stock_companion_inside(companion[1], bounds):
             if prepared != None:
                 if get_water() < 0.6 and num_items(Items.Water) >= 2 * max_drones():
-                    use_item(Items.Water, 2)
+                    ur_guarded_use(Items.Water, 2)
                 prepared.add(point)
                 kind, position = companion
                 stock_support(kind, position, False)
@@ -17152,9 +17201,9 @@ def solar_wave(first, count, batches, start_wood, fee, rows, lowest, deadline):
             while not can_harvest() and get_time() < deadline:
                 if get_water() < 0.5:
                     if num_items(Items.Water) >= 2 * rows:
-                        use_item(Items.Water, 2)
+                        ur_guarded_use(Items.Water, 2)
                     elif num_items(Items.Water) >= rows:
-                        use_item(Items.Water)
+                        ur_guarded_use(Items.Water)
             if not can_harvest() or not harvest():
                 ok=False
                 break
@@ -17165,7 +17214,7 @@ def solar_wave(first, count, batches, start_wood, fee, rows, lowest, deadline):
             harvest()
         if get_ground_type()!=Grounds.Soil:
             till()
-        if not plant(Entities.Carrot):
+        if not ur_guarded_carrot(Entities.Carrot):
             ok=False
         while num_items(Items.Wood)>ready and get_time() < deadline:
             for _ in range(16):
@@ -17202,7 +17251,7 @@ def orchard_lane(cost, stage, deadline):
                 if not tend(crop, False, stage>=19 and num_items(Items.Weird_Substance)<1384):
                     return False
                 if wet and get_water()<0.54 and num_items(Items.Water)>1:
-                    use_item(Items.Water, 2)
+                    ur_guarded_use(Items.Water, 2)
                 if crop == Entities.Grass:
                     end = get_time() + 3
                     while num_items(Items.Hay) < fee*size*2 and get_time()<end:
@@ -17343,7 +17392,8 @@ def ur_bamboo_stock(goal):
     for h in handles:
         if not wait_for(h):
             ok = False
-    quick_print("bamboo_done", ok, get_time(), num_items(Items.Bamboo), num_items(Items.Rice))
+    if UR_TRACE:
+        quick_print("bamboo_done", ok, get_time(), num_items(Items.Bamboo), num_items(Items.Rice))
 
 def ur_b_wait(target, deadline):
     while get_time() + 1.0 < target and get_time() < deadline:
@@ -17361,7 +17411,7 @@ def ur_b_water(target):
         avail = (num_items(Items.Water) // max_drones()) - 1
         if need > avail:
             need = avail
-        if need > 0 and use_item(Items.Water, need):
+        if need > 0 and ur_guarded_use(Items.Water, need):
             lv = get_water()
     return lv
 
