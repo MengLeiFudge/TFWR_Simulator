@@ -12,12 +12,12 @@
 它负责以下工作：
 
 1. 解析 `.env` / `TFWR_SAVE_ROOT` / `TFWR_GAME_ROOT` / `TFWR_BEPINEX_ROOT`
-2. 部署 leaderboard 脚本，并在部署到真实存档时生成派生入口 `lb_start.py`
+2. 部署排行榜脚本并为 AI 跑榜生成 `test.py`
 3. 通过 `state.json` 请求 Unity 模组执行脚本，并读取：
    - 游戏 `output.txt`
    - `BepInEx/LogOutput.log`
    - Unity `Player.log`
-4. 从 Steam 公开榜批量缓存成绩，并与仓库复跑记录比较位置及提升空间
+4. 从 Steam 公开榜批量缓存成绩，并结合本地模拟生成进度总表、公开快照和人工面板
 
 ## 目录约定
 
@@ -77,13 +77,10 @@ python3 game_mcp/tools/refresh_gamesave_link.py
 python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single
 ```
 
-当目标目录是 `gamesave/` 时，会额外生成：
-
-- `lb_start.py`
-
-只有显式传 `--all` 时，才全量同步全部 `lb_*.py`：
+单榜部署覆盖目标脚本，并将两行启动代码写入存档中已有的 `test.py`。手动打榜使用 `lb_start.py`，通过 `--sync-lb-start` 单独同步面板。显式传 `--all` 则同步全部榜单脚本和人工面板。反向 `save2cur --all` 只回收榜单策略脚本。
 
 ```bash
+python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --sync-lb-start
 python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --all
 ```
 
@@ -92,7 +89,7 @@ python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --all
 启动或复用真实游戏，通过状态机请求模组执行目标脚本。模组侧运行没有时限，游戏侧按异步处理：`--action submit` 投递后立即返回ID，`submit` 不接受等待时限，到期停止与取消都由调用者自行执行（`wait`/`cancel`）。需要同步等待时显式用 `--action run` 或文本模式，并给出 `--total-timeout`（客户端愿意等待的现实秒，须为大于0的有限值），到期客户端写 `stop_requested` 并收终态。控制类操作省略该参数时按300秒。`--max-leaderboard-runs`（短筛后自动停止）只在等待型入口生效：纯 `submit` 投递后没人监控，就不会自动停。运行请求需要协议4的模组（0.3.1）；保存时限使用 [SaveTimeoutSeconds](mod/README.md#配置)，模组侧兜底上限见 [MaxRunSeconds](mod/README.md#配置)。
 
 ```bash
-python3 game_mcp/tools/run_real_game_script.py --target-script lb_start --total-timeout 600
+python3 game_mcp/tools/run_real_game_script.py --action run --target-script test --total-timeout 600
 ```
 
 默认流程：
@@ -106,7 +103,7 @@ python3 game_mcp/tools/run_real_game_script.py --target-script lb_start --total-
 
 模组与客户端通过独占创建的 `.lock` 文件协调请求 ID 分配、停止和终态确认。锁异常残留时先停止游戏和全部客户端，再移除残留锁。具体字段和自写客户端要求见 [文件协议](mod/README.md#文件协议)。
 
-普通脚本可直接指定 `--target-script`，无需生成 `lb_start`。`lb_start` 会要求 leaderboard 结算证据；普通 simulate 探针应使用已有测试入口。`--request-only` 只提交请求，默认拒绝覆盖活动请求；明确替换须加 `--replace`。终态不是活动请求，但覆盖前要求结果已归档，否则返回 `result_not_collected`；确实要丢弃旧结果时用 `--replace`。默认文本等待模式先等待 idle，超时或 Ctrl+C 会请求停止自己的任务并有限等待清理。
+AI 跑榜和探针显式指定 `--target-script test`。跑榜结束后用 JSON 回执的 `full_statistics=true` 核对官方完整统计。普通功能脚本可用 `--target-script` 直接指定自身入口。`--request-only` 只提交请求，默认拒绝覆盖活动请求；明确替换须加 `--replace`。终态不是活动请求，但覆盖前要求结果已归档，否则返回 `result_not_collected`；确实要丢弃旧结果时用 `--replace`。默认文本等待模式先等待 idle，超时或 Ctrl+C 会请求停止自己的任务并有限等待清理。
 
 AI调用推荐下述JSON接口。旧版文本提交及 Python `request_script_run()` 不建立完整请求回执；它们可用 `request_script_stop(state_path, request_id, reason)` 取消，再等待 `done/failed` 并调用 `acknowledge_terminal_state(state_path, request_id)`。不要直接写 JSON；旧 ID 无权停止或清除新请求。
 
@@ -119,7 +116,7 @@ AI调用推荐下述JSON接口。旧版文本提交及 Python `request_script_ru
 ```bash
 python3 game_mcp/tools/run_real_game_script.py --action health
 python3 game_mcp/tools/run_real_game_script.py --action prepare
-python3 game_mcp/tools/run_real_game_script.py --action submit --target-script lb_start --idempotency-key cactus-candidate-01
+python3 game_mcp/tools/run_real_game_script.py --action submit --target-script test --idempotency-key cactus-candidate-01
 python3 game_mcp/tools/run_real_game_script.py --action status --request-id 123
 python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --total-timeout 90
 python3 game_mcp/tools/run_real_game_script.py --action cancel --request-id 123
@@ -186,10 +183,11 @@ py.exe -X utf8 game_mcp/tools/refresh_leaderboard_cache.py --steam --script lb_m
 - [本地研究状态](../leaderboard/leaderboard_progress.json)：每榜名称、`simulation_seconds`、`simulation_basis`、`evidence`及`direction`。已有更快有效模拟即更新，不要求完成整个原目标；批量机制须先兑现完整周期。时间保留报告原精度，具体观察窗口、源版本及范围归对应策略文档。
 - [排行榜进度](../leaderboard/leaderboard_progress.md)：由上述两份JSON生成七列总表，按距#1倍率排序，历史正式统计归[按榜研究](../leaderboard/research/README.md)。
 - [公开快照](../leaderboard/status_snapshot.md)：逐榜来源、原查询时间、账号核对时间及最近刷新错误。
+- [人工总览面板](../leaderboard/scripts/lb_start.py)：每榜三行，显示启动命令、成功条件和与总表同源的五项成绩。
 
-报告固定展示“排行榜、实机、模拟、#1、#3、#10、改进方向”。实机取账号公开最高并附排名；#1／#3／#10时间后各附`(min(有效实机,有效模拟)/该名次时间-1)×100%`，正数表示我们更慢，负数表示我们更快，无可比实机和模拟时只显示公开时间。#3／#10缺失时显示末名时间及排名，并按该末名时间计算百分比。来源日期和刷新错误集中在公开快照，规则见[状态汇报](../leaderboard/README.md#排行榜状态汇报)。仓库`lb_start.py`只记历史正式复跑，不参与当前账号或模拟列生成。
+报告固定展示“排行榜、实机、模拟、#1、#3、#10、改进方向”。实机取账号公开最高并附排名；#1／#3／#10时间后各附`(min(有效实机,有效模拟)/该名次时间-1)×100%`，正数表示我们更慢，负数表示我们更快，无可比实机和模拟时只显示公开时间。榜上没有 #3 或 #10 时，使用已缓存的末名时间及排名计算差距。缓存未覆盖所需名次时显示“未缓存”。来源日期和刷新错误集中在公开快照，规则见[状态汇报](../leaderboard/README.md#排行榜状态汇报)。
 
-更新研究JSON后运行`--offline`，重建进度和快照两份Markdown，保留原查询日期。联网仅替换校验成功的榜，失败保留旧数据及原日期并在来源说明；任一公开或账号查询失败退出码1。两份JSON可离线重建报告；`--cache`、`--local-progress`、`--progress`、`--snapshot`分别指定路径。公开缓存目录不放实验回执，批次原始报告留`.codex/`。
+联网刷新和 `--offline` 都会生成进度、快照和人工面板。离线重建沿用缓存原查询日期。联网仅替换校验成功的榜，失败保留旧数据及原日期并在来源说明；任一公开或账号查询失败退出码1。两份JSON可离线重建报告；`--cache`、`--local-progress`、`--progress`、`--snapshot`分别指定路径。公开缓存目录不放实验回执，批次原始报告留`.codex/`。
 
 需要代理时传`--proxy http://代理地址:端口`，省略时使用系统/环境代理。代理仅监听Windows回环时，从仓库根目录使用Windows Python：
 
@@ -235,7 +233,7 @@ python3 game_mcp/tools/extract_unlock_snapshot.py --format markdown --output ref
 ```bash
 python3 game_mcp/tools/refresh_gamesave_link.py
 python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single
-python3 game_mcp/tools/run_real_game_script.py --target-script lb_start --total-timeout 600
+python3 game_mcp/tools/run_real_game_script.py --action run --target-script test --total-timeout 600
 ```
 
 ## 验证

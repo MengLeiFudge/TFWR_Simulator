@@ -8,10 +8,10 @@ from pathlib import Path
 import shutil
 from uuid import uuid4
 
-from .config import GAMESAVE_LINK, LEADERBOARD_SCRIPT_ROOT, REPO_ROOT, resolve_oracle_state_path
-from .real_game_runner import read_state_file, state_transaction
+from .config import GAMESAVE_LINK, LEADERBOARD_SCRIPT_ROOT, LEADERBOARD_START_PATH, REPO_ROOT, resolve_oracle_state_path
 
 
+TEST_RUNNER_NAME = "test.py"
 DEFAULT_LEADERBOARD_ITERATIONS = 10_000
 FASTEST_RESET_ITERATIONS = 200
 SCRIPT_ITERATION_OVERRIDES = {
@@ -38,10 +38,10 @@ def normalize_target_script_name(target_script: str) -> str:
         raise ValueError("目标脚本名不能为空")
     if not value.endswith(".py"):
         value = f"{value}.py"
-    if not value.startswith("lb_"):
+    if not value.startswith("lb_") or not value[:-3].isidentifier():
         raise ValueError(f"目标脚本必须是 lb_*.py：{value}")
-    if value == "lb_start.py":
-        raise ValueError("目标脚本不能是 lb_start.py；请传实际榜单脚本名")
+    if value.casefold() == LEADERBOARD_START_PATH.name:
+        raise ValueError("同步人工面板请使用 cur2save --sync-lb-start")
     return value
 
 
@@ -78,29 +78,27 @@ def leaderboard_enum_name_for_script(script_name: str) -> str:
 def default_iterations_for_script(script_name: str) -> int:
     stem = Path(script_name).stem
     if stem == "lb_fastest_reset":
-        # 真实 lb_start.py 当前为 fastest_reset 使用 200，其余榜单默认 10000；个别榜单按实测覆盖。
         return FASTEST_RESET_ITERATIONS
     if stem in SCRIPT_ITERATION_OVERRIDES:
         return SCRIPT_ITERATION_OVERRIDES[stem]
     return DEFAULT_LEADERBOARD_ITERATIONS
 
 
-def render_lb_start(target_script_name: str) -> str:
-    script_name = normalize_target_script_name(target_script_name)
-    script_stem = Path(script_name).stem
-    leaderboard_enum = leaderboard_enum_name_for_script(script_name)
-    iterations = default_iterations_for_script(script_name)
-    return (
-        "from __builtins__ import *\n\n"
-        f'leaderboard_run(Leaderboards.{leaderboard_enum}, "{script_stem}", {iterations})\n'
-    )
+def render_leaderboard_call(script_name: str) -> str:
+    script_stem = Path(normalize_target_script_name(script_name)).stem
+    leaderboard_enum = leaderboard_enum_name_for_script(script_stem)
+    iterations = default_iterations_for_script(script_stem)
+    return f'leaderboard_run(Leaderboards.{leaderboard_enum}, "{script_stem}", {iterations})'
 
 
-def validate_game_compatible_script(path: Path) -> None:
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    except SyntaxError:
-        raise
+def render_test_runner(normalized_name: str) -> str:
+    return f"from __builtins__ import *\n{render_leaderboard_call(normalized_name)}\n"
+
+
+def validate_game_compatible_script(path: Path, *, source: str | None = None) -> None:
+    if source is None:
+        source = path.read_text(encoding="utf-8")
+    tree = ast.parse(source, filename=str(path))
 
     for node in ast.walk(tree):
         if isinstance(node, ast.BinOp):
@@ -120,11 +118,16 @@ def sync_single_leaderboard_file(source_dir: Path, target_dir: Path, target_scri
         raise FileNotFoundError(f"未找到目标脚本: {source_file}")
     validate_game_compatible_script(source_file)
 
-    names = [normalized_name, 'lb_start.py'] if target_dir == GAMESAVE_LINK else [normalized_name]
+    names = [normalized_name]
+    runner = None
+    if target_dir == GAMESAVE_LINK:
+        runner = render_test_runner(normalized_name)
+        validate_game_compatible_script(target_dir / TEST_RUNNER_NAME, source=runner)
+        names.append(TEST_RUNNER_NAME)
     with save_sync_transaction(target_dir, names):
         shutil.copy2(source_file, target_dir / normalized_name)
-        if target_dir == GAMESAVE_LINK:
-            (target_dir / 'lb_start.py').write_text(render_lb_start(normalized_name), encoding='utf-8')
+        if runner is not None:
+            (target_dir / TEST_RUNNER_NAME).write_text(runner, encoding="utf-8", newline="\n")
     return names
 
 
@@ -132,7 +135,10 @@ def sync_all_leaderboard_files(source_dir: Path, target_dir: Path) -> list[str]:
     ensure_source_dir(source_dir)
     ensure_target_dir(target_dir)
 
-    sources = [path for path in sorted(source_dir.glob('lb_*.py')) if path.is_file()]
+    sources = [
+        path for path in sorted(source_dir.glob('lb_*.py'))
+        if path.is_file() and (target_dir == GAMESAVE_LINK or path.name.casefold() != LEADERBOARD_START_PATH.name)
+    ]
     for source_file in sources:
         validate_game_compatible_script(source_file)
     names = [path.name for path in sources]
@@ -151,16 +157,21 @@ def build_argument_parser() -> argparse.ArgumentParser:
         choices=("cur2save", "save2cur"),
         help="同步方向，默认 cur2save。",
     )
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument(
         "--script",
         dest="target_script",
-        default=None,
-        help="单个目标脚本名，可带或不带 .py。",
+        help="单个榜单脚本名，可带或不带 .py。部署时生成 test.py。",
     )
-    parser.add_argument(
+    selection.add_argument(
         "--all",
         action="store_true",
-        help="显式同步全部 lb_*.py；未传时默认要求提供 --script。",
+        help="同步全部榜单脚本。部署时同时同步仓库人工面板。",
+    )
+    selection.add_argument(
+        "--sync-lb-start",
+        action="store_true",
+        help="仅将仓库生成的 lb_start.py 同步到存档。",
     )
     return parser
 
@@ -171,6 +182,8 @@ def save_sync_transaction(target_dir: Path, names: list[str]) -> Iterator[None]:
     if target_dir != GAMESAVE_LINK or not names:
         yield
         return
+    from .real_game_runner import read_state_file, state_transaction
+
     state_path = resolve_oracle_state_path()
     with state_transaction(state_path):
         state = read_state_file(state_path)
@@ -193,18 +206,36 @@ def save_sync_transaction(target_dir: Path, names: list[str]) -> Iterator[None]:
         backup_dir.mkdir(parents=True)
         for name in names:
             shutil.copy2(target_dir / name, backup_dir / name)
-        yield
+        try:
+            yield
+        except OSError as exc:
+            restore_errors = []
+            for name in names:
+                try:
+                    shutil.copy2(backup_dir / name, target_dir / name)
+                except OSError as restore_error:
+                    restore_errors.append(restore_error)
+            if restore_errors:
+                raise ExceptionGroup(f"同步和恢复失败，备份位于 {backup_dir}", [exc, *restore_errors]) from None
+            raise
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_argument_parser().parse_args(argv)
+    parser = build_argument_parser()
+    args = parser.parse_args(argv)
     source_dir, target_dir = resolve_sync_paths(args.direction)
 
-    if args.all:
+    if args.sync_lb_start:
+        if args.direction != "cur2save":
+            parser.error("--sync-lb-start 只支持 cur2save。")
+        ensure_target_dir(target_dir)
+        validate_game_compatible_script(LEADERBOARD_START_PATH)
+        copied = [LEADERBOARD_START_PATH.name]
+        with save_sync_transaction(target_dir, copied):
+            shutil.copy2(LEADERBOARD_START_PATH, target_dir / LEADERBOARD_START_PATH.name)
+    elif args.all:
         copied = sync_all_leaderboard_files(source_dir, target_dir)
     else:
-        if not args.target_script:
-            raise SystemExit("默认只同步单个脚本；请传 --script lb_xxx，或显式使用 --all。")
         copied = sync_single_leaderboard_file(source_dir, target_dir, args.target_script)
 
     print(f"sync_direction {args.direction}")

@@ -8,7 +8,7 @@
 
 旧正式版及有价值且无法重建的淘汰候选归 `research/<lb_xxx>/history/`，按日期、版本／方向及有效成绩命名；[历史清单](../research/history_manifest.json)提供原`.codex`路径和Git提交映射。可从母版／转换器Git版本及参数重建的临时变体不重复归档展开代码。淘汰表注明表现、失败原因及归档链接或重建依据，原始回执留`.codex/`，不新增阶段过程文档。归档不参与类型检查或存档同步。
 
-[lb_start.py](lb_start.py) 是仓库内的历史成绩索引。部署时，`game_mcp/tools/sync_leaderboard_scripts.py` 从指定的目标脚本生成存档内的 `lb_start.py`，两者职责不同。默认只同步目标脚本与派生入口，部署方法见 [游戏控制](../../game_mcp/README.md)。
+[lb_start.py](lb_start.py) 是随公开缓存在线刷新或离线重建的人工总览面板。每榜三行，默认注释启动命令。用 `cur2save --sync-lb-start` 同步到存档后，在游戏里取消所选榜单启动行的注释即可手动打榜。AI 单榜部署使用存档 `test.py`，命令见[游戏控制](../../game_mcp/README.md#sync_leaderboard_scriptspy)。
 
 外部代码的来源、commit和适用规则记录在对应策略文档中；[enihsyou_LICENSE.txt](enihsyou_LICENSE.txt)与恐龙来源的[lywlucas_LICENSE.txt](lywlucas_LICENSE.txt)随相关脚本保留。
 

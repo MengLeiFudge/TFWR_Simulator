@@ -24,7 +24,7 @@ python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_maze
 python3 game_mcp/tools/refresh_leaderboard_cache.py --offline
 ```
 
-工具只生成进度总表与公开快照两份Markdown。参数和代理设置见[排行榜缓存](../game_mcp/README.md#排行榜缓存)。阶段顺序见[三阶段计划](strategy_review.md#三阶段计划)。
+工具生成进度总表、公开快照和[人工总览面板](scripts/lb_start.py)。参数和代理设置见[排行榜缓存](../game_mcp/README.md#排行榜缓存)。阶段顺序见[三阶段计划](strategy_review.md#三阶段计划)。
 
 ## 共用打榜注意事项
 
@@ -146,7 +146,7 @@ python3 game_mcp/tools/refresh_leaderboard_cache.py --offline
 
 ## 外部候选 `.py` 评估流程
 
-先读入口、依赖、目标和许可，记录仓库/commit/许可及已读范围，**并先写出结构化分析报告**（拆解核心机制、重点标注我们此前未想到的机制与工作流技巧；通用方法论及时合入本目录文档）。确认有用时，可直接照抄/适配为本地候选或强基线（适配已有`lb_xxx`／`lb_start`，探针适配已有`test.py`，外部依赖迁入仓库或内联，不得在真实存档新增依赖文件），再在其基础上吸收思想持续优化。
+先读入口、依赖、目标和许可，记录仓库/commit/许可及已读范围，**并先写出结构化分析报告**。拆解核心机制，重点标出此前未想到的机制与工作流技巧，并将通用方法合入本目录文档。确认有用时，可直接照抄或适配为本地候选或强基线，再继续优化。策略使用已有 `lb_xxx.py`，AI 打榜和探针使用已有 `test.py`。外部依赖迁入仓库或内联，遵循 [Save0 文件约束](../AGENTS.md#存档与部署)。
 
 对缺少明确开源许可或仅限个人使用的仓库，获授权后可在本地直接照抄适配、模拟与实机验证，但**严守不对外 `git push` 或公开发布其源码的边界**。正式文档保存来源元数据、机制分析报告与本项目实测数据。
 
@@ -175,4 +175,4 @@ python3 game_mcp/tools/refresh_leaderboard_cache.py --offline
 
 当前可执行脚本固定：首行`from __builtins__ import *`，随后完整轮时间注释，第一个函数与文件同名，辅助函数随后，末尾`if __name__ == "__main__":`调用同名入口。可执行目录只保留当前确认最快实现；已接入生成者在成绩注释后标明母版和配方，只修改母版及规则，不能手改生成物。母版、生成器和配方按[存放约定](interpreter_cost_notes.md#文件存放与人工修改)入库；版本、失败和接近候选移入对应文档及历史代码库。
 
-仓库`lb_start.py`是入口／历史完整复跑索引，右侧列在当前版本完整统计结束后更新；存档同名文件是部署生成物。该入口的完整复跑按目标榜记录。
+[lb_start.py](scripts/lb_start.py) 随缓存刷新自动重建，供手动打榜。AI 单榜部署生成存档 `test.py`。完整打榜后将本次成绩记入对应研究文档，再刷新该榜公开缓存及账号记录。

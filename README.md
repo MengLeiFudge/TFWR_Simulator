@@ -50,11 +50,11 @@ python3 game_mcp/tools/refresh_gamesave_link.py
 python3 game_mcp/tools/run_real_game_script.py --status-only
 ```
 
-核对 `gamesave/` 指向的 `Save0` 和状态输出中的 profile 路径，再从该 profile 的 `LogOutput.log` 确认模组已加载。部署会在游戏空闲时备份并覆盖 `Save0` 中的已有脚本。临时验证结束后应在游戏空闲时恢复备份。
+核对 `gamesave/` 指向的 `Save0` 和状态输出中的 profile 路径，再从该 profile 的 `LogOutput.log` 确认模组已加载。部署会在游戏空闲时备份并覆盖 `Save0` 中的已有脚本。首次使用 AI 跑榜时，先在游戏里创建 `test.py` 窗口，供后续部署写入。临时验证结束后应在游戏空闲时恢复备份。
 
 ## 日常优化流程
 
-1. 在[排行榜进度总表](leaderboard/leaderboard_progress.md)找目标榜，再读[对应榜单的策略和共用研究方法](leaderboard/README.md)。先按与公开第一名的用时倍率从高到低研究非快速重置榜，再把成熟方法用到快速重置榜。下面的命令刷新单个榜单的公开成绩和账号记录。更新本地研究数据后，可用 `--offline` 从缓存重建进度表和公开快照。
+1. 在[排行榜进度总表](leaderboard/leaderboard_progress.md)找目标榜，再读[对应榜单的策略和共用研究方法](leaderboard/README.md)。先按与公开第一名的用时倍率从高到低研究非快速重置榜，再把成熟方法用到快速重置榜。下面的命令刷新单个榜单的公开成绩和账号记录。更新本地研究数据后，可用 `--offline` 从缓存重建进度表、公开快照和人工总览面板。手动打榜的面板用法见[排行榜脚本说明](leaderboard/scripts/README.md)。
 
    ```bash
    python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_hay_single
@@ -69,11 +69,11 @@ python3 game_mcp/tools/run_real_game_script.py --status-only
    ```
 
    准备在游戏中运行的脚本须通过游戏语法、正确性和效率检查。覆盖存档已有文件前，须证明候选在同条件下效率更高。模拟和部署分别运行，详细口径见[脚本验证与替换准入](docs/script-validation.md)。
-3. 确认满足[实机准入条件](leaderboard/README.md#固定效率闭环)后，在游戏空闲时部署目标脚本。同步命令会覆盖存档中已有的 `lb_hay_single.py`，并为目标榜重新生成存档中已有的 `lb_start.py`。用 `submit` 返回的 `request_id` 替换示例中的 `123`。以相同参数和同一个 `--idempotency-key` 重试时，客户端会沿用已有请求。发起新请求时请换一个键。
+3. 确认满足[实机准入条件](leaderboard/README.md#固定效率闭环)后，在游戏空闲时部署目标脚本。同步命令会覆盖存档中已有的 `lb_hay_single.py`，并把目标榜的启动代码写入已有的 `test.py`。用 `submit` 返回的 `request_id` 替换示例中的 `123`。以相同参数和同一个 `--idempotency-key` 重试时，客户端会沿用已有请求。发起新请求时请换一个键。
 
    ```bash
    python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single
-   python3 game_mcp/tools/run_real_game_script.py --action submit --target-script lb_start --idempotency-key hay-single-01
+   python3 game_mcp/tools/run_real_game_script.py --action submit --target-script test --idempotency-key hay-single-01
    python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --total-timeout 600
    ```
 
@@ -104,3 +104,5 @@ python3 game_mcp/tools/run_real_game_script.py --status-only
 - 功能脚本的算法、产出速率和成就条件见[算法与速率汇总](docs/script-rate-validation.md)。
 - 游戏语言的声明和编辑器配置见[类型检查说明](typings/README.md)。
 - 反编译源码与科技快照的更新命令见[资源快照与反编译工具](game_mcp/README.md#资源快照与反编译工具)。
+
+本仓库采用 [MIT 协议](LICENSE)。

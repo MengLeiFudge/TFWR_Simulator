@@ -20,7 +20,9 @@
 
 实机路径是“脚本 → game_mcp 部署至已有存档文件 → 请求状态文件 → game_mcp/mod → 游戏执行 → 三份日志 → game_mcp 采集”。`gamesave/` 只是本机 Save0 链接，不是源码目录。运行期间冻结存档脚本，终态确认后才能再次部署。
 
-路径统一由`game_mcp/src/tfwr_orchestrator/config.py`推导。排行榜同步只读`leaderboard/scripts/`；公开成绩写`leaderboard/leaderboard_cache.json`，本地模拟及方向写`leaderboard/leaderboard_progress.json`。`leaderboard_cache.py`读取两份JSON，生成七列进度总表和公开来源快照两份Markdown，离线保留原抓取时间。账号最高取公开查询，仓库`lb_start.py`只记历史正式复跑。
+路径统一由 `game_mcp/src/tfwr_orchestrator/config.py` 推导。公开成绩和账号记录归 `leaderboard/leaderboard_cache.json`，本地模拟及方向归 `leaderboard/leaderboard_progress.json`。`leaderboard_cache.py` 读取两份 JSON，生成进度总表、公开快照和 `leaderboard/scripts/lb_start.py` 人工面板。离线重建保留原查询时间。
+
+`leaderboard_sync.py` 单榜部署时复制目标策略，并在存档事务锁内写入 AI 入口 `test.py`。人工面板按显式面板同步或全量部署复制至存档。
 
 资源脚本按资源名或 `资源_机制.py` 命名，例如 `rice.py`、`bone_dinosaur.py`。每个文件自行分配地块、回收子机和处理所需的地下入口。`入口(target=-1)` 无参持续生产，有限目标按实际库存判断并在正常结算后返回。水和化肥由游戏自动补给。
 

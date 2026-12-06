@@ -1,4 +1,4 @@
-"""读取常规和地下公开榜，核对当前账号，并从同一份数据生成进度文档。"""
+"""读取常规和地下公开榜，核对当前账号，并生成进度文档和人工面板。"""
 from __future__ import annotations
 
 import argparse
@@ -27,9 +27,11 @@ from .config import (
     LEADERBOARD_RESEARCH_ROOT,
     LEADERBOARD_ROOT,
     LEADERBOARD_SNAPSHOT_PATH,
+    LEADERBOARD_START_PATH,
     normalize_config_path,
     resolve_steam_manifest_path,
 )
+from .leaderboard_sync import render_leaderboard_call
 
 APP_ID = 2060160
 SCHEMA_VERSION = 2
@@ -69,6 +71,39 @@ BOARD_IDS = {
     "lb_fastest_underground_reset": 21444633,
 }
 RESET_BOARDS = {"lb_fastest_reset", "lb_fastest_underground_reset"}
+# 人工面板按玩法配对排列，目标来自游戏的排行榜资源和结算规则。
+PANEL_GOALS = {
+    "lb_hay_single": "num_items(Items.Hay) >= 100_000_000",
+    "lb_hay": "num_items(Items.Hay) >= 2_000_000_000",
+    "lb_wood_single": "num_items(Items.Wood) >= 500_000_000",
+    "lb_wood": "num_items(Items.Wood) >= 10_000_000_000",
+    "lb_carrots_single": "num_items(Items.Carrot) >= 100_000_000",
+    "lb_carrots": "num_items(Items.Carrot) >= 2_000_000_000",
+    "lb_pumpkins_single": "num_items(Items.Pumpkin) >= 10_000_000",
+    "lb_pumpkins": "num_items(Items.Pumpkin) >= 200_000_000",
+    "lb_cactus_single": "num_items(Items.Cactus) >= 131_072",
+    "lb_cactus": "num_items(Items.Cactus) >= 33_554_432",
+    "lb_dinosaur": "num_items(Items.Bone) >= 33_488_928",
+    "lb_maze_single": "num_items(Items.Gold) >= 616_448",
+    "lb_maze": "num_items(Items.Gold) >= 9_863_168",
+    "lb_sunflowers_single": "num_items(Items.Power) >= 10_000",
+    "lb_sunflowers": "num_items(Items.Power) >= 100_000",
+    "lb_fastest_reset": "num_unlocked(Unlocks.Leaderboard) > 0",
+    "lb_rice_single": "num_items(Items.Rice) >= 100_000",
+    "lb_rice": "num_items(Items.Rice) >= 2_000_000",
+    "lb_bamboo_single": "num_items(Items.Bamboo) >= 25_000_000",
+    "lb_bamboo": "num_items(Items.Bamboo) >= 500_000_000",
+    "lb_ores_single": "num_items(Items.Quartz) >= 4_000",
+    "lb_ores": "num_items(Items.Quartz) >= 20_000",
+    "lb_mushrooms_single": "num_items(Items.Mushroom) >= 30_000",
+    "lb_mushrooms": "num_items(Items.Mushroom) >= 240_000",
+    "lb_dynamite_single": "num_items(Items.Dynamite) >= 100_000",
+    "lb_dynamite": "num_items(Items.Dynamite) >= 10_000_000",
+    "lb_treasure_map": "num_items(Items.Gold) >= 115_000",
+    "lb_pyramids_single": "num_items(Items.Power) >= 30_000",
+    "lb_pyramids": "num_items(Items.Power) >= 150_000",
+    "lb_fastest_underground_reset": "num_unlocked(Unlocks.Underground_Leaderboard) > 0",
+}
 # 兼容保留：若 leaderboard_progress.md 含扩展附录则原样保留，缺省不附加。
 HISTORY_HEADING = "## 历史完整统计与研究\n"
 
@@ -331,7 +366,7 @@ def checkpoint(board: BoardSnapshot | None, rank: int, best_seconds: float | Non
     if rank <= len(board.entries):
         entry = board.entries[rank - 1]
         suffix = ""
-    elif rank > board.total_entries:
+    elif rank > board.total_entries and len(board.entries) == board.total_entries:
         entry = board.entries[-1]
         suffix = f"（#{entry.rank}，末名）"
     else:
@@ -364,16 +399,39 @@ def document_link(path: Path, output: Path) -> str:
     return Path(os.path.relpath(path, output.parent)).as_posix()
 
 
+def score_columns(board: BoardSnapshot | None, result: LocalProgress) -> tuple[str, str, str, str, str]:
+    seconds = best_time(board, result)
+    account = format_account(board.account) if board else "未核实"
+    simulation = format_time(round(result.simulation_seconds * 1000)) if result.simulation_seconds is not None else "未取得"
+    return account, simulation, checkpoint(board, 1, seconds), checkpoint(board, 3, seconds), checkpoint(board, 10, seconds)
+
+
+def public_date_note(boards: dict[str, BoardSnapshot], quote: str = "") -> str:
+    if not boards:
+        return "尚无有效公开数据。"
+    dates = sorted(datetime.fromisoformat(board.retrieved_at).astimezone(timezone.utc).isoformat() for board in boards.values())
+    return f"公开数据 UTC 范围：{quote}{dates[0]}{quote} 至 {quote}{dates[-1]}{quote}。"
+
+
+def render_lb_start(boards: dict[str, BoardSnapshot], results: dict[str, LocalProgress]) -> str:
+    lines = ["from __builtins__ import *", f"# {public_date_note(boards)}"]
+    for script, goal in PANEL_GOALS.items():
+        account, simulation, first, third, tenth = score_columns(boards.get(script), results[script])
+        lines.extend(["", f"# {render_leaderboard_call(script)}",
+                      f"# 目标：{goal} | 我方：实机 {account} / 模拟 {simulation}",
+                      f"# 榜单：#1 {first} | #3 {third} | #10 {tenth}"])
+    return "\n".join(lines) + "\n"
+
+
 def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProgress],
                   refreshed: set[str], output: Path, title: str, offline: bool,
                   local_path: Path = LEADERBOARD_LOCAL_PROGRESS_PATH,
                   snapshot_path: Path = LEADERBOARD_SNAPSHOT_PATH) -> str:
     """从公开缓存与研究状态生成七列进度表；门槛判断使用原始精度。"""
-    dates = sorted(datetime.fromisoformat(board.retrieved_at).astimezone(timezone.utc).isoformat() for board in boards.values())
     ratios = {script: relative_time(boards.get(script), result) for script, result in results.items()}
     reached = sum(ratio is not None and ratio <= 2 for script, ratio in ratios.items() if script not in RESET_BOARDS)
     mode = "公开缓存离线重建" if offline else f"本次联网刷新 {len(refreshed)}/30 榜"
-    date_note = f"公开数据 UTC 范围：`{dates[0]}` 至 `{dates[-1]}`。" if dates else "尚无有效公开数据。"
+    date_note = public_date_note(boards, quote="`")
     lines = [f"# {title}", "", f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})。", "",
              "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估。#1、#3、#10 时间后的百分比为 `(min(实机,模拟)/该名次时间-1)×100%`，正数表示我们更慢，负数表示我们更快；名次不足时按显示的末名时间计算，无可比实机和模拟时只显示公开时间。", "",
              f"28 个非重置榜中 {reached} 榜在 2×#1 以内；执行顺序见[三阶段计划]({document_link(LEADERBOARD_ROOT / 'strategy_review.md', output)}#三阶段计划)，本地模拟与研究方向编辑入口为[研究状态 JSON]({document_link(local_path, output)})。", ""]
@@ -384,12 +442,8 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
         scripts.sort(key=lambda script: (script in RESET_BOARDS, -(ratios[script] or -1), script))
         for script in scripts:
             board, result = boards.get(script), results[script]
-            best_seconds = best_time(board, result)
-            simulation = format_time(round(result.simulation_seconds * 1000)) if result.simulation_seconds is not None else "未取得"
             name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            lines.append("| " + " | ".join((name, format_account(board.account) if board else "未核实", simulation,
-                         checkpoint(board, 1, best_seconds), checkpoint(board, 3, best_seconds),
-                         checkpoint(board, 10, best_seconds), cell(result.direction))) + " |")
+            lines.append("| " + " | ".join((name, *score_columns(board, result), cell(result.direction))) + " |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -422,7 +476,7 @@ def render_snapshot(boards: dict[str, BoardSnapshot], refreshed: set[str], offli
 
 
 def write_atomic(path: Path, text: str) -> None:
-    """同目录临时文件写完后原子替换；JSON是事实真源，文档可离线重建。"""
+    """同目录临时文件写完后原子替换。"""
     path.parent.mkdir(parents=True, exist_ok=True)
     handle = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False)
     temporary = Path(handle.name)
@@ -435,10 +489,10 @@ def write_atomic(path: Path, text: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="刷新TFWR常规及地下30榜，核对账号并同步七列进度文档。")
+    parser = argparse.ArgumentParser(description="刷新TFWR常规及地下30榜，核对账号并重建进度文档和人工面板。")
     parser.add_argument("--script", action="append", choices=tuple(BOARD_IDS), help="仅刷新指定榜，可重复；默认全部30榜。")
     parser.add_argument("--limit", type=int, default=100, help="每榜前N名，默认100，范围1..1000。")
-    parser.add_argument("--offline", action="store_true", help="不联网，使用事实缓存及研究状态重建进度与公开快照。")
+    parser.add_argument("--offline", action="store_true", help="使用事实缓存及研究状态重建进度、公开快照和人工面板。")
     parser.add_argument("--steam", action="store_true", help="通过游戏随附Steam SDK只读刷新；需要64位Windows Python及已登录的Steam客户端，无需启动游戏。")
     parser.add_argument("--timeout", type=float, default=20, help="每次网络操作超时，默认20秒，范围(0,60]。")
     parser.add_argument("--proxy", help="HTTP/HTTPS代理URL；省略时使用系统或环境代理。")
@@ -459,7 +513,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--proxy必须是HTTP/HTTPS代理URL。")
     paths = [normalize_config_path(value) for value in (args.cache, args.progress, args.snapshot, args.local_progress)]
     cache_path, progress_path, snapshot_path, local_path = paths
-    if len({path.resolve() for path in paths}) != len(paths):
+    if len({path.resolve() for path in [*paths, LEADERBOARD_START_PATH]}) != len(paths) + 1:
         parser.error("输入与输出路径必须互不相同。")
     try:
         results = load_local_progress(local_path)
@@ -514,14 +568,17 @@ def main(argv: list[str] | None = None) -> int:
         progress = render_report(boards, results, refreshed, progress_path, "排行榜进度", args.offline,
                                  local_path, snapshot_path) + history
         snapshot = render_snapshot(boards, refreshed, args.offline, snapshot_path, cache_path, progress_path)
+        panel = render_lb_start(boards, results)
         if not args.offline:
             payload = {"schema_version": SCHEMA_VERSION, "app_id": APP_ID, "last_attempt_at": attempted_at,
                        "boards": [asdict(boards[script]) for script in BOARD_IDS if script in boards]}
             write_atomic(cache_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
         write_atomic(progress_path, progress)
         write_atomic(snapshot_path, snapshot)
+        write_atomic(LEADERBOARD_START_PATH, panel)
     except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError) as exc:
         print(f"排行榜更新失败：{exc}", file=sys.stderr)
         return 1
-    print(f"公开缓存：{cache_path}\n进度：{progress_path}\n公开快照：{snapshot_path}\n有效缓存：{len(boards)}/30榜；本次联网刷新：{len(refreshed)}榜。")
+    print(f"公开缓存：{cache_path}\n进度：{progress_path}\n公开快照：{snapshot_path}\n人工面板：{LEADERBOARD_START_PATH}",
+          f"\n有效缓存：{len(boards)}/30榜；本次联网刷新：{len(refreshed)}榜。", sep="")
     return 1 if failures else 0
