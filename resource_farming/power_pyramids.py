@@ -1,21 +1,45 @@
 from __builtins__ import *
 # 普通田单塔持续修补；施工组织来自lb_pyramids.py。
-import production
+
+
+# 库存目标与 Jump 额度由本文件维护，入口不依赖其他脚本。
+JUMP_USED = False
+
+
+# 在可正常结算的位置检查最终库存；-1 表示持续生产。
+def active(item, target):
+    return target == -1 or num_items(item) < target
+
+
+# Jump 每次执行只能成功一次；本文件独立记录，重复调用直接跳过。
+def jump_once(unlock):
+    global JUMP_USED
+    if JUMP_USED:
+        return
+    jump(unlock)
+    JUMP_USED = True
 
 
 def power_pyramids(target=-1):
-    if not production.active(Items.Power, target):
+    if not active(Items.Power, target):
         return
-    production.jump_once(Unlocks.Pyramid)
+    if get_world_size() < 6:
+        # 原生最小金字塔底边5格，6格田才放得下；先放大再跳，避免跳进放不下塔的田。
+        set_world_size(6)
+        if get_world_size() < 6:
+            quick_print("金字塔需要至少 6 格田边。")
+            return
+    jump_once(Unlocks.Pyramid)
     first = True
     cycle = -1
-    while production.active(Items.Power, target):
+    while active(Items.Power, target):
         cycle += 1
         if first:
             first = False
         else:
             clear()
         start = get_time()
+        before = num_items(Items.Power)
         point = pyramid_find(get_time() + 600)
         if point == None:
             continue
@@ -74,7 +98,8 @@ def power_pyramids(target=-1):
             return
         quick_print("pyramid_fill_cycle", cycle, x1 - x0 + 1, needed, wasted,
                     located - start, cleaned - located, counted - cleaned,
-                    get_time() - counted, get_time(), num_items(Items.Power))
+                    get_time() - counted, get_time(), num_items(Items.Power),
+                    num_items(Items.Power) - before)
 
 
 def pyramid_find(deadline):
@@ -210,13 +235,14 @@ def pyramid_dispatch(job, bounds, layer=0):
     handles = []
     results = []
     inset = max(0, layer - 1)
-    for x in range(x0 + inset, x1 - inset + 1):
+    for x in range(x0 + inset, x1 - inset):
         if num_drones() < max_drones():
             handle = spawn_drone(job, x, bounds, layer)
             if handle != None:
                 handles.append(handle)
                 continue
         results.append(job(x, bounds, layer))
+    results.append(job(x1 - inset, bounds, layer))
     for handle in handles:
         results.append(wait_for(handle))
     for result in results:
@@ -333,6 +359,8 @@ def pyramid_repair(columns, bounds, height):
         for hole in active[i]:
             jobs[i % len(jobs)].append(hole)
     deadline = get_time() + 120
+    if max_drones() == 1:
+        return pyramid_patch_layers(jobs[0], floor, thresholds, deadline)
     handle = spawn_drone(pyramid_patch_group, jobs, 0, len(jobs), floor, thresholds, deadline)
     if handle == None:
         return False

@@ -1,10 +1,27 @@
 from __builtins__ import *
-import production
+
+
+# 库存目标与 Jump 额度由本文件维护，入口不依赖其他脚本。
+JUMP_USED = False
+
+
+# 在可正常结算的位置检查最终库存；-1 表示持续生产。
+def active(item, target):
+    return target == -1 or num_items(item) < target
+
+
+# Jump 每次执行只能成功一次；本文件独立记录，重复调用直接跳过。
+def jump_once(unlock):
+    global JUMP_USED
+    if JUMP_USED:
+        return
+    jump(unlock)
+    JUMP_USED = True
 
 
 # 多机榜区域求解器；邻接表每次调用只建一次，每盘结算后检查库存目标。
 def dynamite(target=-1, round_limit=0):
-    if not production.active(Items.Dynamite, target):
+    if not active(Items.Dynamite, target):
         return
     started = get_time()
     size = get_world_size()
@@ -18,10 +35,10 @@ def dynamite(target=-1, round_limit=0):
 
     initial = num_items(Items.Dynamite)
     change_hat(Hats.Mining_Hat)
-    production.jump_once(Unlocks.Dynamite)
+    jump_once(Unlocks.Dynamite)
     cycle = 0
     first = True
-    while (round_limit == 0 or cycle < round_limit) and production.active(Items.Dynamite, target):
+    while (round_limit == 0 or cycle < round_limit) and active(Items.Dynamite, target):
         began = get_time()
         before = num_items(Items.Dynamite)
         if not first:
@@ -85,6 +102,9 @@ def plan_strip(group, groups, size):
 def work_layout(group, groups, size):
     # owned保留原蛇形顺序，clue_cells只限定可读约束范围，不扩大开挖权。
     columns = min(8, groups)
+    while groups % columns != 0:
+        # 列数必须整除工人数，否则多出来的工人分不到格、部分列没人开挖。
+        columns -= 1
     rows = groups // columns
     left = (group % columns) * size // columns
     right = (group % columns + 1) * size // columns

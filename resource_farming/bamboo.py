@@ -1,9 +1,8 @@
 from __builtins__ import *
-import production
 
 # 按行分片；先选择可切收的竹子高度，再以固定间隔巡回整片收获。
 def bamboo(target=-1):
-    if not production.active(Items.Bamboo, target):
+    if not active(Items.Bamboo, target):
         return
     size = get_world_size()
     if size < 4:
@@ -12,14 +11,14 @@ def bamboo(target=-1):
     workers = min(max_drones(), size)
     clear()
     ready = False
-    while production.active(Items.Bamboo, target):
+    while active(Items.Bamboo, target):
         goal = target
         if goal == -1:
             goal = num_items(Items.Bamboo) + 500000000
         handles = []
         results = []
         ok = True
-        for owner in range(1, workers):
+        for owner in range(workers - 1):
             y0 = owner * size // workers
             rows = (owner + 1) * size // workers - y0
             handle = spawn_drone(bamboo_batch, y0, rows, goal, 0.25, 3, ready)
@@ -28,7 +27,8 @@ def bamboo(target=-1):
                 break
             handles.append(handle)
         if ok:
-            results.append(bamboo_batch(0, size // workers, goal, 0.25, 3, ready))
+            first = (workers - 1) * size // workers
+            results.append(bamboo_batch(first, size - first, goal, 0.25, 3, ready))
         for handle in handles:
             results.append(wait_for(handle))
         for result in results:
@@ -159,6 +159,11 @@ def bamboo_return(rows, size):
         for _ in range(rows - 1):
             move(South)
 
+
+
+
+def active(item, target):
+    return target == -1 or num_items(item) < target
 
 
 if __name__ == "__main__":

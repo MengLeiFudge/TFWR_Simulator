@@ -1,19 +1,18 @@
 from __builtins__ import *
 # 来源lb_treasure_map.py；保留去环路径，普通地形使用Jump和浅层钻头定位。
-import production
 
 
 def gold_treasure_map(target=-1):
-    if not production.active(Items.Gold, target):
+    if not active(Items.Gold, target):
         return
-    production.jump_once(Unlocks.Treasure_Map)
+    jump(Unlocks.Treasure_Map)
     first = True
     size = get_world_size()
     offsets = {'N': size, 'E': 1, 'S': -size, 'W': -1, 'D': size * size}
     directions = {'N': North, 'E': East, 'S': South, 'W': West}
     cycle = -1
     empty = 0
-    while production.active(Items.Gold, target):
+    while active(Items.Gold, target):
         deadline = get_time() + 7200
         cycle += 1
         if not first:
@@ -114,6 +113,11 @@ def treasure_map_move_to(tx, ty):
         if not move(direction):
             return False
     return True
+
+
+
+def active(item, target):
+    return target == -1 or num_items(item) < target
 
 
 if __name__ == "__main__":

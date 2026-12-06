@@ -1,9 +1,18 @@
 from __builtins__ import *
 # 全科技功能初版；来源 lb_cactus.py，本地对照见docs/script-rate-validation.md。
-import production
+
+
+# 在可正常结算的位置检查最终库存；默认持续生产。
+def active(item, target):
+    return target == -1 or num_items(item) < target
 
 def cactus(target=-1):
-    if not production.active(Items.Cactus, target):
+    global size
+    global max_drone_num
+    # 每次调用按当前田尺寸与无人机数量重新分配，1/4/32 机都覆盖整田。
+    size = get_world_size()
+    max_drone_num = min(max_drones(), size)
+    if not active(Items.Cactus, target):
         return
     while True:
         cost = get_cost(Entities.Cactus)
@@ -11,38 +20,45 @@ def cactus(target=-1):
             if num_items(item) < cost[item] * size * size:
                 quick_print("仙人掌种子材料不足，停止：", item)
                 return
-        dispatch_lines(0, max_drone_num, False)
-        dispatch_lines(0, max_drone_num, True)
+        before = num_items(Items.Cactus)
+        dispatch_lines(0, max_drone_num, max_drone_num, False)
+        dispatch_lines(0, max_drone_num, max_drone_num, True)
         # 全田已排好，可就地连锁收割；只有继续生产才需要回到下一批起点。
         harvest()
-        if not production.active(Items.Cactus, target):
+        if num_items(Items.Cactus) == before:
+            quick_print("仙人掌本轮无入库，停止：", before)
+            return
+        if not active(Items.Cactus, target):
             return
         goto(0, size - 1)
 
 
-def dispatch_lines(first, count, columns):
-    # 每个分发者也处理一条线；最多31次spawn，子树结束后才返回。
+def dispatch_lines(first, count, stride, columns):
+    # 每个分发者按步长 stride 处理自己那几条线；子机结束后才返回。
     handles = []
     while count > 1:
         left = count // 2
-        handle = spawn_drone(dispatch_lines, first + left, count - left, columns)
+        handle = spawn_drone(dispatch_lines, first + left, count - left, stride, columns)
         if handle == None:
             # 容量意外不足时按同一分区顺序执行，不丢弃任务。
-            dispatch_lines(first + left, count - left, columns)
+            dispatch_lines(first + left, count - left, stride, columns)
         else:
             handles.append(handle)
         count = left
-    index = size - 1 - first
-    if columns:
-        goto(index, 0)
-        sort_one_way()
-    else:
-        goto(0, index)
-        plant_and_sort_x()
+    while first < size:
+        index = size - 1 - first
+        if columns:
+            goto(index, 0)
+            sort_one_way()
+        else:
+            goto(0, index)
+            plant_and_sort_x()
+        first += stride
     for handle in handles:
         wait_for(handle)
 
 
+# 模块载入时的默认值，入口每次调用按实际田尺寸与机数重算。
 size = get_world_size()
 max_drone_num = min(max_drones(), size)
 

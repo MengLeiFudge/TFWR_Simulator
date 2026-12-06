@@ -1,25 +1,40 @@
 from __builtins__ import *
 # 全科技功能初版；来源 lb_pumpkins.py，本地对照见docs/script-rate-validation.md。
-import production
 # Copyright (c) 2026 enihsyou；MIT许可见enihsyou_LICENSE.txt。
 # 固定布局占824格；15个派发子机加16个区域助手，连同主机最多32机。
+# 32×32且机数够时走这套成熟布局；其他尺寸与机数按块切分回落。
+
+
+def active(item, target):
+    return target == -1 or num_items(item) < target
+
 
 def pumpkin(target=-1):
     global s
     global m
-    if not production.active(Items.Pumpkin, target):
+    if not active(Items.Pumpkin, target):
         return
-    set_world_size(32)
+    if get_world_size() == 32 and max_drones() >= DISPATCH_DRONES + len(JOBS):
+        set_world_size(32)
+        clear()
+        s = get_world_size()
+        m = s - 1
+        dispatch(JOBS, target)
+        return
+    # 其他尺寸与机数：清场后按块切分，块内自行种植、催熟并结算。
     clear()
     s = get_world_size()
     m = s - 1
-    jobs = JOBS
-    dispatch(jobs, target)
+    dispatch_blocks(target)
+
 
 W = 0.80
 B = 5.5
 
 JOBS = [((3, 3), 7), ((11, 0), 8), ((20, 0), 8), ((28, 0), 6), ((3, 8), 8), ((12, 12), 7), ((19, 19), 7), ((19, 9), 6), ((11, 17), 6), ((27, 16), 8), ((28, 11), 7), ((3, 17), 8), ((2, 26), 6), ((11, 24), 8), ((20, 24), 8), ((28, 26), 6)]
+RESERVE = 32
+# 16个区域需要15个派发子机，加每区域至多1个助手，主机占最后一格。
+DISPATCH_DRONES = 15
 
 
 def traverse_rectangle(fn, w, h, mirror):
@@ -158,9 +173,16 @@ def work_drone_task(size, target):
 
         return fn
 
-    def wait_merge(right_drone):
+    def merge_and_harvest(right_drone, right_work):
         move_to(start)
-        right_ok = wait_for(right_drone)
+        right_ok = True
+        # 派工失败时就地补跑右半，位置与子机返回后一致。
+        if right_drone == None:
+            move(East)
+            right_ok = right_work()
+            move_to(start)
+        else:
+            right_ok = wait_for(right_drone)
         if failed[0] or not right_ok:
             return False
         return harvest()
@@ -170,14 +192,14 @@ def work_drone_task(size, target):
         right_side = one_side_n(3, False)
         right_drone = spawn_drone(straight_move_do(1, East, right_side))
         left_side()
-        return wait_merge(right_drone)
+        return merge_and_harvest(right_drone, right_side)
 
     def while_round_8():
         left_side = one_side_n(4, True)
         right_side = one_side_n(4, False)
         right_drone = spawn_drone(straight_move_do(1, East, right_side))
         left_side()
-        return wait_merge(right_drone)
+        return merge_and_harvest(right_drone, right_side)
 
     def cw_side():
         plant_pumpkin()
@@ -190,7 +212,12 @@ def work_drone_task(size, target):
         seven_loop_part_cww(plant_pumpkin)
         seven_loop_part_cww(check_pumpkin)
         local_ok = cycle_pumpkin()
-        other_ok = wait_for(cw_drone)
+        other_ok = True
+        # 派工失败时同一位置就地补跑另一半环。
+        if cw_drone == None:
+            other_ok = cw_side()
+        else:
+            other_ok = wait_for(cw_drone)
         if not local_ok or not other_ok:
             return False
         return harvest()
@@ -206,7 +233,7 @@ def work_drone_task(size, target):
         while_round = while_round_7
     if size == 8:
         while_round = while_round_8
-    while production.active(Items.Pumpkin, target):
+    while active(Items.Pumpkin, target):
         start_time = get_time()
         if not while_round():
             quick_print("南瓜种植或收获失败，本区域已回收助手，停止生产。")
@@ -293,7 +320,135 @@ def dispatch(jobs, target):
         right.append(jobs[i])
     child = spawn_drone(dispatch, right, target)
     dispatch(left, target)
+    # 机数不足时就地补跑右半，避免等待空句柄。
+    if child == None:
+        dispatch(right, target)
+        return
     wait_for(child)
+
+
+def block_grid(size, drones):
+    # 列数近方形扩张，行数按余量取，保证块数不超过机数。
+    if drones < 1:
+        drones = 1
+    cols = 1
+    while cols < size and cols * cols < drones:
+        cols += 1
+    rows = drones // cols
+    if rows < 1:
+        rows = 1
+    if rows > size:
+        rows = size
+    return cols, rows
+
+
+def block_bounds(index, cols, rows, size):
+    # 第index块的西/南角与宽高，按整除切分，各块互不重叠且铺满整块田。
+    cx = index % cols
+    cy = index // cols
+    x0 = size * cx // cols
+    y0 = size * cy // rows
+    return x0, y0, size * (cx + 1) // cols - x0, size * (cy + 1) // rows - y0
+
+
+def block_walk(x0, y0, w, h, fn):
+    # 从块西南角起逐行蛇形，行内只走w-1格，折返留在块内不跨场。
+    move_to((x0, y0))
+    row = 0
+    while row < h:
+        col = 0
+        while col < w:
+            fn()
+            col += 1
+            if col < w:
+                if row % 2:
+                    move(West)
+                else:
+                    move(East)
+        if row + 1 < h:
+            move(North)
+        row += 1
+
+
+def count_ripe(x0, y0, w, h):
+    ripe = [0]
+
+    def fn():
+        if can_harvest():
+            ripe[0] += 1
+
+    block_walk(x0, y0, w, h, fn)
+    return ripe[0]
+
+
+def block_task(index, cols, rows, target):
+    size = get_world_size()
+    x0, y0, w, h = block_bounds(index, cols, rows, size)
+    if w <= 0 or h <= 0:
+        return
+    failed = [False]
+
+    def sow_cell():
+        if failed[0] or get_entity_type() == Entities.Pumpkin:
+            return
+        if get_ground_type() != Grounds.Soil:
+            till()
+        if not plant(Entities.Pumpkin):
+            failed[0] = True
+
+    def grow_cell():
+        sow_cell()
+        if failed[0] or can_harvest():
+            return
+        if get_time() - start_time > B and num_items(Items.Fertilizer) > RESERVE:
+            use_item(Items.Fertilizer)
+            if can_harvest():
+                return
+        if get_water() < W and num_items(Items.Water) > RESERVE:
+            use_item(Items.Water, 4)
+
+    def harvest_cell():
+        if failed[0]:
+            return
+        if can_harvest():
+            harvest()
+
+    while active(Items.Pumpkin, target):
+        start_time = get_time()
+        before = num_items(Items.Pumpkin)
+        # 先补种空地，成熟南瓜留给收获阶段。
+        block_walk(x0, y0, w, h, sow_cell)
+        # 让各格长熟并修补死苗，按游戏秒给小地块相同的成熟预算。
+        while get_time() < start_time + 70 and not failed[0]:
+            block_walk(x0, y0, w, h, grow_cell)
+            if count_ripe(x0, y0, w, h) >= w * h:
+                break
+        if failed[0]:
+            quick_print("南瓜种植失败，停止本块。")
+            return
+        # 只在整块催熟后收获，避免带着未成熟格进入下一轮。
+        block_walk(x0, y0, w, h, harvest_cell)
+        if num_items(Items.Pumpkin) <= before:
+            quick_print("南瓜整块一轮没有收获到南瓜，停止本块。")
+            return
+
+
+def dispatch_blocks(target):
+    size = get_world_size()
+    cols, rows = block_grid(size, max_drones())
+    count = cols * rows
+    handles = []
+    # 除主机外先派块；容量不足时就地执行同一块，不丢分区。
+    for index in range(count - 1):
+        worker = spawn_drone(block_task, index, cols, rows, target)
+        if worker == None:
+            block_task(index, cols, rows, target)
+        else:
+            handles.append(worker)
+    # 主机取最后一块，余数并入，与其他块不重叠也不留空。
+    block_task(count - 1, cols, rows, target)
+    for worker in handles:
+        wait_for(worker)
 
 
 if __name__ == "__main__":

@@ -1,9 +1,10 @@
 from __builtins__ import *
-# 全科技功能初版；来源 lb_maze.py，本地对照见docs/script-rate-validation.md。
-import production
+# 全科技功能初版；仅依赖内置接口，按世界大小与无人机数动态选择迷宫布局。
+# 固定32×32全科技布局来源 lb_maze.py，本地对照见docs/script-rate-validation.md。
 # 算法来源：zzlg-git/TheFarmerWasReplaced_Maze_1min28s，commit e5d5e2d9c8df5c22fee0c1c591d70bd69d4a6629。
 # 保留32座小迷宫、出发点探墙与增量路由；许可信息见docs/leaderboards/lb_maze.md。
 
+# 32×32固定布局的参照尺寸与无人机数；其余尺寸按实际世界与max_drones动态分区。
 WORLD = 32
 DRONES = 32
 REUSE_LIMIT = 300
@@ -14,34 +15,42 @@ BACK = [2, 3, 0, 1]
 MULT = 2 ** (num_unlocked(Unlocks.Mazes) - 1)
 
 
+def active(item, target):
+	# 目标为负表示持续生产；非负表示补到至少该库存。
+	return target < 0 or num_items(item) < target
+
+
 # ---------- 1. 开放地面移动与固定排布 ----------
 
 def gold_maze(target=-1):
-	if not production.active(Items.Gold, target):
+	# 目标为负表示持续产金，非负表示补到至少该库存。
+	if not active(Items.Gold, target):
 		return
-	# 固定布局，所有无人机持续收取各自的小迷宫。
-	jobs = make_jobs()
+	world = get_world_size()
+	# 动态布局：每座迷宫分给一台无人机，互不重叠，且每座只结算自己的宝藏。
+	jobs = select_jobs(world, max_drones())
 	stock = num_items(Items.Weird_Substance)
-	set_world_size(WORLD)
+	if stock < 2 * len(jobs) + jobs[0][0] * MULT:
+		quick_print("怪异物质不足，无法启动迷宫。")
+		return
 	clear()
-	deploy(jobs, stock, target)
+	deploy(jobs, stock, target, len(jobs))
 
-
-def go_empty(tx, ty):
-	# 仅用于所有迷宫生成前。利用32x32农场环绕，分别走较短的横、纵位移。
-	dx = (tx - get_pos_x()) % WORLD
-	if dx <= WORLD // 2:
+def go_empty(tx, ty, world):
+	# 仅用于所有迷宫生成前。利用农场环绕，分别走较短的横、纵位移。
+	dx = (tx - get_pos_x()) % world
+	if dx <= world // 2:
 		for _ in range(dx):
 			move(East)
 	else:
-		for _ in range(WORLD - dx):
+		for _ in range(world - dx):
 			move(West)
-	dy = (ty - get_pos_y()) % WORLD
-	if dy <= WORLD // 2:
+	dy = (ty - get_pos_y()) % world
+	if dy <= world // 2:
 		for _ in range(dy):
 			move(North)
 	else:
-		for _ in range(WORLD - dy):
+		for _ in range(world - dy):
 			move(South)
 
 
@@ -71,6 +80,39 @@ def make_jobs():
 	for y in range(3):
 		jobs.append((7, 3, 14 + 7 * y))
 		jobs.append((7, 28, 4 + 7 * y))
+	return jobs
+
+
+def select_jobs(world, drones):
+	# 32×32全科技沿用已验证的32宫固定布局。
+	if world == WORLD and drones >= DRONES:
+		return make_jobs()
+	if world < 3:
+		return [(world, world // 2, world // 2)]
+	# 其余尺寸在互不重叠的n×n（n≥3）方块中取覆盖最多的一种，数量受max_drones限制。
+	best_count = 0
+	best_side = 3
+	best_area = 0
+	side = 3
+	# 全点对路由只用于小迷宫，单机大田也限制建图规模。
+	while side <= min(8, world):
+		count = (world // side) * (world // side)
+		if count > drones:
+			count = drones
+		area = count * side * side
+		if area > best_area or (area == best_area and count > best_count):
+			best_area = area
+			best_count = count
+			best_side = side
+		side += 1
+	# 方块中心按边长规整排布，保证整块落在田内且不跨邻宫。
+	per_axis = world // best_side
+	jobs = []
+	for y in range(per_axis):
+		for x in range(per_axis):
+			jobs.append((best_side, best_side // 2 + best_side * x, best_side // 2 + best_side * y))
+			if len(jobs) >= best_count:
+				return jobs
 	return jobs
 
 
@@ -287,22 +329,24 @@ def solve_one(n, bx, by, grid, mapped, blank, target):
 				move(direction)
 
 		# 停止时先走到当前箱子并正常收宫；不留下未结算迷宫。
-		if relocations >= REUSE_LIMIT or not production.active(Items.Gold, target) or num_items(Items.Weird_Substance) < cost:
+		if relocations >= REUSE_LIMIT or not active(Items.Gold, target) or num_items(Items.Weird_Substance) < cost:
 			# 达标、达到复用上限或材料不足时，正常 harvest 一次使本宫消失。
 			harvest()
 			return relocations + 1
-		use_item(Items.Weird_Substance, cost)
+		if not use_item(Items.Weird_Substance, cost):
+			harvest()
+			return relocations + 1
 		relocations += 1
 	return relocations
 
 
 # ---------- 5. 每台机的生命周期与全场部署屏障 ----------
 
-def worker(job, start_stock, target):
+def worker(job, start_stock, target, count):
 	n, cx, cy = job
 	generations = 0
 	boxes = 0
-	go_empty(cx, cy)
+	go_empty(cx, cy, get_world_size())
 	grid = geometry(n)
 	blank = []
 	for _ in range(n * n):
@@ -318,16 +362,17 @@ def worker(job, start_stock, target):
 	# 32台各用两次WS：感染再恢复。全场合计消耗64，构成到位计数。
 	for _ in range(2):
 		use_item(Items.Weird_Substance, 1)
-	while num_items(Items.Weird_Substance) > start_stock - 2 * DRONES and production.active(Items.Gold, target):
+	while num_items(Items.Weird_Substance) > start_stock - 2 * count and active(Items.Gold, target):
 		change_hat(Hats.Straw_Hat)
 
-	while production.active(Items.Gold, target) and num_items(Items.Weird_Substance) >= n * MULT:
+	while active(Items.Gold, target) and num_items(Items.Weird_Substance) >= n * MULT:
 		go_home(cx, cy)
 		# 普通场地清理：有草才收，没有植物就直接种灌木。
 		if get_entity_type() != None:
 			harvest()
 		plant(Entities.Bush)
-		use_item(Items.Weird_Substance, n * MULT)
+		if not use_item(Items.Weird_Substance, n * MULT):
+			break
 		mapped = explore(n, grid, home)
 		generations += 1
 		boxes += solve_one(n, bx, by, grid, mapped, blank, target)
@@ -335,7 +380,7 @@ def worker(job, start_stock, target):
 	return (n, generations, boxes)
 
 
-def deploy(jobs, start_stock, target):
+def deploy(jobs, start_stock, target, count):
 	# 二叉分发：每个参与分发的无人机最终也负责一个任务。
 	# 32个任务恰好需要31次spawn。
 	handles = []
@@ -347,10 +392,10 @@ def deploy(jobs, start_stock, target):
 			left.append(jobs[i])
 		for i in range(middle, len(jobs)):
 			right.append(jobs[i])
-		h = spawn_drone(deploy, right, start_stock, target)
+		h = spawn_drone(deploy, right, start_stock, target, count)
 		handles.append(h)
 		jobs = left
-	records = [worker(jobs[0], start_stock, target)]
+	records = [worker(jobs[0], start_stock, target, count)]
 	# 主机完成本宫任务后仍要等后代退出，不让旧无人机残留到下一次运行。
 	for h in handles:
 		batch = wait_for(h)

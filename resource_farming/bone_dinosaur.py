@@ -1,23 +1,50 @@
 from __builtins__ import *
-import production
 # Copyright (c) [2026] [lywlucas]; MIT许可见lywlucas_LICENSE.txt。
 # 来源：https://github.com/lywlucas/The_Farmer_was_Replaced/tree/99091a59855da87276573fe37d1bb7e3854704de
+
+
+# 在可正常结算的位置检查最终库存；默认持续生产。
+def active(item, target):
+    return target == -1 or num_items(item) < target
 
 
 def bone_dinosaur(target=-1):
     # 有限库存也先完成整条蛇；入库和回收后才判断是否开始下一轮。
     cycles = 0
-    while production.active(Items.Bone, target):
+    size = get_world_size()
+    if size < 2:
+        quick_print("恐龙至少需要 2 格田边来移动。")
+        return
+    even_cycle = size >= 4 and size % 2 == 0
+    while active(Items.Bone, target):
         before = num_items(Items.Bone)
         began = get_time()
-        production_cycle()
+        if even_cycle:
+            production_cycle()
+        else:
+            snake_pass(size)
         gain = num_items(Items.Bone) - before
-        expected = (farm_size * farm_size - 1) ** 2 * 2 ** max(0, num_unlocked(Unlocks.Dinosaurs) - 1)
         cycles += 1
         quick_print("dinosaur_cycle", cycles, gain, get_time() - began, get_time())
-        if gain < expected:
-            quick_print("dinosaur_failed", "incomplete_cycle", gain, expected)
+        if gain <= 0:
+            quick_print("恐龙本轮没有结算骨头，请检查苹果材料。")
             return
+
+
+def snake_pass(size):
+    # 奇数方格没有覆盖所有格的闭环，蛇形走完每格后换帽结算。
+    clear()
+    change_hat(Hats.Dinosaur_Hat)
+    direction = East
+    for row in range(size):
+        for _ in range(size - 1):
+            if not move(direction):
+                change_hat(Hats.Brown_Hat)
+                return
+        if row + 1 < size and not move(North):
+            break
+        direction = REVERSE[direction]
+    change_hat(Hats.Brown_Hat)
 
 
 REVERSE = {East: West, West: East, North: South, South: North}
@@ -311,6 +338,9 @@ def fill_main_cycle(start, moves):
         for i in range(start, count):
             if not move(moves[i]):
                 return
+        # 每圈检查一次时限，苹果耗尽或超时都不会卡在回路里。
+        if get_time() >= cycle_deadline:
+            return
         start = 0
 
 
@@ -322,7 +352,8 @@ def production_cycle():
     clear()
     size = get_world_size()
     farm_size = size
-    cycle_deadline = get_time() + 1200
+    # 截止时长随田尺寸缩放，32田保持原先的1200游戏秒。
+    cycle_deadline = get_time() + 1200 * max(1, size * size // 1024)
     A = size ** 2
     turn_point = A // 2
     main_area = ((1, size - 1), size - 1, West, North)

@@ -1,12 +1,22 @@
 from __builtins__ import *
-import production
 
 
 def weird_substance(target=-1):
     # 苗圃只清理一次；每轮回收工人后保留未收获的合格伴生树。
-    if not production.active(Items.Weird_Substance, target):
+    if not active(Items.Weird_Substance, target):
         return
     size = get_world_size()
+    if size == 1:
+        clear()
+        while active(Items.Weird_Substance, target):
+            if not can_harvest():
+                do_a_flip()
+                continue
+            if not use_item(Items.Fertilizer):
+                quick_print("肥料不足，停止怪异物质生产。")
+                return
+            harvest()
+        return
     workers = min(max_drones(), (size // 2) ** 2)
     deadline = get_time() + 700
     while num_items(Items.Fertilizer) < workers:
@@ -15,21 +25,21 @@ def weird_substance(target=-1):
             return
         do_a_flip()
     clear()
-    while production.active(Items.Weird_Substance, target):
+    while active(Items.Weird_Substance, target):
         began = get_time()
         before = num_items(Items.Weird_Substance)
         deadline = began + 60
         handles = []
         results = []
         ok = True
-        for worker in range(1, workers):
+        for worker in range(workers - 1):
             handle = spawn_drone(nursery_produce_strip, worker, workers, size, target, deadline)
             if handle == None:
                 ok = False
                 break
             handles.append(handle)
         if ok:
-            results.append(nursery_produce_strip(0, workers, size, target, deadline))
+            results.append(nursery_produce_strip(workers - 1, workers, size, target, deadline))
         for handle in handles:
             results.append(wait_for(handle))
         for result in results:
@@ -49,7 +59,7 @@ def nursery_produce_strip(worker, workers, size, target, deadline):
         anchors.append((2 * (slot % width), 2 * (slot // width)))
     index = 0
     step = 1
-    while production.active(Items.Weird_Substance, target) and get_time() < deadline:
+    while active(Items.Weird_Substance, target) and get_time() < deadline:
         x, y = anchors[index]
         nursery_move_to(x, y, size)
         matched = False
@@ -62,7 +72,7 @@ def nursery_produce_strip(worker, workers, size, target, deadline):
                     quick_print("nursery_failed", "infect_or_harvest", worker)
                     return False
                 matched = False
-                if not production.active(Items.Weird_Substance, target):
+                if not active(Items.Weird_Substance, target):
                     return True
             elif not matched:
                 if not harvest():
@@ -107,6 +117,11 @@ def nursery_move_to(x, y, size):
         dy = size - dy
     for _ in range(dy):
         move(direction)
+
+
+
+def active(item, target):
+    return target == -1 or num_items(item) < target
 
 
 if __name__ == "__main__":

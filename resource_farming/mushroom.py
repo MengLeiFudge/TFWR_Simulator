@@ -1,5 +1,4 @@
 from __builtins__ import *
-import production
 
 
 # 启动时跳到蘑菇附近；每片结束后回到地表重新寻找，持续采集。
@@ -9,16 +8,34 @@ DIRECTIONS = [North, East, South, West]
 BACKS = [South, West, North, East]
 
 
+# 库存目标与 Jump 额度由本文件维护，入口不依赖其他脚本。
+JUMP_USED = False
+
+
+# 在可正常结算的位置检查最终库存；-1 表示持续生产。
+def active(item, target):
+    return target == -1 or num_items(item) < target
+
+
+# Jump 每次执行只能成功一次；本文件独立记录，重复调用直接跳过。
+def jump_once(unlock):
+    global JUMP_USED
+    if JUMP_USED:
+        return
+    jump(unlock)
+    JUMP_USED = True
+
+
 def mushroom(target=-1):
-    if not production.active(Items.Mushroom, target):
+    if not active(Items.Mushroom, target):
         return
     if num_unlocked(Unlocks.Mushrooms) < 1 or num_unlocked(Unlocks.Jump) < 1:
         quick_print("请先解锁蘑菇和 Jump，再运行蘑菇采集。")
         return
-    production.jump_once(Unlocks.Mushrooms)
+    jump_once(Unlocks.Mushrooms)
     blocks = make_blocks()
     batches = 0
-    while production.active(Items.Mushroom, target):
+    while active(Items.Mushroom, target):
         start = get_time()
         before = num_items(Items.Mushroom)
         change_hat(Hats.Mining_Hat)
@@ -161,7 +178,7 @@ def work_patch(block, ceiling, levels, target):
     pairs = 0
     digs = 0
     for layer in range(levels):
-        if not production.active(Items.Mushroom, target):
+        if not active(Items.Mushroom, target):
             break
         result = work_layer(path, ceiling - layer)
         if result == None:
