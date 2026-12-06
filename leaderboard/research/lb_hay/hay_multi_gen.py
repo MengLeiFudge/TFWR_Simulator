@@ -1,7 +1,7 @@
 """从冻结的四格伴生策略与派机路线生成多机干草榜脚本。"""
-from builtins import float, len, list, min, set, sorted, tuple
-from collections import defaultdict
-from itertools import product
+from builtins import float, len, list, min, set, sorted, sum, tuple
+from collections import Counter, defaultdict
+from itertools import permutations, product
 import json
 
 WIDTH = 32
@@ -45,10 +45,11 @@ def hay_produce(x, y):
     h_back = West
     v_dir = North
     v_back = South
+    warm_pair(x, y)
     build_decode(x, y)
     harvest()
     plan = plans[0]
-    for _ in range({warm_harvests}):
+    for _ in range({precheck_harvests}):
         harvest_one()
     while True:
         for _ in range({check_interval}):
@@ -56,6 +57,51 @@ def hay_produce(x, y):
         if num_items(Items.Hay) >= 2000000000:
             clear()
             return
+
+
+def first_bucket():
+    if get_water() == 0:
+        if num_items(Items.Water) >= {one_bucket_reserve}:
+            use_item(Items.Water, 1)
+
+
+def warm_pair(x, y):
+    # 缺水时只轮收下面两格，上面两格临时作灌木。
+    here = (x, y)
+    other = ((x + 1) % 32, y)
+    harvest()
+    first_bucket()
+    warm_roll(here)
+    move(West)
+    harvest()
+    first_bucket()
+    warm_roll(other)
+    move(East)
+    for _ in range({warm_pair_rounds}):
+        harvest_full()
+        first_bucket()
+        warm_roll(here)
+        move(West)
+        harvest_full()
+        first_bucket()
+        warm_roll(other)
+        move(East)
+    harvest_full()
+    move(North)
+    harvest()
+    first_bucket()
+    move(West)
+    harvest()
+    first_bucket()
+    move(South)
+
+
+def warm_roll(other):
+    while True:
+        kind, position = get_companion()
+        if kind == Entities.Bush and position != other:
+            return
+        harvest()
 
 
 def harvest_one():
@@ -206,6 +252,28 @@ def tuple_source(values):
     return '(' + ''.join(f'{value}, ' for value in values) + ')'
 
 
+def distance(start, end):
+    return sum(min((a - b) % WIDTH, (b - a) % WIDTH) for a, b in zip(start, end))
+
+
+def warmup_route(route):
+    # 保留固定灌木顺序，比较两株临时灌木的两种插入顺序。
+    origin = route[0]
+    pair_start, *temporary = (shift(origin, offset) for offset in STEPS[1:])
+    path = [*route[:-1], pair_start]
+    options = []
+    for order in permutations(temporary):
+        candidate = path.copy()
+        extra = 0
+        for point in order:
+            cost, index = min((distance(a, point) + distance(point, b) - distance(a, b), i)
+                              for i, (a, b) in enumerate(zip(candidate, candidate[1:]), 1))
+            candidate.insert(index, point)
+            extra += cost
+        options.append((extra, candidate))
+    return min(options)[1]
+
+
 def startup_sources(layout):
     blocks = tuple(map(tuple, layout['blocks']))
     children = tuple(map(tuple, layout['children']))
@@ -245,19 +313,26 @@ def startup_sources(layout):
     if planted != required:
         raise ValueError('派机路线未覆盖所有固定伴生灌木')
 
+    routes = [warmup_route(route) for route in routes]
+    approach = [moves(blocks[parents.get(i, 0)], origin) for i, origin in enumerate(blocks)]
+    support = [[moves(a, b) for a, b in zip(route, route[1:-1])] for route in routes]
+    back = [moves(route[-2], route[-1]) for route in routes]
+    counts = Counter(approach + [step for route in support for step in route] + back)
+    repeated = sorted(step for step, count in counts.items() if step != '()' and count > 1)
+    shared = {step: f'route_{i}' for i, step in enumerate(repeated)}
+
     yield 'BLOCKS = ' + repr(blocks)
     yield 'CHILDREN = ' + repr(children)
+    yield from (f'{name} = {step}' for step, name in shared.items())
     yield 'APPROACH = ('
-    for i, origin in enumerate(blocks):
-        yield '    ' + moves(blocks[parents.get(i, 0)], origin) + ','
+    yield from (f'    {shared.get(step, step)},' for step in approach)
     yield ')'
     yield 'SUPPORT = ('
-    for route in routes:
-        yield '    ' + tuple_source(moves(a, b) for a, b in zip(route, route[1:-1])) + ','
+    for route in support:
+        yield '    ' + tuple_source(shared.get(step, step) for step in route) + ','
     yield ')'
     yield 'BACK = ('
-    for route in routes:
-        yield '    ' + moves(route[-2], route[-1]) + ','
+    yield from (f'    {shared.get(step, step)},' for step in back)
     yield ')'
 
 
@@ -270,7 +345,11 @@ def generate(params, template):
         for edge in row:
             if edge != -1 and not (0 <= edge[0] < len(rows) and 0 <= edge[1] < len(methods)):
                 raise ValueError('策略后继越界')
-    opening = ENTRY.format(**params)
+    pair_cycles = params['warm_pair_cycles']
+    precheck_harvests = params['warm_harvests'] - (2 * pair_cycles - 1)
+    if pair_cycles < 1 or precheck_harvests < 0:
+        raise ValueError('暖机收获次数须在首次查库存之前')
+    opening = ENTRY.format(**params, warm_pair_rounds=pair_cycles - 1, precheck_harvests=precheck_harvests)
     specialized = frequent_edges(rows, params['specialized_successors'])
     lines = ['from __builtins__ import *', f'# 完整轮时间：{params["finish"]}', '', '', opening, '', '',
              *decoder_sources(), '', '', *mirror_sources(), *dispatch_sources(rows, methods, specialized),

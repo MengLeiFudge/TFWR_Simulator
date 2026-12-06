@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：1:47.673（原版干草多机场景游戏随机 67/67 轮，自适应 95% CI ±0.213 秒，实机待验证）。
+# 完整轮时间：1:47.052（原版干草多机场景游戏随机 68/68 轮，自适应 95% CI ±0.204 秒，实机待验证）。
 # 生成自：leaderboard/research/lb_hay/hay_multi_gen.py + leaderboard/research/lb_hay/lb_hay.policy.json
 # 生成配置：leaderboard/research/lb_hay/lb_hay.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -38,10 +38,11 @@ def hay_produce(x, y):
     h_back = West
     v_dir = North
     v_back = South
+    warm_pair(x, y)
     build_decode(x, y)
     harvest()
     plan = plans[0]
-    for _ in range(700):
+    for _ in range(649):
         harvest_one()
     while True:
         for _ in range(4):
@@ -49,6 +50,51 @@ def hay_produce(x, y):
         if num_items(Items.Hay) >= 2000000000:
             clear()
             return
+
+
+def first_bucket():
+    if get_water() == 0:
+        if num_items(Items.Water) >= 12:
+            use_item(Items.Water, 1)
+
+
+def warm_pair(x, y):
+    # 缺水时只轮收下面两格，上面两格临时作灌木。
+    here = (x, y)
+    other = ((x + 1) % 32, y)
+    harvest()
+    first_bucket()
+    warm_roll(here)
+    move(West)
+    harvest()
+    first_bucket()
+    warm_roll(other)
+    move(East)
+    for _ in range(25):
+        harvest_full()
+        first_bucket()
+        warm_roll(here)
+        move(West)
+        harvest_full()
+        first_bucket()
+        warm_roll(other)
+        move(East)
+    harvest_full()
+    move(North)
+    harvest()
+    first_bucket()
+    move(West)
+    harvest()
+    first_bucket()
+    move(South)
+
+
+def warm_roll(other):
+    while True:
+        kind, position = get_companion()
+        if kind == Entities.Bush and position != other:
+            return
+        harvest()
 
 
 def harvest_one():
@@ -73,7 +119,7 @@ def fill_water():
             use_item(Items.Water, amount)
         elif stock >= 32:
             use_item(Items.Water, min(2, amount))
-        elif stock >= 6:
+        elif stock >= 12:
             use_item(Items.Water, 1)
 
 
@@ -2434,107 +2480,142 @@ def prepare_plans():
 
 BLOCKS = ((0, 0), (0, 6), (0, 26), (3, 3), (3, 29), (6, 0), (26, 0), (29, 3), (29, 29), (0, 12), (0, 20), (3, 9), (3, 23), (6, 6), (6, 26), (9, 3), (9, 29), (12, 0), (20, 0), (23, 3), (23, 29), (26, 6), (26, 26), (29, 9), (29, 23), (12, 6), (15, 3), (17, 29), (20, 26), (23, 23), (26, 20), (29, 17))
 CHILDREN = ((1, 2, 3, 4, 5, 6, 7, 8, 20), (9, 11, 13, 21, 23), (10, 12, 14, 22, 24, 29), (15, 25), (16, 27), (17,), (18, 19), (), (), (31,), (30,), (), (), (), (), (26,), (), (), (), (), (), (), (28,), (), (), (), (), (), (), (), (), ())
+route_0 = (East, )
+route_1 = (East, East, )
+route_2 = (East, East, East, )
+route_3 = (East, East, East, East, East, East, )
+route_4 = (East, East, East, North, North, North, )
+route_5 = (East, East, East, South, South, South, )
+route_6 = (East, East, North, )
+route_7 = (East, East, South, )
+route_8 = (East, North, )
+route_9 = (East, North, North, )
+route_10 = (East, South, )
+route_11 = (North, )
+route_12 = (North, North, )
+route_13 = (North, North, North, )
+route_14 = (North, North, North, North, )
+route_15 = (North, North, North, North, North, North, )
+route_16 = (South, )
+route_17 = (South, South, )
+route_18 = (South, South, South, )
+route_19 = (South, South, South, South, )
+route_20 = (South, South, South, South, South, South, )
+route_21 = (West, )
+route_22 = (West, North, )
+route_23 = (West, North, North, )
+route_24 = (West, South, )
+route_25 = (West, South, South, )
+route_26 = (West, West, )
+route_27 = (West, West, North, )
+route_28 = (West, West, South, )
+route_29 = (West, West, West, )
+route_30 = (West, West, West, North, North, North, )
+route_31 = (West, West, West, South, South, South, )
+route_32 = (West, West, West, West, )
+route_33 = (West, West, West, West, West, West, )
+route_34 = (West, West, West, West, West, West, West, West, West, South, South, South, )
 APPROACH = (
     (),
-    (North, North, North, North, North, North, ),
-    (South, South, South, South, South, South, ),
-    (East, East, East, North, North, North, ),
-    (East, East, East, South, South, South, ),
-    (East, East, East, East, East, East, ),
-    (West, West, West, West, West, West, ),
-    (West, West, West, North, North, North, ),
-    (West, West, West, South, South, South, ),
-    (North, North, North, North, North, North, ),
-    (South, South, South, South, South, South, ),
-    (East, East, East, North, North, North, ),
-    (East, East, East, South, South, South, ),
-    (East, East, East, East, East, East, ),
-    (East, East, East, East, East, East, ),
-    (East, East, East, East, East, East, ),
-    (East, East, East, East, East, East, ),
-    (East, East, East, East, East, East, ),
-    (West, West, West, West, West, West, ),
-    (West, West, West, North, North, North, ),
-    (West, West, West, West, West, West, West, West, West, South, South, South, ),
-    (West, West, West, West, West, West, ),
-    (West, West, West, West, West, West, ),
-    (West, West, West, North, North, North, ),
-    (West, West, West, South, South, South, ),
+    route_15,
+    route_20,
+    route_4,
+    route_5,
+    route_3,
+    route_33,
+    route_30,
+    route_31,
+    route_15,
+    route_20,
+    route_4,
+    route_5,
+    route_3,
+    route_3,
+    route_3,
+    route_3,
+    route_3,
+    route_33,
+    route_30,
+    route_34,
+    route_33,
+    route_33,
+    route_30,
+    route_31,
     (East, East, East, East, East, East, East, East, East, North, North, North, ),
-    (East, East, East, East, East, East, ),
+    route_3,
     (East, East, East, East, East, East, East, East, East, East, East, East, East, East, ),
-    (West, West, West, West, West, West, ),
-    (West, West, West, West, West, West, West, West, West, South, South, South, ),
-    (West, West, West, West, West, West, ),
+    route_33,
+    route_34,
+    route_33,
     (West, West, West, North, North, North, North, North, ),
 )
 SUPPORT = (
-    ((South, ), (West, South, ), (North, ), (West, ), (North, ), (North, North, ), (East, ), (North, ), (East, ), (South, ), (East, ), (East, ), (North, ), (East, South, ), (South, ), (East, ), (West, West, ), (South, ), (South, ), (South, ), (West, ), (North, ), (East, East, ), ),
-    ((South, ), (South, ), (West, ), (North, North, ), (West, ), (North, ), (North, ), (East, North, ), (East, East, East, ), (East, South, ), (South, South, ), (West, North, ), (North, ), (West, ), (North, North, ), (West, ), (South, ), (South, ), (West, ), (South, ), ),
-    ((South, ), (South, ), (South, ), (East, ), (North, ), (North, ), (East, ), (North, ), (South, South, ), (East, North, ), (West, West, West, West, ), (South, ), (West, North, ), (West, North, ), (East, ), (East, ), (East, North, North, ), (North, ), (East, South, ), ),
-    ((West, West, ), (North, ), (East, ), (North, ), (West, ), (East, North, ), (East, North, ), (East, ), (South, ), (East, ), (East, South, ), (East, South, South, ), (West, ), (West, West, North, North, ), (West, ), (East, East, ), (South, ), (South, ), (South, ), (West, ), (West, South, South, ), ),
-    ((West, ), (West, ), (East, South, ), (East, ), (South, ), (West, ), (East, South, ), (East, ), (North, ), (North, ), (East, ), (South, ), (East, North, ), (North, ), (North, North, ), (West, West, ), (East, ), (South, ), (South, ), (East, East, ), ),
-    ((West, ), (West, ), (East, North, ), (East, North, ), (North, North, ), (East, ), (East, South, ), (West, South, ), (East, ), (South, ), (South, ), (South, ), (West, ), (South, ), (East, ), (East, North, ), (North, ), (North, ), (North, ), (East, South, ), (South, ), ),
-    ((West, ), (West, ), (West, ), (North, ), (East, ), (East, ), (North, ), (East, ), (West, West, ), (East, North, ), (East, North, ), (South, South, South, South, South, ), (West, ), (West, ), (East, South, ), (East, ), (East, ), (East, North, North, ), (East, ), ),
-    ((West, ), (West, ), (West, ), (East, South, ), (East, ), (East, ), (South, ), (West, ), (East, East, ), (East, ), (North, North, North, North, ), (West, ), (West, ), (West, ), (South, ), (West, ), (North, ), (East, North, ), (East, ), (North, ), ),
-    ((West, ), (South, South, ), (East, ), (East, East, ), (West, ), (North, ), (East, ), (North, ), (East, North, ), (West, North, North, ), (West, West, South, ), (West, ), (South, ), (West, North, ), (South, South, ), (West, ), (East, South, ), (East, ), (East, ), ),
-    ((South, ), (West, ), (West, ), (North, North, North, ), (East, North, ), (East, East, East, ), (East, South, ), (West, South, ), (North, ), (West, ), (North, ), (North, ), (West, ), (South, ), (South, ), (West, ), (South, ), (South, ), ),
-    ((South, ), (South, ), (South, ), (East, ), (North, ), (North, ), (East, ), (North, ), (South, South, ), (East, North, ), (West, West, West, West, ), (South, ), (West, North, ), (North, North, ), (West, South, ), (East, ), (East, ), ),
-    ((West, West, ), (East, North, ), (North, ), (West, ), (East, North, ), (East, ), (South, ), (East, ), (North, ), (North, ), (West, ), (East, East, South, ), (South, ), (East, ), (West, South, ), ),
-    ((West, ), (South, ), (West, ), (East, South, ), (East, ), (North, ), (East, ), (South, ), (South, ), (West, ), (East, East, North, ), (North, ), (East, ), (West, North, North, North, ), (South, South, ), ),
-    ((West, North, ), (North, ), (West, ), (East, North, ), (East, ), (South, ), (East, ), (North, ), (North, ), (West, ), (East, East, South, ), (South, ), (South, ), (East, North, ), (East, South, ), (South, ), ),
-    ((West, ), (West, South, ), (East, South, ), (East, ), (North, ), (East, ), (South, ), (South, ), (West, ), (East, East, North, ), (North, ), (East, ), (North, North, ), (West, ), (South, ), (West, North, North, ), (West, North, North, ), ),
-    ((West, North, ), (North, ), (West, ), (East, North, ), (East, ), (North, ), (South, South, ), (East, ), (East, ), (North, ), (East, South, ), (South, ), (South, ), (South, ), (West, West, ), (East, ), (North, ), (North, ), (East, East, ), ),
-    ((West, ), (South, ), (East, ), (East, ), (South, ), (South, ), (West, ), (East, East, North, ), (North, ), (North, ), (North, ), (East, ), (South, ), (South, ), (East, North, ), (North, ), (West, West, West, North, ), ),
-    ((West, ), (North, ), (South, South, ), (East, ), (East, ), (East, ), (South, ), (East, North, ), (North, ), (East, North, ), (West, ), (North, ), (West, North, ), (West, ), (South, ), (East, ), (South, ), (South, ), ),
-    ((West, ), (West, ), (West, ), (North, ), (East, ), (East, ), (North, ), (East, ), (West, West, ), (East, North, ), (East, North, ), (South, South, South, South, South, ), (West, ), (West, ), (East, South, ), ),
-    ((West, ), (West, ), (West, ), (East, South, ), (East, ), (East, ), (West, South, ), (North, North, North, ), (West, ), (North, ), (East, ), (North, ), (East, South, ), ),
-    ((West, ), (West, ), (West, ), (North, ), (East, ), (East, ), (North, ), (East, ), (West, West, ), (East, North, ), (South, South, South, South, ), (East, ), (West, West, ), (East, South, ), (East, South, ), ),
-    ((West, ), (West, ), (West, ), (North, ), (East, ), (East, ), (North, ), (East, ), (East, ), (North, ), (West, West, ), (West, South, ), (South, South, South, ), (East, ), (South, ), (East, North, ), ),
-    ((East, East, ), (South, ), (West, South, ), (West, South, ), (West, North, ), (East, North, ), (West, ), (West, ), (North, ), (East, ), (North, ), (West, ), (West, ), (East, North, ), (East, ), (North, ), (East, South, ), ),
-    ((West, ), (South, ), (East, ), (West, South, ), (North, North, North, ), (West, ), (West, ), (South, ), (East, North, North, ), (East, ), (East, ), (North, ), (West, ), (East, North, ), (East, ), (South, ), (East, South, South, ), ),
-    ((West, ), (West, ), (West, North, ), (East, North, ), (East, East, ), (West, South, ), (South, South, South, ), (East, ), (East, East, ), (East, North, ), (West, North, ), (South, ), (West, ), (West, West, West, ), (East, ), (East, ), ),
-    ((West, North, ), (North, ), (West, ), (East, North, ), (East, ), (South, ), (East, ), (North, ), (North, ), (West, ), (East, East, South, ), (South, ), (East, ), (South, South, ), (West, ), (North, ), (West, South, South, ), ),
-    ((West, North, ), (North, ), (East, ), (East, ), (North, ), (North, ), (West, ), (East, East, South, ), (South, ), (South, ), (East, East, ), (West, North, ), (South, ), (South, ), (West, ), (South, ), (West, ), ),
-    ((West, ), (West, ), (West, ), (East, South, ), (East, ), (East, ), (West, South, ), (North, North, North, ), (West, ), (East, North, ), (North, ), (East, South, ), (East, East, South, South, ), (South, ), ),
-    ((North, North, ), (West, West, ), (South, ), (West, ), (South, ), (East, ), (East, ), (South, South, ), (West, North, ), (East, East, East, East, ), (West, ), (West, ), (West, ), (North, North, ), ),
-    ((West, ), (West, ), (West, ), (North, ), (East, ), (South, South, ), (East, South, ), (East, East, ), (North, ), (West, ), (West, ), (North, North, ), (North, North, ), (East, South, ), ),
-    ((West, ), (West, ), (West, ), (North, ), (East, East, ), (North, ), (East, ), (West, North, ), (South, South, South, South, ), (West, ), (East, South, ), (East, ), (East, ), (South, ), (West, ), (North, North, ), ),
-    ((West, ), (North, North, North, ), (West, South, ), (East, East, ), (West, ), (South, ), (West, South, South, ), (East, South, ), (East, ), (South, ), (East, North, ), (North, ), (West, West, ), (East, ), (East, East, ), (North, ), ),
+    (route_16, route_24, route_11, route_21, route_11, route_12, route_0, route_11, route_0, route_16, route_16, route_0, route_11, route_0, route_11, route_10, route_16, route_0, route_26, route_16, route_16, route_16, route_21, route_11, route_1, ),
+    (route_16, route_16, route_21, route_12, route_21, route_11, route_11, route_8, route_2, route_10, route_17, route_22, route_11, route_21, route_12, route_21, route_16, route_16, route_21, route_16, route_0, route_0, ),
+    (route_16, route_16, route_16, route_0, route_11, route_11, route_0, route_11, route_17, route_8, route_32, route_16, route_22, route_22, route_0, route_0, route_8, route_11, route_11, route_10, route_16, ),
+    (route_11, route_28, route_11, route_0, route_11, route_21, route_8, route_8, route_0, route_16, route_0, route_10, (East, South, South, ), route_21, route_27, route_11, route_21, route_1, route_16, route_16, route_16, route_21, route_25, ),
+    (route_11, route_24, route_21, route_10, route_0, route_16, route_21, route_10, route_0, route_11, route_11, route_0, route_16, route_8, route_11, route_12, route_28, route_11, route_0, route_16, route_16, route_1, ),
+    (route_21, route_21, route_8, route_0, route_0, route_22, route_12, route_0, route_10, route_24, route_0, route_16, route_16, route_16, route_21, route_16, route_0, route_8, route_11, route_11, route_11, route_10, route_16, ),
+    (route_21, route_21, route_21, route_11, route_0, route_0, route_11, route_0, route_26, route_8, route_8, route_18, route_0, route_25, route_21, route_21, route_10, route_0, route_0, route_9, route_0, ),
+    (route_21, route_21, route_21, route_10, route_0, route_0, route_16, route_21, route_1, route_0, route_14, route_21, route_21, route_21, route_16, route_21, route_11, route_8, route_0, route_11, route_18, route_0, ),
+    (route_11, route_24, route_17, route_0, route_1, route_21, route_11, route_0, route_11, route_22, route_1, route_23, route_28, route_21, route_16, route_22, route_17, route_21, route_10, route_0, route_0, ),
+    (route_11, route_17, route_21, route_21, route_13, route_8, route_2, route_10, route_28, route_0, route_11, route_21, route_11, route_11, route_21, route_16, route_16, route_21, route_16, route_16, ),
+    (route_16, route_16, route_16, route_0, route_11, route_11, route_0, route_11, route_17, route_8, route_32, route_16, route_22, route_12, route_24, route_0, route_0, route_8, route_0, ),
+    (route_11, route_28, route_8, route_11, route_21, route_8, route_0, route_16, route_0, route_11, route_11, route_21, route_7, route_16, route_0, route_24, route_21, ),
+    (route_11, route_24, route_16, route_21, route_10, route_0, route_11, route_0, route_16, route_16, route_21, route_6, route_11, route_0, (West, West, North, North, ), route_8, route_17, ),
+    (route_11, route_0, route_26, route_11, route_21, route_8, route_0, route_16, route_0, route_11, route_11, route_21, route_7, route_16, route_16, route_8, route_10, route_16, ),
+    (route_21, route_24, route_10, route_0, route_11, route_0, route_16, route_16, route_21, route_6, route_11, route_0, route_12, route_21, route_16, route_22, route_11, route_23, route_18, ),
+    (route_11, route_21, route_11, route_21, route_8, route_0, route_11, route_17, route_0, route_0, route_11, route_10, route_16, route_16, route_16, route_26, route_0, route_11, route_11, route_1, route_29, ),
+    (route_11, route_24, route_16, route_0, route_0, route_16, route_16, route_21, route_6, route_11, route_11, route_11, route_0, route_16, route_16, route_8, route_11, route_29, route_11, ),
+    (route_11, route_24, route_11, route_17, route_0, route_0, route_0, route_16, route_8, route_11, route_8, route_21, route_11, route_22, route_21, route_17, route_11, route_0, route_16, route_16, ),
+    (route_21, route_21, route_21, route_11, route_0, route_0, route_11, route_0, route_26, route_8, route_8, route_18, route_0, route_25, route_21, route_21, route_10, ),
+    (route_21, route_21, route_21, route_10, route_0, route_0, route_24, route_13, route_21, route_11, route_0, route_11, route_10, route_16, route_0, ),
+    (route_21, route_21, route_21, route_11, route_0, route_0, route_11, route_0, route_26, route_8, route_19, route_0, route_26, route_10, route_10, route_14, route_0, ),
+    (route_21, route_21, route_21, route_11, route_0, route_0, route_11, route_0, route_16, route_0, route_11, route_11, route_26, route_24, route_18, route_0, route_16, route_8, ),
+    (route_1, route_16, route_24, route_24, route_22, route_8, route_21, route_21, route_11, route_0, route_11, route_21, route_21, route_8, route_0, route_11, route_10, route_16, route_0, ),
+    (route_11, route_24, route_16, route_0, route_24, route_13, route_21, route_21, route_16, route_9, route_0, route_0, route_11, route_21, route_8, route_0, route_16, route_17, route_0, ),
+    (route_21, route_21, route_22, route_8, route_1, route_16, route_0, route_26, route_18, route_0, route_1, route_8, route_22, route_16, route_21, route_29, route_0, route_0, ),
+    (route_11, route_21, route_11, route_21, route_8, route_0, route_16, route_0, route_11, route_11, route_21, route_7, route_16, route_0, route_17, route_21, route_11, route_21, route_17, ),
+    (route_11, route_0, route_26, route_11, route_0, route_0, route_11, route_11, route_21, route_7, route_16, route_16, route_1, route_22, route_16, route_16, route_21, route_16, route_21, ),
+    (route_21, route_21, route_21, route_10, route_0, route_0, route_24, route_13, route_21, route_8, route_11, route_10, route_16, route_0, route_10, route_16, ),
+    (route_11, route_11, route_26, route_16, route_21, route_16, route_0, route_0, route_17, route_22, (East, East, East, East, ), route_21, route_21, route_21, route_12, route_1, ),
+    (route_21, route_21, route_21, route_11, route_0, route_17, route_10, route_1, route_11, route_21, route_21, route_12, route_12, route_10, route_16, route_0, ),
+    (route_21, route_21, route_21, route_11, route_1, route_11, route_0, route_22, route_19, route_21, route_10, route_0, route_0, route_16, route_21, route_12, route_12, route_0, ),
+    (route_11, route_24, route_13, route_24, route_1, route_21, route_16, route_25, route_10, route_0, route_16, route_8, route_11, route_26, route_0, route_1, route_11, route_22, ),
 )
 BACK = (
-    (West, West, West, North, ),
-    (East, South, ),
-    (West, South, South, ),
-    (North, North, North, ),
-    (West, West, West, West, ),
-    (West, West, West, West, ),
-    (West, West, West, ),
-    (South, South, South, South, ),
-    (North, ),
-    (East, ),
-    (East, ),
-    (West, West, South, ),
-    (West, West, ),
-    (West, West, West, West, ),
-    (South, South, South, South, ),
-    (West, West, West, West, South, ),
-    (West, South, South, ),
-    (West, West, ),
-    (East, North, North, ),
-    (South, South, ),
-    (North, North, North, ),
-    (North, ),
-    (South, South, ),
-    (West, West, South, ),
-    (North, ),
-    (West, North, ),
-    (West, North, ),
-    (West, West, North, ),
-    (East, South, ),
-    (South, South, ),
-    (North, ),
-    (West, West, ),
+    route_27,
+    route_16,
+    route_16,
+    (East, North, North, North, ),
+    route_29,
+    route_29,
+    route_26,
+    route_16,
+    route_8,
+    route_1,
+    route_16,
+    route_16,
+    route_21,
+    route_29,
+    route_10,
+    route_16,
+    route_17,
+    route_21,
+    (East, East, North, North, ),
+    route_16,
+    route_16,
+    route_8,
+    route_16,
+    route_24,
+    route_8,
+    route_11,
+    route_11,
+    route_22,
+    route_16,
+    route_16,
+    route_16,
+    route_16,
 )
 
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "app_id": 2060160,
-  "last_attempt_at": "2026-12-06T17:05:05.598206+00:00",
+  "last_attempt_at": "2026-12-06T18:08:03.868172+00:00",
   "boards": [
     {
       "script": "lb_cactus",
@@ -2520,7 +2520,7 @@
     {
       "script": "lb_hay",
       "source": "https://steamcommunity.com/stats/2060160/leaderboards/17869890/",
-      "retrieved_at": "2026-12-06T16:48:39.647747+00:00",
+      "retrieved_at": "2026-12-06T18:08:08.551035+00:00",
       "total_entries": 1883,
       "entries": [
         {
@@ -2927,7 +2927,7 @@
       "limit": 100,
       "account": {
         "status": "listed",
-        "retrieved_at": "2026-12-06T16:48:39.647786+00:00",
+        "retrieved_at": "2026-12-06T18:08:08.551076+00:00",
         "rank": 54,
         "time_ms": 110512,
         "identity": "d800321ca8f75334de6e2b0a422deefdb4d5e6b6d78fcf48006ea192a2c7d33b",

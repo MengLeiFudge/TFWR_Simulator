@@ -1728,6 +1728,15 @@
           "time_tag": "本地固定三种子 1:50.798，账号实机 1:50.512",
           "message": "优化：吸收上游演进压缩干草启动和稻米收尾",
           "sha256": "b7fa5c1e273c6cf5be9192bb8ec901292e83757473a1b5260c88bfc59a411256"
+        },
+        {
+          "file": "20261207_v10_sim_1m47.673s_eec44b3.py",
+          "path": "leaderboard/research/lb_hay/history/20261207_v10_sim_1m47.673s_eec44b3.py",
+          "date": "2026-12-07",
+          "commit": "eec44b3",
+          "time_tag": "本地游戏随机 1:47.673（67/67）",
+          "message": "优化：多机干草采用四格动态伴生与分档补水",
+          "sha256": "71af4184029100d7d7d4646d998670d44b8c24a642b36bcd4fbfaa586fe78a16"
         }
       ],
       "rejected": [
@@ -6703,6 +6712,7 @@
     "lb_hay:0224fb21": "leaderboard/research/lb_hay/history/20260531_v07_2m48.124s_0224fb21.py",
     "lb_hay:55e362fc": "leaderboard/research/lb_hay/history/20260609_v08_2m48.124s_55e362fc.py",
     "lb_hay:5f34716": "leaderboard/research/lb_hay/history/20261115_v09_sim_1m50.798s_5f34716.py",
+    "lb_hay:eec44b3": "leaderboard/research/lb_hay/history/20261207_v10_sim_1m47.673s_eec44b3.py",
     "lb_hay_single:9d2d3c31": "leaderboard/research/lb_hay_single/history/20261103_v04_sim_2m51.672s_d8541c9f.py",
     "lb_hay_single:d8541c9f": "leaderboard/research/lb_hay_single/history/20261103_v04_sim_2m51.672s_d8541c9f.py",
     "lb_hay_single:d30b5f59": "leaderboard/research/lb_hay_single/history/20261103_v04_sim_2m51.672s_d8541c9f.py",
