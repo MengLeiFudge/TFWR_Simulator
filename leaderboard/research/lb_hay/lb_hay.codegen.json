@@ -11,7 +11,7 @@
     "fill_reserve": 72,
     "two_bucket_reserve": 32,
     "one_bucket_reserve": 12,
-    "finish": "1:47.052（原版干草多机场景游戏随机 68/68 轮，自适应 95% CI ±0.204 秒，实机待验证）。"
+    "finish": "1:46.997（2026-12-07 实机完整统计 68 轮 #5，request 587；原版游戏随机 68/68 轮均值 1:47.052，自适应 95% CI ±0.204 秒）。"
   },
   "command": [
     "python3",
@@ -21,8 +21,8 @@
   "fingerprints": {
     "template_sha256": "72b0834ad337dc7043bc61eb8a1974189128228f31080abf332bf802ec3770a0",
     "generator_sha256": "e9bef10499771bb524f836f25256a6592758e201bfda9d3d23f54295ed4c4c66",
-    "params_sha256": "03b1fbcf6066c9ce07c3abd2715f2e88360b157abb92014af763e023ec972b2c",
+    "params_sha256": "8cba71ba70ad561c1ae850d11b7f8b9e3b6442a02e9aeebd3e7dba61fc4eb5fa",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "7fb06dc8b6c957d1afebca4ed27196fce83e530745115890beb334ea77ba63c2"
+    "output_sha256": "793cd8c6ce11289881d2ceda20d58e6f98c89915dbad0c4bace013e21645092e"
   }
 }

@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：1:47.052（原版干草多机场景游戏随机 68/68 轮，自适应 95% CI ±0.204 秒，实机待验证）。
+# 完整轮时间：1:46.997（2026-12-07 实机完整统计 68 轮 #5，request 587；原版游戏随机 68/68 轮均值 1:47.052，自适应 95% CI ±0.204 秒）。
 # 生成自：leaderboard/research/lb_hay/hay_multi_gen.py + leaderboard/research/lb_hay/lb_hay.policy.json
 # 生成配置：leaderboard/research/lb_hay/lb_hay.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
