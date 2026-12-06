@@ -24,7 +24,7 @@
 
 ```bash
 dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release
-dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --seed 1 --seconds 30 --wall-seconds 10
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboard/scripts/lb_cactus_single.py --seed 1 --seconds 30 --wall-seconds 10
 ```
 
 WSL使用Windows `dotnet.exe`。输出实际推进的游戏时间、净库存、API计数、源码哈希和停止原因。用 `--preset max/all/reset` 选择科技，`--item`、`--unlock` 覆盖材料和等级，`--save` 只读导入科技/库存，或用 `--scenario` 指定组合。地下榜使用 `--leaderboard mushrooms_single` 等选项。完整参数、预算与轨迹口径见[C#入口说明](headless/README.md)。
@@ -74,7 +74,7 @@ dotnet run --project local_simulator/TFWRMechanismModel.csproj -- companion --si
 
 ## 打榜筛选口径
 
-先将当前公开#1换算为主机制预算，按[策略选择流程](../docs/leaderboards/README.md#策略选择与淘汰)列方向、核机制、算完整成本与收益置信度。#3／#10及前排分布用于参照，所有榜以#1为目标；当前状态见[进度总表](../docs/leaderboards/leaderboard_progress.md)。模型手动运行，不自动接部署；实机需用户明确授权，或有效模拟≤2×#1且快于账号公开最高记录。接近模型误差时按准入做实机判定，实际返回值和结果优先。
+先将当前公开#1换算为主机制预算，按[策略选择流程](../leaderboard/README.md#策略选择与淘汰)列方向、核机制、算完整成本与收益置信度。#3／#10及前排分布用于参照，所有榜以#1为目标；当前状态见[进度总表](../leaderboard/leaderboard_progress.md)。模型手动运行，不自动接部署；实机需用户明确授权，或有效模拟≤2×#1且快于账号公开最高记录。接近模型误差时按准入做实机判定，实际返回值和结果优先。
 
 - 资源榜看每次有效收获周期、companion 命中率、reroll 次数和 support 维护动作。
 - Dinosaur 看吃满 `1023` 个 apple 的总移动预算、分阶段 move/apple、动作 tick 和碰撞率。
@@ -144,7 +144,7 @@ dotnet run --project local_simulator/TFWRMechanismModel.csproj -- companion --si
 模型依据：
 
 - `references/DecompiledSource/Core/Core.decompiled.cs` 中 `Cactus.OnRestart()` 使用 `randomCactus.Next(10)`。
-- `scripts/leaderboard/lb_cactus.py` 当前主线为行排序后列排序。
+- `leaderboard/scripts/lb_cactus.py` 当前主线为行排序后列排序。
 
 ### Companion
 
@@ -167,7 +167,7 @@ dotnet run --project local_simulator/TFWRMechanismModel.csproj -- companion --si
 ## 口径
 
 - 这个工具适合筛掉理论上明显不成立的路线。
-- 如果某个候选在这里表现接近或更好，再迁移到 `scripts/leaderboard/lb_*.py` 做真实游戏验证。
+- 如果某个候选在这里表现接近或更好，再迁移到 `leaderboard/scripts/lb_*.py` 做真实游戏验证。
 - 如果真实游戏结果和本模型冲突，以真实游戏为准，并回头修正模型口径。
 
 ## 反编译事实源与 Native 同步

@@ -1,13 +1,13 @@
 [src]
 # 历史脚本仅供查阅，不参与当前实现的类型检查。
-exclude = ["references/leaderboard_history/**"]
+exclude = ["leaderboard/research/*/history/**"]
 
 [environment]
 # 游戏类型声明随仓库保存，检查源码时无需连接真实存档。
 extra-paths = ["typings", "scripts/functional"]
 
 [[overrides]]
-include = ["scripts/functional/**", "scripts/leaderboard/**", "scripts/templates/**"]
+include = ["scripts/functional/**", "leaderboard/scripts/**", "leaderboard/research/*/lb_*.py"]
 
 [overrides.rules]
 # 游戏 global 沿父作用域寻找绑定，无法套用 Python 的模块级绑定告警。

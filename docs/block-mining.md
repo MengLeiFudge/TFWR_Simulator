@@ -42,4 +42,4 @@
 
 早期普通田煤方向追铁的60秒三seed均值498.0529→669.4077 Iron／秒，提高34.4049%，有限5000目标9.389848秒实际5104并回收；后由连续爆破替代。石英的单机贪心、三点定位和主机准备后32机分区等七个代表均慢于当时237.4331／秒稀疏爆破，原因包括多次开孔、距离变化、深孔陷阱和最慢工人回收。113.929873秒预算样本按实际时长计算，不补成120秒。
 
-这些结果只约束所测实现。排行榜可能没有勘探材料或禁止Jump／爆破，不能套普通田充足库存；反之也不能因榜内筹资太贵否定功能勘探。各榜当前选择见[多机矿物](leaderboards/lb_ores.md)、[单机矿物](leaderboards/lb_ores_single.md)及[地下Reset](leaderboards/lb_fastest_underground_reset.md)。
+这些结果只约束所测实现。排行榜可能没有勘探材料或禁止Jump／爆破，不能套普通田充足库存；反之也不能因榜内筹资太贵否定功能勘探。各榜当前选择见[多机矿物](../leaderboard/research/lb_ores/README.md)、[单机矿物](../leaderboard/research/lb_ores_single/README.md)及[地下Reset](../leaderboard/research/lb_fastest_underground_reset/README.md)。

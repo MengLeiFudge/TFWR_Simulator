@@ -27,7 +27,7 @@
 | 干草 | 30格支撑蛇形初始化，每单元连同返回由62步减44步 | 首60秒三seed+0.72%～1.21%，新增10亿目标+0.95%～1.30%；只省启动，不外推长期同幅提升 |
 | 恐龙 | 递归矩形追果与父区域恢复，半盘后预建回路分段走；延迟子区域计算、复用主区域、按需读坐标 | 普通田三seed687.892／684.089／704.021秒；首次迁入+11.2%～18.2%，计算优化再+1.92%～1.96%，移动调用和tick不变，每轮33488928 Bone；原生榜本地最好684.08607339秒 |
 
-恐龙来源为lywlucas固定commit`99091a59855da87276573fe37d1bb7e3854704de`，MIT许可，已保留[许可文件](../scripts/functional/lywlucas_LICENSE.txt)。算法、适配与作者源码阅读范围见[B站研究](leaderboards/bilibili_strategy_research.md#恐龙递归区域)。木材、胡萝卜、南瓜的enihsyou MIT来源及迷宫来源边界见[功能目录](../scripts/functional/README.md#运行与依赖)。
+恐龙来源为lywlucas固定commit`99091a59855da87276573fe37d1bb7e3854704de`，MIT许可，已保留[许可文件](../scripts/functional/lywlucas_LICENSE.txt)。算法、适配与作者源码阅读范围见[B站研究](../leaderboard/bilibili_strategy_research.md#恐龙递归区域)。木材、胡萝卜、南瓜的enihsyou MIT来源及迷宫来源边界见[功能目录](../scripts/functional/README.md#运行与依赖)。
 
 ## 仙人掌窗口与收尾
 

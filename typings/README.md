@@ -1,6 +1,6 @@
 # 游戏脚本类型检查
 
-仓库根目录的 [ty.toml](../ty.toml) 将本目录加入模块搜索路径。`scripts/functional`、`scripts/leaderboard` 及 `scripts/templates` 母版中的 `from __builtins__ import *` 因此使用 [__builtins__.pyi](__builtins__.pyi)，无需连接真实存档。该文件只供编辑器和静态检查使用。
+仓库根目录的 [ty.toml](../ty.toml) 将本目录加入模块搜索路径。`scripts/functional`、`leaderboard/scripts` 及 `leaderboard/research/` 内的母版中的 `from __builtins__ import *` 因此使用 [__builtins__.pyi](__builtins__.pyi)，无需连接真实存档。该文件只供编辑器和静态检查使用。
 
 从仓库根目录执行：
 

@@ -18,13 +18,13 @@ WSL 中构建和执行使用 Windows `dotnet.exe`，例如 `"/mnt/c/Program File
 dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/functional/resources.py --syntax-only
 
 # 指定seed时按其重放随机，并行轮数与seed数一致，共享墙钟预算。
-dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --seeds 0,1,123 --jobs 3 --seconds 30 --wall-seconds 10
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboard/scripts/lb_cactus_single.py --seeds 0,1,123 --jobs 3 --seconds 30 --wall-seconds 10
 
 # 只给jobs时按游戏方式随机取3个种子，并行跑3轮，随机机制同游戏。
-dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --leaderboard cactus_single --jobs 3 --seconds 30 --wall-seconds 10
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboard/scripts/lb_cactus_single.py --leaderboard cactus_single --jobs 3 --seconds 30 --wall-seconds 10
 
 # 使用原版排行榜盘面、材料、科技、单机限制和地下特征配置。
-dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_mushrooms_single.py --leaderboard mushrooms_single --seconds 30 --wall-seconds 10
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboard/scripts/lb_mushrooms_single.py --leaderboard mushrooms_single --seconds 30 --wall-seconds 10
 ```
 
 `--help` 显示完整参数。默认窗口为30游戏秒、10墙钟秒、200万次内置调用和5000万个解释器节点。墙钟上限最多600秒，不随seed数相乘；优先从短窗口开始，只有单轮本身很长（重置榜）才抬高。父进程给报告回收保留最多1秒宽限，超过后终止自己的工作进程并报告 `hard_timeout`。每约2墙钟秒输出进度到stderr；stdout只输出JSON。
@@ -34,7 +34,7 @@ dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/le
 用 `--leaderboard` 选择排行榜场景。默认使用原版排行榜随机流，每轮重新初始化并完整运行至目标。累计至少 7200 游戏秒且完成至少 12 轮后停止。单轮较短的榜自然会在 7200 游戏秒内跑够轮数，单轮较长的榜继续跑到最低轮数。抽样器按可用逻辑核数并行，Windows 后台模拟进程使用低于正常的 CPU 优先级。指定 `--sample-runs` 可做固定轮数筛选，搭配 `--seed-start` 可用同一批种子对照；只给 `--seed-start` 时固定跑 30 轮。
 
 ```bash
-python3 local_simulator/headless/session.py scripts/leaderboard/lb_maze.py --leaderboard maze
+python3 local_simulator/headless/session.py leaderboard/scripts/lb_maze.py --leaderboard maze
 ```
 
 报告默认写入 `.codex/tmp/sessions/<榜单或脚本>-sample.json`，同名重跑会覆盖文件。加 `--no-output` 只打印摘要。`--run-seconds` 是每轮的游戏时间上限，默认 7200 秒。`first_7200_wall_seconds` 记录从命令开始到成功轮次累计达到 7200 游戏秒的现实秒数。报错或中止前尚未累计满 7200 游戏秒时，该字段为空。自动抽样按抽取顺序接收结果，同一批并行进程也能先计入已返回的连续轮次。
@@ -62,7 +62,7 @@ python local_simulator/headless/pair_report.py baseline.json candidate.json --js
 ### 多机收割屏障诊断
 
 ```text
-dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus.py --leaderboard cactus --seeds 1,2,3,4,5 --seconds 30 --wall-seconds 120 --barrier-trace cactus.jsonl
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboard/scripts/lb_cactus.py --leaderboard cactus --seeds 1,2,3,4,5 --seconds 30 --wall-seconds 120 --barrier-trace cactus.jsonl
 python local_simulator/headless/barrier_diag.py "cactus.seed-*.jsonl" --harvest-item cactus --min-gain 1000 --json cactus-hol.json
 ```
 
@@ -115,7 +115,7 @@ python local_simulator/headless/barrier_diag.py "cactus.seed-*.jsonl" --harvest-
 | `wall_phases` | 校验、准备、执行、构造报告的实际耗时（秒） | 校验只在每个工作进程的首轮计入，进程启动与 JSON 写出可用外部时钟衡量 |
 | 性能对照中的 `command_seconds` | 外部计时器测得整条命令从启动到退出的实际耗时，含进程启动、报告输出和回收 | 衡量用户等待时间，比较完整命令速度 |
 
-`efficiency.elapsed_game_seconds`与`game_seconds`相同，计入本次初始化、执行、移动、成熟和同步。状态快照完整且时间大于0时，`efficiency.valid=true`；错误、中途打断导致不完整状态或零时间时，速率为null。正常到达游戏窗口、或在调度步之间到达墙钟预算，可以报告已观测到的平均速率。该标记只说明速率可以计算，不证明批量生产已经结算，也不代表允许部署。运行中购买科技时，整段平均速率不能当作升级后稳定速率。重置路线的投资比较见[科技路线计价](../../docs/leaderboards/README.md#重置榜的科技路线计价)。
+`efficiency.elapsed_game_seconds`与`game_seconds`相同，计入本次初始化、执行、移动、成熟和同步。状态快照完整且时间大于0时，`efficiency.valid=true`；错误、中途打断导致不完整状态或零时间时，速率为null。正常到达游戏窗口、或在调度步之间到达墙钟预算，可以报告已观测到的平均速率。该标记只说明速率可以计算，不证明批量生产已经结算，也不代表允许部署。运行中购买科技时，整段平均速率不能当作升级后稳定速率。重置路线的投资比较见[科技路线计价](../../leaderboard/README.md#重置榜的科技路线计价)。
 
 `command_seconds` 由外部性能采样记录。多seed报告顶层的 `wall_seconds` 表示整批实际耗时，子报告表示各轮耗时。并行时各轮耗时可以重叠。例如20游戏秒、1.391单轮秒、1.706命令秒，表示约1.706秒现实时间算完20秒游戏过程，按命令计约11.7倍游戏速度。
 
@@ -131,7 +131,7 @@ python local_simulator/headless/barrier_diag.py "cactus.seed-*.jsonl" --harvest-
 添加`--hot-spots costs.json`，按模块路径、源码行、调用路径和无人机机位ID输出实际费用：
 
 ```bash
-dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --leaderboard cactus_single --seed 1 --seconds 60 --wall-seconds 10 --hot-spots costs.json --json report.json
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboard/scripts/lb_cactus_single.py --leaderboard cactus_single --seed 1 --seconds 60 --wall-seconds 10 --hot-spots costs.json --json report.json
 ```
 
 默认不采集。多seed会生成`costs.seed-<seed>.json`，与主报告中的seed及`hot_spots`路径对应；主报告保存场景、程序集和资源依据，费用文件保存依赖源码哈希，两者一起保留。输出不能覆盖脚本、场景、报告或轨迹，不与`--syntax-only`合用。采集会增加墙钟开销，不额外收游戏tick。
@@ -147,7 +147,7 @@ dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/le
 
 `hot_spots`默认按解释器实际费用降序排列。同一源码行在不同机位或调用路径下分列；机位ID复用时合并累计。`pending_api_calls`、`state_complete`和`execution_finished`标明观测边界，窗口停止不等于完整任务账单。
 
-总耗时始终取原版调度器推进的`game_seconds`／`nanoseconds`；机位费用与等待可能重叠，不求和推算世界时间。当前报告没有完整的Idle归因或关键路径图。2026-11-13单机仙人掌三seed的统计关闭／开启及修改前后时间、库存、状态和输出完全一致，8组既有实机归档重放通过；多机仙人掌seed1两次均34.75345086秒、覆盖32机位，API和节点计数对账一致，`wait_for`累计43.39909728秒。以上是定向本地证据，不代表新实机验收。转换流程与边界见[计费及代码生成](../../docs/leaderboards/interpreter_cost_notes.md#母版与固定代码生成)。
+总耗时始终取原版调度器推进的`game_seconds`／`nanoseconds`；机位费用与等待可能重叠，不求和推算世界时间。当前报告没有完整的Idle归因或关键路径图。2026-11-13单机仙人掌三seed的统计关闭／开启及修改前后时间、库存、状态和输出完全一致，8组既有实机归档重放通过；多机仙人掌seed1两次均34.75345086秒、覆盖32机位，API和节点计数对账一致，`wait_for`累计43.39909728秒。以上是定向本地证据，不代表新实机验收。转换流程与边界见[计费及代码生成](../../leaderboard/interpreter_cost_notes.md#母版与固定代码生成)。
 
 ## 结构与来源
 

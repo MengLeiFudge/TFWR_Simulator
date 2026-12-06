@@ -22,9 +22,10 @@ import xml.etree.ElementTree as ET
 
 from .config import (
     LEADERBOARD_CACHE_PATH,
-    LEADERBOARD_DOCS_ROOT,
     LEADERBOARD_LOCAL_PROGRESS_PATH,
     LEADERBOARD_PROGRESS_PATH,
+    LEADERBOARD_RESEARCH_ROOT,
+    LEADERBOARD_ROOT,
     LEADERBOARD_SNAPSHOT_PATH,
     normalize_config_path,
     resolve_steam_manifest_path,
@@ -375,7 +376,7 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
     date_note = f"公开数据 UTC 范围：`{dates[0]}` 至 `{dates[-1]}`。" if dates else "尚无有效公开数据。"
     lines = [f"# {title}", "", f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})。", "",
              "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估。#1、#3、#10 时间后的百分比为 `(min(实机,模拟)/该名次时间-1)×100%`，正数表示我们更慢，负数表示我们更快；名次不足时按显示的末名时间计算，无可比实机和模拟时只显示公开时间。", "",
-             f"28 个非重置榜中 {reached} 榜在 2×#1 以内；执行顺序见[三阶段计划]({document_link(LEADERBOARD_DOCS_ROOT / 'strategy_review.md', output)}#三阶段计划)，本地模拟与研究方向编辑入口为[研究状态 JSON]({document_link(local_path, output)})。", ""]
+             f"28 个非重置榜中 {reached} 榜在 2×#1 以内；执行顺序见[三阶段计划]({document_link(LEADERBOARD_ROOT / 'strategy_review.md', output)}#三阶段计划)，本地模拟与研究方向编辑入口为[研究状态 JSON]({document_link(local_path, output)})。", ""]
     for underground, heading in ((False, "常规排行榜"), (True, "地下排行榜")):
         lines.extend([f"## {heading}", "", "| 排行榜 | 实机 | 模拟 | #1 | #3 | #10 | 改进方向 |",
                       "| --- | ---: | ---: | ---: | ---: | ---: | --- |"])
@@ -385,7 +386,7 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
             board, result = boards.get(script), results[script]
             best_seconds = best_time(board, result)
             simulation = format_time(round(result.simulation_seconds * 1000)) if result.simulation_seconds is not None else "未取得"
-            name = f"[{cell(result.label)}]({document_link(LEADERBOARD_DOCS_ROOT / (script + '.md'), output)})"
+            name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
             lines.append("| " + " | ".join((name, format_account(board.account) if board else "未核实", simulation,
                          checkpoint(board, 1, best_seconds), checkpoint(board, 3, best_seconds),
                          checkpoint(board, 10, best_seconds), cell(result.direction))) + " |")

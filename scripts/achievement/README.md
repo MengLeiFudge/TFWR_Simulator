@@ -49,7 +49,7 @@
 | 藏宝图、大宝藏、藏宝图大师 | [gold_treasure_map.py](../functional/gold_treasure_map.py) | 常规路线去环后挖掘，累计200张需持续生产。 |
 | 深层采矿、坚持不懈的矿工、不知疲倦的矿工、爆破大师 | [block.py](../functional/block.py) | 连续深入地下；绝对深度与累计深度分别判定，不能用建材数量替代。 |
 | 巨型农场、蜂群、各首次种植、时尚达人、Hello World | 对应多机、种植或换帽的常规入口 | 已包含正常触发动作，不另建重复入口。 |
-| 农业竞争、全自动化 | [排行榜目录](../leaderboard/README.md) | 必须真实提交对应排行榜；本地模拟不触发公开排名。 |
+| 农业竞争、全自动化 | [排行榜目录](../../leaderboard/scripts/README.md) | 必须真实提交对应排行榜；本地模拟不触发公开排名。 |
 | 蒸蒸日上、大型农场、然后呢？ | 科技树 | 分别对应扩张、最大农场和全部解锁。 |
 | 混沌编程 | 游戏工作区 | 手动打开20个代码窗口。 |
 
@@ -93,8 +93,8 @@
 | 长度很重要 | 让一个恐龙的长度达到 1000。 | 常规复用 | [bone_dinosaur.py](../functional/bone_dinosaur.py) |
 | 宝藏猎人 | 解开一座填满整个农场的迷宫。 | 专用 | [treasure_hunter.py](treasure_hunter.py) |
 | 循环利用 | 重复使用同一座迷宫 300 次。 | 常规复用 | [gold_maze.py](../functional/gold_maze.py) |
-| 农业竞争 | 登上排行榜。 | 榜单复用 | [lb_start.py](../leaderboard/lb_start.py) |
-| 全自动化 | 登上“完全复位”排行榜。 | 榜单复用 | [lb_fastest_reset.py](../leaderboard/lb_fastest_reset.py) |
+| 农业竞争 | 登上排行榜。 | 榜单复用 | [lb_start.py](../../leaderboard/scripts/lb_start.py) |
+| 全自动化 | 登上“完全复位”排行榜。 | 榜单复用 | [lb_fastest_reset.py](../../leaderboard/scripts/lb_fastest_reset.py) |
 | 干草专业户 | 收获 1000 干草。 | 常规复用 | [hay.py](../functional/hay.py) |
 | 木材专业户 | 收获 1000 木材。 | 常规复用 | [wood.py](../functional/wood.py) |
 | 胡萝卜专业户 | 收获 1000 胡萝卜。 | 常规复用 | [carrot.py](../functional/carrot.py) |

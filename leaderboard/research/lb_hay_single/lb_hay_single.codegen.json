@@ -1,0 +1,30 @@
+{
+  "generator": "leaderboard/research/lb_hay_single/hay_single_gen.py",
+  "template": "leaderboard/research/lb_hay_single/lb_hay_single.policy.json",
+  "output": "leaderboard/scripts/lb_hay_single.py",
+  "params": {
+    "pricing": {
+      "iterations": 250,
+      "reward": 815,
+      "harvest_cost": 206,
+      "move_cost": 200,
+      "plant_cost": 200,
+      "wait_one": 387,
+      "wait_two": 200
+    },
+    "hydration": 0.88,
+    "finish": "2:45.476（原版干草单机场景游戏随机 200/200 轮，95% CI ±0.341 秒，实机待验证）。"
+  },
+  "command": [
+    "python3",
+    "leaderboard/research/generate.py",
+    "leaderboard/research/lb_hay_single/lb_hay_single.codegen.json"
+  ],
+  "fingerprints": {
+    "template_sha256": "d1558b7f73ec179958ed05653c2ae4089835b5a683f37b9acf44dd3ad7e3d4ec",
+    "generator_sha256": "a82e1fe9477be6fd001785836e1cf30c423d4a5af8375a2efffbfa456bb6e62d",
+    "params_sha256": "62ff48603b504c4b5caf2463a884b1198304123d6ec0d4b856e01ca101320a59",
+    "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
+    "output_sha256": "2e3b028692753dfbd74181ddb110e8d1f991096a7f9614597d997e7d32b30ae6"
+  }
+}
