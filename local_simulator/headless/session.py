@@ -75,7 +75,7 @@ def _sha256_file(path):
 
 
 def _resolve_configured_game_root(root):
-    src_root = root / 'game_control' / 'src'
+    src_root = root / 'game_mcp' / 'src'
     if src_root.is_dir():
         if str(src_root) not in sys.path:
             sys.path.insert(0, str(src_root))
@@ -119,7 +119,7 @@ def ensure_game_version_current(root, assembly):
             if name:
                 manifest_assemblies[name] = item
 
-    native_path = root / 'simulator' / 'headless' / 'Native' / 'source.json'
+    native_path = root / 'local_simulator' / 'headless' / 'Native' / 'source.json'
     if not native_path.is_file():
         issues.append(f'缺少 Native 源码清单: {native_path}')
     elif 'Core.dll' in manifest_assemblies:
@@ -128,7 +128,7 @@ def ensure_game_version_current(root, assembly):
         if native_core != expected_core:
             issues.append(f'Native/source.json Core ({str(native_core)[:12]}) ≠ source-manifest.json ({str(expected_core)[:12]})')
 
-    repo_assets_path = root / 'simulator' / 'headless' / 'data' / 'assets.json'
+    repo_assets_path = root / 'local_simulator' / 'headless' / 'data' / 'assets.json'
     built_assets_path = assembly.parent / 'data' / 'assets.json'
     assets_path = built_assets_path if built_assets_path.is_file() else repo_assets_path
     asset_assemblies = {}
@@ -181,10 +181,10 @@ def ensure_game_version_current(root, assembly):
         raise SystemExit(
             f'检测到本机游戏与模拟器版本不一致{build_info}，禁止继续运行：\n  - {detail}\n\n'
             '请先执行以下指令同步反编译源码、模拟器与资源表，再重新运行：\n'
-            '  1. 刷新反编译事实源：python game_control/tools/refresh_decompiled_sources.py\n'
-            '  2. 反编译 Utils.dll 并将新版 Core.cs / Utils.cs 导入模拟器：python simulator/headless/import_native.py <decompiled_dir>\n'
-            '  3. 重新导出资源表：python simulator/headless/export_assets.py simulator/headless/data/assets.json\n'
-            '  4. 重新构建模拟器：dotnet build simulator/headless/TFWRSimulator.csproj -c Release'
+            '  1. 刷新反编译事实源：python game_mcp/tools/refresh_decompiled_sources.py\n'
+            '  2. 反编译 Utils.dll 并将新版 Core.cs / Utils.cs 导入模拟器：python local_simulator/headless/import_native.py <decompiled_dir>\n'
+            '  3. 重新导出资源表：python local_simulator/headless/export_assets.py local_simulator/headless/data/assets.json\n'
+            '  4. 重新构建模拟器：dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release'
         )
 
 
@@ -340,7 +340,7 @@ def main():
     ensure_game_version_current(root, assembly)
     assemblies = assembly.relative_to(root)
     if not (root / assemblies).exists():
-        raise SystemExit('未找到已构建的模拟器，先运行 dotnet build simulator/headless/TFWRSimulator.csproj -c Release')
+        raise SystemExit('未找到已构建的模拟器，先运行 dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release')
     script = args.script if args.script.is_absolute() else root / args.script
     script = script.relative_to(root)
     args.extra = [part for item in args.extra for part in item.split()]

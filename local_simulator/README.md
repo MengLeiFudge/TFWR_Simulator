@@ -1,12 +1,12 @@
 # 本地模拟器
 
-`simulator/` 的默认脚本执行器是 [C# 无界面模拟器](headless/README.md)，直接运行原版游戏语言、调度与世界机制。C# Dinosaur、Cactus、Companion简化动作模型另用于预算筛选。
+`local_simulator/` 的默认脚本执行器是 [C# 无界面模拟器](headless/README.md)，直接运行原版游戏语言、调度与世界机制。C# Dinosaur、Cactus、Companion简化动作模型另用于预算筛选。
 
 无需打开游戏即可运行，是脚本的主要验证方式。C#入口先用原版Tokenizer/Parser检查入口和全部静态导入，再执行脚本；CPython能力不能作为游戏语法依据。能力与精度分别说明：
 
 - [C#完整脚本模拟](headless/README.md)支持地上、地下、多无人机和30个原版排行榜场景。已验证的方法、归档实机重放、性能和剩余边界见[验收记录](headless/validation.md)。
 - 下文C#动作模型只验证简化机制和动作预算，不执行脚本。随机序列对照范围见[随机数研究](randomness.md)。
-- 真实排名结论仍以 `game_control/` + `game_mod/` 跑出来的游戏结果为准。
+- 真实排名结论仍以 `game_mcp/` 跑出来的游戏结果为准。
 
 ## 模拟精度与验收
 
@@ -23,8 +23,8 @@
 安装.NET 10后在仓库根目录构建，再直接执行程序集：
 
 ```bash
-dotnet build simulator/headless/TFWRSimulator.csproj -c Release
-dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --seed 1 --seconds 30 --wall-seconds 10
+dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --seed 1 --seconds 30 --wall-seconds 10
 ```
 
 WSL使用Windows `dotnet.exe`。输出实际推进的游戏时间、净库存、API计数、源码哈希和停止原因。用 `--preset max/all/reset` 选择科技，`--item`、`--unlock` 覆盖材料和等级，`--save` 只读导入科技/库存，或用 `--scenario` 指定组合。地下榜使用 `--leaderboard mushrooms_single` 等选项。完整参数、预算与轨迹口径见[C#入口说明](headless/README.md)。
@@ -34,13 +34,13 @@ WSL使用Windows `dotnet.exe`。输出实际推进的游戏时间、净库存、
 当前项目使用本机可用的 .NET SDK，目标框架为 `net10.0`。
 
 ```bash
-dotnet run --project simulator/TFWRMechanismModel.csproj -- all
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- all
 ```
 
 当前 C# 项目还提供地下内核的有限 benchmark，用于验证数组状态、爆炸传播和塌方传播的性能边界：
 
 ```bash
-dotnet run --project simulator/TFWRMechanismModel.csproj -- underground-kernel --steps 1000 --max-depth 4096
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- underground-kernel --steps 1000 --max-depth 4096
 ```
 
 该命令是历史合成benchmark，只验证数据结构和传播路径，不执行真实脚本，不能作为模拟器性能或正确性验收证据。真实脚本统一使用 `headless/`。
@@ -48,28 +48,28 @@ dotnet run --project simulator/TFWRMechanismModel.csproj -- underground-kernel -
 单独运行某个模型：
 
 ```bash
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 50
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-limit-num 9 --chase-limit-den 25
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --extra-chase-limit-num 3 --extra-chase-limit-den 8 --extra-chase-min-apple-x 8
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --fill-step-num 1 --fill-step-den 2
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --phase-stats
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --cycle-adjacent-max-skip 16
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --use-move-result false --cycle-greedy-shortcut-max-skip 4
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --fill-step-num 14 --fill-step-den 15 --recover-detour
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --cycle-bfs-shortcut
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --check-tick-cost 1
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --use-move-result --check-tick-cost 1
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --use-move-result --cycle-wait-stats
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --cycle-entry-stats
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-vertical-use-move-result
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-skip-left-x 1
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --recover-west-stop-x 1
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --recover-bfs-to-origin
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-limit-num 362 --chase-limit-den 1000 --recover-south-edge-probe
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-limit-num 362 --chase-limit-den 1000 --recover-south-edge-cycle
-dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --recover-use-move-result
-dotnet run --project simulator/TFWRMechanismModel.csproj -- cactus --size 32 --samples 2000
-dotnet run --project simulator/TFWRMechanismModel.csproj -- companion --size 5 --crop grass --accept bush --target 4,3 --blocked 4,4
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 50
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-limit-num 9 --chase-limit-den 25
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --extra-chase-limit-num 3 --extra-chase-limit-den 8 --extra-chase-min-apple-x 8
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --fill-step-num 1 --fill-step-den 2
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --phase-stats
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --cycle-adjacent-max-skip 16
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --use-move-result false --cycle-greedy-shortcut-max-skip 4
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --fill-step-num 14 --fill-step-den 15 --recover-detour
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --cycle-bfs-shortcut
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --check-tick-cost 1
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --use-move-result --check-tick-cost 1
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --use-move-result --cycle-wait-stats
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --cycle-entry-stats
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-vertical-use-move-result
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-skip-left-x 1
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --recover-west-stop-x 1
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --recover-bfs-to-origin
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-limit-num 362 --chase-limit-den 1000 --recover-south-edge-probe
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --chase-limit-num 362 --chase-limit-den 1000 --recover-south-edge-cycle
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 100 --policy lb-current-game --recover-use-move-result
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- cactus --size 32 --samples 2000
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- companion --size 5 --crop grass --accept bush --target 4,3 --blocked 4,4
 ```
 
 ## 打榜筛选口径
@@ -172,11 +172,11 @@ dotnet run --project simulator/TFWRMechanismModel.csproj -- companion --size 5 -
 
 ## 反编译事实源与 Native 同步
 
-`references/DecompiledSource/` 必须与当前游戏构建一致；`simulator/headless/Native/` 是从中摘出的游戏逻辑。
+`references/DecompiledSource/` 必须与当前游戏构建一致；`local_simulator/headless/Native/` 是从中摘出的游戏逻辑。
 
 ```bash
-python3 game_control/tools/refresh_decompiled_sources.py --check   # 只核对，落后时返回非零
-python3 game_control/tools/refresh_decompiled_sources.py           # 默认：发现落后就重新反编译并重写清单
+python3 game_mcp/tools/refresh_decompiled_sources.py --check   # 只核对，落后时返回非零
+python3 game_mcp/tools/refresh_decompiled_sources.py           # 默认：发现落后就重新反编译并重写清单
 ```
 
 核对口径是比较 Managed 目录里 `Core.dll`／`Assembly-CSharp.dll`／`mscorlib.dll` 的 SHA256 与 `source-manifest.json`，并读 Steam 的 `appmanifest_2060160.acf` 报出构建号。`session.py` 启动时会跑一次 `--check`，落后就打印提示。

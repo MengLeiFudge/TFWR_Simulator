@@ -4,7 +4,7 @@
 
 3×3 田仍铺五株固定灌木。四格活动区改为一整行加一个相邻格，整行两端通过地图环绕一步互达。收割后按当前愿望、四格角色和最近两笔动作内的再生位置选路。每种愿望预绑定动作和后继，镜像读点共用同一套状态。走到新读点后直接选对应的坐标表，只有切换镜向时才交换引用。原地重抽直接调用 `harvest`。 [当前脚本](../../scripts/leaderboard/lb_hay_single.py)
 
-开局先扩田，再建表，让其余初始化开销与原生草成熟重叠。遇到已成熟且请求区外灌木的原生草，首割计入 **1,221** 次满伴生。生产收割仍确认成熟，原地等熟时保留多桶补水。 [生成器](../../simulator/optimizer/hay_single_gen.py) · [配方](../../scripts/templates/leaderboard/lb_hay_single.codegen.json) · [冻结状态表](../../scripts/templates/leaderboard/lb_hay_single.policy.json)
+开局先扩田，再建表，让其余初始化开销与原生草成熟重叠。遇到已成熟且请求区外灌木的原生草，首割计入 **1,221** 次满伴生。生产收割仍确认成熟，原地等熟时保留多桶补水。 [生成器](../../local_simulator/optimizer/hay_single_gen.py) · [配方](../../scripts/templates/leaderboard/lb_hay_single.codegen.json) · [冻结状态表](../../scripts/templates/leaderboard/lb_hay_single.policy.json)
 
 2026-12-06 原版 `hay_single` 游戏随机 **200/200** 完成，累计 **33,095.254 游戏秒**，均值 **2:45.476**，比 `dea9493` 快 **0.123 秒**。SD **2.445 秒**，95% CI **[2:45.135, 2:45.817]**，范围 **2:38.893–2:51.003**。5 并行，墙钟 **10.650 秒**，零失败、零警告、零丢输出。原生 AST **46,446**。
 

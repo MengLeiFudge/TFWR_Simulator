@@ -12,11 +12,11 @@ ty LSP使用同一份游戏配置。历史代码库已在`ty.toml`的`src.exclud
 
 创建母版后，从仓库根目录执行`ty check scripts/templates`检查母版。母版与执行版使用相同的游戏声明和规则；配置中的`overrides.include`只决定规则覆盖，不限制默认扫描范围。
 
-普通Python控制工具不使用游戏内置声明。根目录的游戏桩会把`str`等当函数而影响宿主注解检查；需要核对`game_control`时，使用不带游戏桩的独立CPython工作区检查同源包副本，核对副本与实际源码逐字节一致，再报告LSP结果。不要修改宿主类型来迎合游戏声明。
+普通Python控制工具不使用游戏内置声明。根目录的游戏桩会把`str`等当函数而影响宿主注解检查；需要核对`game_mcp`时，使用不带游戏桩的独立CPython工作区检查同源包副本，核对副本与实际源码逐字节一致，再报告LSP结果。不要修改宿主类型来迎合游戏声明。
 
 ## 声明来源与维护
 
-声明从游戏提供的类型模板提取，保留函数签名、泛型、枚举和贡献者信息，省略说明字符串与函数体；来源SHA256写在文件头。地下帽子、排行榜和科技按[资源快照](../simulator/headless/data/assets.json)并核对`Core.decompiled.cs`补齐，当前语言与导入边界见[原版语法检查](../simulator/headless/syntax-validation.md)。
+声明从游戏提供的类型模板提取，保留函数签名、泛型、枚举和贡献者信息，省略说明字符串与函数体；来源SHA256写在文件头。地下帽子、排行榜和科技按[资源快照](../local_simulator/headless/data/assets.json)并核对`Core.decompiled.cs`补齐，当前语言与导入边界见[原版语法检查](../local_simulator/headless/syntax-validation.md)。
 
 枚举与游戏冲突时先核资源注册表和实机，再同步声明及来源指纹。Windows挂载盘按[完整性要求](../docs/wsl-file-read.md#完整性要求)核对全部字节；彩色块声明校正与截断拦截见[既有证据](../docs/wsl-file-read.md#本次证据)。
 

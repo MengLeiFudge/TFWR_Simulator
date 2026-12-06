@@ -7,24 +7,24 @@
 在仓库根目录执行：
 
 ```bash
-dotnet build simulator/headless/TFWRSimulator.csproj -c Release
-dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/functional/block.py --preset all --item Dynamite=2000 --seconds 60 --wall-seconds 10 --json block-report.json
+dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/functional/block.py --preset all --item Dynamite=2000 --seconds 60 --wall-seconds 10 --json block-report.json
 ```
 
 WSL 中构建和执行使用 Windows `dotnet.exe`，例如 `"/mnt/c/Program Files/dotnet/dotnet.exe"`。从仓库根目录传相对路径，避免把 WSL 绝对路径传给 Windows 进程。
 
 ```bash
 # 只检查入口及其全部静态导入，包括未执行分支中的导入。
-dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/functional/resources.py --syntax-only
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/functional/resources.py --syntax-only
 
 # 指定seed时按其重放随机，并行轮数与seed数一致，共享墙钟预算。
-dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --seeds 0,1,123 --jobs 3 --seconds 30 --wall-seconds 10
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --seeds 0,1,123 --jobs 3 --seconds 30 --wall-seconds 10
 
 # 只给jobs时按游戏方式随机取3个种子，并行跑3轮，随机机制同游戏。
-dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --leaderboard cactus_single --jobs 3 --seconds 30 --wall-seconds 10
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --leaderboard cactus_single --jobs 3 --seconds 30 --wall-seconds 10
 
 # 使用原版排行榜盘面、材料、科技、单机限制和地下特征配置。
-dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_mushrooms_single.py --leaderboard mushrooms_single --seconds 30 --wall-seconds 10
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_mushrooms_single.py --leaderboard mushrooms_single --seconds 30 --wall-seconds 10
 ```
 
 `--help` 显示完整参数。默认窗口为30游戏秒、10墙钟秒、200万次内置调用和5000万个解释器节点。墙钟上限最多600秒，不随seed数相乘；优先从短窗口开始，只有单轮本身很长（重置榜）才抬高。父进程给报告回收保留最多1秒宽限，超过后终止自己的工作进程并报告 `hard_timeout`。每约2墙钟秒输出进度到stderr；stdout只输出JSON。
@@ -34,7 +34,7 @@ dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderbo
 用 `--leaderboard` 选择排行榜场景。默认使用原版排行榜随机流，每轮重新初始化并完整运行至目标。累计至少 7200 游戏秒且完成至少 12 轮后停止。单轮较短的榜自然会在 7200 游戏秒内跑够轮数，单轮较长的榜继续跑到最低轮数。抽样器按可用逻辑核数并行，Windows 后台模拟进程使用低于正常的 CPU 优先级。指定 `--sample-runs` 可做固定轮数筛选，搭配 `--seed-start` 可用同一批种子对照；只给 `--seed-start` 时固定跑 30 轮。
 
 ```bash
-python3 simulator/headless/session.py scripts/leaderboard/lb_maze.py --leaderboard maze
+python3 local_simulator/headless/session.py scripts/leaderboard/lb_maze.py --leaderboard maze
 ```
 
 报告默认写入 `.codex/tmp/sessions/<榜单或脚本>-sample.json`，同名重跑会覆盖文件。加 `--no-output` 只打印摘要。`--run-seconds` 是每轮的游戏时间上限，默认 7200 秒。`first_7200_wall_seconds` 记录从命令开始到成功轮次累计达到 7200 游戏秒的现实秒数。报错或中止前尚未累计满 7200 游戏秒时，该字段为空。自动抽样按抽取顺序接收结果，同一批并行进程也能先计入已返回的连续轮次。
@@ -46,7 +46,7 @@ python3 simulator/headless/session.py scripts/leaderboard/lb_maze.py --leaderboa
 用 `session.py --sample-runs 20 --seed-start 1` 分别生成两份报告。两侧使用相同盘面、初始状态、资源表、程序集和单轮预算。入口和依赖各自记录 SHA-256，允许比较不同版本的脚本。
 
 ```text
-python simulator/headless/pair_report.py baseline.json candidate.json --json pairs.json
+python local_simulator/headless/pair_report.py baseline.json candidate.json --json pairs.json
 ```
 
 工具按 seed 对齐，列出任一侧失败的轮次，并对共同成功轮计算候选减基线的均差、标准差、标准误、95% t 区间、胜率和极值。同名数值型 `phases` 或 `checkpoints` 也按共同成功轮比较，单位使用游戏秒。只接受可按 seed 重放的报告，固定种子结果用于筛选。
@@ -62,8 +62,8 @@ python simulator/headless/pair_report.py baseline.json candidate.json --json pai
 ### 多机收割屏障诊断
 
 ```text
-dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus.py --leaderboard cactus --seeds 1,2,3,4,5 --seconds 30 --wall-seconds 120 --barrier-trace cactus.jsonl
-python simulator/headless/barrier_diag.py "cactus.seed-*.jsonl" --harvest-item cactus --min-gain 1000 --json cactus-hol.json
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus.py --leaderboard cactus --seeds 1,2,3,4,5 --seconds 30 --wall-seconds 120 --barrier-trace cactus.jsonl
+python local_simulator/headless/barrier_diag.py "cactus.seed-*.jsonl" --harvest-item cactus --min-gain 1000 --json cactus-hol.json
 ```
 
 `--barrier-trace` 默认关闭。开启后逐次记录收割、种植、交换、用物品、起飞子机、等待、移动和翻地的源码位置、无人机及代次、前后坐标、发起和原生提交时间、计费与成功状态。`wait_for()` 的完成时间是收到返回的时刻，普通动作的完成时间是效果结算时刻，动作后等待的 tick 单列。多 seed 自动分文件，`session.py` 可通过 `--extra` 传入该选项。
@@ -131,7 +131,7 @@ python simulator/headless/barrier_diag.py "cactus.seed-*.jsonl" --harvest-item c
 添加`--hot-spots costs.json`，按模块路径、源码行、调用路径和无人机机位ID输出实际费用：
 
 ```bash
-dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --leaderboard cactus_single --seed 1 --seconds 60 --wall-seconds 10 --hot-spots costs.json --json report.json
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderboard/lb_cactus_single.py --leaderboard cactus_single --seed 1 --seconds 60 --wall-seconds 10 --hot-spots costs.json --json report.json
 ```
 
 默认不采集。多seed会生成`costs.seed-<seed>.json`，与主报告中的seed及`hot_spots`路径对应；主报告保存场景、程序集和资源依据，费用文件保存依赖源码哈希，两者一起保留。输出不能覆盖脚本、场景、报告或轨迹，不与`--syntax-only`合用。采集会增加墙钟开销，不额外收游戏tick。
@@ -167,16 +167,16 @@ dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/leaderbo
 生成源码的步骤是用ILSpy反编译上述两个程序集为 `Core.cs`、`Utils.cs`，然后运行：
 
 ```bash
-python simulator/headless/import_native.py <反编译文本目录>
-uv run --with UnityPy --with TypeTreeGeneratorAPI python simulator/headless/export_assets.py simulator/headless/data/assets.json
+python local_simulator/headless/import_native.py <反编译文本目录>
+uv run --with UnityPy --with TypeTreeGeneratorAPI python local_simulator/headless/export_assets.py local_simulator/headless/data/assets.json
 ```
 
-游戏路径统一由 `game_control` 的配置模块解析。生成步骤只读游戏安装文件，不读取或写入Save0。`Native/` 的修改必须通过导入器完成。适配点包括移除Unity帧等待、CLI的可重复seed模式、解释器观察钩子、资源生命周期和无界面诊断；机制算法不另写一套近似模型。
+游戏路径统一由 `game_mcp` 的配置模块解析。生成步骤只读游戏安装文件，不读取或写入Save0。`Native/` 的修改必须通过导入器完成。适配点包括移除Unity帧等待、CLI的可重复seed模式、解释器观察钩子、资源生命周期和无界面诊断；机制算法不另写一套近似模型。
 
 重新构建后可重放8组归档实机证据：
 
 ```bash
-python simulator/headless/verify.py --output replay.json
+python local_simulator/headless/verify.py --output replay.json
 ```
 
 WSL 另加 `--dotnet '/mnt/c/Program Files/dotnet/dotnet.exe'`。每例最多8墙钟秒，两个进程并行。当前构建的4组要求时间精确到纳秒且输出逐字相等；4组旧版机制归档要求输出逐字相等，单列版本，不能当作新版全覆盖。验证脚本只是开发工具，日常模拟直接运行C#程序集。

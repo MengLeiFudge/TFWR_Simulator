@@ -1,6 +1,6 @@
 from __builtins__ import *
 # 完整轮时间：该版本未实机打榜。
-# 生成自：simulator/optimizer/pumpkin_single_gen.py
+# 生成自：local_simulator/optimizer/pumpkin_single_gen.py
 # 生成配置：scripts/templates/leaderboard/lb_pumpkins_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
 

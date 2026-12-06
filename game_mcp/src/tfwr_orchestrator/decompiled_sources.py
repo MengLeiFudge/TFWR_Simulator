@@ -207,7 +207,7 @@ def report_status(managed_root: Path, output_root: Path, manifest: dict[str, obj
         print("反编译事实源已是最新。")
         return True
     print("反编译事实源落后于游戏，执行下面的命令更新：")
-    print("  python3 game_control/tools/refresh_decompiled_sources.py")
+    print("  python3 game_mcp/tools/refresh_decompiled_sources.py")
     for item in stale:
         print(f"  {item.describe()}")
     return False
@@ -261,5 +261,5 @@ def main(argv: list[str] | None = None) -> int:
         print(f"decompiled {assembly_path.name} -> {target_dir}")
     manifest_path = write_manifest(output_root, game_root, managed_root, jobs)
     print(f"清单 {manifest_path}")
-    print("下一步：按 diff 更新 simulator/headless/Native/ 并重跑有代表性的模拟会话。")
+    print("下一步：按 diff 更新 local_simulator/headless/Native/ 并重跑有代表性的模拟会话。")
     return 0

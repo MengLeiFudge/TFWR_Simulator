@@ -8,7 +8,7 @@
 
 2026-10-27核对当时安装文件：Core.dll SHA256 `b8ac8d22b614d9e48d3affa9a4de9c77e799b824ed8f50dc2e494cc2dd9f9082`；Utils.dll SHA256 `e2bec8c874a94bd24c5c73e1f967c1f30b2c90912dc83474b77cbf7c6448f9b3`。本页费用来自Core的`UnaryExprNode`、`CallNode`、`BinaryExprNode`、`ImportNode`、`StringConstructor`和Utils的`PyString.Size/Contains`、`CodeUtilities.ToNiceString`。
 
-同源脚本在实机request140与本地模型产生139条完全一致的输出，包含返回值和逐段累计tick，最后检查点为1008t。另有32条历史实机输出回归一致，17个正式策略通过编译转换。范围见[模拟验收](../../simulator/headless/validation.md)。这组证据验证下列具体写法；不替代完整策略的实机计时。
+同源脚本在实机request140与本地模型产生139条完全一致的输出，包含返回值和逐段累计tick，最后检查点为1008t。另有32条历史实机输出回归一致，17个正式策略通过编译转换。范围见[模拟验收](../../local_simulator/headless/validation.md)。这组证据验证下列具体写法；不替代完整策略的实机计时。
 
 ## 常用操作费用
 
@@ -122,7 +122,7 @@ def pop_oldest():
 形成正确且稳定的策略基线后，把源码费用检查与机械转换作为本轮收尾步骤；已有同版本、同条件证据可复用，不重复生成已被否定的组合。
 
 1. 先确定策略中适合离线计算的部分，保留未转换版及依赖作为基线。优先生成静态路径和物理接缝、有限域标量槽和每格分派、按需或分机延迟建立的表，以及从整轮产量推导的配额。生成的游戏脚本保持低于 100,000 AST 节点。
-2. 用[C#源码费用报告](../../simulator/headless/README.md#源码费用报告)区分实际解释器扣费、内置函数费用和等待，选择有明确适用条件的重复计算、固定循环或有限状态。成熟轮询不等于可消除的计算，多机费用也不能相加当总时间。
+2. 用[C#源码费用报告](../../local_simulator/headless/README.md#源码费用报告)区分实际解释器扣费、内置函数费用和等待，选择有明确适用条件的重复计算、固定循环或有限状态。成熟轮询不等于可消除的计算，多机费用也不能相加当总时间。
 3. 在`.codex/`生成少量有依据的变体，记录母版、转换器、规则参数及各产物指纹。固定相同场景、预选seed、预算与计时边界，分别验证原版游戏语法、正确性和效率，计入初始化、成熟、同步和完整结算。
 4. 核对物理动作、非时间观测的顺序、参数、返回值及实际产出，再按完整游戏时间或有效连续净速率择优。每个有效小改善都纳入，包括不足0.1秒的结果；仅节点减少、局部省费或单个幸运seed不能证明整体更快。
 5. 确认获胜版本后，同时更新母版、转换器、当前生成配方、唯一可执行产物和所属策略／速率文档。全部变体均无可证明收益时保留原实现；已接入生成流程的脚本可选择不转换输出。部署仍遵守[脚本准入](../script-validation.md)，文件复制不授权实机执行。
@@ -135,13 +135,13 @@ def pop_oldest():
 | --- | --- | --- |
 | 排行榜可读母版 | `scripts/templates/leaderboard/lb_xxx.py` | 人工修改策略、标记及必要注释 |
 | 功能脚本可读母版 | `scripts/templates/functional/资源名.py` | 人工维护持续生产逻辑 |
-| 正式转换器 | `simulator/optimizer/` | 人工维护受限转换规则；宿主工具，不部署到游戏 |
+| 正式转换器 | `local_simulator/optimizer/` | 人工维护受限转换规则；宿主工具，不部署到游戏 |
 | 当前生成配方 | `scripts/templates/leaderboard/` 或 `scripts/templates/functional/` 下同名 `*.codegen.json` | 保存选中规则、参数、生成命令及适用的母版、驱动器、独立生成器和产物指纹 |
 | 当前最好可执行版 | `scripts/leaderboard/lb_xxx.py`或`scripts/functional/资源名.py` | 接入生成后只由工具重建，不手改 |
 | 临时A/B/C、未采用生成物、原始回执 | `.codex/<研究主题>/` | 不进入当前脚本目录，不批量纳入Git |
 | 旧正式榜单版本、有长期参考价值的淘汰实现 | `references/leaderboard_history/<lb_xxx>/` | 沿用历史库、`manifest.json`及单榜淘汰表 |
 
-已接入脚本将生成器、当前配方、所用母版和当前最好产物纳入 Git。配方是可复现构建配置，不堆叠实验回执。未接入生成的脚本仍直接维护现有可执行路径，不为了目录统一复制全部脚本。正式工具及命令见[固定生成器](../../simulator/optimizer/README.md)：向日葵单机采用预生成环绕表，稻米多机保留未展开配方；早期仙人掌实验仍是本地原型。
+已接入脚本将生成器、当前配方、所用母版和当前最好产物纳入 Git。配方是可复现构建配置，不堆叠实验回执。未接入生成的脚本仍直接维护现有可执行路径，不为了目录统一复制全部脚本。正式工具及命令见[固定生成器](../../local_simulator/optimizer/README.md)：向日葵单机采用预生成环绕表，稻米多机保留未展开配方；早期仙人掌实验仍是本地原型。
 
 母版与执行版共用[游戏类型声明与检查规则](../../typings/README.md)，`ty.toml`的游戏脚本规则须覆盖`scripts/templates/**`。类型检查通过后，仍按前述要求验证原版游戏语法、正确性和效率。
 
@@ -163,7 +163,7 @@ from __builtins__ import *
 
 ### 配方与生成器接口
 
-已有标记转换配方使用 `template` 和 `transforms`。策略级配方以 `generator` 指定 `simulator/optimizer/` 下的 Python 文件，`params` 提供具名参数，`template` 可选。独立生成器接收 `generate(params, template)`，返回符合游戏语法的完整源文本。驱动器统一加五行溯源头，其中第 3 行指向独立生成器，第 4 行指向配方。`--check` 校对规范化命令、参数指纹、生成器和驱动器指纹及输出 SHA256，再逐字节比对重建结果。接口和命令见[优化器说明](../../simulator/optimizer/README.md)。
+已有标记转换配方使用 `template` 和 `transforms`。策略级配方以 `generator` 指定 `local_simulator/optimizer/` 下的 Python 文件，`params` 提供具名参数，`template` 可选。独立生成器接收 `generate(params, template)`，返回符合游戏语法的完整源文本。驱动器统一加五行溯源头，其中第 3 行指向独立生成器，第 4 行指向配方。`--check` 校对规范化命令、参数指纹、生成器和驱动器指纹及输出 SHA256，再逐字节比对重建结果。接口和命令见[优化器说明](../../local_simulator/optimizer/README.md)。
 
 ### 转换条件与费用边界
 

@@ -18,7 +18,7 @@
 | 1 | 141.396203970 | 111.996199530 |
 | 123 | 141.194721330 | 111.827638890 |
 
-同片交错版均值141.171127230→111.758228340秒，用时减少20.83%。报告及源码指纹留`.codex/gemini-directions-20261115/{rice-base,final-rice}-seed*.json`（原始材料已于 2026-11-17 清理）；固定来源与生成器见[来源记录](github_strategy_research.md#gemini交接的公开机制)、[工具说明](../../simulator/optimizer/README.md)。旧版request478正式52轮140.72125秒属于历史。
+同片交错版均值141.171127230→111.758228340秒，用时减少20.83%。报告及源码指纹留`.codex/gemini-directions-20261115/{rice-base,final-rice}-seed*.json`（原始材料已于 2026-11-17 清理）；固定来源与生成器见[来源记录](github_strategy_research.md#gemini交接的公开机制)、[工具说明](../../local_simulator/optimizer/README.md)。旧版request478正式52轮140.72125秒属于历史。
 
 继续读取上游`gen_rice.py`的末带规则后，以`f589e13`同片交错版为基线，仅增加按缺口补种：
 

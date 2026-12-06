@@ -50,7 +50,7 @@ public static class GameVersionGuard
                 }
             }
 
-            string nativeSourcePath = Path.Combine(repoRoot, "simulator", "headless", "Native", "source.json");
+            string nativeSourcePath = Path.Combine(repoRoot, "local_simulator", "headless", "Native", "source.json");
             if (!File.Exists(nativeSourcePath))
             {
                 issues.Add($"缺少 Native 源码清单: {nativeSourcePath}");
@@ -153,10 +153,10 @@ public static class GameVersionGuard
             throw new GameVersionMismatchException(
                 $"检测到本机游戏与模拟器版本不一致{buildInfo}，禁止继续运行：\n  - {detail}\n\n" +
                 "请先执行以下指令同步反编译源码、模拟器与资源表，再重新运行：\n" +
-                "  1. 刷新反编译事实源：python game_control/tools/refresh_decompiled_sources.py\n" +
-                "  2. 反编译 Utils.dll 并将新版 Core.cs / Utils.cs 导入模拟器：python simulator/headless/import_native.py <decompiled_dir>\n" +
-                "  3. 重新导出资源表：python simulator/headless/export_assets.py simulator/headless/data/assets.json\n" +
-                "  4. 重新构建模拟器：dotnet build simulator/headless/TFWRSimulator.csproj -c Release");
+                "  1. 刷新反编译事实源：python game_mcp/tools/refresh_decompiled_sources.py\n" +
+                "  2. 反编译 Utils.dll 并将新版 Core.cs / Utils.cs 导入模拟器：python local_simulator/headless/import_native.py <decompiled_dir>\n" +
+                "  3. 重新导出资源表：python local_simulator/headless/export_assets.py local_simulator/headless/data/assets.json\n" +
+                "  4. 重新构建模拟器：dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release");
         }
         var assemblies = manifestAssemblies.ToDictionary(p => p.Key, p => p.Value.AssemblySha, StringComparer.OrdinalIgnoreCase);
         foreach (var assembly in assetAssemblies) assemblies[assembly.Key] = assembly.Value;
@@ -174,7 +174,7 @@ public static class GameVersionGuard
             var dir = new DirectoryInfo(Path.GetFullPath(seed));
             while (dir != null)
             {
-                if (File.Exists(Path.Combine(dir.FullName, "simulator", "headless", "Native", "source.json")) &&
+                if (File.Exists(Path.Combine(dir.FullName, "local_simulator", "headless", "Native", "source.json")) &&
                     File.Exists(Path.Combine(dir.FullName, "references", "DecompiledSource", "source-manifest.json")))
                 {
                     return dir.FullName;

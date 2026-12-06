@@ -1,6 +1,6 @@
 # 游戏控制
 
-`game_control/` 是负责部署、请求和结果采集的 Python 子项目。内部包名仍为 `tfwr_orchestrator`，已安装的 Python 命令名保持兼容。
+`game_mcp/` 集中维护游戏协调器与[游戏内模组](mod/README.md)。Python 包 `tfwr_orchestrator` 负责部署、请求与结果采集。
 
 如果你只想知道“第一次怎么把整个仓库跑起来”，先看仓库根目录 `README.md`。  
 如果你要继续看 Python 协调器到底负责什么、CLI 怎么分工、路径怎么推导，看这里。
@@ -64,7 +64,7 @@
 重建仓库根目录 `gamesave/` 到真实 `Save0` 的链接：
 
 ```bash
-python3 game_control/tools/refresh_gamesave_link.py
+python3 game_mcp/tools/refresh_gamesave_link.py
 ```
 
 ### `sync_leaderboard_scripts.py`
@@ -72,7 +72,7 @@ python3 game_control/tools/refresh_gamesave_link.py
 同步榜单脚本。写入 `gamesave/` 时，在同一状态锁内检查空闲状态并完成复制，覆盖前自动备份到 `.codex/tmp/leaderboard-sync/<唯一编号>/`，由 `.codex` 回收工具按临时产物清理；缺少已有目标文件时拒绝新增。协议3及以上（当前4）要求 `idle` 且实时执行、打榜、结果页与后台保存字段（`executing`、`leaderboard_running`、`leaderboard_screen`、`saving`）均明确为 `false`；协议1/2（包括0.2.4）允许实时字段缺失，此时依赖 `idle`，已有忙碌标记仍会阻止覆盖。旧协议不能据此确认手动脚本是否运行，需先停止手动执行；同步期间不要手动启动脚本。活动请求、状态缺失或读取失败时均拒绝覆盖；协议3取结果后还需等模组刷新实时字段。`save2cur` 只读存档，不要求游戏空闲。默认只同步单个目标脚本：
 
 ```bash
-python3 game_control/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single
+python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single
 ```
 
 当目标目录是 `gamesave/` 时，会额外生成：
@@ -82,15 +82,15 @@ python3 game_control/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_
 只有显式传 `--all` 时，才全量同步全部 `lb_*.py`：
 
 ```bash
-python3 game_control/tools/sync_leaderboard_scripts.py cur2save --all
+python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --all
 ```
 
 ### `run_real_game_script.py`
 
-启动或复用真实游戏，通过状态机请求模组执行目标脚本。模组侧运行没有时限，游戏侧按异步处理：`--action submit` 投递后立即返回ID，`submit` 不接受等待时限，到期停止与取消都由调用者自行执行（`wait`/`cancel`）。需要同步等待时显式用 `--action run` 或文本模式，并给出 `--total-timeout`（客户端愿意等待的现实秒，须为大于0的有限值），到期客户端写 `stop_requested` 并收终态。控制类操作省略该参数时按300秒。`--max-leaderboard-runs`（短筛后自动停止）只在等待型入口生效：纯 `submit` 投递后没人监控，就不会自动停。运行请求需要协议4的模组（0.3.1）；保存时限使用 [SaveTimeoutSeconds](../game_mod/README.md#配置)，模组侧兜底上限见 [MaxRunSeconds](../game_mod/README.md#配置)。
+启动或复用真实游戏，通过状态机请求模组执行目标脚本。模组侧运行没有时限，游戏侧按异步处理：`--action submit` 投递后立即返回ID，`submit` 不接受等待时限，到期停止与取消都由调用者自行执行（`wait`/`cancel`）。需要同步等待时显式用 `--action run` 或文本模式，并给出 `--total-timeout`（客户端愿意等待的现实秒，须为大于0的有限值），到期客户端写 `stop_requested` 并收终态。控制类操作省略该参数时按300秒。`--max-leaderboard-runs`（短筛后自动停止）只在等待型入口生效：纯 `submit` 投递后没人监控，就不会自动停。运行请求需要协议4的模组（0.3.1）；保存时限使用 [SaveTimeoutSeconds](mod/README.md#配置)，模组侧兜底上限见 [MaxRunSeconds](mod/README.md#配置)。
 
 ```bash
-python3 game_control/tools/run_real_game_script.py --target-script lb_start --total-timeout 600
+python3 game_mcp/tools/run_real_game_script.py --target-script lb_start --total-timeout 600
 ```
 
 默认流程：
@@ -102,7 +102,7 @@ python3 game_control/tools/run_real_game_script.py --target-script lb_start --to
 5. 等待 `done / failed / superseded`；运行中通过游标读取新增日志行
 6. `done / failed` 后在文件事务中回读本次输出并确认终态；被新请求覆盖时退出，保留新请求状态
 
-模组与客户端通过独占创建的 `.lock` 文件协调请求 ID 分配、停止和终态确认。锁异常残留时先停止游戏和全部客户端，再移除残留锁。具体字段和自写客户端要求见 [文件协议](../game_mod/README.md#文件协议)。
+模组与客户端通过独占创建的 `.lock` 文件协调请求 ID 分配、停止和终态确认。锁异常残留时先停止游戏和全部客户端，再移除残留锁。具体字段和自写客户端要求见 [文件协议](mod/README.md#文件协议)。
 
 普通脚本可直接指定 `--target-script`，无需生成 `lb_start`。`lb_start` 会要求 leaderboard 结算证据；普通 simulate 探针应使用已有测试入口。`--request-only` 只提交请求，默认拒绝覆盖活动请求；明确替换须加 `--replace`。终态不是活动请求，但覆盖前要求结果已归档，否则返回 `result_not_collected`；确实要丢弃旧结果时用 `--replace`。默认文本等待模式先等待 idle，超时或 Ctrl+C 会请求停止自己的任务并有限等待清理。
 
@@ -115,14 +115,14 @@ AI调用推荐下述JSON接口。旧版文本提交及 Python `request_script_ru
 指定 `--action` 后，stdout只返回一个JSON对象，过程日志写入stderr。R2模式连接已启动的profile；`prepare`和`quit`需要支持协议2，其余控制命令需要支持协议3的模组DLL。
 
 ```bash
-python3 game_control/tools/run_real_game_script.py --action health
-python3 game_control/tools/run_real_game_script.py --action prepare
-python3 game_control/tools/run_real_game_script.py --action submit --target-script lb_start --idempotency-key cactus-candidate-01
-python3 game_control/tools/run_real_game_script.py --action status --request-id 123
-python3 game_control/tools/run_real_game_script.py --action wait --request-id 123 --total-timeout 90
-python3 game_control/tools/run_real_game_script.py --action cancel --request-id 123
-python3 game_control/tools/run_real_game_script.py --action result --request-id 123
-python3 game_control/tools/run_real_game_script.py --action quit
+python3 game_mcp/tools/run_real_game_script.py --action health
+python3 game_mcp/tools/run_real_game_script.py --action prepare
+python3 game_mcp/tools/run_real_game_script.py --action submit --target-script lb_start --idempotency-key cactus-candidate-01
+python3 game_mcp/tools/run_real_game_script.py --action status --request-id 123
+python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --total-timeout 90
+python3 game_mcp/tools/run_real_game_script.py --action cancel --request-id 123
+python3 game_mcp/tools/run_real_game_script.py --action result --request-id 123
+python3 game_mcp/tools/run_real_game_script.py --action quit
 ```
 
 `123`替换为提交返回的 `request_id`；各操作按需调用。`--json` 默认动作为 `submit`（投递即返回）；要持续监控并收取结果，显式加 `--action run`。`--request-only --json` 与 `submit` 等价。
@@ -159,10 +159,10 @@ JSON任务接口的 `--status-lines` 默认每份输出显示最后80行。活�
 
 ```bash
 # 刷新当前研究榜，可重复--script；用户查询全榜时省略--script
-python3 game_control/tools/refresh_leaderboard_cache.py --script lb_maze
-python3 game_control/tools/refresh_leaderboard_cache.py --script lb_bamboo --script lb_bamboo_single
-python3 game_control/tools/refresh_leaderboard_cache.py
-python3 game_control/tools/refresh_leaderboard_cache.py --offline
+python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_maze
+python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_bamboo --script lb_bamboo_single
+python3 game_mcp/tools/refresh_leaderboard_cache.py
+python3 game_mcp/tools/refresh_leaderboard_cache.py --offline
 ```
 
 项目内固定支持常规16榜和地下14榜。默认通过Steam网页读取每榜前100名，无需Steam登录或API key；`--limit`允许1..1000，每100条分页。网页模式最多并发4个榜，单次响应上限2MiB，网络中断或临时服务错误最多尝试3次，每次网络超时由`--timeout`指定。请求带新查询标记和禁止缓存的请求头，每个成功榜保留实际UTC查询时间。
@@ -170,8 +170,8 @@ python3 game_control/tools/refresh_leaderboard_cache.py --offline
 Steam网页出现TLS或代理错误时，可用已登录的Steam客户端读取相同公开榜，无需启动游戏：
 
 ```bash
-py.exe -X utf8 game_control/tools/refresh_leaderboard_cache.py --steam --timeout 5
-py.exe -X utf8 game_control/tools/refresh_leaderboard_cache.py --steam --script lb_mushrooms
+py.exe -X utf8 game_mcp/tools/refresh_leaderboard_cache.py --steam --timeout 5
+py.exe -X utf8 game_mcp/tools/refresh_leaderboard_cache.py --steam --script lb_mushrooms
 ```
 
 `--steam`使用配置游戏目录随附的`steam_api64.dll`，要求64位Windows Python和已登录的Steam客户端。它串行分页，核对内部榜名与公开榜ID，独立查询当前账号，并验证客户端账号与安装清单LastOwner相同。此路径只绑定读取接口，不上传成绩、不启动或停止游戏、不写存档；无需安装额外依赖。`--timeout`限制每次SDK异步调用。它不接受`--proxy`，也不与`--offline`合用。缓存的`transport`及来源快照区分Steam网页和Steam SDK，保留真实查询日期。
@@ -192,24 +192,24 @@ py.exe -X utf8 game_control/tools/refresh_leaderboard_cache.py --steam --script 
 需要代理时传`--proxy http://代理地址:端口`，省略时使用系统/环境代理。代理仅监听Windows回环时，从仓库根目录使用Windows Python：
 
 ```bash
-py.exe -X utf8 game_control/tools/refresh_leaderboard_cache.py --script lb_maze --proxy http://127.0.0.1:7890
+py.exe -X utf8 game_mcp/tools/refresh_leaderboard_cache.py --script lb_maze --proxy http://127.0.0.1:7890
 ```
 
-通过`pip install -e game_control`安装后也可运行`tfwr-leaderboards`，参数相同。抓榜命令只读取公开成绩并更新仓库数据，不启动游戏或运行存档脚本。
+通过`pip install -e game_mcp`安装后也可运行`tfwr-leaderboards`，参数相同。抓榜命令只读取公开成绩并更新仓库数据，不启动游戏或运行存档脚本。
 
 ### 资源快照与反编译工具
 
 ```bash
-python3 game_control/tools/refresh_decompiled_sources.py --help
-python3 game_control/tools/extract_unlock_snapshot.py --help
-python3 game_control/tools/extract_leaderboard_snapshot.py --help
+python3 game_mcp/tools/refresh_decompiled_sources.py --help
+python3 game_mcp/tools/extract_unlock_snapshot.py --help
+python3 game_mcp/tools/extract_leaderboard_snapshot.py --help
 ```
 
 科技事实表默认固化到 `references/unlocks/`：
 
 ```bash
-python3 game_control/tools/extract_unlock_snapshot.py --format json --output references/unlocks/unlock_snapshot.json
-python3 game_control/tools/extract_unlock_snapshot.py --format markdown --output references/unlocks/unlock_snapshot.md
+python3 game_mcp/tools/extract_unlock_snapshot.py --format json --output references/unlocks/unlock_snapshot.json
+python3 game_mcp/tools/extract_unlock_snapshot.py --format markdown --output references/unlocks/unlock_snapshot.md
 ```
 
 ## 输出与轮内预测
@@ -218,7 +218,7 @@ python3 game_control/tools/extract_unlock_snapshot.py --format markdown --output
 - BepInEx `LogOutput.log`：模组生命周期、完成轮/汇总、每秒 `item_snapshot`、取消和超时原因。
 - Unity `Player.log`：引擎异常和堆栈，与模组日志共同诊断。
 
-整场实机排行榜预计还需多少现实秒，直接读 `item_snapshot` 的 `leaderboard_eta_real_seconds`。字段含义与出现时机见[模组日志说明](../game_mod/README.md#输出)。
+整场实机排行榜预计还需多少现实秒，直接读 `item_snapshot` 的 `leaderboard_eta_real_seconds`。字段含义与出现时机见[模组日志说明](mod/README.md#输出)。
 
 等待模式每 5 秒输出进度；`--status-only` 也能查看。首轮的 `progress_percent` 是当前库存/目标量，`prediction=true basis=inventory_linear` 明确标识线性预测：
 
@@ -231,9 +231,9 @@ python3 game_control/tools/extract_unlock_snapshot.py --format markdown --output
 ## 最小联调顺序
 
 ```bash
-python3 game_control/tools/refresh_gamesave_link.py
-python3 game_control/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single
-python3 game_control/tools/run_real_game_script.py --target-script lb_start --total-timeout 600
+python3 game_mcp/tools/refresh_gamesave_link.py
+python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single
+python3 game_mcp/tools/run_real_game_script.py --target-script lb_start --total-timeout 600
 ```
 
 ## 验证
@@ -241,9 +241,9 @@ python3 game_control/tools/run_real_game_script.py --target-script lb_start --to
 帮助命令：
 
 ```bash
-python3 game_control/tools/sync_leaderboard_scripts.py --help
-python3 game_control/tools/run_real_game_script.py --help
-python3 game_control/tools/refresh_decompiled_sources.py --help
-python3 game_control/tools/extract_unlock_snapshot.py --help
-python3 game_control/tools/extract_leaderboard_snapshot.py --help
+python3 game_mcp/tools/sync_leaderboard_scripts.py --help
+python3 game_mcp/tools/run_real_game_script.py --help
+python3 game_mcp/tools/refresh_decompiled_sources.py --help
+python3 game_mcp/tools/extract_unlock_snapshot.py --help
+python3 game_mcp/tools/extract_leaderboard_snapshot.py --help
 ```

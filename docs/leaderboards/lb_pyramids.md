@@ -44,7 +44,7 @@
 | 两波并行探点取代四射线 | 24 组离线配对平均慢 68.36 秒 | 探机飞行、挖护土及证据不足时补跑四射线的成本超过收益 | [探点模型](../../.codex/tests/a-pyramids-r2/README.md#探点选塔和清土) |
 | 并行探点后提高 `W_min`，或按宽度和缺柱数跳塔 | 离线四射线下 `W_min=23/25/27` 分别慢 4.29、22.80、83.89 秒。并行探点下三档也均慢于 `W_min=21` | 大塔单座产出高，等待下一座合格塔和跨层的代价更高。按缺柱筛选也未提高净 Power/s | [离线配对账](../../.codex/tests/a-pyramids-r2/model-0.5--1_-2_-3-candidate.json) |
 
-本批可复用机制：当前资源快照`DesignConstants.caveIn.neighborsInStabilityPropagation=0`对应four，Sand稳定度为2；挖掘后的稳定传播按四邻处理，而新放Sand另要求下层八邻Sand/Limestone（脚下Limestone为例外），`autodestroyWhenDugBeside=1`（Rock/Dirt/Limestone）可沿 4 邻自动连锁清覆土。依据为`simulator/headless/data/assets.json`、原版`Native/Design.cs`、`Native/World.cs`及`Native/Farm.cs`的`ClearGroundWithCaveins`/`ClearGroundInternal`/`isSandSupported`。模板原生蚀损为3～6整柱，且跨 chunk 下探时排行榜 `pretendedChunkDepth=48` 恒定不变。
+本批可复用机制：当前资源快照`DesignConstants.caveIn.neighborsInStabilityPropagation=0`对应four，Sand稳定度为2；挖掘后的稳定传播按四邻处理，而新放Sand另要求下层八邻Sand/Limestone（脚下Limestone为例外），`autodestroyWhenDugBeside=1`（Rock/Dirt/Limestone）可沿 4 邻自动连锁清覆土。依据为`local_simulator/headless/data/assets.json`、原版`Native/Design.cs`、`Native/World.cs`及`Native/Farm.cs`的`ClearGroundWithCaveins`/`ClearGroundInternal`/`isSandSupported`。模板原生蚀损为3～6整柱，且跨 chunk 下探时排行榜 `pretendedChunkDepth=48` 恒定不变。
 
 ## 历史正式版本演进
 

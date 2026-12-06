@@ -4,7 +4,7 @@
 
 2026-12-05 的 C# 游戏随机验收均值为 **9:10.128**，比上版 **9:12.453** 少 **2.325 秒**。账号现有实机记录为请求 `581` 的 **10:57.023**，11 轮完整统计，现实用时 333.2 秒。现行脚本尚未实机打榜。[现行脚本](../../scripts/leaderboard/lb_dinosaur.py) · [进度总表](leaderboard_progress.md) · [公开快照](../../references/leaderboards/status_snapshot.md)
 
-前段查离线方向表，在交错网格内追果。第 470 果开始用格点方向表将身体并入梳形环，随后根据目标选择最多 12 行的完整覆盖路径。整段位于头尾之间的前向空弧时才换路径。生成器预接分带末尾的转向，并为 1～32 步生成展开的 `move` 序列。分带内有苹果时仍在离开苹果前测量下一颗。最后离开第 1023 颗苹果并换帽结算。[生成器](../../simulator/optimizer/dinosaur_gen.py) · [母版](../../scripts/templates/leaderboard/lb_dinosaur.py) · [配方](../../scripts/templates/leaderboard/lb_dinosaur.codegen.json)
+前段查离线方向表，在交错网格内追果。第 470 果开始用格点方向表将身体并入梳形环，随后根据目标选择最多 12 行的完整覆盖路径。整段位于头尾之间的前向空弧时才换路径。生成器预接分带末尾的转向，并为 1～32 步生成展开的 `move` 序列。分带内有苹果时仍在离开苹果前测量下一颗。最后离开第 1023 颗苹果并换帽结算。[生成器](../../local_simulator/optimizer/dinosaur_gen.py) · [母版](../../scripts/templates/leaderboard/lb_dinosaur.py) · [配方](../../scripts/templates/leaderboard/lb_dinosaur.codegen.json)
 
 | C# 固定种子 1～20 | 满盘 | 平均游戏秒 | 墙钟秒 |
 | --- | ---: | ---: | ---: |
@@ -70,7 +70,7 @@ v15 的随机验收为 12/12 满盘，累计 7,652.889 游戏秒，标准差 16.
 
 ## 下一步优化方向
 
-原版 `Workspace.Load` 按排行榜相同的 `Node.slots` 遍历计数。现行 7,113 节点，排行榜上限为 100,000。大表的 1,024 条方向字符串各占一个字面量节点，构造列表按 1,024t 计费，约 0.169 游戏秒。源码长度对 Unity 编辑器加载的影响待实机核对。[解析器及列表计费](../../simulator/headless/Native/Language.cs) · [排行榜节点上限](../../simulator/headless/Native/Execution.cs)
+原版 `Workspace.Load` 按排行榜相同的 `Node.slots` 遍历计数。现行 7,113 节点，排行榜上限为 100,000。大表的 1,024 条方向字符串各占一个字面量节点，构造列表按 1,024t 计费，约 0.169 游戏秒。源码长度对 Unity 编辑器加载的影响待实机核对。[解析器及列表计费](../../local_simulator/headless/Native/Language.cs) · [排行榜节点上限](../../local_simulator/headless/Native/Execution.cs)
 
 继续缩短 470 果之前绕过蛇身的路程和中段前向空弧的穿行。优先验证可嵌回完整闭环的路径改写。每组同时统计每果步数、改写费用和回环收尾。短切后的身体顺序依赖真实尾尖，活跃弧内的缺口本身仍是苹果候选格。
 

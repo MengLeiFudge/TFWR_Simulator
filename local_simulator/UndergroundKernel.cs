@@ -25,7 +25,7 @@ internal readonly record struct KernelGround(
 /// <summary>
 /// Dense, headless underground state for benchmarking the original explosion
 /// and cave-in data path. Depth is positive downwards and denotes the exposed
-/// top of a column, matching the local simulator's internal coordinates.
+/// top of a column, matching the local local_simulator's internal coordinates.
 /// </summary>
 internal sealed class UndergroundKernel
 {

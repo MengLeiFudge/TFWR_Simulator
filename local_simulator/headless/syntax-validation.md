@@ -5,7 +5,7 @@
 在仓库根目录构建后，可单独检查：
 
 ```bash
-dotnet simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/functional/resources.py --syntax-only
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/functional/resources.py --syntax-only
 ```
 
 WSL使用Windows `dotnet.exe`。正常模拟也自动执行这一步，无须重复运行。成功报告为 `stop_reason=syntax_valid`，包含依赖源码哈希。失败时退出码非零，`error`包含模块路径、行列及原版错误键，例如 `error_expected_close_token`。这只证明源语法通过，正确性、材料、目标和效率仍须执行模拟验证。

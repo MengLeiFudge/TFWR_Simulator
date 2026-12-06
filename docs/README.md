@@ -15,4 +15,4 @@
 
 当前实现归[scripts/leaderboard](../scripts/leaderboard/README.md)，历史和淘汰代码归[references/leaderboard_history](../references/leaderboard_history/)，每榜文档记录原因并链接源码；`manifest.json`提供原实验路径及Git提交映射。公开缓存目录只保存缓存JSON与快照MD。
 
-运行说明就近归[功能脚本](../scripts/functional/README.md)、[成就脚本](../scripts/achievement/README.md)、[模拟器](../simulator/README.md)、[游戏控制](../game_control/README.md)和[模组](../game_mod/README.md)。原始日志、冻结报告与进行中草稿留`.codex/`；正式文档保留可复用结论和核心数值，不依赖临时文件才能理解。
+运行说明就近归[功能脚本](../scripts/functional/README.md)、[成就脚本](../scripts/achievement/README.md)、[模拟器](../local_simulator/README.md)、[游戏控制](../game_mcp/README.md)和[模组](../game_mcp/mod/README.md)。原始日志、冻结报告与进行中草稿留`.codex/`；正式文档保留可复用结论和核心数值，不依赖临时文件才能理解。

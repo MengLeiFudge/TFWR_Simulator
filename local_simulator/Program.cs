@@ -229,12 +229,12 @@ internal static class Program
         Console.WriteLine("TFWR mechanism model");
         Console.WriteLine();
         Console.WriteLine("Usage:");
-        Console.WriteLine("  dotnet run --project simulator/TFWRMechanismModel.csproj -- all");
-        Console.WriteLine("  dotnet run --project simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 50");
-        Console.WriteLine("  dotnet run --project simulator/TFWRMechanismModel.csproj -- cactus --size 32 --samples 2000");
-        Console.WriteLine("  dotnet run --project simulator/TFWRMechanismModel.csproj -- companion --size 5 --crop grass --accept bush --target 4,3 --blocked 4,4");
-        Console.WriteLine("  dotnet run --project simulator/TFWRMechanismModel.csproj -- rng --seed 123 --samples 16");
-        Console.WriteLine("  dotnet run --project simulator/TFWRMechanismModel.csproj -- underground-kernel --steps 1000");
+        Console.WriteLine("  dotnet run --project local_simulator/TFWRMechanismModel.csproj -- all");
+        Console.WriteLine("  dotnet run --project local_simulator/TFWRMechanismModel.csproj -- dinosaur --size 32 --runs 50");
+        Console.WriteLine("  dotnet run --project local_simulator/TFWRMechanismModel.csproj -- cactus --size 32 --samples 2000");
+        Console.WriteLine("  dotnet run --project local_simulator/TFWRMechanismModel.csproj -- companion --size 5 --crop grass --accept bush --target 4,3 --blocked 4,4");
+        Console.WriteLine("  dotnet run --project local_simulator/TFWRMechanismModel.csproj -- rng --seed 123 --samples 16");
+        Console.WriteLine("  dotnet run --project local_simulator/TFWRMechanismModel.csproj -- underground-kernel --steps 1000");
         Console.WriteLine("  rng reproduces initial streams only; samples 1..10000, seed 0..2147483647.");
         Console.WriteLine();
         Console.WriteLine("Common options:");

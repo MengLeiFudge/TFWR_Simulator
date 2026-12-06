@@ -248,8 +248,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
-game_control/build/
-game_control/dist/
+game_mcp/build/
+game_mcp/dist/
 
 # Including strong name files can present a security risk
 # (https://github.com/github/gitignore/pull/2483#issue-259490424)

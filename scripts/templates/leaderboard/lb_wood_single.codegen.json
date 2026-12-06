@@ -6,7 +6,7 @@
   },
   "command": [
     "python3",
-    "simulator/optimizer/generate.py",
+    "local_simulator/optimizer/generate.py",
     "scripts/templates/leaderboard/lb_wood_single.codegen.json"
   ],
   "fingerprints": {

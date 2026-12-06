@@ -4,12 +4,12 @@
 
 ## 当前本地流程
 
-`simulator/` 的 C# Dinosaur、Cactus、Companion 模型通过 CLI 手动估算动作数、完成率和命中率。[C#完整脚本模拟](headless/README.md)执行原版语言、世界与调度机制；两类模型都没有自动串入 `run_real_game_script.py`。下文既有随机数对照仍按原版本保留。
+`local_simulator/` 的 C# Dinosaur、Cactus、Companion 模型通过 CLI 手动估算动作数、完成率和命中率。[C#完整脚本模拟](headless/README.md)执行原版语言、世界与调度机制；两类模型都没有自动串入 `run_real_game_script.py`。下文既有随机数对照仍按原版本保留。
 
 新增的 `rng` 命令只用于对照流初始化和初始抽样，不改变现有动作模型的采样口径：
 
 ```bash
-dotnet run --project simulator/TFWRMechanismModel.csproj -- rng --seed 123 --samples 16
+dotnet run --project local_simulator/TFWRMechanismModel.csproj -- rng --seed 123 --samples 16
 ```
 
 输出八条子流 seed、首台无人机的 `floor(random()*1000000)` 和 Cactus 的 `0..9` 数值。seed 范围为 `0..2147483647`，样本数为 `1..10000`。WSL 使用 Windows `dotnet.exe`。

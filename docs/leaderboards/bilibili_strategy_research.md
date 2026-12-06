@@ -87,7 +87,7 @@
 
 ## 旧前提与已覆盖的思路
 
-迷宫文章按格驻机的代码已经全文核对。本版`Treasure.RepositionTreasure`在搬移期间返回失败并按动作计费，成功搬移后等待`OpDuration×200`；`Harvest`在搬移期间返回空收益。源码位置为[World.cs](../../simulator/headless/Native/World.cs)中的`Treasure`。因此需要重新计价每次兑现、迷宫规模和机器数，不能用旧版即时重定位的成绩证明现在更快。文章也没有启用有限Gold退出，未在当前模型执行它。
+迷宫文章按格驻机的代码已经全文核对。本版`Treasure.RepositionTreasure`在搬移期间返回失败并按动作计费，成功搬移后等待`OpDuration×200`；`Harvest`在搬移期间返回空收益。源码位置为[World.cs](../../local_simulator/headless/Native/World.cs)中的`Treasure`。因此需要重新计价每次兑现、迷宫规模和机器数，不能用旧版即时重定位的成绩证明现在更快。文章也没有启用有限Gold退出，未在当前模型执行它。
 
 仙人掌的旧重抽前提已与本版机制对上：`Cactus.OnRestart`只在格子缓存为−1时抽数，`OnFullyGrown`才清缓存，未成熟立即重种不构成独立抽样。18.729秒作者的回复确认其同序列方案依靠的这一前提已改；其他尚未取得源码的“无排序”说法仍不能据此一并判断。
 

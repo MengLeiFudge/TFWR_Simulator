@@ -10,7 +10,7 @@ from UnityPy.helpers.TypeTreeGenerator import TypeTreeGenerator
 from UnityPy.helpers.TypeTreeNode import TypeTreeNode
 from UnityPy.classes import PPtr
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'game_control' / 'src'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'game_mcp' / 'src'))
 from tfwr_orchestrator.config import resolve_game_root
 
 

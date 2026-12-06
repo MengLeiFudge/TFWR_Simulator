@@ -15,8 +15,8 @@
 `quit` 先停止执行，再调用游戏保存和退出入口；保存出现确认窗口时保留游戏并报告失败。模组先持久化请求终态再退出，客户端确认进程消失后返回 `game_exited=true`。任务结束且近期不再实机验证时调用它。
 
 ```bash
-python3 game_control/tools/run_real_game_script.py --action prepare
-python3 game_control/tools/run_real_game_script.py --action quit
+python3 game_mcp/tools/run_real_game_script.py --action prepare
+python3 game_mcp/tools/run_real_game_script.py --action quit
 ```
 
 有活动外部请求时，须显式加 `--replace`；已有终态须先收取结果。没有外部请求时保留手动游玩的主菜单和排行榜结果页。
@@ -25,7 +25,7 @@ python3 game_control/tools/run_real_game_script.py --action quit
 
 各版本变更见 [CHANGELOG.md](CHANGELOG.md)。
 
-仓库中的本地模拟器只提供预测，精度与已验证范围见[模拟器验收与限制](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/simulator/headless/validation.md)。候选策略仍须真实游戏确认。
+仓库中的本地模拟器只提供预测，精度与已验证范围见[模拟器验收与限制](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/local_simulator/headless/validation.md)。候选策略仍须真实游戏确认。
 
 ## 安装到 R2
 
@@ -65,22 +65,22 @@ TFWR_BEPINEX_ROOT=C:\Users\YourName\AppData\Roaming\r2modmanPlus-local\TheFarmer
 查询状态：
 
 ```bash
-python3 game_control/tools/run_real_game_script.py --status-only
+python3 game_mcp/tools/run_real_game_script.py --status-only
 ```
 
 运行已有脚本 `my_script.py`，等待完成后打印结果：
 
 ```bash
-python3 game_control/tools/run_real_game_script.py --target-script my_script --total-timeout 600
+python3 game_mcp/tools/run_real_game_script.py --target-script my_script --total-timeout 600
 ```
 
 只提交请求并立即退出：
 
 ```bash
-python3 game_control/tools/run_real_game_script.py --target-script my_script --total-timeout 60 --request-only
+python3 game_mcp/tools/run_real_game_script.py --target-script my_script --total-timeout 60 --request-only
 ```
 
-`--request-only` 默认拒绝覆盖活动请求；明确替换须加 `--replace`。终态 `done`/`failed`/`superseded` 不是活动请求，可直接被新请求覆盖。AI调用推荐 `--action submit/status/wait/cancel/result/health` 的JSON任务接口，支持幂等提交和结果留存，沿用当前DLL协议。常规文本等待模式先等待 `idle`。本仓库打榜使用 `lb_start` 派生入口；参数与任务生命周期见 [协调器说明](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/game_control/README.md)。
+`--request-only` 默认拒绝覆盖活动请求；明确替换须加 `--replace`。终态 `done`/`failed`/`superseded` 不是活动请求，可直接被新请求覆盖。AI调用推荐 `--action submit/status/wait/cancel/result/health` 的JSON任务接口，支持幂等提交和结果留存，沿用当前DLL协议。常规文本等待模式先等待 `idle`。本仓库打榜使用 `lb_start` 派生入口；参数与任务生命周期见 [协调器说明](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/game_mcp/README.md)。
 
 ## 榜单页面与 Steam 数据
 
@@ -134,7 +134,7 @@ python3 game_control/tools/run_real_game_script.py --target-script my_script --t
 - `protocol_version` 只由模组发布，客户端只读；请求里带不带都不影响执行。模组收到不认识的 `command` 时写 `failed`，旧DLL遇到新命令同样报未知命令，所以不需要客户端先声明版本。
 - 重复或落后的 `request_id` 不再静默丢弃：模组写 `failed`，`last_error` 说明当前已处理到哪个编号，客户端应改用更大的ID。
 - 工作区已就绪却没有目标窗口时立即 `failed`；其余等待（未进工作区、别的脚本在跑、确认弹窗未关闭）持续保持 `requested`，要兜底就把 `ScriptReadyTimeoutSeconds` 设为正数。
-- 终态 `done`/`failed`/`superseded` 不是活动请求，可直接被更大的新请求覆盖；`requested`/`running`/`stop_requested` 才是活动请求。模组不会自动归档旧结果，本仓库客户端在覆盖前要求旧结果已归档（见 [协调器说明](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/game_control/README.md)）。
+- 终态 `done`/`failed`/`superseded` 不是活动请求，可直接被更大的新请求覆盖；`requested`/`running`/`stop_requested` 才是活动请求。模组不会自动归档旧结果，本仓库客户端在覆盖前要求旧结果已归档（见 [协调器说明](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/game_mcp/README.md)）。
 - 实时字段 `executing`、`leaderboard_running`、`leaderboard_screen`、`saving`、`busy_windows` 每轮刷新，与请求字段互不覆盖；`saving` 直接取原版 `Saver.IsSaving`，请求超时或取消后仍反映后台写盘，改写存档前必须等它为 `false`；`busy_windows` 只报模组已知的运行窗口，手工运行其它窗口时可能为空。
 - 配置 `AutoOkLeaderboardResult=true` 时，结果页一出现就按 OK，供等“运行结束”的外部脚本使用；不开启时仍只关闭属于本模组请求的结果页。
 - 脚本正常流转为 `idle → requested → running → done/failed`；回到 `idle` 是客户端为了让状态文件可读的自选动作，模组不强制。快速控制请求可直接从 `requested` 写回带起止时间的终态。
@@ -181,22 +181,22 @@ python3 game_control/tools/run_real_game_script.py --target-script my_script --t
 使用 Windows .NET SDK，并通过属性指定游戏目录和 BepInEx 5 目录。BepInEx 目录可来自 R2 profile，也可来自解压后的 BepInExPack：
 
 ```powershell
-dotnet build game_mod/TFWROracleRunner.csproj -c Release -p:TFWRGameRoot="D:\Steam\steamapps\common\The Farmer Was Replaced" -p:TFWRBepInExRoot="C:\path\to\profile\BepInEx"
+dotnet build game_mcp/mod/TFWROracleRunner.csproj -c Release -p:TFWRGameRoot="D:\Steam\steamapps\common\The Farmer Was Replaced" -p:TFWRBepInExRoot="C:\path\to\profile\BepInEx"
 ```
 
 WSL 中使用 `dotnet.exe`，两个属性仍传 Windows 路径。MSBuild 也读取进程环境变量 `TFWR_GAME_ROOT` 与 `TFWR_BEPINEX_ROOT`，但不会读取仓库 `.env`。
 
-也可在 Windows 执行 `scripts\packaging\build_mod.cmd`，入口通过 Python 协调器读取仓库 `.env` 和现有环境变量，定位仓库、游戏与BepInEx；需要Windows Python 3（`py -3`）及PATH中的 `dotnet.exe`。额外MSBuild参数可跟在命令后面。
+也可在 Windows 执行 `py -3 game_mcp/tools/build_game_mod.py`，入口通过 Python 协调器读取仓库 `.env` 和现有环境变量，定位仓库、游戏与BepInEx；需要Windows Python 3（`py -3`）及PATH中的 `dotnet.exe`。额外MSBuild参数可跟在命令后面。
 
 生成 Thunderstore/R2 ZIP：
 
 ```powershell
-dotnet build game_mod/TFWROracleRunner.csproj -c Release -t:PackageThunderstore -p:TFWRGameRoot="D:\Steam\steamapps\common\The Farmer Was Replaced" -p:TFWRBepInExRoot="C:\path\to\profile\BepInEx"
+dotnet build game_mcp/mod/TFWROracleRunner.csproj -c Release -t:PackageThunderstore -p:TFWRGameRoot="D:\Steam\steamapps\common\The Farmer Was Replaced" -p:TFWRBepInExRoot="C:\path\to\profile\BepInEx"
 ```
 
-输出位于 `game_mod/bin/Release/netstandard2.1/`。ZIP 包含 manifest、README、MIT 许可证、图标与本模组 DLL；加载器由依赖包提供，游戏程序集仅用于编译引用。
+输出位于 `game_mcp/mod/bin/Release/netstandard2.1/`。ZIP 包含 manifest、README、MIT 许可证、图标与本模组 DLL；加载器由依赖包提供，游戏程序集仅用于编译引用。
 
-发布用 `scripts\packaging\publish_mod.ps1`：默认 `-Check` 核对版本号四处一致与包内文件字节一致，`-Publish` 上传并核对远端结果，`-Verify` 只核对已发布版本。激活状态以包接口的 `latest` 为准，版本接口发布后有几秒到几分钟缓存延迟；等待总时长由 `-WaitSeconds` 限制（默认 30）。
+发布用 `game_mcp\mod\publish_mod.ps1`：默认 `-Check` 核对版本号四处一致与包内文件字节一致，`-Publish` 上传并核对远端结果，`-Verify` 只核对已发布版本。激活状态以包接口的 `latest` 为准，版本接口发布后有几秒到几分钟缓存延迟；等待总时长由 `-WaitSeconds` 限制（默认 30）。
 
 ## 许可证
 

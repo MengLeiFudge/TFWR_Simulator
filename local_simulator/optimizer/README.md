@@ -5,11 +5,11 @@
 从仓库根目录生成并核对：
 
 ```bash
-python3 simulator/optimizer/generate.py scripts/templates/leaderboard/lb_sunflowers_single.codegen.json
-python3 simulator/optimizer/generate.py scripts/templates/leaderboard/lb_sunflowers_single.codegen.json --check
+python3 local_simulator/optimizer/generate.py scripts/templates/leaderboard/lb_sunflowers_single.codegen.json
+python3 local_simulator/optimizer/generate.py scripts/templates/leaderboard/lb_sunflowers_single.codegen.json --check
 ```
 
-标记转换配方保存 `template`、`output` 和 `transforms`。独立生成配方保存 `generator`、`output` 和 JSON 对象 `params`，可同时指定 `template`。生成器必须位于 `simulator/optimizer/`，提供 `generate(params, template)` 并返回游戏脚本文本。参数使用 JSON 原生类型。可选母版作为 UTF-8 文本传入，省略时传入 `None`。
+标记转换配方保存 `template`、`output` 和 `transforms`。独立生成配方保存 `generator`、`output` 和 JSON 对象 `params`，可同时指定 `template`。生成器必须位于 `local_simulator/optimizer/`，提供 `generate(params, template)` 并返回游戏脚本文本。参数使用 JSON 原生类型。可选母版作为 UTF-8 文本传入，省略时传入 `None`。
 
 生成器返回的前两行是 `from __builtins__ import *` 和 `# 完整轮时间：…`。工具补上来源、配方和修改入口三行。`--check` 只读，逐字节重建产物并核对 `command`、产物以及适用输入的 SHA256。独立模式分别记录 `generator_sha256`、`driver_sha256` 和规范化 JSON 的 `params_sha256`。标记模式的 `generator_sha256` 仍指 `generate.py`。修改 `generate.py` 后核对全部配方。`.gitattributes` 固定生成链使用 LF。
 

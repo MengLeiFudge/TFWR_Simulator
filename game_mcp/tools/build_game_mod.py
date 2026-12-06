@@ -17,7 +17,7 @@ def main() -> int:
     return subprocess.call(
         [
             'dotnet.exe', 'build',
-            to_windows_path(REPO_ROOT / 'game_mod' / 'TFWROracleRunner.csproj'),
+            to_windows_path(REPO_ROOT / 'game_mcp' / 'mod' / 'TFWROracleRunner.csproj'),
             '-c', 'Release', '-t:PackageThunderstore',
             f'-p:TFWRGameRoot={to_windows_path(game_root)}',
             f'-p:TFWRBepInExRoot={to_windows_path(bepinex_root)}',

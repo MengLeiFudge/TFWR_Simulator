@@ -8,15 +8,15 @@
 
 # 模组发布：先核对版本与包内文件齐全且与源文件一致，再上传、复核远端并留回执。
 # 用法（必须 Windows 侧运行，令牌只从 Windows 用户环境变量读取）：
-#   scripts\packaging\publish_mod.ps1 -Check     # 只核对，不上传
-#   scripts\packaging\publish_mod.ps1 -Publish   # 核对通过后发布并核对结果
+#   game_mcp\mod\publish_mod.ps1 -Check     # 只核对，不上传
+#   game_mcp\mod\publish_mod.ps1 -Publish   # 核对通过后发布并核对结果
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$modDir = Join-Path $repoRoot 'game_mod'
+$modDir = $PSScriptRoot
 $packageName = 'TFWR_Oracle_Runner'
 $namespace = 'MengLei'
 $community = 'the-farmer-was-replaced'
@@ -75,7 +75,7 @@ if ($changelogHead -ne $version) { Fail "CHANGELOG 首条 $changelogHead ≠ man
 
 # ---- 包内文件：必须齐全，且与当前源文件逐字节一致 ----
 $zipPath = Join-Path $modDir ("bin\Release\netstandard2.1\{0}-{1}.zip" -f $packageName, $version)
-if (-not (Test-Path -LiteralPath $zipPath)) { Fail "缺少构建包：$zipPath（先运行 scripts\packaging\build_mod.cmd）" }
+if (-not (Test-Path -LiteralPath $zipPath)) { Fail "缺少构建包：$zipPath（先运行 py -3 game_mcp/tools/build_game_mod.py）" }
 $zipHash = Sha256 $zipPath
 $entries = Read-ZipEntries $zipPath
 

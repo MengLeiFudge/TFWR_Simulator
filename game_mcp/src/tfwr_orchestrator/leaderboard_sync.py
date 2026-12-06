@@ -64,7 +64,7 @@ def ensure_target_dir(path: Path) -> None:
         if path.is_dir():
             return
         raise FileNotFoundError(
-            f"gamesave 目录不存在: {path}。请先运行 python3 game_control/tools/refresh_gamesave_link.py"
+            f"gamesave 目录不存在: {path}。请先运行 python3 game_mcp/tools/refresh_gamesave_link.py"
         )
     path.mkdir(parents=True, exist_ok=True)
 
