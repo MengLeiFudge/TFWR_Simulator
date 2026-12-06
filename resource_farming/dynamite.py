@@ -1,12 +1,29 @@
 from __builtins__ import *
 
 
-# 扫雷：各区共享已揭开的线索，先找必安全格，再收尾结算。
-def dynamite():
+# 库存目标与 Jump 额度由本文件维护，入口不依赖其他脚本。
+JUMP_USED = False
+
+
+# 在可正常结算的位置检查最终库存；-1 表示持续生产。
+def active(item, target):
+    return target == -1 or num_items(item) < target
+
+
+# Jump 每次执行只能成功一次；本文件独立记录，重复调用直接跳过。
+def jump_once(unlock):
+    global JUMP_USED
+    if JUMP_USED:
+        return
+    jump(unlock)
+    JUMP_USED = True
+
+
+# 多机榜区域求解器；邻接表每次调用只建一次，每盘结算后检查库存目标。
+def dynamite(target=-1, round_limit=0):
     set_world_size(0)
     clear()
-    if num_unlocked(Unlocks.Dynamite) < 1 or num_unlocked(Unlocks.Jump) < 1:
-        quick_print("炸药：请先解锁炸药和跃层。")
+    if not active(Items.Dynamite, target):
         return
     started = get_time()
     size = get_world_size()
@@ -20,10 +37,10 @@ def dynamite():
 
     initial = num_items(Items.Dynamite)
     change_hat(Hats.Mining_Hat)
-    jump(Unlocks.Dynamite)
+    jump_once(Unlocks.Dynamite)
     cycle = 0
     first = True
-    while True:
+    while (round_limit == 0 or cycle < round_limit) and active(Items.Dynamite, target):
         began = get_time()
         before = num_items(Items.Dynamite)
         if not first:

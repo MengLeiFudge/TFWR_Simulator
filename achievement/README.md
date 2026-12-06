@@ -32,22 +32,22 @@
 | 不安全的代码 | [mining_helmet_unsafe.py](mining_helmet_unsafe.py) | <1秒 | 戴非采矿帽挖掘。 |
 | 坏掉的锄头 | [till_rock.py](till_rock.py) | 1.0–1.2秒 | 对岩石使用耕作。 |
 | 宝藏猎人 | [treasure_hunter.py](treasure_hunter.py) | 20.9–70.2秒 | 覆盖32×32农场的迷宫，找到并收获宝藏。 |
+| 金字塔、埃及学家、大金字塔 | [pyramids.py](pyramids.py) | 持续运行 | 地下寻塔测界并用建材修补金字塔，覆盖累计 200 座与 29×29 大金字塔成就。 |
+| 藏宝图、大宝藏、藏宝图大师 | [treasure_map.py](treasure_map.py) | 持续运行 | 去环寻路并挖掘藏宝图，覆盖单张无重复与累计 200 张成就。 |
 
 原生金字塔最小底边5、有效体积35。彩色塔使用6格田中的5格原生塔；小于等于5格的田不会生成塔，不能用人造3格塔替代。
 
 ## 可以复用的成就
 
-111项中，29项由24个专用入口处理，76项复用功能流程，2项复用排行榜，4项手动完成。逐项分类见[完整映射](#完整成就映射)。
+111项中，35项由26个专用入口处理，70项复用功能流程，2项复用排行榜，4项手动完成。逐项分类见[完整映射](#完整成就映射)。
 
 | 成就或类型 | 复用入口 | 时间与边界 |
 | --- | --- | --- |
-| 采矿大师 | [block.py](../resource_farming/block.py) | 本轮seed=1约49.4秒窗口内实际净增104.46万建材，60秒共147.49万。继续作为常规生产入口。 |
+| 采矿大师 | [ores.py](../resource_farming/ores.py) | 爆破钻深钻窗口约49秒内净增超100万建材，60秒约147万。 |
 | 各资源专业户、大亨、矿工、大矿工与大师 | [常规产出表](../resource_farming/README.md#当前产出速率)中的对应资源入口 | 按实际收获累计；时间受已有进度、初始化和批量结算影响，不能一律标成5分钟。 |
-| 恐龙、长龙、长度很重要、恐龙大师 | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) | 当前seed1完整周期684.09游戏秒，结算3348.89万骨头；属于常规生产，不受专用入口的5分钟限制。 |
-| 迷宫、循环利用 | [gold_maze.py](../resource_farming/gold_maze.py) | 常规入口重用小迷宫；“宝藏猎人”的整田大迷宫使用上表专用入口。 |
-| 金字塔、埃及学家、大金字塔 | [power_pyramids.py](../resource_farming/power_pyramids.py) | 按实际塔边界修补；大金字塔需随机遇到29×29塔，不能承诺5分钟。彩色塔另用专用入口。 |
-| 藏宝图、大宝藏、藏宝图大师 | [gold_treasure_map.py](../resource_farming/gold_treasure_map.py) | 常规路线去环后挖掘，累计200张需持续生产。 |
-| 深层采矿、坚持不懈的矿工、不知疲倦的矿工、爆破大师 | [block.py](../resource_farming/block.py) | 连续深入地下；绝对深度与累计深度分别判定，不能用建材数量替代。 |
+| 恐龙、长龙、长度很重要、恐龙大师 | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) | 当前seed1完整周期约684游戏秒，结算3348.89万骨头；属于常规生产，不受专用入口的5分钟限制。 |
+| 迷宫、循环利用 | [gold_maze.py](../resource_farming/gold_maze.py) | 整田大迷宫开局分散探图并互斥分区复用到 301 次自动收宫。 |
+| 深层采矿、坚持不懈的矿工、不知疲倦的矿工、爆破大师 | [ores.py](../resource_farming/ores.py) | 连续深入地下；绝对深度与累计深度分别判定，不能用建材数量替代。 |
 | 巨型农场、蜂群、各首次种植、时尚达人、Hello World | 对应多机、种植或换帽的常规入口 | 已包含正常触发动作，不另建重复入口。 |
 | 农业竞争、全自动化 | [排行榜目录](../leaderboard/scripts/README.md) | 必须真实提交对应排行榜；本地模拟不触发公开排名。 |
 | 蒸蒸日上、大型农场、然后呢？ | 科技树 | 分别对应扩张、最大农场和全部解锁。 |
@@ -73,7 +73,7 @@
 | Hello World | 运行你的第一个程序。 | 常规复用 | 任意游戏脚本 |
 | 错误 | 造成一个运行时错误。 | 专用 | [cause_runtime_error.py](cause_runtime_error.py) |
 | 无限循环 | 创建一个无限循环。 | 专用 | [infinite_loop.py](infinite_loop.py) |
-| 时尚达人 | 装备一顶新帽子。 | 常规复用 | [block.py](../resource_farming/block.py) |
+| 时尚达人 | 装备一顶新帽子。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
 | 灌木丛 | 种植一丛灌木。 | 常规复用 | [gold_maze.py](../resource_farming/gold_maze.py) |
 | 胡萝卜 | 种植胡萝卜。 | 常规复用 | [carrot.py](../resource_farming/carrot.py) |
 | 树木 | 种植一棵树。 | 常规复用 | [wood.py](../resource_farming/wood.py) |
@@ -126,24 +126,24 @@
 | 向日葵大师 | 1 分钟内收获 12000 能量。 | 常规复用 | [power_sunflower.py](../resource_farming/power_sunflower.py) |
 | 南瓜大师 | 1 分钟内收获 2000 万南瓜。 | 常规复用 | [pumpkin.py](../resource_farming/pumpkin.py) |
 | 仙人掌大师 | 1 分钟内收获 2000 万仙人掌。 | 常规复用 | [cactus.py](../resource_farming/cactus.py) |
-| 向下挖掘 | 挖掘 1 个地块。 | 常规复用 | [block.py](../resource_farming/block.py) |
-| 矿工 | 挖掘 1,000 个地块。 | 常规复用 | [block.py](../resource_farming/block.py) |
-| 大矿工 | 挖掘 500,000 个地块。 | 常规复用 | [block.py](../resource_farming/block.py) |
-| 采矿大师 | 在 1 分钟内挖掘 1,000,000 个地块。 | 常规复用 | [block.py](../resource_farming/block.py) |
-| 铁矿 | 找到 1 个铁矿地块。 | 常规复用 | [iron.py](../resource_farming/iron.py) |
-| 铁矿矿工 | 开采 1,000 份铁矿。 | 常规复用 | [iron.py](../resource_farming/iron.py) |
-| 铁矿大矿工 | 开采 500,000 份铁矿。 | 常规复用 | [iron.py](../resource_farming/iron.py) |
-| 煤炭 | 找到 1 个煤炭地块。 | 常规复用 | [coal.py](../resource_farming/coal.py) |
-| 煤炭矿工 | 开采 1,000 份煤炭。 | 常规复用 | [coal.py](../resource_farming/coal.py) |
-| 煤炭大矿工 | 开采 500,000 份煤炭。 | 常规复用 | [coal.py](../resource_farming/coal.py) |
-| 石英 | 找到 1 个石英地块。 | 常规复用 | [quartz.py](../resource_farming/quartz.py) |
-| 石英矿工 | 开采 1,000 份石英。 | 常规复用 | [quartz.py](../resource_farming/quartz.py) |
-| 石英大矿工 | 开采 500,000 份石英。 | 常规复用 | [quartz.py](../resource_farming/quartz.py) |
+| 向下挖掘 | 挖掘 1 个地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 矿工 | 挖掘 1,000 个地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 大矿工 | 挖掘 500,000 个地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 采矿大师 | 在 1 分钟内挖掘 1,000,000 个地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 铁矿 | 找到 1 个铁矿地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 铁矿矿工 | 开采 1,000 份铁矿。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 铁矿大矿工 | 开采 500,000 份铁矿。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 煤炭 | 找到 1 个煤炭地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 煤炭矿工 | 开采 1,000 份煤炭。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 煤炭大矿工 | 开采 500,000 份煤炭。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 石英 | 找到 1 个石英地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 石英矿工 | 开采 1,000 份石英。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 石英大矿工 | 开采 500,000 份石英。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
 | 梯田 | 种植水稻，覆盖农场的整个地表。 | 专用 | [rice_terrace.py](rice_terrace.py) |
 | 稻农 | 收获 1,000 份水稻。 | 常规复用 | [rice.py](../resource_farming/rice.py) |
 | 大稻农 | 收获 1,000,000 份水稻。 | 常规复用 | [rice.py](../resource_farming/rice.py) |
-| 南瓜古生物学家 | 开采 1,000 个石化南瓜。 | 常规复用 | [pumpkin_petrified.py](../resource_farming/pumpkin_petrified.py) |
-| 南瓜古生物学教授 | 开采 500,000 个石化南瓜。 | 常规复用 | [pumpkin_petrified.py](../resource_farming/pumpkin_petrified.py) |
+| 南瓜古生物学家 | 开采 1,000 个石化南瓜。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 南瓜古生物学教授 | 开采 500,000 个石化南瓜。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
 | 竹子 | 种植竹子。 | 常规复用 | [bamboo.py](../resource_farming/bamboo.py) |
 | 竹农 | 收获 1,000 份竹子。 | 常规复用 | [bamboo.py](../resource_farming/bamboo.py) |
 | 大竹农 | 收获 1,000,000,000 份竹子。 | 常规复用 | [bamboo.py](../resource_farming/bamboo.py) |
@@ -158,23 +158,23 @@
 | 建造者 | 放置 1,000 个地块。 | 专用 | [block_builder.py](block_builder.py) |
 | 大建造者 | 放置 10,000 个地块。 | 专用 | [block_builder.py](block_builder.py) |
 | 毕加索 | 放置 1,000 个彩色地块。 | 专用 | [block_builder.py](block_builder.py) |
-| 深层采矿 | 到达 z = -10,000 的深度。 | 常规复用 | [block.py](../resource_farming/block.py) |
-| 坚持不懈的矿工 | 累计挖掘深度达到 1,000。 | 常规复用 | [block.py](../resource_farming/block.py) |
-| 不知疲倦的矿工 | 累计挖掘深度达到 100,000。 | 常规复用 | [block.py](../resource_farming/block.py) |
+| 深层采矿 | 到达 z = -10,000 的深度。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 坚持不懈的矿工 | 累计挖掘深度达到 1,000。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
+| 不知疲倦的矿工 | 累计挖掘深度达到 100,000。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
 | 摩天大楼 | 放置地块，使高度达到 z = +150。 | 专用 | [reach_height.py](reach_height.py) |
 | 坏掉的锄头 | 尝试耕作岩石。 | 专用 | [till_rock.py](till_rock.py) |
 | 探矿者 | 使用铁矿探查 1,000 次。 | 专用 | [prospector.py](prospector.py) |
-| 金字塔 | 找到并修复 1 座金字塔。 | 常规复用 | [power_pyramids.py](../resource_farming/power_pyramids.py) |
-| 埃及学家 | 找到并修复 200 座金字塔。 | 常规复用 | [power_pyramids.py](../resource_farming/power_pyramids.py) |
-| 大金字塔 | 找到并修复 1 座底座为 29×29 的金字塔。 | 常规复用 | [power_pyramids.py](../resource_farming/power_pyramids.py) |
+| 金字塔 | 找到并修复 1 座金字塔。 | 专用 | [pyramids.py](pyramids.py) |
+| 埃及学家 | 找到并修复 200 座金字塔。 | 专用 | [pyramids.py](pyramids.py) |
+| 大金字塔 | 找到并修复 1 座底座为 29×29 的金字塔。 | 专用 | [pyramids.py](pyramids.py) |
 | 彩色金字塔 | 用彩色地块修复 1 座金字塔。 | 专用 | [power_pyramids_color.py](power_pyramids_color.py) |
-| 藏宝图 | 使用地图找到宝藏。 | 常规复用 | [gold_treasure_map.py](../resource_farming/gold_treasure_map.py) |
-| 大宝藏 | 使用 200 张藏宝图，找到各自指向的宝藏。 | 常规复用 | [gold_treasure_map.py](../resource_farming/gold_treasure_map.py) |
-| 藏宝图大师 | 找到宝藏，且不重复经过同一个地块。 | 常规复用 | [gold_treasure_map.py](../resource_farming/gold_treasure_map.py) |
+| 藏宝图 | 使用地图找到宝藏。 | 专用 | [treasure_map.py](treasure_map.py) |
+| 大宝藏 | 使用 200 张藏宝图，找到各自指向的宝藏。 | 专用 | [treasure_map.py](treasure_map.py) |
+| 藏宝图大师 | 找到宝藏，且不重复经过同一个地块。 | 专用 | [treasure_map.py](treasure_map.py) |
 | 蘑菇挤不下 | 尝试推动蘑菇，但未能成功。 | 专用 | [push_mushroom_blocked.py](push_mushroom_blocked.py) |
 | 牵线搭桥 | 将同一层中的 95% 蘑菇配对。 | 专用 | [mushroom_matchmaker.py](mushroom_matchmaker.py) |
 | 远距离友谊 | 将蘑菇与更下方蘑菇层中颜色相同的蘑菇配对。 | 专用 | [mushroom_cross_stratum.py](mushroom_cross_stratum.py) |
 | 炸药排除 | 挖出同一炸药层中的所有哑弹地块。 | 专用 | [dynamite_expert.py](dynamite_expert.py) |
 | 炸药排除专家 | 在 32×32 的农场中，挖出 z = -600 或更深处同一炸药层中的所有哑弹地块。 | 专用 | [dynamite_expert.py](dynamite_expert.py) |
-| 爆破大师 | 使用爆破钻头。 | 常规复用 | [block.py](../resource_farming/block.py) |
+| 爆破大师 | 使用爆破钻头。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
 | 不安全的代码 | 摘下矿工帽，继续挖掘。 | 专用 | [mining_helmet_unsafe.py](mining_helmet_unsafe.py) |

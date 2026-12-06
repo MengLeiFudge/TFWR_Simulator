@@ -1,117 +1,96 @@
 from __builtins__ import *
-# 全科技功能版：干草混合种植，单文件入口，来源 lb_hay.py 的伴生草思路。
-# 布局：除伴生格之外整田都是草，不留空格也不占树位；伴生格按作物请求的实体和位置种下并持续维持。
-# 分工：入口按当前田宽把整行切成连续份额，除主机外先派机，容量不够就地执行同一份额。
+# 全科技功能初版；来源 lb_hay.py，本地对照见docs/script-rate-validation.md。
+# 32×32保持已验证的32组双锚点伴生草与4/8间距；其他尺寸按单元份额拆分，主机取最后一份。
 
-def hay():
+def active(item, target):
+    return target == -1 or num_items(item) < target
+
+
+def hay(target=-1):
     set_world_size(0)
     clear()
-    if not plant(Entities.Grass):
-        quick_print("干草：缺少种草材料 ", get_cost(Entities.Grass))
+    if not active(Items.Hay, target):
         return
-    if num_items(Items.Water) == 0:
-        quick_print("干草：水源为空，成熟等待会变长")
-    dispatch_bands()
-
-
-def dispatch_bands():
-    size = get_world_size()
-    workers = min(max_drones(), size)
+    cols = pair_columns(get_world_size())
+    rows = pair_rows(get_world_size())
+    pair_count = rows * cols
+    if pair_count == 0:
+        clear()
+        size = get_world_size()
+        while active(Items.Hay, target):
+            for _ in range(size):
+                for _ in range(size):
+                    harvest_ready_grass()
+                    move(East)
+                move(North)
+        return
+    workers = min(max_drones(), pair_count)
     handles = []
+    # 除主机外的份额先派工；容量不足时按同一顺序就地执行，不丢分区。
     for owner in range(0, workers - 1):
-        y0 = owner * size // workers
-        rows = (owner + 1) * size // workers - y0
-        worker = spawn_drone(hay_band, y0, rows)
+        first = owner * pair_count // workers
+        count = (owner + 1) * pair_count // workers - first
+        worker = spawn_drone(hay_share, first, count, target, cols)
         if worker == None:
-            hay_band(y0, rows)
+            hay_share(first, count, target, cols)
         else:
             handles.append(worker)
     # 主机取最后一份，余数并入，与前面的份额不重叠也不留空。
-    y0 = (workers - 1) * size // workers
-    hay_band(y0, size - y0)
+    last = (workers - 1) * pair_count // workers
+    hay_share(last, pair_count - last, target, cols)
     for worker in handles:
         wait_for(worker)
+    if not active(Items.Hay, target):
+        quick_print("hay done hay=", num_items(Items.Hay), " time=", get_time())
 
 
-def hay_band(y0, rows):
+# 单元起点为 x=1+4k、y=1+8k；32×32时正好是原来的8列4行共32组。
+def pair_columns(size):
+    return (size + 2) // 4
+
+
+def pair_rows(size):
+    return (size + 5) // 8
+
+
+def pair_base_x(index, cols):
+    return 1 + (index % cols) * PAIR_DX
+
+
+def pair_base_y(index, cols):
+    return 1 + (index // cols) * PAIR_DY
+
+
+def hay_share(first, count, target, cols):
     size = get_world_size()
-    supports = {}
-    while True:
-        goto(0, y0)
-        y = y0
-        while y < y0 + rows:
-            x = 0
-            while x < size:
-                hay_cell(supports, y0, rows)
-                move(East)
-                x = x + 1
-            move(North)
-            y = y + 1
-
-
-def hay_cell(supports, y0, rows):
-    t = (get_pos_x(), get_pos_y())
-    if t in supports:
-        keep_support(supports, t)
-        return
-    if get_entity_type() != Entities.Grass:
-        harvest()
-        if not plant(Entities.Grass):
+    # 先补齐本份额的伴生支撑，之后在同一批单元上轮流收获。
+    index = first
+    while index < first + count:
+        if not active(Items.Hay, target):
             return
-    if not can_harvest():
-        if get_water() < 0.5:
-            water_slot()
-        return
-    harvest()
-    if get_entity_type() != Entities.Grass:
-        plant(Entities.Grass)
-    request_companion(supports, y0, rows)
-
-
-def request_companion(supports, y0, rows):
-    # 只接受能原样兑现的请求：实体和位置都照办，且落在本机份额内。
-    companion = get_companion()
-    if companion == None:
-        return
-    entity, position = companion
-    if entity == Entities.Tree:
-        return
-    if position[0] % 2 == 0 or position[1] < y0 or position[1] >= y0 + rows:
-        return
-    if position in supports and supports[position] != entity:
-        return
-    supports[position] = entity
-
-
-def keep_support(supports, t):
-    wanted = supports[t]
-    if get_entity_type() == wanted:
-        return
-    if wanted == Entities.Carrot:
-        cost = get_cost(wanted)
-        for item in cost:
-            if num_items(item) < cost[item]:
-                supports.pop(t)
+        goto(pair_base_x(index, cols), pair_base_y(index, cols))
+        init_pair_support(get_pos_x(), get_pos_y())
+        index = index + 1
+    while active(Items.Hay, target):
+        index = first
+        while index < first + count:
+            if not active(Items.Hay, target):
                 return
-        if get_ground_type() != Grounds.Soil:
-            till()
-    harvest()
-    if plant(wanted):
-        return
-    # 伴生种料不足时退回草，保证格子不空。
-    supports.pop(t)
-    plant(Entities.Grass)
+            run_pair_pass(pair_base_x(index, cols), pair_base_y(index, cols), target, size)
+            index = index + 1
 
 
-def water_slot():
-    # 多机同时抢水；只在仍有库存时补水，避免无水时反复调用。
-    water = num_items(Items.Water)
-    if water > 2:
-        use_item(Items.Water, 3)
-    elif water > 1:
-        use_item(Items.Water, 2)
-    elif water > 0:
-        use_item(Items.Water)
+PAIR_DX = 4
+PAIR_DY = 8
+PAIR_SUPPORT_OFFSETS = (
+    (0, -3), (1, -2), (0, -2), (-1, -2),
+    (-2, -1), (-1, -1), (0, -1), (1, -1), (2, -1),
+    (3, 0), (2, 0), (1, 0), (-1, 0), (-2, 0), (-3, 0),
+    (-3, 1), (-2, 1), (-1, 1), (1, 1), (2, 1), (3, 1),
+    (2, 2), (1, 2), (0, 2), (-1, 2), (-2, 2),
+    (-1, 3), (0, 3), (1, 3),
+    (0, 4),
+)
 
 
 def goto(tx, ty):
@@ -133,6 +112,74 @@ def goto(tx, ty):
     else:
         for _ in range(size - dy):
             move(South)
+
+
+# 单元的草位不能被任何伴生支撑覆盖，邻机按同一算式判断，避免互相清掉草。
+def is_pair_cell(x, y):
+    if (x + PAIR_DX - 1) % PAIR_DX != 0:
+        return False
+    if (y + PAIR_DY - 1) % PAIR_DY == 0:
+        return True
+    return (y + PAIR_DY - 2) % PAIR_DY == 0
+
+
+def init_pair_support(base_x, base_y):
+    # 分散单元间距为 x=4 / y=8；每个单元只初始化自身可能用到的伴生支撑区。
+    size = get_world_size()
+    for dx, dy in PAIR_SUPPORT_OFFSETS:
+        x = (base_x + dx + size) % size
+        y = (base_y + dy + size) % size
+        if is_pair_cell(x, y):
+            continue
+        goto(x, y)
+        entity = get_entity_type()
+        if entity != Entities.Bush:
+            if entity != None:
+                harvest()
+            plant(Entities.Bush)
+
+    goto(base_x, base_y)
+    plant(Entities.Grass)
+    move(North)
+    plant(Entities.Grass)
+    move(South)
+
+
+def run_pair_pass(base_x, base_y, target, size):
+    north_y = (base_y + 1) % size
+    goto(base_x, base_y)
+    harvest_ready_grass()
+    roll_bush_companion((base_x, north_y), target)
+    move(North)
+
+    harvest_ready_grass()
+    roll_bush_companion((base_x, base_y), target)
+    move(South)
+
+
+def harvest_ready_grass():
+    if not can_harvest():
+        water_pair_slot()
+    harvest()
+
+
+def water_pair_slot():
+    # 32 线程会同时抢水；只在仍有库存时补水，避免无水时反复调用。
+    water = num_items(Items.Water)
+    if water > 2:
+        use_item(Items.Water, 3)
+    elif water > 1:
+        use_item(Items.Water, 2)
+    elif water > 0:
+        use_item(Items.Water)
+
+
+def roll_bush_companion(blocked_pos, target):
+    while active(Items.Hay, target):
+        companion_entity, companion_pos = get_companion()
+        if companion_entity == Entities.Bush and companion_pos != blocked_pos:
+            break
+        harvest()
 
 
 if __name__ == "__main__":
