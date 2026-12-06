@@ -1790,6 +1790,15 @@
           "time_tag": "本地游戏随机 2:51.672（60/60），实机 2:52.449（请求 256）",
           "message": "记录：完成新版16榜完整统计与实机误差对照",
           "sha256": "d7cb010a1f0e34a6de48420efd46e3aa0dcb6c42f774411a558da9bd01cb926f"
+        },
+        {
+          "file": "20261206_v05_sim_2m50.581s_a8feda3.py",
+          "path": "references/leaderboard_history/lb_hay_single/20261206_v05_sim_2m50.581s_a8feda3.py",
+          "date": "2026-12-06",
+          "commit": "a8feda3",
+          "time_tag": "本地游戏随机 2:50.581（200/200）",
+          "message": "优化：单机干草定次收获并精简重抽与补水",
+          "sha256": "2bb7c515f1086abe9710edd2db584a06f85dfe2419a00c54c2de90074dc9307b"
         }
       ],
       "rejected": [
@@ -6669,6 +6678,7 @@
     "lb_hay_single:9d2d3c31": "references/leaderboard_history/lb_hay_single/20261103_v04_sim_2m51.672s_d8541c9f.py",
     "lb_hay_single:d8541c9f": "references/leaderboard_history/lb_hay_single/20261103_v04_sim_2m51.672s_d8541c9f.py",
     "lb_hay_single:d30b5f59": "references/leaderboard_history/lb_hay_single/20261103_v04_sim_2m51.672s_d8541c9f.py",
+    "lb_hay_single:a8feda3": "references/leaderboard_history/lb_hay_single/20261206_v05_sim_2m50.581s_a8feda3.py",
     "lb_hay_single:5bf0cea6": "references/leaderboard_history/lb_hay_single/20260418_v01_5bf0cea6.py",
     "lb_hay_single:54907897": "references/leaderboard_history/lb_hay_single/20260418_v01_5bf0cea6.py",
     "lb_hay_single:8deede45": "references/leaderboard_history/lb_hay_single/20260424_v02_8deede45.py",
