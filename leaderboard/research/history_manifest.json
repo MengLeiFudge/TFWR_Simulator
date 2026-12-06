@@ -3351,6 +3351,15 @@
           "commit": "d30b5f59",
           "time_tag": "5m23.269s",
           "message": "棋盘树巡田处理伴生支撑与种费（请求518，三轮均值）"
+        },
+        {
+          "file": "20261206_v07_sim_4m18.670s_b4a0f91.py",
+          "path": "leaderboard/research/lb_wood_single/history/20261206_v07_sim_4m18.670s_b4a0f91.py",
+          "date": "2026-12-06",
+          "commit": "b4a0f91",
+          "time_tag": "模拟 4:18.670，实机 4:18.103（请求 576）",
+          "message": "双列折返与底行合扫；策略由 fc73f0a 迁入，本归档保留目录重组后的正式产物",
+          "sha256": "f081e413a53f15e79f11a8c21d391eec931f0ce73df241111e2b6efee700e45a"
         }
       ],
       "rejected": [
@@ -6840,6 +6849,7 @@
     "lb_wood_single:0224fb21": "leaderboard/research/lb_wood_single/history/20260531_v03_5m36.679s_0224fb21.py",
     "lb_wood_single:380649aa": "leaderboard/research/lb_wood_single/history/20260609_v04_5m36.679s_380649aa.py",
     "lb_wood_single:13b3f691": "leaderboard/research/lb_wood_single/history/20261027_v05_5m37.970s_13b3f691.py",
+    "lb_wood_single:b4a0f91": "leaderboard/research/lb_wood_single/history/20261206_v07_sim_4m18.670s_b4a0f91.py",
     "lb_bamboo:0cd0f821": "leaderboard/scripts/lb_bamboo.py",
     "lb_bamboo:6110f76b": "leaderboard/research/lb_bamboo/history/20261106_v01_16m43.920s_6110f76b.py",
     "lb_bamboo:2f0eba3c": "leaderboard/research/lb_bamboo/history/20261106_v01_16m43.920s_6110f76b.py",
