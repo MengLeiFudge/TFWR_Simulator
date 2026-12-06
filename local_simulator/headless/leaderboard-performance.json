@@ -1,5 +1,5 @@
 {
-  "script": "scripts/leaderboard/lb_ores_single.py",
+  "script": "leaderboard/scripts/lb_ores_single.py",
   "source_sha256": "bbee2f6c2d2550eb688892e3c915d3c93df51070974f922c9b80ad33b1f420a4",
   "seed": 1,
   "leaderboard": "ores_single",

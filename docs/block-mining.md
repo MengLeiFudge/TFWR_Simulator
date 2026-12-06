@@ -1,10 +1,10 @@
 # 建材深钻与矿物勘探
 
-普通功能入口[block.py](../scripts/functional/block.py)使用全科技、32×32农场、一台无人机和唯一爆破钻；`block(target=-1)`无参持续生产，非负参数为最终库存下限。普通全科技采矿与排行榜的初始库存、科技、地形限制分别核算。
+普通功能入口[block.py](../resource_farming/block.py)在全科技下沿当前农田单机使用爆破钻；`block(target=-1)`无参持续生产，非负参数为最终库存下限。普通全科技采矿与排行榜的初始库存、科技、地形限制分别核算。
 
 ## 开采路径
 
-同一根孔连续向下开挖，利用已打开深孔进入新地层，不反复回到浅层。首次清场后，整次执行仍有Jump额度时调用`production.jump_once(Unlocks.Dynamite)`。每次爆破消耗一份Dynamite，`Dynamite.Explode(..., collectDrops: true)`按实际清除地块入库；原生雷块和煤灰可以补充传播能量。塌方清除的块不会自动变成收益。
+同一根孔连续向下开挖，利用已打开深孔进入新地层，不反复回到浅层。首次清场后，入口调用 `jump(Unlocks.Dynamite)` 定位。每次爆破消耗一份Dynamite，`Dynamite.Explode(..., collectDrops: true)`按实际清除地块入库；原生雷块和煤灰可以补充传播能量。塌方清除的块不会自动变成收益。
 
 当前入口每次挖掘前检查炸药，缺料或`dig()`失败返回原因；每16次采样目标、硬度与窗口。原版在炸药0时可能仍允许普通手挖，不能将这种成功返回当持续爆破。`resources.materials`按`DYNAMITE_RESERVE=2000`预备一次材料储备，不限制持续入口总次数；原生扫雷层也可能发放炸药，净消耗按库存实测。
 

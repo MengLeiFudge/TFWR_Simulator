@@ -2,7 +2,7 @@ from __builtins__ import *
 # 全科技功能初版；仅依赖内置接口，按世界大小与无人机数动态选择迷宫布局。
 # 固定32×32全科技布局来源 lb_maze.py，本地对照见docs/script-rate-validation.md。
 # 算法来源：zzlg-git/TheFarmerWasReplaced_Maze_1min28s，commit e5d5e2d9c8df5c22fee0c1c591d70bd69d4a6629。
-# 保留32座小迷宫、出发点探墙与增量路由；许可信息见docs/leaderboards/lb_maze.md。
+# 保留32座小迷宫、出发点探墙与增量路由；许可信息见leaderboard/research/lb_maze/README.md。
 
 # 32×32固定布局的参照尺寸与无人机数；其余尺寸按实际世界与max_drones动态分区。
 WORLD = 32

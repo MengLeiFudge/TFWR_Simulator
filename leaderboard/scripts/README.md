@@ -12,4 +12,4 @@
 
 外部代码的来源、commit和适用规则记录在对应策略文档中；[enihsyou_LICENSE.txt](enihsyou_LICENSE.txt)与恐龙来源的[lywlucas_LICENSE.txt](lywlucas_LICENSE.txt)随相关脚本保留。
 
-全科技下持续生产资源的普通脚本见 [功能脚本约定](../../scripts/functional/README.md)。它们优先迁入成熟功能或多机榜算法，遵守[本地效率与替换准入](../../docs/script-validation.md)。
+全科技下持续生产资源的普通脚本见 [功能脚本约定](../../resource_farming/README.md)。它们优先迁入成熟功能或多机榜算法，遵守[本地效率与替换准入](../../docs/script-validation.md)。

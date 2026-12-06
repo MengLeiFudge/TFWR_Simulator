@@ -134,16 +134,15 @@ def pop_oldest():
 | 内容 | 存放位置 | 维护方式 |
 | --- | --- | --- |
 | 排行榜可读母版 | `leaderboard/research/lb_xxx/lb_xxx.py` | 人工修改策略、标记及必要注释 |
-| 功能脚本可读母版 | `scripts/templates/functional/资源名.py` | 人工维护持续生产逻辑 |
 | 正式转换器 | `leaderboard/research/` | 人工维护受限转换规则；宿主工具，不部署到游戏 |
-| 当前生成配方 | `leaderboard/research/lb_xxx/` 或 `scripts/templates/functional/` 下同名 `*.codegen.json` | 保存选中规则、参数、生成命令及适用的母版、驱动器、独立生成器和产物指纹 |
-| 当前最好可执行版 | `leaderboard/scripts/lb_xxx.py`或`scripts/functional/资源名.py` | 接入生成后只由工具重建，不手改 |
+| 当前生成配方 | `leaderboard/research/lb_xxx/` 下同名 `*.codegen.json` | 保存选中规则、参数、生成命令及适用的母版、驱动器、独立生成器和产物指纹 |
+| 当前最好可执行版 | `leaderboard/scripts/lb_xxx.py` | 接入生成后只由工具重建，不手改 |
 | 临时A/B/C、未采用生成物、原始回执 | `.codex/<研究主题>/` | 不进入当前脚本目录，不批量纳入Git |
 | 旧正式榜单版本、有长期参考价值的淘汰实现 | `leaderboard/research/<lb_xxx>/history/` | 沿用历史库、`history_manifest.json`及单榜淘汰表 |
 
 已接入脚本将生成器、当前配方、所用母版和当前最好产物纳入 Git。配方是可复现构建配置，不堆叠实验回执。未接入生成的脚本仍直接维护现有可执行路径，不为了目录统一复制全部脚本。正式工具及命令见[固定生成器](research/codegen.md)：向日葵单机采用预生成环绕表，稻米多机保留未展开配方；早期仙人掌实验仍是本地原型。
 
-母版与执行版共用[游戏类型声明与检查规则](../typings/README.md)，`ty.toml`的游戏脚本规则须覆盖`scripts/templates/**`。类型检查通过后，仍按前述要求验证原版游戏语法、正确性和效率。
+母版与执行版共用[游戏类型声明与检查规则](../typings/README.md)。类型检查通过后，仍按前述要求验证原版游戏语法、正确性和效率。
 
 人工只改母版及规则，生成器自动写入溯源头。排行榜生成物固定采用以下开头：第2行填写该版本的实际完整轮成绩状态，第3行写母版来源，随后注明配方及修改提示；原有许可证注释紧随其后。
 

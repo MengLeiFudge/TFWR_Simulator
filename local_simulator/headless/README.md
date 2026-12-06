@@ -8,14 +8,14 @@
 
 ```bash
 dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release
-dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/functional/block.py --preset all --item Dynamite=2000 --seconds 60 --wall-seconds 10 --json block-report.json
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll resource_farming/block.py --preset all --item Dynamite=2000 --seconds 60 --wall-seconds 10 --json block-report.json
 ```
 
 WSL 中构建和执行使用 Windows `dotnet.exe`，例如 `"/mnt/c/Program Files/dotnet/dotnet.exe"`。从仓库根目录传相对路径，避免把 WSL 绝对路径传给 Windows 进程。
 
 ```bash
 # 只检查入口及其全部静态导入，包括未执行分支中的导入。
-dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll scripts/functional/resources.py --syntax-only
+dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll resource_farming/hay.py --syntax-only
 
 # 指定seed时按其重放随机，并行轮数与seed数一致，共享墙钟预算。
 dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboard/scripts/lb_cactus_single.py --seeds 0,1,123 --jobs 3 --seconds 30 --wall-seconds 10
@@ -82,7 +82,7 @@ python local_simulator/headless/barrier_diag.py "cactus.seed-*.jsonl" --harvest-
 
 `--preset max` 为基础游戏满科技，`all` 包含地下DLC，`reset` 为重置初始条件。满科技默认只有Pumpkin和Power各10亿，其余库存为0；具体实验应明确提供材料。`--scenario` 接受 `preset/items/unlocks/goal/leaderboard`；命令行 `--item`、`--unlock` 最后覆盖。`--save` 只读导入科技和库存，不恢复存档地形或运行状态；同一科技的多条等级记录取最高级。排行榜、preset与save作为初始条件来源不能混用，这也适用于场景JSON中的preset。
 
-`items`和`unlocks`必须是对象。同一输入层中，`Coal`与`Items.Coal`等别名属于同一项，重复设置会报错；不同层之间仍允许覆盖。`--size 1..32`固定地图边长，默认0按Expand科技生成。使用排行榜场景时，显式材料、科技、目标或地图覆盖会令报告的 `leaderboard_has_overrides=true`；这类组件实验不能当作原始排行榜条件下的整轮成绩。
+`items`和`unlocks`必须是对象。同一输入层中，`Coal`与`Items.Coal`等别名属于同一项，重复设置会报错；不同层之间仍允许覆盖。`--size 1..32` 固定整个模拟期间的田边。验证 `set_world_size()` 时沿用默认值 `0`，由 Expand 科技和脚本的尺寸设置决定实际田边。使用排行榜场景时，显式材料、科技、目标或地图覆盖会令报告的 `leaderboard_has_overrides=true`；这类组件实验不能当作原始排行榜条件下的整轮成绩。
 
 ```json
 {"preset":"all","items":{"Dynamite":2000},"unlocks":{},"goal":{"item":"Block","amount":1000000}}

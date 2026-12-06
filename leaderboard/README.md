@@ -71,7 +71,7 @@ python3 game_mcp/tools/refresh_leaderboard_cache.py --offline
 
 ### 固定效率闭环
 
-所有游戏脚本先满足[语法、正确性、效率与替换要求](../docs/script-validation.md)。功能初版全科技，重置榜用原版初始条件。已有模型优先用[C#完整模拟器](../local_simulator/headless/README.md)；简化动作模型不计完整解释器费用，不能代替完整执行证据。当前模型覆盖、误差和未覆盖部分以[验收记录](../local_simulator/headless/validation.md)为准。
+所有游戏脚本先满足[语法、正确性、效率与替换要求](../docs/script-validation.md)。[资源生产脚本](../resource_farming/README.md)适配当前田边和机位，重置榜用原版初始条件。已有模型优先用[C#完整模拟器](../local_simulator/headless/README.md)；简化动作模型不计完整解释器费用，不能代替完整执行证据。当前模型覆盖、误差和未覆盖部分以[验收记录](../local_simulator/headless/validation.md)为准。
 
 - 以当前#1反推核心预算：伴生有效收获周期与重抽／支撑、恐龙move/apple、仙人掌move/swap/measure、迷宫节点与宝藏路径；初始化、成熟、同步和结算均计入。
 - 理论枚举先剪枝，探针保存在`.codex/`并设置规模、时间、动作上限及早停。预计超过60秒有进度，30秒无有效输出停止缩小输入。阶段日志用0t的`quick_print()`，`print()`约耗1游戏秒，参数计算仍计费。廉价写法见[解释器费用](interpreter_cost_notes.md)。
@@ -152,9 +152,9 @@ python3 game_mcp/tools/refresh_leaderboard_cache.py --offline
 
 用本地语法、正确性和完整费用对照筛选，再按上述实机准入运行。更快候选须解释打破了哪个假设，并在迁入源码后核对执行副本；新版本正式成绩取迁入复验，作者自述成绩不算本机实测。来源汇总见[GitHub](github_strategy_research.md)和[B站](bilibili_strategy_research.md)。
 
-## `lb_xxx.md` 推荐模板
+## 单榜研究模板
 
-每份单榜文档固定四节，数值和机制结论直接保存在正文，原始轨迹、长哈希及批次回执留`.codex/`，不新建过程MD／JSON。
+`research/<lb_xxx>/README.md` 固定四节，数值和机制结论直接保存在正文，原始轨迹、长哈希及批次回执留`.codex/`，不新建过程MD／JSON。
 
 1. **当前策略与成绩**：目标和对应脚本、当前分工／状态／同步、主瓶颈；账号最高、有效模拟及本版本完整统计分开说明，注明日期、版本和模拟口径。
 2. **淘汰与未采用方案**：表格列方向、实际表现、失败原因及适用范围、归档代码。机制判定与仅预算项注明未写代码，失败不扩大为整个算法类别不可能。
@@ -175,4 +175,4 @@ python3 game_mcp/tools/refresh_leaderboard_cache.py --offline
 
 当前可执行脚本固定：首行`from __builtins__ import *`，随后完整轮时间注释，第一个函数与文件同名，辅助函数随后，末尾`if __name__ == "__main__":`调用同名入口。可执行目录只保留当前确认最快实现；已接入生成者在成绩注释后标明母版和配方，只修改母版及规则，不能手改生成物。母版、生成器和配方按[存放约定](interpreter_cost_notes.md#文件存放与人工修改)入库；版本、失败和接近候选移入对应文档及历史代码库。
 
-仓库`lb_start.py`是入口／历史完整复跑索引，右侧列在当前版本完整统计结束后更新；存档同名文件是部署生成物。无需`lb_start.md`，短筛、模型或账号历史最高不替代该版本完整复跑。
+仓库`lb_start.py`是入口／历史完整复跑索引，右侧列在当前版本完整统计结束后更新；存档同名文件是部署生成物。该入口的完整复跑按目标榜记录。

@@ -91,6 +91,6 @@
 
 仙人掌的旧重抽前提已与本版机制对上：`Cactus.OnRestart`只在格子缓存为−1时抽数，`OnFullyGrown`才清缓存，未成熟立即重种不构成独立抽样。18.729秒作者的回复确认其同序列方案依靠的这一前提已改；其他尚未取得源码的“无排序”说法仍不能据此一并判断。
 
-南瓜队列、混合块布局与向日葵收尾原则在本项目已有对应结构，具体实现和负例归[南瓜](research/lb_pumpkins/README.md)、[仙人掌](research/lb_cactus/README.md)、[向日葵](research/lb_sunflowers/README.md)和[常规入口](../scripts/functional/README.md)。借鉴时核对机制和完整成本，避免把同一思路换一个名字重复实现。
+南瓜队列、混合块布局与向日葵收尾原则在本项目已有对应结构，具体实现和负例归[南瓜](research/lb_pumpkins/README.md)、[仙人掌](research/lb_cactus/README.md)、[向日葵](research/lb_sunflowers/README.md)和[常规入口](../resource_farming/README.md)。借鉴时核对机制和完整成本，避免把同一思路换一个名字重复实现。
 
 来源事实JSON保存初次记录、`latest_research`中的复查记录及`frame_review`中的实际画面核对，区分公开文字、评论、源码与视频帧。采用机制和效率数字归单榜及功能文档；原始查询、失败访问、图像、候选和回执留`.codex/`。实际画面核对当前覆盖所列南瓜视频的23个关键帧，没有完整音视频转写，不声称已看完全部发现的视频。

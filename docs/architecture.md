@@ -7,11 +7,12 @@
 | `local_simulator/` | 执行游戏脚本的本地模型、简化动作预算、随机数与时间对齐 | [模拟器](../local_simulator/README.md) |
 | `game_mcp/` | 本机路径、脚本部署、模组请求、结果采集、公开数据工具 | [游戏控制](../game_mcp/README.md) |
 | `game_mcp/mod/` | 游戏内请求状态机、脚本运行、窗口准备、成绩日志与退出 | [模组](../game_mcp/mod/README.md) |
-| `scripts/functional/` | 全科技下持续生产资源，复用成熟功能与多机算法 | [运行约定](../scripts/functional/README.md) |
+| `resource_farming/` | 全科技下持续生产资源，复用成熟功能与多机算法 | [运行约定](../resource_farming/README.md) |
 | `leaderboard/` | 排行榜脚本、按榜研究、生成规则、归档与成绩数据 | [排行榜](../leaderboard/README.md) |
 | `achievement/` | 全科技下完成一次成就任务后退出 | [成就脚本](../achievement/README.md) |
 | `references/` | 反编译、解锁、成就及外部研究来源 | [参考资料](../references/README.md) |
 | `docs/` | 项目结构、脚本验证与跨模块参考文档 | [文档索引](README.md) |
+| `typings/` | 游戏 API 声明及编辑器类型检查配置 | [类型检查](../typings/README.md) |
 
 ## 执行与数据流
 
@@ -21,25 +22,16 @@
 
 路径统一由`game_mcp/src/tfwr_orchestrator/config.py`推导。排行榜同步只读`leaderboard/scripts/`；公开成绩写`leaderboard/leaderboard_cache.json`，本地模拟及方向写`leaderboard/leaderboard_progress.json`。`leaderboard_cache.py`读取两份JSON，生成七列进度总表和公开来源快照两份Markdown，离线保留原抓取时间。账号最高取公开查询，仓库`lb_start.py`只记历史正式复跑。
 
-功能脚本按资源名或 `资源_机制.py` 命名，例如 `rice.py`、`bone_dinosaur.py`；排行榜脚本保留 `lb_` 前缀。功能初版以科技全解为前提，优先迁入用户已有功能脚本，没有对应实现时使用成熟多机排行榜算法。每个资源入口使用 `入口(target=-1)`：无参持续生产，有限目标由入口及子机按实际库存判断，正常结算后返回。`resources.py` 负责目标配置、材料补给和跨资源调用；`production.py` 提供库存判断与整次执行的Jump额度。保留原算法的并行、路径、同步与热路径。`mining.py` 只集中普通地形开采的共用函数。水、化肥自动获取，不设功能脚本。
+资源脚本按资源名或 `资源_机制.py` 命名，例如 `rice.py`、`bone_dinosaur.py`。每个文件自行分配地块、回收子机和处理所需的地下入口。`入口(target=-1)` 无参持续生产，有限目标按实际库存判断并在正常结算后返回。水和化肥由游戏自动补给。
 
-功能脚本不导入排行榜文件，来源、许可、材料和地图前提见[功能脚本](../scripts/functional/README.md)。全部入口满足[脚本准入](script-validation.md)，算法、实际窗口和完整周期结论归[速率与成就](script-rate-validation.md)。初版不扩低科技，模拟器仍可配置科技供重置及指定场景。现有自动同步只处理排行榜，功能部署也须遵守已有存档边界。
+资源入口独立运行，来源、许可、材料和地图前提见[资源脚本](../resource_farming/README.md)。全部入口满足[脚本准入](script-validation.md)，算法、实际窗口和完整周期结论归[速率与成就](script-rate-validation.md)。初版不扩低科技，模拟器仍可配置科技供重置及指定场景。现有自动同步只处理排行榜，功能部署也须遵守已有存档边界。
 
 接入固定生成的排行榜脚本，在 `leaderboard/research/<lb_xxx>/` 维护母版、生成器和 `*.codegen.json` 配方。配方保存选中参数和生成链指纹。母版、规则、配方及当前最好生成物一起入Git；可执行路径、游戏导入及部署入口保持现有结构，只手改母版及规则。未接入者直接维护现有脚本，目录按实际接入创建。完整步骤与重建要求归[母版与固定代码生成](../leaderboard/interpreter_cost_notes.md#母版与固定代码生成)。
 
 旧正式实现与未采用候选归`leaderboard/research/<lb_xxx>/history/`，`history_manifest.json`维护源码、原实验路径及提交映射。可从母版／转换器Git版本及参数复现的临时变体只保留淘汰结论，避免重复归档展开大文件；旧正式可执行版仍归档。归档不参与类型检查或部署扫描。同名单榜文档保留当前策略、淘汰表、版本演进和下一步四节。原始实验回执留 `.codex/`。
 
-## 命名迁移
-
-| 原目录 | 当前目录 |
-| --- | --- |
-| `mechanism_model/` | `local_simulator/` |
-| `tfwr_orchestrator/` | `game_mcp/` |
-| `oracle_runner_mod/` | `game_mcp/mod/` |
-| `references/leaderboard_scripts/*.py` | `leaderboard/scripts/` |
-| `references/leaderboard_scripts/*.md` | 共用文档归 `leaderboard/`，单榜策略归 `leaderboard/research/<lb_xxx>/README.md` |
-| `references/leaderboard_scripts/leaderboard_cache.json` | `leaderboard/leaderboard_cache.json` |
+## 本地入口
 
 使用当前目录中的命令与导入路径；默认脚本入口为 `dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll`，首次先构建对应项目。游戏控制内部Python包仍名为 `tfwr_orchestrator`，发行包与命令名保留。如果此前按旧目录做过可编辑安装，需要从仓库根目录执行 `python3 -m pip install -e game_mcp` 更新安装路径；直接运行 `game_mcp/tools/` 中的入口不需要这一步。已有C#动作项目、模组程序集名和插件ID保留；完整模拟器为独立的 `TFWRSimulator` 程序集。
 
-冻结的 `.codex/` 实验和历史附件保留原路径文本，需要复用时再迁移对应实验。项目不保留独立单元测试代码与测试项目；脚本主要通过本地模拟验证，机制与成绩按授权进行实机对照，工具代码变更使用静态检查及必要编译。
+冻结的 `.codex/` 实验和历史附件按原提交复现。项目不保留独立单元测试代码与测试项目；脚本主要通过本地模拟验证，机制与成绩按授权进行实机对照，工具代码变更使用静态检查及必要编译。
