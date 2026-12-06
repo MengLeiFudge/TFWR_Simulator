@@ -6,7 +6,7 @@
 | --- | --- |
 | `DecompiledSource/` | 游戏反编译源码及`source-manifest.json`来源清单 |
 | [unlocks/](unlocks/README.md) | 科技前置、费用和解锁事实快照 |
-| [achievements/steam-schinese.json](achievements/steam-schinese.json) | Steam官方中文成就名称、说明、API ID和来源时间；逐项入口映射归[成就目录](../scripts/achievement/README.md#完整成就映射) |
+| [achievements/steam-schinese.json](achievements/steam-schinese.json) | Steam官方中文成就名称、说明、API ID和来源时间；逐项入口映射归[成就目录](../achievement/README.md#完整成就映射) |
 | [leaderboard/leaderboard_cache.json](../leaderboard/leaderboard_cache.json) | 公开榜单、抓取时间、账号最高记录与查询状态 |
 | [leaderboard/status_snapshot.md](../leaderboard/status_snapshot.md) | 30榜公开#1／#3／#10或末名、人数、账号最高及排名，逐榜保留来源和查询时间 |
 | [按榜研究与历史](../leaderboard/research/) | 30榜旧正式版本与淘汰候选代码，按 `<lb_xxx>/history/` 独立存放，隔离类型检查和存档同步 |

@@ -1,6 +1,6 @@
 # 功能算法、速率与成就条件
 
-当前20项功能入口的产出表归[功能脚本](../scripts/functional/README.md#当前产出速率)，24个专用成就入口的时长归[成就脚本](../scripts/achievement/README.md#成就与运行时间)，111项官方名称与入口映射归[完整成就映射](../scripts/achievement/README.md#完整成就映射)。本页保存采用机制、对照结论和适用边界，不另建单次验证MD／JSON。
+当前20项功能入口的产出表归[功能脚本](../scripts/functional/README.md#当前产出速率)，24个专用成就入口的时长归[成就脚本](../achievement/README.md#成就与运行时间)，111项官方名称与入口映射归[完整成就映射](../achievement/README.md#完整成就映射)。本页保存采用机制、对照结论和适用边界，不另建单次验证MD／JSON。
 
 ## 条件与口径
 
@@ -66,7 +66,7 @@
 
 ## 成就条件
 
-Steam官方简体中文schema共111项：29项专用成就对应24入口，76项常规复用，2项排行榜复用，4项手动科技／UI。官方名称、说明、API ID与来源保存在[原始schema](../references/achievements/steam-schinese.json)，分类与入口保存在[成就目录](../scripts/achievement/README.md#完整成就映射)。
+Steam官方简体中文schema共111项：29项专用成就对应24入口，76项常规复用，2项排行榜复用，4项手动科技／UI。官方名称、说明、API ID与来源保存在[原始schema](../references/achievements/steam-schinese.json)，分类与入口保存在[成就目录](../achievement/README.md#完整成就映射)。
 
 | 边界 | 原版条件与已有本地证据 |
 | --- | --- |

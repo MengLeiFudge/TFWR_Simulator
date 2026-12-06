@@ -9,7 +9,7 @@
 | `game_mcp/mod/` | 游戏内请求状态机、脚本运行、窗口准备、成绩日志与退出 | [模组](../game_mcp/mod/README.md) |
 | `scripts/functional/` | 全科技下持续生产资源，复用成熟功能与多机算法 | [运行约定](../scripts/functional/README.md) |
 | `leaderboard/` | 排行榜脚本、按榜研究、生成规则、归档与成绩数据 | [排行榜](../leaderboard/README.md) |
-| `scripts/achievement/` | 全科技下完成一次成就任务后退出 | [成就脚本](../scripts/achievement/README.md) |
+| `achievement/` | 全科技下完成一次成就任务后退出 | [成就脚本](../achievement/README.md) |
 | `references/` | 反编译、解锁、成就及外部研究来源 | [参考资料](../references/README.md) |
 | `docs/` | 项目结构、脚本验证与跨模块参考文档 | [文档索引](README.md) |
 
