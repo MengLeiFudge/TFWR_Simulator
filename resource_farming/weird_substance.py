@@ -1,127 +1,79 @@
 from __builtins__ import *
+# 分区种树，留白保留自然长草。树请求的伴生物恰好是留白处的草时，
+# 先施肥感染，再收割，就能把一部分加成后的木材转成怪异物质。
 
 
-def weird_substance(target=-1):
-    # 苗圃只清理一次；每轮回收工人后保留未收获的合格伴生树。
-    if not active(Items.Weird_Substance, target):
-        return
-    size = get_world_size()
-    if size == 1:
-        clear()
-        while active(Items.Weird_Substance, target):
-            if not can_harvest():
-                do_a_flip()
-                continue
-            if not use_item(Items.Fertilizer):
-                quick_print("肥料不足，停止怪异物质生产。")
-                return
-            harvest()
-        return
-    workers = min(max_drones(), (size // 2) ** 2)
-    deadline = get_time() + 700
-    while num_items(Items.Fertilizer) < workers:
-        if get_time() > deadline:
-            quick_print("nursery_failed", "fertilizer_reserve", workers)
-            return
-        do_a_flip()
+def weird_substance():
+    set_world_size(0)
     clear()
-    while active(Items.Weird_Substance, target):
-        began = get_time()
-        before = num_items(Items.Weird_Substance)
-        deadline = began + 60
+    size = get_world_size()
+    if num_items(Items.Fertilizer) < 1:
+        quick_print("怪异物质：请准备肥料。")
+        return
+    width = (size + 1) // 2
+    workers = min(max_drones(), width * width)
+    while num_items(Items.Fertilizer) > 0:
         handles = []
-        results = []
-        ok = True
-        for worker in range(workers - 1):
-            handle = spawn_drone(nursery_produce_strip, worker, workers, size, target, deadline)
+        healthy = True
+        for worker in range(1, workers):
+            handle = spawn_drone(infect_strip, worker, workers, size, width)
             if handle == None:
-                ok = False
+                healthy = False
                 break
             handles.append(handle)
-        if ok:
-            results.append(nursery_produce_strip(workers - 1, workers, size, target, deadline))
+        if not infect_strip(0, workers, size, width):
+            healthy = False
         for handle in handles:
-            results.append(wait_for(handle))
-        for result in results:
-            if not result:
-                ok = False
-        quick_print("nursery_cycle", ok, began, get_time(), num_items(Items.Weird_Substance) - before)
-        if not ok:
-            return
+            if not wait_for(handle):
+                healthy = False
+        if not healthy:
+            if num_items(Items.Fertilizer) > 0:
+                quick_print("怪异物质：施肥或收割失败。")
+                return
+            break
+    quick_print("怪异物质：肥料用完。")
 
 
-def nursery_produce_strip(worker, workers, size, target, deadline):
-    # 树位按连续片段分工，32田时每机负责半行8棵树；奇数坐标仍保留Grass。
-    anchors = []
-    width = size // 2
+def infect_strip(worker, workers, size, width):
     count = width * width
+    if size % 2 != 0 and size > 1:
+        # 奇数边长两端在地表相接，末行末列留草，避免首末两棵树相邻。
+        count = (width - 1) ** 2
+    row_width = width
+    if size % 2 != 0 and size > 1:
+        row_width -= 1
     for slot in range(worker * count // workers, (worker + 1) * count // workers):
-        anchors.append((2 * (slot % width), 2 * (slot // width)))
-    index = 0
-    step = 1
-    while active(Items.Weird_Substance, target) and get_time() < deadline:
-        x, y = anchors[index]
-        nursery_move_to(x, y, size)
-        matched = False
-        if get_entity_type() == Entities.Tree:
-            kind, position = get_companion()
-            px, py = position
-            matched = kind == Entities.Grass and (px % 2 != 0 or py % 2 != 0)
-            if matched and can_harvest():
-                if not use_item(Items.Fertilizer) or not harvest():
-                    quick_print("nursery_failed", "infect_or_harvest", worker)
-                    return False
-                matched = False
-                if not active(Items.Weird_Substance, target):
-                    return True
-            elif not matched:
-                if not harvest():
-                    return False
-        if not matched:
-            for attempt in range(128):
-                if get_time() >= deadline:
-                    return True
+        if num_items(Items.Fertilizer) < 1:
+            return False
+        move_to(2 * (slot % row_width), 2 * (slot // row_width), size)
+        if get_entity_type() == Entities.Tree and can_harvest():
+            if not use_item(Items.Fertilizer) or not harvest():
+                return False
+        if get_entity_type() != Entities.Tree:
+            # 先留住自然草地上的伴生请求；抽不到也保留最后一棵树正常生产。
+            for attempt in range(12):
+                if get_entity_type() != None:
+                    harvest()
                 if not plant(Entities.Tree):
                     return False
-                kind, position = get_companion()
-                px, py = position
-                if kind == Entities.Grass and (px % 2 != 0 or py % 2 != 0):
-                    matched = True
-                    break
-                harvest()
-            if not matched:
-                quick_print("nursery_failed", "companion", worker)
-                return False
+                companion = get_companion()
+                if companion != None and companion[0] == Entities.Grass:
+                    x, y = companion[1]
+                    if x % 2 != 0 or y % 2 != 0 or x >= 2 * row_width or y >= 2 * row_width:
+                        break
         if get_water() < 0.5 and num_items(Items.Water) >= 2:
             use_item(Items.Water, 2)
-        # 往返经过同一片段，避免半行末端每次绕回起点。
-        if len(anchors) > 1:
-            if index + step < 0 or index + step >= len(anchors):
-                step = -step
-            index += step
     return True
 
 
-def nursery_move_to(x, y, size):
-    dx = (x - get_pos_x()) % size
-    dy = (y - get_pos_y()) % size
-    direction = East
-    if dx > size // 2:
-        direction = West
-        dx = size - dx
-    for _ in range(dx):
-        move(direction)
-    direction = North
-    if dy > size // 2:
-        direction = South
-        dy = size - dy
-    for _ in range(dy):
-        move(direction)
-
-
-
-def active(item, target):
-    return target == -1 or num_items(item) < target
+def move_to(x, y, size):
+    for delta, forward, backward in [((x - get_pos_x()) % size, East, West), ((y - get_pos_y()) % size, North, South)]:
+        if delta <= size // 2:
+            for _ in range(delta):
+                move(forward)
+        else:
+            for _ in range(size - delta):
+                move(backward)
 
 
 if __name__ == "__main__":

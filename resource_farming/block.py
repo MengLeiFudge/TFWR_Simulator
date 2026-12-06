@@ -1,33 +1,44 @@
 from __builtins__ import *
 
-# 五个普通岩层入口沿用同一策略：单机连续深钻，按目标资源的入库量停止。
+# 建材深钻：唯一爆破钻连续向下爆破，全程只占一台无人机和一份一份的炸药。
+# 采矿大师按 60 游戏秒滑动窗口核对实际 Block 净增，达到 1000000 才报告数量条件。
 ACHIEVEMENT_SECONDS = 60
 ACHIEVEMENT_BLOCKS = 1000000
 SAMPLE_INTERVAL = 16
 
 
-# 保留库存目标与持续入口；只占用一台无人机和唯一爆破钻，按固定间隔核对库存。
-def block(target=-1):
-    if not active(Items.Block, target):
-        return True
-    if num_drones() != 1:
-        quick_print("建材采集需要独立启动，请先等待其他无人机结束。")
+def block():
+    set_world_size(0)
+    clear()
+    if num_unlocked(Unlocks.Dynamite) < 1 or num_unlocked(Unlocks.Jump) < 1:
+        quick_print("建材深钻需要先解锁炸药与爆破跳转，停止。")
         return False
+    if num_unlocked(Unlocks.Explosive_Drill) < 1:
+        quick_print("建材深钻需要爆炸钻，停止。")
+        return False
+    if num_drones() != 1:
+        quick_print("建材深钻只占一台无人机，请等其它无人机结束后再启动。")
+        return False
+    if num_items(Items.Dynamite) < 1:
+        quick_print("建材深钻：请准备炸药。")
+        return
+    # 清场后记录初始库存，窗口计入首次跃层和挖掘。
     window = [(get_time(), num_items(Items.Block))]
     head = 0
     marked = False
-    clear()
     change_hat(Hats.Explosive_Drill)
     jump(Unlocks.Dynamite)
     steps = 0
     while True:
-        if target != -1 and steps % SAMPLE_INTERVAL == 0 and not active(Items.Block, target):
-            return True
         if steps % SAMPLE_INTERVAL == 0 and get_hardness() >= 10000000:
-            quick_print("建材深钻到达不可挖层，停止：z", get_pos_z())
+            quick_print("建材深钻到达不可挖层，停止：z", get_pos_z(), "Block", num_items(Items.Block))
             return False
-        if num_items(Items.Dynamite) < 1 or not dig():
-            quick_print("建材深钻失败或炸药不足，停止：z", get_pos_z())
+        # 原版炸药为 0 时仍可能普通手挖成功，不能把这种返回当持续爆破。
+        if num_items(Items.Dynamite) < 1:
+            quick_print("建材深钻炸药耗尽，停止：z", get_pos_z(), "Block", num_items(Items.Block))
+            return False
+        if not dig():
+            quick_print("建材深钻挖掘失败，停止：z", get_pos_z(), "Block", num_items(Items.Block))
             return False
         steps += 1
         if steps % SAMPLE_INTERVAL != 0:
@@ -47,9 +58,6 @@ def block(target=-1):
         if head >= 1024:
             window = window[head:]
             head = 0
-
-def active(item, target):
-    return target == -1 or num_items(item) < target
 
 
 if __name__ == "__main__":

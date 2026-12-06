@@ -2,37 +2,19 @@ from __builtins__ import *
 # 普通田单塔持续修补；施工组织来自lb_pyramids.py。
 
 
-# 库存目标与 Jump 额度由本文件维护，入口不依赖其他脚本。
-JUMP_USED = False
-
-
-# 在可正常结算的位置检查最终库存；-1 表示持续生产。
-def active(item, target):
-    return target == -1 or num_items(item) < target
-
-
-# Jump 每次执行只能成功一次；本文件独立记录，重复调用直接跳过。
-def jump_once(unlock):
-    global JUMP_USED
-    if JUMP_USED:
-        return
-    jump(unlock)
-    JUMP_USED = True
-
-
-def power_pyramids(target=-1):
-    if not active(Items.Power, target):
-        return
+def power_pyramids():
+    set_world_size(0)
+    clear()
     if get_world_size() < 6:
-        # 原生最小金字塔底边5格，6格田才放得下；先放大再跳，避免跳进放不下塔的田。
-        set_world_size(6)
-        if get_world_size() < 6:
-            quick_print("金字塔需要至少 6 格田边。")
-            return
-    jump_once(Unlocks.Pyramid)
+        quick_print("金字塔需要至少 6 格田边。")
+        return
+    if num_unlocked(Unlocks.Pyramid) < 1 or num_unlocked(Unlocks.Jump) < 1:
+        quick_print("金字塔：请先解锁金字塔和跃层。")
+        return
+    jump(Unlocks.Pyramid)
     first = True
     cycle = -1
-    while active(Items.Power, target):
+    while True:
         cycle += 1
         if first:
             first = False
@@ -87,7 +69,8 @@ def power_pyramids(target=-1):
                 needed += top - z
         counted = get_time()
         if not pyramid_materials(bounds, needed):
-            continue
+            quick_print("金字塔：建材不足，停止修补。")
+            return
         if not pyramid_repair(jobs, bounds, height):
             quick_print("pyramids_failed", "repair", cycle)
             return

@@ -1,409 +1,279 @@
 from __builtins__ import *
-# 全科技功能初版；仅依赖内置接口，按世界大小与无人机数动态选择迷宫布局。
-# 固定32×32全科技布局来源 lb_maze.py，本地对照见docs/script-rate-validation.md。
-# 算法来源：zzlg-git/TheFarmerWasReplaced_Maze_1min28s，commit e5d5e2d9c8df5c22fee0c1c591d70bd69d4a6629。
-# 保留32座小迷宫、出发点探墙与增量路由；许可信息见leaderboard/research/lb_maze/README.md。
+# 基于 leaderboard/research/lb_maze/history/20261027_v09_2m07.169s_efc2b6b5.py：
+# 整田建宫 → 多路探图并补齐 → 树上选驻点 → 互斥分区搬箱 → 收宫重建。
 
-# 32×32固定布局的参照尺寸与无人机数；其余尺寸按实际世界与max_drones动态分区。
-WORLD = 32
-DRONES = 32
-REUSE_LIMIT = 300
-
-# 方向编号：0北、1东、2南、3西；BACK给出反向编号。
-DIRS = [North, East, South, West]
+DIRECTIONS = [North, East, South, West]
+OFFSETS = [(0, 1), (1, 0), (0, -1), (-1, 0)]
 BACK = [2, 3, 0, 1]
-MULT = 2 ** (num_unlocked(Unlocks.Mazes) - 1)
 
 
-def active(item, target):
-	# 目标为负表示持续生产；非负表示补到至少该库存。
-	return target < 0 or num_items(item) < target
+def gold_maze():
+    set_world_size(0)
+    clear()
+    size = get_world_size()
+    level = num_unlocked(Unlocks.Mazes)
+    if level < 1 or size < 2:
+        quick_print("迷宫：需要至少 2 格田边，并解锁迷宫科技。")
+        return
+    cost = size * 2 ** (level - 1)
+    workers = min(max_drones(), size * size)
+    home = ((size - 1) // 2, (size - 1) // 2)
+    while num_items(Items.Weird_Substance) >= cost:
+        if not maze_round(size, home, cost, workers):
+            return
+    quick_print("迷宫：怪异物质不足，下一座需要", cost)
 
 
-# ---------- 1. 开放地面移动与固定排布 ----------
+def maze_round(size, home, cost, workers):
+    edges = {}
+    for y in range(size):
+        for x in range(size):
+            edges[(x, y)] = {}
+    walk_open(home, size)
+    if not plant(Entities.Bush) or not use_item(Items.Weird_Substance, cost):
+        quick_print("迷宫：建宫失败。")
+        return False
+    quick_print("迷宫：开新宫", size, get_time())
 
-def gold_maze(target=-1):
-	# 目标为负表示持续产金，非负表示补到至少该库存。
-	if not active(Items.Gold, target):
-		return
-	world = get_world_size()
-	# 动态布局：每座迷宫分给一台无人机，互不重叠，且每座只结算自己的宝藏。
-	jobs = select_jobs(world, max_drones())
-	stock = num_items(Items.Weird_Substance)
-	if stock < 2 * len(jobs) + jobs[0][0] * MULT:
-		quick_print("怪异物质不足，无法启动迷宫。")
-		return
-	clear()
-	deploy(jobs, stock, target, len(jobs))
+    # 每台探路机从建宫点沿树的一条分支向前；主机把实际走通的边合并后再补图。
+    handles = []
+    for direction in range(4):
+        if len(handles) < workers - 1 and can_move(DIRECTIONS[direction]):
+            handle = spawn_drone(explore_branch, direction, size)
+            if handle != None:
+                handles.append(handle)
+    for handle in handles:
+        for cell, next_cell, direction in wait_for(handle):
+            connect(edges, cell, next_cell, direction)
+    parent, order = complete_map(edges, home)
+    if len(order) != size * size:
+        quick_print("迷宫：探图不完整，已确认格数", len(order))
+        return False
 
-def go_empty(tx, ty, world):
-	# 仅用于所有迷宫生成前。利用农场环绕，分别走较短的横、纵位移。
-	dx = (tx - get_pos_x()) % world
-	if dx <= world // 2:
-		for _ in range(dx):
-			move(East)
-	else:
-		for _ in range(world - dx):
-			move(West)
-	dy = (ty - get_pos_y()) % world
-	if dy <= world // 2:
-		for _ in range(dy):
-			move(North)
-	else:
-		for _ in range(world - dy):
-			move(South)
-
-
-def go_home(cx, cy):
-	# 仅在本宫已经harvest消失后调用；路线留在原方块内部，不环绕穿过邻宫。
-	while get_pos_x() < cx:
-		move(East)
-	while get_pos_x() > cx:
-		move(West)
-	while get_pos_y() < cy:
-		move(North)
-	while get_pos_y() > cy:
-		move(South)
-
-
-def make_jobs():
-	# 记录格式：(边长, 固定生成中心x, 固定生成中心y)。
-	# 20座5x5 + 6座6x6 + 6座7x7。覆盖1010格；不一定是全局最优布局。
-	jobs = []
-	for y in range(2):
-		for x in range(5):
-			jobs.append((5, 2 + 5 * x, 2 + 5 * y))
-			jobs.append((5, 9 + 5 * x, 24 + 5 * y))
-	for y in range(2):
-		for x in range(3):
-			jobs.append((6, 10 + 6 * x, 13 + 6 * y))
-	for y in range(3):
-		jobs.append((7, 3, 14 + 7 * y))
-		jobs.append((7, 28, 4 + 7 * y))
-	return jobs
+    centers = k_centers(edges, parent, order, workers)
+    owned_sets, routes = assign_regions(edges, centers)
+    handles = []
+    for i in range(1, len(centers)):
+        handle = spawn_drone(guard_region, cost, path_from_home(parent, centers[i]), owned_sets[i], routes[i])
+        if handle == None:
+            quick_print("迷宫：驻守机位不足。")
+            # 仍由主机接管未派出的格，已经派出的区域保持互斥。
+            for j in range(i, len(centers)):
+                for cell in owned_sets[j]:
+                    owned_sets[0].add(cell)
+                    routes[0][cell] = route_between(parent, centers[0], cell)
+            break
+        handles.append(handle)
+    quick_print("迷宫：探图格数", len(order), "驻守机数", len(handles) + 1)
+    ok = guard_region(cost, path_from_home(parent, centers[0]), owned_sets[0], routes[0])
+    for handle in handles:
+        if wait_for(handle):
+            ok = True
+    return ok
 
 
-def select_jobs(world, drones):
-	# 32×32全科技沿用已验证的32宫固定布局。
-	if world == WORLD and drones >= DRONES:
-		return make_jobs()
-	if world < 3:
-		return [(world, world // 2, world // 2)]
-	# 其余尺寸在互不重叠的n×n（n≥3）方块中取覆盖最多的一种，数量受max_drones限制。
-	best_count = 0
-	best_side = 3
-	best_area = 0
-	side = 3
-	# 全点对路由只用于小迷宫，单机大田也限制建图规模。
-	while side <= min(8, world):
-		count = (world // side) * (world // side)
-		if count > drones:
-			count = drones
-		area = count * side * side
-		if area > best_area or (area == best_area and count > best_count):
-			best_area = area
-			best_count = count
-			best_side = side
-		side += 1
-	# 方块中心按边长规整排布，保证整块落在田内且不跨邻宫。
-	per_axis = world // best_side
-	jobs = []
-	for y in range(per_axis):
-		for x in range(per_axis):
-			jobs.append((best_side, best_side // 2 + best_side * x, best_side // 2 + best_side * y))
-			if len(jobs) >= best_count:
-				return jobs
-	return jobs
+def walk_open(goal, size):
+    for delta, forward, backward in [((goal[0] - get_pos_x()) % size, East, West), ((goal[1] - get_pos_y()) % size, North, South)]:
+        if delta <= size // 2:
+            for _ in range(delta):
+                move(forward)
+        else:
+            for _ in range(size - delta):
+                move(backward)
 
 
-# ---------- 2. 几何邻接与每代一次的DFS建图 ----------
-
-def geometry(n):
-	# 本地格号 p=y*n+x；grid[p][方向]是几何邻居，-1表示本宫边界。
-	# 几何表。
-	grid = []
-	for y in range(n):
-		for x in range(n):
-			p = y * n + x
-			row = [-1, -1, -1, -1]
-			if y < n - 1:
-				row[0] = p + n
-			if x < n - 1:
-				row[1] = p + 1
-			if y > 0:
-				row[2] = p - n
-			if x > 0:
-				row[3] = p - 1
-			grid.append(row)
-	return grid
+def position():
+    return (get_pos_x(), get_pos_y())
 
 
-def explore(n, grid, home):
-	# links记录实测通路；graph供DFS选择未访问的邻居，建图后不再返回。
-	# walls记录当时仍有墙的方向；以后可能从两端之一发现该墙已经消失。
-	count = n * n
-	links = []
-	graph = []
-	walls = []
-	seen = []
-	parent = []
-	up_hop = []
-	down_hop = []
-	for _ in range(count):
-		links.append([-1, -1, -1, -1])
-		graph.append([])
-		walls.append([])
-		seen.append(False)
-		parent.append(-1)
-		up_hop.append(None)
-		down_hop.append(None)
-
-	# order是父节点先于子节点的顺序；trail记录真正走过的DFS回退方向。
-	order = []
-	trail = []
-	p = home
-	visited = 0
-	while True:
-		if not seen[p]:
-			# 首次进入格子时探测可走方向。
-			seen[p] = True
-			visited += 1
-			order.append(p)
-			for d in range(4):
-				q = grid[p][d]
-				# 边界不能跨；已从另一端记下的通路不用重复探测。
-				if q == -1 or links[p][d] != -1:
-					continue
-				if can_move(DIRS[d]):
-					back = BACK[d]
-					links[p][d] = q
-					links[q][back] = p
-					graph[p].append((q, d))
-					graph[q].append((p, back))
-				else:
-					walls[p].append(d)
-			if visited == count:
-				break
-
-		choice = -1
-		next_p = -1
-		for q, d in graph[p]:
-			if not seen[q]:
-				choice = d
-				next_p = q
-				break
-		if choice != -1:
-			move(DIRS[choice])
-			parent[next_p] = p
-			up_hop[next_p] = (p, DIRS[BACK[choice]])
-			down_hop[next_p] = (next_p, DIRS[choice])
-			trail.append(BACK[choice])
-			p = next_p
-		else:
-			# 连通树、尚有未访问节点：必然还有可以回退的祖先。
-			d = trail.pop()
-			move(DIRS[d])
-			p = grid[p][d]
-
-	# 初始根parent=-1；up_hop是往父节点走的指令，down_hop是相反指令。
-	tree = (parent, up_hop, down_hop, order)
-	return (p, links, walls, tree)
+def neighbor(cell, direction):
+    dx, dy = OFFSETS[direction]
+    return (cell[0] + dx, cell[1] + dy)
 
 
-# ---------- 3. 全点对路由初始化与单条新边的增量更新 ----------
-
-def build_all_routes(tree, blank):
-	# rows[目标][0][起点] = 最短距离。
-	# rows[目标][1][起点] = (下一格, 游戏方向对象)。注意第一维是“目标”。
-	parent, up_hop, down_hop, order = tree
-	rows = []
-	for goal in range(len(blank)):
-		dist = list(blank)
-		hop = list(up_hop)
-		dist[goal] = 0
-		hop[goal] = None
-		rows.append([dist, hop])
-	# 每加入一个叶节点，只算它与已加入节点的无序点对，并填写双向首步。
-	visited = []
-	for v in order:
-		p = parent[v]
-		if p != -1:
-			dist_v, toward_v = rows[v]
-			parent_hop = rows[p][1]
-			up = up_hop[v]
-			down = down_hop[v]
-			for u in visited:
-				dist_u, toward_u = rows[u]
-				distance = dist_u[p] + 1
-				dist_u[v] = distance
-				toward_u[v] = up
-				dist_v[u] = distance
-				if u == p:
-					toward_v[u] = down
-				else:
-					toward_v[u] = parent_hop[u]
-		visited.append(v)
-	return rows
+def explore_branch(direction, size):
+    paths = []
+    # 初始迷宫是树。探路的每一步排除原路，走到叶子为止，同时记下路口的其他开放边。
+    for _ in range(size * size):
+        cell = position()
+        if not move(DIRECTIONS[direction]):
+            break
+        next_cell = position()
+        paths.append((cell, next_cell, direction))
+        first = -1
+        for d in range(4):
+            if d != BACK[direction] and can_move(DIRECTIONS[d]):
+                paths.append((next_cell, neighbor(next_cell, d), d))
+                if first < 0:
+                    first = d
+        if first < 0:
+            break
+        direction = first
+    return paths
 
 
-def add_route_edge(rows, a, b, hop_ab, hop_ba):
-	# 已知图刚新增一条无向单位边a--b。
-	# 新最短路只能是：旧路、经a->b、经b->a。无需重新跑BFS。
-	da, ha = rows[a]
-	db, hb = rows[b]
-	left = []
-	right = []
-
-	# 必须先冻结两侧距离与首步，再开始修改rows。
-	# left: D(u,a)+1 < D(u,b)；right: D(v,b)+1 < D(v,a)。
-	# 只有左右两组之间的点对可能变短；快照里仅一侧加1，代表新边长度。
-	for u in range(len(rows)):
-		x = da[u]
-		y = db[u]
-		if x + 1 < y:
-			next_hop = ha[u]
-			if u == a:
-				next_hop = hop_ab
-			left.append((u, x + 1, next_hop, rows[u]))
-		elif y + 1 < x:
-			next_hop = hb[u]
-			if u == b:
-				next_hop = hop_ba
-			right.append((u, y, next_hop, rows[u]))
-
-	# 把较小集合放外层；x+y仍然只包含一次新边长度，互换不改变计算。
-	if len(left) > len(right):
-		left, right = right, left
-	for u, x, hop_u, row_u in left:
-		dist_u, toward_u = row_u
-		for v, y, hop_v, row_v in right:
-			candidate = x + y
-			# 这是算法条件：只更新严格更短的路线，等长时保留原首步。
-			if candidate < dist_u[v]:
-				dist_u[v] = candidate
-				# row_u的目标是u，因此起点v应采用hop_v，而不是hop_u。
-				toward_u[v] = hop_v
-				dist_v, toward_v = row_v
-				dist_v[u] = candidate
-				toward_v[u] = hop_u
+def connect(edges, cell, next_cell, direction):
+    edges[cell][next_cell] = direction
+    edges[next_cell][cell] = BACK[direction]
 
 
-# ---------- 4. 出发点探墙与单宫收割 ----------
-
-def scan_departure(p, links, walls, grid, routes):
-	# 固定原SENSOR_MODE=1：只在上一箱位置、下一次出发前检查原来的墙。
-	# 发现一条边便完整更新路由表。
-	remaining = []
-	for side in walls[p]:
-		# 同一条墙可能早已从另一端发现，必须去重。
-		if links[p][side] != -1:
-			continue
-		if can_move(DIRS[side]):
-			q = grid[p][side]
-			back = BACK[side]
-			links[p][side] = q
-			links[q][back] = p
-			add_route_edge(routes, p, q, (q, DIRS[side]), (p, DIRS[back]))
-		else:
-			remaining.append(side)
-	walls[p] = remaining
-
-
-def solve_one(n, bx, by, grid, mapped, blank, target):
-	p, links, walls, tree = mapped
-	cost = n * MULT
-	routes = build_all_routes(tree, blank)
-	relocations = 0
-	while True:
-		# 一机一宫；measure一定返回本宫当前宝箱坐标。
-		t = measure()
-		goal = (t[1] - by) * n + t[0] - bx  # ty: ignore[not-subscriptable]  本机始终处于独占迷宫，measure返回坐标。
-		if p != goal:
-			# 第一次搬箱前还没有开新墙，不重复扫描刚建图时测过的墙。
-			if relocations > 0 and len(walls[p]) > 0:
-				scan_departure(p, links, walls, grid, routes)
-			dist, hop = routes[goal]
-			# 沿已确认的路线移动；不查实体、不重复核对坐标、不检查move返回值。
-			for _ in range(dist[p]):
-				p, direction = hop[p]
-				move(direction)
-
-		# 停止时先走到当前箱子并正常收宫；不留下未结算迷宫。
-		if relocations >= REUSE_LIMIT or not active(Items.Gold, target) or num_items(Items.Weird_Substance) < cost:
-			# 达标、达到复用上限或材料不足时，正常 harvest 一次使本宫消失。
-			harvest()
-			return relocations + 1
-		if not use_item(Items.Weird_Substance, cost):
-			harvest()
-			return relocations + 1
-		relocations += 1
-	return relocations
+def complete_map(edges, home):
+    # 沿归档的补图思路：已确认的双向边直接用，其余边在现场 can_move 验证。
+    # 深度优先扫描后回到建宫点；之后按 BFS 顺序从最深叶子挑驻点。
+    seen = {home}
+    stack = [(home, -1, 0)]
+    while stack:
+        cell, back, direction = stack[-1]
+        if direction == 4:
+            stack.pop()
+            if back >= 0:
+                move(DIRECTIONS[back])
+            continue
+        stack[-1] = (cell, back, direction + 1)
+        next_cell = neighbor(cell, direction)
+        if next_cell not in edges or next_cell in seen:
+            continue
+        if next_cell not in edges[cell] and not can_move(DIRECTIONS[direction]):
+            continue
+        if not move(DIRECTIONS[direction]):
+            continue
+        connect(edges, cell, next_cell, direction)
+        seen.add(next_cell)
+        stack.append((next_cell, BACK[direction], 0))
+    order = [home]
+    parent = {home: None}
+    for cell in order:
+        for next_cell in edges[cell]:
+            if next_cell not in parent:
+                parent[next_cell] = (cell, edges[cell][next_cell])
+                order.append(next_cell)
+    return parent, order
 
 
-# ---------- 5. 每台机的生命周期与全场部署屏障 ----------
-
-def worker(job, start_stock, target, count):
-	n, cx, cy = job
-	generations = 0
-	boxes = 0
-	go_empty(cx, cy, get_world_size())
-	grid = geometry(n)
-	blank = []
-	for _ in range(n * n):
-		blank.append(-1)
-	half = n // 2
-	home = half * n + half
-	bx = cx - half
-	by = cy - half
-
-	# 正常初始化：中心若尚无自动生长的草，就主动种一株作为登记载体。
-	if get_entity_type() == None:
-		plant(Entities.Grass)
-	# 32台各用两次WS：感染再恢复。全场合计消耗64，构成到位计数。
-	for _ in range(2):
-		use_item(Items.Weird_Substance, 1)
-	while num_items(Items.Weird_Substance) > start_stock - 2 * count and active(Items.Gold, target):
-		change_hat(Hats.Straw_Hat)
-
-	while active(Items.Gold, target) and num_items(Items.Weird_Substance) >= n * MULT:
-		go_home(cx, cy)
-		# 普通场地清理：有草才收，没有植物就直接种灌木。
-		if get_entity_type() != None:
-			harvest()
-		plant(Entities.Bush)
-		if not use_item(Items.Weird_Substance, n * MULT):
-			break
-		mapped = explore(n, grid, home)
-		generations += 1
-		boxes += solve_one(n, bx, by, grid, mapped, blank, target)
-		# 完整收掉本宫后才进入下一代；下次go_home仍然回同一个固定中心。
-	return (n, generations, boxes)
+def cover_tree(edges, parent, order, radius, workers):
+    covered = set()
+    centers = []
+    for i in range(len(order) - 1, -1, -1):
+        center = order[i]
+        if center in covered:
+            continue
+        for _ in range(radius):
+            if parent[center] == None:
+                break
+            center = parent[center][0]
+        centers.append(center)
+        if len(centers) > workers:
+            return centers
+        queue = [(center, 0)]
+        seen = {center}
+        for cell, depth in queue:
+            covered.add(cell)
+            if depth < radius:
+                for next_cell in edges[cell]:
+                    if next_cell not in seen:
+                        seen.add(next_cell)
+                        queue.append((next_cell, depth + 1))
+    return centers
 
 
-def deploy(jobs, start_stock, target, count):
-	# 二叉分发：每个参与分发的无人机最终也负责一个任务。
-	# 32个任务恰好需要31次spawn。
-	handles = []
-	while len(jobs) > 1:
-		middle = len(jobs) // 2
-		left = []
-		right = []
-		for i in range(middle):
-			left.append(jobs[i])
-		for i in range(middle, len(jobs)):
-			right.append(jobs[i])
-		h = spawn_drone(deploy, right, start_stock, target, count)
-		handles.append(h)
-		jobs = left
-	records = [worker(jobs[0], start_stock, target, count)]
-	# 主机完成本宫任务后仍要等后代退出，不让旧无人机残留到下一次运行。
-	for h in handles:
-		batch = wait_for(h)
-		for rec in batch:
-			records.append(rec)
-	return records
+def k_centers(edges, parent, order, workers):
+    # 二分能用现有机位覆盖整棵树的最小半径；从最深未覆盖格向根走半径步选驻点。
+    if workers == 1:
+        return [order[0]]
+    lo = 0
+    hi = len(order) - 1
+    while lo < hi:
+        radius = (lo + hi) // 2
+        if len(cover_tree(edges, parent, order, radius, workers)) <= workers:
+            hi = radius
+        else:
+            lo = radius + 1
+    return cover_tree(edges, parent, order, lo, workers)
 
+
+def assign_regions(edges, centers):
+    # 所有驻点同时向外扩展，每格只认第一个到达的驻点。去程和回程由同一棵分区子树产生。
+    owners = {}
+    owned_sets = []
+    routes = []
+    queue = []
+    for i in range(len(centers)):
+        cell = centers[i]
+        owners[cell] = i
+        owned_sets.append({cell})
+        routes.append({cell: ([], [])})
+        queue.append(cell)
+    for cell in queue:
+        i = owners[cell]
+        forward, backward = routes[i][cell]
+        for next_cell in edges[cell]:
+            if next_cell not in owners:
+                direction = edges[cell][next_cell]
+                owners[next_cell] = i
+                owned_sets[i].add(next_cell)
+                routes[i][next_cell] = (forward + [direction], [BACK[direction]] + backward)
+                queue.append(next_cell)
+    return owned_sets, routes
+
+
+def path_from_home(parent, cell):
+    path = []
+    while parent[cell] != None:
+        cell, direction = parent[cell]
+        path = [direction] + path
+    return path
+
+
+def route_between(parent, station, cell):
+    forward = path_from_home(parent, cell)
+    station_path = path_from_home(parent, station)
+    backward = []
+    for direction in station_path:
+        backward = [BACK[direction]] + backward
+    reverse_forward = []
+    for direction in forward:
+        reverse_forward = [BACK[direction]] + reverse_forward
+    return (backward + forward, reverse_forward + station_path)
+
+
+def follow(path):
+    for direction in path:
+        if not move(DIRECTIONS[direction]):
+            return False
+    return True
+
+
+def guard_region(cost, station_path, owned_set, routes):
+    follow(station_path)
+    while True:
+        treasure = measure()
+        if treasure == None:
+            return True
+        if treasure not in owned_set:
+            # 换帽花 200 tick，等负责机把宝藏移走。
+            change_hat(Hats.Straw_Hat)
+            continue
+        forward, backward = routes[treasure]
+        if not follow(forward):
+            return measure() == None
+        # 宝藏搬走后原格变回树篱。结算中的宝藏先等一档，回驻点再读新落点。
+        if get_entity_type() != Entities.Treasure or not can_harvest():
+            change_hat(Hats.Straw_Hat)
+            if not follow(backward):
+                return measure() == None
+            continue
+        reserve = num_items(Items.Weird_Substance)
+        if reserve < cost or not use_item(Items.Weird_Substance, cost):
+            if not harvest():
+                return False
+            if reserve >= cost:
+                quick_print("迷宫：搬箱到顶，最终收宫", num_items(Items.Gold), get_time())
+            else:
+                quick_print("迷宫：怪异物质不足，提前收宫。")
+            return True
+        if not follow(backward):
+            return measure() == None
 
 
 if __name__ == "__main__":
-	gold_maze()
+    gold_maze()

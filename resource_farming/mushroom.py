@@ -8,34 +8,16 @@ DIRECTIONS = [North, East, South, West]
 BACKS = [South, West, North, East]
 
 
-# 库存目标与 Jump 额度由本文件维护，入口不依赖其他脚本。
-JUMP_USED = False
-
-
-# 在可正常结算的位置检查最终库存；-1 表示持续生产。
-def active(item, target):
-    return target == -1 or num_items(item) < target
-
-
-# Jump 每次执行只能成功一次；本文件独立记录，重复调用直接跳过。
-def jump_once(unlock):
-    global JUMP_USED
-    if JUMP_USED:
-        return
-    jump(unlock)
-    JUMP_USED = True
-
-
-def mushroom(target=-1):
-    if not active(Items.Mushroom, target):
-        return
+def mushroom():
+    set_world_size(0)
+    clear()
     if num_unlocked(Unlocks.Mushrooms) < 1 or num_unlocked(Unlocks.Jump) < 1:
         quick_print("请先解锁蘑菇和 Jump，再运行蘑菇采集。")
         return
-    jump_once(Unlocks.Mushrooms)
+    jump(Unlocks.Mushrooms)
     blocks = make_blocks()
     batches = 0
-    while active(Items.Mushroom, target):
+    while True:
         start = get_time()
         before = num_items(Items.Mushroom)
         change_hat(Hats.Mining_Hat)
@@ -74,7 +56,7 @@ def mushroom(target=-1):
             return
         quick_print("mushroom_prepare", ceiling, height, get_time() - start)
         # 沿用榜单的末层取舍：保留两格工作窗口，避免低产底层及跨区高度差扩大。
-        result = run_patch(blocks, ceiling, max(1, height - 1), target)
+        result = run_patch(blocks, ceiling, max(1, height - 1))
         if result == None:
             # 已回收整片全部工人；保留正常配对的收益，再换田恢复。
             quick_print("mushroom_restart", ceiling, get_time(), num_items(Items.Mushroom) - before)
@@ -150,16 +132,16 @@ def make_blocks():
 
 
 # 各区只派发一次，完成整片后统一回收；内部不再为每层重新派工。
-def run_patch(blocks, ceiling, levels, target):
+def run_patch(blocks, ceiling, levels):
     handles = []
     results = []
     for k in range(1, len(blocks)):
-        handle = spawn_drone(work_patch, blocks[k], ceiling, levels, target)
+        handle = spawn_drone(work_patch, blocks[k], ceiling, levels)
         if handle == None:
-            results.append(work_patch(blocks[k], ceiling, levels, target))
+            results.append(work_patch(blocks[k], ceiling, levels))
         else:
             handles.append(handle)
-    results.append(work_patch(blocks[0], ceiling, levels, target))
+    results.append(work_patch(blocks[0], ceiling, levels))
     for handle in handles:
         results.append(wait_for(handle))
     pairs = 0
@@ -172,14 +154,12 @@ def run_patch(blocks, ceiling, levels, target):
     return pairs, digs
 
 
-def work_patch(block, ceiling, levels, target):
-    # 只读真实柱顶和颜色；库存目标在每层完成后检查，确保退出时已正常入库。
+def work_patch(block, ceiling, levels):
+    # 读取当前矿柱的实际高度和蘑菇颜色，逐层找可推的同色配对。
     path = make_path(block)
     pairs = 0
     digs = 0
     for layer in range(levels):
-        if not active(Items.Mushroom, target):
-            break
         result = work_layer(path, ceiling - layer)
         if result == None:
             return None
