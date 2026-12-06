@@ -1,0 +1,27 @@
+{
+  "generator": "leaderboard/research/lb_hay/hay_multi_gen.py",
+  "template": "leaderboard/research/lb_hay/lb_hay.policy.json",
+  "output": "leaderboard/scripts/lb_hay.py",
+  "params": {
+    "specialized_successors": 96,
+    "warm_harvests": 700,
+    "check_interval": 4,
+    "hydration": 0.88,
+    "fill_reserve": 72,
+    "two_bucket_reserve": 32,
+    "one_bucket_reserve": 6,
+    "finish": "1:47.673（原版干草多机场景游戏随机 67/67 轮，自适应 95% CI ±0.213 秒，实机待验证）。"
+  },
+  "command": [
+    "python3",
+    "leaderboard/research/generate.py",
+    "leaderboard/research/lb_hay/lb_hay.codegen.json"
+  ],
+  "fingerprints": {
+    "template_sha256": "72b0834ad337dc7043bc61eb8a1974189128228f31080abf332bf802ec3770a0",
+    "generator_sha256": "302fdf3a7e9416fc802f32a9d2e19c971d0baab3729e15e0ecca8e17b5c9bba9",
+    "params_sha256": "2996bbad85d1029d31a77ed374edbf0eb78e9dd62e525b44316176271181ee6a",
+    "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
+    "output_sha256": "71af4184029100d7d7d4646d998670d44b8c24a642b36bcd4fbfaa586fe78a16"
+  }
+}
