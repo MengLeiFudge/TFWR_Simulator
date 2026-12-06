@@ -1,15 +1,19 @@
 {
   "generator": "simulator/optimizer/hay_single_gen.py",
+  "template": "scripts/templates/leaderboard/lb_hay_single.policy.json",
   "output": "scripts/leaderboard/lb_hay_single.py",
   "params": {
-    "iterations": 250,
-    "reward": 810,
-    "harvest_cost": 204,
-    "move_cost": 203,
-    "plant_cost": 202,
-    "wait_cost": 390,
+    "pricing": {
+      "iterations": 250,
+      "reward": 815,
+      "harvest_cost": 206,
+      "move_cost": 200,
+      "plant_cost": 200,
+      "wait_one": 387,
+      "wait_two": 200
+    },
     "hydration": 0.88,
-    "finish": "2:45.599（原版干草单机场景游戏随机 200/200 轮，95% CI ±0.292 秒，实机待验证）。"
+    "finish": "2:45.476（原版干草单机场景游戏随机 200/200 轮，95% CI ±0.341 秒，实机待验证）。"
   },
   "command": [
     "python3",
@@ -17,9 +21,10 @@
     "scripts/templates/leaderboard/lb_hay_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "0a556fa6be3aa3811bfa3b3bf2ef84ebfa5bce737b9b94d32884087bb96def74",
-    "params_sha256": "6584309bd709cb89158076528225551d5c6f71b454a71138ed044a256007471e",
+    "template_sha256": "d1558b7f73ec179958ed05653c2ae4089835b5a683f37b9acf44dd3ad7e3d4ec",
+    "generator_sha256": "a82e1fe9477be6fd001785836e1cf30c423d4a5af8375a2efffbfa456bb6e62d",
+    "params_sha256": "62ff48603b504c4b5caf2463a884b1198304123d6ec0d4b856e01ca101320a59",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "9fbb0557900a0e5724c28beeb8f035f6687629d082d712b980c82782ff9114b5"
+    "output_sha256": "05ebb64a882092b3f9ac1f88d7d5b67af966a000b1469fd7412b14c10d755079"
   }
 }

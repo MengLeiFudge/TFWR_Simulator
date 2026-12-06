@@ -11,7 +11,7 @@
 | lb_dinosaur | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/17869889/) | 2026-12-05T09:45:05.194291+00:00 | 1961 | 5:14.900 | 6:49.214 | 9:17.232 | 10:57.023（#22） | 2026-12-05T09:45:05.194291+00:00 |
 | lb_fastest_reset | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/17869903/) | 2026-12-05T09:45:07.618034+00:00 | 4977 | 18:18.138 | 18:41.216 | 24:50.234 | 27:05.106（#11） | 2026-12-05T09:45:07.618034+00:00 |
 | lb_hay | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/17869890/) | 2026-12-05T09:45:08.989177+00:00 | 1878 | 1:45.935 | 1:46.165 | 1:47.733 | 1:50.512（#54） | 2026-12-05T09:45:08.989177+00:00 |
-| lb_hay_single | [Steam网页](https://steamcommunity.com/stats/2060160/leaderboards/17827401/) | 2026-12-06T00:53:38.911713+00:00 | 1870 | 2:44.378 | 2:45.245 | 2:47.919 | 2:51.998（#94） | 2026-12-06T00:53:38.911794+00:00 |
+| lb_hay_single | [Steam网页](https://steamcommunity.com/stats/2060160/leaderboards/17827401/) | 2026-12-06T02:30:09.604045+00:00 | 1870 | 2:44.378 | 2:45.245 | 2:47.919 | 2:51.998（#94） | 2026-12-06T02:30:09.604077+00:00 |
 | lb_maze | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/17869891/) | 2026-12-05T09:45:12.184777+00:00 | 2021 | 0:29.274 | 0:29.656 | 0:50.641 | 0:38.713（#6） | 2026-12-05T09:45:12.184777+00:00 |
 | lb_maze_single | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/17827402/) | 2026-12-05T09:45:16.593114+00:00 | 903 | 1:35.630 | 1:36.436 | 1:49.787 | 1:59.281（#23） | 2026-12-05T09:45:16.593114+00:00 |
 | lb_pumpkins | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/17869892/) | 2026-12-05T09:45:18.012941+00:00 | 1600 | 5:40.992 | 5:51.224 | 5:57.942 | 6:11.733（#26） | 2026-12-05T09:45:18.012941+00:00 |
@@ -34,7 +34,3 @@
 | lb_pyramids_single | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21488443/) | 2026-12-05T09:45:46.674533+00:00 | 23 | 11:35.626 | 12:00.464 | 31:59.461 | 12:02.773（#4） | 2026-12-05T09:45:46.674533+00:00 |
 | lb_treasure_map | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21469574/) | 2026-12-05T09:45:48.650581+00:00 | 73 | 0:19.434 | 0:21.014 | 0:24.630 | 0:26.892（#15） | 2026-12-05T09:45:48.650581+00:00 |
 | lb_fastest_underground_reset | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444633/) | 2026-12-05T09:45:50.118340+00:00 | 21 | 18:23.673 | 36:21.646 | 76:59.755 | 36:43.926（#4） | 2026-12-05T09:45:50.118340+00:00 |
-
-最近刷新未完成项：
-
-- lb_hay_single 公开成绩：HTTPError: HTTP Error 429: Too Many Requests
