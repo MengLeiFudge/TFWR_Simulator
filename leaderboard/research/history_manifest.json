@@ -1808,6 +1808,15 @@
           "time_tag": "本地游戏随机 2:45.599（200/200）",
           "message": "优化：单机干草采用四格动态角色与预绑定调度",
           "sha256": "9fbb0557900a0e5724c28beeb8f035f6687629d082d712b980c82782ff9114b5"
+        },
+        {
+          "file": "20261206_v07_sim_2m45.476s_04149e9.py",
+          "path": "leaderboard/research/lb_hay_single/history/20261206_v07_sim_2m45.476s_04149e9.py",
+          "date": "2026-12-06",
+          "commit": "04149e9",
+          "time_tag": "本地游戏随机 2:45.476（200/200）",
+          "message": "优化：单机干草采用 T 形活动区与镜像调度",
+          "sha256": "05ebb64a882092b3f9ac1f88d7d5b67af966a000b1469fd7412b14c10d755079"
         }
       ],
       "rejected": [
@@ -6689,6 +6698,7 @@
     "lb_hay_single:d30b5f59": "leaderboard/research/lb_hay_single/history/20261103_v04_sim_2m51.672s_d8541c9f.py",
     "lb_hay_single:a8feda3": "leaderboard/research/lb_hay_single/history/20261206_v05_sim_2m50.581s_a8feda3.py",
     "lb_hay_single:dea9493": "leaderboard/research/lb_hay_single/history/20261206_v06_sim_2m45.599s_dea9493.py",
+    "lb_hay_single:04149e9": "leaderboard/research/lb_hay_single/history/20261206_v07_sim_2m45.476s_04149e9.py",
     "lb_hay_single:5bf0cea6": "leaderboard/research/lb_hay_single/history/20260418_v01_5bf0cea6.py",
     "lb_hay_single:54907897": "leaderboard/research/lb_hay_single/history/20260418_v01_5bf0cea6.py",
     "lb_hay_single:8deede45": "leaderboard/research/lb_hay_single/history/20260424_v02_8deede45.py",

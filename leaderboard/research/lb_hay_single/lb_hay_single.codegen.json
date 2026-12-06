@@ -13,7 +13,8 @@
       "wait_two": 200
     },
     "hydration": 0.88,
-    "finish": "2:45.476（原版干草单机场景游戏随机 200/200 轮，95% CI ±0.341 秒，实机待验证）。"
+    "specialized_successors": 224,
+    "finish": "2:45.188（原版干草单机场景游戏随机 200/200 轮，95% CI ±0.307 秒，实机待验证）。"
   },
   "command": [
     "python3",
@@ -22,9 +23,9 @@
   ],
   "fingerprints": {
     "template_sha256": "d1558b7f73ec179958ed05653c2ae4089835b5a683f37b9acf44dd3ad7e3d4ec",
-    "generator_sha256": "a82e1fe9477be6fd001785836e1cf30c423d4a5af8375a2efffbfa456bb6e62d",
-    "params_sha256": "62ff48603b504c4b5caf2463a884b1198304123d6ec0d4b856e01ca101320a59",
+    "generator_sha256": "74e5bfafcc7785c0a7d54051a68ac525692d3c65f2c218fba4d36fd8f38c50ab",
+    "params_sha256": "411ae74037a5d206c350bc5638d62f1c8f5003e9bf03b3694571981c468a552d",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "2e3b028692753dfbd74181ddb110e8d1f991096a7f9614597d997e7d32b30ae6"
+    "output_sha256": "e46d7ce63c69a644ed467d24997f63fdfcc3b046c75e0f2e930cc170c8b1e0e9"
   }
 }
