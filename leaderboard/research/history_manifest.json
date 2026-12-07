@@ -645,6 +645,15 @@
           "commit": "d8541c9f",
           "time_tag": "4m11.449s",
           "message": "记录：完成新版16榜完整统计与实机误差对照"
+        },
+        {
+          "file": "20261207_v15_sim_3m52.892s_04f5d37.py",
+          "path": "leaderboard/research/lb_carrots_single/history/20261207_v15_sim_3m52.892s_04f5d37.py",
+          "date": "2026-12-07",
+          "commit": "04f5d37",
+          "time_tag": "3m52.892s",
+          "message": "优化：单机胡萝卜采用五乘五巡回与覆草直种",
+          "sha256": "bd50e44f04a823e3f85a743b04e05ff718ffeb3d6741b6b5fe620557abbe14ac"
         }
       ],
       "rejected": [
@@ -6682,6 +6691,7 @@
     "lb_carrots_single:38ef2484": "leaderboard/scripts/lb_carrots_single.py",
     "lb_carrots_single:d8541c9f": "leaderboard/research/lb_carrots_single/history/20261103_v14_4m11.449s_d8541c9f.py",
     "lb_carrots_single:d30b5f59": "leaderboard/scripts/lb_carrots_single.py",
+    "lb_carrots_single:04f5d37": "leaderboard/research/lb_carrots_single/history/20261207_v15_sim_3m52.892s_04f5d37.py",
     "lb_carrots_single:5bf0cea6": "leaderboard/research/lb_carrots_single/history/20260418_v01_5bf0cea6.py",
     "lb_carrots_single:54907897": "leaderboard/research/lb_carrots_single/history/20260418_v01_5bf0cea6.py",
     "lb_carrots_single:8deede45": "leaderboard/research/lb_carrots_single/history/20260424_v02_8deede45.py",

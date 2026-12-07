@@ -7,7 +7,6 @@ from __builtins__ import *
 def lb_carrots_single():
     global remaining
     set_world_size(SIZE)
-    prepare()
     while num_items(Items.Carrot) < TAIL_START:
         sweep()
     remaining = (100000000 - num_items(Items.Carrot) + 81919) // 81920 - count_active()
@@ -29,15 +28,29 @@ def visit():
     if c:
         wish = None
         if e != c:
-            if hard:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard:
+                if soil:
+                    till()  # 恢复草地
+                    soil = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity = c
-            hard = c != GRASS
+            hard = woody
         #@return
     #@check_remaining
-    if hard:
-        harvest()  # 清支撑
+    if soil:
+        if hard:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil = True
     water = get_water()
     if water < WATER_THRESHOLD:
         stock = num_items(Items.Water)

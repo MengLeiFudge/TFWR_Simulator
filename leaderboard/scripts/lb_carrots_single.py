@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:52.892（本地原版随机 31 轮均值）。
+# 完整轮时间：3:51.036（本地原版随机 32 轮均值）。
 # 生成自：leaderboard/research/lb_carrots_single/carrots_single_gen.py + leaderboard/research/lb_carrots_single/lb_carrots_single.py
 # 生成配置：leaderboard/research/lb_carrots_single/lb_carrots_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -10,90 +10,11 @@ from __builtins__ import *
 def lb_carrots_single():
     global remaining
     set_world_size(5)
-    prepare()
     while num_items(Items.Carrot) < 95904000:
         sweep()
     remaining = (100000000 - num_items(Items.Carrot) + 81919) // 81920 - count_active()
     while not sweep_tail():
         continue
-
-
-def prepare():
-    till()
-    visit_0()
-    move(North)
-    till()
-    visit_1()
-    move(North)
-    till()
-    visit_2()
-    move(East)
-    till()
-    visit_3()
-    move(North)
-    till()
-    visit_4()
-    move(East)
-    till()
-    visit_5()
-    move(North)
-    till()
-    visit_6()
-    move(North)
-    till()
-    visit_7()
-    move(East)
-    till()
-    visit_8()
-    move(North)
-    till()
-    visit_9()
-    move(East)
-    till()
-    visit_10()
-    move(North)
-    till()
-    visit_11()
-    move(North)
-    till()
-    visit_12()
-    move(East)
-    till()
-    visit_13()
-    move(North)
-    till()
-    visit_14()
-    move(East)
-    till()
-    visit_15()
-    move(North)
-    till()
-    visit_16()
-    move(North)
-    till()
-    visit_17()
-    move(East)
-    till()
-    visit_18()
-    move(North)
-    till()
-    visit_19()
-    move(East)
-    till()
-    visit_20()
-    move(North)
-    till()
-    visit_21()
-    move(North)
-    till()
-    visit_22()
-    move(East)
-    till()
-    visit_23()
-    move(North)
-    till()
-    visit_24()
-    move(East)
 
 
 def sweep():
@@ -154,6 +75,7 @@ def visit_0():
     global wish_0
     global growing_0
     global hard_0
+    global soil_0
     e = entity_0
     if growing_0:
         while not can_harvest():
@@ -164,14 +86,28 @@ def visit_0():
     if c:
         wish_0 = None
         if e != c:
-            if hard_0:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_0:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_0:
+                if soil_0:
+                    till()  # 恢复草地
+                    soil_0 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_0 = c
-            hard_0 = c != GRASS
+            hard_0 = woody
         return
-    if hard_0:
-        harvest()  # 清支撑
+    if soil_0:
+        if hard_0:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_0 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -198,6 +134,7 @@ def visit_1():
     global wish_1
     global growing_1
     global hard_1
+    global soil_1
     e = entity_1
     if growing_1:
         while not can_harvest():
@@ -208,14 +145,28 @@ def visit_1():
     if c:
         wish_1 = None
         if e != c:
-            if hard_1:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_1:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_1:
+                if soil_1:
+                    till()  # 恢复草地
+                    soil_1 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_1 = c
-            hard_1 = c != GRASS
+            hard_1 = woody
         return
-    if hard_1:
-        harvest()  # 清支撑
+    if soil_1:
+        if hard_1:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_1 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -242,6 +193,7 @@ def visit_2():
     global wish_2
     global growing_2
     global hard_2
+    global soil_2
     e = entity_2
     if growing_2:
         while not can_harvest():
@@ -252,14 +204,28 @@ def visit_2():
     if c:
         wish_2 = None
         if e != c:
-            if hard_2:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_2:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_2:
+                if soil_2:
+                    till()  # 恢复草地
+                    soil_2 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_2 = c
-            hard_2 = c != GRASS
+            hard_2 = woody
         return
-    if hard_2:
-        harvest()  # 清支撑
+    if soil_2:
+        if hard_2:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_2 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -286,6 +252,7 @@ def visit_3():
     global wish_3
     global growing_3
     global hard_3
+    global soil_3
     e = entity_3
     if growing_3:
         while not can_harvest():
@@ -296,14 +263,28 @@ def visit_3():
     if c:
         wish_3 = None
         if e != c:
-            if hard_3:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_3:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_3:
+                if soil_3:
+                    till()  # 恢复草地
+                    soil_3 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_3 = c
-            hard_3 = c != GRASS
+            hard_3 = woody
         return
-    if hard_3:
-        harvest()  # 清支撑
+    if soil_3:
+        if hard_3:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_3 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -330,6 +311,7 @@ def visit_4():
     global wish_4
     global growing_4
     global hard_4
+    global soil_4
     e = entity_4
     if growing_4:
         while not can_harvest():
@@ -340,14 +322,28 @@ def visit_4():
     if c:
         wish_4 = None
         if e != c:
-            if hard_4:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_4:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_4:
+                if soil_4:
+                    till()  # 恢复草地
+                    soil_4 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_4 = c
-            hard_4 = c != GRASS
+            hard_4 = woody
         return
-    if hard_4:
-        harvest()  # 清支撑
+    if soil_4:
+        if hard_4:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_4 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -374,6 +370,7 @@ def visit_5():
     global wish_5
     global growing_5
     global hard_5
+    global soil_5
     e = entity_5
     if growing_5:
         while not can_harvest():
@@ -384,14 +381,28 @@ def visit_5():
     if c:
         wish_5 = None
         if e != c:
-            if hard_5:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_5:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_5:
+                if soil_5:
+                    till()  # 恢复草地
+                    soil_5 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_5 = c
-            hard_5 = c != GRASS
+            hard_5 = woody
         return
-    if hard_5:
-        harvest()  # 清支撑
+    if soil_5:
+        if hard_5:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_5 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -418,6 +429,7 @@ def visit_6():
     global wish_6
     global growing_6
     global hard_6
+    global soil_6
     e = entity_6
     if growing_6:
         while not can_harvest():
@@ -428,14 +440,28 @@ def visit_6():
     if c:
         wish_6 = None
         if e != c:
-            if hard_6:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_6:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_6:
+                if soil_6:
+                    till()  # 恢复草地
+                    soil_6 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_6 = c
-            hard_6 = c != GRASS
+            hard_6 = woody
         return
-    if hard_6:
-        harvest()  # 清支撑
+    if soil_6:
+        if hard_6:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_6 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -462,6 +488,7 @@ def visit_7():
     global wish_7
     global growing_7
     global hard_7
+    global soil_7
     e = entity_7
     if growing_7:
         while not can_harvest():
@@ -472,14 +499,28 @@ def visit_7():
     if c:
         wish_7 = None
         if e != c:
-            if hard_7:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_7:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_7:
+                if soil_7:
+                    till()  # 恢复草地
+                    soil_7 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_7 = c
-            hard_7 = c != GRASS
+            hard_7 = woody
         return
-    if hard_7:
-        harvest()  # 清支撑
+    if soil_7:
+        if hard_7:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_7 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -506,6 +547,7 @@ def visit_8():
     global wish_8
     global growing_8
     global hard_8
+    global soil_8
     e = entity_8
     if growing_8:
         while not can_harvest():
@@ -516,14 +558,28 @@ def visit_8():
     if c:
         wish_8 = None
         if e != c:
-            if hard_8:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_8:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_8:
+                if soil_8:
+                    till()  # 恢复草地
+                    soil_8 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_8 = c
-            hard_8 = c != GRASS
+            hard_8 = woody
         return
-    if hard_8:
-        harvest()  # 清支撑
+    if soil_8:
+        if hard_8:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_8 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -550,6 +606,7 @@ def visit_9():
     global wish_9
     global growing_9
     global hard_9
+    global soil_9
     e = entity_9
     if growing_9:
         while not can_harvest():
@@ -560,14 +617,28 @@ def visit_9():
     if c:
         wish_9 = None
         if e != c:
-            if hard_9:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_9:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_9:
+                if soil_9:
+                    till()  # 恢复草地
+                    soil_9 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_9 = c
-            hard_9 = c != GRASS
+            hard_9 = woody
         return
-    if hard_9:
-        harvest()  # 清支撑
+    if soil_9:
+        if hard_9:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_9 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -594,6 +665,7 @@ def visit_10():
     global wish_10
     global growing_10
     global hard_10
+    global soil_10
     e = entity_10
     if growing_10:
         while not can_harvest():
@@ -604,14 +676,28 @@ def visit_10():
     if c:
         wish_10 = None
         if e != c:
-            if hard_10:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_10:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_10:
+                if soil_10:
+                    till()  # 恢复草地
+                    soil_10 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_10 = c
-            hard_10 = c != GRASS
+            hard_10 = woody
         return
-    if hard_10:
-        harvest()  # 清支撑
+    if soil_10:
+        if hard_10:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_10 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -638,6 +724,7 @@ def visit_11():
     global wish_11
     global growing_11
     global hard_11
+    global soil_11
     e = entity_11
     if growing_11:
         while not can_harvest():
@@ -648,14 +735,28 @@ def visit_11():
     if c:
         wish_11 = None
         if e != c:
-            if hard_11:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_11:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_11:
+                if soil_11:
+                    till()  # 恢复草地
+                    soil_11 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_11 = c
-            hard_11 = c != GRASS
+            hard_11 = woody
         return
-    if hard_11:
-        harvest()  # 清支撑
+    if soil_11:
+        if hard_11:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_11 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -682,6 +783,7 @@ def visit_12():
     global wish_12
     global growing_12
     global hard_12
+    global soil_12
     e = entity_12
     if growing_12:
         while not can_harvest():
@@ -692,14 +794,28 @@ def visit_12():
     if c:
         wish_12 = None
         if e != c:
-            if hard_12:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_12:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_12:
+                if soil_12:
+                    till()  # 恢复草地
+                    soil_12 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_12 = c
-            hard_12 = c != GRASS
+            hard_12 = woody
         return
-    if hard_12:
-        harvest()  # 清支撑
+    if soil_12:
+        if hard_12:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_12 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -726,6 +842,7 @@ def visit_13():
     global wish_13
     global growing_13
     global hard_13
+    global soil_13
     e = entity_13
     if growing_13:
         while not can_harvest():
@@ -736,14 +853,28 @@ def visit_13():
     if c:
         wish_13 = None
         if e != c:
-            if hard_13:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_13:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_13:
+                if soil_13:
+                    till()  # 恢复草地
+                    soil_13 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_13 = c
-            hard_13 = c != GRASS
+            hard_13 = woody
         return
-    if hard_13:
-        harvest()  # 清支撑
+    if soil_13:
+        if hard_13:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_13 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -770,6 +901,7 @@ def visit_14():
     global wish_14
     global growing_14
     global hard_14
+    global soil_14
     e = entity_14
     if growing_14:
         while not can_harvest():
@@ -780,14 +912,28 @@ def visit_14():
     if c:
         wish_14 = None
         if e != c:
-            if hard_14:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_14:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_14:
+                if soil_14:
+                    till()  # 恢复草地
+                    soil_14 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_14 = c
-            hard_14 = c != GRASS
+            hard_14 = woody
         return
-    if hard_14:
-        harvest()  # 清支撑
+    if soil_14:
+        if hard_14:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_14 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -814,6 +960,7 @@ def visit_15():
     global wish_15
     global growing_15
     global hard_15
+    global soil_15
     e = entity_15
     if growing_15:
         while not can_harvest():
@@ -824,14 +971,28 @@ def visit_15():
     if c:
         wish_15 = None
         if e != c:
-            if hard_15:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_15:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_15:
+                if soil_15:
+                    till()  # 恢复草地
+                    soil_15 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_15 = c
-            hard_15 = c != GRASS
+            hard_15 = woody
         return
-    if hard_15:
-        harvest()  # 清支撑
+    if soil_15:
+        if hard_15:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_15 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -858,6 +1019,7 @@ def visit_16():
     global wish_16
     global growing_16
     global hard_16
+    global soil_16
     e = entity_16
     if growing_16:
         while not can_harvest():
@@ -868,14 +1030,28 @@ def visit_16():
     if c:
         wish_16 = None
         if e != c:
-            if hard_16:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_16:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_16:
+                if soil_16:
+                    till()  # 恢复草地
+                    soil_16 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_16 = c
-            hard_16 = c != GRASS
+            hard_16 = woody
         return
-    if hard_16:
-        harvest()  # 清支撑
+    if soil_16:
+        if hard_16:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_16 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -902,6 +1078,7 @@ def visit_17():
     global wish_17
     global growing_17
     global hard_17
+    global soil_17
     e = entity_17
     if growing_17:
         while not can_harvest():
@@ -912,14 +1089,28 @@ def visit_17():
     if c:
         wish_17 = None
         if e != c:
-            if hard_17:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_17:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_17:
+                if soil_17:
+                    till()  # 恢复草地
+                    soil_17 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_17 = c
-            hard_17 = c != GRASS
+            hard_17 = woody
         return
-    if hard_17:
-        harvest()  # 清支撑
+    if soil_17:
+        if hard_17:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_17 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -946,6 +1137,7 @@ def visit_18():
     global wish_18
     global growing_18
     global hard_18
+    global soil_18
     e = entity_18
     if growing_18:
         while not can_harvest():
@@ -956,14 +1148,28 @@ def visit_18():
     if c:
         wish_18 = None
         if e != c:
-            if hard_18:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_18:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_18:
+                if soil_18:
+                    till()  # 恢复草地
+                    soil_18 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_18 = c
-            hard_18 = c != GRASS
+            hard_18 = woody
         return
-    if hard_18:
-        harvest()  # 清支撑
+    if soil_18:
+        if hard_18:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_18 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -990,6 +1196,7 @@ def visit_19():
     global wish_19
     global growing_19
     global hard_19
+    global soil_19
     e = entity_19
     if growing_19:
         while not can_harvest():
@@ -1000,14 +1207,28 @@ def visit_19():
     if c:
         wish_19 = None
         if e != c:
-            if hard_19:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_19:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_19:
+                if soil_19:
+                    till()  # 恢复草地
+                    soil_19 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_19 = c
-            hard_19 = c != GRASS
+            hard_19 = woody
         return
-    if hard_19:
-        harvest()  # 清支撑
+    if soil_19:
+        if hard_19:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_19 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1034,6 +1255,7 @@ def visit_20():
     global wish_20
     global growing_20
     global hard_20
+    global soil_20
     e = entity_20
     if growing_20:
         while not can_harvest():
@@ -1044,14 +1266,28 @@ def visit_20():
     if c:
         wish_20 = None
         if e != c:
-            if hard_20:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_20:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_20:
+                if soil_20:
+                    till()  # 恢复草地
+                    soil_20 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_20 = c
-            hard_20 = c != GRASS
+            hard_20 = woody
         return
-    if hard_20:
-        harvest()  # 清支撑
+    if soil_20:
+        if hard_20:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_20 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1078,6 +1314,7 @@ def visit_21():
     global wish_21
     global growing_21
     global hard_21
+    global soil_21
     e = entity_21
     if growing_21:
         while not can_harvest():
@@ -1088,14 +1325,28 @@ def visit_21():
     if c:
         wish_21 = None
         if e != c:
-            if hard_21:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_21:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_21:
+                if soil_21:
+                    till()  # 恢复草地
+                    soil_21 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_21 = c
-            hard_21 = c != GRASS
+            hard_21 = woody
         return
-    if hard_21:
-        harvest()  # 清支撑
+    if soil_21:
+        if hard_21:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_21 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1122,6 +1373,7 @@ def visit_22():
     global wish_22
     global growing_22
     global hard_22
+    global soil_22
     e = entity_22
     if growing_22:
         while not can_harvest():
@@ -1132,14 +1384,28 @@ def visit_22():
     if c:
         wish_22 = None
         if e != c:
-            if hard_22:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_22:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_22:
+                if soil_22:
+                    till()  # 恢复草地
+                    soil_22 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_22 = c
-            hard_22 = c != GRASS
+            hard_22 = woody
         return
-    if hard_22:
-        harvest()  # 清支撑
+    if soil_22:
+        if hard_22:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_22 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1166,6 +1432,7 @@ def visit_23():
     global wish_23
     global growing_23
     global hard_23
+    global soil_23
     e = entity_23
     if growing_23:
         while not can_harvest():
@@ -1176,14 +1443,28 @@ def visit_23():
     if c:
         wish_23 = None
         if e != c:
-            if hard_23:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_23:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_23:
+                if soil_23:
+                    till()  # 恢复草地
+                    soil_23 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_23 = c
-            hard_23 = c != GRASS
+            hard_23 = woody
         return
-    if hard_23:
-        harvest()  # 清支撑
+    if soil_23:
+        if hard_23:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_23 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1210,6 +1491,7 @@ def visit_24():
     global wish_24
     global growing_24
     global hard_24
+    global soil_24
     e = entity_24
     if growing_24:
         while not can_harvest():
@@ -1220,14 +1502,28 @@ def visit_24():
     if c:
         wish_24 = None
         if e != c:
-            if hard_24:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_24:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_24:
+                if soil_24:
+                    till()  # 恢复草地
+                    soil_24 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_24 = c
-            hard_24 = c != GRASS
+            hard_24 = woody
         return
-    if hard_24:
-        harvest()  # 清支撑
+    if soil_24:
+        if hard_24:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_24 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1334,6 +1630,7 @@ def visit_0_tail():
     global remaining
     global growing_0
     global hard_0
+    global soil_0
     e = entity_0
     if growing_0:
         while not can_harvest():
@@ -1346,16 +1643,30 @@ def visit_0_tail():
     if c:
         wish_0 = None
         if e != c:
-            if hard_0:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_0:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_0:
+                if soil_0:
+                    till()  # 恢复草地
+                    soil_0 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_0 = c
-            hard_0 = c != GRASS
+            hard_0 = woody
         return False
     if not remaining:
         return False
-    if hard_0:
-        harvest()  # 清支撑
+    if soil_0:
+        if hard_0:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_0 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1385,6 +1696,7 @@ def visit_1_tail():
     global remaining
     global growing_1
     global hard_1
+    global soil_1
     e = entity_1
     if growing_1:
         while not can_harvest():
@@ -1397,16 +1709,30 @@ def visit_1_tail():
     if c:
         wish_1 = None
         if e != c:
-            if hard_1:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_1:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_1:
+                if soil_1:
+                    till()  # 恢复草地
+                    soil_1 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_1 = c
-            hard_1 = c != GRASS
+            hard_1 = woody
         return False
     if not remaining:
         return False
-    if hard_1:
-        harvest()  # 清支撑
+    if soil_1:
+        if hard_1:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_1 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1436,6 +1762,7 @@ def visit_2_tail():
     global remaining
     global growing_2
     global hard_2
+    global soil_2
     e = entity_2
     if growing_2:
         while not can_harvest():
@@ -1448,16 +1775,30 @@ def visit_2_tail():
     if c:
         wish_2 = None
         if e != c:
-            if hard_2:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_2:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_2:
+                if soil_2:
+                    till()  # 恢复草地
+                    soil_2 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_2 = c
-            hard_2 = c != GRASS
+            hard_2 = woody
         return False
     if not remaining:
         return False
-    if hard_2:
-        harvest()  # 清支撑
+    if soil_2:
+        if hard_2:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_2 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1487,6 +1828,7 @@ def visit_3_tail():
     global remaining
     global growing_3
     global hard_3
+    global soil_3
     e = entity_3
     if growing_3:
         while not can_harvest():
@@ -1499,16 +1841,30 @@ def visit_3_tail():
     if c:
         wish_3 = None
         if e != c:
-            if hard_3:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_3:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_3:
+                if soil_3:
+                    till()  # 恢复草地
+                    soil_3 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_3 = c
-            hard_3 = c != GRASS
+            hard_3 = woody
         return False
     if not remaining:
         return False
-    if hard_3:
-        harvest()  # 清支撑
+    if soil_3:
+        if hard_3:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_3 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1538,6 +1894,7 @@ def visit_4_tail():
     global remaining
     global growing_4
     global hard_4
+    global soil_4
     e = entity_4
     if growing_4:
         while not can_harvest():
@@ -1550,16 +1907,30 @@ def visit_4_tail():
     if c:
         wish_4 = None
         if e != c:
-            if hard_4:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_4:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_4:
+                if soil_4:
+                    till()  # 恢复草地
+                    soil_4 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_4 = c
-            hard_4 = c != GRASS
+            hard_4 = woody
         return False
     if not remaining:
         return False
-    if hard_4:
-        harvest()  # 清支撑
+    if soil_4:
+        if hard_4:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_4 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1589,6 +1960,7 @@ def visit_5_tail():
     global remaining
     global growing_5
     global hard_5
+    global soil_5
     e = entity_5
     if growing_5:
         while not can_harvest():
@@ -1601,16 +1973,30 @@ def visit_5_tail():
     if c:
         wish_5 = None
         if e != c:
-            if hard_5:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_5:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_5:
+                if soil_5:
+                    till()  # 恢复草地
+                    soil_5 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_5 = c
-            hard_5 = c != GRASS
+            hard_5 = woody
         return False
     if not remaining:
         return False
-    if hard_5:
-        harvest()  # 清支撑
+    if soil_5:
+        if hard_5:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_5 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1640,6 +2026,7 @@ def visit_6_tail():
     global remaining
     global growing_6
     global hard_6
+    global soil_6
     e = entity_6
     if growing_6:
         while not can_harvest():
@@ -1652,16 +2039,30 @@ def visit_6_tail():
     if c:
         wish_6 = None
         if e != c:
-            if hard_6:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_6:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_6:
+                if soil_6:
+                    till()  # 恢复草地
+                    soil_6 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_6 = c
-            hard_6 = c != GRASS
+            hard_6 = woody
         return False
     if not remaining:
         return False
-    if hard_6:
-        harvest()  # 清支撑
+    if soil_6:
+        if hard_6:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_6 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1691,6 +2092,7 @@ def visit_7_tail():
     global remaining
     global growing_7
     global hard_7
+    global soil_7
     e = entity_7
     if growing_7:
         while not can_harvest():
@@ -1703,16 +2105,30 @@ def visit_7_tail():
     if c:
         wish_7 = None
         if e != c:
-            if hard_7:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_7:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_7:
+                if soil_7:
+                    till()  # 恢复草地
+                    soil_7 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_7 = c
-            hard_7 = c != GRASS
+            hard_7 = woody
         return False
     if not remaining:
         return False
-    if hard_7:
-        harvest()  # 清支撑
+    if soil_7:
+        if hard_7:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_7 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1742,6 +2158,7 @@ def visit_8_tail():
     global remaining
     global growing_8
     global hard_8
+    global soil_8
     e = entity_8
     if growing_8:
         while not can_harvest():
@@ -1754,16 +2171,30 @@ def visit_8_tail():
     if c:
         wish_8 = None
         if e != c:
-            if hard_8:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_8:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_8:
+                if soil_8:
+                    till()  # 恢复草地
+                    soil_8 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_8 = c
-            hard_8 = c != GRASS
+            hard_8 = woody
         return False
     if not remaining:
         return False
-    if hard_8:
-        harvest()  # 清支撑
+    if soil_8:
+        if hard_8:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_8 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1793,6 +2224,7 @@ def visit_9_tail():
     global remaining
     global growing_9
     global hard_9
+    global soil_9
     e = entity_9
     if growing_9:
         while not can_harvest():
@@ -1805,16 +2237,30 @@ def visit_9_tail():
     if c:
         wish_9 = None
         if e != c:
-            if hard_9:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_9:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_9:
+                if soil_9:
+                    till()  # 恢复草地
+                    soil_9 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_9 = c
-            hard_9 = c != GRASS
+            hard_9 = woody
         return False
     if not remaining:
         return False
-    if hard_9:
-        harvest()  # 清支撑
+    if soil_9:
+        if hard_9:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_9 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1844,6 +2290,7 @@ def visit_10_tail():
     global remaining
     global growing_10
     global hard_10
+    global soil_10
     e = entity_10
     if growing_10:
         while not can_harvest():
@@ -1856,16 +2303,30 @@ def visit_10_tail():
     if c:
         wish_10 = None
         if e != c:
-            if hard_10:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_10:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_10:
+                if soil_10:
+                    till()  # 恢复草地
+                    soil_10 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_10 = c
-            hard_10 = c != GRASS
+            hard_10 = woody
         return False
     if not remaining:
         return False
-    if hard_10:
-        harvest()  # 清支撑
+    if soil_10:
+        if hard_10:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_10 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1895,6 +2356,7 @@ def visit_11_tail():
     global remaining
     global growing_11
     global hard_11
+    global soil_11
     e = entity_11
     if growing_11:
         while not can_harvest():
@@ -1907,16 +2369,30 @@ def visit_11_tail():
     if c:
         wish_11 = None
         if e != c:
-            if hard_11:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_11:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_11:
+                if soil_11:
+                    till()  # 恢复草地
+                    soil_11 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_11 = c
-            hard_11 = c != GRASS
+            hard_11 = woody
         return False
     if not remaining:
         return False
-    if hard_11:
-        harvest()  # 清支撑
+    if soil_11:
+        if hard_11:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_11 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1946,6 +2422,7 @@ def visit_12_tail():
     global remaining
     global growing_12
     global hard_12
+    global soil_12
     e = entity_12
     if growing_12:
         while not can_harvest():
@@ -1958,16 +2435,30 @@ def visit_12_tail():
     if c:
         wish_12 = None
         if e != c:
-            if hard_12:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_12:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_12:
+                if soil_12:
+                    till()  # 恢复草地
+                    soil_12 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_12 = c
-            hard_12 = c != GRASS
+            hard_12 = woody
         return False
     if not remaining:
         return False
-    if hard_12:
-        harvest()  # 清支撑
+    if soil_12:
+        if hard_12:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_12 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -1997,6 +2488,7 @@ def visit_13_tail():
     global remaining
     global growing_13
     global hard_13
+    global soil_13
     e = entity_13
     if growing_13:
         while not can_harvest():
@@ -2009,16 +2501,30 @@ def visit_13_tail():
     if c:
         wish_13 = None
         if e != c:
-            if hard_13:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_13:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_13:
+                if soil_13:
+                    till()  # 恢复草地
+                    soil_13 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_13 = c
-            hard_13 = c != GRASS
+            hard_13 = woody
         return False
     if not remaining:
         return False
-    if hard_13:
-        harvest()  # 清支撑
+    if soil_13:
+        if hard_13:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_13 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2048,6 +2554,7 @@ def visit_14_tail():
     global remaining
     global growing_14
     global hard_14
+    global soil_14
     e = entity_14
     if growing_14:
         while not can_harvest():
@@ -2060,16 +2567,30 @@ def visit_14_tail():
     if c:
         wish_14 = None
         if e != c:
-            if hard_14:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_14:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_14:
+                if soil_14:
+                    till()  # 恢复草地
+                    soil_14 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_14 = c
-            hard_14 = c != GRASS
+            hard_14 = woody
         return False
     if not remaining:
         return False
-    if hard_14:
-        harvest()  # 清支撑
+    if soil_14:
+        if hard_14:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_14 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2099,6 +2620,7 @@ def visit_15_tail():
     global remaining
     global growing_15
     global hard_15
+    global soil_15
     e = entity_15
     if growing_15:
         while not can_harvest():
@@ -2111,16 +2633,30 @@ def visit_15_tail():
     if c:
         wish_15 = None
         if e != c:
-            if hard_15:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_15:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_15:
+                if soil_15:
+                    till()  # 恢复草地
+                    soil_15 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_15 = c
-            hard_15 = c != GRASS
+            hard_15 = woody
         return False
     if not remaining:
         return False
-    if hard_15:
-        harvest()  # 清支撑
+    if soil_15:
+        if hard_15:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_15 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2150,6 +2686,7 @@ def visit_16_tail():
     global remaining
     global growing_16
     global hard_16
+    global soil_16
     e = entity_16
     if growing_16:
         while not can_harvest():
@@ -2162,16 +2699,30 @@ def visit_16_tail():
     if c:
         wish_16 = None
         if e != c:
-            if hard_16:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_16:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_16:
+                if soil_16:
+                    till()  # 恢复草地
+                    soil_16 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_16 = c
-            hard_16 = c != GRASS
+            hard_16 = woody
         return False
     if not remaining:
         return False
-    if hard_16:
-        harvest()  # 清支撑
+    if soil_16:
+        if hard_16:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_16 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2201,6 +2752,7 @@ def visit_17_tail():
     global remaining
     global growing_17
     global hard_17
+    global soil_17
     e = entity_17
     if growing_17:
         while not can_harvest():
@@ -2213,16 +2765,30 @@ def visit_17_tail():
     if c:
         wish_17 = None
         if e != c:
-            if hard_17:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_17:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_17:
+                if soil_17:
+                    till()  # 恢复草地
+                    soil_17 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_17 = c
-            hard_17 = c != GRASS
+            hard_17 = woody
         return False
     if not remaining:
         return False
-    if hard_17:
-        harvest()  # 清支撑
+    if soil_17:
+        if hard_17:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_17 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2252,6 +2818,7 @@ def visit_18_tail():
     global remaining
     global growing_18
     global hard_18
+    global soil_18
     e = entity_18
     if growing_18:
         while not can_harvest():
@@ -2264,16 +2831,30 @@ def visit_18_tail():
     if c:
         wish_18 = None
         if e != c:
-            if hard_18:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_18:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_18:
+                if soil_18:
+                    till()  # 恢复草地
+                    soil_18 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_18 = c
-            hard_18 = c != GRASS
+            hard_18 = woody
         return False
     if not remaining:
         return False
-    if hard_18:
-        harvest()  # 清支撑
+    if soil_18:
+        if hard_18:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_18 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2303,6 +2884,7 @@ def visit_19_tail():
     global remaining
     global growing_19
     global hard_19
+    global soil_19
     e = entity_19
     if growing_19:
         while not can_harvest():
@@ -2315,16 +2897,30 @@ def visit_19_tail():
     if c:
         wish_19 = None
         if e != c:
-            if hard_19:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_19:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_19:
+                if soil_19:
+                    till()  # 恢复草地
+                    soil_19 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_19 = c
-            hard_19 = c != GRASS
+            hard_19 = woody
         return False
     if not remaining:
         return False
-    if hard_19:
-        harvest()  # 清支撑
+    if soil_19:
+        if hard_19:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_19 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2354,6 +2950,7 @@ def visit_20_tail():
     global remaining
     global growing_20
     global hard_20
+    global soil_20
     e = entity_20
     if growing_20:
         while not can_harvest():
@@ -2366,16 +2963,30 @@ def visit_20_tail():
     if c:
         wish_20 = None
         if e != c:
-            if hard_20:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_20:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_20:
+                if soil_20:
+                    till()  # 恢复草地
+                    soil_20 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_20 = c
-            hard_20 = c != GRASS
+            hard_20 = woody
         return False
     if not remaining:
         return False
-    if hard_20:
-        harvest()  # 清支撑
+    if soil_20:
+        if hard_20:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_20 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2405,6 +3016,7 @@ def visit_21_tail():
     global remaining
     global growing_21
     global hard_21
+    global soil_21
     e = entity_21
     if growing_21:
         while not can_harvest():
@@ -2417,16 +3029,30 @@ def visit_21_tail():
     if c:
         wish_21 = None
         if e != c:
-            if hard_21:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_21:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_21:
+                if soil_21:
+                    till()  # 恢复草地
+                    soil_21 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_21 = c
-            hard_21 = c != GRASS
+            hard_21 = woody
         return False
     if not remaining:
         return False
-    if hard_21:
-        harvest()  # 清支撑
+    if soil_21:
+        if hard_21:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_21 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2456,6 +3082,7 @@ def visit_22_tail():
     global remaining
     global growing_22
     global hard_22
+    global soil_22
     e = entity_22
     if growing_22:
         while not can_harvest():
@@ -2468,16 +3095,30 @@ def visit_22_tail():
     if c:
         wish_22 = None
         if e != c:
-            if hard_22:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_22:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_22:
+                if soil_22:
+                    till()  # 恢复草地
+                    soil_22 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_22 = c
-            hard_22 = c != GRASS
+            hard_22 = woody
         return False
     if not remaining:
         return False
-    if hard_22:
-        harvest()  # 清支撑
+    if soil_22:
+        if hard_22:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_22 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2507,6 +3148,7 @@ def visit_23_tail():
     global remaining
     global growing_23
     global hard_23
+    global soil_23
     e = entity_23
     if growing_23:
         while not can_harvest():
@@ -2519,16 +3161,30 @@ def visit_23_tail():
     if c:
         wish_23 = None
         if e != c:
-            if hard_23:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_23:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_23:
+                if soil_23:
+                    till()  # 恢复草地
+                    soil_23 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_23 = c
-            hard_23 = c != GRASS
+            hard_23 = woody
         return False
     if not remaining:
         return False
-    if hard_23:
-        harvest()  # 清支撑
+    if soil_23:
+        if hard_23:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_23 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -2558,6 +3214,7 @@ def visit_24_tail():
     global remaining
     global growing_24
     global hard_24
+    global soil_24
     e = entity_24
     if growing_24:
         while not can_harvest():
@@ -2570,16 +3227,30 @@ def visit_24_tail():
     if c:
         wish_24 = None
         if e != c:
-            if hard_24:
-                harvest()  # 清支撑
-            plant(c)  # 种支撑
+            woody = c != GRASS
+            if woody:
+                if hard_24:
+                    harvest()  # 清支撑
+                plant(c)  # 种支撑
+            elif hard_24:
+                if soil_24:
+                    till()  # 恢复草地
+                    soil_24 = False
+                else:
+                    harvest()  # 清支撑
+            else:
+                plant(GRASS)  # 空土补草
             entity_24 = c
-            hard_24 = c != GRASS
+            hard_24 = woody
         return False
     if not remaining:
         return False
-    if hard_24:
-        harvest()  # 清支撑
+    if soil_24:
+        if hard_24:
+            harvest()  # 清支撑
+    else:
+        till()  # 生产翻地
+        soil_24 = True
     water = get_water()
     if water < 0.52:
         stock = num_items(Items.Water)
@@ -3288,103 +3959,128 @@ REJECT_WISH = {
 
 
 remaining = -1
-entity_0 = None
+entity_0 = GRASS
+soil_0 = False
 wish_0 = None
 hard_0 = False
 growing_0 = False
-entity_1 = None
+entity_1 = GRASS
+soil_1 = False
 wish_1 = None
 hard_1 = False
 growing_1 = False
-entity_2 = None
+entity_2 = GRASS
+soil_2 = False
 wish_2 = None
 hard_2 = False
 growing_2 = False
-entity_3 = None
+entity_3 = GRASS
+soil_3 = False
 wish_3 = None
 hard_3 = False
 growing_3 = False
-entity_4 = None
+entity_4 = GRASS
+soil_4 = False
 wish_4 = None
 hard_4 = False
 growing_4 = False
-entity_5 = None
+entity_5 = GRASS
+soil_5 = False
 wish_5 = None
 hard_5 = False
 growing_5 = False
-entity_6 = None
+entity_6 = GRASS
+soil_6 = False
 wish_6 = None
 hard_6 = False
 growing_6 = False
-entity_7 = None
+entity_7 = GRASS
+soil_7 = False
 wish_7 = None
 hard_7 = False
 growing_7 = False
-entity_8 = None
+entity_8 = GRASS
+soil_8 = False
 wish_8 = None
 hard_8 = False
 growing_8 = False
-entity_9 = None
+entity_9 = GRASS
+soil_9 = False
 wish_9 = None
 hard_9 = False
 growing_9 = False
-entity_10 = None
+entity_10 = GRASS
+soil_10 = False
 wish_10 = None
 hard_10 = False
 growing_10 = False
-entity_11 = None
+entity_11 = GRASS
+soil_11 = False
 wish_11 = None
 hard_11 = False
 growing_11 = False
-entity_12 = None
+entity_12 = GRASS
+soil_12 = False
 wish_12 = None
 hard_12 = False
 growing_12 = False
-entity_13 = None
+entity_13 = GRASS
+soil_13 = False
 wish_13 = None
 hard_13 = False
 growing_13 = False
-entity_14 = None
+entity_14 = GRASS
+soil_14 = False
 wish_14 = None
 hard_14 = False
 growing_14 = False
-entity_15 = None
+entity_15 = GRASS
+soil_15 = False
 wish_15 = None
 hard_15 = False
 growing_15 = False
-entity_16 = None
+entity_16 = GRASS
+soil_16 = False
 wish_16 = None
 hard_16 = False
 growing_16 = False
-entity_17 = None
+entity_17 = GRASS
+soil_17 = False
 wish_17 = None
 hard_17 = False
 growing_17 = False
-entity_18 = None
+entity_18 = GRASS
+soil_18 = False
 wish_18 = None
 hard_18 = False
 growing_18 = False
-entity_19 = None
+entity_19 = GRASS
+soil_19 = False
 wish_19 = None
 hard_19 = False
 growing_19 = False
-entity_20 = None
+entity_20 = GRASS
+soil_20 = False
 wish_20 = None
 hard_20 = False
 growing_20 = False
-entity_21 = None
+entity_21 = GRASS
+soil_21 = False
 wish_21 = None
 hard_21 = False
 growing_21 = False
-entity_22 = None
+entity_22 = GRASS
+soil_22 = False
 wish_22 = None
 hard_22 = False
 growing_22 = False
-entity_23 = None
+entity_23 = GRASS
+soil_23 = False
 wish_23 = None
 hard_23 = False
 growing_23 = False
-entity_24 = None
+entity_24 = GRASS
+soil_24 = False
 wish_24 = None
 hard_24 = False
 growing_24 = False

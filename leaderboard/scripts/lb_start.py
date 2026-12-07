@@ -18,8 +18,8 @@ from __builtins__ import *
 # 榜单：#1 3:33.200（-0.0%） | #3 3:34.098（-0.5%） | #10 3:54.466（-9.1%）
 
 # leaderboard_run(Leaderboards.Carrots_Single, "lb_carrots_single", 10000)
-# 目标：num_items(Items.Carrot) >= 100_000_000 | 我方：实机 4:10.642（#24） / 模拟 3:52.892
-# 榜单：#1 3:40.977（+5.4%） | #3 3:46.532（+2.8%） | #10 3:55.755（-1.2%）
+# 目标：num_items(Items.Carrot) >= 100_000_000 | 我方：实机 4:10.642（#24） / 模拟 3:51.036
+# 榜单：#1 3:40.977（+4.6%） | #3 3:46.532（+2.0%） | #10 3:55.755（-2.0%）
 
 # leaderboard_run(Leaderboards.Carrots, "lb_carrots", 10000)
 # 目标：num_items(Items.Carrot) >= 2_000_000_000 | 我方：实机 3:51.310（#19） / 模拟 3:08.271

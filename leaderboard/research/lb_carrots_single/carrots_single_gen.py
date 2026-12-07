@@ -3,7 +3,7 @@ from builtins import enumerate, len, set, str
 import re
 
 KINDS = ('Grass', 'Bush', 'Tree')
-CELL_FIELDS = re.compile(r'\b(entity|wish|growing|hard)\b')
+CELL_FIELDS = re.compile(r'\b(entity|wish|growing|hard|soil)\b')
 TARGET = 100000000
 YIELD = 81920
 
@@ -27,8 +27,6 @@ def route(size, pattern):
 def sweep_sources(cells, name):
     yield f'def {name}():'
     for i, (_, _, step) in enumerate(cells):
-        if name == 'prepare':
-            yield '    till()'
         if name == 'sweep_tail':
             yield f'    if visit_{i}_tail():'
             yield '        return True'
@@ -59,7 +57,7 @@ def visit_sources(cells, template, tail):
             '#@return': 'return False',
         })
         suffix = '_tail'
-    fields.extend(('growing', 'hard'))
+    fields.extend(('growing', 'hard', 'soil'))
     source = template.replace('    #@globals', '\n'.join(f'    global {field}' for field in fields))
     for marker, statement in replacements.items():
         source = source.replace(marker, statement)
@@ -96,7 +94,8 @@ def claim_sources(cells):
 def state_sources(cells):
     yield 'remaining = -1'
     for i, _ in enumerate(cells):
-        yield f'entity_{i} = None'
+        yield f'entity_{i} = GRASS'
+        yield f'soil_{i} = False'
         yield f'wish_{i} = None'
         yield f'hard_{i} = False'
         yield f'growing_{i} = False'
@@ -115,7 +114,7 @@ def generate(params, template):
     entry = entry.replace('SIZE', str(params['size'])).replace('TAIL_START', str(TARGET - 2 * len(cells) * YIELD))
     entry = entry.replace('本地验收中。', params.get('finish', '本地验收中。'))
     visit = visit.rstrip().replace('WATER_THRESHOLD', str(params['water_threshold']))
-    lines = [entry.rstrip(), '', '', *sweep_sources(cells, 'prepare'), *sweep_sources(cells, 'sweep')]
+    lines = [entry.rstrip(), '', '', *sweep_sources(cells, 'sweep')]
     lines.extend(visit_sources(cells, visit, tail=False))
     lines.extend(sweep_sources(cells, 'sweep_tail'))
     lines.extend(visit_sources(cells, visit, tail=True))
