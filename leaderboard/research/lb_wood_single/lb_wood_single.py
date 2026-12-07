@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：4:12.347（原版游戏随机 29/29 轮，自适应 95% CI ±1.655 秒，实机待验证）。
+# 完整轮时间：4:04.632（原版游戏随机 30/30 轮，自适应 95% CI ±1.539 秒，实机待验证）。
 # Copyright (c) 2026 enihsyou；MIT许可见enihsyou_LICENSE.txt。
 # 实体码：1 草，2 灌木，3 胡萝卜。生产树由 growing 单独记录。
 
@@ -18,8 +18,15 @@ def lb_wood_single():
         pass  #@walk
 
 
-#@even
-def visit_even():
+#@common
+def soak():
+    while num_items(Items.Water) < 4:
+        pass
+    use_item(Items.Water, 4)
+
+
+#@core
+def visit_core():
     #@visit_globals
     c = wish
     e = entity
@@ -55,12 +62,7 @@ def visit_even():
         entity = e
         return False
     if wet_due:
-        amount = min(num_items(Items.Water), 4)
-        if not amount:
-            while not num_items(Items.Water):
-                pass
-            amount = 1
-        use_item(Items.Water, amount)
+        soak()
         wet_due = False
     plant(Entities.Tree)
     while REJECT_WISH[get_companion()]():
@@ -71,15 +73,14 @@ def visit_even():
     return False
 
 
-#@odd
-def visit_odd():
+#@support
+def visit_support():
     #@visit_globals
     c = wish
-    if c:
-        #@release
+    needs_work = dirty
+    #@release
+    if needs_work:
         e = entity
-        if e == c:
-            return
         if c == 3:
             if num_items(Items.Hay) >= c_hay and num_items(Items.Wood) >= c_wood:
                 if not soil:

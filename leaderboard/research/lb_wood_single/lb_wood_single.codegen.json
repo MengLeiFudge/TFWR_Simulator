@@ -3,107 +3,15 @@
   "template": "leaderboard/research/lb_wood_single/lb_wood_single.py",
   "output": "leaderboard/scripts/lb_wood_single.py",
   "params": {
-    "blocks": [
-      [
-        0,
-        8,
-        9,
-        1
-      ],
-      [
-        2,
-        10,
-        11,
-        3
-      ],
-      [
-        4,
-        12,
-        13,
-        5
-      ],
-      [
-        6,
-        7,
-        15,
-        14
-      ],
-      [
-        22,
-        23,
-        31,
-        30
-      ],
-      [
-        29,
-        21,
-        20,
-        28
-      ],
-      [
-        27,
-        19,
-        18,
-        26
-      ],
-      [
-        25,
-        17,
-        16,
-        24
-      ],
-      [
-        32,
-        40,
-        41,
-        33
-      ],
-      [
-        34,
-        42,
-        43,
-        35
-      ],
-      [
-        36,
-        44,
-        45,
-        37
-      ],
-      [
-        38,
-        39,
-        47,
-        46
-      ],
-      [
-        54,
-        55,
-        63,
-        62
-      ],
-      [
-        61,
-        53,
-        52,
-        60
-      ],
-      [
-        59,
-        51,
-        50,
-        58
-      ],
-      [
-        57,
-        49,
-        48,
-        56
-      ]
+    "east_first_stations": [
+      3,
+      7,
+      11,
+      15
     ],
-    "refill_lap": 20,
+    "refill_period": 9,
     "tail_start": 493500000,
-    "tail_every_blocks": 6,
+    "tail_every_stations": 6,
     "tail_reserve": 409600
   },
   "command": [
@@ -112,10 +20,10 @@
     "leaderboard/research/lb_wood_single/lb_wood_single.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "5f27e023246fabc5d8c95a886438d22accfcf694190dd3875f786151d6ea9fc1",
-    "generator_sha256": "12935eeaf63908c3c1cb407175d417f229ac22d17ce429a1740737877c780d87",
-    "params_sha256": "c8fa5580057692f54e96c60e1a116a158fc24ca0df62fd9147ca9afdd8e2aa10",
+    "template_sha256": "bea02e33f3fef8390b9a2781223a23650ea18a20588235983d0c22ba361889e3",
+    "generator_sha256": "de43eadeb071596aad1d2a8d02ad51dbc738f589c76c9fdc6c61dc39a85387e8",
+    "params_sha256": "3926e2df179211cbbdf23630e9f3232423bf4618558653c259c164012634fc22",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "7dadb4ae3275e2e7e8dff79f9fde45cf2abb4a05ee5818c38321d3c2dd208f00"
+    "output_sha256": "05f16b67ba241df04537cc2574de7e90cd28720dd326a9c3a871a43ddee8016d"
   }
 }

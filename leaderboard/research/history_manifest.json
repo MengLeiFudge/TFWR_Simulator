@@ -3360,6 +3360,15 @@
           "time_tag": "模拟 4:18.670，实机 4:18.103（请求 576）",
           "message": "双列折返与底行合扫；策略由 fc73f0a 迁入，本归档保留目录重组后的正式产物",
           "sha256": "f081e413a53f15e79f11a8c21d391eec931f0ce73df241111e2b6efee700e45a"
+        },
+        {
+          "file": "20261207_v08_sim_4m12.347s_a0f2f24.py",
+          "path": "leaderboard/research/lb_wood_single/history/20261207_v08_sim_4m12.347s_a0f2f24.py",
+          "date": "2026-12-07",
+          "commit": "a0f2f24",
+          "time_tag": "本地游戏随机 4:12.347（29/29）",
+          "message": "优化：单机木头展开分格派发并按库存收尾",
+          "sha256": "7dadb4ae3275e2e7e8dff79f9fde45cf2abb4a05ee5818c38321d3c2dd208f00"
         }
       ],
       "rejected": [
@@ -6850,6 +6859,7 @@
     "lb_wood_single:380649aa": "leaderboard/research/lb_wood_single/history/20260609_v04_5m36.679s_380649aa.py",
     "lb_wood_single:13b3f691": "leaderboard/research/lb_wood_single/history/20261027_v05_5m37.970s_13b3f691.py",
     "lb_wood_single:b4a0f91": "leaderboard/research/lb_wood_single/history/20261206_v07_sim_4m18.670s_b4a0f91.py",
+    "lb_wood_single:a0f2f24": "leaderboard/research/lb_wood_single/history/20261207_v08_sim_4m12.347s_a0f2f24.py",
     "lb_bamboo:0cd0f821": "leaderboard/scripts/lb_bamboo.py",
     "lb_bamboo:6110f76b": "leaderboard/research/lb_bamboo/history/20261106_v01_16m43.920s_6110f76b.py",
     "lb_bamboo:2f0eba3c": "leaderboard/research/lb_bamboo/history/20261106_v01_16m43.920s_6110f76b.py",
