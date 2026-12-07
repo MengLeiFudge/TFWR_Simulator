@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:41.030（本地原版随机 33 轮均值）。
+# 完整轮时间：3:33.100（本地原版随机 34 轮均值）。
 # 生成自：leaderboard/research/lb_wood/wood_multi_gen.py + leaderboard/research/lb_wood/lb_wood.py
 # 生成配置：leaderboard/research/lb_wood/lb_wood.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -38,9 +38,9 @@ def produce(x, y):
         continue
 
 
-def hydrate(water):
+def hydrate(water, rescuing):
     stock = num_items(Items.Water)
-    if stock >= 72:
+    if stock >= 72 and (rescuing or water < 0.75):
         if water < 0.25:
             use_item(Items.Water, 4)
         elif water < 0.5:
@@ -48,8 +48,9 @@ def hydrate(water):
         else:
             use_item(Items.Water, 2)
     elif stock >= 32:
-        use_item(Items.Water, 2)
-    elif stock >= 12:
+        if water < 0.5:
+            use_item(Items.Water, 1)
+    elif stock >= 12 and water < 0.25:
         use_item(Items.Water, 1)
 
 
@@ -91,11 +92,6 @@ def sweep():
     global blocked_9_2
     global blocked_9_3
     global dirty_9
-    global wish_10
-    global blocked_10_1
-    global blocked_10_2
-    global blocked_10_3
-    global dirty_10
     global wish_12
     global blocked_12_1
     global blocked_12_2
@@ -121,6 +117,11 @@ def sweep():
     global blocked_22_2
     global blocked_22_3
     global dirty_22
+    global wish_23
+    global blocked_23_1
+    global blocked_23_2
+    global blocked_23_3
+    global dirty_23
     global wish_25
     global blocked_25_1
     global blocked_25_2
@@ -131,31 +132,72 @@ def sweep():
     global blocked_27_2
     global blocked_27_3
     global dirty_27
+    global wish_29
+    global blocked_29_1
+    global blocked_29_2
+    global blocked_29_3
+    global dirty_29
     global wish_30
     global blocked_30_1
     global blocked_30_2
     global blocked_30_3
     global dirty_30
+    global wish_31
+    global blocked_31_1
+    global blocked_31_2
+    global blocked_31_3
+    global dirty_31
     if visit_13():
         return True
-    if dirty_12:
-        move(South)
-        visit_12()
-        move(East)
+    if dirty_7:
+        move(West)
+        visit_7()
+        if dirty_12:
+            move(East)
+            move(South)
+            visit_12()
+            move(East)
+            if visit_19():
+                return True
+        else:
+            wish_12 = 0
+            blocked_12_1 = False
+            blocked_12_2 = False
+            blocked_12_3 = False
+            dirty_12 = False
+            move(East)
+            move(East)
+            move(South)
+            if visit_19():
+                return True
     else:
-        wish_12 = 0
-        blocked_12_1 = False
-        blocked_12_2 = False
-        blocked_12_3 = False
-        dirty_12 = False
-        move(East)
-        move(South)
-    if visit_19():
-        return True
+        wish_7 = 0
+        blocked_7_1 = False
+        blocked_7_2 = False
+        blocked_7_3 = False
+        dirty_7 = False
+        if dirty_12:
+            move(South)
+            visit_12()
+            move(East)
+            if visit_19():
+                return True
+        else:
+            wish_12 = 0
+            blocked_12_1 = False
+            blocked_12_2 = False
+            blocked_12_3 = False
+            dirty_12 = False
+            move(East)
+            move(South)
+            if visit_19():
+                return True
     if dirty_20:
         move(North)
         visit_20()
         move(North)
+        if visit_21():
+            return True
     else:
         wish_20 = 0
         blocked_20_1 = False
@@ -164,40 +206,224 @@ def sweep():
         dirty_20 = False
         move(North)
         move(North)
-    if visit_21():
-        return True
-    if dirty_14:
-        move(West)
-        visit_14()
-        move(West)
+        if visit_21():
+            return True
+    if dirty_23:
+        move(North)
+        move(North)
+        visit_23()
+        if dirty_22:
+            move(South)
+            visit_22()
+            move(East)
+            if visit_28():
+                return True
+        else:
+            wish_22 = 0
+            blocked_22_1 = False
+            blocked_22_2 = False
+            blocked_22_3 = False
+            dirty_22 = False
+            move(East)
+            move(South)
+            if visit_28():
+                return True
     else:
-        wish_14 = 0
-        blocked_14_1 = False
-        blocked_14_2 = False
-        blocked_14_3 = False
-        dirty_14 = False
-        move(West)
-        move(West)
-    if visit_8():
-        return True
-    if dirty_7:
+        wish_23 = 0
+        blocked_23_1 = False
+        blocked_23_2 = False
+        blocked_23_3 = False
+        dirty_23 = False
+        if dirty_22:
+            move(North)
+            visit_22()
+            move(East)
+            if visit_28():
+                return True
+        else:
+            wish_22 = 0
+            blocked_22_1 = False
+            blocked_22_2 = False
+            blocked_22_3 = False
+            dirty_22 = False
+            move(East)
+            move(North)
+            if visit_28():
+                return True
+    if dirty_31:
+        move(East)
         move(South)
-        visit_7()
-        move(South)
+        visit_31()
+        if dirty_27:
+            move(West)
+            visit_27()
+            move(South)
+            if visit_26():
+                return True
+        else:
+            wish_27 = 0
+            blocked_27_1 = False
+            blocked_27_2 = False
+            blocked_27_3 = False
+            dirty_27 = False
+            move(West)
+            move(South)
+            if visit_26():
+                return True
     else:
-        wish_7 = 0
-        blocked_7_1 = False
-        blocked_7_2 = False
-        blocked_7_3 = False
-        dirty_7 = False
-        move(South)
-        move(South)
-    if visit_6():
-        return True
+        wish_31 = 0
+        blocked_31_1 = False
+        blocked_31_2 = False
+        blocked_31_3 = False
+        dirty_31 = False
+        if dirty_27:
+            move(South)
+            visit_27()
+            move(South)
+            if visit_26():
+                return True
+        else:
+            wish_27 = 0
+            blocked_27_1 = False
+            blocked_27_2 = False
+            blocked_27_3 = False
+            dirty_27 = False
+            move(South)
+            move(South)
+            if visit_26():
+                return True
+    if dirty_30:
+        move(East)
+        visit_30()
+        if dirty_29:
+            move(South)
+            visit_29()
+            if dirty_25:
+                move(West)
+                visit_25()
+                move(South)
+                if visit_24():
+                    return True
+            else:
+                wish_25 = 0
+                blocked_25_1 = False
+                blocked_25_2 = False
+                blocked_25_3 = False
+                dirty_25 = False
+                move(West)
+                move(South)
+                if visit_24():
+                    return True
+        else:
+            wish_29 = 0
+            blocked_29_1 = False
+            blocked_29_2 = False
+            blocked_29_3 = False
+            dirty_29 = False
+            if dirty_25:
+                move(West)
+                move(South)
+                visit_25()
+                move(South)
+                if visit_24():
+                    return True
+            else:
+                wish_25 = 0
+                blocked_25_1 = False
+                blocked_25_2 = False
+                blocked_25_3 = False
+                dirty_25 = False
+                move(West)
+                move(South)
+                move(South)
+                if visit_24():
+                    return True
+    else:
+        wish_30 = 0
+        blocked_30_1 = False
+        blocked_30_2 = False
+        blocked_30_3 = False
+        dirty_30 = False
+        if dirty_29:
+            move(East)
+            move(South)
+            visit_29()
+            if dirty_25:
+                move(West)
+                visit_25()
+                move(South)
+                if visit_24():
+                    return True
+            else:
+                wish_25 = 0
+                blocked_25_1 = False
+                blocked_25_2 = False
+                blocked_25_3 = False
+                dirty_25 = False
+                move(West)
+                move(South)
+                if visit_24():
+                    return True
+        else:
+            wish_29 = 0
+            blocked_29_1 = False
+            blocked_29_2 = False
+            blocked_29_3 = False
+            dirty_29 = False
+            if dirty_25:
+                move(South)
+                visit_25()
+                move(South)
+                if visit_24():
+                    return True
+            else:
+                wish_25 = 0
+                blocked_25_1 = False
+                blocked_25_2 = False
+                blocked_25_3 = False
+                dirty_25 = False
+                move(South)
+                move(South)
+                if visit_24():
+                    return True
+    if dirty_18:
+        move(West)
+        visit_18()
+        move(West)
+        if visit_11():
+            return True
+    else:
+        wish_18 = 0
+        blocked_18_1 = False
+        blocked_18_2 = False
+        blocked_18_3 = False
+        dirty_18 = False
+        move(West)
+        move(West)
+        if visit_11():
+            return True
+    if dirty_5:
+        move(West)
+        visit_5()
+        move(North)
+        if visit_6():
+            return True
+    else:
+        wish_5 = 0
+        blocked_5_1 = False
+        blocked_5_2 = False
+        blocked_5_3 = False
+        dirty_5 = False
+        move(West)
+        move(North)
+        if visit_6():
+            return True
     if dirty_2:
         move(West)
         visit_2()
         move(North)
+        if visit_3():
+            return True
     else:
         wish_2 = 0
         blocked_2_1 = False
@@ -206,152 +432,50 @@ def sweep():
         dirty_2 = False
         move(West)
         move(North)
-    if visit_3():
-        return True
+        if visit_3():
+            return True
     if dirty_4:
         move(North)
         visit_4()
-        move(South)
-        move(South)
-        move(South)
+        move(East)
+        if visit_8():
+            return True
     else:
         wish_4 = 0
         blocked_4_1 = False
         blocked_4_2 = False
         blocked_4_3 = False
         dirty_4 = False
-        move(South)
-        move(South)
-    if visit_1():
-        return True
-    if dirty_5:
         move(East)
-        visit_5()
-        if dirty_10:
-            move(East)
-            move(South)
-            visit_10()
-            move(North)
-        else:
-            wish_10 = 0
-            blocked_10_1 = False
-            blocked_10_2 = False
-            blocked_10_3 = False
-            dirty_10 = False
-            move(East)
-    else:
-        wish_5 = 0
-        blocked_5_1 = False
-        blocked_5_2 = False
-        blocked_5_3 = False
-        dirty_5 = False
-        if dirty_10:
-            move(East)
-            move(East)
-            move(South)
-            visit_10()
-            move(North)
-        else:
-            wish_10 = 0
-            blocked_10_1 = False
-            blocked_10_2 = False
-            blocked_10_3 = False
-            dirty_10 = False
-            move(East)
-            move(East)
-    if visit_11():
-        return True
-    if dirty_18:
-        move(East)
-        visit_18()
-        move(East)
-    else:
-        wish_18 = 0
-        blocked_18_1 = False
-        blocked_18_2 = False
-        blocked_18_3 = False
-        dirty_18 = False
-        move(East)
-        move(East)
-    if visit_24():
-        return True
-    if dirty_25:
         move(North)
-        visit_25()
-        if dirty_30:
-            move(East)
-            move(North)
-            visit_30()
-            move(West)
-        else:
-            wish_30 = 0
-            blocked_30_1 = False
-            blocked_30_2 = False
-            blocked_30_3 = False
-            dirty_30 = False
-            move(North)
-    else:
-        wish_25 = 0
-        blocked_25_1 = False
-        blocked_25_2 = False
-        blocked_25_3 = False
-        dirty_25 = False
-        if dirty_30:
-            move(East)
-            move(North)
-            move(North)
-            visit_30()
-            move(West)
-        else:
-            wish_30 = 0
-            blocked_30_1 = False
-            blocked_30_2 = False
-            blocked_30_3 = False
-            dirty_30 = False
-            move(North)
-            move(North)
-    if visit_26():
-        return True
-    if dirty_27:
-        move(North)
-        visit_27()
-        move(North)
-    else:
-        wish_27 = 0
-        blocked_27_1 = False
-        blocked_27_2 = False
-        blocked_27_3 = False
-        dirty_27 = False
-        move(North)
-        move(North)
-    if visit_28():
-        return True
-    if dirty_22:
-        move(West)
-        visit_22()
-        move(West)
-    else:
-        wish_22 = 0
-        blocked_22_1 = False
-        blocked_22_2 = False
-        blocked_22_3 = False
-        dirty_22 = False
-        move(West)
-        move(West)
-    if visit_15():
-        return True
+        if visit_8():
+            return True
     if dirty_9:
-        move(West)
+        move(North)
         visit_9()
         move(East)
-        move(South)
-        move(South)
+        if visit_15():
+            return True
     else:
         wish_9 = 0
         blocked_9_1 = False
         blocked_9_2 = False
         blocked_9_3 = False
         dirty_9 = False
+        move(East)
+        move(North)
+        if visit_15():
+            return True
+    if dirty_14:
+        move(South)
+        visit_14()
+        move(South)
+    else:
+        wish_14 = 0
+        blocked_14_1 = False
+        blocked_14_2 = False
+        blocked_14_3 = False
+        dirty_14 = False
         move(South)
         move(South)
     return False
@@ -380,88 +504,81 @@ def build_decode(x, y):
     y_11 = (y + (3)) % 32
     y_12 = (y + (4)) % 32
     y_13 = (y + (5)) % 32
-    p_0 = (x_3, y_6)
-    p_1 = (x_3, y_8)
-    p_2 = (x_4, y_5)
-    p_3 = (x_4, y_6)
-    p_4 = (x_4, y_7)
-    p_5 = (x_4, y_8)
-    p_6 = (x_4, y_9)
-    p_7 = (x_5, y_4)
-    p_8 = (x_5, y_5)
-    p_9 = (x_5, y_6)
-    p_10 = (x_5, y_7)
-    p_11 = (x_5, y_8)
-    p_12 = (x_5, y_9)
-    p_13 = (x_5, y_10)
-    p_14 = (x_6, y_3)
-    p_15 = (x_6, y_4)
-    p_16 = (x_6, y_5)
-    p_17 = (x_6, y_6)
-    p_18 = (x_6, y_7)
-    p_19 = (x_6, y_8)
-    p_20 = (x_6, y_9)
-    p_21 = (x_6, y_10)
-    p_22 = (x_6, y_11)
-    p_23 = (x_7, y_4)
-    p_24 = (x_7, y_5)
-    p_25 = (x_7, y_6)
-    p_26 = (x_7, y_7)
-    p_27 = (x_7, y_8)
-    p_28 = (x_7, y_9)
-    p_29 = (x_7, y_10)
-    p_30 = (x_7, y_11)
-    p_31 = (x_7, y_12)
-    p_32 = (x_8, y_3)
-    p_33 = (x_8, y_4)
-    p_34 = (x_8, y_5)
-    p_35 = (x_8, y_6)
-    p_36 = (x_8, y_7)
-    p_37 = (x_8, y_8)
-    p_38 = (x_8, y_9)
-    p_39 = (x_8, y_10)
-    p_40 = (x_8, y_11)
-    p_41 = (x_8, y_12)
-    p_42 = (x_8, y_13)
-    p_43 = (x_9, y_4)
-    p_44 = (x_9, y_5)
-    p_45 = (x_9, y_6)
-    p_46 = (x_9, y_7)
-    p_47 = (x_9, y_8)
-    p_48 = (x_9, y_9)
-    p_49 = (x_9, y_10)
-    p_50 = (x_9, y_11)
-    p_51 = (x_9, y_12)
-    p_52 = (x_10, y_3)
-    p_53 = (x_10, y_4)
-    p_54 = (x_10, y_5)
-    p_55 = (x_10, y_6)
-    p_56 = (x_10, y_7)
-    p_57 = (x_10, y_8)
-    p_58 = (x_10, y_9)
-    p_59 = (x_10, y_10)
-    p_60 = (x_10, y_11)
-    p_61 = (x_10, y_12)
-    p_62 = (x_10, y_13)
-    p_63 = (x_11, y_4)
-    p_64 = (x_11, y_5)
-    p_65 = (x_11, y_6)
-    p_66 = (x_11, y_7)
-    p_67 = (x_11, y_8)
-    p_68 = (x_11, y_9)
-    p_69 = (x_11, y_10)
-    p_70 = (x_11, y_11)
-    p_71 = (x_11, y_12)
-    p_72 = (x_12, y_5)
-    p_73 = (x_12, y_6)
-    p_74 = (x_12, y_7)
-    p_75 = (x_12, y_8)
-    p_76 = (x_12, y_9)
-    p_77 = (x_12, y_10)
-    p_78 = (x_12, y_11)
-    p_79 = (x_13, y_6)
-    p_80 = (x_13, y_8)
-    p_81 = (x_13, y_10)
+    p_0 = (x_3, y_8)
+    p_1 = (x_4, y_7)
+    p_2 = (x_4, y_8)
+    p_3 = (x_4, y_9)
+    p_4 = (x_5, y_6)
+    p_5 = (x_5, y_7)
+    p_6 = (x_5, y_8)
+    p_7 = (x_5, y_9)
+    p_8 = (x_5, y_10)
+    p_9 = (x_6, y_5)
+    p_10 = (x_6, y_6)
+    p_11 = (x_6, y_7)
+    p_12 = (x_6, y_8)
+    p_13 = (x_6, y_9)
+    p_14 = (x_6, y_10)
+    p_15 = (x_6, y_11)
+    p_16 = (x_7, y_4)
+    p_17 = (x_7, y_5)
+    p_18 = (x_7, y_6)
+    p_19 = (x_7, y_7)
+    p_20 = (x_7, y_8)
+    p_21 = (x_7, y_9)
+    p_22 = (x_7, y_10)
+    p_23 = (x_7, y_11)
+    p_24 = (x_7, y_12)
+    p_25 = (x_8, y_3)
+    p_26 = (x_8, y_4)
+    p_27 = (x_8, y_5)
+    p_28 = (x_8, y_6)
+    p_29 = (x_8, y_7)
+    p_30 = (x_8, y_8)
+    p_31 = (x_8, y_9)
+    p_32 = (x_8, y_10)
+    p_33 = (x_8, y_11)
+    p_34 = (x_8, y_12)
+    p_35 = (x_8, y_13)
+    p_36 = (x_9, y_4)
+    p_37 = (x_9, y_5)
+    p_38 = (x_9, y_6)
+    p_39 = (x_9, y_7)
+    p_40 = (x_9, y_8)
+    p_41 = (x_9, y_9)
+    p_42 = (x_9, y_10)
+    p_43 = (x_9, y_11)
+    p_44 = (x_9, y_12)
+    p_45 = (x_10, y_3)
+    p_46 = (x_10, y_4)
+    p_47 = (x_10, y_5)
+    p_48 = (x_10, y_6)
+    p_49 = (x_10, y_7)
+    p_50 = (x_10, y_8)
+    p_51 = (x_10, y_9)
+    p_52 = (x_10, y_10)
+    p_53 = (x_10, y_11)
+    p_54 = (x_10, y_12)
+    p_55 = (x_10, y_13)
+    p_56 = (x_11, y_4)
+    p_57 = (x_11, y_5)
+    p_58 = (x_11, y_6)
+    p_59 = (x_11, y_7)
+    p_60 = (x_11, y_8)
+    p_61 = (x_11, y_9)
+    p_62 = (x_11, y_10)
+    p_63 = (x_11, y_11)
+    p_64 = (x_11, y_12)
+    p_65 = (x_12, y_5)
+    p_66 = (x_12, y_6)
+    p_67 = (x_12, y_7)
+    p_68 = (x_12, y_8)
+    p_69 = (x_12, y_9)
+    p_70 = (x_12, y_10)
+    p_71 = (x_12, y_11)
+    p_72 = (x_13, y_6)
+    p_73 = (x_13, y_8)
+    p_74 = (x_13, y_10)
     return {
         (Entities.Grass, p_0): reject,
         (Entities.Bush, p_0): reject,
@@ -472,7 +589,7 @@ def build_decode(x, y):
         (Entities.Grass, p_2): reject,
         (Entities.Bush, p_2): reject,
         (Entities.Carrot, p_2): reject,
-        (Entities.Grass, p_3): reject,
+        (Entities.Grass, p_3): cross_grass,
         (Entities.Bush, p_3): reject,
         (Entities.Carrot, p_3): reject,
         (Entities.Grass, p_4): reject,
@@ -481,178 +598,178 @@ def build_decode(x, y):
         (Entities.Grass, p_5): reject,
         (Entities.Bush, p_5): reject,
         (Entities.Carrot, p_5): reject,
-        (Entities.Grass, p_6): reject,
+        (Entities.Grass, p_6): reuse_grass,
         (Entities.Bush, p_6): reject,
         (Entities.Carrot, p_6): reject,
-        (Entities.Grass, p_7): reject,
+        (Entities.Grass, p_7): cross_grass,
         (Entities.Bush, p_7): reject,
         (Entities.Carrot, p_7): reject,
-        (Entities.Grass, p_8): cross_grass,
+        (Entities.Grass, p_8): reject,
         (Entities.Bush, p_8): reject,
         (Entities.Carrot, p_8): reject,
-        (Entities.Grass, p_9): reject,
+        (Entities.Grass, p_9): cross_grass,
         (Entities.Bush, p_9): reject,
         (Entities.Carrot, p_9): reject,
-        (Entities.Grass, p_10): cross_grass,
+        (Entities.Grass, p_10): reuse_grass,
         (Entities.Bush, p_10): reject,
         (Entities.Carrot, p_10): reject,
-        (Entities.Grass, p_11): reuse_grass,
-        (Entities.Bush, p_11): reject,
-        (Entities.Carrot, p_11): reject,
-        (Entities.Grass, p_12): cross_grass,
-        (Entities.Bush, p_12): reject,
+        (Entities.Grass, p_11): claim_2_1,
+        (Entities.Bush, p_11): claim_2_2,
+        (Entities.Carrot, p_11): claim_2_3,
+        (Entities.Grass, p_12): claim_3_1,
+        (Entities.Bush, p_12): claim_3_2,
         (Entities.Carrot, p_12): reject,
-        (Entities.Grass, p_13): reject,
-        (Entities.Bush, p_13): reject,
-        (Entities.Carrot, p_13): reject,
+        (Entities.Grass, p_13): claim_4_1,
+        (Entities.Bush, p_13): claim_4_2,
+        (Entities.Carrot, p_13): claim_4_3,
         (Entities.Grass, p_14): reject,
         (Entities.Bush, p_14): reject,
         (Entities.Carrot, p_14): reject,
         (Entities.Grass, p_15): reject,
         (Entities.Bush, p_15): reject,
         (Entities.Carrot, p_15): reject,
-        (Entities.Grass, p_16): cross_grass,
+        (Entities.Grass, p_16): reject,
         (Entities.Bush, p_16): reject,
         (Entities.Carrot, p_16): reject,
-        (Entities.Grass, p_17): claim_1_1,
-        (Entities.Bush, p_17): claim_1_2,
+        (Entities.Grass, p_17): reject,
+        (Entities.Bush, p_17): reject,
         (Entities.Carrot, p_17): reject,
-        (Entities.Grass, p_18): claim_2_1,
-        (Entities.Bush, p_18): claim_2_2,
-        (Entities.Carrot, p_18): claim_2_3,
-        (Entities.Grass, p_19): claim_3_1,
-        (Entities.Bush, p_19): claim_3_2,
+        (Entities.Grass, p_18): claim_5_1,
+        (Entities.Bush, p_18): claim_5_2,
+        (Entities.Carrot, p_18): claim_5_3,
+        (Entities.Grass, p_19): claim_6_1,
+        (Entities.Bush, p_19): claim_6_2,
         (Entities.Carrot, p_19): reject,
-        (Entities.Grass, p_20): claim_4_1,
-        (Entities.Bush, p_20): claim_4_2,
-        (Entities.Carrot, p_20): claim_4_3,
-        (Entities.Grass, p_21): reject,
-        (Entities.Bush, p_21): reject,
+        (Entities.Grass, p_20): claim_7_1,
+        (Entities.Bush, p_20): claim_7_2,
+        (Entities.Carrot, p_20): claim_7_3,
+        (Entities.Grass, p_21): claim_8_1,
+        (Entities.Bush, p_21): claim_8_2,
         (Entities.Carrot, p_21): reject,
-        (Entities.Grass, p_22): reject,
-        (Entities.Bush, p_22): reject,
-        (Entities.Carrot, p_22): reject,
+        (Entities.Grass, p_22): claim_9_1,
+        (Entities.Bush, p_22): claim_9_2,
+        (Entities.Carrot, p_22): claim_9_3,
         (Entities.Grass, p_23): reject,
         (Entities.Bush, p_23): reject,
         (Entities.Carrot, p_23): reject,
-        (Entities.Grass, p_24): cross_grass,
+        (Entities.Grass, p_24): reject,
         (Entities.Bush, p_24): reject,
         (Entities.Carrot, p_24): reject,
-        (Entities.Grass, p_25): claim_5_1,
-        (Entities.Bush, p_25): claim_5_2,
-        (Entities.Carrot, p_25): claim_5_3,
-        (Entities.Grass, p_26): claim_6_1,
-        (Entities.Bush, p_26): claim_6_2,
+        (Entities.Grass, p_25): reject,
+        (Entities.Bush, p_25): reject,
+        (Entities.Carrot, p_25): reject,
+        (Entities.Grass, p_26): reject,
+        (Entities.Bush, p_26): reject,
         (Entities.Carrot, p_26): reject,
-        (Entities.Grass, p_27): claim_7_1,
-        (Entities.Bush, p_27): claim_7_2,
-        (Entities.Carrot, p_27): claim_7_3,
-        (Entities.Grass, p_28): claim_8_1,
-        (Entities.Bush, p_28): claim_8_2,
+        (Entities.Grass, p_27): reuse_grass,
+        (Entities.Bush, p_27): reject,
+        (Entities.Carrot, p_27): reject,
+        (Entities.Grass, p_28): claim_11_1,
+        (Entities.Bush, p_28): claim_11_2,
         (Entities.Carrot, p_28): reject,
-        (Entities.Grass, p_29): claim_9_1,
-        (Entities.Bush, p_29): claim_9_2,
-        (Entities.Carrot, p_29): claim_9_3,
-        (Entities.Grass, p_30): cross_grass,
-        (Entities.Bush, p_30): reject,
+        (Entities.Grass, p_29): claim_12_1,
+        (Entities.Bush, p_29): claim_12_2,
+        (Entities.Carrot, p_29): claim_12_3,
+        (Entities.Grass, p_30): claim_13_1,
+        (Entities.Bush, p_30): claim_13_2,
         (Entities.Carrot, p_30): reject,
-        (Entities.Grass, p_31): reject,
-        (Entities.Bush, p_31): reject,
-        (Entities.Carrot, p_31): reject,
-        (Entities.Grass, p_32): reject,
-        (Entities.Bush, p_32): reject,
+        (Entities.Grass, p_31): claim_14_1,
+        (Entities.Bush, p_31): claim_14_2,
+        (Entities.Carrot, p_31): claim_14_3,
+        (Entities.Grass, p_32): claim_15_1,
+        (Entities.Bush, p_32): claim_15_2,
         (Entities.Carrot, p_32): reject,
-        (Entities.Grass, p_33): reject,
+        (Entities.Grass, p_33): reuse_grass,
         (Entities.Bush, p_33): reject,
         (Entities.Carrot, p_33): reject,
-        (Entities.Grass, p_34): claim_10_1,
-        (Entities.Bush, p_34): claim_10_2,
-        (Entities.Carrot, p_34): claim_10_3,
-        (Entities.Grass, p_35): claim_11_1,
-        (Entities.Bush, p_35): claim_11_2,
+        (Entities.Grass, p_34): cross_grass,
+        (Entities.Bush, p_34): reject,
+        (Entities.Carrot, p_34): reject,
+        (Entities.Grass, p_35): reject,
+        (Entities.Bush, p_35): reject,
         (Entities.Carrot, p_35): reject,
-        (Entities.Grass, p_36): claim_12_1,
-        (Entities.Bush, p_36): claim_12_2,
-        (Entities.Carrot, p_36): claim_12_3,
-        (Entities.Grass, p_37): claim_13_1,
-        (Entities.Bush, p_37): claim_13_2,
+        (Entities.Grass, p_36): cross_grass,
+        (Entities.Bush, p_36): reject,
+        (Entities.Carrot, p_36): reject,
+        (Entities.Grass, p_37): reuse_grass,
+        (Entities.Bush, p_37): reject,
         (Entities.Carrot, p_37): reject,
-        (Entities.Grass, p_38): claim_14_1,
-        (Entities.Bush, p_38): claim_14_2,
-        (Entities.Carrot, p_38): claim_14_3,
-        (Entities.Grass, p_39): claim_15_1,
-        (Entities.Bush, p_39): claim_15_2,
+        (Entities.Grass, p_38): claim_18_1,
+        (Entities.Bush, p_38): claim_18_2,
+        (Entities.Carrot, p_38): claim_18_3,
+        (Entities.Grass, p_39): claim_19_1,
+        (Entities.Bush, p_39): claim_19_2,
         (Entities.Carrot, p_39): reject,
-        (Entities.Grass, p_40): reuse_grass,
-        (Entities.Bush, p_40): reject,
-        (Entities.Carrot, p_40): reject,
-        (Entities.Grass, p_41): reject,
-        (Entities.Bush, p_41): reject,
+        (Entities.Grass, p_40): claim_20_1,
+        (Entities.Bush, p_40): claim_20_2,
+        (Entities.Carrot, p_40): claim_20_3,
+        (Entities.Grass, p_41): claim_21_1,
+        (Entities.Bush, p_41): claim_21_2,
         (Entities.Carrot, p_41): reject,
-        (Entities.Grass, p_42): reject,
-        (Entities.Bush, p_42): reject,
-        (Entities.Carrot, p_42): reject,
-        (Entities.Grass, p_43): cross_grass,
-        (Entities.Bush, p_43): reject,
-        (Entities.Carrot, p_43): reject,
-        (Entities.Grass, p_44): reuse_grass,
+        (Entities.Grass, p_42): claim_22_1,
+        (Entities.Bush, p_42): claim_22_2,
+        (Entities.Carrot, p_42): claim_22_3,
+        (Entities.Grass, p_43): claim_23_1,
+        (Entities.Bush, p_43): claim_23_2,
+        (Entities.Carrot, p_43): claim_23_3,
+        (Entities.Grass, p_44): reject,
         (Entities.Bush, p_44): reject,
         (Entities.Carrot, p_44): reject,
-        (Entities.Grass, p_45): claim_18_1,
-        (Entities.Bush, p_45): claim_18_2,
-        (Entities.Carrot, p_45): claim_18_3,
-        (Entities.Grass, p_46): claim_19_1,
-        (Entities.Bush, p_46): claim_19_2,
+        (Entities.Grass, p_45): reject,
+        (Entities.Bush, p_45): reject,
+        (Entities.Carrot, p_45): reject,
+        (Entities.Grass, p_46): reject,
+        (Entities.Bush, p_46): reject,
         (Entities.Carrot, p_46): reject,
-        (Entities.Grass, p_47): claim_20_1,
-        (Entities.Bush, p_47): claim_20_2,
-        (Entities.Carrot, p_47): claim_20_3,
-        (Entities.Grass, p_48): claim_21_1,
-        (Entities.Bush, p_48): claim_21_2,
+        (Entities.Grass, p_47): reject,
+        (Entities.Bush, p_47): reject,
+        (Entities.Carrot, p_47): reject,
+        (Entities.Grass, p_48): claim_24_1,
+        (Entities.Bush, p_48): claim_24_2,
         (Entities.Carrot, p_48): reject,
-        (Entities.Grass, p_49): claim_22_1,
-        (Entities.Bush, p_49): claim_22_2,
-        (Entities.Carrot, p_49): claim_22_3,
-        (Entities.Grass, p_50): reuse_grass,
-        (Entities.Bush, p_50): reject,
+        (Entities.Grass, p_49): claim_25_1,
+        (Entities.Bush, p_49): claim_25_2,
+        (Entities.Carrot, p_49): claim_25_3,
+        (Entities.Grass, p_50): claim_26_1,
+        (Entities.Bush, p_50): claim_26_2,
         (Entities.Carrot, p_50): reject,
-        (Entities.Grass, p_51): reject,
-        (Entities.Bush, p_51): reject,
-        (Entities.Carrot, p_51): reject,
-        (Entities.Grass, p_52): reject,
-        (Entities.Bush, p_52): reject,
+        (Entities.Grass, p_51): claim_27_1,
+        (Entities.Bush, p_51): claim_27_2,
+        (Entities.Carrot, p_51): claim_27_3,
+        (Entities.Grass, p_52): claim_28_1,
+        (Entities.Bush, p_52): claim_28_2,
         (Entities.Carrot, p_52): reject,
-        (Entities.Grass, p_53): reject,
+        (Entities.Grass, p_53): cross_grass,
         (Entities.Bush, p_53): reject,
         (Entities.Carrot, p_53): reject,
         (Entities.Grass, p_54): reject,
         (Entities.Bush, p_54): reject,
         (Entities.Carrot, p_54): reject,
-        (Entities.Grass, p_55): claim_24_1,
-        (Entities.Bush, p_55): claim_24_2,
+        (Entities.Grass, p_55): reject,
+        (Entities.Bush, p_55): reject,
         (Entities.Carrot, p_55): reject,
-        (Entities.Grass, p_56): claim_25_1,
-        (Entities.Bush, p_56): claim_25_2,
-        (Entities.Carrot, p_56): claim_25_3,
-        (Entities.Grass, p_57): claim_26_1,
-        (Entities.Bush, p_57): claim_26_2,
+        (Entities.Grass, p_56): reject,
+        (Entities.Bush, p_56): reject,
+        (Entities.Carrot, p_56): reject,
+        (Entities.Grass, p_57): reject,
+        (Entities.Bush, p_57): reject,
         (Entities.Carrot, p_57): reject,
-        (Entities.Grass, p_58): claim_27_1,
-        (Entities.Bush, p_58): claim_27_2,
-        (Entities.Carrot, p_58): claim_27_3,
-        (Entities.Grass, p_59): claim_28_1,
-        (Entities.Bush, p_59): claim_28_2,
-        (Entities.Carrot, p_59): reject,
-        (Entities.Grass, p_60): reject,
-        (Entities.Bush, p_60): reject,
-        (Entities.Carrot, p_60): reject,
-        (Entities.Grass, p_61): reject,
-        (Entities.Bush, p_61): reject,
-        (Entities.Carrot, p_61): reject,
-        (Entities.Grass, p_62): reject,
+        (Entities.Grass, p_58): reject,
+        (Entities.Bush, p_58): reject,
+        (Entities.Carrot, p_58): reject,
+        (Entities.Grass, p_59): claim_29_1,
+        (Entities.Bush, p_59): claim_29_2,
+        (Entities.Carrot, p_59): claim_29_3,
+        (Entities.Grass, p_60): claim_30_1,
+        (Entities.Bush, p_60): claim_30_2,
+        (Entities.Carrot, p_60): claim_30_3,
+        (Entities.Grass, p_61): claim_31_1,
+        (Entities.Bush, p_61): claim_31_2,
+        (Entities.Carrot, p_61): claim_31_3,
+        (Entities.Grass, p_62): cross_grass,
         (Entities.Bush, p_62): reject,
         (Entities.Carrot, p_62): reject,
-        (Entities.Grass, p_63): reject,
+        (Entities.Grass, p_63): cross_grass,
         (Entities.Bush, p_63): reject,
         (Entities.Carrot, p_63): reject,
         (Entities.Grass, p_64): reject,
@@ -661,19 +778,19 @@ def build_decode(x, y):
         (Entities.Grass, p_65): reject,
         (Entities.Bush, p_65): reject,
         (Entities.Carrot, p_65): reject,
-        (Entities.Grass, p_66): reuse_grass,
+        (Entities.Grass, p_66): reject,
         (Entities.Bush, p_66): reject,
         (Entities.Carrot, p_66): reject,
-        (Entities.Grass, p_67): claim_30_1,
-        (Entities.Bush, p_67): claim_30_2,
-        (Entities.Carrot, p_67): claim_30_3,
-        (Entities.Grass, p_68): reuse_grass,
+        (Entities.Grass, p_67): cross_grass,
+        (Entities.Bush, p_67): reject,
+        (Entities.Carrot, p_67): reject,
+        (Entities.Grass, p_68): cross_grass,
         (Entities.Bush, p_68): reject,
         (Entities.Carrot, p_68): reject,
-        (Entities.Grass, p_69): cross_grass,
+        (Entities.Grass, p_69): reject,
         (Entities.Bush, p_69): reject,
         (Entities.Carrot, p_69): reject,
-        (Entities.Grass, p_70): cross_grass,
+        (Entities.Grass, p_70): reject,
         (Entities.Bush, p_70): reject,
         (Entities.Carrot, p_70): reject,
         (Entities.Grass, p_71): reject,
@@ -685,84 +802,10 @@ def build_decode(x, y):
         (Entities.Grass, p_73): reject,
         (Entities.Bush, p_73): reject,
         (Entities.Carrot, p_73): reject,
-        (Entities.Grass, p_74): cross_grass,
+        (Entities.Grass, p_74): reject,
         (Entities.Bush, p_74): reject,
         (Entities.Carrot, p_74): reject,
-        (Entities.Grass, p_75): reject,
-        (Entities.Bush, p_75): reject,
-        (Entities.Carrot, p_75): reject,
-        (Entities.Grass, p_76): reject,
-        (Entities.Bush, p_76): reject,
-        (Entities.Carrot, p_76): reject,
-        (Entities.Grass, p_77): reject,
-        (Entities.Bush, p_77): reject,
-        (Entities.Carrot, p_77): reject,
-        (Entities.Grass, p_78): reject,
-        (Entities.Bush, p_78): reject,
-        (Entities.Carrot, p_78): reject,
-        (Entities.Grass, p_79): reject,
-        (Entities.Bush, p_79): reject,
-        (Entities.Carrot, p_79): reject,
-        (Entities.Grass, p_80): reject,
-        (Entities.Bush, p_80): reject,
-        (Entities.Carrot, p_80): reject,
-        (Entities.Grass, p_81): reject,
-        (Entities.Bush, p_81): reject,
-        (Entities.Carrot, p_81): reject,
     }
-
-
-def visit_1():
-    global wish_1
-    global entity_1
-    global blocked_1_1
-    global blocked_1_2
-    global growing_1
-    if checking and num_items(Items.Wood) >= 10000000000:
-        return True
-    c = wish_1
-    e = entity_1
-    if growing_1:
-        if not can_harvest():
-            hydrate(get_water())
-            while not can_harvest():
-                pass
-        if growing_1 == 2:
-            harvest()  # 越区生产
-        else:
-            harvest()  # 本区生产
-        e = 1
-    elif not c:
-        if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
-                harvest()
-        elif e == 2:
-            harvest()
-            e = 1
-    if c:
-        wish_1 = 0
-        blocked_1_1 = False
-        blocked_1_2 = False
-        if c == 2:
-            if e != 2:
-                plant(Entities.Bush)
-        elif e == 2:
-            harvest()
-        entity_1 = c
-        growing_1 = 0
-        return False
-    water = get_water()
-    if water < 0.55:
-        hydrate(water)
-    plant(Entities.Tree)
-    accepted = decode[get_companion()]()
-    while not accepted:
-        harvest()  # 重抽树苗
-        plant(Entities.Tree)
-        accepted = decode[get_companion()]()
-    growing_1 = accepted
-    entity_1 = 1
-    return False
 
 
 def visit_2():
@@ -816,7 +859,7 @@ def visit_3():
     e = entity_3
     if growing_3:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_3 == 2:
@@ -826,7 +869,7 @@ def visit_3():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -844,8 +887,8 @@ def visit_3():
         growing_3 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -947,7 +990,7 @@ def visit_6():
     e = entity_6
     if growing_6:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_6 == 2:
@@ -957,7 +1000,7 @@ def visit_6():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -975,8 +1018,8 @@ def visit_6():
         growing_6 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1039,7 +1082,7 @@ def visit_8():
     e = entity_8
     if growing_8:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_8 == 2:
@@ -1049,7 +1092,7 @@ def visit_8():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -1067,8 +1110,8 @@ def visit_8():
         growing_8 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1119,45 +1162,6 @@ def visit_9():
     entity_9 = c
 
 
-def visit_10():
-    global wish_10
-    global entity_10
-    global blocked_10_1
-    global blocked_10_2
-    global blocked_10_3
-    global soil_10
-    global dirty_10
-    c = wish_10
-    wish_10 = 0
-    blocked_10_1 = False
-    blocked_10_2 = False
-    blocked_10_3 = False
-    dirty_10 = False
-    e = entity_10
-    if c == 3:
-        if num_items(Items.Hay) >= carrot_hay_reserve and num_items(Items.Wood) >= carrot_wood_reserve:
-            if not soil_10:
-                till()
-                soil_10 = True
-            elif e:
-                harvest()
-            plant(Entities.Carrot)
-            entity_10 = 3
-            return
-        c = 2
-        if e == 2:
-            return
-    if c == 1 and soil_10:
-        till()
-        soil_10 = False
-    else:
-        if e > 1:
-            harvest()
-        if c == 2:
-            plant(Entities.Bush)
-    entity_10 = c
-
-
 def visit_11():
     global wish_11
     global entity_11
@@ -1170,7 +1174,7 @@ def visit_11():
     e = entity_11
     if growing_11:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_11 == 2:
@@ -1180,7 +1184,7 @@ def visit_11():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -1198,8 +1202,8 @@ def visit_11():
         growing_11 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1262,7 +1266,7 @@ def visit_13():
     e = entity_13
     if growing_13:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_13 == 2:
@@ -1272,7 +1276,7 @@ def visit_13():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -1290,8 +1294,8 @@ def visit_13():
         growing_13 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1354,7 +1358,7 @@ def visit_15():
     e = entity_15
     if growing_15:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_15 == 2:
@@ -1364,7 +1368,7 @@ def visit_15():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -1382,8 +1386,8 @@ def visit_15():
         growing_15 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1446,7 +1450,7 @@ def visit_19():
     e = entity_19
     if growing_19:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_19 == 2:
@@ -1456,7 +1460,7 @@ def visit_19():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -1474,8 +1478,8 @@ def visit_19():
         growing_19 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1538,7 +1542,7 @@ def visit_21():
     e = entity_21
     if growing_21:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_21 == 2:
@@ -1548,7 +1552,7 @@ def visit_21():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -1566,8 +1570,8 @@ def visit_21():
         growing_21 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1618,6 +1622,45 @@ def visit_22():
     entity_22 = c
 
 
+def visit_23():
+    global wish_23
+    global entity_23
+    global blocked_23_1
+    global blocked_23_2
+    global blocked_23_3
+    global soil_23
+    global dirty_23
+    c = wish_23
+    wish_23 = 0
+    blocked_23_1 = False
+    blocked_23_2 = False
+    blocked_23_3 = False
+    dirty_23 = False
+    e = entity_23
+    if c == 3:
+        if num_items(Items.Hay) >= carrot_hay_reserve and num_items(Items.Wood) >= carrot_wood_reserve:
+            if not soil_23:
+                till()
+                soil_23 = True
+            elif e:
+                harvest()
+            plant(Entities.Carrot)
+            entity_23 = 3
+            return
+        c = 2
+        if e == 2:
+            return
+    if c == 1 and soil_23:
+        till()
+        soil_23 = False
+    else:
+        if e > 1:
+            harvest()
+        if c == 2:
+            plant(Entities.Bush)
+    entity_23 = c
+
+
 def visit_24():
     global wish_24
     global entity_24
@@ -1630,7 +1673,7 @@ def visit_24():
     e = entity_24
     if growing_24:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_24 == 2:
@@ -1640,7 +1683,7 @@ def visit_24():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -1658,8 +1701,8 @@ def visit_24():
         growing_24 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1722,7 +1765,7 @@ def visit_26():
     e = entity_26
     if growing_26:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_26 == 2:
@@ -1732,7 +1775,7 @@ def visit_26():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -1750,8 +1793,8 @@ def visit_26():
         growing_26 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1814,7 +1857,7 @@ def visit_28():
     e = entity_28
     if growing_28:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing_28 == 2:
@@ -1824,7 +1867,7 @@ def visit_28():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < 49152 and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -1842,8 +1885,8 @@ def visit_28():
         growing_28 = 0
         return False
     water = get_water()
-    if water < 0.55:
-        hydrate(water)
+    if water < 0.75:
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
@@ -1853,6 +1896,45 @@ def visit_28():
     growing_28 = accepted
     entity_28 = 1
     return False
+
+
+def visit_29():
+    global wish_29
+    global entity_29
+    global blocked_29_1
+    global blocked_29_2
+    global blocked_29_3
+    global soil_29
+    global dirty_29
+    c = wish_29
+    wish_29 = 0
+    blocked_29_1 = False
+    blocked_29_2 = False
+    blocked_29_3 = False
+    dirty_29 = False
+    e = entity_29
+    if c == 3:
+        if num_items(Items.Hay) >= carrot_hay_reserve and num_items(Items.Wood) >= carrot_wood_reserve:
+            if not soil_29:
+                till()
+                soil_29 = True
+            elif e:
+                harvest()
+            plant(Entities.Carrot)
+            entity_29 = 3
+            return
+        c = 2
+        if e == 2:
+            return
+    if c == 1 and soil_29:
+        till()
+        soil_29 = False
+    else:
+        if e > 1:
+            harvest()
+        if c == 2:
+            plant(Entities.Bush)
+    entity_29 = c
 
 
 def visit_30():
@@ -1894,24 +1976,43 @@ def visit_30():
     entity_30 = c
 
 
-def claim_1_1():
-    global wish_1
-    global blocked_1_2
-    if blocked_1_1:
-        return 0
-    wish_1 = 1
-    blocked_1_2 = True
-    return 1
-
-
-def claim_1_2():
-    global wish_1
-    global blocked_1_1
-    if blocked_1_2:
-        return 0
-    wish_1 = 2
-    blocked_1_1 = True
-    return 1
+def visit_31():
+    global wish_31
+    global entity_31
+    global blocked_31_1
+    global blocked_31_2
+    global blocked_31_3
+    global soil_31
+    global dirty_31
+    c = wish_31
+    wish_31 = 0
+    blocked_31_1 = False
+    blocked_31_2 = False
+    blocked_31_3 = False
+    dirty_31 = False
+    e = entity_31
+    if c == 3:
+        if num_items(Items.Hay) >= carrot_hay_reserve and num_items(Items.Wood) >= carrot_wood_reserve:
+            if not soil_31:
+                till()
+                soil_31 = True
+            elif e:
+                harvest()
+            plant(Entities.Carrot)
+            entity_31 = 3
+            return
+        c = 2
+        if e == 2:
+            return
+    if c == 1 and soil_31:
+        till()
+        soil_31 = False
+    else:
+        if e > 1:
+            harvest()
+        if c == 2:
+            plant(Entities.Bush)
+    entity_31 = c
 
 
 def claim_2_1():
@@ -2181,48 +2282,6 @@ def claim_9_3():
     dirty_9 = entity_9 != 3
     blocked_9_1 = True
     blocked_9_2 = True
-    return 1
-
-
-def claim_10_1():
-    global wish_10
-    global blocked_10_2
-    global blocked_10_3
-    global dirty_10
-    if blocked_10_1:
-        return 0
-    wish_10 = 1
-    dirty_10 = entity_10 != 1
-    blocked_10_2 = True
-    blocked_10_3 = True
-    return 1
-
-
-def claim_10_2():
-    global wish_10
-    global blocked_10_1
-    global blocked_10_3
-    global dirty_10
-    if blocked_10_2:
-        return 0
-    wish_10 = 2
-    dirty_10 = entity_10 != 2
-    blocked_10_1 = True
-    blocked_10_3 = True
-    return 1
-
-
-def claim_10_3():
-    global wish_10
-    global blocked_10_1
-    global blocked_10_2
-    global dirty_10
-    if blocked_10_3:
-        return 0
-    wish_10 = 3
-    dirty_10 = entity_10 != 3
-    blocked_10_1 = True
-    blocked_10_2 = True
     return 1
 
 
@@ -2536,6 +2595,48 @@ def claim_22_3():
     return 1
 
 
+def claim_23_1():
+    global wish_23
+    global blocked_23_2
+    global blocked_23_3
+    global dirty_23
+    if blocked_23_1:
+        return 0
+    wish_23 = 1
+    dirty_23 = entity_23 != 1
+    blocked_23_2 = True
+    blocked_23_3 = True
+    return 1
+
+
+def claim_23_2():
+    global wish_23
+    global blocked_23_1
+    global blocked_23_3
+    global dirty_23
+    if blocked_23_2:
+        return 0
+    wish_23 = 2
+    dirty_23 = entity_23 != 2
+    blocked_23_1 = True
+    blocked_23_3 = True
+    return 1
+
+
+def claim_23_3():
+    global wish_23
+    global blocked_23_1
+    global blocked_23_2
+    global dirty_23
+    if blocked_23_3:
+        return 0
+    wish_23 = 3
+    dirty_23 = entity_23 != 3
+    blocked_23_1 = True
+    blocked_23_2 = True
+    return 1
+
+
 def claim_24_1():
     global wish_24
     global blocked_24_2
@@ -2680,6 +2781,48 @@ def claim_28_2():
     return 1
 
 
+def claim_29_1():
+    global wish_29
+    global blocked_29_2
+    global blocked_29_3
+    global dirty_29
+    if blocked_29_1:
+        return 0
+    wish_29 = 1
+    dirty_29 = entity_29 != 1
+    blocked_29_2 = True
+    blocked_29_3 = True
+    return 1
+
+
+def claim_29_2():
+    global wish_29
+    global blocked_29_1
+    global blocked_29_3
+    global dirty_29
+    if blocked_29_2:
+        return 0
+    wish_29 = 2
+    dirty_29 = entity_29 != 2
+    blocked_29_1 = True
+    blocked_29_3 = True
+    return 1
+
+
+def claim_29_3():
+    global wish_29
+    global blocked_29_1
+    global blocked_29_2
+    global dirty_29
+    if blocked_29_3:
+        return 0
+    wish_29 = 3
+    dirty_29 = entity_29 != 3
+    blocked_29_1 = True
+    blocked_29_2 = True
+    return 1
+
+
 def claim_30_1():
     global wish_30
     global blocked_30_2
@@ -2722,6 +2865,48 @@ def claim_30_3():
     return 1
 
 
+def claim_31_1():
+    global wish_31
+    global blocked_31_2
+    global blocked_31_3
+    global dirty_31
+    if blocked_31_1:
+        return 0
+    wish_31 = 1
+    dirty_31 = entity_31 != 1
+    blocked_31_2 = True
+    blocked_31_3 = True
+    return 1
+
+
+def claim_31_2():
+    global wish_31
+    global blocked_31_1
+    global blocked_31_3
+    global dirty_31
+    if blocked_31_2:
+        return 0
+    wish_31 = 2
+    dirty_31 = entity_31 != 2
+    blocked_31_1 = True
+    blocked_31_3 = True
+    return 1
+
+
+def claim_31_3():
+    global wish_31
+    global blocked_31_1
+    global blocked_31_2
+    global dirty_31
+    if blocked_31_3:
+        return 0
+    wish_31 = 3
+    dirty_31 = entity_31 != 3
+    blocked_31_1 = True
+    blocked_31_2 = True
+    return 1
+
+
 ORIGINS = ((0, 0), (2, 6), (4, 28), (6, 2), (26, 30), (28, 4), (30, 26), (2, 22), (10, 30), (22, 2), (30, 10), (0, 16), (4, 12), (8, 8), (8, 24), (12, 4), (16, 0), (20, 28), (24, 8), (24, 24), (28, 20), (6, 18), (14, 26), (18, 6), (26, 14), (10, 14), (12, 20), (14, 10), (18, 22), (20, 12), (22, 18), (16, 16))
 CHILDREN = ((1, 2), (3, 5), (6, 7), (8, 13), (17,), (4, 9), (19, 20), (11, 14), (15, 16), (18, 23), (), (10, 21), (), (12, 25), (22, 26), (27,), (), (), (29,), (28, 30), (24,), (), (), (), (), (), (), (), (31,), (), (), ())
 APPROACH = (
@@ -2761,11 +2946,6 @@ APPROACH = (
 
 
 checking = False
-entity_1 = 1
-wish_1 = 0
-blocked_1_1 = False
-blocked_1_2 = False
-growing_1 = 0
 entity_2 = 1
 wish_2 = 0
 blocked_2_1 = False
@@ -2816,13 +2996,6 @@ blocked_9_2 = False
 blocked_9_3 = False
 dirty_9 = False
 soil_9 = False
-entity_10 = 1
-wish_10 = 0
-blocked_10_1 = False
-blocked_10_2 = False
-blocked_10_3 = False
-dirty_10 = False
-soil_10 = False
 entity_11 = 1
 wish_11 = 0
 blocked_11_1 = False
@@ -2883,6 +3056,13 @@ blocked_22_2 = False
 blocked_22_3 = False
 dirty_22 = False
 soil_22 = False
+entity_23 = 1
+wish_23 = 0
+blocked_23_1 = False
+blocked_23_2 = False
+blocked_23_3 = False
+dirty_23 = False
+soil_23 = False
 entity_24 = 1
 wish_24 = 0
 blocked_24_1 = False
@@ -2912,6 +3092,13 @@ wish_28 = 0
 blocked_28_1 = False
 blocked_28_2 = False
 growing_28 = 0
+entity_29 = 1
+wish_29 = 0
+blocked_29_1 = False
+blocked_29_2 = False
+blocked_29_3 = False
+dirty_29 = False
+soil_29 = False
 entity_30 = 1
 wish_30 = 0
 blocked_30_1 = False
@@ -2919,6 +3106,13 @@ blocked_30_2 = False
 blocked_30_3 = False
 dirty_30 = False
 soil_30 = False
+entity_31 = 1
+wish_31 = 0
+blocked_31_1 = False
+blocked_31_2 = False
+blocked_31_3 = False
+dirty_31 = False
+soil_31 = False
 
 
 if __name__ == "__main__":

@@ -3257,6 +3257,14 @@
           "commit": "9a7a6a1",
           "time_tag": "4m07.717s",
           "message": "优化：多机木头放宽伴生支撑至4分07.717秒"
+        },
+        {
+          "file": "20261207_v16_sim_3m41.030s_cccd20b.py",
+          "path": "leaderboard/research/lb_wood/history/20261207_v16_sim_3m41.030s_cccd20b.py",
+          "date": "2026-12-07",
+          "commit": "cccd20b",
+          "time_tag": "3m41.030s",
+          "message": "优化：多机木头采用紧凑分区与永久草契约"
         }
       ],
       "rejected": [
@@ -6858,6 +6866,7 @@
     "lb_wood:e87552f6": "leaderboard/research/lb_wood/history/20260609_v12_6m40.073s_e87552f6.py",
     "lb_wood:2cd0d665": "leaderboard/research/lb_wood/history/20261027_v13_4m43.895s_2cd0d665.py",
     "lb_wood:9a7a6a1": "leaderboard/research/lb_wood/history/20261205_v15_sim_4m07.717s_9a7a6a1.py",
+    "lb_wood:cccd20b": "leaderboard/research/lb_wood/history/20261207_v16_sim_3m41.030s_cccd20b.py",
     "lb_wood_single:e470270c": "leaderboard/scripts/lb_wood_single.py",
     "lb_wood_single:d8541c9f": "leaderboard/scripts/lb_wood_single.py",
     "lb_wood_single:d30b5f59": "leaderboard/research/lb_wood_single/history/20261107_v06_5m23.269s_d30b5f5.py",

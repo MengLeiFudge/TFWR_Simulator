@@ -3,12 +3,13 @@
   "template": "leaderboard/research/lb_wood/lb_wood.py",
   "output": "leaderboard/scripts/lb_wood.py",
   "params": {
-    "target_water": 0.55,
+    "target_water": 0.75,
     "low_water": 12,
     "mid_water": 32,
     "high_water": 72,
-    "reverse": false,
-    "finish": "3:41.030（本地原版随机 33 轮均值）。"
+    "hay_target": 49152,
+    "check_lap": 60,
+    "finish": "3:33.100（本地原版随机 34 轮均值）。"
   },
   "command": [
     "python3",
@@ -16,10 +17,10 @@
     "leaderboard/research/lb_wood/lb_wood.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "89685965322f86911803f8fa966f237eff72050858f13c4def1c4ea9faeb68e8",
-    "generator_sha256": "5592f913b9bd29fce6e6dd52ef09f5c76cc969fb757695989d07848ad5eeffc6",
-    "params_sha256": "fbdcbf6015159377967619b1af13e67c72b4f2195be7fa19ab7351042eb71299",
+    "template_sha256": "4c36e590115712e458bdfa4128ffc77f9427a18fd384098570d1532da093dbe8",
+    "generator_sha256": "94260413937a8d64a75323ba604aa79e492d08d8138b5c415f65826a161a95b1",
+    "params_sha256": "ae812be1d11ff5452efea1c52c8702ba6edc4b400d75ced5b244196f0228302f",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "63771cdb3cc93973377d4fb628b56e208235c562d988ff48df615dd78f46ec85"
+    "output_sha256": "d22d7704e8748d8292729e6790f67904a744fe6bf6af4a063176c2eeedc52d47"
   }
 }

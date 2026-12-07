@@ -1,13 +1,13 @@
 """生成 32 机紧凑分区木头榜的固定路线与伴生派发。"""
 from builtins import abs, enumerate, int, len, list, range, set, sorted, str, tuple
-from functools import lru_cache
 from itertools import product
 import re
 
 SIZE = 32
 LATTICE = ((6, 2), (2, 6))
-CORES = ((0, 0), (1, -1), (1, 1), (-1, -1), (-1, 1), (2, 0), (0, -2), (0, 2), (-2, 0), (2, -2), (2, 2), (-2, -2))
-GRASS = ((3, -1), (3, 1), (1, -3), (1, 3), (-3, 0), (0, 3))
+CORES = ((0, 0), (1, -1), (1, 1), (-1, -1), (-1, 1), (2, 0), (0, -2), (0, 2), (-2, 0), (2, -2), (2, 2))
+GRASS = ((-3, 0), (1, -3), (-2, -2), (0, -3), (0, 3))
+CORE_ROUTE = (0, 1, 2, 10, 5, 9, 6, 3, 8, 4, 7)
 KINDS = ('Grass', 'Bush', 'Carrot')
 CARDINAL = ((1, 0), (-1, 0), (0, 1), (0, -1))
 CELL_FIELDS = re.compile(r'\b(wish|entity|growing|dirty|soil)\b')
@@ -66,29 +66,18 @@ def partition():
     if len(local) != 32 or len(covered) != SIZE ** 2 or not set(CORES + GRASS) <= set(local):
         raise ValueError('分区须覆盖全图，核心与永久草须属于本区')
     trees = {shift(origin, cell) for origin in origins for cell in CORES}
-    if len(trees) != 384 or any(shift(cell, step) in trees for cell in trees for step in CARDINAL):
+    if len(trees) != 352 or any(shift(cell, step) in trees for cell in trees for step in CARDINAL):
         raise ValueError('核心格不能有相邻树')
     return sorted(origins, key=lambda cell: (distance((0, 0), cell), cell)), sorted(local)
 
 
-def sweep_route(local, reverse):
-    @lru_cache(None)
-    def solve(last: int, remaining: int) -> tuple[int, tuple[int, ...]]:
-        if not remaining:
-            return distance(CORES[last], CORES[0]), ()
-        options = []
-        for i in range(1, len(CORES)):
-            if remaining & (1 << i):
-                length, route = solve(i, remaining ^ (1 << i))
-                options.append((distance(CORES[last], CORES[i]) + length, (i, *route)))
-        return sorted(options)[0]
-    length, indices = solve(0, (1 << len(CORES)) - 2)
-    core_route = (0, *indices)
-    if reverse:
-        core_route = (0, *reversed(indices))
-    route = [[CORES[i], CORES[core_route[(j + 1) % len(CORES)]]] for j, i in enumerate(core_route)]
-    if length != 24:
-        raise ValueError('核心闭环须为 24 步')
+def sweep_route(local):
+    if sorted(CORE_ROUTE) != sorted(range(len(CORES))):
+        raise ValueError('核心闭环须恰好遍历所有核心')
+    loop = [CORES[i] for i in (*CORE_ROUTE, CORE_ROUTE[0])]
+    if sum(distance(a, b) for a, b in zip(loop, loop[1:])) != 22:
+        raise ValueError('核心闭环须为 22 步')
+    route = [[a, b] for a, b in zip(loop, loop[1:])]
     todo = set(local) - set(CORES + GRASS)
     while todo:
         choice = sorted(
@@ -99,8 +88,8 @@ def sweep_route(local, reverse):
         _, _, slot, index, cell = choice
         route[slot].insert(index, cell)
         todo.remove(cell)
-    if sum(len(segment) - 2 for segment in route) != 14:
-        raise ValueError('路线须分配全部 14 个动态支撑')
+    if sum(len(segment) - 2 for segment in route) != 16:
+        raise ValueError('路线须分配全部 16 个动态支撑')
     return route
 
 
@@ -147,6 +136,9 @@ def visit_source(cell, local, template):
 def advance(position, remaining, end, local):
     if not remaining:
         yield from (f'move({direction})' for direction in directions(position, end))
+        if end != CORES[0]:
+            yield f'if visit_{slot(end, local)}():'
+            yield '    return True'
         return
     next_cell, *rest = remaining
     i = slot(next_cell, local)
@@ -165,9 +157,9 @@ def sweep_sources(route, local):
         if cell not in CORES + GRASS:
             i = slot(cell, local)
             yield from (f'    global {line.split()[0]}' for line in release(i, False))
+    yield f'    if visit_{slot(CORES[0], local)}():'
+    yield '        return True'
     for first, *rest, final in route:
-        yield f'    if visit_{slot(first, local)}():'
-        yield '        return True'
         yield from ('    ' + line for line in advance(first, rest, final, local))
     yield '    return False'
 
@@ -236,11 +228,11 @@ def state_sources(local):
 
 def generate(params, template):
     origins, local = partition()
-    route = sweep_route(local, params.get('reverse', False))
+    route = sweep_route(local)
     children, moves = spawn_tree(origins)
     entry, visits = template.split('\n#@core\n')
     core, support = visits.split('\n#@support\n')
-    for name in ('TARGET_WATER', 'LOW_WATER', 'MID_WATER', 'HIGH_WATER'):
+    for name in ('TARGET_WATER', 'LOW_WATER', 'MID_WATER', 'HIGH_WATER', 'HAY_TARGET', 'CHECK_LAP'):
         entry = entry.replace(name, str(params[name.lower()]))
         core = core.replace(name, str(params[name.lower()]))
     entry = entry.replace('本地验收中。', params.get('finish', '本地验收中。'))

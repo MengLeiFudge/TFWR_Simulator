@@ -28,16 +28,16 @@ def produce(x, y):
     global decode
     global checking
     decode = build_decode(x, y)
-    for _ in range(60):
+    for _ in range(CHECK_LAP):
         sweep()
     checking = True
     while not sweep():
         continue
 
 
-def hydrate(water):
+def hydrate(water, rescuing):
     stock = num_items(Items.Water)
-    if stock >= HIGH_WATER:
+    if stock >= HIGH_WATER and (rescuing or water < TARGET_WATER):
         if water < 0.25:
             use_item(Items.Water, 4)
         elif water < 0.5:
@@ -45,8 +45,9 @@ def hydrate(water):
         else:
             use_item(Items.Water, 2)
     elif stock >= MID_WATER:
-        use_item(Items.Water, 2)
-    elif stock >= LOW_WATER:
+        if water < 0.5:
+            use_item(Items.Water, 1)
+    elif stock >= LOW_WATER and water < 0.25:
         use_item(Items.Water, 1)
 
 
@@ -71,7 +72,7 @@ def visit_core():
     e = entity
     if growing:
         if not can_harvest():
-            hydrate(get_water())
+            hydrate(get_water(), True)
             while not can_harvest():
                 pass
         if growing == 2:
@@ -81,7 +82,7 @@ def visit_core():
         e = 1
     elif not c:
         if e == 1:
-            if num_items(Items.Hay) < carrot_hay_reserve and can_harvest():
+            if num_items(Items.Hay) < HAY_TARGET and can_harvest():
                 harvest()
         elif e == 2:
             harvest()
@@ -98,7 +99,7 @@ def visit_core():
         return False
     water = get_water()
     if water < TARGET_WATER:
-        hydrate(water)
+        hydrate(water, False)
     plant(Entities.Tree)
     accepted = decode[get_companion()]()
     while not accepted:
