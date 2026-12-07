@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：4:04.632（原版游戏随机 30/30 轮，自适应 95% CI ±1.539 秒，实机待验证）。
+# 完整轮时间：4:04.049（2026-12-07 实机官方完整 30 轮均值 #5，请求 589；本地原版游戏随机 30/30 轮 4:04.632，自适应 95% CI ±1.539 秒）。
 # 生成自：leaderboard/research/lb_wood_single/wood_single_gen.py + leaderboard/research/lb_wood_single/lb_wood_single.py
 # 生成配置：leaderboard/research/lb_wood_single/lb_wood_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。

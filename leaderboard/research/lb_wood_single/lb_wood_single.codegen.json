@@ -20,10 +20,10 @@
     "leaderboard/research/lb_wood_single/lb_wood_single.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "bea02e33f3fef8390b9a2781223a23650ea18a20588235983d0c22ba361889e3",
+    "template_sha256": "15859a7308544a306d4ab7795b76369bd1729c436892faf9a24f0e100d392460",
     "generator_sha256": "de43eadeb071596aad1d2a8d02ad51dbc738f589c76c9fdc6c61dc39a85387e8",
     "params_sha256": "3926e2df179211cbbdf23630e9f3232423bf4618558653c259c164012634fc22",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "05f16b67ba241df04537cc2574de7e90cd28720dd326a9c3a871a43ddee8016d"
+    "output_sha256": "a1ab98d204b06428d3eab7b0ed269cc770f08927867a3d235735e624df387a23"
   }
 }
