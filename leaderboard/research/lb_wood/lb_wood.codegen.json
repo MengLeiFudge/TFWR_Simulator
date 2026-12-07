@@ -1,0 +1,25 @@
+{
+  "generator": "leaderboard/research/lb_wood/wood_multi_gen.py",
+  "template": "leaderboard/research/lb_wood/lb_wood.py",
+  "output": "leaderboard/scripts/lb_wood.py",
+  "params": {
+    "target_water": 0.55,
+    "low_water": 12,
+    "mid_water": 32,
+    "high_water": 72,
+    "reverse": false,
+    "finish": "3:41.030（本地原版随机 33 轮均值）。"
+  },
+  "command": [
+    "python3",
+    "leaderboard/research/generate.py",
+    "leaderboard/research/lb_wood/lb_wood.codegen.json"
+  ],
+  "fingerprints": {
+    "template_sha256": "89685965322f86911803f8fa966f237eff72050858f13c4def1c4ea9faeb68e8",
+    "generator_sha256": "5592f913b9bd29fce6e6dd52ef09f5c76cc969fb757695989d07848ad5eeffc6",
+    "params_sha256": "fbdcbf6015159377967619b1af13e67c72b4f2195be7fa19ab7351042eb71299",
+    "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
+    "output_sha256": "63771cdb3cc93973377d4fb628b56e208235c562d988ff48df615dd78f46ec85"
+  }
+}

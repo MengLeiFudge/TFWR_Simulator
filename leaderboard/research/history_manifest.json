@@ -3249,6 +3249,14 @@
           "commit": "d8541c9f",
           "time_tag": "4m37.434s",
           "message": "多机木头动态伴生请求版（请求261实机4:37.434，随机模拟4:37.531）"
+        },
+        {
+          "file": "20261205_v15_sim_4m07.717s_9a7a6a1.py",
+          "path": "leaderboard/research/lb_wood/history/20261205_v15_sim_4m07.717s_9a7a6a1.py",
+          "date": "2026-12-05",
+          "commit": "9a7a6a1",
+          "time_tag": "4m07.717s",
+          "message": "优化：多机木头放宽伴生支撑至4分07.717秒"
         }
       ],
       "rejected": [
@@ -6849,6 +6857,7 @@
     "lb_wood:76713914": "leaderboard/research/lb_wood/history/20260609_v11_6m40.073s_76713914.py",
     "lb_wood:e87552f6": "leaderboard/research/lb_wood/history/20260609_v12_6m40.073s_e87552f6.py",
     "lb_wood:2cd0d665": "leaderboard/research/lb_wood/history/20261027_v13_4m43.895s_2cd0d665.py",
+    "lb_wood:9a7a6a1": "leaderboard/research/lb_wood/history/20261205_v15_sim_4m07.717s_9a7a6a1.py",
     "lb_wood_single:e470270c": "leaderboard/scripts/lb_wood_single.py",
     "lb_wood_single:d8541c9f": "leaderboard/scripts/lb_wood_single.py",
     "lb_wood_single:d30b5f59": "leaderboard/research/lb_wood_single/history/20261107_v06_5m23.269s_d30b5f5.py",
