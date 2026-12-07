@@ -1,0 +1,23 @@
+{
+  "generator": "leaderboard/research/lb_carrots/carrots_multi_gen.py",
+  "template": "leaderboard/research/lb_carrots/lb_carrots.py",
+  "output": "leaderboard/scripts/lb_carrots.py",
+  "params": {
+    "min_water": 9,
+    "warm_seconds": 48,
+    "check_lap": 36,
+    "finish": "3:08.271（本地原版随机 39 轮均值）。"
+  },
+  "command": [
+    "python3",
+    "leaderboard/research/generate.py",
+    "leaderboard/research/lb_carrots/lb_carrots.codegen.json"
+  ],
+  "fingerprints": {
+    "template_sha256": "1bd73ba81260a128b14c1a6210f2c0f3dbf7d67778514bd56f5cf7cd13a8e5a8",
+    "generator_sha256": "6c8c94785f88df4b133875768d97ab2c9dc5894f446362ca7710ca8e5c47c8ee",
+    "params_sha256": "25469e282c2a981538bd746b274a2072a90fc1e72303076bee35e5ee01ee8648",
+    "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
+    "output_sha256": "343db00679718c84525a21664880e1a93948d0400d7a9b461f811e8e4ce4ad15"
+  }
+}

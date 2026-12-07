@@ -470,6 +470,15 @@
           "time_tag": "3m51.429s",
           "message": "四乘八独占区动态预约支撑与补水（实机请求 251，32 轮均值 3:51.429）",
           "sha256": "e37e57038d1597e6382166587e57be7a81677502cb5c7fabb927bfdce0ff5671"
+        },
+        {
+          "file": "20261205_v13_sim_3m42.419s_628936a.py",
+          "path": "leaderboard/research/lb_carrots/history/20261205_v13_sim_3m42.419s_628936a.py",
+          "date": "2026-12-05",
+          "commit": "628936a",
+          "time_tag": "3m42.419s",
+          "message": "优化：多机胡萝卜延收未熟株并续订支撑至3分42.419秒",
+          "sha256": "0e439b96ad44a2c9c4ebd676ef8fcadd64c3ee719317e0bd1574c16134ed1293"
         }
       ],
       "rejected": [
@@ -6657,6 +6666,7 @@
     "lb_carrots:38ef2484": "leaderboard/scripts/lb_carrots.py",
     "lb_carrots:d8541c9f": "leaderboard/scripts/lb_carrots.py",
     "lb_carrots:d30b5f59": "leaderboard/scripts/lb_carrots.py",
+    "lb_carrots:628936a": "leaderboard/research/lb_carrots/history/20261205_v13_sim_3m42.419s_628936a.py",
     "lb_carrots:5bf0cea6": "leaderboard/research/lb_carrots/history/20260418_v01_5bf0cea6.py",
     "lb_carrots:aa7209f3": "leaderboard/research/lb_carrots/history/20260422_v02_aa7209f3.py",
     "lb_carrots:54907897": "leaderboard/research/lb_carrots/history/20260422_v02_aa7209f3.py",
