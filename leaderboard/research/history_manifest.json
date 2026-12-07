@@ -628,6 +628,14 @@
           "commit": "43f74d91",
           "time_tag": "5m17.898s",
           "message": "优化：冻结支撑批次将单机胡萝卜缩短至5分17秒"
+        },
+        {
+          "file": "20261103_v14_4m11.449s_d8541c9f.py",
+          "path": "leaderboard/research/lb_carrots_single/history/20261103_v14_4m11.449s_d8541c9f.py",
+          "date": "2026-11-03",
+          "commit": "d8541c9f",
+          "time_tag": "4m11.449s",
+          "message": "记录：完成新版16榜完整统计与实机误差对照"
         }
       ],
       "rejected": [
@@ -6662,7 +6670,7 @@
     "lb_carrots:55e362fc": "leaderboard/research/lb_carrots/history/20260609_v10_4m32.943s_55e362fc.py",
     "lb_carrots:9d2d3c31": "leaderboard/research/lb_carrots/history/20261027_v11_4m36.794s_9d2d3c31.py",
     "lb_carrots_single:38ef2484": "leaderboard/scripts/lb_carrots_single.py",
-    "lb_carrots_single:d8541c9f": "leaderboard/scripts/lb_carrots_single.py",
+    "lb_carrots_single:d8541c9f": "leaderboard/research/lb_carrots_single/history/20261103_v14_4m11.449s_d8541c9f.py",
     "lb_carrots_single:d30b5f59": "leaderboard/scripts/lb_carrots_single.py",
     "lb_carrots_single:5bf0cea6": "leaderboard/research/lb_carrots_single/history/20260418_v01_5bf0cea6.py",
     "lb_carrots_single:54907897": "leaderboard/research/lb_carrots_single/history/20260418_v01_5bf0cea6.py",

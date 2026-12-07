@@ -1,0 +1,29 @@
+{
+  "generator": "leaderboard/research/lb_carrots_single/carrots_single_gen.py",
+  "template": "leaderboard/research/lb_carrots_single/lb_carrots_single.py",
+  "output": "leaderboard/scripts/lb_carrots_single.py",
+  "params": {
+    "size": 5,
+    "pattern": [
+      "North",
+      "North",
+      "East",
+      "North",
+      "East"
+    ],
+    "water_threshold": 0.52,
+    "finish": "3:52.892（本地原版随机 31 轮均值）。"
+  },
+  "command": [
+    "python3",
+    "leaderboard/research/generate.py",
+    "leaderboard/research/lb_carrots_single/lb_carrots_single.codegen.json"
+  ],
+  "fingerprints": {
+    "template_sha256": "f0563acf1649796db879985ef3428c8d797223362337d206140c065592d69e5c",
+    "generator_sha256": "9ef68bb251325af1eabdf618a9df05ab0211320f7e6a79d8d523397fad88b922",
+    "params_sha256": "71e0e85f3e56db1404f89cb32f676c0c268c09427ae7bc1c5e749d379d2c96ec",
+    "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
+    "output_sha256": "bd50e44f04a823e3f85a743b04e05ff718ffeb3d6741b6b5fe620557abbe14ac"
+  }
+}
