@@ -812,6 +812,15 @@
           "commit": "9d7e489",
           "time_tag": "9m12.453s",
           "message": "优化：重构恐龙追果方向表与后段分带批处理"
+        },
+        {
+          "file": "20261205_v17_9m10.128s_8a34bf5.py",
+          "path": "leaderboard/research/lb_dinosaur/history/20261205_v17_9m10.128s_8a34bf5.py",
+          "date": "2026-12-05",
+          "commit": "8a34bf5",
+          "time_tag": "9m10.128s",
+          "message": "优化：展开恐龙分带直段并预编译并环路线",
+          "sha256": "25ad0da397c6c87ca4a921072c05c5841c462a03c04c6810db150bfa5d6a8b83"
         }
       ],
       "rejected": [
@@ -6725,6 +6734,7 @@
     "lb_dinosaur:13bcd149": "leaderboard/research/lb_dinosaur/history/20261112_v13_13bcd149.py",
     "lb_dinosaur:ead31f5": "leaderboard/research/lb_dinosaur/history/20261112_v14_ead31f5.py",
     "lb_dinosaur:996beaf": "leaderboard/research/lb_dinosaur/history/20261126_v15_10m37.741s_996beaf.py",
+    "lb_dinosaur:8a34bf5": "leaderboard/research/lb_dinosaur/history/20261205_v17_9m10.128s_8a34bf5.py",
     "lb_fastest_reset:cb9a63d7": "leaderboard/scripts/lb_fastest_reset.py",
     "lb_fastest_reset:a514ae4": "leaderboard/research/lb_fastest_reset/history/20261204_v47_sim_18m55.832s_a514ae4.py",
     "lb_fastest_reset:11cf02d": "leaderboard/research/lb_fastest_reset/history/20261130_v45_sim_27m02.921s_11cf02d.py",

@@ -1,6 +1,6 @@
 {
   "board": "lb_dinosaur",
-  "history_index": "../manifest.json",
+  "history_index": "../../history_manifest.json",
   "archives": {
     "996beaf491ab8eb96b451233ec996eef6bc57dff": {
       "file": "20261126_v15_10m37.741s_996beaf.py",
@@ -13,6 +13,12 @@
       "version": 16,
       "simulation_seconds": 552.4532412557143,
       "sha256": "1826fc3ba5a7b243cbb02aac05cbf806a472886eca5722e4ed4d1a0c7b451f0d"
+    },
+    "8a34bf52c1ef3b5ffc3fa6cf100eeb0f1cbee372": {
+      "file": "20261205_v17_9m10.128s_8a34bf5.py",
+      "version": 17,
+      "simulation_seconds": 550.1280544585715,
+      "sha256": "25ad0da397c6c87ca4a921072c05c5841c462a03c04c6810db150bfa5d6a8b83"
     }
   }
 }

@@ -4,6 +4,7 @@ from __builtins__ import *
 def lb_dinosaur():
     set_world_size(32)
     clear()
+    helper = spawn_drone(half_tables)
     change_hat(Hats.Dinosaur_Hat)
     policy = direction_policy()
     pairs = DIRECTION_PAIRS
@@ -28,161 +29,168 @@ def lb_dinosaur():
         else:
             change_hat(Hats.Brown_Hat)
             return
-    #@handoff_tables
-    unwound = 0
-    while not (unwound >= eaten + 2 and c == 0):
-        if c == ac:
-            eaten += 1
-            if eaten == 1023:
-                break
-            m = measure()
-            if m == None:
-                break
-            ax, ay = m
-            ac = ay * 32 + ax
-        direction, stride, fallback, alternate = routes[seam[c]]
-        if move(direction):
-            c += stride
-            unwound += 1
-        else:
-            move(fallback)
-            c += alternate
-            unwound = 0
-
-    # 分带路径保持两个端点和全部格子。整段位于头尾之间的前向空弧时才重排。
-    sizes = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
-    selected = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    walks, positions, best, numbers, run_codes = band_tables()
-    rim = '兞儠'
-    ac, eaten = walk_band(rim, "", 0, 0, ac, eaten, 31, numbers, run_codes)
-    while eaten < 1023:
-        tooth = 0
-        while tooth < 16 and eaten < 1023:
-            anchor = tooth * 64
-            height = sizes[tooth]
-            free = 1023 - eaten
-            if height * 31 - 1 <= free:
-                target = ac
-                if ac == anchor + 1 and eaten < 1022:
-                    ax, ay = measure()
-                    target = ax + ay * 32
-                wanted = 2
-                if target % 32 != 0:
-                    wanted = 2 * ((target - anchor) // 64 + 1)
-                limit = (free + 1) // 62 * 2
-                if limit > MAX_BAND_HEIGHT:
-                    limit = MAX_BAND_HEIGHT
-                if limit > (16 - tooth) * 2:
-                    limit = (16 - tooth) * 2
-                if wanted > limit or wanted <= 0:
-                    wanted = 2
-                span = height
-                while span < wanted:
-                    span += sizes[tooth + span // 2]
-                if span <= limit:
-                    offset = 0
-                    while offset < span // 2:
-                        sizes[tooth + offset] = 2
-                        selected[tooth + offset] = 0
-                        offset += 1
-                    height = wanted
-                    sizes[tooth] = height
-                    local = target - anchor
-                    if local >= 0 and local < height * 32:
-                        selected[tooth] = numbers[best[height // 2 - 1][local]]
-            index = height // 2 - 1
-            choice = selected[tooth]
-            tooth += height // 2
-            closing = 0
-            if tooth == 16:
-                closing = 1
-            ac, eaten = walk_band(walks[index][choice][closing], positions[index][choice], anchor, height, ac, eaten, 0, numbers, run_codes)
-        if eaten < 1023:
-            ac, eaten = walk_band(rim, "", 0, 0, ac, eaten, 0, numbers, run_codes)
+    if helper == None:
+        tables = half_tables()
+    else:
+        tables = wait_for(helper)
+    follows, walks, positions, best, numbers, run_codes, local_tiles = tables
+    ac, eaten = join_halves(c, ac, eaten, follows)
+    if ac >= 0 and eaten < 1023:
+        walk_halves(ac, eaten, walks, positions, best, numbers, run_codes, local_tiles)
     change_hat(Hats.Brown_Hat)
 
 
-def apple_offset(ac, anchor, height, positions, end, numbers):
-    if height == 0:
-        if ac % 32 == 0:
-            return 31 - ac // 32
+def join_halves(c, ac, eaten, follows):
+    # 连续走过整段蛇身后，身体已经排在双半场闭环上。
+    unwound = 0
+    while not (unwound >= eaten + 2 and c == 17):
+        if c == ac:
+            eaten += 1
+            if eaten == 1023:
+                direction, _, fallback, _ = follows[c]
+                if not move(direction):
+                    move(fallback)
+                return ac, eaten
+            ax, ay = measure()
+            ac = ax + 32 * ay
+        direction, stride, fallback, alternate = follows[c]
+        if move(direction):
+            c += stride
+            unwound += 1
+        elif move(fallback):
+            c += alternate
+            unwound = 0
+        else:
+            return -1, eaten
+    return ac, eaten
+
+
+def walk_halves(ac, eaten, walks, positions, best, numbers, run_codes, local_tiles):
+    sizes = []
+    selected = []
+    for side in range(2):
+        sizes.append([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2])
+        selected.append([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    runs = [run_00, run_01, run_02, run_03, run_04, run_05, run_06, run_07, run_08, run_09, run_10, run_11, run_12, run_13, run_14, run_15, run_16, run_17, run_18, run_19, run_20, run_21, run_22, run_23, run_24, run_25, run_26, run_27, run_28, run_29, run_30, run_31, run_32]
+    while eaten < 1023:
+        for side in range(2):
+            local = local_tiles[side]
+            prior = sizes[side]
+            variants = selected[side]
+            codes = run_codes[side]
+            tooth = 0
+            while tooth < 16:
+                anchor = 32 * tooth
+                height = prior[tooth]
+                free = 1023 - eaten
+                # 旧分带覆盖的每一格都落在前向空弧内时，才允许换路径。
+                if height * 15 - 1 <= free:
+                    target = local[ac] - anchor
+                    if target == 1 and eaten < 1022:
+                        ax, ay = measure()
+                        target = local[ax + 32 * ay] - anchor
+                    limit = min(MAX_BAND_HEIGHT, 32 - 2 * tooth)
+                    limit = min(limit, 2 * ((free + 1) // 30))
+                    wanted = 2
+                    if target >= 0 and target < limit * 16 and target % 16 != 0:
+                        wanted = 2 * (target // 32 + 1)
+                    span = height
+                    while span < wanted:
+                        span += prior[tooth + span // 2]
+                    if span <= limit:
+                        for offset in range(span // 2):
+                            prior[tooth + offset] = 2
+                            variants[tooth + offset] = 0
+                        height = wanted
+                        prior[tooth] = height
+                        if target >= 0 and target < height * 16 and target % 16 != 0:
+                            variants[tooth] = numbers[best[height // 2 - 1][target]]
+                family = height // 2 - 1
+                choice = variants[tooth]
+                tooth += height // 2
+                closing = 0
+                if tooth == 16:
+                    closing = 1
+                ac, eaten = walk_band(walks[family][choice][closing], positions[family][choice], ac, eaten, codes, anchor, height, local, numbers, runs)
+                if eaten == 1023:
+                    return
+            ac, eaten = cross_halves(side, ac, eaten, runs)
+            if eaten == 1023:
+                return
+
+
+def cross_halves(side, ac, eaten, runs):
+    ax = ac % 32
+    ay = ac // 32
+    if side == 0:
+        # 沿 x=16 下行，再转入 x=15 向上，接到左半场首格 (14, 31)。
+        ax, ay, eaten = walk_south(31, 1, 16, ax, ay, eaten, runs)
+        if eaten == 1023:
+            return ac, eaten
+        ax, ay, eaten = walk_west(16, 15, 1, ax, ay, eaten, runs)
+        if eaten == 1023:
+            return ac, eaten
+        ax, ay, eaten = walk_north(1, 31, 15, ax, ay, eaten, runs)
+        if eaten == 1023:
+            return ac, eaten
+        ax, ay, eaten = walk_west(15, 14, 31, ax, ay, eaten, runs)
     else:
-        local = ac - anchor
-        if local >= 0 and local < height * 32 and ac % 32 != 0:
-            return numbers[positions[local]]
-    return end
+        ax, ay, eaten = walk_east(15, 17, 0, ax, ay, eaten, runs)
+    return ax + 32 * ay, eaten
 
 
-def walk_band(walk, positions, anchor, height, ac, eaten, at, numbers, run_codes):
-    end = height * 31
-    if height == 0:
-        end = 32
-    stop = apple_offset(ac, anchor, height, positions, end, numbers)
-    if stop == end and at == 0:
+def apple_offset(ac, local, anchor, height, positions, numbers):
+    index = local[ac] - anchor
+    if index >= 0 and index < height * 16 and index % 16 != 0:
+        return numbers[positions[index]]
+    return height * 15
+
+
+def walk_band(walk, positions, ac, eaten, codes, anchor, height, local, numbers, runs):
+    end = height * 15
+    stop = apple_offset(ac, local, anchor, height, positions, numbers)
+    if stop == end:
         for code in walk:
-            runner, direction, steps = run_codes[code]
+            runner, direction, steps = codes[code]
             runner(direction)
         return ac, eaten
-    run_end = 0
+    at = 0
     for code in walk:
-        runner, direction, steps = run_codes[code]
-        run_end += steps
-        if run_end <= at:
-            continue
-        start = run_end - steps
-        if at == start and stop >= run_end:
+        runner, direction, steps = codes[code]
+        edge = at + steps
+        if edge <= stop:
             runner(direction)
         else:
-            while stop < run_end:
-                walk_straight(direction, stop - at)
+            while stop < edge:
+                runs[stop - at](direction)
                 at = stop
                 eaten += 1
                 if eaten == 1023:
                     move(direction)
                     return ac, eaten
                 ax, ay = measure()
-                ac = ax + ay * 32
-                stop = apple_offset(ac, anchor, height, positions, end, numbers)
-            walk_straight(direction, run_end - at)
-        at = run_end
+                ac = ax + 32 * ay
+                stop = apple_offset(ac, local, anchor, height, positions, numbers)
+                if stop <= at:
+                    stop = end
+            runs[edge - at](direction)
+        at = edge
     return ac, eaten
 
 
-def walk_straight(direction, steps):
-    while steps >= 8:
-        move(direction)
-        move(direction)
-        move(direction)
-        move(direction)
-        move(direction)
-        move(direction)
-        move(direction)
-        move(direction)
-        steps -= 8
-    if steps >= 4:
-        move(direction)
-        move(direction)
-        move(direction)
-        move(direction)
-        steps -= 4
-    if steps >= 2:
-        move(direction)
-        move(direction)
-        steps -= 2
-    if steps == 1:
-        move(direction)
-
-
-def next_apple():
-    return measure()
+def run_00(direction):
+    return 0
 
 
 #@straight_runs
 
 
-def band_tables():
+#@bridge_runs
+
+
+def half_tables():
     #@band_tables
-    return walks, positions, best, numbers, run_codes
+    return follows, walks, positions, best, numbers, run_codes, local_tiles
 
 
 

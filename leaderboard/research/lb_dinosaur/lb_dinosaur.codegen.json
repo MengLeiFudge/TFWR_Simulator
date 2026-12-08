@@ -4,8 +4,8 @@
   "output": "leaderboard/scripts/lb_dinosaur.py",
   "params": {
     "switch": 470,
-    "band_height": 12,
-    "time": "本地游戏随机模拟 9m10.128s（14轮），该版本未实机打榜。"
+    "band_height": 24,
+    "time": "本地游戏随机模拟 8m37.672s（14轮），该版本未实机打榜。"
   },
   "command": [
     "python3",
@@ -13,10 +13,10 @@
     "leaderboard/research/lb_dinosaur/lb_dinosaur.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "6abffb3b626e16d82a76e1e1f3b57114f17cfe5f4d972b878a41398bb650f6cb",
-    "generator_sha256": "de44c5887f69dd85a57270f590b4a2d647554a135a91a3c4c90a6eb8ab3e9a38",
-    "params_sha256": "9587cd1e1545220f55a36b15f2343be3e2ca8395b9e387fdb120549c4b822cf3",
+    "template_sha256": "7185addae2a3afc6b50ace2be55fb90df85eaebf678a8162398ae5c468e91a1c",
+    "generator_sha256": "aeea309f734ffa9332f85a73aead6ad9cf3df5f6e1b87e9fe22c1ff29fc4a91d",
+    "params_sha256": "781eff0af9b99b26781e8fd1eb7908341c271f27f1368884b8cf2cd566945c5b",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "79bbd1afeeba27705ca736173278eda261a260090ce8552600792dd5798d02e1"
+    "output_sha256": "be35d86293d056f20b236bda7a39d32f2a412125ed6359998339f9e0418116ce"
   }
 }
