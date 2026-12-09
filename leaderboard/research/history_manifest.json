@@ -271,6 +271,15 @@
           "commit": "bb379e4b",
           "time_tag": "15.518s",
           "message": "修复：补齐蘑菇失败恢复并记录十二榜实机成绩"
+        },
+        {
+          "file": "20261204_v10_12.465s_37f0417.py",
+          "path": "leaderboard/research/lb_cactus_single/history/20261204_v10_12.465s_37f0417.py",
+          "date": "2026-12-04",
+          "commit": "37f0417",
+          "time_tag": "12.465s",
+          "message": "优化：单机仙人掌移植纯边解耦与尾修覆盖至12.465秒",
+          "sha256": "bb7ada46be7e84afec24120506041561e55b2308f0529df4b0266d9274b59523"
         }
       ],
       "rejected": [
@@ -6681,6 +6690,7 @@
     "lb_cactus_single:d8541c9f": "leaderboard/research/lb_cactus_single/history/20261030_v07_20.056s_6f9000de.py",
     "lb_cactus_single:d30b5f59": "leaderboard/research/lb_cactus_single/history/20261030_v07_20.056s_6f9000de.py",
     "lb_cactus_single:4f99c999": "leaderboard/research/lb_cactus_single/history/20261109_v08_4f99c999.py",
+    "lb_cactus_single:37f0417": "leaderboard/research/lb_cactus_single/history/20261204_v10_12.465s_37f0417.py",
     "lb_carrots:38ef2484": "leaderboard/scripts/lb_carrots.py",
     "lb_carrots:d8541c9f": "leaderboard/scripts/lb_carrots.py",
     "lb_carrots:d30b5f59": "leaderboard/scripts/lb_carrots.py",
