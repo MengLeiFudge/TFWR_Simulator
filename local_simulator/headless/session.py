@@ -188,7 +188,7 @@ def ensure_game_version_current(root, assembly):
         )
 
 
-def sample_reports(root, assemblies, script, args, temp_root):
+def sample_reports(root, assemblies, script, args, temp_root, deadline=None):
     remaining = None if args.adaptive else args.sample_runs or DEFAULT_FIXED_SAMPLE_RUNS
     seed = args.seed_start if args.seed_start is not None else (None if args.board else 1)
     explicit = args.explicit_seeds
@@ -283,6 +283,8 @@ def sample_reports(root, assemblies, script, args, temp_root):
                 ready = {}
                 for i in range(count):
                     while i not in ready:
+                        if deadline is not None and time.monotonic() >= deadline:
+                            return
                         try:
                             index, report = packets.get(timeout=0.1)
                             ready[index] = report
@@ -292,6 +294,12 @@ def sample_reports(root, assemblies, script, args, temp_root):
                                     worker.result()
                         with lock:
                             now = time.monotonic()
+                            if deadline is not None and now >= deadline:
+                                stopped = True
+                                for process in active:
+                                    if process.poll() is None:
+                                        process.kill()
+                                return
                             for process, status in active.items():
                                 if status[0] <= now and process.poll() is None:
                                     status[1] = True
@@ -324,6 +332,16 @@ def main():
                         help='给定起始种子时按其重放随机（配对筛选）；默认不给，由模拟器按游戏方式随机取种子')
     parser.add_argument('--run-seconds', type=float, default=7200.0, help='单轮游戏时间上限，默认7200秒')
     parser.add_argument('--wall-seconds', type=float, default=300.0, help='单轮墙钟上限，默认300秒')
+    parser.add_argument('--total-wall-seconds', type=float, default=None,
+                        help='整批抽样的硬墙钟上限（秒），超时立即终止剩余工作进程')
+    parser.add_argument('--fail-fast', action='store_true',
+                        help='固定样本遇到首轮失败、警告或丢输出时立即终止剩余轮次')
+    parser.add_argument('--stop-if-slower-than', type=Path, default=None,
+                        help='固定种子筛选对照基线报告 JSON：达到 --min-screen-runs 后若配对均差超出 --slower-margin 立即提前淘汰')
+    parser.add_argument('--min-screen-runs', type=int, default=2,
+                        help='配合 --stop-if-slower-than 使用，最少先完成多少个配对种子再判定早停，默认 2')
+    parser.add_argument('--slower-margin', type=float, default=0.0,
+                        help='配合 --stop-if-slower-than 使用，允许候选慢于基线的最大容差（游戏秒），默认 0.0')
     parser.add_argument('--max-api-calls', type=int, default=100000000, help='单轮内置调用上限，默认1亿次')
     parser.add_argument('--max-nodes', type=int, default=5000000000, help='单轮解释器节点上限，默认50亿')
     parser.add_argument('--extra', action='append', default=[], help='透传给模拟器的额外参数，如 "--size 32"')
@@ -335,6 +353,10 @@ def main():
     args.jobs = min(cpu_count() or 1, int(os.environ.get('PI_HEAVY_WORKERS', '64')), 64)
     if args.sample_runs is not None and args.sample_runs < 1:
         parser.error('--sample-runs 须为正整数')
+    if args.total_wall_seconds is not None and args.total_wall_seconds <= 0:
+        parser.error('--total-wall-seconds 须为正数')
+    if args.min_screen_runs < 1:
+        parser.error('--min-screen-runs 须为正整数')
     root = Path(__file__).resolve().parents[2]
     assembly = Path(__file__).resolve().parent / 'bin/Release/net10.0/TFWRSimulator.dll'
     ensure_game_version_current(root, assembly)
@@ -387,10 +409,25 @@ def main():
             parser.error('seed 清单必须与抽样轮数一致，且为互异的非负 32 位整数')
         args.explicit_seeds = iter(seeds)
         del args.extra[index:index + 2]
-    stream = sample_reports(root, assemblies, script, args, temp_root)
+    baseline_by_seed = {}
+    if args.stop_if_slower_than is not None:
+        if adaptive:
+            parser.error('--stop-if-slower-than 只支持固定种子筛选，请指定 --sample-runs 或 --seed-start')
+        base_path = args.stop_if_slower_than if args.stop_if_slower_than.is_absolute() else root / args.stop_if_slower_than
+        base_data = json.loads(base_path.read_text(encoding='utf-8-sig'))
+        for row in base_data.get('detail', base_data.get('reports', [base_data])):
+            if isinstance(row.get('seed'), int) and isinstance(row.get('game_seconds'), (int, float)):
+                baseline_by_seed[row['seed']] = float(row['game_seconds'])
+        if not baseline_by_seed:
+            parser.error(f'基线报告 {base_path} 中未找到有效逐轮 seed 数据')
+    deadline = started + args.total_wall_seconds if args.total_wall_seconds is not None else None
+    stream = sample_reports(root, assemblies, script, args, temp_root, deadline=deadline)
     confidence = ADAPTIVE_CONFIDENCE_LEVEL if adaptive else FIXED_CONFIDENCE_LEVEL
     runs = []
     times = []
+    paired_diffs = []
+    early_stopped = False
+    early_stop_reason = None
     total = 0.0
     wall = 0.0
 
@@ -417,12 +454,14 @@ def main():
                         environment_error = f"seed={report['seed']} 的脚本或运行环境在抽样期间变化"
                         reason = environment_error
                 reached = report.get('goal_reached') is True and report.get('stop_reason') == 'finished'
+                warnings = [m for m in report.get('messages', []) if m.startswith('Warning: ')]
+                dropped = report.get('output_dropped', 0)
                 runs.append({'seed': report.get('seed'), 'game_seconds': report.get('game_seconds'),
                              'goal_reached': reached, 'stop_reason': report.get('stop_reason'),
                              'random_mode': report.get('random_mode'),
                              'error': report.get('error'),
-                             'warnings': [m for m in report.get('messages', []) if m.startswith('Warning: ')],
-                             'output_dropped': report.get('output_dropped', 0),
+                             'warnings': warnings,
+                             'output_dropped': dropped,
                              **{key: report[key] for key in ('state_complete', 'world_nanoseconds', 'wall_phases',
                                                            'phases', 'checkpoints', 'counterfactual_hits', 'barrier_trace') if key in report}})
                 if report.get('random_mode') is not None:
@@ -430,14 +469,39 @@ def main():
                 if reached:
                     times.append(report['game_seconds'])
                     total += times[-1]
+                    if report.get('seed') in baseline_by_seed:
+                        paired_diffs.append(times[-1] - baseline_by_seed[report['seed']])
                     if first_7200_wall_seconds is None and reason is None and total >= MIN_GAME_SECONDS:
                         first_7200_wall_seconds = round(time.monotonic() - started, 3)
                         print(f'累计7200游戏秒 墙钟={first_7200_wall_seconds:.3f}秒 轮数={len(runs)}', file=sys.stderr)
                 elif reason is None:
                     reason = (f"seed={report.get('seed')} stop_reason={report.get('stop_reason')} "
                               f"error={report.get('error')}")
+                if not adaptive and args.fail_fast and (not reached or warnings or dropped):
+                    early_stopped = True
+                    early_stop_reason = reason or f"seed={report.get('seed')} warnings={len(warnings)} dropped={dropped}"
+                    if reason is None:
+                        reason = early_stop_reason
             if len(runs) % args.jobs == 0:
                 print(f'模拟墙钟={wall:.1f}秒 已抽样={len(runs)}轮 累计={total:.1f}游戏秒', file=sys.stderr)
+            if early_stopped:
+                print(f'早停触发：{early_stop_reason}', file=sys.stderr)
+                break
+            if baseline_by_seed and len(paired_diffs) >= args.min_screen_runs:
+                mean_diff = statistics.fmean(paired_diffs)
+                if mean_diff > args.slower_margin:
+                    early_stopped = True
+                    early_stop_reason = (f'前 {len(paired_diffs)} 轮配对均差 {mean_diff:+.3f}s > '
+                                         f'阈值 {args.slower_margin:+.3f}s，提前淘汰')
+                    print(f'早停触发：{early_stop_reason}', file=sys.stderr)
+                    break
+            if deadline is not None and time.monotonic() >= deadline:
+                early_stopped = True
+                early_stop_reason = f'达到整批墙钟上限 {args.total_wall_seconds:g}s'
+                if reason is None:
+                    reason = early_stop_reason
+                print(f'早停触发：{early_stop_reason}', file=sys.stderr)
+                break
             if not adaptive:
                 continue
             if reason is not None:
@@ -447,7 +511,13 @@ def main():
                 break
             if len(times) >= MIN_SAMPLE_RUNS and total >= MIN_GAME_SECONDS:
                 break
-    valid = reason is None
+    if deadline is not None and time.monotonic() >= deadline and not early_stopped:
+        early_stopped = True
+        early_stop_reason = f'达到整批墙钟上限 {args.total_wall_seconds:g}s'
+        if reason is None:
+            reason = early_stop_reason
+    wall = time.monotonic() - started
+    valid = reason is None and not early_stopped
     mean = statistics.fmean(times) if times else None
     sd = statistics.stdev(times) if len(times) > 1 else None
     se = sd / math.sqrt(len(times)) if sd is not None else None
@@ -472,6 +542,7 @@ def main():
         'confidence_level': confidence if margin is not None else None,
         'runs': len(runs), 'runs_reached': len(times), 'total_game_seconds': round(total, 6),
         'valid': valid, 'invalid_reason': reason,
+        'early_stopped': early_stopped, 'early_stop_reason': early_stop_reason,
         'runs_with_warnings': sum(bool(run['warnings']) for run in runs),
         'output_dropped': sum(run['output_dropped'] for run in runs),
         'mean_game_seconds': mean if valid and not counterfactual else None,

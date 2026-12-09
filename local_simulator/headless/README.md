@@ -41,9 +41,20 @@ python3 local_simulator/headless/session.py leaderboard/scripts/lb_maze.py --lea
 
 固定样本和自动估计都将种子分到并行工作进程。每个进程串行运行至多 8 轮，复用资源和词法结果，每轮重新解析并建立独立世界。单轮执行超过 1 秒时主动更换进程，以控制长轮累积的运行开销。工作进程逐轮返回 JSON，遇到超时或异常退出时，已经收到的结果照常使用，剩余轮次在预算内重新分配。直接调试可用 `--worker-batch --seeds 1,2,3`，标准输出每行一份 JSON，预算按轮生效。
 
-### 固定种子配对筛选
+### 固定种子配对筛选与轻量硬门禁（`fast_screen.py`）
 
-用 `session.py --sample-runs 20 --seed-start 1` 分别生成两份报告。两侧使用相同盘面、初始状态、资源表、程序集和单轮预算。入口和依赖各自记录 SHA-256，允许比较不同版本的脚本。
+L2 原型筛选**优先使用 `fast_screen.py`**，由代码强制执行两阶段早停与硬墙钟上限，避免对明显慢于基线的原型消耗长验证时间：
+
+```text
+python local_simulator/headless/fast_screen.py --leaderboard maze --baseline leaderboard/scripts/lb_maze.py .codex/tmp/cand1.py .codex/tmp/cand2.py
+```
+
+- **Stage 0**：原版 `--syntax-only` 语法检查，失败直接淘汰。
+- **Stage 1（默认 2 种子，硬墙钟 30s，单轮游戏秒按基线最大轮 × 1.35 封顶）**：开启 `--fail-fast` 与 `--stop-if-slower-than`，任一轮失败/告警或 2 种子配对均差慢于基线（默认容差 `0.0s`）立刻杀死剩余进程并 `REJECT_STAGE1`，绝不进入 Stage 2。
+- **Stage 2（默认 6 种子，硬墙钟 60s）**：仅对通过 Stage 1 的候选执行，同样带早停；全批还受 `--batch-wall`（默认 120s）硬限制。
+- `session.py` 底层同步支持 `--total-wall-seconds`、`--fail-fast`、`--stop-if-slower-than BASE.json`、`--min-screen-runs` 与 `--slower-margin`。
+
+需要完整配对报告时，用 `session.py --sample-runs 20 --seed-start 1` 分别生成两份报告。两侧使用相同盘面、初始状态、资源表、程序集和单轮预算。入口和依赖各自记录 SHA-256，允许比较不同版本的脚本。
 
 ```text
 python local_simulator/headless/pair_report.py baseline.json candidate.json --json pairs.json
