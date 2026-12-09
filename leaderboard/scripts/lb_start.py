@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 公开数据 UTC 范围：2026-12-05T09:45:07.618034+00:00 至 2026-12-09T06:35:42.622122+00:00。
+# 公开数据 UTC 范围：2026-12-05T09:45:07.618034+00:00 至 2026-12-09T11:03:29.201300+00:00。
 
 # leaderboard_run(Leaderboards.Hay_Single, "lb_hay_single", 10000)
 # 目标：num_items(Items.Hay) >= 100_000_000 | 我方：实机 2:45.081（#3） / 模拟 2:45.188
@@ -46,7 +46,7 @@ from __builtins__ import *
 # 榜单：#1 5:14.900（+64.4%） | #3 6:49.214（+26.5%） | #10 9:16.370（-7.0%）
 
 # leaderboard_run(Leaderboards.Maze_Single, "lb_maze_single", 1000)
-# 目标：num_items(Items.Gold) >= 616_448 | 我方：实机 1:59.281（#23） / 模拟 1:56.060
+# 目标：num_items(Items.Gold) >= 616_448 | 我方：实机 1:58.532（#22） / 模拟 1:56.060
 # 榜单：#1 1:35.630（+21.4%） | #3 1:36.436（+20.3%） | #10 1:49.787（+5.7%）
 
 # leaderboard_run(Leaderboards.Maze, "lb_maze", 10000)
