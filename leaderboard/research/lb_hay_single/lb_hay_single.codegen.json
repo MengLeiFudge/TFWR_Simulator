@@ -14,7 +14,7 @@
     },
     "hydration": 0.88,
     "specialized_successors": 224,
-    "finish": "2:44.124（2026-12-09 原版游戏随机 200/200 轮均值，95% CI ±0.292 秒；固定 256 种子 2:44.061，均省 0.986 秒，本地预估快于公开 #1 2:44.378）。"
+    "finish": "2:44.237（2026-12-09 实机完整 44 轮登顶 Steam #1，request 606；原版游戏随机 200/200 轮均值 2:44.124，95% CI ±0.292 秒）。"
   },
   "command": [
     "python3",
@@ -24,8 +24,8 @@
   "fingerprints": {
     "template_sha256": "5281932ecb77d4dc71114fe7f3156d723be0f8fe95fade8fbf808f8bf7e9e858",
     "generator_sha256": "bb04116ae8537738817a05ec926feacd6e88e13bb396398470e51c55d06e71c3",
-    "params_sha256": "0e4e33debb6806922d4b9eff201e8eeef582cb210eb95f5f2ba27696cbb39df3",
+    "params_sha256": "6095bc0dfc79979d6ff3bc2ab6f2d982fbd555a750a0df09eb83694612bca339",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "1b6794bae31514476bd374cccb716b02240b0f65f0b44d2432f3403cd0e1b415"
+    "output_sha256": "826aab317216c3c859bc6e904f5fd907cd61ea0e17bf362a3aff1ddb47bfae80"
   }
 }

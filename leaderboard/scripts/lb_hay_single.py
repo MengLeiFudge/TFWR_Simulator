@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：2:44.124（2026-12-09 原版游戏随机 200/200 轮均值，95% CI ±0.292 秒；固定 256 种子 2:44.061，均省 0.986 秒，本地预估快于公开 #1 2:44.378）。
+# 完整轮时间：2:44.237（2026-12-09 实机完整 44 轮登顶 Steam #1，request 606；原版游戏随机 200/200 轮均值 2:44.124，95% CI ±0.292 秒）。
 # 生成自：leaderboard/research/lb_hay_single/hay_single_gen.py + leaderboard/research/lb_hay_single/lb_hay_single.policy.json
 # 生成配置：leaderboard/research/lb_hay_single/lb_hay_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
