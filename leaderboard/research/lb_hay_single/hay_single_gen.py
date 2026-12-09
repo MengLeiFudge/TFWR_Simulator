@@ -1,14 +1,14 @@
-"""从冻结的 T 形活动区策略生成单机干草榜脚本。"""
+"""从冻结的 5-P 活动区投影策略生成单机干草榜脚本。"""
 from builtins import bool, int, set, tuple
 from collections import Counter
 from itertools import product
 import json
 
 
-LAYOUT = ((0, 2), (1, 2), (2, 2), (0, 1))
-# 冻结表沿用旧坐标。开局平移后，镜像轴经过新的中心 (2, 2)。
-ORIGIN_X = 2
-DECODER_CELLS = (0, 1, 3)
+LAYOUT = ((0, 2), (1, 2), (2, 2), (0, 1), (1, 1))
+# 镜向轴满足 x' = (1 - x) mod 3：0↔1、2↔2、3↔4，仅需三个规范落点解码表。
+MIRROR_SUM = 1
+DECODER_CELLS = (0, 2, 3)
 ROLES = ('Bush', 'Tree', 'Carrot')
 ACTIONS = {
     'E': 'move(right)', 'L': 'move(left)', 'N': 'move(North)', 'S': 'move(South)',
@@ -20,22 +20,20 @@ OPENING = '''def lb_hay_single():
     global plans
     plans = prepare_plans()
     plant(Entities.Bush)
+    move(East)
+    plant(Entities.Bush)
+    move(East)
+    plant(Entities.Bush)
     move(North)
     plant(Entities.Bush)
-    move(East)
-    plant(Entities.Bush)
-    move(South)
-    plant(Entities.Bush)
-    move(East)
-    plant(Entities.Bush)
-    move(South)
+    move(North)
     global decode
     global left
     global right
     left = West
     right = East'''
 
-PRODUCTION = '''    decode = f0
+PRODUCTION = '''    decode = f2
     count = 1221
     if decode[get_companion()] == 0:
         if can_harvest():
@@ -81,14 +79,14 @@ def wishes(index):
         yield role, x, y, wish
 
 
-def decoder_sources(origin_x):
+def decoder_sources():
     for x, y in product(range(3), repeat=2):
         yield f'    pos_{x}{y} = ({x}, {y})'
     for role, x, y in product(range(3), repeat=3):
         yield f'    wish_{role}{x}{y} = (Entities.{ROLES[role]}, pos_{x}{y})'
-    for sign, direction in (('f', 1), ('r', -1)):
+    for sign, mirrored in (('f', False), ('r', True)):
         for index in DECODER_CELLS:
-            entries = [f'wish_{role}{(origin_x + direction * x) % 3}{y}: {wish}'
+            entries = [f'wish_{role}{(MIRROR_SUM - x) % 3 if mirrored else x}{y}: {wish}'
                        for role, x, y, wish in wishes(index)]
             name = f'{sign}{index}'
             yield f'    global {name}'
@@ -130,15 +128,13 @@ def frequent_edges(rows, methods, count):
     weights = {}
     for pose in DECODER_CELLS:
         x0, y0 = LAYOUT[pose]
-        weights[pose] = [0] * 8
+        weights[pose] = [0] * 10
         for _, x, y, wish in wishes(pose):
             # 模 3 后同轴偏移各有两种取法，斜向各三种，三种伴生等概率。
             weights[pose][wish] += 2 if x == x0 or y == y0 else 3
 
-    # 每个读点都在收割后读取新愿望。没有切换解码表时保留当前落点。
-    # 用有限长度的概率传播逼近长轮频次，合并不同读点上共用的后继。
     transitions = {}
-    visits = {(0, 0): 1.0}
+    visits = {(0, 2): 1.0}
     frequency = Counter()
     for _ in range(128):
         following = Counter()
@@ -209,8 +205,8 @@ def generate(params, template):
         if flip and landing is None:
             raise ValueError(f'动作 {index} 改了镜向但未切换坐标表')
     for state, row in enumerate(rows):
-        if len(row) != 8:
-            raise ValueError(f'读点 {state} 不含八类愿望')
+        if len(row) != 10:
+            raise ValueError(f'读点 {state} 不含十类愿望')
         for edge in row:
             if edge == -1:
                 continue
@@ -222,7 +218,7 @@ def generate(params, template):
     rows = [[edge if edge == -1 else tuple(edge) for edge in row] for row in rows]
     specialized = frequent_edges(rows, methods, count)
     lines = ['from __builtins__ import *', f'# 完整轮时间：{params["finish"]}', '', '',
-             OPENING, *decoder_sources(ORIGIN_X), PRODUCTION.format(hydration=params['hydration']), '', '',
+             OPENING, *decoder_sources(), PRODUCTION.format(hydration=params['hydration']), '', '',
              *reflection_source(), '', '']
     for index, method in enumerate(methods):
         lines.extend(action_source(f'step_{index}', method))
