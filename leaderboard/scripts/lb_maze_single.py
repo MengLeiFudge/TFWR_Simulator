@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：原版游戏随机模拟 1:57.044（62 轮，累计 7256.744 游戏秒）。
+# 完整轮时间：原版游戏随机模拟 1:56.060（63 轮，累计 7311.780 游戏秒）。
 # 8×8 单机迷宫，在线探图后沿已知最短路收宝。
 
 TARGET_GOLD = 616448
@@ -54,60 +54,6 @@ def add_node_to_D(D, in_d, in_d_list, node, parent):
             du[node] = d
             dnode[u] = d
     in_d_list.append((node, dnode))
-
-
-def remove_wall_pair(walls, p, q):
-    rem_p = []
-    for item in walls[p]:
-        if item[0] != q:
-            rem_p.append(item)
-    walls[p] = rem_p
-    rem_q = []
-    for item in walls[q]:
-        if item[0] != p:
-            rem_q.append(item)
-    walls[q] = rem_q
-
-
-def scan_cell_walls(p, reloc, walls, linked, masks, paths, dispatch, in_d, in_d_list, sensed, frontier, in_frontier, D, next_scan, scan_gap, prof_thresh):
-    wp = walls[p]
-    next_scan[p] = reloc + scan_gap
-    opened = []
-    for item in wp:
-        if can_move(item[2]):
-            opened.append(item)
-    if not opened:
-        return False
-    lnkp = linked[p]
-    updated = False
-    rem_boxes = REUSE_LIMIT - reloc
-    for q, d, dr, bdr in opened:
-        b = BACK[d]
-        lnkp[d] = True
-        linked[q][b] = True
-        remove_wall_pair(walls, p, q)
-        if not walls[q]:
-            next_scan[q] = 999
-        admitted = True
-        if not in_d[q]:
-            add_node_to_D(D, in_d, in_d_list, q, p)
-            updated = True
-        else:
-            admitted = rem_boxes * (D[p][q] - 1) >= prof_thresh
-            if admitted:
-                add_edge_dist(D, in_d_list, p, q)
-                updated = True
-        if admitted:
-            masks[p] += weights[d]
-            paths[p] = dispatch[p][masks[p]]
-            masks[q] += weights[b]
-            paths[q] = dispatch[q][masks[q]]
-        if not sensed[q] and not in_frontier[q]:
-            frontier.append(q)
-            in_frontier[q] = True
-    if not walls[p]:
-        next_scan[p] = 999
-    return updated
 
 
 def solve_fast(n, cost):
@@ -5296,6 +5242,50 @@ def solve_fast(n, cost):
     path_scan_mod = 2
     stop_scan = 255
 
+    # 两端各存一个方向编号，开墙时同步移除，并保留其余墙的探测顺序。
+    def scan_cell_walls(p, reloc):
+        wp = walls[p]
+        next_scan[p] = reloc + scan_gap
+        opened = []
+        for d in wp:
+            if can_move(DIRS[d]):
+                opened.append(d)
+        if not opened:
+            return False
+        lnkp = linked[p]
+        row = grid[p]
+        updated = False
+        rem_boxes = REUSE_LIMIT - reloc
+        for d in opened:
+            q = row[d]
+            b = BACK[d]
+            lnkp[d] = True
+            linked[q][b] = True
+            wp.remove(d)
+            walls[q].remove(b)
+            if not walls[q]:
+                next_scan[q] = 999
+            admitted = True
+            if not in_d[q]:
+                add_node_to_D(D, in_d, in_d_list, q, p)
+                updated = True
+            else:
+                admitted = rem_boxes * (D[p][q] - 1) >= prof_thresh
+                if admitted:
+                    add_edge_dist(D, in_d_list, p, q)
+                    updated = True
+            if admitted:
+                masks[p] += weights[d]
+                paths[p] = dispatch[p][masks[p]]
+                masks[q] += weights[b]
+                paths[q] = dispatch[q][masks[q]]
+            if not sensed[q] and not in_frontier[q]:
+                frontier.append(q)
+                in_frontier[q] = True
+        if not wp:
+            next_scan[p] = 999
+        return updated
+
     def sense_cell(u, reloc):
         sensed[u] = True
         in_frontier[u] = False
@@ -5308,7 +5298,6 @@ def solve_fast(n, cost):
                 continue
             dr = DIRS[d]
             b = BACK[d]
-            bdr = DIRS[b]
             if can_move(dr):
                 lnkp[d] = True
                 linked[q][b] = True
@@ -5317,7 +5306,8 @@ def solve_fast(n, cost):
                 masks[q] += weights[b]
                 paths[q] = dispatch[q][masks[q]]
                 if sensed[q]:
-                    remove_wall_pair(walls, u, q)
+                    walls[u].remove(d)
+                    walls[q].remove(b)
                     if not walls[q]:
                         next_scan[q] = 999
                 if not in_d[q]:
@@ -5329,8 +5319,8 @@ def solve_fast(n, cost):
                     in_frontier[q] = True
             else:
                 if not sensed[q]:
-                    walls[u].append((q, d, dr, bdr))
-                    walls[q].append((u, b, bdr, dr))
+                    walls[u].append(d)
+                    walls[q].append(b)
         if walls[u]:
             ns = reloc + scan_gap
             if ns < 10:
@@ -5351,7 +5341,7 @@ def solve_fast(n, cost):
         if len(in_d_list) == count:
             if p != goal:
                 if relocations < stop_scan and relocations >= next_scan[p]:
-                    scan_cell_walls(p, relocations, walls, linked, masks, paths, dispatch, in_d, in_d_list, sensed, frontier, in_frontier, D, next_scan, scan_gap, prof_thresh)
+                    scan_cell_walls(p, relocations)
                 dg = D[goal]
                 d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14, d15, d16, d17, d18, d19, d20, d21, d22, d23, d24, d25, d26, d27, d28, d29, d30, d31, d32, d33, d34, d35, d36, d37, d38, d39, d40, d41, d42, d43, d44, d45, d46, d47, d48, d49, d50, d51, d52, d53, d54, d55, d56, d57, d58, d59, d60, d61, d62, d63 = dg
                 cur_d = dg[p]
@@ -5360,7 +5350,7 @@ def solve_fast(n, cost):
                         p = paths[p](cur_d)
                         cur_d -= 1
                         if relocations >= next_scan[p]:
-                            if scan_cell_walls(p, relocations, walls, linked, masks, paths, dispatch, in_d, in_d_list, sensed, frontier, in_frontier, D, next_scan, scan_gap, prof_thresh):
+                            if scan_cell_walls(p, relocations):
                                 d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14, d15, d16, d17, d18, d19, d20, d21, d22, d23, d24, d25, d26, d27, d28, d29, d30, d31, d32, d33, d34, d35, d36, d37, d38, d39, d40, d41, d42, d43, d44, d45, d46, d47, d48, d49, d50, d51, d52, d53, d54, d55, d56, d57, d58, d59, d60, d61, d62, d63 = dg
                                 cur_d = dg[p]
                     if cur_d == 1:
@@ -5375,7 +5365,7 @@ def solve_fast(n, cost):
                     if not sensed[p]:
                         sense_cell(p, relocations)
                     elif relocations < stop_scan and relocations >= next_scan[p]:
-                        scan_cell_walls(p, relocations, walls, linked, masks, paths, dispatch, in_d, in_d_list, sensed, frontier, in_frontier, D, next_scan, scan_gap, prof_thresh)
+                        scan_cell_walls(p, relocations)
                     dg = D[goal]
                     d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14, d15, d16, d17, d18, d19, d20, d21, d22, d23, d24, d25, d26, d27, d28, d29, d30, d31, d32, d33, d34, d35, d36, d37, d38, d39, d40, d41, d42, d43, d44, d45, d46, d47, d48, d49, d50, d51, d52, d53, d54, d55, d56, d57, d58, d59, d60, d61, d62, d63 = dg
                     cur_d = dg[p]
@@ -5388,7 +5378,7 @@ def solve_fast(n, cost):
                                 d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14, d15, d16, d17, d18, d19, d20, d21, d22, d23, d24, d25, d26, d27, d28, d29, d30, d31, d32, d33, d34, d35, d36, d37, d38, d39, d40, d41, d42, d43, d44, d45, d46, d47, d48, d49, d50, d51, d52, d53, d54, d55, d56, d57, d58, d59, d60, d61, d62, d63 = dg
                                 cur_d = dg[p]
                             elif relocations >= next_scan[p]:
-                                if scan_cell_walls(p, relocations, walls, linked, masks, paths, dispatch, in_d, in_d_list, sensed, frontier, in_frontier, D, next_scan, scan_gap, prof_thresh):
+                                if scan_cell_walls(p, relocations):
                                     d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11, d12, d13, d14, d15, d16, d17, d18, d19, d20, d21, d22, d23, d24, d25, d26, d27, d28, d29, d30, d31, d32, d33, d34, d35, d36, d37, d38, d39, d40, d41, d42, d43, d44, d45, d46, d47, d48, d49, d50, d51, d52, d53, d54, d55, d56, d57, d58, d59, d60, d61, d62, d63 = dg
                                     cur_d = dg[p]
                         if cur_d == 1:
