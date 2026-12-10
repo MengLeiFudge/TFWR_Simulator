@@ -31,13 +31,13 @@ dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboar
 
 ## 估计单轮期望时间
 
-用 `--leaderboard` 选择排行榜场景。默认使用原版排行榜随机流，每轮重新初始化并完整运行至目标。累计至少 7200 游戏秒且完成至少 12 轮后停止。单轮较短的榜自然会在 7200 游戏秒内跑够轮数，单轮较长的榜继续跑到最低轮数。抽样器按可用逻辑核数并行，Windows 后台模拟进程使用低于正常的 CPU 优先级。指定 `--sample-runs` 可做固定轮数筛选，搭配 `--seed-start` 可用同一批种子对照；只给 `--seed-start` 时固定跑 30 轮。
+用 `--leaderboard` 选择排行榜场景。默认使用原版排行榜随机流（`game_leaderboard_random`），每轮重新初始化并完整运行至目标，**默认固定抽样 30 轮**；可用 `--sample-runs` 按单轮耗时调整样本量（快榜建议 30–100 轮，慢榜建议 12–20 轮，搭配 `--total-wall-seconds 60..120` 封顶墙钟），不再强制累计 7200 游戏秒或要求将置信区间压进固定比例。抽样器按可用逻辑核数并行，Windows 后台模拟进程使用低于正常的 CPU 优先级。搭配 `--seed-start` 可按固定种子序列做同条件配对对照（判断新版是否真正提速的主判据）。
 
 ```bash
-python3 local_simulator/headless/session.py leaderboard/scripts/lb_maze.py --leaderboard maze
+python3 local_simulator/headless/session.py leaderboard/scripts/lb_maze.py --leaderboard maze --sample-runs 20 --total-wall-seconds 120
 ```
 
-报告默认写入 `.codex/tmp/sessions/<榜单或脚本>-sample.json`，同名重跑会覆盖文件。加 `--no-output` 只打印摘要。`--run-seconds` 是每轮的游戏时间上限，默认 7200 秒。`first_7200_wall_seconds` 记录从命令开始到成功轮次累计达到 7200 游戏秒的现实秒数。报错或中止前尚未累计满 7200 游戏秒时，该字段为空。自动抽样按抽取顺序接收结果，同一批并行进程也能先计入已返回的连续轮次。
+报告默认写入 `.codex/tmp/sessions/<榜单或脚本>-sample.json`，同名重跑会覆盖文件。加 `--no-output` 只打印摘要。`--run-seconds` 是每轮的游戏时间上限，默认 7200 秒。抽样器按抽取顺序接收结果，同一批并行进程也能有序计入返回轮次。
 
 固定样本和自动估计都将种子分到并行工作进程。每个进程串行运行至多 8 轮，复用资源和词法结果，每轮重新解析并建立独立世界。单轮执行超过 1 秒时主动更换进程，以控制长轮累积的运行开销。工作进程逐轮返回 JSON，遇到超时或异常退出时，已经收到的结果照常使用，剩余轮次在预算内重新分配。直接调试可用 `--worker-batch --seeds 1,2,3`，标准输出每行一份 JSON，预算按轮生效。
 
@@ -83,13 +83,13 @@ python local_simulator/headless/barrier_diag.py "cactus.seed-*.jsonl" --harvest-
 
 每个机位的完成时间从上一波收割算到它最后一次成功工作，首波从世界时间零点起算。随机抬升为 `mean(max_d T) − max_d mean(T)`，静态不均为 `max_d mean(T) − mean_d mean(T)`。临时机位阵容变化时，按相同阵容统计，并补充所有样本共有机位的对照。头两机差、队头排行、末次工作和收割的间隔使用各波实际参与的全部机位。这些时间用于定位值得检查的机位和源码行，显式就绪协议可以用信号间隔进一步核实。
 
-### 自动抽样区间
+### 固定样本区间
 
-每计入一轮就检查累计时长和轮数。结束后计算均值区间。结果可以乱序返回，统计按抽取顺序计入，避免较短轮次先进入均值。区间半宽为 Student t 临界值乘以标准误，标准误为单轮样本标准差除以轮数的平方根。按累计时长自动停采时，将置信区间的总错误概率按 `11 / ((n−1) × n)` 分配到可能停止的第 `n` 轮（`n ≥ 12`），权重总和为 1。报告用 `confidence_level` 和 `mean_ci_half_width_game_seconds` 给出采用的置信度与区间半宽。`mean_ci95_half_width_game_seconds` 另列 95% 区间半宽，便于读取和对照历史报告。遇到失败时保留已计入轮次并结束自动抽样，正式均值留空，保留成功轮的描述统计。长尾明显时应结合逐轮分布解读区间。模拟与实机的系统偏差通过同版实机对照衡量。
+固定样本抽样按抽取顺序汇总全部完成轮，结束后在 `game_leaderboard_random` 模式下计算标准双侧 Student-t 95% 区间半宽（`t_{0.975, n-1} × SE`，其中 `SE = SD / √n`），写入 `mean_ci_half_width_game_seconds` 与 `mean_ci95_half_width_game_seconds`。遇到失败、超时或环境不一致时保留已计入轮次，正式均值留空，保留成功轮的描述统计。
 
 `runs_with_warnings` 统计有已记录警告的轮数，逐轮 `detail[].warnings` 保留警告原文。检查模拟结果时同时核对这些警告和 `output_dropped`。缺料警告列出物品、请求量、实际库存、无人机、源码行与调用链。库存不足时游戏返回 `False`，本轮仍可能完成目标。
 
-单轮约 12 秒时，累计 7200 游戏秒会自然产生约 600 轮。单轮约 27 分钟时，累计 7200 游戏秒只需约 5 轮，程序会继续收满 12 轮。区间较宽时，可针对要比较的成绩另行安排更多样本。
+比较候选与基线是否真正提速时，优先使用固定 seed 配对（`--seed-start` + `pair_report.py`）消除随机种子噪声；固定轮数随机抽样用于记录无偏均值和检查零失败／零警告，高方差榜可按需加大 `--sample-runs` 或追加独立留出 seed 块。
 
 `--preset max` 为基础游戏满科技，`all` 包含地下DLC，`reset` 为重置初始条件。满科技默认只有Pumpkin和Power各10亿，其余库存为0；具体实验应明确提供材料。`--scenario` 接受 `preset/items/unlocks/goal/leaderboard`；命令行 `--item`、`--unlock` 最后覆盖。`--save` 只读导入科技和库存，不恢复存档地形或运行状态；同一科技的多条等级记录取最高级。排行榜、preset与save作为初始条件来源不能混用，这也适用于场景JSON中的preset。
 

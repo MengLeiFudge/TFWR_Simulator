@@ -5,211 +5,181 @@
       "label": "恐龙",
       "simulation_seconds": 517.67178318,
       "simulation_basis": "2026-12-08 原版场景游戏随机 14/14 满盘，累计 7247.405 游戏秒，均值 517.672 秒，SD 17.597 秒，95% 自适应置信区间 [500.576, 534.767] 秒，零失败、零警告、零丢输出。20 路并行，墙钟 62.36 秒。固定 seed 1～20 配对均值比上版快 17.619 秒，比双半场单机版快 0.992 秒。",
-      "evidence": "lb_dinosaur.md",
-      "direction": "贴边方向表追到第 470 果，再走双 16×32 半场分带（最高 24 行）。一台助手开局预建后段表。继续减少前段绕身与半场之间的通行费用。"
+      "evidence": "lb_dinosaur.md"
     },
     "lb_cactus_single": {
       "label": "仙人掌·单机",
       "simulation_seconds": 11.173919738232557,
       "simulation_basis": "2026-12-09 原版场景游戏随机 645/645 轮各收 131792 Cactus，累计 7207.178 游戏秒，均值 11.174 秒，SD 0.310 秒，95% 自适应 CI [11.114, 11.234] 秒，范围 10.396–12.130 秒，墙钟 13.48 秒。零失败、零警告、零丢输出，原生 AST 50953。固定 seed 1–200 对旧版 200/200 提速，配对均值少 1.424 秒。回执 .codex/tmp/cactus-single-w42/accept_7200s.json。",
-      "evidence": "lb_cactus_single.md",
-      "direction": "47＋45 株复用土，局部修补部分延后，五肥两水，并按首批收割落点选次批入口。继续联合缩短接缝、播种与修补的移动和交换。"
+      "evidence": "lb_cactus_single.md"
     },
     "lb_maze": {
       "label": "迷宫·多机",
       "simulation_seconds": 36.53757967045455,
       "simulation_basis": "2026-12-01 游戏随机完整抽样 198/198 轮，累计 7234.440775 游戏秒，0 失败、0 警告、0 丢输出。均值 36.537580，SD 1.750824，自适应 95% CI 半宽 0.554214 秒。首次超过 7200 游戏秒用时 850.865 墙钟秒，20 路并行。报告 .codex/tmp/maze/track-c-accept-handoff-a-watch2.json。",
-      "evidence": "lb_maze.md",
-      "direction": "32×32 流水线保留五个邻格狙击站位，加入错峰清场和固定兜底；扩大覆盖的三组配比均更慢。"
+      "evidence": "lb_maze.md"
     },
     "lb_cactus": {
       "label": "仙人掌·多机",
       "simulation_seconds": 6.717302303583333,
       "simulation_basis": "2026-12-04 原版场景游戏随机 1080/1080 轮达标（5 批串行合并），累计 7254.686 游戏秒，均值 0:06.717，SD 0.0568 秒，95% CI [6.7139, 6.7207] 秒（范围 6.573–6.950 秒），零失败、零丢输出（仅 6/1080 轮含 1 条无害短路径试浇水提示）。总墙钟 1020.69 现实秒；另测固定 seed 1–100 均值 0:06.728（100/100 达标）。本地适配 u9g/the-farmer-was-replaced@18e47e6（AST 约 82.3k，仅本地研究不外推）。报告 .codex/tmp/u9g-cactus/accept_7200s.json。",
-      "evidence": "lb_cactus.md",
-      "direction": "2026-12-09 实机完整 1072 轮（request 597）以 0:06.717 登顶 Steam 世界 #1（领先 #2 0:06.718）。下一步可基于 C 优化器与静态抽象解释继续压缩 Round-B 尾段和最慢机方差。"
+      "evidence": "lb_cactus.md"
     },
     "lb_sunflowers_single": {
       "label": "向日葵·单机",
       "simulation_seconds": 264.175479734,
       "simulation_basis": "2026-12-05 原版 C# 游戏随机自动抽样 28/28 轮，累计 7396.913 游戏秒。均值 264.175480，SD 1.724641，95% 自适应 CI [262.933270, 265.417689] 秒，抽样墙钟 1.31 秒，5 个工作进程。零失败、零警告、零丢输出。旧版同口径均值 272.848994 秒。固定 seed 1–16 配对均差 −8.357548 秒。报告 .codex/tmp/sunflowers-wave13a/generated-random.json。",
-      "evidence": "lb_sunflowers_single.md",
-      "direction": "巡田直接更新环绕坐标，低瓣少补水，按剩余净 Power 缺口收紧末轮播种。继续按完整目标比较重抽和跨瓣移动费用。"
+      "evidence": "lb_sunflowers_single.md"
     },
     "lb_sunflowers": {
       "label": "向日葵·多机",
       "simulation_seconds": 145.27723391007999,
       "simulation_basis": "2026-12-10 原版游戏随机完整抽样 50/50 轮，累计 7263.862 游戏秒，均值 145.277 秒（2:25.277），SD 0.828 秒，停采调整后 95% CI [144.811, 145.744] 秒，范围 144.168–150.461 秒，墙钟 27.75 秒（首次达 7200s 27.706 秒，20 并行）。零失败、零警告、零丢输出。固定 seed 1–20 配对 152.960→145.115 秒，20/20 更快，配对均差 −7.847 秒，95% CI [−8.114, −7.580] 秒。报告 .codex/tmp/sunflowers-agy/l3_random.json。",
-      "evidence": "lb_sunflowers.md",
-      "direction": "首波 2× 满速冷启、往返蛇形静态表、档间预移动、0.65s 紧档宽、共享水余量保护与无竞态末波短播已于 2026-12-10 实机 50 轮以 2:25.185 升至 #4（request 610）。后续冲 #1（128.656s）需打破 32 机时钟空等与 max-of-32 尾部。"
+      "evidence": "lb_sunflowers.md"
     },
     "lb_wood_single": {
       "label": "木头·单机",
       "simulation_seconds": 244.632424461,
       "simulation_basis": "2026-12-07 原版游戏随机自适应抽样 30/30 完整轮，累计 7338.973 游戏秒，均值 4:04.632，SD 2.200 秒，95% CI [4:03.094, 4:06.171]，墙钟 2.530 秒，并行 5。固定种子 1–30 对 a0f2f24 全部更快，平均省 8.482 秒，配对 95% CI [7.442, 9.521]。逐轮库存达标，零失败、警告、丢输出，36299 次生产树收割全部成熟。报告 .codex/tmp/wood-single-v2/final-formal.json。",
-      "evidence": "lb_wood_single.md",
-      "direction": "48 步多米诺闭环，每站二选一处理支撑，双侧需改种才折返。每九圈补水，继续核算改种与等熟。"
+      "evidence": "lb_wood_single.md"
     },
     "lb_maze_single": {
       "label": "迷宫·单机",
       "simulation_seconds": 116.06000498571429,
       "simulation_basis": "2026-12-09 原版游戏随机完成 63/63 轮，累计 7311.780 游戏秒，均值 116.060 秒，SD 10.960 秒，停采调整后 95% CI [110.456, 121.664] 秒，墙钟 2.97 秒。每轮 616448 Gold，零失败、零警告、零丢输出，原生 AST 19433 节点。固定 seed 1–30 配对 114.834→114.747 秒，30/30 更快，平均省 0.087 秒，节省量 95% CI [0.084, 0.091] 秒。报告 .codex/tmp/maze-single-w46/accept_7200s.json。",
-      "evidence": "lb_maze_single.md",
-      "direction": "8×8 在线探墙，墙表保序存方向编号，沿用增量距离表和静态选邻。优先降低开墙后的距离更新费用。"
+      "evidence": "lb_maze_single.md"
     },
     "lb_wood": {
       "label": "木头·多机",
       "simulation_seconds": 213.099598591,
       "simulation_basis": "2026-12-07 原版游戏随机完整抽样 34/34 轮，累计 7245.386 游戏秒，0 失败、0 警告、0 丢输出。均值 213.100 秒，自适应 95% 区间 [212.758, 213.442] 秒。5 个并行槽，逐轮事件审计下达门槛墙钟 110.625 秒。固定 seed 1–12 平均节省 7.814 秒，12/12 更快。",
-      "evidence": "lb_wood.md",
-      "direction": "11 个无邻树核心、5 格永久草、22 步巡回、动态水档和主动补 Hay。以完整实机统计核对与公开 #1 的差距。"
+      "evidence": "lb_wood.md"
     },
     "lb_carrots": {
       "label": "胡萝卜·多机",
       "simulation_seconds": 188.270897894,
       "simulation_basis": "2026-12-07 原版游戏随机完整抽样 39/39 轮，累计 7342.565 游戏秒，0 失败、0 警告、0 丢输出。均值 188.271 秒，自适应 95% 区间 [188.040, 188.502] 秒。5 个并行槽，带逐轮审计达门槛墙钟 144.637 秒。固定 seed 1–12 对旧版平均省 34.519 秒，对最快固定环平均省 2.024 秒，均为 12/12 更快。",
-      "evidence": "lb_carrots.md",
-      "direction": "14 核心紧凑区、4 格永久草、48 秒就近暖机和动态水档。继续比较暖机的额外移动与派发成本。"
+      "evidence": "lb_carrots.md"
     },
     "lb_pumpkins_single": {
       "label": "南瓜·单机",
       "simulation_seconds": 365.7231794394,
       "simulation_basis": "2026-12-10 正式生成物默认游戏随机 200/200 完整轮，累计 73144.635888 游戏秒。均值 365.723179（6:05.723），SD 4.721769，SE 0.333879，95% CI [365.064784, 366.381575] 秒，范围 354.755–378.565 秒。零失败、零警告、零截断。墙钟 10.45 秒，首过 7200 游戏秒 2.724 秒，并行 20。与 cacbd2a 固定 seed 1–400（含 201–400 样本外）配对由 366.078 降至 365.295 秒（221/400 更快，均省 0.783 秒，SE 0.302 秒，p < 0.01）。报告 .codex/tmp/pumpkins-single-v5/accept_v14_random200.json。",
-      "evidence": "lb_pumpkins_single.md",
-      "direction": "分波降频水检（首 5 暖波零水检、其余非 3 倍数暖波跳过早播 43 格、全检波 0.40 阈值）与 ETA=0.82 补偿已于 2026-12-10 实机完整 20 轮（request 612）以 6:06.168 升至 Steam #3（原 #17 6:45.227，快 39.06s，距 #1 6:04.011 仅 2.16s）。后续冲 #1 继续拆尾段补苗折返。"
+      "evidence": "lb_pumpkins_single.md"
     },
     "lb_carrots_single": {
       "label": "胡萝卜·单机",
       "simulation_seconds": 231.036359315625,
       "simulation_basis": "2026-12-07 原版游戏随机 32/32 完整轮，累计 7393.163 游戏秒，0 失败、0 警告、0 丢输出。均值 231.036 秒，自适应 95% 区间 [229.866, 232.206] 秒。5 个并行槽，带逐轮事件审计达门槛墙钟 2.091 秒。固定 seed 1–150 配对平均节省 1.449 秒，95% 区间 [1.051, 1.846] 秒。",
-      "evidence": "lb_carrots_single.md",
-      "direction": "5×5 环面全格巡回，按需翻地，空土直接种草保留土壤。继续比较支撑接单次序。"
+      "evidence": "lb_carrots_single.md"
     },
     "lb_pumpkins": {
       "label": "南瓜·多机",
       "simulation_seconds": 359.1163271057143,
       "simulation_basis": "2026-12-10 默认游戏随机，21/21 轮达标，累计 7541.442869 游戏秒，均值 359.116327（5:59.116），SD 1.212672，SE 0.264627，自适应 95% CI [358.128231, 360.104423] 秒。零失败、零警告、零截断。墙钟 176.29 秒，首过 7200 秒 176.226 秒，并行 20。固定 seed 1–12 配对 361.759→359.312 秒（11/12 胜，均省 2.447 秒，95% CI [1.410, 3.484]）。报告 .codex/tmp/pumpkins-v8/accept_v13_random.json。",
-      "evidence": "lb_pumpkins.md",
-      "direction": "852 格闭环叠加收割前预派副手、凸水位斜坡（0.25/0.50/0.72）+尾格双罐瞬补、has_finished 关键路径控肥、无自旋最近邻回访与偶数半区精简第二趟，已于 2026-12-10 实机完整 21 轮（request 613）以 5:59.539 首次破 6 分并升至 Steam #12（原 #26 6:11.733，快 12.19s）。后续冲 #10/#1 需突破两趟框架移动下界。"
+      "evidence": "lb_pumpkins.md"
     },
     "lb_hay": {
       "label": "干草·多机",
       "simulation_seconds": 107.05167097808824,
       "simulation_basis": "2026-12-06 原版游戏随机自适应抽样 68/68 完整轮，累计 7279.514 游戏秒，均值 1:47.052，SD 0.412 秒，自适应 95% CI [1:46.848, 1:47.255]，墙钟 48.200 秒，并行 5。与 eec44b3 配对 28/30 更快，均省 0.615 秒，95% CI [0.499, 0.730]。逐轮库存达标且仅剩主机，零失败、警告、丢输出。报告 .codex/tmp/hay-multi-v2/final-formal.json。",
-      "evidence": "lb_hay.md",
-      "direction": "各机双草暖机 51 次再切四格，重复铺设步序共用；下一步比较铺设、生产大动作和剩余等熟的合计成本。"
+      "evidence": "lb_hay.md"
     },
     "lb_hay_single": {
       "label": "干草·单机",
       "simulation_seconds": 164.12434700175,
       "simulation_basis": "2026-12-09 原版游戏随机 200/200 完整轮，累计 32824.869 游戏秒，均值 2:44.124，SD 2.092 秒，95% CI [2:43.833, 2:44.416]，墙钟 6.590 秒（首过 7200 秒 2.702 秒），并行 20。与 ba13e08 固定种子 1–256 配对 167/256 更快（2:45.047→2:44.061），均省 0.986 秒，95% CI [0.742, 1.230]。256/256 库存达标，零失败、零警告、零丢输出。报告 .codex/tmp/hay-single-5p/official_accept200.json。",
-      "evidence": "lb_hay_single.md",
-      "direction": "3×3 5-P 五格动态活动区与投影 RVI 压缩表（857 读点、71 动作、224 专用后继）已于 2026-12-09 实机完整 44 轮（request 606）以 2:44.237 登顶 Steam 世界 #1（领先 #2 2:44.378 达 0.141 秒）。后续可在同一投影框架下验证 2 步草龄或 6 格（3×2）活动区。"
+      "evidence": "lb_hay_single.md"
     },
     "lb_fastest_reset": {
       "label": "快速重置",
       "simulation_seconds": 1132.17925043725,
       "simulation_basis": "2026-12-04 原版游戏随机 12/12 轮完成，累计 13586.151 游戏秒，均值 18:52.179，SD 9.966 秒，自适应 95% CI ±10.358 秒，范围 18:38.885–19:09.117，墙钟 213.89 秒，0 失败、0 丢输出。固定种子 1–12 由 18:49.217 降到 18:48.714。u9g@fa01a2a，原生 AST 97555。报告 .codex/tmp/u9g-wave8/reset-random.json。",
-      "evidence": "lb_fastest_reset.md",
-      "direction": "已同步 u9g 的缺料回退、浇水与批次调整及恐龙自围恢复。继续比较 Polyculture 后供电长尾和终盘迷宫／恐龙的剩余成本。"
+      "evidence": "lb_fastest_reset.md"
     },
     "lb_mushrooms": {
       "label": "蘑菇·多机",
       "simulation_seconds": 114.541,
       "simulation_basis": "2026-11-25 默认游戏随机 7200 游戏秒完整抽样 63 轮（63/63 达标、0 失败 0 警告 0 输出丢弃），累计 7216.072 游戏秒。均值 114.541（1:54.541），SD 4.172，SE 0.526，95% 自适应 CI ±2.133（常规 95% CI ±1.051）游戏秒，区间 1:45.414～2:03.903。报告 .codex/tmp/sessions/mushrooms-sample.json。旧版账号实机最高 4:27.653（#9），旧版模拟 4:29.880。",
-      "evidence": "lb_mushrooms.md",
-      "direction": "共享截止线压缩多机长尾；继续缩短串行选场和跨区揭盖路径。"
+      "evidence": "lb_mushrooms.md"
     },
     "lb_mushrooms_single": {
       "label": "蘑菇·单机",
       "simulation_seconds": 313.605997177,
       "simulation_basis": "2026-12-05 原版游戏随机完整抽样 23/23 轮，累计 7212.938 游戏秒。均值 313.606，SD 8.036，自适应 95% CI [307.310, 319.902] 秒，墙钟 1.83 秒。零失败、零警告、零丢输出。固定种子 1–12 配对均差 −6.929 秒。",
-      "evidence": "lb_mushrooms_single.md",
-      "direction": "24 格揭盖、途中配对和静态移动查表。继续比较异色蓄色选向与低密度换场时机。"
+      "evidence": "lb_mushrooms_single.md"
     },
     "lb_dynamite": {
       "label": "炸药·多机",
       "simulation_seconds": 451.25964628941176,
       "simulation_basis": "2026-12-05 原版游戏随机完整抽样 17/17 轮，累计 7671.414 游戏秒，0 失败、0 警告、0 丢输出。均值 451.260 秒，SD 30.251 秒，自适应 95% CI 半宽 27.007 秒，三批模拟墙钟合计 366.00 秒。固定 seed 1–6 配对均差 −24.050 秒。",
-      "evidence": "lb_dynamite.md",
-      "direction": "从现场派相邻块，主机异步接管子机句柄。继续减少低收益的重复派工和跨区线索等待。"
+      "evidence": "lb_dynamite.md"
     },
     "lb_dynamite_single": {
       "label": "炸药·单机",
       "simulation_seconds": 192.30054258552633,
       "simulation_basis": "2026-12-05 原版游戏随机 38/38 轮，累计 7307.421 游戏秒。均值 192.301 秒，SD 8.835 秒，停采调整后 95% CI 半宽 5.589 秒，墙钟 4.02 秒。固定 seed 1–12 配对平均快 7.608 秒。独立固定 96 轮随机复核均值 193.154 秒，95% CI [191.420, 194.889] 秒。",
-      "evidence": "lb_dynamite_single.md",
-      "direction": "相邻安全格优先，断点用静态表短跳。按邻格更新约束，余一至两雷时精确配对。"
+      "evidence": "lb_dynamite_single.md"
     },
     "lb_treasure_map": {
       "label": "藏宝图",
       "simulation_seconds": 22.80713119234177,
       "simulation_basis": "2026-12-10 原版游戏随机完整抽样 316/316 轮，累计 7207.053 游戏秒，均值 22.807 秒，SD 2.376 秒，停采调整后 95% CI [22.189, 23.425] 秒，范围 17.310–31.421 秒，墙钟 7.90 秒（20 并行）。零失败、零警告、零丢输出。固定 seed 1–60 配对 24.491→22.955 秒，58/60 更快，配对均差 −1.536 秒，95% CI [−1.861, −1.212] 秒。报告 .codex/tmp/tm_accept/random_accept.json。",
-      "evidence": "lb_treasure_map.md",
-      "direction": "静态 9 层图 2t/字符解析、单标记零分配逐层 BFS、浅井避空挖隧道与短图跳过已于 2026-12-10 实机 315 轮以 0:22.882 升至 #4（request 609）。后续探索 2t 以下解析或低开销多步前瞻降移动。"
+      "evidence": "lb_treasure_map.md"
     },
     "lb_bamboo": {
       "label": "竹子·多机",
       "simulation_seconds": 181.292,
       "simulation_basis": "2026-11-25 默认游戏随机 7200 游戏秒完整抽样 40 轮（40/40 达标、0 失败 0 警告 0 丢输出），累计 7251.661 游戏秒。均值 181.292（3:01.292），SD 0.972，SE 0.154，自适应 95% CI ±0.601（99% CI ±0.683）游戏秒，区间 2:59.223～3:03.222（40/40 全快于 #3 3:04.628）。配对 seed1..6 由 230.507s 降至 182.228s（-20.9%）。报告 .codex/tmp/bamboo/accept_bamboo.json。账号实机最高 3:50.962（#11）。",
-      "evidence": "lb_bamboo.md",
-      "direction": "按行筛 bambooNoise 高噪声格（f1=6/f2=11）主产配无水副产、固定 13 阶截断、最低水位均衡与 hover(0) 收官已合入（3:01.292，距 #1 +7.4%、40/40 全快于 #3，强满足自动实机准入，高优实机冲 #2/#3）；后续冲 #1 可研究高/低噪声大连通团解耦双池无碰撞路由。"
+      "evidence": "lb_bamboo.md"
     },
     "lb_bamboo_single": {
       "label": "竹子·单机",
       "simulation_seconds": 170.563,
       "simulation_basis": "2026-11-25 默认游戏随机 7200 游戏秒完整抽样 43 轮（43/43 达标、0 失败 0 警告 0 丢输出），累计 7334.202 游戏秒。均值 170.563（2:50.563），SD 12.986，SE 1.980，自适应 95% CI ±7.797（99% CI ±8.825）游戏秒，区间 2:24.385～3:19.130。配对 seed1..6 由 196.517s 降至 163.834s（-16.6%）。报告 .codex/tmp/bamboo/accept_bamboo_single.json。账号实机最高 3:16.698（#11）。",
-      "evidence": "lb_bamboo_single.md",
-      "direction": "高噪声格构环与延后重筛，继续压缩首趟探测和低密度巡回。"
+      "evidence": "lb_bamboo_single.md"
     },
     "lb_pyramids": {
       "label": "金字塔·多机",
       "simulation_seconds": 622.216,
       "simulation_basis": "2026-12-05 原版游戏随机抽样 12/12 达标，0 失败、0 警告、0 丢输出，累计 7466.593 游戏秒。均值 622.216（10:22.216），SD 13.225，95% 自适应 CI 608.471–635.962 秒，墙钟 192.17 秒，原生 AST 5014 节点。seed 1–6 配对均值从 646.264 降至 616.208 秒。账号实机最高 11:34.467（#3）。",
-      "evidence": "lb_pyramids.md",
-      "direction": "并行计算修复柱归属和层阈值，蛇形走列，重分 27、29 宽塔内环。继续筛选能减少四射线挖土的局部探点。"
+      "evidence": "lb_pyramids.md"
     },
     "lb_pyramids_single": {
       "label": "金字塔·单机",
       "simulation_seconds": 723.88,
       "simulation_basis": "2026-11-25 默认游戏随机 12 轮完整验收（12/12 达标、0 失败 0 警告），累计 8686.561 游戏秒。均值 723.880（12:03.880），SD 6.242，标准 95% CI ±3.966（自适应 95% CI ±6.488）游戏秒，区间 11:52.388～12:13.335。固定 seed1..6 均值 12:04.091。账号实机最高 17:51.530（#6）。",
-      "evidence": "lb_pyramids_single.md",
-      "direction": "外环清土后沿邻格检查蚀损，比较深一层的塔和腐蚀过多时提前换塔。"
+      "evidence": "lb_pyramids_single.md"
     },
     "lb_ores_single": {
       "label": "石英矿·单机",
       "simulation_seconds": 340.53,
       "simulation_basis": "2026-11-25 默认游戏随机 7200 游戏秒完整抽样 22 轮（22/22 达标、0 失败 0 警告 0 输出丢弃），累计 7491.654 游戏秒。均值 340.530（5:40.530），SD 12.304，SE 2.623，标准 95% CI ±5.455（自适应 95% CI ±9.827）游戏秒，区间 314.792～358.863。配对 seed1..6 由 542.903s 降至 335.750s（-38.2%）。报告 .codex/tmp/ores/accept_ores_single.json。旧版账号实机最高 8:54.068（#6），旧模拟 9:19.966。",
-      "evidence": "lb_ores_single.md",
-      "direction": "单井链式勘探已实机登顶，后续按硬度选择覆土桥并精确控制终轮用铁。"
+      "evidence": "lb_ores_single.md"
     },
     "lb_ores": {
       "label": "石英矿·多机",
       "simulation_seconds": 85.32118388858824,
       "simulation_basis": "2026-12-06 原版场景默认游戏随机 85/85 轮达标，累计 7252.301 游戏秒，均值 85.321 秒，SD 2.383 秒，自适应 95% CI [84.247, 86.396] 秒。墙钟 41.050 秒（5 路可用并行），零失败、零警告、零丢输出，原生 AST 3750。固定 seed 1–24 配对均值从 89.174 降到 85.468 秒，差值 95% CI [-4.849, -2.563] 秒。报告 .codex/tmp/ores-wave15c/random-accept.json。",
-      "evidence": "lb_ores.md",
-      "direction": "树形派机、提前结束普通轮并用整数根定位。后续分析同一矿块被抢先挖空后的回退成本。"
+      "evidence": "lb_ores.md"
     },
     "lb_rice": {
       "label": "稻米·多机",
       "simulation_seconds": 109.998185298,
       "simulation_basis": "2026-11-21 游戏随机自动抽样 120 轮，累计 13199.8 游戏秒。均值 109.998185，SD 0.333855，SE 0.030477，约 95% 区间半宽 0.087324 游戏秒。首次达到 7200 游戏秒墙钟 66.397 秒，并行 20。报告 .codex/tmp/leaderboard-sample/timed-lb_rice.json。 此前表中为 109.905104 游戏秒。历史依据：2026-11-15原版2M Rice目标，seed0/1/123完整109.851825060/110.169193140/109.694293290秒，均109.905103830秒；同批f589e13基线均111.758228340秒。保留同片深层与前两带交错，末带每行4096米按缺口少补种、留四行余量已采用；母版重新生成，配方仍不展开；2026-11-16 request534 完整统计66轮均值109.951秒已上传（账号#3）。",
-      "evidence": "lb_rice.md",
-      "direction": "同片下探、交错种收和末带少种已采用；先统计等待期间坍塌损失，再比较不伤未收植株的安全补种。"
+      "evidence": "lb_rice.md"
     },
     "lb_rice_single": {
       "label": "稻米·单机",
       "simulation_seconds": 148.542412413,
       "simulation_basis": "2026-11-21 游戏随机自动抽样 60 轮，累计 8912.5 游戏秒。均值 148.542412，SD 0.727728，SE 0.093949，约 95% 区间半宽 0.247862 游戏秒。首次达到 7200 游戏秒墙钟 4.078 秒，并行 20。报告 .codex/tmp/leaderboard-sample/timed-lb_rice_single.json。 此前表中为 148.263020 游戏秒。历史依据：2026-11-15原版100k Rice目标，seed0/1/123完整147.391300170/149.297648580/148.100110830秒，均148.263019860秒；同批fa567eb基线均165.334942440秒。同田三趟、继续下探与末段按缺口种收已采用，固定循环展开无均值收益；2026-11-16 request538 完整统计49轮均值148.522秒已上传（账号#7）。",
-      "evidence": "lb_rice_single.md",
-      "direction": "同田下探与按需末段种收已采用；比较实际往返与过量补水费用，保持完整目标，不从第一带领先推断整轮。"
+      "evidence": "lb_rice_single.md"
     },
     "lb_fastest_underground_reset": {
       "label": "地下重置",
       "simulation_seconds": 1819.1574700921667,
       "simulation_basis": "2026-12-06 原版地下重置场景游戏随机 12/12 轮，累计 21829.890 游戏秒。均值 30:19.157，SD 73.637 秒，95% CI [29:32.371, 31:05.944]，范围 28:43.637–32:38.051。三批有效墙钟合计 438.970 秒，0 失败、0 警告、0 丢输出。原生 AST 96575。种子 1–4 生产版均值由 30:44.002 降至 30:26.103，2/4 更快。报告 .codex/tmp/underground-wave16a/random-accept.json。",
-      "evidence": "lb_fastest_underground_reset.md",
-      "direction": "8×8 小迷宫买八机，铁和石英分两队，煤、蘑菇、炸药和竹子按地块分工。优先缩短八机筹金与 Dynamite 4 后的扫雷开销。"
+      "evidence": "lb_fastest_underground_reset.md"
     }
   }
 }

@@ -18,11 +18,8 @@ from threading import Lock
 import time
 
 
-MIN_GAME_SECONDS = 7200.0
-MIN_SAMPLE_RUNS = 12
-ADAPTIVE_CONFIDENCE_LEVEL = 0.99
 FIXED_CONFIDENCE_LEVEL = 0.95
-DEFAULT_FIXED_SAMPLE_RUNS = 30
+DEFAULT_SAMPLE_RUNS = 30
 COMPARISON_ENVIRONMENT = ('backend', 'preset', 'leaderboard', 'random_mode', 'input_hashes',
                           'initial_state', 'scenario_parameters', 'goal', 'leaderboard_goal', 'leaderboard_has_overrides',
                           'assembly_sha256', 'resources_sha256', 'game_build_id', 'game_assemblies', 'limits')
@@ -189,7 +186,7 @@ def ensure_game_version_current(root, assembly):
 
 
 def sample_reports(root, assemblies, script, args, temp_root, deadline=None):
-    remaining = None if args.adaptive else args.sample_runs or DEFAULT_FIXED_SAMPLE_RUNS
+    remaining = args.sample_runs or DEFAULT_SAMPLE_RUNS
     seed = args.seed_start if args.seed_start is not None else (None if args.board else 1)
     explicit = args.explicit_seeds
     random_mode = 'game' if args.board and seed is None and explicit is None else 'seeded'
@@ -322,11 +319,10 @@ def sample_reports(root, assemblies, script, args, temp_root, deadline=None):
 
 def main():
     started = time.monotonic()
-    first_7200_wall_seconds = None
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('script', type=Path, help='入口脚本，相对于仓库根目录')
     parser.add_argument('--leaderboard', help='排行榜盘面名，省略则用preset')
-    parser.add_argument('--sample-runs', type=int, help='指定固定轮数用于筛选，排行榜默认自动决定轮数')
+    parser.add_argument('--sample-runs', type=int, help=f'固定抽样轮数（省略时默认 {DEFAULT_SAMPLE_RUNS} 轮；慢榜建议 12–20，快榜建议 30–100）')
 
     parser.add_argument('--seed-start', type=int, default=None,
                         help='给定起始种子时按其重放随机（配对筛选）；默认不给，由模拟器按游戏方式随机取种子')
@@ -384,16 +380,10 @@ def main():
         args.output = None
     elif args.output is None:
         args.output = temp_root / f'{args.leaderboard or script.stem}-sample.json'
-    adaptive = bool(board) and args.sample_runs is None and args.seed_start is None
     args.board = board
     counterfactual = bool({'--act-cost', '--poll-ripe'}.intersection(args.extra))
-    if counterfactual and adaptive:
-        parser.error('反事实只支持固定样本，请指定 --sample-runs 或 --seed-start')
-    if adaptive and {'--seed', '--seeds'}.intersection(args.extra):
-        parser.error('固定种子筛选请使用 --seed-start 或显式指定 --sample-runs')
     if {'--jobs', '--worker', '--worker-batch', '--recycle-slow-worker'}.intersection(args.extra):
         parser.error('抽样器自行分配工作进程')
-    args.adaptive = adaptive
     args.explicit_seeds = None
     seed_options = [i for i, flag in enumerate(args.extra) if flag in ('--seed', '--seeds')]
     if seed_options:
@@ -404,15 +394,17 @@ def main():
             seeds = [int(value) for value in args.extra[index + 1].split(',')]
         except (IndexError, ValueError):
             parser.error('seed 清单必须由非负整数组成')
-        if (len(seeds) != (args.sample_runs or DEFAULT_FIXED_SAMPLE_RUNS) or len(set(seeds)) != len(seeds)
+        if (len(seeds) != (args.sample_runs or DEFAULT_SAMPLE_RUNS) or len(set(seeds)) != len(seeds)
                 or any(value < 0 or value >= 2**31 for value in seeds)):
             parser.error('seed 清单必须与抽样轮数一致，且为互异的非负 32 位整数')
         args.explicit_seeds = iter(seeds)
         del args.extra[index:index + 2]
+    if counterfactual and args.seed_start is None and args.explicit_seeds is None:
+        parser.error('反事实只支持固定种子样本，请指定 --seed-start 或 --seeds')
     baseline_by_seed = {}
     if args.stop_if_slower_than is not None:
-        if adaptive:
-            parser.error('--stop-if-slower-than 只支持固定种子筛选，请指定 --sample-runs 或 --seed-start')
+        if args.seed_start is None and args.explicit_seeds is None:
+            parser.error('--stop-if-slower-than 只支持固定种子筛选，请指定 --seed-start 或 --seeds')
         base_path = args.stop_if_slower_than if args.stop_if_slower_than.is_absolute() else root / args.stop_if_slower_than
         base_data = json.loads(base_path.read_text(encoding='utf-8-sig'))
         for row in base_data.get('detail', base_data.get('reports', [base_data])):
@@ -422,7 +414,7 @@ def main():
             parser.error(f'基线报告 {base_path} 中未找到有效逐轮 seed 数据')
     deadline = started + args.total_wall_seconds if args.total_wall_seconds is not None else None
     stream = sample_reports(root, assemblies, script, args, temp_root, deadline=deadline)
-    confidence = ADAPTIVE_CONFIDENCE_LEVEL if adaptive else FIXED_CONFIDENCE_LEVEL
+    confidence = FIXED_CONFIDENCE_LEVEL
     runs = []
     times = []
     paired_diffs = []
@@ -471,13 +463,10 @@ def main():
                     total += times[-1]
                     if report.get('seed') in baseline_by_seed:
                         paired_diffs.append(times[-1] - baseline_by_seed[report['seed']])
-                    if first_7200_wall_seconds is None and reason is None and total >= MIN_GAME_SECONDS:
-                        first_7200_wall_seconds = round(time.monotonic() - started, 3)
-                        print(f'累计7200游戏秒 墙钟={first_7200_wall_seconds:.3f}秒 轮数={len(runs)}', file=sys.stderr)
                 elif reason is None:
                     reason = (f"seed={report.get('seed')} stop_reason={report.get('stop_reason')} "
                               f"error={report.get('error')}")
-                if not adaptive and args.fail_fast and (not reached or warnings or dropped):
+                if args.fail_fast and (not reached or warnings or dropped):
                     early_stopped = True
                     early_stop_reason = reason or f"seed={report.get('seed')} warnings={len(warnings)} dropped={dropped}"
                     if reason is None:
@@ -502,15 +491,6 @@ def main():
                     reason = early_stop_reason
                 print(f'早停触发：{early_stop_reason}', file=sys.stderr)
                 break
-            if not adaptive:
-                continue
-            if reason is not None:
-                break
-            if modes != {'game_leaderboard_random'}:
-                reason = '自动抽样需要游戏随机模式，固定种子筛选请指定 --seed-start 或 --sample-runs'
-                break
-            if len(times) >= MIN_SAMPLE_RUNS and total >= MIN_GAME_SECONDS:
-                break
     if deadline is not None and time.monotonic() >= deadline and not early_stopped:
         early_stopped = True
         early_stop_reason = f'达到整批墙钟上限 {args.total_wall_seconds:g}s'
@@ -524,21 +504,14 @@ def main():
     mode = next(iter(modes)) if len(modes) == 1 else None
     margin = margin95 = None
     if valid and not counterfactual and se is not None and mode == 'game_leaderboard_random':
-        count = len(times)
-        # 按累计时长停采时，对所有可能的停止轮数分配错误概率。
-        alpha_weight = (MIN_SAMPLE_RUNS - 1) / ((count - 1) * count) if adaptive else 1
-        margin = student_t_critical((1 - confidence) * alpha_weight, count - 1) * se
+        margin = student_t_critical(1 - confidence, len(times) - 1) * se
         margin95 = margin
-        if adaptive:
-            margin95 = student_t_critical((1 - FIXED_CONFIDENCE_LEVEL) * alpha_weight, count - 1) * se
+    sample_target = args.sample_runs or DEFAULT_SAMPLE_RUNS
     summary = {
         'script': str(script), 'leaderboard': board, 'random_mode': mode,
-        'mode': 'sample', 'sample_runs': args.sample_runs,
-        'sampling_policy': 'adaptive' if adaptive else 'fixed',
-        'jobs': args.jobs if adaptive else min(args.jobs, 64, args.sample_runs or DEFAULT_FIXED_SAMPLE_RUNS),
-        'minimum_game_seconds': MIN_GAME_SECONDS if adaptive else None,
-        'minimum_runs': MIN_SAMPLE_RUNS if adaptive else None,
-        'first_7200_wall_seconds': first_7200_wall_seconds,
+        'mode': 'sample', 'sample_runs': sample_target,
+        'sampling_policy': 'fixed',
+        'jobs': min(args.jobs, 64, sample_target),
         'confidence_level': confidence if margin is not None else None,
         'runs': len(runs), 'runs_reached': len(times), 'total_game_seconds': round(total, 6),
         'valid': valid, 'invalid_reason': reason,

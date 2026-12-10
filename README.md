@@ -15,8 +15,8 @@ dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboar
 # 2. 单种子快速筛选 + 源码级 tick 热点拆账
 dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboard/scripts/lb_hay_single.py --leaderboard hay_single --seed 1 --seconds 300 --wall-seconds 15 --hot-spots .codex/tmp/hot.json
 
-# 3. 正式游戏随机抽样（自动累计 >= 7200 游戏秒且 >= 12 轮，输出均值与 95% CI）
-python3 local_simulator/headless/session.py leaderboard/scripts/lb_hay_single.py --leaderboard hay_single
+# 3. 正式游戏随机抽样（固定轮数/墙钟封顶，默认 30 轮，输出均值与普通 95% CI）
+python3 local_simulator/headless/session.py leaderboard/scripts/lb_hay_single.py --leaderboard hay_single --sample-runs 30 --total-wall-seconds 60
 ```
 
 WSL 中请使用 Windows 的 `dotnet.exe` 并从仓库根目录传相对路径。配置了 `TFWR_GAME_ROOT` 时，模拟器启动会自动校验本机游戏程序集哈希与仓库快照一致。更多选项（固定种子配对 `pair_report.py`、反事实开关 `--act-cost` / `--poll-ripe`、多机屏障诊断 `barrier_diag.py`）见[无界面模拟器用法](local_simulator/headless/README.md)，模拟精度与实机误差见[验收记录](local_simulator/headless/validation.md)。
@@ -60,8 +60,8 @@ WSL 中请使用 Windows 的 `dotnet.exe` 并从仓库根目录传相对路径�
    python3 local_simulator/headless/pair_report.py .codex/tmp/base.json .codex/tmp/cand.json
    ```
 
-4. **L3 正式随机验收 + 代码生成校验**：
-   - 候选通过配对后，用 `session.py` 跑原版默认随机（`≥ 7200` 游戏秒且 `≥ 12` 轮，0 失败 / 0 警告）；涉及定次收获等激进优化时额外跑大样本压测。
+4. **L3 正式本地验收 + 代码生成校验**：
+   - 以固定 seed 配对证实提速为主判据（高方差榜加独立留出 seed 块），再用 `session.py` 跑固定轮数／墙钟封顶的原版默认随机抽样（快榜 30–100 轮、慢榜 12–20 轮、单次墙钟 ≤ 60–120s，0 失败 / 0 警告）报无偏均值；涉及定次收获等激进优化时额外跑大样本压测。
    - 若使用固定代码生成（如 `lb_hay_single`），改完母版/生成器后重建并校验指纹：
 
    ```bash
@@ -70,8 +70,8 @@ WSL 中请使用 Windows 的 `dotnet.exe` 并从仓库根目录传相对路径�
 
    - 确认严格更快后，归档旧版至同榜 `history/`，更新研究记录与进度表并提交。详细替换与放行口径见[脚本验证与替换准入](docs/script-validation.md)。
 
-5. **L4 实机部署与完整统计提交**：
-   - 确认满足[实机准入条件](leaderboard/README.md#固定效率闭环)后，在游戏空闲时同步已有脚本并提交执行（用 `submit` 返回的 `request_id` 替换 `123`）：
+5. **L4 实机部署与完整统计提交（仅限用户明确授权）**：
+   - 获得用户明确授权后，在游戏空闲时同步已有脚本并提交执行（用 `submit` 返回的 `request_id` 替换 `123`）：
 
    ```bash
    python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single

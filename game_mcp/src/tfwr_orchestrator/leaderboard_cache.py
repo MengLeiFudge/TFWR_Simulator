@@ -104,8 +104,6 @@ PANEL_GOALS = {
     "lb_pyramids": "num_items(Items.Power) >= 150_000",
     "lb_fastest_underground_reset": "num_unlocked(Unlocks.Underground_Leaderboard) > 0",
 }
-# 兼容保留：若 leaderboard_progress.md 含扩展附录则原样保留，缺省不附加。
-HISTORY_HEADING = "## 历史完整统计与研究\n"
 
 
 @dataclass(frozen=True)
@@ -145,13 +143,13 @@ class BoardSnapshot:
 
 @dataclass(frozen=True)
 class LocalProgress:
-    """研究记录中的最好有效模拟时间、依据和下一步方向。"""
+    """研究记录中的最好有效模拟时间与依据。"""
 
     label: str
     simulation_seconds: float | None
     simulation_basis: str
     evidence: str
-    direction: str
+    direction: str = ""
 
 
 def board_url(script: str) -> str:
@@ -340,8 +338,10 @@ def load_local_progress(path: Path) -> dict[str, LocalProgress]:
         if seconds is not None and (type(seconds) not in {int, float} or not math.isfinite(seconds) or seconds <= 0):
             raise ValueError(f"{script}: 模拟时间须为正的有限游戏秒或null。")
         if not all(isinstance(text, str) and text.strip() for text in
-                   (result.label, result.simulation_basis, result.evidence, result.direction)):
-            raise ValueError(f"{script}: 缺少榜名、模拟依据、证据或改进方向。")
+                   (result.label, result.simulation_basis, result.evidence)):
+            raise ValueError(f"{script}: 缺少榜名、模拟依据或证据。")
+        if not isinstance(result.direction, str):
+            raise ValueError(f"{script}: direction 须为字符串。")
         results[script] = result
     return results
 
@@ -427,23 +427,31 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
                   refreshed: set[str], output: Path, title: str, offline: bool,
                   local_path: Path = LEADERBOARD_LOCAL_PROGRESS_PATH,
                   snapshot_path: Path = LEADERBOARD_SNAPSHOT_PATH) -> str:
-    """从公开缓存与研究状态生成七列进度表；门槛判断使用原始精度。"""
+    """从公开缓存与研究状态生成六列成绩表；排序使用原始精度。"""
     ratios = {script: relative_time(boards.get(script), result) for script, result in results.items()}
-    reached = sum(ratio is not None and ratio <= 2 for script, ratio in ratios.items() if script not in RESET_BOARDS)
     mode = "公开缓存离线重建" if offline else f"本次联网刷新 {len(refreshed)}/30 榜"
     date_note = public_date_note(boards, quote="`")
-    lines = [f"# {title}", "", f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})。", "",
-             "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估。#1、#3、#10 时间后的百分比为 `(min(实机,模拟)/该名次时间-1)×100%`，正数表示我们更慢，负数表示我们更快；名次不足时按显示的末名时间计算，无可比实机和模拟时只显示公开时间。", "",
-             f"28 个非重置榜中 {reached} 榜在 2×#1 以内；执行顺序见[三阶段计划]({document_link(LEADERBOARD_ROOT / 'strategy_review.md', output)}#三阶段计划)，本地模拟与研究方向编辑入口为[研究状态 JSON]({document_link(local_path, output)})。", ""]
+    lines = [
+        f"# {title}",
+        "",
+        f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})，本地模拟记录见[研究状态 JSON]({document_link(local_path, output)})；各榜策略与下一步点击榜名查看。",
+        "",
+        "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估。#1、#3、#10 时间后的百分比为 `(min(实机,模拟)/该名次时间-1)×100%`，正数表示我们更慢，负数表示我们更快；名次不足时按显示的末名时间计算，无可比实机和模拟时只显示公开时间。",
+        "",
+    ]
     for underground, heading in ((False, "常规排行榜"), (True, "地下排行榜")):
-        lines.extend([f"## {heading}", "", "| 排行榜 | 实机 | 模拟 | #1 | #3 | #10 | 改进方向 |",
-                      "| --- | ---: | ---: | ---: | ---: | ---: | --- |"])
+        lines.extend([
+            f"## {heading}",
+            "",
+            "| 排行榜 | 实机 | 模拟 | #1 | #3 | #10 |",
+            "| --- | ---: | ---: | ---: | ---: | ---: |",
+        ])
         scripts = [script for script in BOARD_IDS if (BOARD_IDS[script] >= 21000000) == underground]
         scripts.sort(key=lambda script: (script in RESET_BOARDS, -(ratios[script] or -1), script))
         for script in scripts:
             board, result = boards.get(script), results[script]
             name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            lines.append("| " + " | ".join((name, *score_columns(board, result), cell(result.direction))) + " |")
+            lines.append("| " + " | ".join((name, *score_columns(board, result))) + " |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
@@ -454,7 +462,7 @@ def render_snapshot(boards: dict[str, BoardSnapshot], refreshed: set[str], offli
                     progress_path: Path = LEADERBOARD_PROGRESS_PATH) -> str:
     mode = "公开缓存离线重建。" if offline else f"本次联网刷新 {len(refreshed)}/30 榜。"
     lines = ["# 排行榜公开成绩与当前账号快照", "",
-             f"{mode}事实真源为[公开缓存]({document_link(cache_path, output)})（仅存名次、毫秒成绩、查询时间与账号摘要），模拟与改进方向见[排行榜进度]({document_link(progress_path, output)})。", "",
+             f"{mode}事实真源为[公开缓存]({document_link(cache_path, output)})（仅存名次、毫秒成绩、查询时间与账号摘要），成绩总表见[排行榜进度]({document_link(progress_path, output)})。", "",
              "| 脚本 | 公开来源 | 公开查询UTC | 公开人数 | #1 | #3 | #10 | 账号最高 | 账号核对UTC |",
              "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |"]
     for script in BOARD_IDS:
@@ -499,7 +507,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache", default=str(LEADERBOARD_CACHE_PATH), help="公开事实JSON路径。")
     parser.add_argument("--progress", default=str(LEADERBOARD_PROGRESS_PATH), help="进度Markdown路径。")
     parser.add_argument("--snapshot", default=str(LEADERBOARD_SNAPSHOT_PATH), help="公开来源及账号查询日期Markdown路径。")
-    parser.add_argument("--local-progress", default=str(LEADERBOARD_LOCAL_PROGRESS_PATH), help="本地模拟与研究方向JSON路径。")
+    parser.add_argument("--local-progress", default=str(LEADERBOARD_LOCAL_PROGRESS_PATH), help="本地模拟研究状态JSON路径。")
     args = parser.parse_args(argv)
     if not 1 <= args.limit <= 1000:
         parser.error("--limit必须在1..1000。")
@@ -517,12 +525,6 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("输入与输出路径必须互不相同。")
     try:
         results = load_local_progress(local_path)
-        history = ""
-        if progress_path.exists():
-            existing = progress_path.read_text(encoding="utf-8")
-            _, separator, tail = existing.partition(HISTORY_HEADING)
-            if separator:
-                history = "\n" + separator + tail
         owner = None
         try:
             match = re.search(r'"LastOwner"\s+"([0-9]{17})"', resolve_steam_manifest_path().read_text(encoding="utf-8"))
@@ -566,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
         if not boards:
             raise RuntimeError("没有有效公开缓存；既有报告未改写。请检查网络或--proxy后刷新。")
         progress = render_report(boards, results, refreshed, progress_path, "排行榜进度", args.offline,
-                                 local_path, snapshot_path) + history
+                                 local_path, snapshot_path)
         snapshot = render_snapshot(boards, refreshed, args.offline, snapshot_path, cache_path, progress_path)
         panel = render_lb_start(boards, results)
         if not args.offline:
