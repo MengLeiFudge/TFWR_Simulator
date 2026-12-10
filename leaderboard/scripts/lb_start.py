@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 公开数据 UTC 范围：2026-12-05T09:45:07.618034+00:00 至 2026-12-10T02:17:09.911828+00:00。
+# 公开数据 UTC 范围：2026-12-05T09:45:07.618034+00:00 至 2026-12-10T03:56:57.992102+00:00。
 
 # leaderboard_run(Leaderboards.Hay_Single, "lb_hay_single", 10000)
 # 目标：num_items(Items.Hay) >= 100_000_000 | 我方：实机 2:44.237（#1） / 模拟 2:44.124
@@ -26,11 +26,11 @@ from __builtins__ import *
 # 榜单：#1 2:59.393（+4.9%） | #3 3:02.198（+3.3%） | #10 3:37.116（-13.4%）
 
 # leaderboard_run(Leaderboards.Pumpkins_Single, "lb_pumpkins_single", 10000)
-# 目标：num_items(Items.Pumpkin) >= 10_000_000 | 我方：实机 6:45.227（#17） / 模拟 6:05.723
-# 榜单：#1 6:04.011（+0.5%） | #3 6:11.449（-1.5%） | #10 6:32.376（-6.8%）
+# 目标：num_items(Items.Pumpkin) >= 10_000_000 | 我方：实机 6:06.168（#3） / 模拟 6:05.723
+# 榜单：#1 6:04.011（+0.5%） | #3 6:06.168（-0.1%） | #10 6:31.595（-6.6%）
 
 # leaderboard_run(Leaderboards.Pumpkins, "lb_pumpkins", 20000)
-# 目标：num_items(Items.Pumpkin) >= 200_000_000 | 我方：实机 6:11.733（#26） / 模拟 5:59.116
+# 目标：num_items(Items.Pumpkin) >= 200_000_000 | 我方：实机 5:59.539（#12） / 模拟 5:59.116
 # 榜单：#1 5:40.992（+5.3%） | #3 5:51.224（+2.2%） | #10 5:57.942（+0.3%）
 
 # leaderboard_run(Leaderboards.Cactus_Single, "lb_cactus_single", 10000)

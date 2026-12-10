@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：该版本未实机打榜。
+# 完整轮时间：5:59.539（2026-12-10，官方完整 21 轮，request 613，Steam #12；原版 C# 游戏随机 21 轮均值 5:59.116）。
 # 生成自：leaderboard/research/lb_pumpkins/pumpkin_multi_gen.py
 # 生成配置：leaderboard/research/lb_pumpkins/lb_pumpkins.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。

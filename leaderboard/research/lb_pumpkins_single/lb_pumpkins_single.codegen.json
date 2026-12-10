@@ -17,7 +17,7 @@
     "lookahead": 0.1,
     "unguarded_warm": true,
     "zero_due": true,
-    "time": "该版本未实机打榜"
+    "time": "6:06.168（2026-12-10，官方完整 20 轮，request 612，Steam #3；原版 C# 游戏随机 200 轮均值 6:05.723）"
   },
   "command": [
     "python3",
@@ -26,8 +26,8 @@
   ],
   "fingerprints": {
     "generator_sha256": "5049d802b32a6dde858799f5f25632d3be6e1e222379c21c1cab8f457f1be8d7",
-    "params_sha256": "6e68e23aeeae9c9253ca74bceb7a8426d6727f531b87f9c8279d24c796634510",
+    "params_sha256": "efc5c2108972d9d490c6212bbc011f59609c116ccca58e97e1618f2ac381ada4",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "e15dd472c9d09f57816a8630ccb87ff05e2de7e424d7e473b4221cff0d654ce7"
+    "output_sha256": "e2c22c4d2a3e0f5bf9efa67cb71a73af60bf4230fc23b4d982d1beefc6bfbe41"
   }
 }

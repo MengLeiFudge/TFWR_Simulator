@@ -2,7 +2,7 @@
   "generator": "leaderboard/research/lb_pumpkins/pumpkin_multi_gen.py",
   "output": "leaderboard/scripts/lb_pumpkins.py",
   "params": {
-    "time": "该版本未实机打榜",
+    "time": "5:59.539（2026-12-10，官方完整 21 轮，request 613，Steam #12；原版 C# 游戏随机 21 轮均值 5:59.116）",
     "blocks": [
       [
         0,
@@ -93,8 +93,8 @@
   ],
   "fingerprints": {
     "generator_sha256": "79ed5429ffe454d197641765bc4fec3fd432523bf64aecd3e1184e2320bcd432",
-    "params_sha256": "47a9c33d131ab7824c33578544ccc47e60b8517e306753389a68ae4ab86621fb",
+    "params_sha256": "63acf53aef792ad94abda7edad8a0af8fd8ac97a017684414fb1a6fbcf29ff0b",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "41bb2d5767b446bfe308efe802bd49fb78b44af0192bbddfa57837e89ff63732"
+    "output_sha256": "0de3403984cccda968a98b2c910567bf55c2367078c2ca42f3c1b5b743c200be"
   }
 }
