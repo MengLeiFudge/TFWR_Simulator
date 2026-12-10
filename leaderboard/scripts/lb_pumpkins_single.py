@@ -22,15 +22,19 @@ def lb_pumpkins_single():
         tried_edge = False
         if wave == 0:
             sow_cold()
-        else:
+        elif wave <= 5:
+            sow_warm_dry()
+        elif wave % 3 == 0:
             sow_warm()
+        else:
+            sow_warm_late()
         finish()
         wave += 1
         if wave == 1:
             place_repair = place_warm
 
 
-ETA = 0.84
+ETA = 0.82
 NEVER = 1000000000
 QUOTA = (6, 22, 29, 35, 40, 45, 49, 52, 56, 59, 63, 66, 69, 72, 74, 77, 79, 82, 84, 87, 89, 91, 94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 119, 121, 123, 125, 126, 128, 130, 131, 133, 135, 136, 138, 139, 141, 142, 144, 145)
 PUMPKIN = Entities.Pumpkin
@@ -1097,7 +1101,7 @@ def wet(threshold):
             use_item(Items.Water, stock)  # ty: ignore[invalid-argument-type]  水箱库存按整箱增减。
 
 def place_early():
-    if get_water() < 0.35:
+    if get_water() < 0.4:
         use_item(Items.Water, 4)
     plant(PUMPKIN)
 
@@ -4982,6 +4986,2196 @@ def sow_warm():
             publish_43(due_43)
         move(West)
     place_warm()
+    publish_63(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_36(get_time() + ETA)
+        move(South)
+    elif due_36 > get_time():
+        publish_36(due_36)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_42(get_time() + ETA)
+        move(North)
+    elif due_42 > get_time():
+        publish_42(due_42)
+    if due_0:
+        publish_0(due_0)
+    if due_1:
+        publish_1(due_1)
+    if due_2:
+        publish_2(due_2)
+    if due_3:
+        publish_3(due_3)
+    if due_4:
+        publish_4(due_4)
+    if due_5:
+        publish_5(due_5)
+    if due_6:
+        publish_6(due_6)
+    if due_7:
+        publish_7(due_7)
+    if due_8:
+        publish_8(due_8)
+    if due_9:
+        publish_9(due_9)
+    if due_16:
+        publish_16(due_16)
+    if due_17:
+        publish_17(due_17)
+    if due_18:
+        publish_18(due_18)
+    if due_19:
+        publish_19(due_19)
+    if due_20:
+        publish_20(due_20)
+    if due_21:
+        publish_21(due_21)
+    if due_22:
+        publish_22(due_22)
+    if due_23:
+        publish_23(due_23)
+    if due_24:
+        publish_24(due_24)
+    if due_25:
+        publish_25(due_25)
+    if due_41:
+        publish_41(due_41)
+
+
+def sow_warm_late():
+    global unc
+    unc = {}
+    plant(PUMPKIN)
+    due_0 = get_time() + ETA
+    move(East)
+    plant(PUMPKIN)
+    due_1 = get_time() + ETA
+    move(South)
+    plant(PUMPKIN)
+    due_2 = get_time() + ETA
+    move(West)
+    plant(PUMPKIN)
+    due_3 = get_time() + ETA
+    move(West)
+    plant(PUMPKIN)
+    due_4 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_5 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_6 = -1
+    move(East)
+    plant(PUMPKIN)
+    due_7 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_0 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_1 = get_time() + ETA
+        elif can_harvest():
+            due_1 = 0
+        move(North)
+    else:
+        if due_0 <= get_time():
+            due_0 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_8 = -1
+    move(East)
+    plant(PUMPKIN)
+    due_9 = -1
+    move(South)
+    plant(PUMPKIN)
+    due_10 = -1
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        due_1 = get_time() + ETA
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_2 = get_time() + ETA
+        elif can_harvest():
+            due_2 = 0
+        move(East)
+    else:
+        if due_1 <= get_time():
+            due_1 = 0
+        move(South)
+    plant(PUMPKIN)
+    due_11 = -1
+    move(South)
+    plant(PUMPKIN)
+    due_12 = -1
+    move(West)
+    plant(PUMPKIN)
+    due_13 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        due_2 = get_time() + ETA
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_3 = get_time() + ETA
+        elif can_harvest():
+            due_3 = 0
+        if get_entity_type(North) == DEAD:
+            move(North)
+            place_warm()
+            due_0 = get_time() + ETA
+            move(South)
+        elif due_0 <= get_time():
+            due_0 = 0
+        move(South)
+    else:
+        if due_2 <= get_time():
+            due_2 = 0
+        move(West)
+    plant(PUMPKIN)
+    due_14 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        due_3 = get_time() + ETA
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_4 = get_time() + ETA
+        elif can_harvest():
+            due_4 = 0
+        move(South)
+    else:
+        if due_3 <= get_time():
+            due_3 = 0
+        move(West)
+    plant(PUMPKIN)
+    due_15 = -1
+    move(West)
+    plant(PUMPKIN)
+    due_16 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_17 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_4 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_5 = get_time() + ETA
+        elif can_harvest():
+            due_5 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_0 = get_time() + ETA
+            move(West)
+        elif due_0 <= get_time():
+            due_0 = 0
+        move(West)
+    else:
+        if due_4 <= get_time():
+            due_4 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_18 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_5 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_6 = get_time() + ETA
+        elif can_harvest():
+            due_6 = 0
+        move(West)
+    else:
+        if due_5 <= get_time():
+            due_5 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_19 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_20 = -1
+    move(East)
+    plant(PUMPKIN)
+    due_21 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_6 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_7 = get_time() + ETA
+        elif can_harvest():
+            due_7 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_0 = get_time() + ETA
+            move(North)
+        elif due_0 <= get_time():
+            due_0 = 0
+        move(North)
+    else:
+        if due_6 <= get_time():
+            due_6 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_22 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_7 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_8 = get_time() + ETA
+        elif can_harvest():
+            due_8 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_1 = get_time() + ETA
+            move(North)
+        elif due_1 <= get_time():
+            due_1 = 0
+        move(North)
+    else:
+        if due_7 <= get_time():
+            due_7 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_23 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_8 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_9 = get_time() + ETA
+        elif can_harvest():
+            due_9 = 0
+        move(North)
+    else:
+        if due_8 <= get_time():
+            due_8 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_24 = -1
+    move(East)
+    plant(PUMPKIN)
+    due_25 = -1
+    move(South)
+    plant(PUMPKIN)
+    due_26 = -1
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        due_9 = get_time() + ETA
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_10 = get_time() + ETA
+        elif can_harvest():
+            due_10 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_1 = get_time() + ETA
+            move(East)
+        elif due_1 <= get_time():
+            due_1 = 0
+        move(East)
+    else:
+        if due_9 <= get_time():
+            due_9 = 0
+        move(South)
+    plant(PUMPKIN)
+    due_27 = -1
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_10(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_11 = get_time() + ETA
+        elif can_harvest():
+            due_11 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_2 = get_time() + ETA
+            move(East)
+        elif due_2 <= get_time():
+            due_2 = 0
+        move(East)
+    else:
+        if due_10 > get_time():
+            publish_10(due_10)
+        move(South)
+    plant(PUMPKIN)
+    due_28 = -1
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_11(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_12 = get_time() + ETA
+        elif can_harvest():
+            due_12 = 0
+        move(East)
+    else:
+        if due_11 > get_time():
+            publish_11(due_11)
+        move(South)
+    plant(PUMPKIN)
+    due_29 = -1
+    move(South)
+    plant(PUMPKIN)
+    due_30 = -1
+    move(West)
+    plant(PUMPKIN)
+    due_31 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_12(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_13 = get_time() + ETA
+        elif can_harvest():
+            due_13 = 0
+        if get_entity_type(North) == DEAD:
+            move(North)
+            place_warm()
+            due_2 = get_time() + ETA
+            move(South)
+        elif due_2 <= get_time():
+            due_2 = 0
+        move(South)
+    else:
+        if due_12 > get_time():
+            publish_12(due_12)
+        move(West)
+    plant(PUMPKIN)
+    due_32 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_13(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_14 = get_time() + ETA
+        elif can_harvest():
+            due_14 = 0
+        if get_entity_type(North) == DEAD:
+            move(North)
+            place_warm()
+            due_3 = get_time() + ETA
+            move(South)
+        elif due_3 <= get_time():
+            due_3 = 0
+        move(South)
+    else:
+        if due_13 > get_time():
+            publish_13(due_13)
+        move(West)
+    plant(PUMPKIN)
+    due_33 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_14(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_15 = get_time() + ETA
+        elif can_harvest():
+            due_15 = 0
+        if get_entity_type(North) == DEAD:
+            move(North)
+            place_warm()
+            due_4 = get_time() + ETA
+            move(South)
+        elif due_4 <= get_time():
+            due_4 = 0
+        move(South)
+    else:
+        if due_14 > get_time():
+            publish_14(due_14)
+        move(West)
+    plant(PUMPKIN)
+    due_34 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_15(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_16 = get_time() + ETA
+        elif can_harvest():
+            due_16 = 0
+        move(South)
+    else:
+        if due_15 > get_time():
+            publish_15(due_15)
+        move(West)
+    plant(PUMPKIN)
+    due_35 = -1
+    move(West)
+    plant(PUMPKIN)
+    due_36 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_37 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_16 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_17 = get_time() + ETA
+        elif can_harvest():
+            due_17 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_4 = get_time() + ETA
+            move(West)
+        elif due_4 <= get_time():
+            due_4 = 0
+        move(West)
+    else:
+        if due_16 <= get_time():
+            due_16 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_38 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_17 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_18 = get_time() + ETA
+        elif can_harvest():
+            due_18 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_5 = get_time() + ETA
+            move(West)
+        elif due_5 <= get_time():
+            due_5 = 0
+        move(West)
+    else:
+        if due_17 <= get_time():
+            due_17 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_39 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_18 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_19 = get_time() + ETA
+        elif can_harvest():
+            due_19 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_6 = get_time() + ETA
+            move(West)
+        elif due_6 <= get_time():
+            due_6 = 0
+        move(West)
+    else:
+        if due_18 <= get_time():
+            due_18 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_40 = get_time() + ETA
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_19 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_20 = get_time() + ETA
+        elif can_harvest():
+            due_20 = 0
+        move(West)
+    else:
+        if due_19 <= get_time():
+            due_19 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_41 = get_time() + ETA
+    move(North)
+    plant(PUMPKIN)
+    due_42 = -1
+    move(East)
+    place_warm()
+    due_43 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_20 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_21 = get_time() + ETA
+        elif can_harvest():
+            due_21 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_6 = get_time() + ETA
+            move(North)
+        elif due_6 <= get_time():
+            due_6 = 0
+        move(North)
+    else:
+        if due_20 <= get_time():
+            due_20 = 0
+        move(East)
+    place_warm()
+    due_44 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_21 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_22 = get_time() + ETA
+        elif can_harvest():
+            due_22 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_7 = get_time() + ETA
+            move(North)
+        elif due_7 <= get_time():
+            due_7 = 0
+        move(North)
+    else:
+        if due_21 <= get_time():
+            due_21 = 0
+        move(East)
+    place_warm()
+    due_45 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_22 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_23 = get_time() + ETA
+        elif can_harvest():
+            due_23 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_8 = get_time() + ETA
+            move(North)
+        elif due_8 <= get_time():
+            due_8 = 0
+        move(North)
+    else:
+        if due_22 <= get_time():
+            due_22 = 0
+        move(East)
+    place_warm()
+    due_46 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_23 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_24 = get_time() + ETA
+        elif can_harvest():
+            due_24 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_9 = get_time() + ETA
+            move(North)
+        elif due_9 <= get_time():
+            due_9 = 0
+        move(North)
+    else:
+        if due_23 <= get_time():
+            due_23 = 0
+        move(East)
+    place_warm()
+    due_47 = get_time() + ETA
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_24 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_25 = get_time() + ETA
+        elif can_harvest():
+            due_25 = 0
+        move(North)
+    else:
+        if due_24 <= get_time():
+            due_24 = 0
+        move(East)
+    place_warm()
+    due_48 = get_time() + ETA
+    move(East)
+    place_warm()
+    due_49 = get_time() + ETA
+    move(South)
+    place_warm()
+    publish_50(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        due_25 = get_time() + ETA
+        move(East)
+    elif due_25 <= get_time():
+        due_25 = 0
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_41 = get_time() + ETA
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_40 = get_time() + ETA
+        elif can_harvest():
+            due_40 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_19 = get_time() + ETA
+            move(West)
+        elif due_19 <= get_time():
+            due_19 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_39 = get_time() + ETA
+            move(North)
+        else:
+            due_39 = 0
+        move(West)
+    else:
+        if due_41 <= get_time():
+            due_41 = 0
+        move(South)
+    place_warm()
+    publish_51(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_26(get_time() + ETA)
+        move(East)
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        publish_40(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_39 = get_time() + ETA
+        elif can_harvest():
+            due_39 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_18 = get_time() + ETA
+            move(West)
+        elif due_18 <= get_time():
+            due_18 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_38 = get_time() + ETA
+            move(North)
+        else:
+            due_38 = 0
+        move(West)
+    else:
+        if due_40 > get_time():
+            publish_40(due_40)
+        move(South)
+    place_warm()
+    publish_52(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_27(get_time() + ETA)
+        move(East)
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        publish_39(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_38 = get_time() + ETA
+        elif can_harvest():
+            due_38 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_17 = get_time() + ETA
+            move(West)
+        elif due_17 <= get_time():
+            due_17 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_37 = get_time() + ETA
+            move(North)
+        else:
+            due_37 = 0
+        move(West)
+    else:
+        if due_39 > get_time():
+            publish_39(due_39)
+        move(South)
+    place_warm()
+    publish_53(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_28(get_time() + ETA)
+        move(East)
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        publish_38(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_37 = get_time() + ETA
+        elif can_harvest():
+            due_37 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_16 = get_time() + ETA
+            move(West)
+        elif due_16 <= get_time():
+            due_16 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_36 = get_time() + ETA
+            move(North)
+        else:
+            due_36 = 0
+        move(West)
+    else:
+        if due_38 > get_time():
+            publish_38(due_38)
+        move(South)
+    place_warm()
+    publish_54(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_29(get_time() + ETA)
+        move(East)
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        publish_37(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_36 = get_time() + ETA
+        elif can_harvest():
+            due_36 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_35 = get_time() + ETA
+            move(West)
+        else:
+            due_35 = 0
+        move(West)
+    else:
+        if due_37 > get_time():
+            publish_37(due_37)
+        move(South)
+    place_warm()
+    publish_55(get_time() + ETA)
+    move(South)
+    place_warm()
+    publish_56(get_time() + ETA)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_49(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_48 = get_time() + ETA
+        elif can_harvest():
+            due_48 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_47 = get_time() + ETA
+            move(East)
+        elif due_47 <= get_time():
+            due_47 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_25 = get_time() + ETA
+            move(North)
+        elif due_25 <= get_time():
+            due_25 = 0
+        move(North)
+    else:
+        if due_49 > get_time():
+            publish_49(due_49)
+        move(West)
+    place_warm()
+    publish_57(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_30(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_48(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_47 = get_time() + ETA
+        elif can_harvest():
+            due_47 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_46 = get_time() + ETA
+            move(East)
+        else:
+            due_46 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_24 = get_time() + ETA
+            move(North)
+        elif due_24 <= get_time():
+            due_24 = 0
+        move(North)
+    else:
+        if due_48 > get_time():
+            publish_48(due_48)
+        move(West)
+    place_warm()
+    publish_58(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_31(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_47(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_46 = get_time() + ETA
+        elif can_harvest():
+            due_46 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_45 = get_time() + ETA
+            move(East)
+        else:
+            due_45 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_23 = get_time() + ETA
+            move(North)
+        elif due_23 <= get_time():
+            due_23 = 0
+        move(North)
+    else:
+        if due_47 > get_time():
+            publish_47(due_47)
+        move(West)
+    place_warm()
+    publish_59(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_32(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_46(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_45 = get_time() + ETA
+        elif can_harvest():
+            due_45 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_44 = get_time() + ETA
+            move(East)
+        else:
+            due_44 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_22 = get_time() + ETA
+            move(North)
+        elif due_22 <= get_time():
+            due_22 = 0
+        move(North)
+    else:
+        if due_46 > get_time():
+            publish_46(due_46)
+        move(West)
+    place_warm()
+    publish_60(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_33(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_45(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_44 = get_time() + ETA
+        elif can_harvest():
+            due_44 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_43 = get_time() + ETA
+            move(East)
+        else:
+            due_43 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_21 = get_time() + ETA
+            move(North)
+        elif due_21 <= get_time():
+            due_21 = 0
+        move(North)
+    else:
+        if due_45 > get_time():
+            publish_45(due_45)
+        move(West)
+    place_warm()
+    publish_61(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_34(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_44(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_43 = get_time() + ETA
+        elif can_harvest():
+            due_43 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_42 = get_time() + ETA
+            move(East)
+        else:
+            due_42 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_20 = get_time() + ETA
+            move(North)
+        elif due_20 <= get_time():
+            due_20 = 0
+        move(North)
+    else:
+        if due_44 > get_time():
+            publish_44(due_44)
+        move(West)
+    place_warm()
+    publish_62(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_35(get_time() + ETA)
+        move(South)
+    elif due_35 > get_time():
+        publish_35(due_35)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_43(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_42 = get_time() + ETA
+        elif can_harvest():
+            due_42 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_41 = get_time() + ETA
+            move(North)
+        elif due_41 <= get_time():
+            due_41 = 0
+        move(North)
+    else:
+        if due_43 > get_time():
+            publish_43(due_43)
+        move(West)
+    place_warm()
+    publish_63(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_36(get_time() + ETA)
+        move(South)
+    elif due_36 > get_time():
+        publish_36(due_36)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_42(get_time() + ETA)
+        move(North)
+    elif due_42 > get_time():
+        publish_42(due_42)
+    if due_0:
+        publish_0(due_0)
+    if due_1:
+        publish_1(due_1)
+    if due_2:
+        publish_2(due_2)
+    if due_3:
+        publish_3(due_3)
+    if due_4:
+        publish_4(due_4)
+    if due_5:
+        publish_5(due_5)
+    if due_6:
+        publish_6(due_6)
+    if due_7:
+        publish_7(due_7)
+    if due_8:
+        publish_8(due_8)
+    if due_9:
+        publish_9(due_9)
+    if due_16:
+        publish_16(due_16)
+    if due_17:
+        publish_17(due_17)
+    if due_18:
+        publish_18(due_18)
+    if due_19:
+        publish_19(due_19)
+    if due_20:
+        publish_20(due_20)
+    if due_21:
+        publish_21(due_21)
+    if due_22:
+        publish_22(due_22)
+    if due_23:
+        publish_23(due_23)
+    if due_24:
+        publish_24(due_24)
+    if due_25:
+        publish_25(due_25)
+    if due_41:
+        publish_41(due_41)
+
+
+def sow_warm_dry():
+    global unc
+    unc = {}
+    plant(PUMPKIN)
+    due_0 = get_time() + ETA
+    move(East)
+    plant(PUMPKIN)
+    due_1 = get_time() + ETA
+    move(South)
+    plant(PUMPKIN)
+    due_2 = get_time() + ETA
+    move(West)
+    plant(PUMPKIN)
+    due_3 = get_time() + ETA
+    move(West)
+    plant(PUMPKIN)
+    due_4 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_5 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_6 = -1
+    move(East)
+    plant(PUMPKIN)
+    due_7 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_0 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_1 = get_time() + ETA
+        elif can_harvest():
+            due_1 = 0
+        move(North)
+    else:
+        if due_0 <= get_time():
+            due_0 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_8 = -1
+    move(East)
+    plant(PUMPKIN)
+    due_9 = -1
+    move(South)
+    plant(PUMPKIN)
+    due_10 = -1
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        due_1 = get_time() + ETA
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_2 = get_time() + ETA
+        elif can_harvest():
+            due_2 = 0
+        move(East)
+    else:
+        if due_1 <= get_time():
+            due_1 = 0
+        move(South)
+    plant(PUMPKIN)
+    due_11 = -1
+    move(South)
+    plant(PUMPKIN)
+    due_12 = -1
+    move(West)
+    plant(PUMPKIN)
+    due_13 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        due_2 = get_time() + ETA
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_3 = get_time() + ETA
+        elif can_harvest():
+            due_3 = 0
+        if get_entity_type(North) == DEAD:
+            move(North)
+            place_warm()
+            due_0 = get_time() + ETA
+            move(South)
+        elif due_0 <= get_time():
+            due_0 = 0
+        move(South)
+    else:
+        if due_2 <= get_time():
+            due_2 = 0
+        move(West)
+    plant(PUMPKIN)
+    due_14 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        due_3 = get_time() + ETA
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_4 = get_time() + ETA
+        elif can_harvest():
+            due_4 = 0
+        move(South)
+    else:
+        if due_3 <= get_time():
+            due_3 = 0
+        move(West)
+    plant(PUMPKIN)
+    due_15 = -1
+    move(West)
+    plant(PUMPKIN)
+    due_16 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_17 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_4 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_5 = get_time() + ETA
+        elif can_harvest():
+            due_5 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_0 = get_time() + ETA
+            move(West)
+        elif due_0 <= get_time():
+            due_0 = 0
+        move(West)
+    else:
+        if due_4 <= get_time():
+            due_4 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_18 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_5 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_6 = get_time() + ETA
+        elif can_harvest():
+            due_6 = 0
+        move(West)
+    else:
+        if due_5 <= get_time():
+            due_5 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_19 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_20 = -1
+    move(East)
+    plant(PUMPKIN)
+    due_21 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_6 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_7 = get_time() + ETA
+        elif can_harvest():
+            due_7 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_0 = get_time() + ETA
+            move(North)
+        elif due_0 <= get_time():
+            due_0 = 0
+        move(North)
+    else:
+        if due_6 <= get_time():
+            due_6 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_22 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_7 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_8 = get_time() + ETA
+        elif can_harvest():
+            due_8 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_1 = get_time() + ETA
+            move(North)
+        elif due_1 <= get_time():
+            due_1 = 0
+        move(North)
+    else:
+        if due_7 <= get_time():
+            due_7 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_23 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_8 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_9 = get_time() + ETA
+        elif can_harvest():
+            due_9 = 0
+        move(North)
+    else:
+        if due_8 <= get_time():
+            due_8 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_24 = -1
+    move(East)
+    plant(PUMPKIN)
+    due_25 = -1
+    move(South)
+    plant(PUMPKIN)
+    due_26 = -1
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        due_9 = get_time() + ETA
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_10 = get_time() + ETA
+        elif can_harvest():
+            due_10 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_1 = get_time() + ETA
+            move(East)
+        elif due_1 <= get_time():
+            due_1 = 0
+        move(East)
+    else:
+        if due_9 <= get_time():
+            due_9 = 0
+        move(South)
+    plant(PUMPKIN)
+    due_27 = -1
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_10(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_11 = get_time() + ETA
+        elif can_harvest():
+            due_11 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_2 = get_time() + ETA
+            move(East)
+        elif due_2 <= get_time():
+            due_2 = 0
+        move(East)
+    else:
+        if due_10 > get_time():
+            publish_10(due_10)
+        move(South)
+    plant(PUMPKIN)
+    due_28 = -1
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_11(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_12 = get_time() + ETA
+        elif can_harvest():
+            due_12 = 0
+        move(East)
+    else:
+        if due_11 > get_time():
+            publish_11(due_11)
+        move(South)
+    plant(PUMPKIN)
+    due_29 = -1
+    move(South)
+    plant(PUMPKIN)
+    due_30 = -1
+    move(West)
+    plant(PUMPKIN)
+    due_31 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_12(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_13 = get_time() + ETA
+        elif can_harvest():
+            due_13 = 0
+        if get_entity_type(North) == DEAD:
+            move(North)
+            place_warm()
+            due_2 = get_time() + ETA
+            move(South)
+        elif due_2 <= get_time():
+            due_2 = 0
+        move(South)
+    else:
+        if due_12 > get_time():
+            publish_12(due_12)
+        move(West)
+    plant(PUMPKIN)
+    due_32 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_13(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_14 = get_time() + ETA
+        elif can_harvest():
+            due_14 = 0
+        if get_entity_type(North) == DEAD:
+            move(North)
+            place_warm()
+            due_3 = get_time() + ETA
+            move(South)
+        elif due_3 <= get_time():
+            due_3 = 0
+        move(South)
+    else:
+        if due_13 > get_time():
+            publish_13(due_13)
+        move(West)
+    plant(PUMPKIN)
+    due_33 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_14(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_15 = get_time() + ETA
+        elif can_harvest():
+            due_15 = 0
+        if get_entity_type(North) == DEAD:
+            move(North)
+            place_warm()
+            due_4 = get_time() + ETA
+            move(South)
+        elif due_4 <= get_time():
+            due_4 = 0
+        move(South)
+    else:
+        if due_14 > get_time():
+            publish_14(due_14)
+        move(West)
+    plant(PUMPKIN)
+    due_34 = -1
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_15(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_16 = get_time() + ETA
+        elif can_harvest():
+            due_16 = 0
+        move(South)
+    else:
+        if due_15 > get_time():
+            publish_15(due_15)
+        move(West)
+    plant(PUMPKIN)
+    due_35 = -1
+    move(West)
+    plant(PUMPKIN)
+    due_36 = -1
+    move(North)
+    plant(PUMPKIN)
+    due_37 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_16 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_17 = get_time() + ETA
+        elif can_harvest():
+            due_17 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_4 = get_time() + ETA
+            move(West)
+        elif due_4 <= get_time():
+            due_4 = 0
+        move(West)
+    else:
+        if due_16 <= get_time():
+            due_16 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_38 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_17 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_18 = get_time() + ETA
+        elif can_harvest():
+            due_18 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_5 = get_time() + ETA
+            move(West)
+        elif due_5 <= get_time():
+            due_5 = 0
+        move(West)
+    else:
+        if due_17 <= get_time():
+            due_17 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_39 = -1
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_18 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_19 = get_time() + ETA
+        elif can_harvest():
+            due_19 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_6 = get_time() + ETA
+            move(West)
+        elif due_6 <= get_time():
+            due_6 = 0
+        move(West)
+    else:
+        if due_18 <= get_time():
+            due_18 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_40 = get_time() + ETA
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_19 = get_time() + ETA
+        move(North)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_20 = get_time() + ETA
+        elif can_harvest():
+            due_20 = 0
+        move(West)
+    else:
+        if due_19 <= get_time():
+            due_19 = 0
+        move(North)
+    plant(PUMPKIN)
+    due_41 = get_time() + ETA
+    move(North)
+    plant(PUMPKIN)
+    due_42 = -1
+    move(East)
+    plant(PUMPKIN)
+    due_43 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_20 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_21 = get_time() + ETA
+        elif can_harvest():
+            due_21 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_6 = get_time() + ETA
+            move(North)
+        elif due_6 <= get_time():
+            due_6 = 0
+        move(North)
+    else:
+        if due_20 <= get_time():
+            due_20 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_44 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_21 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_22 = get_time() + ETA
+        elif can_harvest():
+            due_22 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_7 = get_time() + ETA
+            move(North)
+        elif due_7 <= get_time():
+            due_7 = 0
+        move(North)
+    else:
+        if due_21 <= get_time():
+            due_21 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_45 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_22 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_23 = get_time() + ETA
+        elif can_harvest():
+            due_23 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_8 = get_time() + ETA
+            move(North)
+        elif due_8 <= get_time():
+            due_8 = 0
+        move(North)
+    else:
+        if due_22 <= get_time():
+            due_22 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_46 = -1
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_23 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_24 = get_time() + ETA
+        elif can_harvest():
+            due_24 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_9 = get_time() + ETA
+            move(North)
+        elif due_9 <= get_time():
+            due_9 = 0
+        move(North)
+    else:
+        if due_23 <= get_time():
+            due_23 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_47 = get_time() + ETA
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        due_24 = get_time() + ETA
+        move(East)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_25 = get_time() + ETA
+        elif can_harvest():
+            due_25 = 0
+        move(North)
+    else:
+        if due_24 <= get_time():
+            due_24 = 0
+        move(East)
+    plant(PUMPKIN)
+    due_48 = get_time() + ETA
+    move(East)
+    plant(PUMPKIN)
+    due_49 = get_time() + ETA
+    move(South)
+    plant(PUMPKIN)
+    publish_50(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        due_25 = get_time() + ETA
+        move(East)
+    elif due_25 <= get_time():
+        due_25 = 0
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        due_41 = get_time() + ETA
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_40 = get_time() + ETA
+        elif can_harvest():
+            due_40 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_19 = get_time() + ETA
+            move(West)
+        elif due_19 <= get_time():
+            due_19 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_39 = get_time() + ETA
+            move(North)
+        else:
+            due_39 = 0
+        move(West)
+    else:
+        if due_41 <= get_time():
+            due_41 = 0
+        move(South)
+    plant(PUMPKIN)
+    publish_51(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_26(get_time() + ETA)
+        move(East)
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        publish_40(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_39 = get_time() + ETA
+        elif can_harvest():
+            due_39 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_18 = get_time() + ETA
+            move(West)
+        elif due_18 <= get_time():
+            due_18 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_38 = get_time() + ETA
+            move(North)
+        else:
+            due_38 = 0
+        move(West)
+    else:
+        if due_40 > get_time():
+            publish_40(due_40)
+        move(South)
+    plant(PUMPKIN)
+    publish_52(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_27(get_time() + ETA)
+        move(East)
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        publish_39(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_38 = get_time() + ETA
+        elif can_harvest():
+            due_38 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_17 = get_time() + ETA
+            move(West)
+        elif due_17 <= get_time():
+            due_17 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_37 = get_time() + ETA
+            move(North)
+        else:
+            due_37 = 0
+        move(West)
+    else:
+        if due_39 > get_time():
+            publish_39(due_39)
+        move(South)
+    plant(PUMPKIN)
+    publish_53(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_28(get_time() + ETA)
+        move(East)
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        publish_38(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_37 = get_time() + ETA
+        elif can_harvest():
+            due_37 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_16 = get_time() + ETA
+            move(West)
+        elif due_16 <= get_time():
+            due_16 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_36 = get_time() + ETA
+            move(North)
+        else:
+            due_36 = 0
+        move(West)
+    else:
+        if due_38 > get_time():
+            publish_38(due_38)
+        move(South)
+    plant(PUMPKIN)
+    publish_54(get_time() + ETA)
+    if get_entity_type(West) == DEAD:
+        move(West)
+        place_warm()
+        publish_29(get_time() + ETA)
+        move(East)
+    if get_entity_type(East) == DEAD:
+        move(East)
+        place_warm()
+        publish_37(get_time() + ETA)
+        move(South)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_36 = get_time() + ETA
+        elif can_harvest():
+            due_36 = 0
+        if get_entity_type(East) == DEAD:
+            move(East)
+            place_warm()
+            due_35 = get_time() + ETA
+            move(West)
+        else:
+            due_35 = 0
+        move(West)
+    else:
+        if due_37 > get_time():
+            publish_37(due_37)
+        move(South)
+    plant(PUMPKIN)
+    publish_55(get_time() + ETA)
+    move(South)
+    plant(PUMPKIN)
+    publish_56(get_time() + ETA)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_49(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_48 = get_time() + ETA
+        elif can_harvest():
+            due_48 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_47 = get_time() + ETA
+            move(East)
+        elif due_47 <= get_time():
+            due_47 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_25 = get_time() + ETA
+            move(North)
+        elif due_25 <= get_time():
+            due_25 = 0
+        move(North)
+    else:
+        if due_49 > get_time():
+            publish_49(due_49)
+        move(West)
+    plant(PUMPKIN)
+    publish_57(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_30(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_48(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_47 = get_time() + ETA
+        elif can_harvest():
+            due_47 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_46 = get_time() + ETA
+            move(East)
+        else:
+            due_46 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_24 = get_time() + ETA
+            move(North)
+        elif due_24 <= get_time():
+            due_24 = 0
+        move(North)
+    else:
+        if due_48 > get_time():
+            publish_48(due_48)
+        move(West)
+    plant(PUMPKIN)
+    publish_58(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_31(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_47(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_46 = get_time() + ETA
+        elif can_harvest():
+            due_46 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_45 = get_time() + ETA
+            move(East)
+        else:
+            due_45 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_23 = get_time() + ETA
+            move(North)
+        elif due_23 <= get_time():
+            due_23 = 0
+        move(North)
+    else:
+        if due_47 > get_time():
+            publish_47(due_47)
+        move(West)
+    plant(PUMPKIN)
+    publish_59(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_32(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_46(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_45 = get_time() + ETA
+        elif can_harvest():
+            due_45 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_44 = get_time() + ETA
+            move(East)
+        else:
+            due_44 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_22 = get_time() + ETA
+            move(North)
+        elif due_22 <= get_time():
+            due_22 = 0
+        move(North)
+    else:
+        if due_46 > get_time():
+            publish_46(due_46)
+        move(West)
+    plant(PUMPKIN)
+    publish_60(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_33(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_45(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_44 = get_time() + ETA
+        elif can_harvest():
+            due_44 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_43 = get_time() + ETA
+            move(East)
+        else:
+            due_43 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_21 = get_time() + ETA
+            move(North)
+        elif due_21 <= get_time():
+            due_21 = 0
+        move(North)
+    else:
+        if due_45 > get_time():
+            publish_45(due_45)
+        move(West)
+    plant(PUMPKIN)
+    publish_61(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_34(get_time() + ETA)
+        move(South)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_44(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_43 = get_time() + ETA
+        elif can_harvest():
+            due_43 = 0
+        if get_entity_type(West) == DEAD:
+            move(West)
+            place_warm()
+            due_42 = get_time() + ETA
+            move(East)
+        else:
+            due_42 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_20 = get_time() + ETA
+            move(North)
+        elif due_20 <= get_time():
+            due_20 = 0
+        move(North)
+    else:
+        if due_44 > get_time():
+            publish_44(due_44)
+        move(West)
+    plant(PUMPKIN)
+    publish_62(get_time() + ETA)
+    if get_entity_type(North) == DEAD:
+        move(North)
+        place_warm()
+        publish_35(get_time() + ETA)
+        move(South)
+    elif due_35 > get_time():
+        publish_35(due_35)
+    if get_entity_type(South) == DEAD:
+        move(South)
+        place_warm()
+        publish_43(get_time() + ETA)
+        move(West)
+        if get_entity_type() == DEAD:
+            place_warm()
+            due_42 = get_time() + ETA
+        elif can_harvest():
+            due_42 = 0
+        if get_entity_type(South) == DEAD:
+            move(South)
+            place_warm()
+            due_41 = get_time() + ETA
+            move(North)
+        elif due_41 <= get_time():
+            due_41 = 0
+        move(North)
+    else:
+        if due_43 > get_time():
+            publish_43(due_43)
+        move(West)
+    plant(PUMPKIN)
     publish_63(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)

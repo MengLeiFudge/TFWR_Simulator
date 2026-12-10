@@ -54,7 +54,7 @@ def emit_tuple(name, values):
     return [f'{name} = (', *(f'    {value},' for value in values), ')', '']
 
 
-def emit_forward_sowing(lines, links, moves, p, cold=False):
+def emit_forward_sowing(lines, links, moves, p, cold=False, dry_mode=0):
     # A cell can be published early only after its last possible observation or repair.
     witnesses = [[] for _ in links]
 
@@ -72,7 +72,7 @@ def emit_forward_sowing(lines, links, moves, p, cold=False):
             at, direction, reverse = sorted(later)[-1]
             witnesses[at].append((slot, direction, reverse))
 
-    name = 'sow_cold' if cold else 'sow_warm'
+    name = 'sow_cold' if cold else ('sow_warm_dry' if dry_mode == 2 else ('sow_warm_late' if dry_mode == 1 else 'sow_warm'))
     if cold:
         lines.extend(['def cold_observe(due, slot, direction, reverse):',
                       '    if get_entity_type(direction) == DEAD:', '        move(direction)',
@@ -149,14 +149,17 @@ def emit_forward_sowing(lines, links, moves, p, cold=False):
         zero_deadlines.discard(slot)
 
     for slot in range(CELLS):
-        current_place = 'place_early' if not cold and slot < CELLS - p['warm_cells'] else place
+        if dry_mode == 2 or (dry_mode == 1 and slot < CELLS - p['warm_cells']):
+            current_place = 'plant_only'
+        else:
+            current_place = 'place_early' if not cold and slot < CELLS - p['warm_cells'] else place
         direct = 'get_time() + ETA'
         witness = primary.get(slot)
         if p['zero_due'] and witness is not None and (witness - slot) * 400 >= p['eta'] * 6075:
             direct = '0' if cold else '-1'
             if not cold:
                 zero_deadlines.add(slot)
-        lines.append(f'    {current_place}()')
+        lines.append('    plant(PUMPKIN)' if current_place == 'plant_only' else f'    {current_place}()')
         if slot in immediate:
             lines.append(f'    publish_{slot}({direct})')
         else:
@@ -343,6 +346,8 @@ def generate(params, template):
         zero_due=True,
         time='未取得',
         quota_curve=1,
+        early_period=1,
+        init_dry=0,
     )
     if template is not None or set(params) - defaults.keys():
         raise ValueError('南瓜生成器仅接受已知的配方参数')
@@ -396,8 +401,12 @@ def generate(params, template):
                 tried_edge = False
                 if wave == 0:
                     sow_cold()
-                else:
+                elif wave <= {p['init_dry']}:
+                    sow_warm_dry()
+                elif wave % {p['early_period']} == 0:
                     sow_warm()
+                else:
+                    sow_warm_late()
                 finish()
                 wave += 1
     ''').strip('\n').splitlines()
@@ -617,6 +626,10 @@ def generate(params, template):
     lines += ['SCAN = (' + ', '.join(f'scan_{i}' for i in range(CELLS)) + ')', '', '']
     emit_forward_sowing(lines, links, moves, p, cold=True)
     emit_forward_sowing(lines, links, moves, p)
+    if p['early_period'] > 1:
+        emit_forward_sowing(lines, links, moves, p, dry_mode=1)
+    if p['init_dry'] > 0:
+        emit_forward_sowing(lines, links, moves, p, dry_mode=2)
     table = []
     for y in range(SIZE):
         for x in range(SIZE):
