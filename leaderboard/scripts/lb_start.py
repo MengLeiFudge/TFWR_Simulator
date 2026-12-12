@@ -70,7 +70,7 @@ from __builtins__ import *
 # 榜单：#1 2:18.416（+7.3%） | #3 2:19.829（+6.2%） | #10 2:29.412（-0.6%）
 
 # leaderboard_run(Leaderboards.Rice, "lb_rice", 10000)
-# 目标：num_items(Items.Rice) >= 2_000_000 | 我方：实机 1:49.951（#5） / 模拟 1:49.998
+# 目标：num_items(Items.Rice) >= 2_000_000 | 我方：实机 1:49.951（#5） / 模拟 1:49.930
 # 榜单：#1 1:44.397（+5.3%） | #3 1:49.284（+0.6%） | #10 1:58.699（-7.4%）
 
 # leaderboard_run(Leaderboards.Bamboo_Single, "lb_bamboo_single", 10000)

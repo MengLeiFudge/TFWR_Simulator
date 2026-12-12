@@ -22,88 +22,1001 @@ def rice_launch(lo, hi):
         direction = West
     for _ in range(steps):
         move(direction)
-    rice_worker(False)
+    rice_worker()
 
-def rice_worker(single):
-    directions = []
-    if single:
-        for x in range(8):
-            direction = North
-            if x % 2:
-                direction = South
-            for _ in range(7):
-                directions.append(direction)
-            directions.append(East)
-    else:
-        for _ in range(32):
-            directions.append(North)
+
+def rice_worker():
     goal = 2000000
-    if single:
-        goal = 100000
     prepared = False
     for band in range(128):
-        # 每个Clay带有两茬；不重生世界，下一带利用已挖深度与坍塌。
+        # 每带种两茬，收完后沿原田继续找下一带黏土。
         if not prepared:
-            #@unroll
-            for step in range(32):
-                direction = North
-                for _ in range(128):
-                    if get_ground_type() == Grounds.Clay:
-                        break
-                    if not dig():
-                        quick_print("rice_failed", "clay", band)
-                        return
-                if not plant(Entities.Rice):
-                    quick_print("rice_failed", "plant", band)
+            step = 0
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
                     return
-                rice_water(single)
-                move(direction)
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 1
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 2
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 3
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 4
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 5
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 6
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 7
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 8
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 9
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 10
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 11
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 12
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 13
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 14
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 15
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 16
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 17
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 18
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 19
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 20
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 21
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 22
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 23
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 24
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 25
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 26
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 27
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 28
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 29
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 30
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
+            step = 31
+            direction = North
+            for _ in range(128):
+                if get_ground_type() == Grounds.Clay:
+                    break
+                if not dig():
+                    quick_print("rice_failed", "clay", band)
+                    return
+            if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+                rice_water()
+            move(direction)
         prepared = False
-        # 按全田每行4096米估末带缺口，留四行余量；实际达标仍逐次确认。
+        # 前七带的理论上限为 1,835,008 米。进入尾带后按每行 4,096 米估算补种量，留四行余量。
         replant = 32
         remaining = goal - num_items(Items.Rice) - 131072
-        if remaining < 131072:
+        if band >= 7 and remaining < 131072:
             replant = min(32, max(0, remaining // 4096 + 4))
-        #@unroll
-        for step in range(32):
-            direction = North
-            if rice_harvest():
-                if num_items(Items.Rice) >= goal:
-                    clear()
-                    return
-                if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
-                    dig()
+        step = 0
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    rice_water(single)
-            move(direction)
+                    rice_water()
+        move(direction)
+        step = 1
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 2
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 3
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 4
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 5
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 6
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 7
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 8
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 9
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 10
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 11
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 12
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 13
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 14
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 15
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 16
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 17
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 18
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 19
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 20
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 21
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 22
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 23
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 24
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 25
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 26
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 27
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 28
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 29
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 30
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
+        step = 31
+        direction = North
+        if rice_harvest():
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            if step < replant and get_ground_type() == Grounds.Dry_Rice_Terrace:
+                dig()
+                if get_ground_type() == Grounds.Clay:
+                    plant(Entities.Rice)
+                    rice_water()
+        move(direction)
         if band < 2:
-            for direction in directions[:18]:
+            # 先收一段，再回到起点下挖六行，让余下的植株在这段时间继续长。
+            for _ in range(18):
                 rice_harvest()
-                move(direction)
+                move(North)
             for _ in range(14):
                 move(North)
             if not rice_sow_segment(6):
                 return
             for _ in range(12):
                 move(North)
-            for direction in directions[18:]:
+            for _ in range(14):
                 rice_harvest()
-                move(direction)
+                move(North)
             for _ in range(6):
                 move(North)
             if not rice_sow_segment(26):
                 return
             prepared = True
         else:
-            #@unroll
-            for step in range(32):
-                direction = North
-                rice_harvest()
-                if num_items(Items.Rice) >= goal:
-                    clear()
-                    return
-                move(direction)
-        quick_print("rice_band", band, get_pos_z(), get_time(), num_items(Items.Rice))
+            step = 0
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 1
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 2
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 3
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 4
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 5
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 6
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 7
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 8
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 9
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 10
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 11
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 12
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 13
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 14
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 15
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 16
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 17
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 18
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 19
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 20
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 21
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 22
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 23
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 24
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 25
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 26
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 27
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 28
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 29
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 30
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
+            step = 31
+            direction = North
+            rice_harvest()
+            if band >= 7 and num_items(Items.Rice) >= goal:
+                clear()
+                return
+            move(direction)
 
 
 def rice_sow_segment(count):
@@ -111,41 +1024,39 @@ def rice_sow_segment(count):
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return False
-        if not plant(Entities.Rice):
-            return False
-        rice_water(False)
+        if get_ground_type() == Grounds.Clay and plant(Entities.Rice):
+            rice_water()
         move(North)
     return True
 
 
 def rice_harvest():
+    if can_harvest():
+        return harvest()
     if get_entity_type() != Entities.Rice:
         return False
-    if not can_harvest():
-        if get_water() < 0.25 and num_items(Items.Water) >= 1:
-            use_item(Items.Water)
-        while get_entity_type() == Entities.Rice and not can_harvest():
-            for _ in range(16):
-                pass
-    if get_entity_type() == Entities.Rice:
-        return harvest()
-    return False
-
-
-def rice_water(single):
-    water = get_water()
-    if single:
-        if water < 0.15:
-            amount = (1 - water) * 4 // 1
-            if water + amount * 0.25 < 1:
-                amount += 1
-            amount = min(amount, num_items(Items.Water) // 1)
-            if amount > 0:
-                use_item(Items.Water, amount)  # ty: ignore[invalid-argument-type] # 向上取整后的游戏Number。
-    elif water < 0.25:
-        if num_items(Items.Water) > 100:
+    if get_water() < 0.30:
+        # 库存门槛覆盖 32 台机同期提出的浇水量。
+        stock = num_items(Items.Water)
+        if stock >= 64:
             use_item(Items.Water, 2)
-        elif water < 0.1 and num_items(Items.Water) >= 1:
+        elif stock >= 32:
+            use_item(Items.Water)
+    while not can_harvest():
+        if get_entity_type() != Entities.Rice:
+            return False
+        for _ in range(16):
+            pass
+    return harvest()
+
+
+def rice_water():
+    # 开局优先给前六行浇水，其余库存留给实际遇到的未熟干田。
+    water = get_water()
+    if water < 0.15 and (get_time() > 20 or get_pos_y() < 6):
+        if num_items(Items.Water) >= 64:
+            use_item(Items.Water, 2)
+        elif num_items(Items.Water) >= 32:
             use_item(Items.Water)
 
 
