@@ -99,8 +99,8 @@
     },
     "lb_mushrooms": {
       "label": "蘑菇·多机",
-      "simulation_seconds": 114.541,
-      "simulation_basis": "2026-11-25 默认游戏随机 7200 游戏秒完整抽样 63 轮（63/63 达标、0 失败 0 警告 0 输出丢弃），累计 7216.072 游戏秒。均值 114.541（1:54.541），SD 4.172，SE 0.526，95% 自适应 CI ±2.133（常规 95% CI ±1.051）游戏秒，区间 1:45.414～2:03.903。报告 .codex/tmp/sessions/mushrooms-sample.json。旧版账号实机最高 4:27.653（#9），旧版模拟 4:29.880。",
+      "simulation_seconds": 106.73899509,
+      "simulation_basis": "2026-12-12 原版游戏随机固定抽样 24/24 轮，累计 2561.736 游戏秒。均值 106.739 秒，SD 5.191 秒，SE 1.060 秒，普通 95% CI [104.547, 108.931] 秒，墙钟 80.98 秒。零失败、零警告、零丢输出。固定种子 1–24 配对均差 −6.412 秒，23/24 提速。报告 .codex/tmp/mush-multi-v2/l3_final_random.json。",
       "evidence": "lb_mushrooms.md"
     },
     "lb_mushrooms_single": {
