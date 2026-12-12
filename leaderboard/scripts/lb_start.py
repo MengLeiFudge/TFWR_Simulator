@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 公开数据 UTC 范围：2026-12-05T09:45:07.618034+00:00 至 2026-12-10T06:47:55.529847+00:00。
+# 公开数据 UTC 范围：2026-12-05T09:45:07.618034+00:00 至 2026-12-12T16:58:35.376388+00:00。
 
 # leaderboard_run(Leaderboards.Hay_Single, "lb_hay_single", 10000)
 # 目标：num_items(Items.Hay) >= 100_000_000 | 我方：实机 2:44.237（#1） / 模拟 2:44.124
@@ -54,8 +54,8 @@ from __builtins__ import *
 # 榜单：#1 0:29.274（+24.8%） | #3 0:29.656（+23.2%） | #10 0:50.641（-27.8%）
 
 # leaderboard_run(Leaderboards.Sunflowers_Single, "lb_sunflowers_single", 1000)
-# 目标：num_items(Items.Power) >= 10_000 | 我方：实机 4:23.402（#15） / 模拟 4:07.113
-# 榜单：#1 3:43.960（+10.3%） | #3 3:50.583（+7.2%） | #10 4:15.801（-3.4%）
+# 目标：num_items(Items.Power) >= 10_000 | 我方：实机 4:06.793（#7） / 模拟 4:07.113
+# 榜单：#1 3:43.960（+10.2%） | #3 3:50.583（+7.0%） | #10 4:12.858（-2.4%）
 
 # leaderboard_run(Leaderboards.Sunflowers, "lb_sunflowers", 10000)
 # 目标：num_items(Items.Power) >= 100_000 | 我方：实机 2:25.185（#4） / 模拟 2:25.277
@@ -90,8 +90,8 @@ from __builtins__ import *
 # 榜单：#1 1:13.784（+15.0%） | #3 1:24.874（+0.0%） | #10 3:11.236（-55.6%）
 
 # leaderboard_run(Leaderboards.Mushrooms_Single, "lb_mushrooms_single", 10000)
-# 目标：num_items(Items.Mushroom) >= 30_000 | 我方：实机 5:15.231（#3） / 模拟 4:54.329
-# 榜单：#1 3:47.961（+29.1%） | #3 5:15.231（-6.6%） | #10 16:41.055（-70.6%）
+# 目标：num_items(Items.Mushroom) >= 30_000 | 我方：实机 4:53.783（#3） / 模拟 4:54.329
+# 榜单：#1 3:47.961（+28.9%） | #3 4:53.783（+0.0%） | #10 16:41.055（-70.7%）
 
 # leaderboard_run(Leaderboards.Mushrooms, "lb_mushrooms", 10000)
 # 目标：num_items(Items.Mushroom) >= 240_000 | 我方：实机 1:53.890（#3） / 模拟 1:46.739

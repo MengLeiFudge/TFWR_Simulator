@@ -2,7 +2,7 @@
 
 ## 当前策略与成绩
 
-本版原版 C# 游戏随机 30 轮均值 **4:07.113**。2026-12-10 实机完整统计为 **4:23.402**，Steam **#15**，28 轮，墙钟 9.353 秒（请求 `616`）。[执行脚本](../../scripts/lb_sunflowers_single.py) · [母版](lb_sunflowers_single.py) · [生成器](sunflower_single_gen.py) · [配方](lb_sunflowers_single.codegen.json) · [公开快照](../../status_snapshot.md)
+本版原版 C# 游戏随机 30 轮均值 **4:07.113**。2026-12-13 实机完整统计为 **4:06.793**，Steam **#7**，30 轮，墙钟 15.144 秒（请求 `624`；原实机纪录 4:23.402，#15，请求 `616`）。[执行脚本](../../scripts/lb_sunflowers_single.py) · [母版](lb_sunflowers_single.py) · [生成器](sunflower_single_gen.py) · [配方](lb_sunflowers_single.codegen.json) · [公开快照](../../status_snapshot.md)
 
 首轮在播满 10 株后用自动补给的肥料取得首电。上电后按瓣数从高到低巡收，普通花等熟后收满 8 Power。滚动补种剩余最高为 13–15 瓣时开启，最高为 12 瓣时需要库存有肥料。合规重抽可以用肥料立即收 4 Power，保留下一次满奖资格。补种从上次收割的格子开始，跳过已有花株，最后按净 Power 缺口缩小播种量。
 
