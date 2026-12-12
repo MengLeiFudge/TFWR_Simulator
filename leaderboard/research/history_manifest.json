@@ -3731,6 +3731,14 @@
           "commit": "5d1768a",
           "time_tag": "本地随机 1:30.326，实机 1:30.487",
           "message": "32机旋转点阵、串行派机、浅锚勘探和矿针偏移追踪"
+        },
+        {
+          "file": "20261206_v05_85.321s_31df59f6.py",
+          "path": "leaderboard/research/lb_ores/history/20261206_v05_85.321s_31df59f6.py",
+          "date": "2026-12-06",
+          "commit": "31df59f6",
+          "time_tag": "本地随机 1:25.321，实机 1:24.874",
+          "message": "优化：石英矿多机树形派机并提速至1分25.321秒"
         }
       ],
       "rejected": [
@@ -6957,6 +6965,7 @@
     "lb_ores:effd70d1": "leaderboard/research/lb_ores/history/20261106_v01_14m27.389s_effd70d1.py",
     "lb_ores:204dd1a3": "leaderboard/research/lb_ores/history/20261106_v01_14m27.389s_effd70d1.py",
     "lb_ores:7acb6913": "leaderboard/research/lb_ores/history/20261106_v02_10m37.147s_7acb6913.py",
+    "lb_ores:31df59f6": "leaderboard/research/lb_ores/history/20261206_v05_85.321s_31df59f6.py",
     "lb_ores_single:6bb1cb16": "leaderboard/scripts/lb_ores_single.py",
     "lb_ores_single:d30b5f59": "leaderboard/scripts/lb_ores_single.py",
     "lb_ores_single:effd70d1": "leaderboard/research/lb_ores_single/history/20261106_v01_21m19.818s_effd70d1.py",
