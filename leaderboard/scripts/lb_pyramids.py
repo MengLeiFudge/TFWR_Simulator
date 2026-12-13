@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：10:22.216（本地原版游戏随机完整抽样，12 轮）。
+# 完整轮时间：8:04.413（本地原版游戏随机抽样，12 轮）。
 
 
 def lb_pyramids():
@@ -25,26 +25,35 @@ def lb_pyramids():
     since_clear = 0
     need_clear = True
     chunk_top = 0
+    ring_cache = {}
 
     while num_items(Power) < 150000:
-        # 16 机并行竖井按 chunk 下探定位（~0.21s/chunk），每 20 塔清一次控制深度
+        # 主机探沙，15 台竖井机在跳过一层时接续下钻。
         hit = False
+        shaft = None
+        ready = 0
         while not hit:
             if need_clear or chunk_top <= -2400:
+                if shaft != None:
+                    wait_for(shaft)
+                    shaft = None
                 clear()
                 chunk_top = 0
                 since_clear = 0
+                px = 14
+                py = 14
                 for _ in range(14):
                     move(E)
                 for _ in range(14):
                     move(N)
                 need_clear = False
+            elif shaft == None:
+                pyramid_shaft_dig(get_pos_z() - chunk_top)
             else:
-                pyramid_move_30(14, 14)
-                delta = get_pos_z() - chunk_top
-                if delta > 0:
-                    pyramid_shaft_dig(delta)
-            # 在 (14,14) 最多挖 1 块岩体（遇 Dirt 顺挖至多 2 块）筛中大型浅塔
+                while get_pos_z() > chunk_top:
+                    if get_time() > ready + 0.05:
+                        dig()
+            # 地图中央露沙后定位塔，遇到岩层则只试探一块。
             for d_i in range(2):
                 g = get_ground_type()
                 if g == Sand:
@@ -66,19 +75,31 @@ def lb_pyramids():
                 dig()
             if not hit:
                 chunk_top -= 16
+                if shaft == None:
+                    if chunk_top > -2400:
+                        n = get_pos_z() - chunk_top
+                        ready = get_time() + 0.36
+                        shaft = spawn_drone(pyramid_shaft_crew, 0, 15, n - 1, chunk_top)
+                        dig()
+                else:
+                    while get_time() < ready:
+                        pass
+                    ready = get_time() + 0.185
+                    spawn_drone(pyramid_shaft_signal)
+        if shaft != None:
+            wait_for(shaft)
 
         z_center = get_pos_z()
         chunk_bot = chunk_top - 15
 
         apex_ring = None
         apex_tasks = None
-        if z_center == chunk_top:
+        if z_center == chunk_top and px == 14 and py == 14:
             h_probe = spawn_drone(pyramid_apex_probe, chunk_bot)
             if h_probe != None:
-                apex_tasks = pyramid_build_octant_tasks(0, 28, 0, 28, chunk_bot, 15)
+                apex_tasks = pyramid_cached_ring_tasks(ring_cache, 0, 28, 0, 28, 15)
                 apex_ring = wait_for(h_probe)
 
-        ray_eroded = []
         if apex_ring != None:
             x0 = 0
             x1 = 28
@@ -87,10 +108,10 @@ def lb_pyramids():
             width = 29
             floor = chunk_bot
         else:
-            h_e = spawn_drone(pyramid_ray_probe, 14, 14, z_center, 1, 0, E, chunk_bot)
-            h_w = spawn_drone(pyramid_ray_probe, 14, 14, z_center, -1, 0, W, chunk_bot)
-            h_n = spawn_drone(pyramid_ray_probe, 14, 14, z_center, 0, 1, N, chunk_bot)
-            h_s = spawn_drone(pyramid_ray_probe, 14, 14, z_center, 0, -1, S, chunk_bot)
+            h_e = spawn_drone(pyramid_ray_probe, px, py, z_center, 1, 0, E, chunk_bot)
+            h_w = spawn_drone(pyramid_ray_probe, px, py, z_center, -1, 0, W, chunk_bot)
+            h_n = spawn_drone(pyramid_ray_probe, px, py, z_center, 0, 1, N, chunk_bot)
+            h_s = spawn_drone(pyramid_ray_probe, px, py, z_center, 0, -1, S, chunk_bot)
             res_e = wait_for(h_e)
             res_w = wait_for(h_w)
             res_n = wait_for(h_n)
@@ -105,7 +126,7 @@ def lb_pyramids():
             ok_bounds = (width == height_y and width >= w_min and width % 2 == 1)
             floor = chunk_bot
             if ok_bounds:
-                d_c = min(14 - x0, x1 - 14, 14 - y0, y1 - 14)
+                d_c = min(px - x0, x1 - px, py - y0, y1 - py)
                 floor = z_center - 1 - d_c
                 if floor < chunk_bot or floor > chunk_top - 3:
                     ok_bounds = False
@@ -117,28 +138,25 @@ def lb_pyramids():
             if not ok_bounds:
                 chunk_top -= 16
                 continue
-            for lst in [res_e[2], res_w[2], res_n[2], res_s[2]]:
-                for cell in lst:
-                    ray_eroded.append(cell)
 
         H = width // 2 + 1
         cx = (x0 + x1) // 2
         cy = (y0 + y1) // 2
 
         if apex_ring != None:
-            tasks = apex_tasks
+            tasks = []
+            for task in apex_tasks:
+                tasks.append(task)
             tasks[4] = tasks[len(tasks) - 1]
             tasks.pop()
         else:
-            tasks = pyramid_build_octant_tasks(x0, x1, y0, y1, floor, H)
-        eroded_all = pyramid_dispatch_rings(tasks)
+            tasks = pyramid_cached_ring_tasks(ring_cache, x0, x1, y0, y1, H)
+        eroded_all = pyramid_dispatch_rings(tasks, floor)
         if apex_ring != None:
             for cell in apex_ring:
                 eroded_all.append(cell)
-        for cell in ray_eroded:
-            eroded_all.append(cell)
 
-        # 阶段三：去重缺柱 + 挖缺柱与并行 2-Lipschitz 塌方锥计算重叠 + 锥内等块权持久化分层修复
+        # 汇总已清到塔底的缺柱，计算塌方锥。
         seen = {}
         true_eroded = []
         for ex, ey in eroded_all:
@@ -151,9 +169,10 @@ def lb_pyramids():
         pyramid_move_30(cx, cy)
         if get_entity_type() != Sunflower:
             tz_c = floor + H
-            while get_pos_z() > tz_c:
+            while get_pos_z() > tz_c and get_ground_type() != Sand:
                 dig()
             if get_ground_type() != Sand:
+                pyramid_floor_sand(floor)
                 k_c = cx * 32 + cy
                 if k_c not in seen:
                     seen[k_c] = True
@@ -162,7 +181,6 @@ def lb_pyramids():
         if get_entity_type() != Sunflower:
             n_er = len(true_eroded)
             if n_er > 0:
-                h_dig = spawn_drone(pyramid_dispatch_dig_eroded, true_eroded, floor)
                 cone_plans = pyramid_plan_cones(true_eroded, 0, n_er, x0, x1, y0, y1, H)
                 layer_delta = []
                 for _ in range(H + 1):
@@ -182,9 +200,6 @@ def lb_pyramids():
                             layer_delta[L] += delta[L]
                     if apex:
                         apex_missing_top = True
-
-                if h_dig != None:
-                    wait_for(h_dig)
 
                 extra_req = total_needed + 2
                 if apex_missing_top:
@@ -255,7 +270,7 @@ def lb_pyramids():
                                 for px, py, hc, ht, sp in cols:
                                     worker_jobs.append([(px, py, hc, ht)])
                             else:
-                                packed = pyramid_pack_jobs(cols, nw, ne_weights[ci])
+                                packed = pyramid_pack_jobs(cols, nw)
                                 for job in packed:
                                     worker_jobs.append(job)
 
@@ -270,9 +285,13 @@ def lb_pyramids():
                     place(Sand)
 
         if get_entity_type() != Sunflower:
-            quick_print("pyramids_retry", towers, width, floor)
-            need_clear = True
-            continue
+            gap_count = pyramid_finish_gaps(x0, x1, y0, y1, floor, H)
+            pyramid_move_30(cx, cy)
+            if get_entity_type() != Sunflower:
+                quick_print("pyramids_retry", towers, width, floor)
+                need_clear = True
+                continue
+            quick_print("pyramids_finish_gaps", towers + 1, gap_count)
         harvest()
         towers += 1
         since_clear += 1
@@ -280,6 +299,9 @@ def lb_pyramids():
             need_clear = True
         else:
             chunk_top -= 16
+            px = min(15, max(14, cx))
+            py = min(15, max(14, cy))
+            pyramid_move_30(px, py)
 
     quick_print("pyramids_done", True, towers, get_time(), num_items(Power))
 
@@ -299,32 +321,26 @@ def pyramid_apex_probe(chunk_bot):
         dig()
         z = get_pos_z()
     if z == target and get_ground_type() == Grounds.Sand:
-        return pyramid_run_ring_task([(28, 14, target, North, 13, West, 2, 26)])
+        return pyramid_run_ring_task([(28, 14, 1, North, 13, West, 2, 26)], chunk_bot)
     return None
 
 
-def pyramid_pack_jobs(cols, workers, weight):
+def pyramid_pack_jobs(cols, workers):
     jobs = []
     index = 0
-    n_cols = len(cols)
+    per_worker = len(cols) // workers
+    extra = len(cols) % workers
     for wi in range(workers):
-        left = workers - wi
-        target = weight / left
-        limit = n_cols - left + 1
+        size = per_worker
+        if wi < extra:
+            size += 1
         bucket = []
-        used = 0
-        while index < limit:
+        end = index + size
+        while index < end:
             x, y, bottom, top, span = cols[index]
-            if left > 1 and used > 0:
-                if used + span > target and used >= target * 0.65:
-                    break
             bucket.append((x, y, bottom, top))
-            used += span
             index += 1
-            if left > 1 and used >= target:
-                break
         jobs.append(bucket)
-        weight -= used
     return jobs
 
 
@@ -343,30 +359,54 @@ def pyramid_shaft_dig(n):
         wait_for(h)
 
 
-def pyramid_dispatch_dig_eroded(eroded, floor):
-    n = len(eroded)
-    if n == 1:
-        ex, ey = eroded[0]
-        pyramid_move_30(ex, ey)
-        while get_pos_z() > floor:
-            dig()
-        if get_pos_z() == floor:
-            place(Grounds.Sand)
-        return True
-    mid = n // 2
-    right_slice = []
-    for i in range(mid, n):
-        right_slice.append(eroded[i])
-    left_slice = []
-    for i in range(mid):
-        left_slice.append(eroded[i])
-    h = spawn_drone(pyramid_dispatch_dig_eroded, right_slice, floor)
-    pyramid_dispatch_dig_eroded(left_slice, floor)
-    if h == None:
-        pyramid_dispatch_dig_eroded(right_slice, floor)
-    else:
-        wait_for(h)
+def pyramid_shaft_signal():
+    # 留出充足时间，让上轮刚结束的工人读到这次下钻信号。
+    until = get_time() + 0.015
+    while get_time() < until:
+        pass
     return True
+
+
+def pyramid_shaft_crew(lo, hi, first, top):
+    if hi - lo > 1:
+        mid = (lo + hi) // 2
+        h = spawn_drone(pyramid_shaft_crew, mid, hi, first, top)
+        pyramid_shaft_crew(lo, mid, first, top)
+        wait_for(h)
+        return
+    if lo < first:
+        dig()
+    Sand = Grounds.Sand
+    while True:
+        while get_pos_z() > top:
+            pass
+        if top <= -2400:
+            return
+        while num_drones() < 17:
+            z = get_pos_z()
+            if z <= top - 16:
+                top -= 16
+                if top <= -2400:
+                    return
+            if z >= top - 3 and get_ground_type() == Sand:
+                return
+        # 第 17 机退出前读取同一深度。每个槽只挖自己分到的一块。
+        z = get_pos_z()
+        top = -16 * ((-z) // 16 + 1)
+        n = z - top
+        while num_drones() >= 17:
+            pass
+        if lo < n and get_pos_z() > top:
+            dig()
+        if lo == 0 and n == 16 and get_pos_z() > top:
+            dig()
+
+
+def pyramid_floor_sand(floor):
+    while get_pos_z() > floor:
+        dig()
+    if get_pos_z() == floor:
+        place(Grounds.Sand)
 
 
 def pyramid_plan_cones(eroded, lo, hi, x0, x1, y0, y1, H):
@@ -501,14 +541,66 @@ def pyramid_run_repair(cols, floor, active_layers, thresholds, deadline):
                             if get_time() > deadline:
                                 return False
                             spins = 0
-                        delay = 0
-                        while delay < 6:
-                            delay += 1
                     pending = False
                 if is_last and get_pos_z() == floor:
                     return True
                 place(Sand)
     return True
+
+
+def pyramid_finish_gaps(x0, x1, y0, y1, floor, H):
+    cx = x0 + H - 1
+    cy = y0 + H - 1
+    gaps = pyramid_find_gaps(x0, x1 + 1, y0, y1, cx, cy, floor + H)
+    need = 0
+    Sand = Grounds.Sand
+    for x, y, z, target, ground in gaps:
+        # 收尾补稳定沙面的小缺口，或从裸露石灰岩地基起补。
+        if z < floor or z >= target:
+            return -1
+        if ground != Sand and (z != floor or ground != Grounds.Limestone):
+            return -1
+        need += target - z
+    if num_items(Items.Block) < need:
+        return -1
+    for layer in range(floor + 1, floor + H + 1):
+        for x, y, z, target, ground in gaps:
+            if z < layer and layer <= target:
+                pyramid_move_30(x, y)
+                place(Sand)
+    return len(gaps)
+
+
+def pyramid_find_gaps(lo, hi, y0, y1, cx, cy, top):
+    gaps = []
+    if hi - lo == 1:
+        pyramid_move_30(lo, y0)
+        for y in range(y0, y1 + 1):
+            if y > y0:
+                move(North)
+            target = top - max(abs(lo - cx), abs(y - cy))
+            z = get_pos_z()
+            g = get_ground_type()
+            if z != target or g != Grounds.Sand:
+                gaps.append((lo, y, z, target, g))
+        return gaps
+    mid = (lo + hi) // 2
+    worker = spawn_drone(pyramid_find_gaps, mid, hi, y0, y1, cx, cy, top)
+    gaps = pyramid_find_gaps(lo, mid, y0, y1, cx, cy, top)
+    if worker == None:
+        right = pyramid_find_gaps(mid, hi, y0, y1, cx, cy, top)
+    else:
+        right = wait_for(worker)
+    for gap in right:
+        gaps.append(gap)
+    return gaps
+
+
+def pyramid_cached_ring_tasks(cache, x0, x1, y0, y1, H):
+    key = (x0, y0, H)
+    if key not in cache:
+        cache[key] = pyramid_build_octant_tasks(x0, x1, y0, y1, 0, H)
+    return cache[key]
 
 
 def pyramid_build_octant_tasks(x0, x1, y0, y1, floor, H):
@@ -576,13 +668,25 @@ def pyramid_build_octant_tasks(x0, x1, y0, y1, floor, H):
             outer_tasks.append(grp_a[oi])
         if len(grp_b[oi]) > 0:
             outer_tasks.append(grp_b[oi])
+    cx = x0 + H - 1
+    cy = y0 + H - 1
+    best = 0
+    best_cost = 10000
+    for i in range(8, len(outer_tasks)):
+        segs = outer_tasks[i]
+        sx, sy, tz, d, steps, pdir, plo, phi = segs[len(segs) - 1]
+        cost = abs(sx - cx) + abs(sy - cy) + steps + 4 * len(segs)
+        if cost < best_cost:
+            best_cost = cost
+            best = i
+    outer_tasks[0], outer_tasks[best] = outer_tasks[best], outer_tasks[0]
     return outer_tasks
 
 
-def pyramid_dispatch_rings(tasks):
+def pyramid_dispatch_rings(tasks, floor):
     n = len(tasks)
     if n == 1:
-        return pyramid_run_ring_task(tasks[0])
+        return pyramid_run_ring_task(tasks[0], floor)
     mid = n // 2
     right_slice = []
     for i in range(mid, n):
@@ -590,10 +694,10 @@ def pyramid_dispatch_rings(tasks):
     left_slice = []
     for i in range(mid):
         left_slice.append(tasks[i])
-    h = spawn_drone(pyramid_dispatch_rings, right_slice)
-    left = pyramid_dispatch_rings(left_slice)
+    h = spawn_drone(pyramid_dispatch_rings, right_slice, floor)
+    left = pyramid_dispatch_rings(left_slice, floor)
     if h == None:
-        right = pyramid_dispatch_rings(right_slice)
+        right = pyramid_dispatch_rings(right_slice, floor)
     else:
         right = wait_for(h)
     for item in right:
@@ -601,7 +705,7 @@ def pyramid_dispatch_rings(tasks):
     return left
 
 
-def pyramid_run_ring_task(segs):
+def pyramid_run_ring_task(segs, floor):
     Sand = Grounds.Sand
     E = East
     W = West
@@ -611,6 +715,7 @@ def pyramid_run_ring_task(segs):
     cur_x = get_pos_x()
     cur_y = get_pos_y()
     for sx, sy, tz, d, steps, pdir, plo, phi in segs:
+        tz += floor
         if cur_x != sx or cur_y != sy:
             pyramid_move_from_to_30(cur_x, cur_y, sx, sy)
             cur_x = sx
@@ -648,10 +753,12 @@ def pyramid_run_ring_task(segs):
                 move(d)
                 x += dx
                 y += dy
-            while get_pos_z() > tz:
+            # 相邻无人机可能刚卸掉这一列的覆土，露沙后保留原沙层。
+            while get_pos_z() > tz and get_ground_type() != Sand:
                 dig()
             if get_ground_type() != Sand:
                 eroded.append((x, y))
+                pyramid_floor_sand(floor)
             coord = y
             if horiz:
                 coord = x
@@ -659,13 +766,17 @@ def pyramid_run_ring_task(segs):
                 pz = get_pos_z(pdir)
                 if pz > tz + 1:
                     move(pdir)
-                    while get_pos_z() > tz + 1:
+                    while get_pos_z() > tz + 1 and get_ground_type() != Sand:
                         dig()
                     if get_ground_type() != Sand:
                         eroded.append((x + pdx, y + pdy))
+                        pyramid_floor_sand(floor)
                     move(opp)
                 elif get_ground_type(pdir) != Sand:
                     eroded.append((x + pdx, y + pdy))
+                    move(pdir)
+                    pyramid_floor_sand(floor)
+                    move(opp)
         cur_x = x
         cur_y = y
     return eroded
@@ -683,9 +794,26 @@ def pyramid_ray_probe(sx, sy, z_start, dx, dy, direction, chunk_bot):
         end_coord = sy
     eroded = []
     min_sand_z = chunk_bot + 1
+    h_assist = None
+    a = chunk_bot + 15 - z_start
+    delayed = a <= 2
     while True:
         if z <= min_sand_z:
             break
+        if delayed and abs(x - sx) + abs(y - sy) >= 2 * a:
+            delayed = False
+            if len(eroded) == 0:
+                n = z - min_sand_z
+                if dx > 0:
+                    n = min(n, 29 - x)
+                elif dx < 0:
+                    n = min(n, x)
+                elif dy > 0:
+                    n = min(n, 29 - y)
+                else:
+                    n = min(n, y)
+                if n >= 5:
+                    h_assist = spawn_drone(pyramid_ray_assist, direction, z, n)
         nx = x + dx
         ny = y + dy
         if nx < 0 or nx >= 30 or ny < 0 or ny >= 30:
@@ -742,7 +870,33 @@ def pyramid_ray_probe(sx, sy, z_start, dx, dy, direction, chunk_bot):
                     end_coord = y
             else:
                 break
+    if h_assist != None:
+        wait_for(h_assist)
     return (end_coord, last_ok, eroded)
+
+
+def pyramid_ray_assist(direction, z, n):
+    back = South
+    if direction == East:
+        back = West
+    elif direction == West:
+        back = East
+    elif direction == South:
+        back = North
+    Sand = Grounds.Sand
+    Limestone = Grounds.Limestone
+    for r in range(1, n + 1):
+        move(direction)
+        target = z - r
+        until = get_time() + 0.12
+        # 前一格清完后，当前列已吃到相邻开挖的塌方。
+        while get_pos_z(back) > target + 1:
+            if get_time() > until:
+                return
+        if get_pos_z() > target + 1:
+            g = get_ground_type()
+            if g != Sand and g != Limestone:
+                dig()
 
 
 def pyramid_mine_extra_blocks(x0, x1, y0, y1, floor, needed):
