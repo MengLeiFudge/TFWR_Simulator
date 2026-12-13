@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：18:52.179（2026-12-04，原版场景游戏随机12/12轮，累计13586.151游戏秒，自适应95%CI ±10.358s；本地适配 u9g/the-farmer-was-replaced@fa01a2a，仅本地研究）。
+# 完整轮时间：实机 18:40.072（2026-12-13，7 轮，请求 630）。原版随机模拟 18:52.179（12 轮）。本地适配 u9g/the-farmer-was-replaced@fa01a2a，仅本地研究。
 def lb_fastest_reset():
 	run_plan(UNLOCK_PLAN)
 

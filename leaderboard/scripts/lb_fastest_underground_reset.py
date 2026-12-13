@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：30:19.157（原版地下重置场景游戏随机 12/12 轮，累计 21,829.890 游戏秒，95% CI ±46.787 秒，实机待验证）。
+# 完整轮时间：实机 30:09.286（2026-12-13，4 轮，请求 631）。原版随机模拟 30:19.157（12 轮）。
 
 def lb_fastest_underground_reset():
     if not run_plan(UNLOCK_PLAN):

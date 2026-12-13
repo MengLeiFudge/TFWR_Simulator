@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：1:46.739（原版游戏随机固定抽样 24 轮，普通 95% CI ±2.192 秒）。
+# 完整轮时间：实机 1:47.207（2026-12-13，68 轮，请求 633）。原版随机模拟 1:46.739（24 轮）。
 # 生成自：leaderboard/research/lb_mushrooms/mushroom_multi_gen.py + leaderboard/research/lb_mushrooms/lb_mushrooms.py
 # 生成配置：leaderboard/research/lb_mushrooms/lb_mushrooms.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
