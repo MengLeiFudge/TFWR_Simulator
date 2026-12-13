@@ -33,6 +33,7 @@ python3 leaderboard/research/generate.py leaderboard/research/lb_sunflowers_sing
 当前接入：
 
 - [向日葵单机母版](lb_sunflowers_single/lb_sunflowers_single.py)与[配方](lb_sunflowers_single/lb_sunflowers_single.codegen.json)：预生成8格环绕表。原版10k Power完整目标，seed0/1/123，母版280.691307／273.444023／272.665250秒，生成版274.942145／271.259655／270.254543秒；每例15墙钟秒。整轮收益包含时间变化后的实际成熟与生产，不声称三例动作序列完全一致。更早动态距离表示的源码费用与完整对照见[单榜记录](lb_sunflowers_single/README.md)。
-- [稻米多机母版](lb_rice/lb_rice.py)与[配方](lb_rice/lb_rice.codegen.json)：保留三个固定循环标记，选中`unroll: false`。2M Rice完整目标三seed均值111.758228秒；相同母版展开为112.073841秒，两个seed退步。稻米单机展开也未改善均值，继续直接维护其执行版。结果与重建规则见[多机](lb_rice/README.md)、[单机](lb_rice_single/README.md)。
+- [稻米多机母版](lb_rice/lb_rice.py)与[配方](lb_rice/lb_rice.codegen.json)：保留三个固定循环标记，选中`unroll: false`。2M Rice完整目标三seed均值111.758228秒；相同母版展开为112.073841秒，两个seed退步。结果与重建规则见[多机](lb_rice/README.md)。
+- [稻米单机生成器](lb_rice_single/rice_single_gen.py)与[配方](lb_rice_single/lb_rice_single.codegen.json)：生成 `Torus-20` 环面零跨越错层双环（`A20 + B44`）、每带 `clear()` 保留水位与末带 20 格复用。24-seed 配对均值 148.602s → 137.567s（-11.035s），游戏随机 60 轮均值 137.513s，100-seed 零掉产压测全过。见[单机](lb_rice_single/README.md)。
 - [南瓜单机生成器](lb_pumpkins_single/pumpkin_single_gen.py)与[配方](lb_pumpkins_single/lb_pumpkins_single.codegen.json)生成 8×8 相对螺旋、64 个成熟槽、两步回访派发与 52 波累计感染配额。冻结对照、验收及回退策略见[单榜记录](lb_pumpkins_single/README.md)。
 - [南瓜多机生成器](lb_pumpkins/pumpkin_multi_gen.py)与[配方](lb_pumpkins/lb_pumpkins.codegen.json)先检查跨区满 2×2，再按块尺寸生成闭环、四格种植函数和修补短跳表。机主用路径索引从收割落点续播。[配对与随机验收](lb_pumpkins/README.md)
