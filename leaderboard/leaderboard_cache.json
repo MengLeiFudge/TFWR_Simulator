@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "app_id": 2060160,
-  "last_attempt_at": "2026-12-13T18:49:39.559215+00:00",
+  "last_attempt_at": "2026-12-14T04:23:51.758540+00:00",
   "boards": [
     {
       "script": "lb_cactus",
@@ -7276,8 +7276,8 @@
     {
       "script": "lb_rice",
       "source": "https://steamcommunity.com/stats/2060160/leaderboards/21444638/",
-      "retrieved_at": "2026-12-05T09:45:31.285856+00:00",
-      "total_entries": 59,
+      "retrieved_at": "2026-12-14T04:23:53.908432+00:00",
+      "total_entries": 64,
       "entries": [
         {
           "rank": 1,
@@ -7285,19 +7285,19 @@
         },
         {
           "rank": 2,
-          "time_ms": 105815
+          "time_ms": 104479
         },
         {
           "rank": 3,
-          "time_ms": 109284
+          "time_ms": 105815
         },
         {
           "rank": 4,
-          "time_ms": 109874
+          "time_ms": 109284
         },
         {
           "rank": 5,
-          "time_ms": 109951
+          "time_ms": 109874
         },
         {
           "rank": 6,
@@ -7329,199 +7329,219 @@
         },
         {
           "rank": 13,
-          "time_ms": 134406
+          "time_ms": 132727
         },
         {
           "rank": 14,
-          "time_ms": 135337
+          "time_ms": 134406
         },
         {
           "rank": 15,
-          "time_ms": 140199
+          "time_ms": 135337
         },
         {
           "rank": 16,
-          "time_ms": 141928
+          "time_ms": 136980
         },
         {
           "rank": 17,
-          "time_ms": 144211
+          "time_ms": 137703
         },
         {
           "rank": 18,
-          "time_ms": 145154
+          "time_ms": 140199
         },
         {
           "rank": 19,
-          "time_ms": 147264
+          "time_ms": 141928
         },
         {
           "rank": 20,
-          "time_ms": 148363
+          "time_ms": 144211
         },
         {
           "rank": 21,
-          "time_ms": 155791
+          "time_ms": 145154
         },
         {
           "rank": 22,
-          "time_ms": 157467
+          "time_ms": 147264
         },
         {
           "rank": 23,
-          "time_ms": 157542
+          "time_ms": 148363
         },
         {
           "rank": 24,
-          "time_ms": 159484
+          "time_ms": 153231
         },
         {
           "rank": 25,
-          "time_ms": 161307
+          "time_ms": 155791
         },
         {
           "rank": 26,
-          "time_ms": 169906
+          "time_ms": 157467
         },
         {
           "rank": 27,
-          "time_ms": 171181
+          "time_ms": 157542
         },
         {
           "rank": 28,
-          "time_ms": 172688
+          "time_ms": 159484
         },
         {
           "rank": 29,
-          "time_ms": 178396
+          "time_ms": 161307
         },
         {
           "rank": 30,
-          "time_ms": 181194
+          "time_ms": 169906
         },
         {
           "rank": 31,
-          "time_ms": 183789
+          "time_ms": 171181
         },
         {
           "rank": 32,
-          "time_ms": 186506
+          "time_ms": 172688
         },
         {
           "rank": 33,
-          "time_ms": 186995
+          "time_ms": 178396
         },
         {
           "rank": 34,
-          "time_ms": 192978
+          "time_ms": 181194
         },
         {
           "rank": 35,
-          "time_ms": 193665
+          "time_ms": 181739
         },
         {
           "rank": 36,
-          "time_ms": 198677
+          "time_ms": 183789
         },
         {
           "rank": 37,
-          "time_ms": 199939
+          "time_ms": 186506
         },
         {
           "rank": 38,
-          "time_ms": 205301
+          "time_ms": 186995
         },
         {
           "rank": 39,
-          "time_ms": 206443
+          "time_ms": 192978
         },
         {
           "rank": 40,
-          "time_ms": 219163
+          "time_ms": 193665
         },
         {
           "rank": 41,
-          "time_ms": 220059
+          "time_ms": 198677
         },
         {
           "rank": 42,
-          "time_ms": 226906
+          "time_ms": 199939
         },
         {
           "rank": 43,
-          "time_ms": 239655
+          "time_ms": 205301
         },
         {
           "rank": 44,
-          "time_ms": 244002
+          "time_ms": 206443
         },
         {
           "rank": 45,
-          "time_ms": 254371
+          "time_ms": 219163
         },
         {
           "rank": 46,
-          "time_ms": 262011
+          "time_ms": 220059
         },
         {
           "rank": 47,
-          "time_ms": 268180
+          "time_ms": 226906
         },
         {
           "rank": 48,
-          "time_ms": 278660
+          "time_ms": 239655
         },
         {
           "rank": 49,
-          "time_ms": 299608
+          "time_ms": 244002
         },
         {
           "rank": 50,
-          "time_ms": 304307
+          "time_ms": 254371
         },
         {
           "rank": 51,
-          "time_ms": 352479
+          "time_ms": 262011
         },
         {
           "rank": 52,
-          "time_ms": 353467
+          "time_ms": 268180
         },
         {
           "rank": 53,
-          "time_ms": 355067
+          "time_ms": 278660
         },
         {
           "rank": 54,
-          "time_ms": 400275
+          "time_ms": 299608
         },
         {
           "rank": 55,
-          "time_ms": 424801
+          "time_ms": 304307
         },
         {
           "rank": 56,
-          "time_ms": 474083
+          "time_ms": 352479
         },
         {
           "rank": 57,
-          "time_ms": 665655
+          "time_ms": 353467
         },
         {
           "rank": 58,
-          "time_ms": 846194
+          "time_ms": 355067
         },
         {
           "rank": 59,
+          "time_ms": 400275
+        },
+        {
+          "rank": 60,
+          "time_ms": 424801
+        },
+        {
+          "rank": 61,
+          "time_ms": 474083
+        },
+        {
+          "rank": 62,
+          "time_ms": 665655
+        },
+        {
+          "rank": 63,
+          "time_ms": 846194
+        },
+        {
+          "rank": 64,
           "time_ms": 22423116
         }
       ],
       "limit": 100,
       "account": {
         "status": "listed",
-        "retrieved_at": "2026-12-05T09:45:31.285856+00:00",
-        "rank": 5,
-        "time_ms": 109951,
+        "retrieved_at": "2026-12-14T04:23:53.908432+00:00",
+        "rank": 2,
+        "time_ms": 104479,
         "identity": "d800321ca8f75334de6e2b0a422deefdb4d5e6b6d78fcf48006ea192a2c7d33b",
         "refresh_error": null
       },
