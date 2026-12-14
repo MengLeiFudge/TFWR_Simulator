@@ -58,7 +58,7 @@ def rice_wait(rank):
     if get_entity_type() != Entities.Rice:
         return False
     if get_water() < 0.4:
-        if num_items(Items.Water) > rank // 4 + 2:
+        if num_items(Items.Water) > rank // 4 + 3:
             use_item(Items.Water)
     while not can_harvest():
         if get_entity_type() != Entities.Rice:
@@ -72,7 +72,7 @@ def rice_wait_tail(rank):
     if get_entity_type() != Entities.Rice:
         return False
     if get_water() < 0.65:
-        if num_items(Items.Water) > rank // 4 + 2:
+        if num_items(Items.Water) > rank // 4 + 3:
             use_item(Items.Water)
     while not can_harvest():
         if get_entity_type() != Entities.Rice:
@@ -88,7 +88,7 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 0) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 0) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -96,7 +96,7 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 1) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 1) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -104,7 +104,7 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 2) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 2) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -112,7 +112,7 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -120,7 +120,7 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -128,7 +128,7 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -136,7 +136,7 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -144,7 +144,7 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -152,7 +152,7 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -160,183 +160,183 @@ def rice_late(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 10) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 10) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 11) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 11) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 12) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 12) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 13) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 13) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 14) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 14) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 15) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 15) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 16) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 16) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 17) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 17) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 18) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 18) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 19) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 19) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 20) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 20) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 21) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 21) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 22) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 22) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 23) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 23) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 24) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 24) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 25) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 25) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 26) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 26) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 27) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 27) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 28) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 28) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 29) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 29) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 30) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 30) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
-            if num_items(Items.Water) > (col + 31) % 32 // 4 + 2:
+        if get_water() < 0.15:
+            if num_items(Items.Water) > (col + 31) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     if can_harvest():
@@ -344,416 +344,384 @@ def rice_late(col):
     else:
         picked = rice_wait((col + 0) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 0) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 0) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 1) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 1) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 1) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 2) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 2) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 2) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 3) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 4) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 5) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 6) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 7) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 8) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 9) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 10) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 10) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 10) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 11) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 11) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 11) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 12) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 12) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 12) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 13) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 13) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 13) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 14) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 14) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 14) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 15) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 15) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 15) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 16) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 16) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 16) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 17) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 17) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 17) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 18) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 18) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 18) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 19) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 19) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 19) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 20) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 20) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 20) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 21) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 21) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 21) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 22) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 22) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 22) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 23) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 23) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 23) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 24) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 24) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 24) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 25) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 25) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 25) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 26) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 26) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 26) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 27) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 27) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 27) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 28) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 28) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 28) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 29) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 29) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.46:
+                if num_items(Items.Water) > (col + 29) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 30) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 30) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.46:
+                if num_items(Items.Water) > (col + 30) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 31) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.3:
-                    if num_items(Items.Water) > (col + 31) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.46:
+                if num_items(Items.Water) > (col + 31) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         harvest()
@@ -1083,320 +1051,288 @@ def rice_worker(col):
     else:
         picked = rice_wait((col + 0) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 1) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 2) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 3) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 4) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 5) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 6) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 7) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 8) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 9) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 10) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 11) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 12) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 13) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 14) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 15) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 16) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 17) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 18) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 19) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 20) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 21) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 22) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 23) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 24) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 25) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 26) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 27) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 28) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 29) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 30) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 31) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
     move(North)
     if can_harvest():
         harvest()
@@ -1519,7 +1455,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 0) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 0) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1527,7 +1463,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 1) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 1) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1535,7 +1471,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 2) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 2) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -1548,7 +1484,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -1561,7 +1497,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -1574,7 +1510,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -1587,7 +1523,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -1600,7 +1536,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -1613,7 +1549,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -1626,7 +1562,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     move(North)
@@ -1724,7 +1660,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15 and get_time() >= 20:
-                if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 4:
@@ -1733,7 +1669,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15 and get_time() >= 20:
-                if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 5:
@@ -1742,7 +1678,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15 and get_time() >= 20:
-                if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 6:
@@ -1751,7 +1687,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15 and get_time() >= 20:
-                if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 7:
@@ -1760,7 +1696,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15 and get_time() >= 20:
-                if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 8:
@@ -1769,7 +1705,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15 and get_time() >= 20:
-                if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 9:
@@ -1778,7 +1714,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15 and get_time() >= 20:
-                if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1786,7 +1722,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 10) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 10) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1794,7 +1730,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 11) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 11) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1802,7 +1738,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 12) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 12) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1810,7 +1746,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 13) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 13) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1818,7 +1754,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 14) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 14) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1826,7 +1762,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 15) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 15) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1834,7 +1770,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 16) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 16) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1842,7 +1778,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 17) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 17) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1850,7 +1786,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 18) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 18) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1858,7 +1794,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 19) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 19) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1866,7 +1802,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 20) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 20) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1874,7 +1810,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 21) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 21) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1882,7 +1818,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 22) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 22) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1890,7 +1826,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 23) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 23) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1898,7 +1834,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 24) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 24) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1906,7 +1842,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 25) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 25) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1914,7 +1850,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 26) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 26) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1922,7 +1858,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 27) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 27) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1930,7 +1866,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 28) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 28) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1938,7 +1874,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 29) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 29) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1946,7 +1882,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 30) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 30) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -1954,7 +1890,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15 and get_time() >= 20:
-            if num_items(Items.Water) > (col + 31) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 31) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     if can_harvest():
@@ -1962,416 +1898,384 @@ def rice_worker(col):
     else:
         picked = rice_wait((col + 0) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 0) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 0) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 1) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 1) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 1) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 2) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 2) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 2) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 3) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 4) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 5) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 6) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 7) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 8) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 9) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 10) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 10) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 10) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 11) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 11) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 11) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 12) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 12) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 12) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 13) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 13) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 13) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 14) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 14) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 14) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 15) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 15) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 15) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 16) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 16) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 16) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 17) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 17) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 17) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 18) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 18) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 18) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 19) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 19) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 19) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 20) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 20) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 20) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 21) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 21) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 21) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 22) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 22) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 22) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 23) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 23) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 23) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 24) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 24) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 24) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 25) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 25) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 25) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 26) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 26) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 26) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 27) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 27) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 27) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 28) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 28) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 28) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 29) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 29) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 29) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 30) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 30) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 30) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 31) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15 and get_time() >= 20:
-                    if num_items(Items.Water) > (col + 31) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15 and get_time() >= 20:
+                if num_items(Items.Water) > (col + 31) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         harvest()
@@ -2502,7 +2406,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 0) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 0) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2510,7 +2414,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 1) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 1) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2518,7 +2422,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 2) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 2) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2526,7 +2430,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2534,7 +2438,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -2547,7 +2451,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -2560,7 +2464,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -2573,7 +2477,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -2586,7 +2490,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     if resume == 10:
@@ -2599,7 +2503,7 @@ def rice_worker(col):
         if resume == 10:
             if plant(Entities.Rice):
                 if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
+                    if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
                         use_item(Items.Water)
     move(North)
     move(North)
@@ -2691,7 +2595,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15:
-                if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 6:
@@ -2700,7 +2604,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15:
-                if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 7:
@@ -2709,7 +2613,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15:
-                if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 8:
@@ -2718,7 +2622,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15:
-                if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     if resume <= 9:
@@ -2727,7 +2631,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.15:
-                if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2735,7 +2639,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 10) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 10) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2743,7 +2647,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 11) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 11) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2751,7 +2655,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 12) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 12) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2759,7 +2663,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 13) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 13) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2767,7 +2671,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 14) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 14) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2775,7 +2679,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 15) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 15) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2783,7 +2687,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 16) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 16) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2791,7 +2695,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 17) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 17) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2799,7 +2703,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 18) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 18) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2807,7 +2711,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 19) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 19) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2815,7 +2719,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 20) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 20) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2823,7 +2727,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 21) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 21) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2831,7 +2735,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 22) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 22) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2839,7 +2743,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 23) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 23) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2847,7 +2751,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 24) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 24) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2855,7 +2759,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 25) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 25) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2863,7 +2767,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 26) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 26) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2871,7 +2775,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 27) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 27) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2879,7 +2783,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 28) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 28) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2887,7 +2791,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 29) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 29) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2895,7 +2799,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 30) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 30) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -2903,7 +2807,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 31) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 31) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     if can_harvest():
@@ -2911,416 +2815,384 @@ def rice_worker(col):
     else:
         picked = rice_wait((col + 0) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 0) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 0) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 1) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 1) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 1) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 2) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 2) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 2) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 3) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 4) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 5) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 6) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 7) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 8) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 9) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 10) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 10) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 10) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 11) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 11) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 11) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 12) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 12) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 12) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 13) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 13) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 13) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 14) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 14) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 14) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 15) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 15) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 15) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 16) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 16) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 16) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 17) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 17) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 17) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 18) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 18) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 18) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 19) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 19) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 19) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 20) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 20) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 20) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 21) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 21) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 21) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 22) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 22) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 22) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 23) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 23) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 23) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 24) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 24) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 24) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 25) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 25) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 25) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 26) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 26) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 26) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 27) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 27) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 27) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 28) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 28) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 28) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 29) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 29) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 29) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 30) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 30) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 30) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 31) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 31) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 31) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         harvest()
@@ -3458,7 +3330,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 0) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 0) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3466,7 +3338,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 1) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 1) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3474,7 +3346,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 2) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 2) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3482,7 +3354,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3490,7 +3362,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3498,7 +3370,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3506,7 +3378,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3514,7 +3386,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     move(North)
@@ -3602,7 +3474,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3610,7 +3482,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3618,7 +3490,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 10) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 10) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3626,7 +3498,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 11) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 11) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3634,7 +3506,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 12) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 12) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3642,7 +3514,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 13) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 13) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3650,7 +3522,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 14) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 14) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3658,7 +3530,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 15) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 15) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3666,7 +3538,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 16) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 16) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3674,7 +3546,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 17) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 17) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3682,7 +3554,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 18) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 18) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3690,7 +3562,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 19) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 19) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3698,7 +3570,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 20) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 20) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3706,7 +3578,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 21) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 21) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3714,7 +3586,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 22) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 22) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3722,7 +3594,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 23) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 23) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3730,7 +3602,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 24) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 24) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3738,7 +3610,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 25) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 25) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3746,7 +3618,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 26) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 26) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3754,7 +3626,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 27) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 27) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3762,7 +3634,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 28) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 28) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3770,7 +3642,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 29) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 29) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3778,7 +3650,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 30) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 30) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     while get_ground_type() != Grounds.Clay:
@@ -3786,7 +3658,7 @@ def rice_worker(col):
             return
     if plant(Entities.Rice):
         if get_water() < 0.15:
-            if num_items(Items.Water) > (col + 31) % 32 // 4 + 2:
+            if num_items(Items.Water) > (col + 31) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
     if can_harvest():
@@ -3794,416 +3666,384 @@ def rice_worker(col):
     else:
         picked = rice_wait((col + 0) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 0) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 0) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 1) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 1) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 1) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 2) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 2) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 2) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 3) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 4) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 5) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 6) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 7) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 8) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 9) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 10) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 10) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 10) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 11) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 11) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 11) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 12) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 12) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 12) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 13) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 13) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 13) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 14) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 14) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 14) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 15) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 15) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 15) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 16) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 16) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 16) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait((col + 17) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 17) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 17) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 18) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 18) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 18) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 19) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 19) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 19) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 20) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 20) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 20) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 21) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 21) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 21) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 22) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 22) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.15:
+                if num_items(Items.Water) > (col + 22) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 23) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 23) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 23) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 24) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 24) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 24) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 25) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 25) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 25) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 26) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 26) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 26) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 27) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 27) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 27) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 28) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 28) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 28) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 29) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 29) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 29) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 30) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 30) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 30) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         picked = harvest()
     else:
         picked = rice_wait_tail((col + 31) % 32)
     if picked:
-        if get_ground_type() == Grounds.Dry_Rice_Terrace:
-            dig()
-            if get_ground_type() == Grounds.Clay:
-                plant(Entities.Rice)
-                if get_water() < 0.15:
-                    if num_items(Items.Water) > (col + 31) % 32 // 4 + 2:
-                        use_item(Items.Water)
+        dig()
+        if get_ground_type() == Grounds.Clay:
+            plant(Entities.Rice)
+            if get_water() < 0.3:
+                if num_items(Items.Water) > (col + 31) % 32 // 4 + 3:
+                    use_item(Items.Water)
     move(North)
     if can_harvest():
         harvest()
@@ -4450,7 +4290,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 0) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 0) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
@@ -4458,7 +4298,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 1) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 1) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
@@ -4466,7 +4306,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 2) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 2) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
@@ -4474,7 +4314,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 3) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 3) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
@@ -4482,7 +4322,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 4) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 4) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
@@ -4490,7 +4330,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 5) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 5) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
@@ -4498,7 +4338,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 6) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
@@ -4506,7 +4346,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 7) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
@@ -4514,7 +4354,7 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 8) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
@@ -4522,189 +4362,123 @@ def rice_worker(col):
                 return
         if plant(Entities.Rice):
             if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 9) % 32 // 4 + 2:
+                if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
                     use_item(Items.Water)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 10) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 11) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 12) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 13) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 14) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 15) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 16) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 17) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 18) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 19) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 20) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 21) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 22) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 23) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 24) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 25) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 26) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 27) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 28) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 29) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 30) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         while get_ground_type() != Grounds.Clay:
             if not dig():
                 return
-        if plant(Entities.Rice):
-            if get_water() < 0.3:
-                if num_items(Items.Water) > (col + 31) % 32 // 4 + 2:
-                    use_item(Items.Water)
+        plant(Entities.Rice)
         move(North)
         replant = 32
         remaining = 2000000 - num_items(Items.Rice) - 131072
         if remaining < 131072:
-            replant = min(32, max(0, remaining // 4096 + 4))
+            replant = min(32, max(0, remaining // 4096 + 3))
         if can_harvest():
             picked = harvest()
         else:
@@ -4717,11 +4491,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.38:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 0) % 32 // 4 + 2:
+                        elif (col + 0) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4736,11 +4510,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.38:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 1) % 32 // 4 + 2:
+                        elif (col + 1) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4755,11 +4529,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.38:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 2) % 32 // 4 + 2:
+                        elif (col + 2) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4774,11 +4548,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.38:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 3) % 32 // 4 + 2:
+                        elif (col + 3) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4793,11 +4567,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.49:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 4) % 32 // 4 + 2:
+                        elif (col + 4) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4812,11 +4586,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.49:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 5) % 32 // 4 + 2:
+                        elif (col + 5) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4831,11 +4605,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.49:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 6) % 32 // 4 + 2:
+                        elif (col + 6) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4850,11 +4624,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 7) % 32 // 4 + 2:
+                        elif (col + 7) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4869,11 +4643,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 8) % 32 // 4 + 2:
+                        elif (col + 8) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4888,11 +4662,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 9) % 32 // 4 + 2:
+                        elif (col + 9) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4907,11 +4681,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 10) % 32 // 4 + 2:
+                        elif (col + 10) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4926,11 +4700,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 11) % 32 // 4 + 2:
+                        elif (col + 11) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4945,11 +4719,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 12) % 32 // 4 + 2:
+                        elif (col + 12) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4964,11 +4738,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 13) % 32 // 4 + 2:
+                        elif (col + 13) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -4983,11 +4757,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 14) % 32 // 4 + 2:
+                        elif (col + 14) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5002,11 +4776,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 15) % 32 // 4 + 2:
+                        elif (col + 15) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5021,11 +4795,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 16) % 32 // 4 + 2:
+                        elif (col + 16) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5040,11 +4814,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 17) % 32 // 4 + 2:
+                        elif (col + 17) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5059,11 +4833,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 18) % 32 // 4 + 2:
+                        elif (col + 18) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5078,11 +4852,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 19) % 32 // 4 + 2:
+                        elif (col + 19) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5097,11 +4871,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 20) % 32 // 4 + 2:
+                        elif (col + 20) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5116,11 +4890,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 21) % 32 // 4 + 2:
+                        elif (col + 21) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5135,11 +4909,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 22) % 32 // 4 + 2:
+                        elif (col + 22) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5154,11 +4928,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 23) % 32 // 4 + 2:
+                        elif (col + 23) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5173,11 +4947,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 24) % 32 // 4 + 2:
+                        elif (col + 24) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5192,11 +4966,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 25) % 32 // 4 + 2:
+                        elif (col + 25) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5211,11 +4985,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 26) % 32 // 4 + 2:
+                        elif (col + 26) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5230,11 +5004,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 27) % 32 // 4 + 2:
+                        elif (col + 27) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5249,11 +5023,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 28) % 32 // 4 + 2:
+                        elif (col + 28) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5268,11 +5042,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 29) % 32 // 4 + 2:
+                        elif (col + 29) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5287,11 +5061,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 30) % 32 // 4 + 2:
+                        elif (col + 30) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():
@@ -5306,11 +5080,11 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.65:
+                    if get_water() < 0.58:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
-                        elif stock > (col + 31) % 32 // 4 + 2:
+                        elif (col + 31) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
         if can_harvest():

@@ -64,7 +64,7 @@ def wait_for_rice(name, level):
     if get_entity_type() != Entities.Rice:
         return False
     if get_water() < {level}:
-        if num_items(Items.Water) > rank // 4 + 2:
+        if num_items(Items.Water) > rank // 4 + 3:
             use_item(Items.Water)
     while not can_harvest():
         if get_entity_type() != Entities.Rice:
@@ -74,21 +74,35 @@ def wait_for_rice(name, level):
     return harvest()'''
 
 
-def water(band, y, last_crop=False):
-    # 按列和行轮换八档取水优先级，另留两桶缓冲并发读取。
-    reserve = f'(col + {y}) % 32 // 4 + 2'
-    if last_crop:
-        return f'''if get_water() < 0.65:
+def water(band, y, replant=False):
+    # 复种越靠后，距第二次收割越近。末带只复种前缀，回访窗口从第 0 行起缩短。
+    rank = f'(col + {y}) % 32 // 4'
+    if band == 7 and replant:
+        level = 0.38
+        if y >= 7:
+            level = 0.58
+        elif y >= 4:
+            level = 0.49
+        # 其他机可能已用掉库存，单桶分支临取水前再读一次。
+        return f'''if get_water() < {level}:
     stock = num_items(Items.Water)
     if stock >= 64:
         use_item(Items.Water, 2)
-    elif stock > {reserve}:
+    elif {rank} + 4 < num_items(Items.Water):
         use_item(Items.Water)'''
-    condition = 'get_water() < 0.15' if band < 4 else 'get_water() < 0.3'
+    level = 0.15
+    if replant:
+        if band >= 4 and y >= 29:
+            level = 0.46
+        elif (band == 3 and y >= 23) or (band >= 4 and y >= 22):
+            level = 0.3
+    elif band >= 4 and y < 10:
+        level = 0.3
+    condition = f'get_water() < {level}'
     if band == 1:
         condition += ' and get_time() >= 20'
     return f'''if {condition}:
-    if num_items(Items.Water) > {reserve}:
+    if num_items(Items.Water) > {rank} + 3:
         use_item(Items.Water)'''
 
 
@@ -102,7 +116,7 @@ def sow(band, y, limit=None):
         dig += f'    if get_pos_z() <= -{limit}:\n        resume = {y}\n        break\n'
     dig += '    if not dig():\n        return\n'
     plant = 'plant(Entities.Rice)'
-    if band:
+    if band and (band != 7 or y < 10):
         plant = nest(plant, water(band, y))
     if limit is None:
         return dig + plant
@@ -126,11 +140,11 @@ else:
         return take + ('\n' + FINISH if final else '')
     plant = 'plant(Entities.Rice)'
     if replant_band:
-        plant += '\n' + water(replant_band, y, final)
-    ground = 'get_ground_type() == Grounds.Dry_Rice_Terrace'
+        plant += '\n' + water(replant_band, y, replant=True)
+    # 成熟稻米已形成干梯田。换带会引发坍塌，挖完仍须确认露出黏土。
+    second = 'dig()\n' + nest('get_ground_type() == Grounds.Clay', plant)
     if final:
-        ground = f'{y} < replant and ' + ground
-    second = nest(ground, 'dig()\n' + nest('get_ground_type() == Grounds.Clay', plant))
+        second = nest(f'{y} < replant and get_ground_type() == Grounds.Dry_Rice_Terrace', second)
     return take + '\n' + nest('picked', (FINISH + '\n' if final else '') + second)
 
 
@@ -169,7 +183,7 @@ def full_band(band, final=False):
         parts.append('''replant = 32
 remaining = 2000000 - num_items(Items.Rice) - 131072
 if remaining < 131072:
-    replant = min(32, max(0, remaining // 4096 + 4))''')
+    replant = min(32, max(0, remaining // 4096 + 3))''')
     parts.append(scan(range(SIZE), lambda y: collect(y, band, final)))
     parts.append(scan(range(SIZE), lambda y: collect(y, final=final)))
     return '\n'.join(parts)
