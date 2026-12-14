@@ -10,9 +10,9 @@
     "leaderboard/research/lb_rice/lb_rice.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "2c6286b1985b1c29b7a0c67bf7e7190f2f6cd1aa767386c6286b735465341efc",
+    "generator_sha256": "50dcebb0d1202ef1b606c91829edb59736bdf3775db6c67b7703efd04df3612a",
     "params_sha256": "8ec68cb01e6859c970804deccc79939c34355bed5ec7bd2a4cb87faafa3dc3ed",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "cd8c12a9450b0aa975d4739cfd4cbd6940dff938d145ca22312bfd9316d241c2"
+    "output_sha256": "8d4453e850d333dd5c089cedb66f00769bfc7604e82d83ba7667d99476cb1a11"
   }
 }

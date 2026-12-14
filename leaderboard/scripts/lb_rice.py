@@ -135,7 +135,7 @@ def rice_late(col):
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
+        if get_water() < 0.15:
             if num_items(Items.Water) > (col + 6) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
@@ -143,7 +143,7 @@ def rice_late(col):
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
+        if get_water() < 0.15:
             if num_items(Items.Water) > (col + 7) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
@@ -151,7 +151,7 @@ def rice_late(col):
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
+        if get_water() < 0.15:
             if num_items(Items.Water) > (col + 8) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
@@ -159,7 +159,7 @@ def rice_late(col):
         if not dig():
             return
     if plant(Entities.Rice):
-        if get_water() < 0.3:
+        if get_water() < 0.15:
             if num_items(Items.Water) > (col + 9) % 32 // 4 + 3:
                 use_item(Items.Water)
     move(North)
@@ -659,7 +659,7 @@ def rice_late(col):
         dig()
         if get_ground_type() == Grounds.Clay:
             plant(Entities.Rice)
-            if get_water() < 0.3:
+            if get_water() < 0.31:
                 if num_items(Items.Water) > (col + 26) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
@@ -671,7 +671,7 @@ def rice_late(col):
         dig()
         if get_ground_type() == Grounds.Clay:
             plant(Entities.Rice)
-            if get_water() < 0.3:
+            if get_water() < 0.33:
                 if num_items(Items.Water) > (col + 27) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
@@ -683,7 +683,7 @@ def rice_late(col):
         dig()
         if get_ground_type() == Grounds.Clay:
             plant(Entities.Rice)
-            if get_water() < 0.3:
+            if get_water() < 0.36:
                 if num_items(Items.Water) > (col + 28) % 32 // 4 + 3:
                     use_item(Items.Water)
     move(North)
@@ -4475,10 +4475,7 @@ def rice_worker(col):
                 return
         plant(Entities.Rice)
         move(North)
-        replant = 32
-        remaining = 2000000 - num_items(Items.Rice) - 131072
-        if remaining < 131072:
-            replant = min(32, max(0, remaining // 4096 + 3))
+        replant = 3
         if can_harvest():
             picked = harvest()
         else:
@@ -4491,7 +4488,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.38:
+                    if get_water() < 0.29:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4510,7 +4507,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.38:
+                    if get_water() < 0.29:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4529,13 +4526,15 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.38:
+                    if get_water() < 0.29:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
                         elif (col + 2) % 32 // 4 + 4 < num_items(Items.Water):
                             use_item(Items.Water)
         move(North)
+        remaining = 2000000 - num_items(Items.Rice) - 118784
+        replant = min(32, max(7, (remaining + 7680) // 4096))
         if can_harvest():
             picked = harvest()
         else:
@@ -4548,7 +4547,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.38:
+                    if get_water() < 0.29:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4567,7 +4566,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.49:
+                    if get_water() < 0.35:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4586,7 +4585,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.49:
+                    if get_water() < 0.35:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4605,7 +4604,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.49:
+                    if get_water() < 0.35:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4624,7 +4623,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4643,7 +4642,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4662,7 +4661,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4681,7 +4680,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4700,7 +4699,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4719,7 +4718,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4738,7 +4737,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4757,7 +4756,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4776,7 +4775,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4795,7 +4794,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4814,7 +4813,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4833,7 +4832,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4852,7 +4851,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4871,7 +4870,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4890,7 +4889,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4909,7 +4908,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4928,7 +4927,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4947,7 +4946,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4966,7 +4965,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -4985,7 +4984,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -5004,7 +5003,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -5023,7 +5022,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -5042,7 +5041,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -5061,7 +5060,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)
@@ -5080,7 +5079,7 @@ def rice_worker(col):
                 dig()
                 if get_ground_type() == Grounds.Clay:
                     plant(Entities.Rice)
-                    if get_water() < 0.58:
+                    if get_water() < 0.42:
                         stock = num_items(Items.Water)
                         if stock >= 64:
                             use_item(Items.Water, 2)

@@ -78,11 +78,11 @@ def water(band, y, replant=False):
     # 复种越靠后，距第二次收割越近。末带只复种前缀，回访窗口从第 0 行起缩短。
     rank = f'(col + {y}) % 32 // 4'
     if band == 7 and replant:
-        level = 0.38
+        level = 0.29
         if y >= 7:
-            level = 0.58
+            level = 0.42
         elif y >= 4:
-            level = 0.49
+            level = 0.35
         # 其他机可能已用掉库存，单桶分支临取水前再读一次。
         return f'''if get_water() < {level}:
     stock = num_items(Items.Water)
@@ -94,9 +94,11 @@ def water(band, y, replant=False):
     if replant:
         if band >= 4 and y >= 29:
             level = 0.46
+        elif band >= 4 and y >= 26:
+            level = (0.31, 0.33, 0.36)[y - 26]
         elif (band == 3 and y >= 23) or (band >= 4 and y >= 22):
             level = 0.3
-    elif band >= 4 and y < 10:
+    elif band >= 4 and (y < 6 or band == 7):
         level = 0.3
     condition = f'get_water() < {level}'
     if band == 1:
@@ -179,12 +181,19 @@ def overlap(band):
 
 def full_band(band, final=False):
     parts = [scan(range(SIZE), lambda y: sow(band, y))]
+    prefix = 0
     if final:
-        parts.append('''replant = 32
-remaining = 2000000 - num_items(Items.Rice) - 131072
-if remaining < 131072:
-    replant = min(32, max(0, remaining // 4096 + 3))''')
-    parts.append(scan(range(SIZE), lambda y: collect(y, band, final)))
+        # 各列收完前三行才读库存，快列会多复种。按全场剩余 29 行首茬估算缺口，另留 60 株余量。
+        # 慢列读到的库存已包含快列的收成，至少复种七行，避免全场少几株又要开一带。
+        prefix = 3
+        row_yield = SIZE * 128
+        first_crop = (SIZE - prefix) * row_yield
+        reserve = 60 * 128
+        parts.append(f'replant = {prefix}')
+        parts.append(scan(range(prefix), lambda y: collect(y, band, final)))
+        parts.append(f'''remaining = 2000000 - num_items(Items.Rice) - {first_crop}
+replant = min({SIZE}, max(7, (remaining + {reserve}) // {row_yield}))''')
+    parts.append(scan(range(prefix, SIZE), lambda y: collect(y, band, final)))
     parts.append(scan(range(SIZE), lambda y: collect(y, final=final)))
     return '\n'.join(parts)
 
