@@ -1,68 +1,71 @@
-# 仙人掌·单机（`lb_cactus_single`）
+# Cactus · Single-Drone (`lb_cactus_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-2026-12-09 **实机官方完整统计（`request_id=600`，`--max-leaderboard-runs 0`）**：**644/644 轮完整达标**，累计 **`7,208.767` 游戏秒**，均值 **`0:11.194`（`11.193738s`）**，SD `0.3114s`，范围 `10.180–12.267s`，墙钟 **`246.63s`（4m07s）**，零失败、`LogOutput.log` / `Player.log` / `output.txt` 全部零错误零警告。已刷新 Steam 公开榜为 **世界 `#5 / 633`（`0:11.194`）**（较原实机 `0:15.518 #20` 提速 **`-4.324s`**，与本地随机模拟 `0:11.174` 仅差 `+0.020s` 落在 95% 置信区间内）。[现行脚本](../../scripts/lb_cactus_single.py) · [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-在原版榜单的 8×8 初始场景直接翻地。首批种 47 株，次批种 45 株并复用首批的土。展开的比较和走位沿种植路线处理纯边及一部分接缝，将其余修补留到播种后，让末段植株边修边长。首批收割落点决定次批前七格的入场顺序，随后两条路径汇合。末段首批按肥、水、肥、肥施用，次批按水、肥、肥施用。每次浇四桶，每次施一份肥。湿株首次换出湿格时重算保守成熟时间。五株感染后的入库量为 `32×(47²+45²)−16×(47×3+45×2) = 131792`。[冻结方案与逐轮账](../../../.codex/tmp/cactus-single-w41/report.md)
+2026-12-09 **Live-Game Official Full Statistics (`request_id=600`, `--max-leaderboard-runs 0`)**: **644/644 rounds passed**, totaling **`7,208.767` game seconds**, mean **`0:11.194` (`11.193738s`)**, SD `0.3114s`, range `10.180–12.267s`, wall-clock **`246.63s` (4m07s)**, zero failures, zero errors and zero warnings across `LogOutput.log`, `Player.log`, and `output.txt`. Updated the Steam public leaderboard to **World `#5 / 633` (`0:11.194`)** (faster than the previous live record `0:15.518 #20` by **`-4.324s`**, and only `+0.020s` from the local random simulation mean `0:11.174`, well within its 95% confidence interval). [Current Script](../../scripts/lb_cactus_single.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-原生固定种子 1–200 配对中，`37f0417` 旧版均值 **12.538 秒**，新版 **11.114 秒**。新版在 200/200 对中领先，平均省 **1.424 秒**，配对 95% CI **[1.345, 1.504] 秒**。两组每轮分别收 **132,512** 和 **131,792** 株，均零失败、零警告、零丢输出。报告墙钟分别为 **3.92** 和 **5.02** 秒。按正式入口规范整理后，和冻结件相比只增加 2 tick 的入口判断，200 个种子的物理动作次数及计费逐轮一致。[固定种子对照](../../../.codex/tmp/cactus-single-w42/pairs.json) · [冻结件对照](../../../.codex/tmp/cactus-single-w42/frozen-comparison.json)
+Tills directly on the vanilla 8×8 leaderboard starting grid. Batch 1 plants 47 cacti; batch 2 plants 45 cacti reusing batch 1's tilled soil. Unrolled comparisons and movements resolve pure edges and part of the seams along the planting route, deferring the remaining repairs until after planting so tail plants grow while repairs run. Batch 1's harvest landing tile selects the entry order for batch 2's first seven tiles, after which both routes merge. At the tail, batch 1 applies fertilizer, water, fertilizer, fertilizer; batch 2 applies water, fertilizer, fertilizer (4 water units per watering, 1 fertilizer per application). When a wet plant is first swapped out of a wet tile, its conservative maturity time is recomputed. With five infected plants, total harvested yield is `32×(47²+45²)−16×(47×3+45×2) = 131792`. [Frozen Plan & Per-Round Accounting](../../../.codex/tmp/cactus-single-w41/report.md)
 
-正式验收以 `game_leaderboard_random` 自动抽样，**645/645** 轮各收 **131,792 Cactus**，累计 **7,207.178 游戏秒**，零失败、零警告、零丢输出。均值 **11.174 秒**，SD **0.310 秒**，95% 自适应置信区间 **[11.114, 11.234] 秒**，范围 **10.396–12.130 秒**。20 路 worker 的报告墙钟为 **13.48 秒**。最终脚本通过原生语法检查，AST **50,953 / 100,000** 节点。[正式随机报告](../../../.codex/tmp/cactus-single-w42/accept_7200s.json) · [逐轮产量](../../../.codex/tmp/cactus-single-w42/accept_7200s-rounds.jsonl) · [原生 AST](../../../.codex/tmp/cactus-single-w42/final-ast.json)
+In native fixed-seed 1–200 pairing, the old `37f0417` version averaged **12.538 s** vs. **11.114 s** for the new version. The new version won 200/200 pairs, saving **1.424 s** on average with paired 95% CI **[1.345, 1.504] s**. The two groups harvested **132,512** and **131,792** cacti per round respectively, both with zero failures, zero warnings, and zero dropped outputs; reported wall-clock times were **3.92** and **5.02** s. After formatting to the official entry convention, only a 2-tick entry check was added compared with the frozen artifact, with identical per-round physical action counts and charges across all 200 seeds. [Fixed-Seed Comparison](../../../.codex/tmp/cactus-single-w42/pairs.json) · [Frozen Artifact Comparison](../../../.codex/tmp/cactus-single-w42/frozen-comparison.json)
 
-## 淘汰与未采用方案
+Formal acceptance used `game_leaderboard_random` automatic sampling: **645/645** rounds each harvested **131,792 Cactus**, totaling **7,207.178 game seconds**, with zero failures, zero warnings, and zero dropped outputs. Mean **11.174 s**, SD **0.310 s**, 95% adaptive CI **[11.114, 11.234] s**, range **10.396–12.130 s**. Reported wall-clock time across 20 workers was **13.48 s**. The final script passed native syntax validation with **50,953 / 100,000** AST nodes. [Formal Random Report](../../../.codex/tmp/cactus-single-w42/accept_7200s.json) · [Per-Round Yields](../../../.codex/tmp/cactus-single-w42/accept_7200s-rounds.jsonl) · [Native AST](../../../.codex/tmp/cactus-single-w42/final-ast.json)
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+## Eliminated and Unused Approaches
+
+| Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 46／45 旧布局每批末株浇满水 | C# 固定种子 1–50 均值 12.674 秒，干种 12.562 秒 | 当时的尾修已覆盖成熟等待，浇水费和湿尾延后造成额外走位 | [旧版随机报告](../../../.codex/tmp/u9g-cactus-single/accept_7200s.json) |
-| 46＋45 最少边树、全局就近修补（Wave 38） | 各 200 种子离线账 15.437、13.340 秒 | 树形接缝拉长混合分量。全局查找的解释器费用吃掉少走的步数 | [Wave 38](../../../.codex/tmp/cactus-single-w38/report.md) |
-| 47＋44 干尾、在线选叶（Wave 39–40） | 干尾离线留出 11.386 秒。四组在线选叶比各自训练选出的固定方案慢 0.046–2.404 秒 | 干尾预算受动作数限制。留出可选叶改变了接缝、走位和分支费用 | [干尾和格局](../../../.codex/tmp/cactus-single-w39/report.md) · [选叶配对](../../../.codex/tmp/cactus-single-w40/report.md#A3--免费多余土格与在线选叶) |
-| 45＋46 两肥方案、64 格单遍（Wave 40） | 两肥版原生留出 11.301 秒，产量恰好 131,072。满田在线最优试验仍需 288.045 次走＋换 | 两肥版本已被 47＋45 超过。满田在线路线的物理动作已超预算 | [Wave 40](../../../.codex/tmp/cactus-single-w40/report.md) |
-| 47＋45 即时修补六肥、46＋45 大表、固定次批入口（Wave 41） | 六肥留出 11.311 秒，产量 131,072。大表留出 11.115 秒，训练及封存 11.157／11.172 秒，AST 83,295。47＋45 固定入口留出 11.162 秒 | 选用四组原生验过的 47＋45 五肥两水版，保留 720 株产量余量。动态入场同配方少约 0.003 秒 | [Wave 41 原生整轮对照](../../../.codex/tmp/cactus-single-w41/report.md) |
-| 满田Morton插入 | 三seed19.106118秒 | 取消选点扫描有收益，但完整偏序与交换仍多，由稀疏两轮替代 | [20261108_rejected_cactus_morton_v1.py](history/20261108_rejected_cactus_morton_v1.py) |
-| 按小值桶接入西南前沿 | 完整27.120秒、161swap | 未兑现60～90交换预算，运输与表维护较贵 | [20261108_rejected_cactus_bucket_frontier_v1.py](history/20261108_rejected_cactus_bucket_frontier_v1.py) |
-| Young交换依赖图重排 | 端点就绪版20.649秒、189move、166swap | 解释器约4.583秒，少巡航未覆盖规划成本 | [20261108_rejected_cactus_young_dag_v1.py](history/20261108_rejected_cactus_young_dag_v1.py) |
-| 增量逆序边消解 | 完整24.766秒、183swap、190move | 状态维护约8.162秒，没有降低足够的实际交换 | [20261108_rejected_cactus_local_edges_v1.py](history/20261108_rejected_cactus_local_edges_v1.py) |
-| 按行Young插入只检查收割起点成熟 | 部分seed仅连锁60株；补成熟保护后三seed21.900098秒 | 局部成熟不保证全组成熟；修正后也未优于父版 | [20261028_rejected_mature_insertion.py](history/20261028_rejected_mature_insertion.py) |
-| 放大世界做稀疏田、感染翻倍、环绕交换、未成熟重种 | 机制不成立 | 单机榜禁Expand升级，感染减半Cactus转Weird，swap不环绕且数字缓存未刷新 | 机制判定，无候选代码 |
-| 展开成标量代码（每格全局标量、无字典） | 同布局16.54→16.31秒（seed1） | 每格`insert_value`实测206个操作，展开后只省0.23秒，主要成本来自动作 | `.codex/tests/cactus-sparse/gen_single.py`，离线200seed验证排序零残留 |
-| 只做一次主交换、级联推迟到成熟等待 | 首轮种植8.37→6.22秒，离线200seed残留268处违约 | 级联抬高了已播东／北邻格的前驱值，重复破坏已排序边 | `.codex/tests/cactus-sparse/gen_single2.py` |
-| 奇偶分层种植（偶数格全先种，再种奇数格） | 模拟12.01秒，产量仅512（应为132640） | 四个邻居都已播种，局部单次比较无法恢复全部边约束 | 无候选归档 |
-| 按代价模型优化种植顺序 | 模型预估省0.7秒，C#四seed均值16.09秒对原版15.93秒 | 固定权重与原版扣费有出入 | `.codex/tests/cactus-sparse/opt_order.py` |
-| 重种换编号 | 未成熟重种编号不变；成熟重种每次约1.13秒 | `Cactus.OnFullyGrown` 才清除地块缓存；试验所需的成熟时间远高于一次相邻交换 | `.codex/tests/cactus-sparse/probe_reroll.py` |
+| Full watering on tail plants of each batch in old 46/45 layout | C# fixed seeds 1–50 mean 12.674 s vs. dry planting 12.562 s | Tail repair already covered the maturity wait at the time; watering cost and wet-tail deferral added extra moves | [Old Random Report](../../../.codex/tmp/u9g-cactus-single/accept_7200s.json) |
+| 46+45 min-edge tree, global nearest-repair (Wave 38) | Offline 200-seed accounting 15.437 s and 13.340 s respectively | Tree seams lengthen mixed components; interpreter cost of global lookup outweighs saved moves | [Wave 38](../../../.codex/tmp/cactus-single-w38/report.md) |
+| 47+44 dry tail, online leaf selection (Wave 39–40) | Dry tail offline holdout 11.386 s. Four online leaf-selection sets ran 0.046–2.404 s slower than their training-selected fixed plans | Dry-tail budget is action-limited; keeping optional leaves alters seams, routing, and branching overhead | [Dry Tail & Layouts](../../../.codex/tmp/cactus-single-w39/report.md) · [Leaf-Selection Pairing](../../../.codex/tmp/cactus-single-w40/report.md#A3--免费多余土格与在线选叶) |
+| 45+46 two-fertilizer plan, 64-tile single pass (Wave 40) | Two-fertilizer native holdout 11.301 s, yield exactly 131,072. Full-field online-optimal trial still needed 288.045 moves+swaps | Two-fertilizer version was surpassed by 47+45; full-field online physical actions exceed budget | [Wave 40](../../../.codex/tmp/cactus-single-w40/report.md) |
+| 47+45 immediate-repair 6-fertilizer, 46+45 large table, fixed batch-2 entry (Wave 41) | 6-fertilizer holdout 11.311 s, yield 131,072. Large-table holdout 11.115 s, train & sealed 11.157/11.172 s, AST 83,295. 47+45 fixed-entry holdout 11.162 s | Selected the 4-set natively verified 47+45 5-fertilizer 2-water variant, retaining a 720-cactus yield margin; dynamic entry saves ~0.003 s with the same recipe | [Wave 41 Native Full-Run Comparison](../../../.codex/tmp/cactus-single-w41/report.md) |
+| Full-field Morton insertion | 3 seeds 19.106118 s | Eliminating target selection scans helps, but full partial-order maintenance and swaps remain high; replaced by sparse two-round design | [20261108_rejected_cactus_morton_v1.py](history/20261108_rejected_cactus_morton_v1.py) |
+| Small-value buckets feeding southwest frontier | Full 27.120 s, 161 swaps | Failed to realize the 60–90 swap budget; transport and table maintenance too costly | [20261108_rejected_cactus_bucket_frontier_v1.py](history/20261108_rejected_cactus_bucket_frontier_v1.py) |
+| Young-swap dependency DAG reordering | Endpoint-ready variant 20.649 s, 189 moves, 166 swaps | ~4.583 s interpreter cost; fewer cruises did not offset planning overhead | [20261108_rejected_cactus_young_dag_v1.py](history/20261108_rejected_cactus_young_dag_v1.py) |
+| Incremental inverted-edge resolution | Full 24.766 s, 183 swaps, 190 moves | ~8.162 s state maintenance did not cut enough actual swaps | [20261108_rejected_cactus_local_edges_v1.py](history/20261108_rejected_cactus_local_edges_v1.py) |
+| Row-wise Young insertion checking maturity only at harvest start tile | Some seeds chained only 60 cacti; adding maturity guard gave 21.900098 s over 3 seeds | Local maturity does not guarantee full-component maturity; fixed version still did not beat parent | [20261028_rejected_mature_insertion.py](history/20261028_rejected_mature_insertion.py) |
+| Expanding world for sparse field, infection doubling, wrap-around swaps, immature replanting | Mechanism invalid | Single-drone board bans Expand upgrades; infection halves Cactus into Weird Substance; `swap` does not wrap and size cache does not refresh | Mechanism check, no candidate code |
+| Unrolling into scalar code (per-tile global scalars, no dicts) | Same layout 16.54→16.31 s (seed 1) | `insert_value` measured 206 ops/tile; unrolling saved only 0.23 s since primary cost is physical actions | `.codex/tests/cactus-sparse/gen_single.py`; offline 200-seed verified zero residual inversions |
+| Single primary swap only, deferring cascades to maturity wait | Round 1 planting 8.37→6.22 s; offline 200-seed left 268 violations | Cascades raised predecessor values of already-planted east/north neighbors, repeatedly breaking sorted edges | `.codex/tests/cactus-sparse/gen_single2.py` |
+| Parity-layered planting (all even tiles first, then odd tiles) | Sim 12.01 s, yield only 512 (expected 132640) | All four neighbors are already planted; single local comparison cannot restore all edge constraints | Not archived |
+| Optimizing planting order via cost model | Model predicted 0.7 s saving; C# 4-seed mean 16.09 s vs. original 15.93 s | Fixed weights diverged from vanilla tick charging | `.codex/tests/cactus-sparse/opt_order.py` |
+| Replanting to reroll sizes | Immature replant keeps size unchanged; mature replant costs ~1.13 s each | Only `Cactus.OnFullyGrown` clears the tile cache; maturity wait per trial vastly exceeds an adjacent swap | `.codex/tests/cactus-sparse/probe_reroll.py` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by first commit date; archives contain the corresponding source code. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without category are labeled "Version Note" and are not treated as formal local results.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-22 | 未记录 | 初步更新部分打榜脚本 | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
-| 2026-04-24 | 未记录 | 改进单机仙人掌成盘策略 | [20260424_v03_6e11b25c.py](history/20260424_v03_6e11b25c.py) |
-| 2026-05-01 | 未记录 | 测试榜单候选方向 | [20260501_v04_0235ef56.py](history/20260501_v04_0235ef56.py) |
-| 2026-05-31 | 版本注记 21.199s | 调整：收敛 leaderboard 脚本真源 | [20260531_v05_21.199s_0224fb21.py](history/20260531_v05_21.199s_0224fb21.py) |
-| 2026-10-29 | 0:20.308（2026-10-28，官方完整355轮，request179）。 | 单机仙人掌采用反对角线插入与成熟收口 | [20261029_v06_20.308s_7b994a31.py](history/20261029_v06_20.308s_7b994a31.py) |
-| 2026-10-30 | 0:20.056（2026-10-30，官方完整359轮，request216）。 | 单机仙人掌环绕选点完成20.056秒打榜 | [20261030_v07_20.056s_6f9000de.py](history/20261030_v07_20.056s_6f9000de.py) |
-| 2026-11-09 | 未取得（Morton顺序西南插入；本地完整目标已验证）。 | 迁入炸药差集推理与仙人掌局部巡航并记录结构筛选 | [20261109_v08_4f99c999.py](history/20261109_v08_4f99c999.py) |
-| 2026-11-09 | 实机 0:15.518（465 轮，request454）；C# 原版随机 0:15.501（480 轮，累计 7440.4 游戏秒）。 | 47／44 稀疏连通两轮，按西南前驱插入排序，末株后等 1 秒。 | [20261109_v09_15.518s_bb379e4b.py](history/20261109_v09_15.518s_bb379e4b.py) |
-| 2026-12-04 | 模拟 0:12.465（600 轮游戏随机） | 46＋45 干种，纯边随播比较，混合分量尾修覆盖成熟等待 | [v10 归档](history/20261204_v10_12.465s_37f0417.py) |
-| 2026-12-09 | **实机 `#5` 0:11.194**（644 轮，request 600）；模拟 **0:11.174**（645 轮游戏随机） | 47＋45 部分延后修补、五肥两水及按落点选次批入口 | [现行实现](../../scripts/lb_cactus_single.py) |
+| 2026-04-18 | Unrecorded | Imported TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-22 | Unrecorded | Initial update of selected leaderboard scripts | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
+| 2026-04-24 | Unrecorded | Improved single-drone cactus board-clearing strategy | [20260424_v03_6e11b25c.py](history/20260424_v03_6e11b25c.py) |
+| 2026-05-01 | Unrecorded | Tested leaderboard candidate directions | [20260501_v04_0235ef56.py](history/20260501_v04_0235ef56.py) |
+| 2026-05-31 | Version Note 21.199s | Refactor: consolidated leaderboard script sources of truth | [20260531_v05_21.199s_0224fb21.py](history/20260531_v05_21.199s_0224fb21.py) |
+| 2026-10-29 | 0:20.308 (2026-10-28, official full 355 rounds, request179). | Anti-diagonal insertion and maturity-gated closing for single-drone cactus | [20261029_v06_20.308s_7b994a31.py](history/20261029_v06_20.308s_7b994a31.py) |
+| 2026-10-30 | 0:20.056 (2026-10-30, official full 359 rounds, request216). | Wrap-around target selection completed 20.056 s official run | [20261030_v07_20.056s_6f9000de.py](history/20261030_v07_20.056s_6f9000de.py) |
+| 2026-11-09 | Not obtained (Morton-order SW insertion; local full target verified). | Integrated minesweeper difference reasoning and cactus local cruising; documented structural screening | [20261109_v08_4f99c999.py](history/20261109_v08_4f99c999.py) |
+| 2026-11-09 | Live 0:15.518 (465 rounds, request454); C# vanilla random 0:15.501 (480 rounds, 7440.4 game seconds). | 47/44 sparse connected two-round layout, SW-predecessor insertion sort, 1 s wait after final plant. | [20261109_v09_15.518s_bb379e4b.py](history/20261109_v09_15.518s_bb379e4b.py) |
+| 2026-12-04 | Sim 0:12.465 (600 rounds game random) | 46+45 dry planting, inline compare on pure edges, mixed-component tail repair covering maturity wait | [v10 Archive](history/20261204_v10_12.465s_37f0417.py) |
+| 2026-12-09 | **Live `#5` 0:11.194** (644 rounds, request 600); Sim **0:11.174** (645 rounds game random) | 47+45 partially deferred repair, 5-fertilizer 2-water, and landing-tile-selected batch-2 entry | [Current Implementation](../../scripts/lb_cactus_single.py) |
 
-v10 的 46＋45 干种版借鉴 `u9g/the-farmer-was-replaced@18e47e6` 的纯边与尾修时钟，合计收 132,512 株。固定种子 1–50 相对旧 47＋44 版从 15.462 秒降到 12.562 秒，同布局版湿尾为 12.674 秒。正式随机样本累计 7,479.217 游戏秒，95% CI [12.426, 12.505] 秒，墙钟 54.20 秒。[v10 本地验收](../../../.codex/tmp/u9g-cactus-single/accept_7200s.json)
+The v10 46+45 dry-planting version borrowed pure edges and the tail-repair clock from `u9g/the-farmer-was-replaced@18e47e6`, harvesting 132,512 cacti total. On fixed seeds 1–50 it dropped from 15.462 s (old 47+44) to 12.562 s, while the wet-tail variant on the same layout ran 12.674 s. Formal random sampling totaled 7,479.217 game seconds, 95% CI [12.426, 12.505] s, wall-clock 54.20 s. [v10 Local Acceptance](../../../.codex/tmp/u9g-cactus-single/accept_7200s.json)
 
-47／44 版另外三 seed 完整轮分别为 16.52404563、15.78297141、15.50033604 秒，均值 15.93578436 秒。2026-11-13 以源码 SHA256 `e8027520c65b561ec4e16d4cf015c63871ba5673c9114f8f9230f98f8f18125c` 为基线，用 seed 0、1、123 对账两种固定代码展开。
+Three additional full-round seeds of the 47/44 version ran 16.52404563, 15.78297141, and 15.50033604 s (mean 15.93578436 s). On 2026-11-13, using source SHA256 `e8027520c65b561ec4e16d4cf015c63871ba5673c9114f8f9230f98f8f18125c` as baseline, two fixed code-unrolling variants were reconciled on seeds 0, 1, and 123:
 
-| 本地版本 | seed 0 游戏秒 | seed 1 游戏秒 | seed 123 游戏秒 | 均值游戏秒 | 每轮省 tick |
+| Local Version | seed 0 game s | seed 1 game s | seed 123 game s | Mean game s | Ticks saved/round |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 冻结原版 | 15.90132600 | 16.52404563 | 15.78675744 | 16.07070969 | 0 |
-| 展开两批，消除轮次分支 | 15.87103776 | 16.49375739 | 15.75646920 | 16.04042145 | 184 |
-| 另展开固定坐标，删除无引用布局表 | 15.84009108 | 16.46281071 | 15.72552252 | 16.00947477 | 372 |
+| Frozen baseline | 15.90132600 | 16.52404563 | 15.78675744 | 16.07070969 | 0 |
+| Unroll 2 batches, eliminate round branches | 15.87103776 | 16.49375739 | 15.75646920 | 16.04042145 | 184 |
+| Also unroll fixed coordinates, drop unused layout tables | 15.84009108 | 16.46281071 | 15.72552252 | 16.00947477 | 372 |
 
-展开版的物理动作以及非时间观测的顺序、参数和返回值均与原版一致。原版 seed 1 的成熟轮询占解释器费用 11,890／17,724 tick。原型、轨迹及逐项费用核对在 `.codex/tests/tick-optimizer-cactus-20261113/`。
-## 下一步优化方向
+The unrolled variants matched the baseline in sequence, arguments, and return values for all physical actions and non-time observations. On baseline seed 1, maturity polling accounted for 11,890 / 17,724 ticks of interpreter cost. Prototypes, traces, and itemized cost audits are in `.codex/tests/tick-optimizer-cactus-20261113/`.
 
-- 联合减少跨分量移动和接缝交换。47＋45 在 Wave 41 原生留出组平均走＋换为 182.800 次。按该组水肥、解释器和等待费用，追平 10.545 秒需要降到约 164.147 次。[动作预算](../../../.codex/tmp/cactus-single-w41/report.md)
-- 64 株单收可达到 131,072 株。现有单遍在线试验距离动作下界仍远。若继续筛选这个方向，按播种时实际揭晓的编号建模，给移动、交换和等熟一起计价。[满田在线对照](../../../.codex/tmp/cactus-single-w40/report.md)
+## Next Optimization Directions
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+- Jointly reduce cross-component movement and seam swaps. On the Wave 41 native holdout set, 47+45 averaged 182.800 moves+swaps. Given that set's water/fertilizer, interpreter, and wait costs, matching 10.545 s requires cutting this to roughly 164.147. [Action Budget](../../../.codex/tmp/cactus-single-w41/report.md)
+- A single 64-cactus harvest reaches 131,072 cacti, though existing single-pass online trials remain far from the action lower bound. If screening this direction further, model sizes as revealed at planting time and price movement, swaps, and maturity wait together. [Full-Field Online Comparison](../../../.codex/tmp/cactus-single-w40/report.md)
+
+Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.

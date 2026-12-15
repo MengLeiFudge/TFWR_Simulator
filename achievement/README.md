@@ -1,180 +1,182 @@
-# 成就脚本
+# Achievement Scripts
 
-成就入口按单文件运行，最多运行 300 游戏秒，完成即返回。唯一例外是「循环导入」，须将 [入口](circular_import.py)、[模块 A](circular_import_a.py) 和 [模块 B](circular_import_b.py) 放在同一游戏工作区。常规资源累计和排行榜提交沿用现有入口。
+English | [简体中文](README.zh-CN.md)
 
-## 成就与运行时间
+Achievement entrypoints run as single files for up to 300 game seconds and return as soon as completed. The sole exception is "Circular Import", which requires placing the [entrypoint](circular_import.py), [module A](circular_import_a.py), and [module B](circular_import_b.py) in the same game workspace. Routine resource accumulation and leaderboard submissions reuse existing entrypoints.
 
-官方名称来自[Steam简体中文成就页](https://steamcommunity.com/achievements/2060160?l=schinese)，[原始schema](../references/achievements/steam-schinese.json)保留API ID、来源及抓取时间。下表时间来自全科技、物料充足、seed 0／1／2 的 C# 本地模拟。随机成就的时间随种子变化，Steam 解锁状态以游戏为准。
+## Achievements and Runtime
 
-| Steam 成就中文名 | 脚本 | 预计游戏时间 | 完成条件 / 注意事项 |
+Official names are taken from the [Steam Simplified Chinese achievements page](https://steamcommunity.com/achievements/2060160?l=schinese) (translated into English below), and the [raw schema](../references/achievements/steam-schinese.json) preserves the API IDs, source URL, and fetch timestamp. The timings below come from C# local simulations with full unlocks, ample materials, and seeds 0 / 1 / 2. Timings for randomized achievements vary by seed, and actual Steam unlock status is governed by the live game.
+
+| Steam Achievement | Script | Est. Game Time | Completion Condition / Notes |
 | --- | --- | ---: | --- |
-| 杂技高手、杂技大师 | [acrobatics.py](acrobatics.py) | 约32.3秒 | 32机完成1000次翻转，兼得首次翻转。 |
-| 手感不错 | [pet_piggy.py](pet_piggy.py) | 约1.0秒 | 执行抚摸小猪。 |
-| 错误 | [cause_runtime_error.py](cause_runtime_error.py) | <1秒 | 预期除零错误。 |
-| 无限循环 | [infinite_loop.py](infinite_loop.py) | 约1.0秒 | 进入字面量while True后主动退出，无需手动停机。 |
-| 时装秀 | [fashion_show.py](fashion_show.py) | 约2.2秒 | 5台无人机同时戴不同普通帽子。 |
-| 巨型南瓜 | [giant_pumpkin.py](giant_pumpkin.py) | 13.0–14.5秒 | 整田32×32合并后只收获一次。 |
-| 你搞错了 | [wrong_order.py](wrong_order.py) | 4.8–5.7秒 | 成熟3×3仙人掌按行列降序。 |
-| 泥泞农场 | [mud_farm.py](mud_farm.py) | 约4.3秒 | 32机同时补水；需要4096份水。 |
-| 妙手回春 | [healer.py](healer.py) | <1秒 | 肥料感染胡萝卜，再用怪异物质治愈。 |
-| 循环导入 | [circular_import.py](circular_import.py) | <1秒 | 依赖同目录 circular_import_a.py、circular_import_b.py。 |
-| 高阶编程 | [higher_order_programming.py](higher_order_programming.py) | <1秒 | 把函数作为参数传递。 |
-| 栈溢出 | [stack_overflow.py](stack_overflow.py) | <1秒 | 预期递归溢出。 |
-| 梯田 | [rice_terrace.py](rice_terrace.py) | 约2.1秒 | 3×3田只种不收，整田同时覆盖水稻。 |
-| 放置、建造者、大建造者、毕加索 | [block_builder.py](block_builder.py) | 约47.0秒 | 16机累计放置10000块彩色块，逐块挖回。 |
-| 摩天大楼 | [reach_height.py](reach_height.py) | 约5.7秒 | 9机垫高3×3田到+150；需要1350份建材。 |
-| 探矿者 | [prospector.py](prospector.py) | 约1.8秒 | 实际支付铁勘探1000次。 |
-| 彩色金字塔 | [power_pyramids_color.py](power_pyramids_color.py) | 6.0–7.3秒 | 拆净最小原生5×5塔，再用35块彩色块重建。 |
-| 蘑菇挤不下 | [push_mushroom_blocked.py](push_mushroom_blocked.py) | 6.0–13.3秒 | 刻意制造一次受阻推蘑菇。 |
-| 牵线搭桥 | [mushroom_matchmaker.py](mushroom_matchmaker.py) | 150.5–236.9秒 | 实际配对比例严格超过95%，回收子机。 |
-| 远距离友谊 | [mushroom_cross_stratum.py](mushroom_cross_stratum.py) | 22.5–228.9秒 | 原生不同地层的同色蘑菇相遇。 |
-| 炸药排除、炸药排除专家 | [dynamite_expert.py](dynamite_expert.py) | 63.2–239.2秒 | 32×32、深度≤-600，完整解盘；无确定安全格则换田。 |
-| 不安全的代码 | [mining_helmet_unsafe.py](mining_helmet_unsafe.py) | <1秒 | 戴非采矿帽挖掘。 |
-| 坏掉的锄头 | [till_rock.py](till_rock.py) | 1.0–1.2秒 | 对岩石使用耕作。 |
-| 宝藏猎人 | [treasure_hunter.py](treasure_hunter.py) | 20.9–70.2秒 | 覆盖32×32农场的迷宫，找到并收获宝藏。 |
-| 金字塔、埃及学家、大金字塔 | [pyramids.py](pyramids.py) | 持续运行 | 地下寻塔测界并用建材修补金字塔，覆盖累计 200 座与 29×29 大金字塔成就。 |
-| 藏宝图、大宝藏、藏宝图大师 | [treasure_map.py](treasure_map.py) | 持续运行 | 去环寻路并挖掘藏宝图，覆盖单张无重复与累计 200 张成就。 |
+| Acrobat, Master Acrobat | [acrobatics.py](acrobatics.py) | ~32.3s | 32 drones perform 1,000 flips, also earning the first-flip achievement. |
+| Good Boy | [pet_piggy.py](pet_piggy.py) | ~1.0s | Pets the piggy. |
+| Error | [cause_runtime_error.py](cause_runtime_error.py) | <1s | Triggers an intentional division-by-zero error. |
+| Infinite Loop | [infinite_loop.py](infinite_loop.py) | ~1.0s | Enters a literal `while True` loop and exits cleanly via `break`, requiring no manual stop. |
+| Fashion Show | [fashion_show.py](fashion_show.py) | ~2.2s | 5 drones simultaneously wear 5 different normal hats. |
+| Giant Pumpkin | [giant_pumpkin.py](giant_pumpkin.py) | 13.0–14.5s | Merges the full 32×32 farm and harvests once. |
+| Wrong Order | [wrong_order.py](wrong_order.py) | 4.8–5.7s | Sorts mature 3×3 cacti in descending order by row and column. |
+| Mud Farm | [mud_farm.py](mud_farm.py) | ~4.3s | 32 drones water simultaneously; requires 4,096 Water. |
+| Healer | [healer.py](healer.py) | <1s | Infects a carrot with Fertilizer, then cures it with Weird Substance. |
+| Circular Import | [circular_import.py](circular_import.py) | <1s | Depends on `circular_import_a.py` and `circular_import_b.py` in the same directory. |
+| Higher-Order Programming | [higher_order_programming.py](higher_order_programming.py) | <1s | Passes a function as an argument to another function. |
+| Stack Overflow | [stack_overflow.py](stack_overflow.py) | <1s | Triggers an intentional recursion overflow. |
+| Rice Terrace | [rice_terrace.py](rice_terrace.py) | ~2.1s | Plants a 3×3 farm without harvesting until the entire farm is covered in rice. |
+| Place, Builder, Big Builder, Picasso | [block_builder.py](block_builder.py) | ~47.0s | 16 drones place 10,000 colored blocks cumulatively and mine them back one by one. |
+| Skyscraper | [reach_height.py](reach_height.py) | ~5.7s | 9 drones stack a 3×3 farm up to +150; requires 1,350 blocks. |
+| Prospector | [prospector.py](prospector.py) | ~1.8s | Actually spends Iron to prospect 1,000 times. |
+| Colorful Pyramid | [power_pyramids_color.py](power_pyramids_color.py) | 6.0–7.3s | Fully dismantles the smallest native 5×5 pyramid and rebuilds it with 35 colored blocks. |
+| Mushroom Blocked | [push_mushroom_blocked.py](push_mushroom_blocked.py) | 6.0–13.3s | Deliberately performs one blocked mushroom push. |
+| Matchmaker | [mushroom_matchmaker.py](mushroom_matchmaker.py) | 150.5–236.9s | Achieves an actual pairing ratio strictly above 95% and reclaims child drones. |
+| Long-Distance Friendship | [mushroom_cross_stratum.py](mushroom_cross_stratum.py) | 22.5–228.9s | Pairs same-colored mushrooms originating from different strata. |
+| Dynamite Disarm, Dynamite Expert | [dynamite_expert.py](dynamite_expert.py) | 63.2–239.2s | 32×32 farm at depth ≤ -600, full board solve; switches farms if no guaranteed safe tile remains. |
+| Unsafe Code | [mining_helmet_unsafe.py](mining_helmet_unsafe.py) | <1s | Mines while wearing a non-mining hat. |
+| Broken Hoe | [till_rock.py](till_rock.py) | 1.0–1.2s | Calls `till()` on rock. |
+| Treasure Hunter | [treasure_hunter.py](treasure_hunter.py) | 20.9–70.2s | Solves a maze covering the full 32×32 farm to find and harvest the treasure. |
+| Pyramid, Egyptologist, Great Pyramid | [pyramids.py](pyramids.py) | Continuous | Locates pyramids underground, measures their bounds, and repairs them with blocks; covers 200 cumulative pyramids and the 29×29 Great Pyramid. |
+| Treasure Map, Big Treasure, Treasure Map Master | [treasure_map.py](treasure_map.py) | Continuous | Finds loop-free paths and digs treasure maps; covers single no-revisit maps and 200 cumulative maps. |
 
-原生金字塔最小底边5、有效体积35。彩色塔使用6格田中的5格原生塔；小于等于5格的田不会生成塔，不能用人造3格塔替代。
+The smallest native pyramid has base 5 and effective volume 35. Colorful Pyramid uses a 5-wide native pyramid inside a 6-tile farm; farms of size ≤ 5 do not spawn pyramids, and an artificial 3-wide pyramid cannot be used as a substitute.
 
-## 可以复用的成就
+## Reusable Achievements
 
-111项中，35项由26个专用入口处理，70项复用功能流程，2项复用排行榜，4项手动完成。逐项分类见[完整映射](#完整成就映射)。
+Out of 111 achievements, 35 are handled by 26 dedicated entrypoints, 70 reuse resource-farming workflows, 2 reuse leaderboards, and 4 are completed manually. See the [full mapping](#full-achievement-mapping) for an item-by-item classification.
 
-| 成就或类型 | 复用入口 | 时间与边界 |
+| Achievement or Group | Reused Entrypoint | Timing & Boundaries |
 | --- | --- | --- |
-| 采矿大师 | [ores.py](../resource_farming/ores.py) | 爆破钻深钻窗口约49秒内净增超100万建材，60秒约147万。 |
-| 各资源专业户、大亨、矿工、大矿工与大师 | [常规产出表](../resource_farming/README.md#当前产出速率)中的对应资源入口 | 按实际收获累计；时间受已有进度、初始化和批量结算影响，不能一律标成5分钟。 |
-| 恐龙、长龙、长度很重要、恐龙大师 | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) | 当前seed1完整周期约684游戏秒，结算3348.89万骨头；属于常规生产，不受专用入口的5分钟限制。 |
-| 迷宫、循环利用 | [gold_maze.py](../resource_farming/gold_maze.py) | 整田大迷宫开局分散探图并互斥分区复用到 301 次自动收宫。 |
-| 深层采矿、坚持不懈的矿工、不知疲倦的矿工、爆破大师 | [ores.py](../resource_farming/ores.py) | 连续深入地下；绝对深度与累计深度分别判定，不能用建材数量替代。 |
-| 巨型农场、蜂群、各首次种植、时尚达人、Hello World | 对应多机、种植或换帽的常规入口 | 已包含正常触发动作，不另建重复入口。 |
-| 农业竞争、全自动化 | [排行榜目录](../leaderboard/scripts/README.md) | 必须真实提交对应排行榜；本地模拟不触发公开排名。 |
-| 蒸蒸日上、大型农场、然后呢？ | 科技树 | 分别对应扩张、最大农场和全部解锁。 |
-| 混沌编程 | 游戏工作区 | 手动打开20个代码窗口。 |
+| Block Master | [ores.py](../resource_farming/ores.py) | Deep-drilling with the explosive drill nets over 1,000,000 blocks within ~49s, and ~1,470,000 blocks in 60s. |
+| Resource Farmer, Big Farmer, Miner, Big Miner, and Master tiers | Corresponding resource entrypoints in the [production rate table](../resource_farming/README.md) | Accumulated from actual harvests; completion time depends on existing progress, initialization, and batch settlement, so a flat 5-minute figure does not apply. |
+| Dinosaur, Long Dinosaur, Size Matters, Dino Master | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) | Current seed 1 full cycle takes ~684 game seconds and settles 33.4889M bones; this is routine production and is not subject to the 5-minute dedicated-entrypoint limit. |
+| Maze, Recycling | [gold_maze.py](../resource_farming/gold_maze.py) | Pre-disperses drones across a full-farm maze with mutually exclusive sectors and auto-harvests after 301 reuses. |
+| Deep Mining, Persistent Miner, Tireless Miner, Blast Master | [ores.py](../resource_farming/ores.py) | Continuous deep mining; absolute depth and cumulative depth are tracked separately and cannot be substituted with block counts. |
+| Multiple Drones, Swarm, first-plant achievements, Fashionista, Hello World | Corresponding multi-drone, planting, or hat-switching routine entrypoints | Already perform the required trigger actions; no duplicate entrypoints are maintained. |
+| Competitive Farming, Full Automation | [Leaderboard scripts directory](../leaderboard/scripts/README.md) | Requires an actual live submission to the corresponding leaderboard; local simulation does not trigger public rankings. |
+| Expanding, Big Farm, What Now? | Tech tree | Correspond to expanding the farm, reaching max farm size, and unlocking everything. |
+| Chaos | Game workspace | Manually open 20 code windows. |
 
-## 运行与验证
+## Running and Verification
 
-- 全科技含DLC、材料充足，独立启动只留主机。多数入口清田或改尺寸；最小可指定田边3，结束时游戏可能恢复尺寸，应核完成前状态。
-- `dynamite_expert.py` 用爆破钻头下探，开盘后由子机分区推理并开挖确定安全的格子。复验使用 `--preset all --item Dynamite=2000 --seconds 300`，三个种子均完整解盘，退出时仅剩主机。
-- 截止时间贯穿派机、挖掘、解盘和回收。已有72次本地对照中22入口正常结束，2入口按预期报除零／栈溢出，均小于300游戏秒且结束仅主机。预期错误不作生产效率证明。
-- 无限循环用字面量`while True`触发后主动break；特殊条件及已有证据归[速率与成就条件](../docs/script-rate-validation.md#成就条件)，建材实际窗口及request491实机证据归[建材说明](../docs/block-mining.md#采矿大师的窗口)。
-- 新源码或依赖变化重新做有界模拟，保存版本、场景、seed、实际时长与停止原因。真实存档不新增文件，临时入口按项目[存档约束](../AGENTS.md#存档与部署)处理。
+- Assumes full unlocks including DLC, ample materials, and a fresh standalone launch with only the main drone. Most entrypoints clear the farm or resize it; the minimum configurable world size is 3, and the game may restore world size upon exit, so verify state prior to completion.
+- `dynamite_expert.py` descends with the explosive drill, then dispatches child drones to partition, deduce, and excavate guaranteed safe tiles. Re-verification used `--preset all --item Dynamite=2000 --seconds 300`; all three seeds achieved a full solve and exited with only the main drone remaining.
+- Deadlines are enforced across drone dispatch, mining, board solving, and cleanup. Across 72 local benchmark runs, 22 entrypoints exited normally and 2 raised the expected division-by-zero / stack-overflow errors, all in under 300 game seconds with only the main drone left on exit. Intentional errors are not used as production-efficiency evidence.
+- Infinite Loop triggers using a literal `while True` and then exits via `break`. Special conditions and recorded evidence are documented in [rate and achievement conditions](../docs/script-rate-validation.md#成就条件), and the actual block-mining window plus `request491` live-game evidence are in [block mining notes](../docs/block-mining.md#采矿大师的窗口).
+- Whenever new source code or dependencies change, re-run bounded simulations and record the version, scenario, seed, actual duration, and stop reason. Never add files to the real save directory; temporary entrypoints follow the project [save constraints](../AGENTS.md#存档与部署).
 
-## 完整成就映射
+## Full Achievement Mapping
 
-官方名称与说明保持schema原文；分类和入口是本项目维护的执行说明。此表承接原成就审计的111项映射，分类变化直接改本表。专用入口的时间见上表；累计型不承诺固定完成时长。
+Official names and descriptions are translated directly from the raw schema (see `steam-schinese.json` for the original Simplified Chinese strings and API IDs); categories and entrypoints are maintained by this project. This table inherits the full 111-item achievement audit—update this table directly whenever a classification changes. Dedicated entrypoint runtimes are listed above; cumulative achievements do not guarantee a fixed completion duration.
 
-| 官方成就 | 说明 | 类别 | 入口／操作 |
+| Official Achievement | Description | Category | Entrypoint / Action |
 | --- | --- | --- | --- |
-| 杂技高手 | 来个后空翻。 | 专用 | [acrobatics.py](acrobatics.py) |
-| 手感不错 | 抚摸小猪。 | 专用 | [pet_piggy.py](pet_piggy.py) |
-| 杂技大师 | 来 1000 个后空翻。 | 专用 | [acrobatics.py](acrobatics.py) |
-| Hello World | 运行你的第一个程序。 | 常规复用 | 任意游戏脚本 |
-| 错误 | 造成一个运行时错误。 | 专用 | [cause_runtime_error.py](cause_runtime_error.py) |
-| 无限循环 | 创建一个无限循环。 | 专用 | [infinite_loop.py](infinite_loop.py) |
-| 时尚达人 | 装备一顶新帽子。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 灌木丛 | 种植一丛灌木。 | 常规复用 | [gold_maze.py](../resource_farming/gold_maze.py) |
-| 胡萝卜 | 种植胡萝卜。 | 常规复用 | [carrot.py](../resource_farming/carrot.py) |
-| 树木 | 种植一棵树。 | 常规复用 | [wood.py](../resource_farming/wood.py) |
-| 向日葵 | 种植一棵向日葵。 | 常规复用 | [power_sunflower.py](../resource_farming/power_sunflower.py) |
-| 仙人掌 | 种植一棵仙人掌。 | 常规复用 | [cactus.py](../resource_farming/cactus.py) |
-| 迷宫 | 生成一座迷宫。 | 常规复用 | [gold_maze.py](../resource_farming/gold_maze.py) |
-| 恐龙 | 装备恐龙帽。 | 常规复用 | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
-| 南瓜 | 种植一棵南瓜。 | 常规复用 | [pumpkin.py](../resource_farming/pumpkin.py) |
-| 然后呢？ | 解锁所有内容。 | 手动 | 科技树：全部解锁 |
-| 巨型农场 | 使用多架无人机。 | 常规复用 | [hay.py](../resource_farming/hay.py) |
-| 蜂群 | 同时使用 32 架无人机。 | 常规复用 | [hay.py](../resource_farming/hay.py) |
-| 蒸蒸日上 | 扩张农场。 | 手动 | 科技树：扩张 |
-| 大型农场 | 农场达到最大规模。 | 手动 | 科技树：最大扩张 |
-| 巨型南瓜 | 收获一颗 32x32 的南瓜。 | 专用 | [giant_pumpkin.py](giant_pumpkin.py) |
-| 时装秀 | 为 5 架无人机装备 5 顶不同的帽子。 | 专用 | [fashion_show.py](fashion_show.py) |
-| 长龙 | 让一个恐龙填满整个农场。 | 常规复用 | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
-| 长度很重要 | 让一个恐龙的长度达到 1000。 | 常规复用 | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
-| 宝藏猎人 | 解开一座填满整个农场的迷宫。 | 专用 | [treasure_hunter.py](treasure_hunter.py) |
-| 循环利用 | 重复使用同一座迷宫 300 次。 | 常规复用 | [gold_maze.py](../resource_farming/gold_maze.py) |
-| 农业竞争 | 登上排行榜。 | 榜单复用 | [lb_start.py](../leaderboard/scripts/lb_start.py) |
-| 全自动化 | 登上“完全复位”排行榜。 | 榜单复用 | [lb_fastest_reset.py](../leaderboard/scripts/lb_fastest_reset.py) |
-| 干草专业户 | 收获 1000 干草。 | 常规复用 | [hay.py](../resource_farming/hay.py) |
-| 木材专业户 | 收获 1000 木材。 | 常规复用 | [wood.py](../resource_farming/wood.py) |
-| 胡萝卜专业户 | 收获 1000 胡萝卜。 | 常规复用 | [carrot.py](../resource_farming/carrot.py) |
-| 能量专业户 | 收获 1000 能量。 | 常规复用 | [power_sunflower.py](../resource_farming/power_sunflower.py) |
-| 南瓜专业户 | 收获 1000 南瓜。 | 常规复用 | [pumpkin.py](../resource_farming/pumpkin.py) |
-| 黄金专业户 | 收获 1000 黄金。 | 常规复用 | [gold_maze.py](../resource_farming/gold_maze.py) |
-| 仙人掌专业户 | 收获 1000 仙人掌。 | 常规复用 | [cactus.py](../resource_farming/cactus.py) |
-| 骨头专业户 | 收获 1000 骨头。 | 常规复用 | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
-| 干草大亨 | 收获 10 亿干草。 | 常规复用 | [hay.py](../resource_farming/hay.py) |
-| 木材大亨 | 收获 10 亿木材。 | 常规复用 | [wood.py](../resource_farming/wood.py) |
-| 胡萝卜大亨 | 收获 10 亿胡萝卜。 | 常规复用 | [carrot.py](../resource_farming/carrot.py) |
-| 能量大亨 | 收获 100000 能量。 | 常规复用 | [power_sunflower.py](../resource_farming/power_sunflower.py) |
-| 南瓜大亨 | 收获 1 亿南瓜。 | 常规复用 | [pumpkin.py](../resource_farming/pumpkin.py) |
-| 仙人掌大亨 | 收获 1 亿仙人掌。 | 常规复用 | [cactus.py](../resource_farming/cactus.py) |
-| 黄金大亨 | 收获 1 亿黄金。 | 常规复用 | [gold_maze.py](../resource_farming/gold_maze.py) |
-| 骨头大亨 | 收获 1 亿骨头。 | 常规复用 | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
-| 你搞错了 | 将一整片仙人掌按照错误的顺序排列。 | 专用 | [wrong_order.py](wrong_order.py) |
-| 泥泞农场 | 让农场整体水位超过 0.5。 | 专用 | [mud_farm.py](mud_farm.py) |
-| 妙手回春 | 治愈一株受感染的植物。 | 专用 | [healer.py](healer.py) |
-| 循环导入 | 创造一个导入循环（import cycle）。 | 专用 | [circular_import.py](circular_import.py) |
-| 高阶编程 | 将一个函数作为参数传递给另一个函数。 | 专用 | [higher_order_programming.py](higher_order_programming.py) |
-| 栈溢出 | 造成一次栈溢出（stack overflow）。 | 专用 | [stack_overflow.py](stack_overflow.py) |
-| 混沌编程 | 打开 20 个代码窗口。 | 手动 | 工作区打开20个代码窗口 |
-| 恐龙大师 | 1 分钟内收获 100 万骨头。 | 常规复用 | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
-| 迷宫大师 | 1 分钟内收获 200 万黄金。 | 常规复用 | [gold_maze.py](../resource_farming/gold_maze.py) |
-| 干草大师 | 1 分钟内收获 2 亿干草。 | 常规复用 | [hay.py](../resource_farming/hay.py) |
-| 胡萝卜大师 | 1 分钟内收获 2 亿胡萝卜。 | 常规复用 | [carrot.py](../resource_farming/carrot.py) |
-| 木材大师 | 1 分钟内收获 10 亿木材。 | 常规复用 | [wood.py](../resource_farming/wood.py) |
-| 向日葵大师 | 1 分钟内收获 12000 能量。 | 常规复用 | [power_sunflower.py](../resource_farming/power_sunflower.py) |
-| 南瓜大师 | 1 分钟内收获 2000 万南瓜。 | 常规复用 | [pumpkin.py](../resource_farming/pumpkin.py) |
-| 仙人掌大师 | 1 分钟内收获 2000 万仙人掌。 | 常规复用 | [cactus.py](../resource_farming/cactus.py) |
-| 向下挖掘 | 挖掘 1 个地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 矿工 | 挖掘 1,000 个地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 大矿工 | 挖掘 500,000 个地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 采矿大师 | 在 1 分钟内挖掘 1,000,000 个地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 铁矿 | 找到 1 个铁矿地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 铁矿矿工 | 开采 1,000 份铁矿。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 铁矿大矿工 | 开采 500,000 份铁矿。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 煤炭 | 找到 1 个煤炭地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 煤炭矿工 | 开采 1,000 份煤炭。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 煤炭大矿工 | 开采 500,000 份煤炭。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 石英 | 找到 1 个石英地块。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 石英矿工 | 开采 1,000 份石英。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 石英大矿工 | 开采 500,000 份石英。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 梯田 | 种植水稻，覆盖农场的整个地表。 | 专用 | [rice_terrace.py](rice_terrace.py) |
-| 稻农 | 收获 1,000 份水稻。 | 常规复用 | [rice.py](../resource_farming/rice.py) |
-| 大稻农 | 收获 1,000,000 份水稻。 | 常规复用 | [rice.py](../resource_farming/rice.py) |
-| 南瓜古生物学家 | 开采 1,000 个石化南瓜。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 南瓜古生物学教授 | 开采 500,000 个石化南瓜。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 竹子 | 种植竹子。 | 常规复用 | [bamboo.py](../resource_farming/bamboo.py) |
-| 竹农 | 收获 1,000 份竹子。 | 常规复用 | [bamboo.py](../resource_farming/bamboo.py) |
-| 大竹农 | 收获 1,000,000,000 份竹子。 | 常规复用 | [bamboo.py](../resource_farming/bamboo.py) |
-| 竹子大师 | 在 1 分钟内开采 15,000,000 份竹子。 | 常规复用 | [bamboo.py](../resource_farming/bamboo.py) |
-| 蘑菇 | 找到 1 个蘑菇。 | 常规复用 | [mushroom.py](../resource_farming/mushroom.py) |
-| 蘑菇矿工 | 收获 1,000 个蘑菇。 | 常规复用 | [mushroom.py](../resource_farming/mushroom.py) |
-| 蘑菇大矿工 | 收获 500,000 个蘑菇。 | 常规复用 | [mushroom.py](../resource_farming/mushroom.py) |
-| 炸药 | 找到 1 层炸药。 | 常规复用 | [dynamite.py](../resource_farming/dynamite.py) |
-| 炸药矿工 | 开采 1,000 份炸药。 | 常规复用 | [dynamite.py](../resource_farming/dynamite.py) |
-| 炸药大矿工 | 开采 50,000,000 份炸药。 | 常规复用 | [dynamite.py](../resource_farming/dynamite.py) |
-| 放置 | 放置 1 个地块。 | 专用 | [block_builder.py](block_builder.py) |
-| 建造者 | 放置 1,000 个地块。 | 专用 | [block_builder.py](block_builder.py) |
-| 大建造者 | 放置 10,000 个地块。 | 专用 | [block_builder.py](block_builder.py) |
-| 毕加索 | 放置 1,000 个彩色地块。 | 专用 | [block_builder.py](block_builder.py) |
-| 深层采矿 | 到达 z = -10,000 的深度。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 坚持不懈的矿工 | 累计挖掘深度达到 1,000。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 不知疲倦的矿工 | 累计挖掘深度达到 100,000。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 摩天大楼 | 放置地块，使高度达到 z = +150。 | 专用 | [reach_height.py](reach_height.py) |
-| 坏掉的锄头 | 尝试耕作岩石。 | 专用 | [till_rock.py](till_rock.py) |
-| 探矿者 | 使用铁矿探查 1,000 次。 | 专用 | [prospector.py](prospector.py) |
-| 金字塔 | 找到并修复 1 座金字塔。 | 专用 | [pyramids.py](pyramids.py) |
-| 埃及学家 | 找到并修复 200 座金字塔。 | 专用 | [pyramids.py](pyramids.py) |
-| 大金字塔 | 找到并修复 1 座底座为 29×29 的金字塔。 | 专用 | [pyramids.py](pyramids.py) |
-| 彩色金字塔 | 用彩色地块修复 1 座金字塔。 | 专用 | [power_pyramids_color.py](power_pyramids_color.py) |
-| 藏宝图 | 使用地图找到宝藏。 | 专用 | [treasure_map.py](treasure_map.py) |
-| 大宝藏 | 使用 200 张藏宝图，找到各自指向的宝藏。 | 专用 | [treasure_map.py](treasure_map.py) |
-| 藏宝图大师 | 找到宝藏，且不重复经过同一个地块。 | 专用 | [treasure_map.py](treasure_map.py) |
-| 蘑菇挤不下 | 尝试推动蘑菇，但未能成功。 | 专用 | [push_mushroom_blocked.py](push_mushroom_blocked.py) |
-| 牵线搭桥 | 将同一层中的 95% 蘑菇配对。 | 专用 | [mushroom_matchmaker.py](mushroom_matchmaker.py) |
-| 远距离友谊 | 将蘑菇与更下方蘑菇层中颜色相同的蘑菇配对。 | 专用 | [mushroom_cross_stratum.py](mushroom_cross_stratum.py) |
-| 炸药排除 | 挖出同一炸药层中的所有哑弹地块。 | 专用 | [dynamite_expert.py](dynamite_expert.py) |
-| 炸药排除专家 | 在 32×32 的农场中，挖出 z = -600 或更深处同一炸药层中的所有哑弹地块。 | 专用 | [dynamite_expert.py](dynamite_expert.py) |
-| 爆破大师 | 使用爆破钻头。 | 常规复用 | [ores.py](../resource_farming/ores.py) |
-| 不安全的代码 | 摘下矿工帽，继续挖掘。 | 专用 | [mining_helmet_unsafe.py](mining_helmet_unsafe.py) |
+| Acrobat | Do a flip. | Dedicated | [acrobatics.py](acrobatics.py) |
+| Good Boy | Pet the piggy. | Dedicated | [pet_piggy.py](pet_piggy.py) |
+| Master Acrobat | Do 1,000 flips. | Dedicated | [acrobatics.py](acrobatics.py) |
+| Hello World | Run your first program. | Routine reuse | Any game script |
+| Error | Cause a runtime error. | Dedicated | [cause_runtime_error.py](cause_runtime_error.py) |
+| Infinite Loop | Create an infinite loop. | Dedicated | [infinite_loop.py](infinite_loop.py) |
+| Fashionista | Equip a new hat. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Bush | Plant a bush. | Routine reuse | [gold_maze.py](../resource_farming/gold_maze.py) |
+| Carrots | Plant carrots. | Routine reuse | [carrot.py](../resource_farming/carrot.py) |
+| Tree | Plant a tree. | Routine reuse | [wood.py](../resource_farming/wood.py) |
+| Sunflower | Plant a sunflower. | Routine reuse | [power_sunflower.py](../resource_farming/power_sunflower.py) |
+| Cactus | Plant a cactus. | Routine reuse | [cactus.py](../resource_farming/cactus.py) |
+| Maze | Spawn a maze. | Routine reuse | [gold_maze.py](../resource_farming/gold_maze.py) |
+| Dinosaur | Equip the Dinosaur Hat. | Routine reuse | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
+| Pumpkin | Plant a pumpkin. | Routine reuse | [pumpkin.py](../resource_farming/pumpkin.py) |
+| What Now? | Unlock everything. | Manual | Tech tree: unlock all |
+| Multiple Drones | Use multiple drones. | Routine reuse | [hay.py](../resource_farming/hay.py) |
+| Swarm | Use 32 drones at the same time. | Routine reuse | [hay.py](../resource_farming/hay.py) |
+| Expanding | Expand the farm. | Manual | Tech tree: Expand |
+| Big Farm | Expand the farm to its maximum size. | Manual | Tech tree: max expansion |
+| Giant Pumpkin | Harvest a 32x32 pumpkin. | Dedicated | [giant_pumpkin.py](giant_pumpkin.py) |
+| Fashion Show | Equip 5 different hats on 5 drones. | Dedicated | [fashion_show.py](fashion_show.py) |
+| Long Dinosaur | Fill the entire farm with a dinosaur. | Routine reuse | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
+| Size Matters | Reach a dinosaur length of 1,000. | Routine reuse | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
+| Treasure Hunter | Solve a maze that fills the entire farm. | Dedicated | [treasure_hunter.py](treasure_hunter.py) |
+| Recycling | Reuse the same maze 300 times. | Routine reuse | [gold_maze.py](../resource_farming/gold_maze.py) |
+| Competitive Farming | Get onto a leaderboard. | Leaderboard reuse | [lb_start.py](../leaderboard/scripts/lb_start.py) |
+| Full Automation | Get onto the "Fastest Reset" leaderboard. | Leaderboard reuse | [lb_fastest_reset.py](../leaderboard/scripts/lb_fastest_reset.py) |
+| Hay Farmer | Harvest 1,000 Hay. | Routine reuse | [hay.py](../resource_farming/hay.py) |
+| Wood Farmer | Harvest 1,000 Wood. | Routine reuse | [wood.py](../resource_farming/wood.py) |
+| Carrot Farmer | Harvest 1,000 Carrots. | Routine reuse | [carrot.py](../resource_farming/carrot.py) |
+| Power Farmer | Harvest 1,000 Power. | Routine reuse | [power_sunflower.py](../resource_farming/power_sunflower.py) |
+| Pumpkin Farmer | Harvest 1,000 Pumpkins. | Routine reuse | [pumpkin.py](../resource_farming/pumpkin.py) |
+| Gold Farmer | Harvest 1,000 Gold. | Routine reuse | [gold_maze.py](../resource_farming/gold_maze.py) |
+| Cactus Farmer | Harvest 1,000 Cacti. | Routine reuse | [cactus.py](../resource_farming/cactus.py) |
+| Bone Farmer | Harvest 1,000 Bones. | Routine reuse | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
+| Big Hay Farmer | Harvest 1,000,000,000 Hay. | Routine reuse | [hay.py](../resource_farming/hay.py) |
+| Big Wood Farmer | Harvest 1,000,000,000 Wood. | Routine reuse | [wood.py](../resource_farming/wood.py) |
+| Big Carrot Farmer | Harvest 1,000,000,000 Carrots. | Routine reuse | [carrot.py](../resource_farming/carrot.py) |
+| Big Power Farmer | Harvest 100,000 Power. | Routine reuse | [power_sunflower.py](../resource_farming/power_sunflower.py) |
+| Big Pumpkin Farmer | Harvest 100,000,000 Pumpkins. | Routine reuse | [pumpkin.py](../resource_farming/pumpkin.py) |
+| Big Cactus Farmer | Harvest 100,000,000 Cacti. | Routine reuse | [cactus.py](../resource_farming/cactus.py) |
+| Big Gold Farmer | Harvest 100,000,000 Gold. | Routine reuse | [gold_maze.py](../resource_farming/gold_maze.py) |
+| Big Bone Farmer | Harvest 100,000,000 Bones. | Routine reuse | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
+| Wrong Order | Sort an entire field of cacti in the wrong order. | Dedicated | [wrong_order.py](wrong_order.py) |
+| Mud Farm | Bring the farm's overall water level above 0.5. | Dedicated | [mud_farm.py](mud_farm.py) |
+| Healer | Cure an infected plant. | Dedicated | [healer.py](healer.py) |
+| Circular Import | Create an import cycle. | Dedicated | [circular_import.py](circular_import.py) |
+| Higher-Order Programming | Pass a function as an argument to another function. | Dedicated | [higher_order_programming.py](higher_order_programming.py) |
+| Stack Overflow | Cause a stack overflow. | Dedicated | [stack_overflow.py](stack_overflow.py) |
+| Chaos | Open 20 code windows. | Manual | Open 20 code windows in workspace |
+| Dino Master | Harvest 1,000,000 Bones in 1 minute. | Routine reuse | [bone_dinosaur.py](../resource_farming/bone_dinosaur.py) |
+| Maze Master | Harvest 2,000,000 Gold in 1 minute. | Routine reuse | [gold_maze.py](../resource_farming/gold_maze.py) |
+| Hay Master | Harvest 200,000,000 Hay in 1 minute. | Routine reuse | [hay.py](../resource_farming/hay.py) |
+| Carrot Master | Harvest 200,000,000 Carrots in 1 minute. | Routine reuse | [carrot.py](../resource_farming/carrot.py) |
+| Wood Master | Harvest 1,000,000,000 Wood in 1 minute. | Routine reuse | [wood.py](../resource_farming/wood.py) |
+| Sunflower Master | Harvest 12,000 Power in 1 minute. | Routine reuse | [power_sunflower.py](../resource_farming/power_sunflower.py) |
+| Pumpkin Master | Harvest 20,000,000 Pumpkins in 1 minute. | Routine reuse | [pumpkin.py](../resource_farming/pumpkin.py) |
+| Cactus Master | Harvest 20,000,000 Cacti in 1 minute. | Routine reuse | [cactus.py](../resource_farming/cactus.py) |
+| Dig Down | Mine 1 block. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Block Miner | Mine 1,000 blocks. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Big Block Miner | Mine 500,000 blocks. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Block Master | Mine 1,000,000 blocks in 1 minute. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Iron | Find 1 Iron block. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Iron Miner | Mine 1,000 Iron. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Big Iron Miner | Mine 500,000 Iron. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Coal | Find 1 Coal block. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Coal Miner | Mine 1,000 Coal. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Big Coal Miner | Mine 500,000 Coal. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Quartz | Find 1 Quartz block. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Quartz Miner | Mine 1,000 Quartz. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Big Quartz Miner | Mine 500,000 Quartz. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Rice Terrace | Plant rice covering the entire surface of the farm. | Dedicated | [rice_terrace.py](rice_terrace.py) |
+| Rice Farmer | Harvest 1,000 Rice. | Routine reuse | [rice.py](../resource_farming/rice.py) |
+| Big Rice Farmer | Harvest 1,000,000 Rice. | Routine reuse | [rice.py](../resource_farming/rice.py) |
+| Pumpkin Paleontologist | Mine 1,000 Petrified Pumpkins. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Professor of Pumpkin Paleontology | Mine 500,000 Petrified Pumpkins. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Bamboo | Plant Bamboo. | Routine reuse | [bamboo.py](../resource_farming/bamboo.py) |
+| Bamboo Farmer | Harvest 1,000 Bamboo. | Routine reuse | [bamboo.py](../resource_farming/bamboo.py) |
+| Big Bamboo Farmer | Harvest 1,000,000,000 Bamboo. | Routine reuse | [bamboo.py](../resource_farming/bamboo.py) |
+| Bamboo Master | Harvest 15,000,000 Bamboo in 1 minute. | Routine reuse | [bamboo.py](../resource_farming/bamboo.py) |
+| Mushroom | Find 1 Mushroom. | Routine reuse | [mushroom.py](../resource_farming/mushroom.py) |
+| Mushroom Miner | Harvest 1,000 Mushrooms. | Routine reuse | [mushroom.py](../resource_farming/mushroom.py) |
+| Big Mushroom Miner | Harvest 500,000 Mushrooms. | Routine reuse | [mushroom.py](../resource_farming/mushroom.py) |
+| Dynamite | Find 1 Dynamite stratum. | Routine reuse | [dynamite.py](../resource_farming/dynamite.py) |
+| Dynamite Miner | Mine 1,000 Dynamite. | Routine reuse | [dynamite.py](../resource_farming/dynamite.py) |
+| Big Dynamite Miner | Mine 50,000,000 Dynamite. | Routine reuse | [dynamite.py](../resource_farming/dynamite.py) |
+| Place | Place 1 block. | Dedicated | [block_builder.py](block_builder.py) |
+| Builder | Place 1,000 blocks. | Dedicated | [block_builder.py](block_builder.py) |
+| Big Builder | Place 10,000 blocks. | Dedicated | [block_builder.py](block_builder.py) |
+| Picasso | Place 1,000 colored blocks. | Dedicated | [block_builder.py](block_builder.py) |
+| Deep Mining | Reach a depth of z = -10,000. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Persistent Miner | Reach an accumulated mining depth of 1,000. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Tireless Miner | Reach an accumulated mining depth of 100,000. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Skyscraper | Place blocks to reach a height of z = +150. | Dedicated | [reach_height.py](reach_height.py) |
+| Broken Hoe | Try to till rock. | Dedicated | [till_rock.py](till_rock.py) |
+| Prospector | Prospect with Iron 1,000 times. | Dedicated | [prospector.py](prospector.py) |
+| Pyramid | Find and restore 1 pyramid. | Dedicated | [pyramids.py](pyramids.py) |
+| Egyptologist | Find and restore 200 pyramids. | Dedicated | [pyramids.py](pyramids.py) |
+| Great Pyramid | Find and restore 1 pyramid with a 29×29 base. | Dedicated | [pyramids.py](pyramids.py) |
+| Colorful Pyramid | Restore 1 pyramid using colored blocks. | Dedicated | [power_pyramids_color.py](power_pyramids_color.py) |
+| Treasure Map | Use a map to find treasure. | Dedicated | [treasure_map.py](treasure_map.py) |
+| Big Treasure | Use 200 treasure maps to find each corresponding treasure. | Dedicated | [treasure_map.py](treasure_map.py) |
+| Treasure Map Master | Find treasure without visiting the same tile twice. | Dedicated | [treasure_map.py](treasure_map.py) |
+| Mushroom Blocked | Try to push a mushroom, but fail. | Dedicated | [push_mushroom_blocked.py](push_mushroom_blocked.py) |
+| Matchmaker | Pair 95% of the mushrooms in the same stratum. | Dedicated | [mushroom_matchmaker.py](mushroom_matchmaker.py) |
+| Long-Distance Friendship | Pair a mushroom with a same-colored mushroom from a deeper mushroom stratum. | Dedicated | [mushroom_cross_stratum.py](mushroom_cross_stratum.py) |
+| Dynamite Disarm | Mine all dud blocks in a Dynamite stratum. | Dedicated | [dynamite_expert.py](dynamite_expert.py) |
+| Dynamite Expert | In a 32×32 farm, mine all dud blocks in a Dynamite stratum at z = -600 or deeper. | Dedicated | [dynamite_expert.py](dynamite_expert.py) |
+| Blast Master | Use the explosive drill. | Routine reuse | [ores.py](../resource_farming/ores.py) |
+| Unsafe Code | Take off the mining helmet and keep mining. | Dedicated | [mining_helmet_unsafe.py](mining_helmet_unsafe.py) |

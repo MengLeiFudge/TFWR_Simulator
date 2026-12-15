@@ -1,42 +1,44 @@
-# 金字塔·单机（`lb_pyramids_single`）
+# Pyramids · Single-Drone (`lb_pyramids_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本：[lb_pyramids_single.py](../../scripts/lb_pyramids_single.py)。公开账号最高 **12:02.773（#4）**，较账号原纪录 17:51.530 快 5:48.757。当前版本完整随机模拟均值 **12:03.880**，12/12 轮完赛，累计 8686.561 游戏秒，SD 6.242 秒，自适应 95% CI 半宽 6.488 秒。
+## Current Strategy and Results
 
-公开数据取自[该榜Steam页面](https://steamcommunity.com/stats/2060160/leaderboards/21488443/)，榜单抓取时间 `2026-11-11T09:12:52.089424+00:00`，账号查询时间 `2026-11-11T09:12:52.089424+00:00`。#1、#3、#10及差距见[进度总表](../../leaderboard_progress.md)；各榜来源时间见[公开快照](../../status_snapshot.md)。
+Current script: [lb_pyramids_single.py](../../scripts/lb_pyramids_single.py). Official public account best is **12:02.773 (#4)**, beating the account's previous record of 17:51.530 by 5:48.757. The current version's full random simulation mean is **12:03.880**, with 12/12 runs completed, 8686.561 cumulative game seconds, SD 6.242s, and adaptive 95% CI half-width 6.488s.
 
-固定 `set_world_size(5)` 专用田，利用原版 `autodestroyWhenDugBeside` 与 `floor == -3` 几何特性实现**零移动浅层重掷 + 外环多米诺清土**：
-- `clear()`（200t）后无人机位于 `(0,0)`，直接执行零移动判定 `get_ground_type() == Dirt or get_ground_type(East) == Dirt or get_ground_type(North) == Dirt`；仅当 `floor == -3` 时（命中率 `7/8 × 1/13`，此时 `(2,2)` 塔尖暴露在 `z=0` 无需任何挖掘，覆土仅 1 层 Dirt）才施工，否则立即 `clear()` 重掷。
-- 施工阶段按展开路径绕 5×5 外环行走：每格将 `Dirt` 挖至 `z=-2`（仅需 1 次硬度 1 挖掘，因前一格挖掘已通过 4 邻 `autodestroyWhenDugBeside` 将下一格清至 `z=-1`，同时自动将全部 8 个内环格清至完好沙顶 `z=-1`），并在外环各边格用 1t 方向查询 `get_ground_type(inward_dir)` 窥探内环蚀损列，跳过所有完好内格且不再挖掉完好的 `(2,2)` 塔尖与 `(0,0)` 角沙。
-- 环尾至 `(0,2)` 时若未发现底侧内环蚀损，则多挖 `(0,2)` 至 `-3` 再补回 `Sand`，利用多米诺顺带清掉 `(0,1)` 至 `-2` 并跳过访问 `(0,1)`；最后仅对记录到的蚀损内环格做环面最近邻修补并按需补尖，目标 `30,000 Power`。
+Public data comes from [this leaderboard's Steam page](https://steamcommunity.com/stats/2060160/leaderboards/21488443/), fetched at `2026-11-11T09:12:52.089424+00:00` with account query time `2026-11-11T09:12:52.089424+00:00`. See the [progress summary](../../leaderboard_progress.md) for `#1`, `#3`, `#10`, and gaps, and the [public snapshot](../../status_snapshot.md) for per-leaderboard source timestamps.
 
-固定种子对照中，旧版 seed 1 为 1070.979 秒。新版 seed 1～6 完赛均值 724.091 秒，原版语法检查通过。2026-11-25 实机请求 `569`，10 轮官方完整统计均值 **12:02.773**，Steam 确认 #4。
+Uses a dedicated fixed `set_world_size(5)` field, exploiting vanilla `autodestroyWhenDugBeside` and `floor == -3` geometry for **zero-move shallow rerolling + outer-ring domino clearing**:
+- After `clear()` (200t), the drone stands at `(0,0)` and immediately runs a zero-move check `get_ground_type() == Dirt or get_ground_type(East) == Dirt or get_ground_type(North) == Dirt`; it builds only when `floor == -3` (hit rate `7/8 × 1/13`, where the `(2,2)` apex is already exposed at `z=0` needing no digging and overburden is just 1 layer of Dirt), otherwise calling `clear()` immediately to reroll.
+- During construction, the drone follows an unrolled path around the 5×5 outer ring: on each tile it digs `Dirt` down to `z=-2` (only 1 hardness-1 dig, because the previous tile's dig already cleared the next tile to `z=-1` via 4-neighbor `autodestroyWhenDugBeside`, while automatically clearing all 8 inner-ring tiles to the intact Sand top at `z=-1`). On each outer edge tile, it uses a 1t directional query `get_ground_type(inward_dir)` to peek at eroded inner-ring columns, skipping all intact inner tiles and never digging away an intact `(2,2)` apex or `(0,0)` corner Sand.
+- At the end of the ring at `(0,2)`, if no bottom-side inner-ring erosion was detected, it digs `(0,2)` one extra layer down to `-3` and replaces `Sand`, using the domino cascade to clear `(0,1)` down to `-2` and skip visiting `(0,1)` altogether. Finally, it performs toroidal nearest-neighbor repairs only on recorded eroded inner-ring tiles and caps the apex as needed, targeting `30,000 Power`.
 
-## 淘汰与未采用方案
+In fixed-seed comparisons, the legacy version took 1070.979s on seed 1. The new version averaged 724.091s across seeds 1–6 and passed vanilla syntax checks. On 2026-11-25 live request `569`, the 10-run official full-statistics mean was **12:02.773**, confirmed #4 on Steam.
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+## Eliminated and Unused Approaches
+
+| Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 通用足印彩块重建/逐层保沙 | 旧彩块seed1 3924.364秒，保沙4373.871秒，稀疏清单3974.134秒 | 通用单机巡层和重复高度读取吞掉少挖少放的收益；固定5×5才显著降低费用 | [20261106_rejected_sand_repair.py](history/20261106_rejected_sand_repair.py) |
-| 角块最后、主机不在中心 | 三seed1064.878260秒，比中心版快约7.75秒 | 不符合最后补塔尖时主机在中心的要求，未采用 | [20261107_rejected_fixed_five_fill_base.py](history/20261107_rejected_fixed_five_fill_base.py) |
-| 中心入口/更大7格足印等 | 已完成代表均未优于当时1064.878秒候选 | 减少入场几何不等于少挖覆盖土，须计整轮塔数与净Power | [20261107_rejected_seven_surface_first.py](history/20261107_rejected_seven_surface_first.py) |
-| 5×5 无重掷多米诺清土（全深度施工） | seed 1..6 均值 `756.594s (12:36.594)`，较浅层重掷版慢 `32.5s` | 非 `floor == -3` 时需从 `z=0` 向下多挖多层 `Rock`（硬度2）并消耗更多时间；而零移动判定+`clear()`仅约200t/次，浅层重掷综合更优 | 可由当前 `lb_pyramids_single.py` 移除开局 `Dirt` 浅层过滤、直接挖至 `Sand` 顶部重建 |
-| 7×7 固定田多米诺清土（196 Power/塔） | seed 1..6 均值 `893.044s (14:53.044)`，较 5×5 版慢 `169.0s` | `set_world_size(7)` 中 50% 塔仍为 5×5，且探测中心 `(3,3)` 需要 6 步移动与岩石挖掘，远贵于 5×5 的零移动 `(0,0)` Dirt 判定 | `.codex/tests/pyramids/single_7x7.py`（未归档临时实验；按 `set_world_size(7)` + 双环多米诺可重建） |
+| Generic-footprint colored-block rebuild / layer-by-layer Sand preservation | Legacy colored-block seed 1 3924.364s; Sand-preserving 4373.871s; sparse list 3974.134s | Generic single-drone layer patrols and repeated height reads ate up the savings from fewer digs/placements; fixing 5×5 was required to cut overhead dramatically | [20261106_rejected_sand_repair.py](history/20261106_rejected_sand_repair.py) |
+| Corner block last with main drone not at center | 3-seed 1064.878260s (~7.75s faster than center version) | Violated the requirement of having the main drone at center when capping the apex last; unused | [20261107_rejected_fixed_five_fill_base.py](history/20261107_rejected_fixed_five_fill_base.py) |
+| Center entry / larger 7-tile footprint, etc. | Completed representatives all failed to beat the 1064.878s candidate at the time | Reducing entry geometry does not guarantee digging less overburden; full-run pyramid count and net Power must be accounted for | [20261107_rejected_seven_surface_first.py](history/20261107_rejected_seven_surface_first.py) |
+| 5×5 no-reroll domino clearing (build at all depths) | Seeds 1..6 mean `756.594s (12:36.594)`, `32.5s` slower than shallow rerolling | When `floor != -3`, digging multiple layers of `Rock` (hardness 2) down from `z=0` takes much more time; zero-move check + `clear()` costs only ~200t/attempt, making shallow rerolling better overall | Reproducible from current `lb_pyramids_single.py` by removing the initial `Dirt` shallow filter and digging straight down to the `Sand` top |
+| 7×7 fixed-field domino clearing (196 Power/pyramid) | Seeds 1..6 mean `893.044s (14:53.044)`, `169.0s` slower than 5×5 | Under `set_world_size(7)`, 50% of pyramids are still 5×5, and probing center `(3,3)` requires 6 movement steps plus rock digging—far costlier than the zero-move `(0,0)` Dirt check on 5×5 | `.codex/tests/pyramids/single_7x7.py` (unarchived temp experiment; reproducible with `set_world_size(7)` + dual-ring domino) |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+The table below is ordered by first commit date, and archives include the source code from that time. Full-run comments preserve their original reporting basis; early records with only a filename timestamp and no category specified are labeled "version note" and are not treated as formal local results.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 4079.887秒（构建26462009，2轮官方完整统计；请求353）。 | 补齐其余十个地下榜的正式实机基线 | [20261106_v01_67m59.887s_6f2a77df.py](history/20261106_v01_67m59.887s_6f2a77df.py) |
-| 2026-11-06 | 3647.784秒（构建26462009，2轮官方完整统计；请求386）。 | 金字塔单机列间折返减少重复移动 | [20261106_v02_60m47.784s_e845cd6b.py](history/20261106_v02_60m47.784s_e845cd6b.py) |
-| 2026-11-07 | 1162.559秒（构建26462009，7轮官方完整统计；请求438）。 | 迁入地下五榜结构改进并完成实机复验 | [20261107_v03_19m22.559s_6bb1cb16.py](history/20261107_v03_19m22.559s_6bb1cb16.py) |
-| 2026-11-09 | 1071.530秒（2026-11-16 request546，7轮官方完整统计均值 17:51.530 #6；本地3seed 1072.629秒）。 | 固定5×5角柱读基座、蛇形清土保Sand与中心最后补尖 | [20261109_v04_17m51.530s_bb379e4.py](history/20261109_v04_17m51.530s_bb379e4.py) |
+| 2026-11-06 | 4079.887s (build 26462009, 2-run official full statistics; request 353). | Established formal live-game baselines for the remaining ten underground leaderboards | [20261106_v01_67m59.887s_6f2a77df.py](history/20261106_v01_67m59.887s_6f2a77df.py) |
+| 2026-11-06 | 3647.784s (build 26462009, 2-run official full statistics; request 386). | Inter-column foldbacks in single-drone pyramids to cut redundant travel | [20261106_v02_60m47.784s_e845cd6b.py](history/20261106_v02_60m47.784s_e845cd6b.py) |
+| 2026-11-07 | 1162.559s (build 26462009, 7-run official full statistics; request 438). | Migrated structural improvements across five underground leaderboards and completed live re-verification | [20261107_v03_19m22.559s_6bb1cb16.py](history/20261107_v03_19m22.559s_6bb1cb16.py) |
+| 2026-11-09 | 1071.530s (2026-11-16 request546, 7-run official full statistics mean 17:51.530 #6; local 3-seed 1072.629s). | Fixed 5×5 corner-pillar base reading, serpentine Sand-preserving clearing, and capping apex last at center | [20261109_v04_17m51.530s_bb379e4.py](history/20261109_v04_17m51.530s_bb379e4.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 已满足实机验证自动准入（本地完整模拟 `12:03.880` 远低于 `2×#1`，且显著快于账号最高 `17:51.530`），优先安排真实游戏完整打榜提交以刷新 `#6` 排名并核对单机模拟误差。
-- 距公开 `#1 (11:35.626)` 尚余约 `28.3s`（`+4.1%`），后续可评估 `floor == -4`（仅多 1 格深覆土）或更激进的外环捷径（遇到多处蚀损提前 `clear()` 弃塔）在真实 100 Power/塔下的净期望收益。
+- Already meets auto-admission criteria for live verification (local full simulation `12:03.880` is far below `2×#1` and significantly faster than the account best `17:51.530`); prioritize scheduling a full live leaderboard submission to beat `#6` and verify single-drone simulation accuracy.
+- About `28.3s` (`+4.1%`) remains to public `#1 (11:35.626)`; future work can evaluate the net expected gain at 100 Power/pyramid of accepting `floor == -4` (only 1 extra tile of overburden depth) or more aggressive outer-ring shortcuts (calling `clear()` early to abandon pyramids with multiple eroded columns).
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [shared strategy selection process](../../README.md#strategy-selection-and-elimination) to record mechanics, budgets, confidence levels, and stopping conditions; new results are written back to this page and the research state JSON.

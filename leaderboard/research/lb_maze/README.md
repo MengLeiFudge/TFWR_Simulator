@@ -1,127 +1,129 @@
-# 迷宫·多机（`lb_maze`）
+# Maze · Multi-Drone (`lb_maze`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本的本地随机模拟均值为 **0:36.538**。2026-12-13 请求 `634` 完成 197 轮，墙钟 11,951.834 秒，实机均值 **0:36.658（Steam #6）**，比此前账号纪录 **0:38.713** 快 2.055 秒。 [当前脚本](../../scripts/lb_maze.py) · [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-**32×32 流水线重建与驻点收宝**
+The current script averages **0:36.538** in local random simulation. On 2026-12-13, request `634` completed 197 rounds in 11,951.834 s wall-clock with a live mean of **0:36.658 (Steam #6)**, beating the previous account record of **0:38.713** by 2.055 s. [Current Script](../../scripts/lb_maze.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-- `HedgePlant.Harvest()` 即时移除整座迷宫。种植机在清出的草地上种灌木，生成机用 1,024 份异物建宫。新宝藏可以直接收取，每座迷宫至多结算一次。
-- 9 组种植机／生成机配对和 9 台错失清场机原地收宝。配对占四个 `sym(1,1)` 格和五个次外圈格，清场机占另外九个次外圈格。各组用全局异物库存的递减步长同步轮转。
-- 5 台狙击机守四角和 `(5,1)`。宝藏在本位就直接收取，相邻且通路开放时才移动收取。五台的几何覆盖互不相交，最远站位距 `(0,0)` 环绕 8 步。
-- 狙击机空闲时按异物库存代际错峰备援清场。固定清场机承担超时兜底，狙击机回位只移动。种植与生成继续沿用单槽轮转。
+**32×32 Pipelined Rebuilding and Stationary Treasure Collection**
 
-**完整随机验收，2026-12-01**
+- `HedgePlant.Harvest()` removes the entire maze immediately. Planters plant bushes on cleared grass, and spawners build a maze using 1,024 Weird Substance. Fresh treasures can be harvested immediately, and each maze is collected at most once.
+- 9 planter/spawner pairs and 9 miss-clearers harvest treasures in place. The pairs occupy the four `sym(1,1)` tiles and five second-outer-ring tiles; the clearers occupy nine other second-outer-ring tiles. Groups synchronize their turn rotation via decrement steps of the global Weird Substance inventory.
+- 5 snipers guard the four corners and `(5,1)`. They harvest immediately if treasure spawns underfoot, and move to collect an adjacent tile only when the passage is open. Their five geometric coverage footprints are mutually disjoint, and the farthest station is 8 wrap-around steps from `(0,0)`.
+- While idle, snipers provide staggered backup clearing keyed by Weird Substance inventory generations. A fixed clearer serves as a timeout fallback, and snipers perform only movement while returning to post. Planting and spawning remain on single-slot rotation.
 
-- 原版榜单初始条件，默认 `game_leaderboard_random`，20 路并行。198/198 轮完赛，累计 7,234.440775 游戏秒。0 失败、0 警告、0 丢输出。均值 **36.537580 秒**，样本 SD **1.750824 秒**，常规 95% t 区间 **[36.292202, 36.782957] 秒**，停采调整 95% 区间 **[35.983366, 37.091793] 秒**。
-- 首次超过 7,200 游戏秒用时 850.865 墙钟秒，工作进程计时累计 850.70 秒。
-- 相比 `a9965b0` 版 195 轮随机样本的均值 37.017211 秒，快 0.479631 秒（1.30%）。旧版回执见 `.codex/tmp/maze/track-c-accept-outer-corner1.json`。
-- C# `--syntax-only` 通过，Python AST 2,393 节点。该次验收脚本 SHA256 为 `f7ecd452f1fe7de3afe44cab3d414899caae3d0e3511867fdf9cc20d790a73ad`。回执见 `.codex/tmp/maze/track-c-accept-handoff-a-watch2.json`。
+**Full Random Acceptance, 2026-12-01**
 
-## 淘汰与未采用方案
+- Vanilla leaderboard initial conditions, default `game_leaderboard_random`, 20 parallel workers. 198/198 rounds completed, totaling 7,234.440775 game seconds; 0 failures, 0 warnings, 0 dropped outputs. Mean **36.537580 s**, sample SD **1.750824 s**, standard 95% t-interval **[36.292202, 36.782957] s**, stopping-adjusted 95% CI **[35.983366, 37.091793] s**.
+- Wall-clock time to first exceed 7,200 game seconds was 850.865 s; cumulative worker timer 850.70 s.
+- Faster than the `a9965b0` 195-round random mean of 37.017211 s by 0.479631 s (1.30%). Old receipt: `.codex/tmp/maze/track-c-accept-outer-corner1.json`.
+- Passed C# `--syntax-only` with 2,393 Python AST nodes. Accepted script SHA256: `f7ecd452f1fe7de3afe44cab3d414899caae3d0e3511867fdf9cc20d790a73ad`. Receipt: `.codex/tmp/maze/track-c-accept-handoff-a-watch2.json`.
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+## Eliminated and Unused Approaches
+
+| Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 32×32共宫唯一负责与动态驻点 | 唯一覆盖版正式127.169105秒；并行分枝代表115.858938秒 | 探索、布站、回应与归位的真实链仍慢于独立小宫 | [20261029_rejected_branch_team_team.py](history/20261029_rejected_branch_team_team.py) |
-| 16宫双机持续巡逻/探索兑现分工 | 完整180.071982/198.939086秒 | 双份探索、导航与协调费用高于小宫单一写者 | [20261030_rejected_explorer_collector.py](history/20261030_rejected_explorer_collector.py) |
-| 第二代按需BFS与反向目标缓存 | 完整90.232782/102.031204秒 | 反复重建及维护费用没有抵消全表收益 | [20261028_rejected_lazy_final_generation.py](history/20261028_rejected_lazy_final_generation.py) |
-| 延迟探墙、沿途探墙 | 完整86.832763/89.726442秒，对照85.117033秒 | 少探墙多绕路，或少量省移动却大增规划 | [20261028_rejected_demand_scan.py](history/20261028_rejected_demand_scan.py) |
-| 固定驻点/全局换中心几何与合作大宫神谕下界 | 免费建图/规划下 32×32 Voronoi 神谕 `53.5s`、`4×(16×16, 8机)` 神谕 `57.8s`；实作 `multi_race` 单次 1024 格 BFS 约 35k tick（~6s/次） | 即使零建图/零解释器开销，301 次搬迁合作大宫下界仍远逊于流水线重建（`38.8s`）；拆分为 `K` 座小宫流水线重建时命中×吞吐按 `1/K` 衰减 | [20261026_rejected_parallel_stations.py](history/20261026_rejected_parallel_stations.py) |
-| 纯轮询、漏格补图、容量回退串行等待 | 历史请求124/126/127/132分别中止或失败 | 漏节点与尚未派出区域的等待依赖不闭合；后用边界树补图修正 | [20261026_rejected_single_owner_root_overflow.py](history/20261026_rejected_single_owner_root_overflow.py) |
-| 结算窗口重复收同一宝藏 | 不采用 | 违反项目预期玩法；每座迷宫宝藏至多正常收取一次 | 机制判定，无候选代码 |
-| brigante91单座32×32、32驻点、动态墙/根树（含16-pass降频） | 原文与16-pass变体均15墙钟秒到限未达标 | 空闲循环狂调 `measure()`（268万次），未获有效完整成绩 | 固定commit `0c48d1ba28758138b138ca407888589d68703288` 可重建 |
-| 流水线重建配比扫描（`P=7..10`、`H_DO_D1=True`、`d=2`、先收草再种、work-stealing） | seed 1..4 均值：`P7_H7_F11` `39.97s`、`P8_H8_F8` `38.53s`、`P8_H9_F7` `38.54s`、`P9_H10_F4` `38.59s`、`P10_H10_F2` `40.49s`；`H_DO_D1=True` `41.93s`；work-stealing `v10` 同步失步触 `api_call_limit` | `P=9, H=9, F=5` 兼顾 9 路流水线吞吐与四角零冷却纯狙击；错失机做 `d=1` 触发 400t 冷却反慢 3.9s；`d=2` 探步约 726t/箱慢于重建；无锁偷任务易双种失步 | 同结构参数变体，由 `lb_maze.py` 改 `P/H/F` 可重建 |
+| 32×32 shared maze with unique ownership & dynamic stations | Unique-coverage official 127.169105 s; parallel-branch representative 115.858938 s | Real chain of exploring, stationing, responding, and returning remained slower than independent small mazes | [20261029_rejected_branch_team_team.py](history/20261029_rejected_branch_team_team.py) |
+| 16 mazes with dual-drone continuous patrol / explore-collect split | Full 180.071982 / 198.939086 s | Duplicate exploration, navigation, and coordination costs exceed single-writer small mazes | [20261030_rejected_explorer_collector.py](history/20261030_rejected_explorer_collector.py) |
+| Gen-2 on-demand BFS and reverse target cache | Full 90.232782 / 102.031204 s | Repeated rebuild and maintenance costs did not outweigh full-table gains | [20261028_rejected_lazy_final_generation.py](history/20261028_rejected_lazy_final_generation.py) |
+| Deferred wall probing, en-route wall probing | Full 86.832763 / 89.726442 s vs. baseline 85.117033 s | Fewer probes caused longer detours, or slight move savings triggered much heavier planning | [20261028_rejected_demand_scan.py](history/20261028_rejected_demand_scan.py) |
+| Fixed stations / global recentering geometry & cooperative big-maze oracle lower bounds | Under zero-cost mapping/planning, 32×32 Voronoi oracle `53.5s`, `4×(16×16, 8 drones)` oracle `57.8s`; implemented `multi_race` 1024-tile BFS took ~35k ticks (~6s each) | Even with zero mapping/interpreter cost, a 301-relocation cooperative big-maze lower bound is far slower than pipelined rebuilding (`38.8s`); splitting into `K` small mazes decays hit×throughput by `1/K` | [20261026_rejected_parallel_stations.py](history/20261026_rejected_parallel_stations.py) |
+| Pure polling, missed-tile map patching, capacity-fallback serial wait | Historical requests 124/126/127/132 aborted or failed | Wait dependencies across missed nodes and unspawned regions did not close; later fixed via boundary-tree patching | [20261026_rejected_single_owner_root_overflow.py](history/20261026_rejected_single_owner_root_overflow.py) |
+| Re-harvesting the same treasure during settlement window | Not adopted | Violates intended game mechanics; each maze treasure is harvested normally at most once | Mechanism check, no candidate code |
+| brigante91 single 32×32, 32 stations, dynamic wall/root tree (incl. 16-pass throttle) | Both original and 16-pass variant hit 15 s wall-clock limit without finishing | Idle loops spammed `measure()` (2.68M calls); no valid full result | Reproducible from commit `0c48d1ba28758138b138ca407888589d68703288` |
+| Pipelined rebuild ratio sweep (`P=7..10`, `H_DO_D1=True`, `d=2`, harvest-grass-first, work-stealing) | seeds 1..4 mean: `P7_H7_F11` `39.97s`, `P8_H8_F8` `38.53s`, `P8_H9_F7` `38.54s`, `P9_H10_F4` `38.59s`, `P10_H10_F2` `40.49s`; `H_DO_D1=True` `41.93s`; work-stealing `v10` desynced and hit `api_call_limit` | `P=9, H=9, F=5` balances 9-way pipeline throughput with zero-cooldown corner sniping; miss-clearers doing `d=1` trigger 400t cooldown (+3.9s slower); `d=2` probing costs ~726t/chest (slower than rebuild); lockless stealing causes double-plant desync | Same-structure parameter variants reproducible by editing `P/H/F` in `lb_maze.py` |
 
-### 四角与次外圈站位消融
+### Corner and Second-Outer-Ring Station Ablation
 
-按 `Native/World.cs` 的 32×32 随机 DFS 建宫算法采样两批各 307,200 座。模型保留均匀起点、DFS 叶子入选规则和抽取时排除最后一片叶子，随机序列独立于游戏。第一批选点，第二批只用于计算下列命中率。均匀分布每格应命中 300 次。`开放 d=1` 只计宝藏与站位之间有通路的相邻格。
+Sampled two batches of 307,200 mazes each using the 32×32 random-DFS generator from `Native/World.cs`. The model preserves uniform starting tiles, DFS leaf eligibility, and excluding the final leaf during selection, with RNG independent of the game. Batch 1 selected stations; batch 2 evaluated the hit rates below. A uniform distribution would yield 300 hits per tile. `Open d=1` counts only adjacent tiles connected to the station by an open passage.
 
-| 站位 | `d=0` 次数 | 开放 `d=1` 新增次数 | `d=0` 权重 | `d≤1` 合计权重 |
+| Station | `d=0` Hits | Open `d=1` Added Hits | `d=0` Weight | `d≤1` Total Weight |
 | --- | ---: | ---: | ---: | ---: |
 | `(0,0)` | 842 | 356 | 2.8067× | 3.9933× |
 | `(31,0)` | 913 | 354 | 3.0433× | 4.2233× |
 | `(0,31)` | 922 | 340 | 3.0733× | 4.2067× |
 | `(31,31)` | 855 | 374 | 2.8500× | 4.0967× |
-| `sym(1,1)` 四格平均 | 376.25 | 136.75 | 1.2542× | 1.7100× |
-| 旧第 5 狙击点 `(4,4)` | 302 | 277 | 1.0067× | 1.9300× |
-| 新布局第 5 狙击点 `(5,1)` | 344 | 262 | 1.1467× | 2.0200× |
+| `sym(1,1)` 4-tile mean | 376.25 | 136.75 | 1.2542× | 1.7100× |
+| Old 5th sniper `(4,4)` | 302 | 277 | 1.0067× | 1.9300× |
+| New 5th sniper `(5,1)` | 344 | 262 | 1.1467× | 2.0200× |
 
-次外圈去掉角邻接格和四个 `sym(1,1)` 后有 112 格，平均 `d=0` 命中 `330.732` 次（`1.1024×`），比原 14 个内区站位的 `298.429` 次高 `10.82%`。四角的 8 个正交邻格各命中 `156～199` 次，均值 `178.750`（`0.5958×`）。角点狙击机可以沿开放边收取这些宝藏。使用相同次外圈站位时，关闭角点 `d=1` 逐轮平均慢 `3.783s`，配对 95% CI `[3.246, 4.319]s`。
+Excluding corner-adjacent tiles and the four `sym(1,1)` tiles leaves 112 second-outer-ring tiles averaging `330.732` `d=0` hits (`1.1024×`), which is `10.82%` higher than the old 14 interior stations' `298.429` hits. The 8 orthogonal neighbors of the corners each hit `156–199` times, mean `178.750` (`0.5958×`); corner snipers can collect these via open edges. On identical second-outer-ring stations, disabling corner `d=1` slowed each round by `3.783s` on average, paired 95% CI `[3.246, 4.319]s`.
 
-原版榜单初始条件，固定 seed `1..8`，每组 `8/8` 完赛、0 警告。表内差值为候选减现行配置，CI 均为双侧 Student-t 区间。布局和逐轮回执见 `.codex/tmp/maze/track-c-layouts.json` 与 `track-c-screen-*.json`。
+Vanilla leaderboard initial conditions, fixed seeds `1..8`, `8/8` completed with 0 warnings per group. Deltas in the table are candidate minus current configuration; CIs are two-sided Student-t intervals. Layouts and per-round receipts are in `.codex/tmp/maze/track-c-layouts.json` and `track-c-screen-*.json`.
 
-| 站位／角色 | 均值（s） | SD（s） | 95% CI（s） | 配对差与 95% CI（s） | 墙钟（s） |
+| Stations / Roles | Mean (s) | SD (s) | 95% CI (s) | Paired Delta & 95% CI (s) | Wall-Clock (s) |
 | --- | ---: | ---: | --- | --- | ---: |
-| 原配置 `P9 H9 F5` | 39.073 | 1.692 | [37.658, 40.487] | — | 46.690 |
-| 原站位、四角只守 `d=0` | 43.219 | 2.344 | [41.260, 45.179] | +4.147 [3.287, 5.007] | 72.390 |
-| 次外圈、四角 `d≤1` | 37.856 | 1.525 | [36.581, 39.131] | −1.217 [−2.707, 0.274] | 62.540 |
-| 次外圈、四角只守 `d=0` | 41.639 | 1.996 | [39.970, 43.308] | +2.566 [0.860, 4.273] | 72.880 |
-| 四角交给流水线，`sym(1,1)` 狙击 | 41.046 | 1.897 | [39.460, 42.632] | +1.973 [0.192, 3.754] | 52.640 |
-| 次外圈 `P8 H9 F7` | 38.289 | 1.421 | [37.100, 39.477] | −0.784 [−2.083, 0.515] | 41.490 |
-| 次外圈 `P9 H8 F6` | 40.162 | 1.445 | [38.954, 41.370] | +1.090 [−0.295, 2.475] | 43.930 |
-| 次外圈 `P10 H8 F4` | 42.748 | 1.451 | [41.534, 43.961] | +3.675 [2.313, 5.037] | 58.220 |
+| Original config `P9 H9 F5` | 39.073 | 1.692 | [37.658, 40.487] | — | 46.690 |
+| Original stations, corners `d=0` only | 43.219 | 2.344 | [41.260, 45.179] | +4.147 [3.287, 5.007] | 72.390 |
+| Second-outer ring, corners `d≤1` | 37.856 | 1.525 | [36.581, 39.131] | −1.217 [−2.707, 0.274] | 62.540 |
+| Second-outer ring, corners `d=0` only | 41.639 | 1.996 | [39.970, 43.308] | +2.566 [0.860, 4.273] | 72.880 |
+| Corners to pipeline, `sym(1,1)` sniping | 41.046 | 1.897 | [39.460, 42.632] | +1.973 [0.192, 3.754] | 52.640 |
+| Second-outer ring `P8 H9 F7` | 38.289 | 1.421 | [37.100, 39.477] | −0.784 [−2.083, 0.515] | 41.490 |
+| Second-outer ring `P9 H8 F6` | 40.162 | 1.445 | [38.954, 41.370] | +1.090 [−0.295, 2.475] | 43.930 |
+| Second-outer ring `P10 H8 F4` | 42.748 | 1.451 | [41.534, 43.961] | +3.675 [2.313, 5.037] | 58.220 |
 
-最快布局保留 `P9 H9 F5`，将 14 个内区站位和第 5 狙击点迁到次外圈。布阵最大环绕距离从 16 步减至 8 步，各移动狙击点的几何覆盖互不相交，也避开其他驻点。留出样本中，14 个新站位平均原地命中 `337.286` 次。全布局原地覆盖从 `9,517` 增至 `10,103` 次，连同开放邻格从 `11,218` 增至 `11,789` 次。
+The fastest layout kept `P9 H9 F5` and moved the 14 interior stations and the 5th sniper onto the second-outer ring. Maximum wrap-around deployment distance dropped from 16 to 8 steps, and mobile sniper footprints remained mutually disjoint and clear of other stations. In the holdout sample, the 14 new stations averaged `337.286` in-place hits. Total in-place hits rose from `9,517` to `10,103`, and total hits including open adjacent cells rose from `11,218` to `11,789`.
 
-### 错峰接管与扩大邻格狙击
+### Staggered Handoff and Expanded Adjacent-Cell Sniping
 
-原版榜单初始条件，固定 seed `1..8`。差值为候选减 `a9965b0` 的同种子成绩，CI 为双侧 Student-t 区间。完赛组均 0 警告、0 丢输出。未完赛组均到 70 游戏秒上限，表中只记完成率。源稿和回执保存在 `.codex/tests/maze/` 和 `.codex/tmp/maze/`，分别以 `handoff_*.py` 和 `track-c-screen-handoff-*.json` 查找。
+Vanilla leaderboard initial conditions, fixed seeds `1..8`. Deltas are candidate minus `a9965b0` on identical seeds; CIs are two-sided Student-t intervals. Completed groups had 0 warnings and 0 dropped outputs; incomplete groups hit the 70 game-second cap and show completion rate only. Sources and receipts are stored in `.codex/tests/maze/` and `.codex/tmp/maze/` as `handoff_*.py` and `track-c-screen-handoff-*.json`.
 
-| 方案 | 完赛 | 均值（s） | SD（s） | 95% CI（s） | 配对差与 95% CI（s） | 墙钟（s） |
+| Approach | Completed | Mean (s) | SD (s) | 95% CI (s) | Paired Delta & 95% CI (s) | Wall-Clock (s) |
 | --- | ---: | ---: | ---: | --- | --- | ---: |
-| `a9965b0` 基线 | 8/8 | 37.856 | 1.525 | [36.581, 39.131] | — | 33.680 |
-| A 绝对时钟固定槽 | 0/8 | — | — | — | — | 13.070 |
-| A 清场相对主备窗口 | 0/8 | — | — | — | — | 21.590 |
-| A 错失备援 20t、邻格 235t、生成额外 2 个 `pass` | 8/8 | 37.615 | 1.367 | [36.472, 38.759] | −0.241 [−0.458, −0.023] | 37.170 |
-| A 错失备援 8t、邻格 222t、生成额外 1 个 `pass` | 8/8 | 37.629 | 1.346 | [36.504, 38.754] | −0.227 [−0.505, 0.050] | 40.670 |
-| A 错失备援 20t、邻格 225t、原生成路径 | 8/8 | 37.574 | 1.418 | [36.389, 38.760] | −0.282 [−0.511, −0.053] | 47.200 |
-| A 错失备援 50t、邻格 225t、生成额外 1 个 `pass` | 8/8 | 37.840 | 1.357 | [36.706, 38.975] | −0.016 [−0.230, 0.199] | 46.190 |
-| A 固定兜底，替换一台清场机的轮转循环 | 8/8 | 38.030 | 1.514 | [36.764, 39.296] | +0.174 [−0.039, 0.387] | 41.940 |
-| A 固定兜底，保留原清场主路径 | 8/8 | 37.595 | 1.336 | [36.478, 38.712] | −0.261 [−0.564, 0.042] | 39.650 |
-| A 回位受阻后转为滞留清场 | 8/8 | 37.616 | 1.420 | [36.429, 38.803] | −0.240 [−0.469, −0.011] | 41.780 |
-| B 主备窗口 `P9 H9 F5` | 0/8 | — | — | — | — | 21.470 |
-| B 主备窗口 `P10 H10 F2` | 0/8 | — | — | — | — | 22.150 |
-| B 主备窗口 `P8 H8 F8` | 0/8 | — | — | — | — | 23.280 |
-| B 清场备援 `P9 H9 F5` | 8/8 | 47.242 | 1.632 | [45.878, 48.606] | +9.386 [8.359, 10.413] | 39.830 |
-| B 清场备援 `P10 H10 F2` | 8/8 | 49.915 | 1.632 | [48.551, 51.279] | +12.059 [10.661, 13.457] | 47.480 |
-| B 清场备援 `P8 H8 F8` | 8/8 | 44.934 | 1.658 | [43.547, 46.320] | +7.078 [6.042, 8.113] | 42.160 |
-| B 错失优先 `P9 H9 F5` | 8/8 | 43.423 | 1.296 | [42.339, 44.506] | +5.567 [4.614, 6.519] | 43.290 |
-| B 错失优先 `P10 H10 F2` | 8/8 | 45.141 | 1.601 | [43.803, 46.480] | +7.285 [6.143, 8.428] | 46.560 |
-| B 错失优先 `P8 H8 F8` | 8/8 | 42.230 | 1.706 | [40.804, 43.657] | +4.374 [3.160, 5.588] | 40.830 |
+| `a9965b0` baseline | 8/8 | 37.856 | 1.525 | [36.581, 39.131] | — | 33.680 |
+| A: Absolute-clock fixed slots | 0/8 | — | — | — | — | 13.070 |
+| A: Relative primary/backup clearing windows | 0/8 | — | — | — | — | 21.590 |
+| A: Miss backup 20t, adj 235t, spawner +2 `pass` | 8/8 | 37.615 | 1.367 | [36.472, 38.759] | −0.241 [−0.458, −0.023] | 37.170 |
+| A: Miss backup 8t, adj 222t, spawner +1 `pass` | 8/8 | 37.629 | 1.346 | [36.504, 38.754] | −0.227 [−0.505, 0.050] | 40.670 |
+| A: Miss backup 20t, adj 225t, original spawner path | 8/8 | 37.574 | 1.418 | [36.389, 38.760] | −0.282 [−0.511, −0.053] | 47.200 |
+| A: Miss backup 50t, adj 225t, spawner +1 `pass` | 8/8 | 37.840 | 1.357 | [36.706, 38.975] | −0.016 [−0.230, 0.199] | 46.190 |
+| A: Fixed fallback replacing one clearer's rotation loop | 8/8 | 38.030 | 1.514 | [36.764, 39.296] | +0.174 [−0.039, 0.387] | 41.940 |
+| A: Fixed fallback preserving original clearer main path | 8/8 | 37.595 | 1.336 | [36.478, 38.712] | −0.261 [−0.564, 0.042] | 39.650 |
+| A: Return-blocked converted to lingering clearer | 8/8 | 37.616 | 1.420 | [36.429, 38.803] | −0.240 [−0.469, −0.011] | 41.780 |
+| B: Primary/backup window `P9 H9 F5` | 0/8 | — | — | — | — | 21.470 |
+| B: Primary/backup window `P10 H10 F2` | 0/8 | — | — | — | — | 22.150 |
+| B: Primary/backup window `P8 H8 F8` | 0/8 | — | — | — | — | 23.280 |
+| B: Clearer backup `P9 H9 F5` | 8/8 | 47.242 | 1.632 | [45.878, 48.606] | +9.386 [8.359, 10.413] | 39.830 |
+| B: Clearer backup `P10 H10 F2` | 8/8 | 49.915 | 1.632 | [48.551, 51.279] | +12.059 [10.661, 13.457] | 47.480 |
+| B: Clearer backup `P8 H8 F8` | 8/8 | 44.934 | 1.658 | [43.547, 46.320] | +7.078 [6.042, 8.113] | 42.160 |
+| B: Miss-priority `P9 H9 F5` | 8/8 | 43.423 | 1.296 | [42.339, 44.506] | +5.567 [4.614, 6.519] | 43.290 |
+| B: Miss-priority `P10 H10 F2` | 8/8 | 45.141 | 1.601 | [43.803, 46.480] | +7.285 [6.143, 8.428] | 46.560 |
+| B: Miss-priority `P8 H8 F8` | 8/8 | 42.230 | 1.706 | [40.804, 43.657] | +4.374 [3.160, 5.588] | 40.830 |
 
-- **种植接管。** `get_time()` 自身 0 tick，分槽算术、分支和观察都有费用。绝对时钟固定槽和相对清场窗口在 seed 1 的前 4 游戏秒分别建宫 62、168 座，基线 748 座。只替换种植调度的探针建宫 125 座，只替换清场调度的探针建宫 320 座。合成窗口没压缩任一阶段，整轮超出预算。
-- **清场接管。** 可完赛的 A 版保留单一种植／生成轮转。备援机从异物库存认当前一代，按轮次排优先级；未命中等待短，覆盖内等待长。发出清场前重新确认有迷宫且库存仍处于当代。邻格追收后只尝试移动回位，堵墙时等后续空隙，在回位路径上没有清场动作。
-- **扩大邻格。** 三组站位均无几何覆盖重叠。训练数据选点后，留出样本的原地加开放邻格覆盖率从 `3.838%` 提升到 `4.831%`（14 个移动站位）、`4.523%`（12 个）和 `5.121%`（16 个）。实际邻格命中要先付 200t 步行，清场机还会离开原位。以 `P9 H9 F5` 为例，原清场备援版在 seed 1 的前 4 游戏秒建宫从基线 748 座减到 472 座，收宝从 29 次减到 26 次。让主清场机优先处理错失可挽回部分代价，最快仍慢 4.374 秒。阶段 B 没有达到收益门槛，阶段 C 全移动布局只做了独立分布计算，未进游戏模拟。
+- **Planting handoff.** While `get_time()` itself costs 0 ticks, slot arithmetic, branching, and observation all incur cost. Absolute-clock fixed slots and relative clearing windows built only 62 and 168 mazes respectively during the first 4 game seconds on seed 1 vs. 748 for baseline. Probes replacing only planting scheduling built 125 mazes; replacing only clearing scheduling built 320 mazes. Synthetic windows compressed no stage and exceeded the round budget.
+- **Clearing handoff.** Completing variants of A retained single planting/spawning rotation. Backup drones identify the current generation from Weird Substance inventory and stagger priority by turn—short waits on misses, longer waits inside coverage. Before clearing, they re-verify that a maze exists and inventory still matches the current generation. After adjacent-cell collection, snipers only attempt to walk back to post, waiting on subsequent gaps if walled off, with no clearing action along the return path.
+- **Expanded adjacent cells.** All three station sets had zero geometric coverage overlap. After selecting stations on training data, holdout in-place plus open-adjacent coverage rose from `3.838%` to `4.831%` (14 mobile stations), `4.523%` (12), and `5.121%` (16). Actual adjacent hits pay a 200t walk upfront and pull clearers off post. Taking `P9 H9 F5` as an example, the clearer-backup variant dropped mazes built in the first 4 game seconds of seed 1 from 748 to 472, and treasure collections from 29 to 26. Letting primary clearers prioritize misses recovered part of the loss, but the fastest still lagged by 4.374 s. Phase B missed the gain threshold, and Phase C's all-mobile layout only underwent independent distribution modeling without game simulation.
 
-固定兜底保留一台清场机在原位。它每隔至少 500t 复读异物库存，观察到同一代持续存在时才清场。复读可能落在换代后的第一段间隔，极端情况下要等两个间隔。关闭五台狙击机的故障注入中，seed 1 前 2 游戏秒生成 235 座宫，固定兜底清了 3 个超过 500t 的迷宫。正常轨迹生成 329 座、清 328 座，末尾留一座活跃迷宫，有 2 次在空田上的收割动作。两份轨迹中每座生成之前均只有一株成功的灌木种植，且零活跃宫重建。轨迹及摘要见 `.codex/tmp/maze/*watch2*invariants*`。
+The fixed fallback keeps one clearer stationed in place. It re-reads Weird Substance inventory at intervals of at least 500t and clears only when the same generation persists. A re-read may land in the first interval after a generation flip, requiring two intervals in the worst case. Under fault injection with all five snipers disabled, the first 2 game seconds of seed 1 spawned 235 mazes and the fixed fallback cleared 3 mazes lasting over 500t. A normal trace spawned 329 mazes, cleared 328, left one active maze at finish, and performed 2 harvests on empty grass. Across both traces, every maze spawn was preceded by exactly one successful bush plant with zero rebuilds over active mazes. Traces and summaries are in `.codex/tmp/maze/*watch2*invariants*`.
 
-仅用五台狙击机清场备援的中间版本在默认随机下完赛 197/197 轮，累计 7,235.430739 游戏秒，0 失败、0 警告、0 丢输出。均值 36.728075 秒，SD 1.633288 秒，常规 95% CI `[36.499, 36.958]s`，停采调整后 `[36.209967, 37.246182]s`，到 7,200 游戏秒用时 864.591 墙钟秒。五台狙击机都离位时，这版缺少固定兜底，所以没有列入可落地候选。回执见 `.codex/tmp/maze/track-c-accept-handoff-a-rescue0.json`。
+An intermediate version using only the five snipers as clearing backups completed 197/197 rounds under default random totaling 7,235.430739 game seconds, 0 failures, 0 warnings, 0 dropped outputs: mean 36.728075 s, SD 1.633288 s, standard 95% CI `[36.499, 36.958]s`, stopping-adjusted `[36.209967, 37.246182]s`, wall-clock 864.591 s to reach 7,200 game seconds. Because it lacked a fixed fallback when all five snipers were off post, it was not shortlisted for release. Receipt: `.codex/tmp/maze/track-c-accept-handoff-a-rescue0.json`.
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by first commit date; archives contain the corresponding source code. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without category are labeled "Version Note" and are not treated as formal local results.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 版本注记 21m12.142s | 导入 TFWR_Simulator | [20260418_v01_21m12.142s_5bf0cea6.py](history/20260418_v01_21m12.142s_5bf0cea6.py) |
-| 2026-04-24 | 版本注记 21m12.142s | 杂项：整理打榜策略脚本与迭代规则 | [20260424_v02_21m12.142s_8deede45.py](history/20260424_v02_21m12.142s_8deede45.py) |
-| 2026-04-26 | 未记录 | 清理迷宫旧路线并刷新榜单记录 | [20260426_v03_8f27104f.py](history/20260426_v03_8f27104f.py) |
-| 2026-04-26 | 未记录 | 杂项：记录多机迷宫阶段耗时探针 | [20260426_v04_0fb4b97b.py](history/20260426_v04_0fb4b97b.py) |
-| 2026-04-26 | 未记录 | 减少多机迷宫动态墙刷新 | [20260426_v05_90daee2a.py](history/20260426_v05_90daee2a.py) |
-| 2026-05-31 | 版本注记 1m49.837s | 调整：收敛 leaderboard 脚本真源 | [20260531_v06_1m49.837s_0224fb21.py](history/20260531_v06_1m49.837s_0224fb21.py) |
-| 2026-06-08 | 版本注记 1m43.336s | 刷新迷宫动态负责区策略 | [20260608_v07_1m43.336s_64210144.py](history/20260608_v07_1m43.336s_64210144.py) |
-| 2026-06-09 | 版本注记 1m43.336s | 移除多机迷宫诊断计数 | [20260609_v08_1m43.336s_c50bc4a4.py](history/20260609_v08_1m43.336s_c50bc4a4.py) |
-| 2026-10-27 | 2:07.169（官方完整统计57轮）；本地seed1 122.617166秒，短时2轮124.6955秒。 | 迷宫完整覆盖与唯一取宝并完成官方统计 | [20261027_v09_2m07.169s_efc2b6b5.py](history/20261027_v09_2m07.169s_efc2b6b5.py) |
-| 2026-10-29 | 1:27.674（官方完整统计83轮）；本地seed1 87.650051秒，短时2轮89.290秒。 | 采用独立小迷宫并按动态目标推进策略 | [20261029_v10_1m27.674s_ba9f99c1.py](history/20261029_v10_1m27.674s_ba9f99c1.py) |
-| 2026-10-29 | 1:26.969（官方完整统计83轮，request155）；本地seed1 85.117033秒，短时8轮86.494625秒。 | 迷宫对称建表并迁入单机增量路由 | [20261029_v11_1m26.969s_997625ae.py](history/20261029_v11_1m26.969s_997625ae.py) |
-| 2026-11-09 | 1:26.965（前版实机83轮）；本版seed1模拟 1:24.744（三例均 1:26.387，seed 1..6 均 1:26.661）。 | 32座独立小宫对称建表 + 全局Gold达标收尾 | [20261109_v12_1m24.744s_45bb434.py](history/20261109_v12_1m24.744s_45bb434.py) |
-| 2026-11-25 | 实机 0:38.713（186 轮，请求 580），模拟 0:38.823 | 32×32 流水线重建与驻点收宝 | [归档脚本](history/20261125_v13_sim_38.823s_f718ae0.py) |
-| 2026-12-01 | 模拟 0:37.017（195 轮） | 迁移次外圈驻点，保留四角邻格狙击 | [归档脚本](history/20261201_v14_sim_37.017s_a9965b0.py) |
-| 2026-12-01 | 模拟 0:36.538（198 轮） | 加入错峰清场与固定兜底，回位只移动 | [当前脚本](../../scripts/lb_maze.py) |
-| 2026-12-13 | 实机 0:36.658（#6，197 轮，请求 634） | 错峰清场与固定兜底版完成实机验证 | [当前脚本](../../scripts/lb_maze.py) |
+| 2026-04-18 | Version Note 21m12.142s | Imported TFWR_Simulator | [20260418_v01_21m12.142s_5bf0cea6.py](history/20260418_v01_21m12.142s_5bf0cea6.py) |
+| 2026-04-24 | Version Note 21m12.142s | Chore: organized leaderboard strategy scripts and iteration rules | [20260424_v02_21m12.142s_8deede45.py](history/20260424_v02_21m12.142s_8deede45.py) |
+| 2026-04-26 | Unrecorded | Cleaned up legacy maze routes and refreshed leaderboard record | [20260426_v03_8f27104f.py](history/20260426_v03_8f27104f.py) |
+| 2026-04-26 | Unrecorded | Chore: recorded multi-drone maze stage-timing probes | [20260426_v04_0fb4b97b.py](history/20260426_v04_0fb4b97b.py) |
+| 2026-04-26 | Unrecorded | Reduced dynamic wall refreshes in multi-drone maze | [20260426_v05_90daee2a.py](history/20260426_v05_90daee2a.py) |
+| 2026-05-31 | Version Note 1m49.837s | Refactor: consolidated leaderboard script sources of truth | [20260531_v06_1m49.837s_0224fb21.py](history/20260531_v06_1m49.837s_0224fb21.py) |
+| 2026-06-08 | Version Note 1m43.336s | Updated dynamic responsibility-zone maze strategy | [20260608_v07_1m43.336s_64210144.py](history/20260608_v07_1m43.336s_64210144.py) |
+| 2026-06-09 | Version Note 1m43.336s | Removed diagnostic counters from multi-drone maze | [20260609_v08_1m43.336s_c50bc4a4.py](history/20260609_v08_1m43.336s_c50bc4a4.py) |
+| 2026-10-27 | 2:07.169 (official full stats 57 rounds); local seed 1 122.617166 s, short 2-round 124.6955 s. | Full maze coverage with unique treasure collection; completed official stats | [20261027_v09_2m07.169s_efc2b6b5.py](history/20261027_v09_2m07.169s_efc2b6b5.py) |
+| 2026-10-29 | 1:27.674 (official full stats 83 rounds); local seed 1 87.650051 s, short 2-round 89.290 s. | Adopted independent small mazes with dynamic target progression | [20261029_v10_1m27.674s_ba9f99c1.py](history/20261029_v10_1m27.674s_ba9f99c1.py) |
+| 2026-10-29 | 1:26.969 (official full stats 83 rounds, request155); local seed 1 85.117033 s, short 8-round 86.494625 s. | Symmetric maze table construction and ported single-drone incremental routing | [20261029_v11_1m26.969s_997625ae.py](history/20261029_v11_1m26.969s_997625ae.py) |
+| 2026-11-09 | 1:26.965 (previous live 83 rounds); this build seed 1 sim 1:24.744 (3-seed mean 1:26.387, seeds 1..6 mean 1:26.661). | 32 independent small mazes with symmetric table build + global Gold threshold finish | [20261109_v12_1m24.744s_45bb434.py](history/20261109_v12_1m24.744s_45bb434.py) |
+| 2026-11-25 | Live 0:38.713 (186 rounds, request 580), Sim 0:38.823 | 32×32 pipelined rebuilding and stationary treasure collection | [Archived Script](history/20261125_v13_sim_38.823s_f718ae0.py) |
+| 2026-12-01 | Sim 0:37.017 (195 rounds) | Migrated stations to second-outer ring, retained corner adjacent sniping | [Archived Script](history/20261201_v14_sim_37.017s_a9965b0.py) |
+| 2026-12-01 | Sim 0:36.538 (198 rounds) | Added staggered clearing and fixed fallback; return-to-post moves only | [Current Script](../../scripts/lb_maze.py) |
+| 2026-12-13 | Live 0:36.658 (#6, 197 rounds, request 634) | Live verification completed for staggered-clearing & fixed-fallback build | [Current Script](../../scripts/lb_maze.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 这批宽覆盖布局的收益先被清场和回位开销吃掉。后续要扩大覆盖，先核算接管前后的每宫建造间隔与每轮真实收宝率，用同一布局比较清场机保持驻点和离位狙击。
+- Gains from these wide-coverage layouts were eaten first by clearing and return-to-post overhead. Before expanding coverage further, calculate the per-maze build interval and effective treasure collection rate before and after handoff, comparing stationary clearers against off-post sniping on the exact same layout.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.

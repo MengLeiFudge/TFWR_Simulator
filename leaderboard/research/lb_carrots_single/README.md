@@ -1,66 +1,68 @@
-# 胡萝卜·单机（`lb_carrots_single`）
+# Carrots (Single-Drone) (`lb_carrots_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本的官方实机完整统计为 **3:51.257（#5 / 354，2026-12-08，32/32 轮，request 593，现实耗时 15.21s，0 报错）**，本地原版随机均值为 **3:51.036**（比 `04f5d37` 的 **3:52.892** 快 **1.855 秒**）。实机刷新了账号最高记录（原 **4:10.642 #24**，净提速 **19.385 秒**）。[当前脚本](../../scripts/lb_carrots_single.py) · [公开快照](../../status_snapshot.md) · [进度总表](../../leaderboard_progress.md)
+## Current Strategy and Results
 
-把原生 8×8 草地缩到 5×5，沿 `北、北、东、北、东` 重复五次的 25 步环面路线巡回。伴生请求派发至固定格函数，同类合并，异类重抽。两次访问生产格之间恰好访问一次伴生格。
+The current script's official full live-game run scored **3:51.257 (#5 / 354, 2026-12-08, 32/32 runs, request 593, wall time 15.21s, 0 errors)**, with a local native random mean of **3:51.036** (**1.855 s** faster than `04f5d37` at **3:52.892**). The live run updated the account's best record (previously **4:10.642 #24**, a net speedup of **19.385 s**). [Current Script](../../scripts/lb_carrots_single.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Summary](../../leaderboard_progress.md)
 
-每格记录地面和实体。草地首次种胡萝卜时才翻土，草可以直接覆种。土壤上的灌木或树需换草时，翻地一步清木本并恢复草地。草地上的木本收割后自动长草，空土壤则直接种草、保留土壤。
+Shrinks the native 8×8 Grass field to 5×5 and patrols a 25-step torus route repeating `North, North, East, North, East` five times. Companion requests dispatch to fixed-tile functions, merging same-type requests and rerolling conflicting types. Between any two visits to a production tile, its companion tile is visited exactly once.
 
-种胡萝卜前水位低于 `0.52` 时按缺口批量补水，开局按库存缩减用量。达标前用库存和在田株数算出剩余播种配额，处理已有支撑请求并收完生产株。
+Ground type and entity are tracked per tile. Grass tiles are tilled only when first planting a Carrot, and Grass can be planted directly over. When a Bush or Tree on Soil must be replaced by Grass, a single `till()` clears the woody crop and restores Grassland. Woody crops on Grass automatically regrow Grass upon harvest, whereas empty Soil plants Grass directly while preserving Soil.
 
-| 验收项目 | 结果 |
+Before planting Carrots, if water level is below `0.52`, the drone batch-waters by the deficit, scaling down usage during the opening according to stock. Near the target, remaining sowing quota is calculated from inventory and standing plants, fulfilling existing support reservations and harvesting all remaining production crops.
+
+| Verification Item | Result |
 | --- | --- |
-| 固定 seed 1–30 | `232.464s → 231.725s`，15/30 更快，平均省 `0.739s`，95% 配对 t 区间 `[-0.109, 1.586]s`。开销分项取这一批的原生热点。 |
-| 独立 seed 31–150 | `232.745s → 231.119s`，91/120 更快，平均省 `1.626s`，95% 配对 t 区间 `[1.177, 2.075]s`。合并 150 对，平均省 `1.449s`，95% 配对 t 区间 `[1.051, 1.846]s`。 |
-| 固定种子原生拆账 | 平均每轮支撑 `304,020 → 253,367t`、翻地 `5,000 → 46,000t`、VM `23,393 → 25,988t`，三项合计省 `7,058t`。seed 1 由 `230.209s` 升至 `234.026s`，该轮重抽多 `16,000t`。 |
-| 完整游戏随机 | `game_leaderboard_random`，32/32 轮，累计 `7,393.163s`，0 失败、0 警告、0 丢输出。5 个可用模拟槽全用，带逐轮事件审计达门槛的现实耗时 `2.091s`。 |
-| 随机时间与收割 | 均值 `231.036s`，自适应 95% 区间 `[229.866, 232.206]s`，SD `1.720s`。`39,072` 次生产收割全部为 `81,920`，低倍与未熟收割各 `0` 次。每轮终点库存 `100,024,320`，田中无剩余胡萝卜。 |
-| 生成与解析 | 全仓生成配方检查通过，原生 `--syntax-only` 通过，AST 共 13,456 个节点。 |
+| Fixed seeds 1–30 | `232.464s → 231.725s`, 15/30 faster, average saving `0.739s`, 95% paired t-interval `[-0.109, 1.586]s`. Cost breakdown taken from native hotspots on this batch. |
+| Independent seeds 31–150 | `232.745s → 231.119s`, 91/120 faster, average saving `1.626s`, 95% paired t-interval `[1.177, 2.075]s`. Combined 150 pairs averaged `1.449s` saved, 95% paired t-interval `[1.051, 1.846]s`. |
+| Fixed-seed native breakdown | Average per run: supports `304,020 → 253,367t`, tilling `5,000 → 46,000t`, VM `23,393 → 25,988t`, saving `7,058t` across the three items. Seed 1 rose from `230.209s` to `234.026s` with `16,000t` more rerolls on that run. |
+| Full game-random sampling | `game_leaderboard_random`, 32/32 runs, cumulative `7,393.163s`, 0 failures, 0 warnings, 0 dropped output. All 5 available simulation slots used; wall time to reach threshold with per-run event audit was `2.091s`. |
+| Random time & harvests | Mean `231.036s`, adaptive 95% interval `[229.866, 232.206]s`, SD `1.720s`. All `39,072` production harvests yielded `81,920`, with `0` low-multiplier and `0` immature harvests. Final stock `100,024,320` on every run with zero Carrots left in the field. |
+| Codegen & parser | Repo-wide codegen recipe check and native `--syntax-only` passed; AST has 13,456 nodes. |
 
-固定配对、原生热点、逐笔审计和正式随机报告保存在 `.codex/tmp/carrots-single-v2/`。
+Fixed pairings, native hotspots, per-event audits, and official random reports are stored in `.codex/tmp/carrots-single-v2/`.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 空土翻回草地 | 固定 seed 1–30 均值 `235.141s`，翻地 `112,513t`/轮 | 收完胡萝卜后的空土可以直接种草。翻回草地会让后续再种胡萝卜时多翻一次。 | `.codex/tmp/carrots-single-v2/pairs-summary.json` |
-| 分圈补水 | 固定 24 圈补水 `232.586s`，同版水位 `0.52` `232.464s`，各 30 个配对种子 | 固定补水省掉水位查询，成熟等待使补水与等熟合计升到 `21.92t`/株 | `.codex/tmp/carrots-single-v1/` |
-| 6×6 全格巡回 | 最快 30 种子均值 `233.203s` | 实测慢于 5×5，保留 5×5 | `.codex/tmp/carrots-single-v1/` |
-| 已匹配支撑绕行 | 直列路线试过跳两格，30 种子变慢 `0.088–0.265s` | 检查两个预约的费用抵消了偶发的少移一步 | `.codex/tmp/carrots-single-v1/` |
-| 4×4、7×7、8×8、核心带和最近邻组织 | Astra L1 未采用 | 全格 5×5 的完整轮预算为 `232.69s` | Astra L1 方向筛选 |
-| 短字符串替代坐标元组键 | 三seed模拟248.720717秒；正式29轮251.338345秒，父版250.641483秒 | 少解释器费用未转为正式整轮改善 | [20261029_rejected_string_keys.py](history/20261029_rejected_string_keys.py) |
-| 四锚点补水guard | 468.593641秒；八锚点同seed415.468726秒 | 少补水引入更多轮转与未熟访问，明显弱于后续布局 | [20261024_rejected_water_gate.py](history/20261024_rejected_water_gate.py) |
-| 固定Bush八锚点 | 三seed410.701895秒；正式403.330秒 | 固定类型接受率最多1/3，种收重抽动作已占主要预算 | [旧版合集](history/)（多方向见版本表） |
-| 32生产位冻结支撑批次 | 三seed316.270131秒；正式317.897696秒 | 正确保持支撑，但FIFO、冻结和完整巡回仍慢于当前动态请求 | [旧版合集](history/)（多方向见版本表） |
-| 旧四锚点无支撑保护 | 三seed521.692602秒，成熟失配约8.68%～10.23% | 接受时匹配不保证成熟收获时仍匹配；保护版480.091046秒解决后继续被更快结构替代 | [20261024_rejected_variant.py](history/20261024_rejected_variant.py) |
+| Till empty Soil back to Grassland | Fixed seeds 1–30 mean `235.141s`, tilling `112,513t`/run | Empty Soil after harvesting a Carrot can plant Grass directly; tilling back to Grassland forces an extra till on the next Carrot planting. | `.codex/tmp/carrots-single-v2/pairs-summary.json` |
+| Periodic lap-based watering | Fixed 24-lap watering `232.586s` vs same version at `0.52` threshold `232.464s` (30 paired seeds each) | Fixed watering saved water queries, but ripeness waits pushed combined watering + waiting to `21.92t`/plant | `.codex/tmp/carrots-single-v1/` |
+| 6×6 full-grid tour | Fastest 30-seed mean `233.203s` | Empirically slower than 5×5; retained 5×5 | `.codex/tmp/carrots-single-v1/` |
+| Detour around matched supports | Tried skipping 2 tiles on column routes; 30 seeds slowed by `0.088–0.265s` | Checking two reservations cost more than the occasional saved step | `.codex/tmp/carrots-single-v1/` |
+| 4×4, 7×7, 8×8, core bands, and nearest-neighbor organization | Not adopted at Astra L1 | Full-grid 5×5 full-run budget was `232.69s` | Astra L1 direction screening |
+| Short strings replacing coordinate-tuple keys | 3-seed sim 248.720717 s; official 29 runs 251.338345 s vs parent 250.641483 s | Lower interpreter cost did not translate into an official full-run gain | [20261029_rejected_string_keys.py](history/20261029_rejected_string_keys.py) |
+| 4-anchor watering guard | 468.593641 s; 8-anchor same seed 415.468726 s | Less watering introduced extra laps and unripe visits, far weaker than later layouts | [20261024_rejected_water_gate.py](history/20261024_rejected_water_gate.py) |
+| Fixed-Bush 8-anchor layout | 3-seed 410.701895 s; official 403.330 s | Fixed entity type caps acceptance at 1/3; plant/harvest rerolls already dominated the budget | [Legacy Archive](history/) (multiple directions; see version table) |
+| 32-production-tile frozen support batches | 3-seed 316.270131 s; official 317.897696 s | Preserved supports correctly, but FIFO, freezing, and full tours remained slower than current dynamic requests | [Legacy Archive](history/) (multiple directions; see version table) |
+| Legacy 4-anchor without support protection | 3-seed 521.692602 s, maturity mismatch ~8.68%–10.23% | Matching at acceptance does not guarantee matching at mature harvest; protected version (480.091046 s) fixed it and was later superseded by faster structures | [20261024_rejected_variant.py](history/20261024_rejected_variant.py) |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date; archives preserve the source code at the time. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without a category are labeled "Version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-24 | 未记录 | 杂项：整理打榜策略脚本与迭代规则 | [20260424_v02_8deede45.py](history/20260424_v02_8deede45.py) |
-| 2026-04-26 | 未记录 | 完善真实打榜候选验证流程 | [20260426_v03_419d1416.py](history/20260426_v03_419d1416.py) |
-| 2026-04-26 | 未记录 | 优化胡萝卜榜伴生路线 | [20260426_v04_5451789b.py](history/20260426_v04_5451789b.py) |
-| 2026-05-01 | 未记录 | 测试榜单候选方向 | [20260501_v05_0235ef56.py](history/20260501_v05_0235ef56.py) |
-| 2026-05-31 | 版本注记 9m46.899s | 调整：收敛 leaderboard 脚本真源 | [20260531_v06_9m46.899s_0224fb21.py](history/20260531_v06_9m46.899s_0224fb21.py) |
-| 2026-05-31 | 版本注记 8m32.070s | 刷新胡萝卜单榜相邻锚点策略 | [20260531_v07_8m32.070s_7eadf136.py](history/20260531_v07_8m32.070s_7eadf136.py) |
-| 2026-06-09 | 版本注记 8m31.992s | 刷新单机胡萝卜伴生记忆 | [20260609_v08_8m31.992s_bc199704.py](history/20260609_v08_8m31.992s_bc199704.py) |
-| 2026-06-09 | 版本注记 8m31.992s | 移除单机胡萝卜统计计数 | [20260609_v09_8m31.992s_584172a5.py](history/20260609_v09_8m31.992s_584172a5.py) |
-| 2026-06-09 | 版本注记 8m31.992s | 缓存单机胡萝卜种植成本 | [20260609_v10_8m31.992s_e8747744.py](history/20260609_v10_8m31.992s_e8747744.py) |
-| 2026-06-09 | 版本注记 8m31.992s | 缓存资源榜补水库存读取 | [20260609_v11_8m31.992s_55e362fc.py](history/20260609_v11_8m31.992s_55e362fc.py) |
-| 2026-10-27 | 6:43.330（2026-10-26，官方完整18轮，request 82）。 | 迁入七项实机上榜策略并记录完整统计 | [20261027_v12_6m43.330s_9d2d3c31.py](history/20261027_v12_6m43.330s_9d2d3c31.py) |
-| 2026-10-27 | 5:17.898（2026-10-26，官方完整23轮，request 106）。 | 冻结支撑批次将单机胡萝卜缩短至5分17秒 | [20261027_v13_5m17.898s_43f74d91.py](history/20261027_v13_5m17.898s_43f74d91.py) |
-| 2026-11-03 | 实机 4:11.449（请求 252，29 轮），随机模拟 4:10.753（30 轮） | 8×8 巡回与坐标字典动态请求 | [20261103_v14_4m11.449s_d8541c9f.py](history/20261103_v14_4m11.449s_d8541c9f.py) |
-| 2026-12-07 | 随机模拟 3:52.892（31 轮） | 5×5 环面、覆草直种、分格派发与库存收尾 | [20261207_v15_sim_3m52.892s_04f5d37.py](history/20261207_v15_sim_3m52.892s_04f5d37.py) |
-| 2026-12-07 | 实机 3:51.257（#5，32 轮，request 593）；随机模拟 3:51.036（32 轮） | 按需翻地，空土直接种草，木本支撑按地面恢复草 | [当前脚本](../../scripts/lb_carrots_single.py) |
+| 2026-04-18 | Unrecorded | Import TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-24 | Unrecorded | Chore: organize leaderboard strategy scripts and iteration rules | [20260424_v02_8deede45.py](history/20260424_v02_8deede45.py) |
+| 2026-04-26 | Unrecorded | Improve live leaderboard candidate validation workflow | [20260426_v03_419d1416.py](history/20260426_v03_419d1416.py) |
+| 2026-04-26 | Unrecorded | Optimize Carrots leaderboard polyculture route | [20260426_v04_5451789b.py](history/20260426_v04_5451789b.py) |
+| 2026-05-01 | Unrecorded | Test leaderboard candidate directions | [20260501_v05_0235ef56.py](history/20260501_v05_0235ef56.py) |
+| 2026-05-31 | Version note 9m46.899s | Refactor: consolidate leaderboard script sources of truth | [20260531_v06_9m46.899s_0224fb21.py](history/20260531_v06_9m46.899s_0224fb21.py) |
+| 2026-05-31 | Version note 8m32.070s | Refresh single-drone Carrots adjacent-anchor strategy | [20260531_v07_8m32.070s_7eadf136.py](history/20260531_v07_8m32.070s_7eadf136.py) |
+| 2026-06-09 | Version note 8m31.992s | Refresh single-drone Carrots companion memory | [20260609_v08_8m31.992s_bc199704.py](history/20260609_v08_8m31.992s_bc199704.py) |
+| 2026-06-09 | Version note 8m31.992s | Remove single-drone Carrots statistics counters | [20260609_v09_8m31.992s_584172a5.py](history/20260609_v09_8m31.992s_584172a5.py) |
+| 2026-06-09 | Version note 8m31.992s | Cache single-drone Carrots planting cost | [20260609_v10_8m31.992s_e8747744.py](history/20260609_v10_8m31.992s_e8747744.py) |
+| 2026-06-09 | Version note 8m31.992s | Cache water-stock reads for resource leaderboards | [20260609_v11_8m31.992s_55e362fc.py](history/20260609_v11_8m31.992s_55e362fc.py) |
+| 2026-10-27 | 6:43.330 (2026-10-26, official full 18 runs, request 82). | Migrate seven live-ranked strategies and record full statistics | [20261027_v12_6m43.330s_9d2d3c31.py](history/20261027_v12_6m43.330s_9d2d3c31.py) |
+| 2026-10-27 | 5:17.898 (2026-10-26, official full 23 runs, request 106). | Frozen support batches cut single-drone Carrots to 5m17s | [20261027_v13_5m17.898s_43f74d91.py](history/20261027_v13_5m17.898s_43f74d91.py) |
+| 2026-11-03 | Live 4:11.449 (request 252, 29 runs), random sim 4:10.753 (30 runs) | 8×8 tour with coordinate-dict dynamic requests | [20261103_v14_4m11.449s_d8541c9f.py](history/20261103_v14_4m11.449s_d8541c9f.py) |
+| 2026-12-07 | Random sim 3:52.892 (31 runs) | 5×5 torus, direct-over-Grass planting, per-tile dispatch, and inventory endgame | [20261207_v15_sim_3m52.892s_04f5d37.py](history/20261207_v15_sim_3m52.892s_04f5d37.py) |
+| 2026-12-07 | Live 3:51.257 (#5, 32 runs, request 593); random sim 3:51.036 (32 runs) | On-demand tilling, direct Grass planting on empty Soil, ground-aware Grass restoration for woody supports | [Current Script](../../scripts/lb_carrots_single.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 支撑改写仍是主要费用之一。比较减少支撑改写的接单次序，按实际满倍收益、重抽和额外移动核算，再用完整轮择优。
+- Support overwrites remain one of the largest cost items. Compare acceptance orders that reduce support overwrites, accounting for actual full-multiplier yield, rerolls, and extra movement, then select by full-run results.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.

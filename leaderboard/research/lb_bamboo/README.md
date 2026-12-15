@@ -1,53 +1,55 @@
-# 竹子·多机（`lb_bamboo`）
+# Bamboo · Multi-Drone (`lb_bamboo`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本：[lb_bamboo.py](../../scripts/lb_bamboo.py)。公开账号最高 **3:01.444（#3）**，较账号原纪录 3:50.962 快 49.518 秒。
+## Current Strategy and Results
 
-公开数据取自 [Steam 榜单](https://steamcommunity.com/stats/2060160/leaderboards/21488263/)，抓取时间见 [公开快照](../../status_snapshot.md)。
+Current script: [lb_bamboo.py](../../scripts/lb_bamboo.py). Account public best **3:01.444 (#3)**, faster than the previous account record of 3:50.962 by 49.518 s.
 
-32机各管一行绕东巡回，基于 `WorldFeatures.cs` `bambooNoise` 高噪声格筛选与水预算最优化：
-1. **高噪声主产 + 无水副产**：扫描整行识别约 50% 的 `noise_term == 1` 格（`measure == 5`，`f1=6, f2=11`）作为主产并仅对主产格浇水，令总水耗匹配 25.6 桶/秒供给；保留 1 个低噪声格作升降井，其余约 480 个非井低噪声格顺路筛 `f1=5`（`measure == 4`），零水位下 `2->5` 仅需 3.00 秒，在主巡回中零额外步数收获 16 单位/株/轮免费副产。
-2. **延后重筛 + 早期跳二趟 + 最优 13 阶截断**：二花不符（`measure != 10`）延后至 `hover(1)` 收割趟重种以保同行同步；首轮及低水高未锁行（`cycle <= 2, unverified*2 > num_good, new_lowest < 0.50`）跳过 `hover(10)` 趟直接重筛与补水；三花固定按 `growth3 = 4`（13 阶，单位阶产出 `15.77` 优于 14 阶 `15.33` 与 12 阶 `15.58`）切收，并彻底省去 `hover(10)` 趟全部 `measure()` 调用。
-3. **行内最低水位均衡 + 已锁定行优先 + 无悬崖收割定时 + 防死锁 `hover(0)`**：浇水采用 `w_goal = min(new_lowest + 0.06, max_w)`（`max_w <= 0.85` 防过浇拖慢第三趟）与 `min_tank = 4 + new_lowest * 26 + my_y * 0.35 - (8 if unverified == 0 else 0)`，先抬最低格且优先供水已锁定高产行，杜绝桶溢与缺水警告；第三趟（`hover(1)` 无切花悬崖）采用均值加权水位定时（`0.80*w_avg + 0.20*new_lowest`）；库存达 485.5M 切 `hover(0)` 连根收官并附防死锁重种兜底。
+Public data sourced from the [Steam leaderboard](https://steamcommunity.com/stats/2060160/leaderboards/21488263/); fetch timestamp in [Public Snapshot](../../status_snapshot.md).
 
-2026-11-25 完整验收（C# 无头模拟器 `game_leaderboard_random`，`leaderboard_has_overrides=false`，`jobs=2`，报告 `.codex/tmp/bamboo/accept_bamboo.json`）：40/40 轮全部达标，累计 7251.661 游戏秒，均值 **3:01.292（181.292秒）**，较现行公开实机 `3:50.962` 快 49.670 秒（相对 `#1 2:48.856` 从 +36.5% 降至 +7.4%，领先 `#3 3:04.628` 3.336 秒）；`--syntax-only` 通过，Python AST 1,288 节点。
+32 drones each own one row and loop eastward, built on `WorldFeatures.cs` `bambooNoise` high-noise tile screening and water-budget optimization:
+1. **High-noise primary yield + unwatered byproduct**: Scans the entire row to identify ~50% `noise_term == 1` tiles (`measure == 5`, `f1=6, f2=11`) as primary producers and waters only those tiles, matching total water consumption to the 25.6 buckets/s supply; reserves 1 low-noise tile as an elevation shaft, while opportunistically screening the remaining ~480 non-shaft low-noise tiles for `f1=5` (`measure == 4`), where `2->5` takes only 3.00 s at zero water and harvests 16 units/plant/cycle of free byproduct with zero extra steps on the main loop.
+2. **Deferred rescreening + early pass-2 skip + optimal stage-13 cutoff**: Defers replanting of non-matching second-flower plants (`measure != 10`) until the `hover(1)` harvest pass to keep rows synchronized; skips the `hover(10)` pass on early low-water / high-unverified rows (`cycle <= 2, unverified*2 > num_good, new_lowest < 0.50`) to rescreen and water immediately; cuts third-flower plants at fixed `growth3 = 4` (stage 13, yielding `15.77` per stage vs. `15.33` at stage 14 and `15.58` at stage 12), completely eliminating all `measure()` calls during the `hover(10)` pass.
+3. **Intra-row lowest-water balancing + locked-row priority + cliff-free harvest timing + deadlock-safe `hover(0)`**: Watering uses `w_goal = min(new_lowest + 0.06, max_w)` (`max_w <= 0.85` to avoid over-watering slowing pass 3) and `min_tank = 4 + new_lowest * 26 + my_y * 0.35 - (8 if unverified == 0 else 0)`, raising the driest tiles first and prioritizing already-locked high-yield rows to prevent tank overflow and low-water warnings; pass 3 (`hover(1)`, free of flower-cutting cliff risk) uses mean-weighted water timing (`0.80*w_avg + 0.20*new_lowest`); switches to `hover(0)` full-root harvest at 485.5M inventory with a deadlock-prevention replant fallback.
 
-2026-11-25 实机请求 `573`，40 轮官方完整统计均值 **3:01.444**，Steam 确认 #3。
+2026-11-25 full acceptance (C# headless simulator `game_leaderboard_random`, `leaderboard_has_overrides=false`, `jobs=2`, report `.codex/tmp/bamboo/accept_bamboo.json`): 40/40 rounds passed, totaling 7251.661 game seconds, mean **3:01.292 (181.292 s)**, faster than current public live `3:50.962` by 49.670 s (reducing gap to `#1 2:48.856` from +36.5% to +7.4%, and beating `#3 3:04.628` by 3.336 s); passed `--syntax-only` with 1,288 Python AST nodes.
 
-## 淘汰与未采用方案
+2026-11-25 live request `573`: 40-round official full statistics averaged **3:01.444**, confirmed #3 on Steam.
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+## Eliminated and Unused Approaches
+
+| Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 逐株切两花后整株重种、星形空中心访问 | 旧正式978.167秒；星形705.024秒，补水版618.822秒 | 每株反复升降、重种与重新筛选，后由统一花节保桩批量替代 | [旧版合集](history/)（多方向见版本表） |
-| 奇偶行分4/8与5/9花节 | 三seed341.866218秒，对320.617920秒，慢6.63% | 低花节分组产量损失超过选种等待收益 | [20261110_rejected_grouped_rows.py](history/20261110_rejected_grouped_rows.py) |
-| 全场统一首花6 | 机制前提不成立 | 不同地形噪声首花可共同达到5，不能共同达到6 | 机制判定，无候选代码 |
-| 切花高度直接浇水后继续 | 部分seed flower_not_cut、done=False | use_water重置飞行高度，须恢复高度后才切收 | [20261107_rejected_efficiency_water.py](history/20261107_rejected_efficiency_water.py) |
-| 三元表达式或列表乘法初始化 | 旧效率报告撤回 | 原版语法/运算不支持；普通if/else及append改写后重新验证 | [20261108_rejected_batch_v2.py](history/20261108_rejected_batch_v2.py) |
-| 密集get_time忙等待 | 初版108.776游戏秒触5M API上限，状态不完整；16次pass版15墙钟秒到208.241游戏秒，净427847424 | 第一份不作效率依据；第二份仅是预算窗口。改为整秒翻转加末段小步等待，同预算完成500M，未放宽计算预算 | 原报告`bamboo-growth`、`bamboo-wait16`与最终源码 |
-| 992 格全田 `(5,9)` + 行阶梯/优先供水 + `growth3=4` | seed 1..6 均值 197.55秒~216.7秒（旧版 230.51秒） | 离散 +0.25 桶在 992 格下造成严重行内/行间水位差与长时间低水期，仍慢于高噪声 512 格方案 15+ 秒 | 临时变体 `multi_v3` / `multi_v24` / `multi_v25` |
-| 8×4 紧凑块（丢弃 480 副产格） | seed 1..6 均值 220.5秒 | 丢失约 40M 免费无水副产且非简单闭环易二次踩桩失步 | 临时变体 `multi_v10` |
-| 5 趟双噪混合 `4->5->8->10->1` | ODE 理论 204~230秒 | 5 趟 × 32 步移动下限达 5.65 秒，吞吐弱于 3 趟高噪声主产 | 理论 ODE 核验 `ode_compare.py` |
-| 多机三花重筛 `f3 == 14` | seed 1..6 均值 191.55秒（对同基线 191.12秒） | 重筛增加多轮 `growth1=5` 与第三趟耗时，净收益为负 | 临时变体 `multi_v21` |
-| 终盘 `growth3` 切回 5 或 `amt=2` 批量浇水 | `growth3=4->5` 185.71秒；`amt=2` 183.54秒（对182.23秒） | 高水期 `growth3=5` 等待增幅高于 +4.5% 产量收益；`amt=2` 造成低水期行间水位不均 | 临时变体 `multi_v27` / `multi_v32` |
+| Per-plant two-flower cut then full replant; star-shaped empty-center traversal | Legacy official 978.167 s; star-shaped 705.024 s, watered variant 618.822 s | Repeated ascent/descent, replanting, and rescreening per plant; replaced by unified flower-node stump-preserving batching | [Legacy Archive](history/) (see version table) |
+| Even/odd row split into 4/8 vs. 5/9 flower nodes | 3 seeds 341.866218 s vs. 320.617920 s (+6.63% slower) | Yield loss from lower flower-node group outweighs seed-selection wait savings | [20261110_rejected_grouped_rows.py](history/20261110_rejected_grouped_rows.py) |
+| Field-wide unified first flower 6 | Mechanism premise invalid | Across differing terrain noise values, first flower can jointly reach 5 but not 6 | Mechanism check, no candidate code |
+| Watering directly at flower-cutting height and continuing | Some seeds `flower_not_cut`, `done=False` | `use_water` resets flight altitude; must restore altitude before cutting | [20261107_rejected_efficiency_water.py](history/20261107_rejected_efficiency_water.py) |
+| Ternary expressions or list multiplication initialization | Legacy efficiency report withdrawn | Unsupported by vanilla syntax/operators; rewritten with standard `if/else` and `append` and re-verified | [20261108_rejected_batch_v2.py](history/20261108_rejected_batch_v2.py) |
+| Dense `get_time` busy-wait | Initial build hit 5M API cap at 108.776 game s with incomplete state; 16-`pass` build reached 208.241 game s in 15 s wall-clock with net 427847424 | First build invalid for efficiency; second was only a budget window. Replaced with whole-second rollover plus small-step tail wait, finishing 500M within the same compute budget | Original reports `bamboo-growth`, `bamboo-wait16`, and final source |
+| 992-tile full-field `(5,9)` + row-tiered/priority watering + `growth3=4` | seeds 1..6 mean 197.55 s–216.7 s (old version 230.51 s) | Discrete +0.25 buckets across 992 tiles cause severe intra-/inter-row water skew and prolonged low-water periods; still 15+ s slower than 512-tile high-noise design | Temporary variants `multi_v3` / `multi_v24` / `multi_v25` |
+| 8×4 compact blocks (discarding 480 byproduct tiles) | seeds 1..6 mean 220.5 s | Loses ~40M free unwatered byproduct, and non-simple loops risk double-stepping stumps and desyncing | Temporary variant `multi_v10` |
+| 5-pass dual-noise hybrid `4->5->8->10->1` | Theoretical ODE 204–230 s | 5 passes × 32-step movement floor reaches 5.65 s, lower throughput than 3-pass high-noise primary | Theoretical ODE check `ode_compare.py` |
+| Multi-drone third-flower rescreening `f3 == 14` | seeds 1..6 mean 191.55 s (vs. same baseline 191.12 s) | Rescreening adds extra `growth1=5` cycles and pass-3 time; net negative | Temporary variant `multi_v21` |
+| Endgame switching `growth3` back to 5 or `amt=2` batch watering | `growth3=4->5` 185.71 s; `amt=2` 183.54 s (vs. 182.23 s) | In high-water phase, `growth3=5` wait increase outweighs +4.5% yield gain; `amt=2` creates uneven inter-row water during low-water phase | Temporary variants `multi_v27` / `multi_v32` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by first commit date; archives contain the corresponding source code. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without category are labeled "Version Note" and are not treated as formal local results.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 1003.920秒（构建26462009，8轮官方完整统计；请求340）。 | 记录新版竹子单双机正式完整成绩 | [20261106_v01_16m43.920s_6110f76b.py](history/20261106_v01_16m43.920s_6110f76b.py) |
-| 2026-11-06 | 978.167秒（构建26462009，8轮官方完整统计；请求356）。 | 竹子半行横巡通过八轮正式统计 | [20261106_v02_16m18.167s_12b7a11f.py](history/20261106_v02_16m18.167s_12b7a11f.py) |
-| 2026-11-06 | 705.024秒（构建26462009，11轮官方完整统计；请求363）。 | 竹子空中心四邻布局通过单双机完整复验 | [20261106_v03_11m45.024s_6c5c5e64.py](history/20261106_v03_11m45.024s_6c5c5e64.py) |
-| 2026-11-08 | 618.822秒（本地原目标三seed均值；当前补水版本未实机验证）。 | 为地下竹子与稻米榜按真实水库存补水 | [20261108_v04_10m18.822s_3ead00ef.py](history/20261108_v04_10m18.822s_3ead00ef.py) |
-| 2026-11-09 | 未取得（统一花节批量保桩；本地原目标已通过，详见同名文档）。 | 统一竹子花节并批量保桩切收达到榜一两倍内 | [20261109_v05_1455c1aa.py](history/20261109_v05_1455c1aa.py) |
-| 2026-11-09 | 未取得（统一花节批量保桩；当前版本未实机验证）。 | 按游戏原版解析语法并纠正竹子条件表达式 | [20261109_v06_be0e2c24.py](history/20261109_v06_be0e2c24.py) |
-| 2026-11-15 | 实机 3:50.962（#7，request535 32轮均值）；模拟三seed均值 3:49.753（seed 1..6 均值 230.507秒）。 | 32 机全田 `f1=5, f2=9` 统一花节保桩、高度 4 巡回重筛与逐轮 +0.1 补水 | [20261115_v07_3m50.962s_f589e139.py](history/20261115_v07_3m50.962s_f589e139.py) |
+| 2026-11-06 | 1003.920 s (build 26462009, 8-round official full stats; request 340). | Recorded initial official full results for new single/multi-drone bamboo | [20261106_v01_16m43.920s_6110f76b.py](history/20261106_v01_16m43.920s_6110f76b.py) |
+| 2026-11-06 | 978.167 s (build 26462009, 8-round official full stats; request 356). | Bamboo half-row horizontal patrol passed 8-round official stats | [20261106_v02_16m18.167s_12b7a11f.py](history/20261106_v02_16m18.167s_12b7a11f.py) |
+| 2026-11-06 | 705.024 s (build 26462009, 11-round official full stats; request 363). | Empty-center 4-neighbor bamboo layout passed full single/multi-drone verification | [20261106_v03_11m45.024s_6c5c5e64.py](history/20261106_v03_11m45.024s_6c5c5e64.py) |
+| 2026-11-08 | 618.822 s (local original-target 3-seed mean; watered build not run live). | Added real water-inventory refilling for underground bamboo and rice boards | [20261108_v04_10m18.822s_3ead00ef.py](history/20261108_v04_10m18.822s_3ead00ef.py) |
+| 2026-11-09 | Not obtained (unified flower-node stump-preserving batching; local target passed, see doc). | Unified bamboo flower nodes and stump-preserving batch cutting to reach within 2× of #1 | [20261109_v05_1455c1aa.py](history/20261109_v05_1455c1aa.py) |
+| 2026-11-09 | Not obtained (unified flower-node stump-preserving batching; not run live). | Matched vanilla parser syntax and fixed bamboo conditional expressions | [20261109_v06_be0e2c24.py](history/20261109_v06_be0e2c24.py) |
+| 2026-11-15 | Live 3:50.962 (#7, request535 32-round mean); local sim 3-seed mean 3:49.753 (seeds 1..6 mean 230.507 s). | 32-drone full-field `f1=5, f2=9` unified flower-node stumps, altitude-4 rescreening patrol, and per-cycle +0.1 watering | [20261115_v07_3m50.962s_f589e139.py](history/20261115_v07_3m50.962s_f589e139.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 本版已全面超越 `#3 (3:04.628)` 且强满足自动实机准入（模拟 `3:01.292` 远快于公开实机 `3:50.962` 且距 `#1 2:48.856` 仅 `+7.4%`），优先安排真实游戏完整打榜提交冲击前三。
-- 后续若冲击 `#1 (2:48.856)`，ODE 分析表明将 32 机按高/低噪声大连通团解耦为独立 3 趟巡回池（~16 机管 503 高噪声 `5->10->1` + ~16 机管 489 低噪声 `4->8->1` 且零踩踏）理论上限可达 ~145 秒，值得在后续研究中攻克跨块无碰撞路由。
+- This version decisively beats `#3 (3:04.628)` and strongly satisfies live-run eligibility (sim `3:01.292` is far faster than public live `3:50.962` and only `+7.4%` behind `#1 2:48.856`); prioritize an official live submission to break into the top 3.
+- To push toward `#1 (2:48.856)` next, ODE analysis indicates that decoupling the 32 drones across large high-/low-noise connected clusters into independent 3-pass loop pools (~16 drones on 503 high-noise `5->10->1` + ~16 drones on 489 low-noise `4->8->1` with zero collisions) has a theoretical ceiling around ~145 s, making collision-free cross-block routing worth pursuing.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.

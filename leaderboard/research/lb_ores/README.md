@@ -1,58 +1,60 @@
-# 石英矿·多机（`lb_ores`）
+# Quartz Ores · Multi-Drone (`lb_ores`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-原版场景随机模拟均值 **1:16.588**，比上一版随机均值快 **8.733 秒**。2026-12-13 请求 `632` 完成 94 轮，墙钟 273.127 秒，实机均值 **1:16.711（Steam #3）**，比此前账号纪录 **1:24.874** 快 8.163 秒。 [当前脚本](../../scripts/lb_ores.py) · [Steam 榜单](https://steamcommunity.com/stats/2060160/leaderboards/21444636/) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-- **32 机树形派机。** 共享按环面距离排好的 45° 旋转点阵。每次把工人区间分成两半，分别由新派出的子机和本机继续派工。最深分支只需五次串行派机，回收时逐层等待，全部完成后才换图。
-- **`z=-31` 预塌方并顺路采铁。** 普通轮从点阵锚点下挖，利用坍塌缩短首针覆土，并把铁簇补采目标设为首轮 1,200、后续 1,000。铁库存不足 500 且本机有煤时，用 `prospect_iron()` 补铁。每次石英勘探前至少留 32 铁，覆盖并发勘探。若石英缺口不超过 3,200 且铁库存至少 250，收尾改用 `z=-8` 浅锚。
-- **限制换图前的最后一次开挖。** 普通轮从派机开始计时，11.10 秒后停止新开覆土，11.55 秒后停止新挖石英。预计赶不到的目标直接放弃。相邻裸矿和探针定位后的石英都在下镐前检查截止时间和总产量。开轮时缺口不超过 4,000 石英，清覆土和补铁等开挖也会在下镐前检查是否达标。
-- **通过整数根定位矿针。** 相邻外露石英直接采。常规 L 形探点顺路走两步。列深不同时，把两个坐标写成深度的一次式，代入三维距离平方后直接求整数根。偏移追踪失败时从无人机当前位置重采样，避免用旧坐标计算。遇到多个矿块干扰测距时，补测第四角并保留 Voronoi 梯度逃逸。
+The vanilla-scenario random simulation mean is **1:16.588**, which is **8.733 seconds** faster than the previous version's random mean. On 2026-12-13, request `632` completed 94 runs in 273.127 wall-clock seconds, achieving a live-game mean of **1:16.711 (Steam #3)**, 8.163 seconds faster than the previous account record of **1:24.874**. [Current Script](../../scripts/lb_ores.py) · [Steam Leaderboard](https://steamcommunity.com/stats/2060160/leaderboards/21444636/) · [Public Snapshot](../../status_snapshot.md)
 
-| 验收 | 完成轮次 | 均值与 95% CI | 游戏秒／墙钟秒 |
+- **32-drone tree-based spawning.** Shares a 45°-rotated lattice sorted by toroidal distance. Each step splits the worker range in half, with the newly spawned child drone and the current drone continuing to dispatch their respective halves. The deepest branch requires only five serial spawns; drones are awaited level by level on collection, and the map resets only after all drones finish.
+- **`z=-31` pre-collapse with opportunistic iron mining.** Normal cycles dig down from lattice anchor points, using collapse to reduce overburden on the first needle while setting iron-cluster refill targets to 1,200 on the first cycle and 1,000 on subsequent cycles. When iron stock is below 500 and the drone holds coal, it calls `prospect_iron()` to replenish iron. At least 32 iron is reserved before every quartz prospect to cover concurrent prospecting. If the remaining quartz deficit is at most 3,200 and iron stock is at least 250, the closing cycle switches to a shallow `z=-8` anchor.
+- **Capping the final dig before map reset.** Normal cycles are timed from spawn start: new overburden digging stops at 11.10 seconds, and new quartz digging stops at 11.55 seconds. Targets projected to be unreachable in time are abandoned directly. Both adjacent exposed ore and probe-located quartz check the cutoff time and total yield before digging. When starting a cycle with a deficit of at most 4,000 quartz, overburden clearing and iron-refill digs also check before digging whether the target has already been met.
+- **Locating ore needles via integer roots.** Adjacent exposed quartz is mined directly. Standard L-shaped probe points advance two steps along the way. When column depths differ, the two coordinates are expressed as linear functions of depth, substituted into the 3D squared-distance equation, and solved directly for integer roots. If offset tracking fails, resampling starts from the drone's current position to avoid computing with stale coordinates. When multiple ore blocks interfere with ranging, a fourth corner is probed and Voronoi gradient escape is retained.
+
+| Validation | Completed Runs | Mean and 95% CI | Game s / Wall-Clock s |
 | --- | --- | --- | --- |
-| 原生固定 seed 1–24 | 新旧版各 24/24 | `85.468 → 76.524` 秒，配对差 `−8.944` 秒，95% CI `[−9.979, −7.909]` 秒 | `2,051.234／15.24` → `1,836.585／15.34` |
-| 留出 seed 17–24 | 新旧版各 8/8 | `84.389 → 75.942` 秒，配对差 `−8.447` 秒，95% CI `[−10.604, −6.290]` 秒 | 包含在 24 轮配对中 |
-| 原版场景随机抽样 | 30/30 | `76.588` 秒，SD `1.166` 秒，SE `0.213` 秒，95% CI `[76.152, 77.023]` 秒 | `2,297.633／19.13` |
+| Native fixed seeds 1–24 | 24/24 each (old/new) | `85.468 → 76.524` s, paired diff `−8.944` s, 95% CI `[−9.979, −7.909]` s | `2,051.234 / 15.24` → `1,836.585 / 15.34` |
+| Holdout seeds 17–24 | 8/8 each (old/new) | `84.389 → 75.942` s, paired diff `−8.447` s, 95% CI `[−10.604, −6.290]` s | Included in the 24-run pairing |
+| Vanilla-scenario random sampling | 30/30 | `76.588` s, SD `1.166` s, SE `0.213` s, 95% CI `[76.152, 77.023]` s | `2,297.633 / 19.13` |
 
-三组验收均使用原版构建 `26732695`，全部达到 `20,000 Quartz`，零失败、零警告、零丢输出。原生语法通过，AST 为 3,927 节点。随机抽样使用 `game_leaderboard_random`，后台并行 5 路。[固定种子配对](../../../.codex/tmp/ores-v2/pairs24-guard.json) · [留出配对](../../../.codex/tmp/ores-v2/pairs-holdout-guard.json) · [随机抽样](../../../.codex/tmp/ores-v2/random30-guard.json)
+All three validation suites used vanilla build `26732695`, all reached `20,000 Quartz` with 0 failures, 0 warnings, and 0 dropped outputs. Vanilla syntax check passed with 3,927 AST nodes. Random sampling used `game_leaderboard_random` with 5 parallel background workers. [Fixed-Seed Pairing](../../../.codex/tmp/ores-v2/pairs24-guard.json) · [Holdout Pairing](../../../.codex/tmp/ores-v2/pairs-holdout-guard.json) · [Random Sampling](../../../.codex/tmp/ores-v2/random30-guard.json)
 
-同一 seed 1 的诊断中，带周期日志的版本把每机平均未计费时间从 12.57 秒降至 4.79 秒。前六轮各用约 11.9 秒，共采 18,704 石英，浅锚收尾用 6.24 秒补齐剩余 1,296 石英。[原生逐轮输出](../../../.codex/tmp/ores-v2/tail_trace.json) · [源码热点](../../../.codex/tmp/ores-v2/tail_hot.json)
+In diagnostics on the same seed 1, the cycle-logged build reduced average unbilled time per drone from 12.57 s to 4.79 s. The first six cycles took about 11.9 s each, mining 18,704 quartz in total, and the shallow-anchor closing cycle took 6.24 s to finish the remaining 1,296 quartz. [Native Per-Cycle Output](../../../.codex/tmp/ores-v2/tail_trace.json) · [Source Hot Spots](../../../.codex/tmp/ores-v2/tail_hot.json)
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 按稳定性分37/42/47三轮同步挖 | 首seed330.412秒，对153.742秒 | 矿量只多约一成，移动与无矿深挖翻倍 | [20261107_rejected_trench_layers.py](history/20261107_rejected_trench_layers.py) |
-| 旧版分区付费Quartz勘探（8机 `-31` 锚井 + 沟网回退） | 慢于相邻沟网 | 闲置24机、每4行挖3口 `-31` 井且仅探1次即回退全沟网 | [20261107_rejected_efficiency_targeted.py](history/20261107_rejected_efficiency_targeted.py) |
-| 双井/四井局部采样 | 四井正式637.147秒，初版867.389秒 | 频繁重生及不完整空间覆盖，后由相邻沟网替代 | [旧版合集](history/)（多方向见版本表） |
-| 独立煤找铁前置筹资轮（`multi_v3`/`v4`） | 6-seed均值 `150.9~185.0s` | `CoalFeature` BFS 重复入队致 32×32 约 60% 列无煤，反复筹资耗 40~70s；已被 `z=-31` 被动采铁+铁簇取代 | 可由本版逻辑复现，留结论 |
-| 严格 `8×8` 双机配对分区 + 远距放弃（`multi_v6`） | 6-seed均值 `112.121s` | 5 机在 `t=1.4s` 因 `far_steal` 提前退出致队利用率仅 ~62%；已被无壁 45° 点阵 + Voronoi 逃逸取代 | 可由本版参数复现，留结论 |
-| 仅缺铁时挖 `-31`、其余轮挖浅锚 `-8`（`multi_v11`） | 6-seed均值 `90.444s`（SD `2.61s`） | 略慢于全周期 `-31` 预塌方（`88.577s`, SD `1.65s`），因浅锚轮首针无全图预塌方且中段需补采铁 | 可由本版参数复现，留结论 |
-| `z=-32` 预塌方（未改浅判定）与 `t_start=14.5s` | 6-seed均值 `89.768s` / `92.738s` | `z=-32` 失去 `z0>-32` 2步角点快路径，且 6 轮下延长 `t_start` 未能压进 5 轮反而拉长前 5 轮 | 可由本版参数复现，留结论 |
-| 按机号改变 L 形探点方向 | 离线 8 组均值 `90.270 → 90.879` 秒 | 确认撞针白跑从 361 步降到 185 步，但整场变慢 | [方向偏置筛选](../../../.codex/tests/a-ores/screen-finish.json) |
-| 把普通轮软截止延至 `15.5s` 冲五轮 | 离线 8 组均值 `91.186` 秒，仅 1 组五轮达标 | 前五轮各均产约 3,865–3,933 Quartz，第六轮仍很常见 | [延时筛选](../../../.codex/tests/a-ores/screen-late.json) |
-| 跳过一次 `clear()`，续挖下一个石英 chunk | 离线 3 组 `95.722` 秒，同组基线 `91.719` 秒 | 两组六轮、一组七轮，续挖的跨层开销高于重开 | [连续深潜筛选](../../../.codex/tests/a-ores/screen.json) |
-| 拉长周期冲五轮或给后段周期追加预算 | 6 种子均值 `78.865–82.475` 秒 | 额外时间并未稳定消掉一次换图。普通轮按 11.10／11.55 秒截止的版本同组为 `77.129` 秒 | [长周期筛选](../../../.codex/tmp/ores-v2/timings/fast_screen_summary.json) · [后段延时筛选](../../../.codex/tmp/ores-v2/closing/fast_screen_summary.json) |
-| 更深预塌方和更深浅锚 | `z=-32` 预塌方 `77.570` 秒，`z=-12` 收尾方案 `77.611` 秒 | 同组 `z=-31` 预塌方与 `z=-8` 收尾为 `77.130` 秒 | [深度筛选](../../../.codex/tmp/ores-v2/tail/fast_screen_summary.json) |
-| 换图前跳过五层以上覆土，或缺口 ≤1,600 时从地表收尾 | 2 种子均值分别慢 `0.737` 和 `0.611` 秒 | 两种做法均在两种子筛选中淘汰 | [收尾筛选](../../../.codex/tmp/ores-v2/endgame/fast_screen_summary.json) |
+| Three synchronized stability-layered digging rounds at 37/42/47 | Seed 1: 330.412 s vs. 153.742 s | Only ~10% more ore, while movement and barren deep digging doubled | [20261107_rejected_trench_layers.py](history/20261107_rejected_trench_layers.py) |
+| Legacy partitioned paid Quartz prospecting (8 drones on `-31` anchor shafts + trench-grid fallback) | Slower than adjacent trench grid | Left 24 drones idle, dug three `-31` shafts every 4 rows, and fell back to full trench grid after just 1 prospect | [20261107_rejected_efficiency_targeted.py](history/20261107_rejected_efficiency_targeted.py) |
+| Dual-shaft / quad-shaft local sampling | Quad-shaft official 637.147 s, initial 867.389 s | Frequent respawns and incomplete spatial coverage; later replaced by adjacent trench grid | [Legacy Archive](history/) (see version table for multiple branches) |
+| Standalone coal-to-iron pre-funding cycle (`multi_v3`/`v4`) | 6-seed mean `150.9~185.0s` | Duplicate enqueuing in `CoalFeature` BFS left ~60% of 32×32 columns without coal, so repeated funding took 40~70s; replaced by `z=-31` passive iron mining + iron clusters | Reproducible from current logic; conclusion retained |
+| Strict `8×8` two-drone paired partitions + far-distance abandon (`multi_v6`) | 6-seed mean `112.121s` | 5 drones exited early at `t=1.4s` due to `far_steal`, dropping fleet utilization to ~62%; replaced by wall-free 45° lattice + Voronoi escape | Reproducible via current parameters; conclusion retained |
+| Digging `-31` only when low on iron and shallow anchor `-8` otherwise (`multi_v11`) | 6-seed mean `90.444s` (SD `2.61s`) | Slightly slower than full-cycle `-31` pre-collapse (`88.577s`, SD `1.65s`), because shallow-anchor cycles lack map-wide pre-collapse for the first needle and need mid-run iron top-ups | Reproducible via current parameters; conclusion retained |
+| `z=-32` pre-collapse (without changing shallow check) and `t_start=14.5s` | 6-seed mean `89.768s` / `92.738s` | `z=-32` lost the `z0>-32` 2-step corner fast path, and extending `t_start` under 6 cycles failed to compress into 5 cycles while lengthening the first 5 cycles | Reproducible via current parameters; conclusion retained |
+| Varying L-shaped probe direction by drone ID | Offline 8-seed mean `90.270 → 90.879` s | Confirmed wasted needle-collision moves dropped from 361 to 185 steps, but overall run became slower | [Direction-Bias Screen](../../../.codex/tests/a-ores/screen-finish.json) |
+| Extending normal-cycle soft cutoff to `15.5s` to push for 5 cycles | Offline 8-seed mean `91.186` s; only 1 seed finished in 5 cycles | First 5 cycles averaged ~3,865–3,933 Quartz each, so a 6th cycle remained very common | [Late-Cutoff Screen](../../../.codex/tests/a-ores/screen-late.json) |
+| Skipping one `clear()` to keep digging the next quartz chunk | Offline 3-seed mean `95.722` s vs. baseline `91.719` s | Two seeds took 6 cycles and one took 7; cross-layer continuation cost exceeded resetting | [Continuous-Dive Screen](../../../.codex/tests/a-ores/screen.json) |
+| Stretching cycle duration to push for 5 cycles or adding budget to late cycles | 6-seed mean `78.865–82.475` s | Extra time did not reliably eliminate a map reset; normal cycles capped at 11.10 / 11.55 s averaged `77.129` s on the same seeds | [Long-Cycle Screen](../../../.codex/tmp/ores-v2/timings/fast_screen_summary.json) · [Late-Extension Screen](../../../.codex/tmp/ores-v2/closing/fast_screen_summary.json) |
+| Deeper pre-collapse and deeper shallow anchor | `z=-32` pre-collapse `77.570` s; `z=-12` closing `77.611` s | On the same seeds, `z=-31` pre-collapse with `z=-8` closing averaged `77.130` s | [Depth Screen](../../../.codex/tmp/ores-v2/tail/fast_screen_summary.json) |
+| Skipping overburden deeper than 5 layers before reset, or closing from the surface when deficit ≤1,600 | 2-seed means slower by `0.737` s and `0.611` s respectively | Both approaches were eliminated in 2-seed screening | [Endgame Screen](../../../.codex/tmp/ores-v2/endgame/fast_screen_summary.json) |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+The table below is ordered by first commit date, with archived source code from each release. Full-run notes preserve the original reporting basis; early records with only filename timestamps and no category specified are labeled "version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Simulated / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 867.389秒（构建26462009，9轮官方完整统计；请求346）。 | 补齐其余十个地下榜的正式实机基线 | [20261106_v01_14m27.389s_effd70d1.py](history/20261106_v01_14m27.389s_effd70d1.py) |
-| 2026-11-06 | 637.147秒（构建26462009，12轮官方完整统计；请求373）。 | 矿石单双机四井采样复用同片准备 | [20261106_v02_10m37.147s_7acb6913.py](history/20261106_v02_10m37.147s_7acb6913.py) |
-| 2026-11-25 | 152.024秒（构建26462009，48轮官方完整统计；请求434；公开账号151.307秒；构建26732695 6-seed模拟154.527秒）。 | 32机按x独占相邻沟网盲挖至-39并追连续Quartz，被45°点阵1t勘探版本取代 | [20261125_v03_2m32.024s_d30b5f59.py](history/20261125_v03_2m32.024s_d30b5f59.py) |
-| 2026-11-25 | 90.326 秒（构建 26732695，随机 80 轮累计 7,226.053 游戏秒）。实机请求 568 完整统计 1:30.487（#4）。 | 旋转点阵、串行派机、浅锚勘探与矿针偏移追踪 | [20261125_v04_90.326s_5d1768a.py](history/20261125_v04_90.326s_5d1768a.py) |
-| 2026-12-06 | 模拟 `85.321` 秒（构建 26732695，随机 85 轮）。实机请求 `621` 完整统计 `1:24.874`（#3）。 | 树形派机、`z=-31` 预塌方和不同列深的整数根定位 | [20261206_v05_85.321s_31df59f6.py](history/20261206_v05_85.321s_31df59f6.py) |
-| 2026-12-13 | 实机 1:16.711（#3，94 轮，请求 632），模拟 1:16.588（30 轮） | 尾盘按目标余量截断采掘并复查达标 | [当前脚本](../../scripts/lb_ores.py) |
+| 2026-11-06 | 867.389 s (build 26462009, 9 official full runs; request 346). | Established official live-game baselines for the remaining ten underground leaderboards | [20261106_v01_14m27.389s_effd70d1.py](history/20261106_v01_14m27.389s_effd70d1.py) |
+| 2026-11-06 | 637.147 s (build 26462009, 12 official full runs; request 373). | Reused shared map preparation across quad-shaft sampling for single- and multi-drone ores | [20261106_v02_10m37.147s_7acb6913.py](history/20261106_v02_10m37.147s_7acb6913.py) |
+| 2026-11-25 | 152.024 s (build 26462009, 48 official full runs; request 434; public account 151.307 s; build 26732695 6-seed sim 154.527 s). | 32 drones digging exclusive adjacent x-trenches blindly to -39 and chasing contiguous Quartz; superseded by 45°-lattice 1t prospecting | [20261125_v03_2m32.024s_d30b5f59.py](history/20261125_v03_2m32.024s_d30b5f59.py) |
+| 2026-11-25 | 90.326 s (build 26732695, 80 random runs totaling 7,226.053 game seconds). Live request 568 full official mean 1:30.487 (#4). | Rotated lattice, serial spawning, shallow-anchor prospecting, and needle offset tracking | [20261125_v04_90.326s_5d1768a.py](history/20261125_v04_90.326s_5d1768a.py) |
+| 2026-12-06 | Simulated `85.321` s (build 26732695, 85 random runs). Live request `621` full official mean `1:24.874` (#3). | Tree-based spawning, `z=-31` pre-collapse, and integer-root localization across differing column depths | [20261206_v05_85.321s_31df59f6.py](history/20261206_v05_85.321s_31df59f6.py) |
+| 2026-12-13 | Live 1:16.711 (#3, 94 runs, request 632), simulated 1:16.588 (30 runs) | Endgame digging cutoff by remaining target deficit with pre-dig completion rechecks | [Current Script](../../scripts/lb_ores.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 将第六轮开始时的缺口和覆土成本合起来估算，量化多留一轮和延长当前轮的分界。
-- 核对末段绕行的实际移动成本，优先减少被别机挖空后的长距离空跑。
+- Combine the remaining deficit at the start of cycle 6 with overburden cost to quantify the threshold between taking one extra cycle versus extending the current cycle.
+- Audit actual movement costs of late-cycle detours and prioritize reducing long empty runs after another drone clears a target.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.

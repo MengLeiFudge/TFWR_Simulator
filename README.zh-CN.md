@@ -21,27 +21,27 @@ dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboar
 python3 local_simulator/headless/session.py leaderboard/scripts/lb_hay_single.py --leaderboard hay_single --sample-runs 30 --total-wall-seconds 60
 ```
 
-WSL 中请使用 Windows 的 `dotnet.exe` 并从仓库根目录传相对路径。配置了 `TFWR_GAME_ROOT` 时，模拟器启动会自动校验本机游戏程序集哈希与仓库快照一致。更多选项（两阶段快筛 `fast_screen.py`、固定种子配对 `pair_report.py`、反事实开关 `--act-cost` / `--poll-ripe`、多机屏障诊断 `barrier_diag.py`）见[无界面模拟器用法](local_simulator/headless/README.md)，模拟精度与实机误差见[验收记录](local_simulator/headless/validation.md)。
+WSL 中请使用 Windows 的 `dotnet.exe` 并从仓库根目录传相对路径。配置了 `TFWR_GAME_ROOT` 时，模拟器启动会自动校验本机游戏程序集哈希与仓库快照一致。更多选项（两阶段快筛 `fast_screen.py`、固定种子配对 `pair_report.py`、反事实开关 `--act-cost` / `--poll-ripe`、多机屏障诊断 `barrier_diag.py`）见[无界面模拟器用法](local_simulator/headless/README.zh-CN.md)，模拟精度与实机误差见[验收记录](local_simulator/headless/validation.md)。
 
 ## 仓库分工
 
 | 目录 | 职责 |
 | --- | --- |
-| [local_simulator/](local_simulator/README.md) | C# 原版无界面脚本模拟器（主力）及少量轻量动作模型 |
-| [leaderboard/](leaderboard/README.md) | 现行打榜脚本、分榜研究/生成器/历史归档、公开缓存与进度总表 |
-| [resource_farming/](resource_farming/README.md) | 按地图和机位适配的单文件资源生产脚本 |
-| [achievement/](achievement/README.md) | 全科技一次性成就脚本 |
-| [game_mcp/](game_mcp/README.md) | 路径配置、排行榜缓存、存档同步与 BepInEx 实机执行模组 |
-| [references/](references/README.md) | 游戏反编译源码、科技/成就快照与外部研究来源 |
-| [docs/](docs/README.md) | 项目架构、游戏机制与脚本验证规范 |
-| [typings/](typings/README.md) | 游戏 API 类型声明与编辑器配置 |
+| [local_simulator/](local_simulator/README.zh-CN.md) | C# 原版无界面脚本模拟器（主力）及少量轻量动作模型 |
+| [leaderboard/](leaderboard/README.zh-CN.md) | 现行打榜脚本、分榜研究/生成器/历史归档、公开缓存与进度总表 |
+| [resource_farming/](resource_farming/README.zh-CN.md) | 按地图和机位适配的单文件资源生产脚本 |
+| [achievement/](achievement/README.zh-CN.md) | 全科技一次性成就脚本 |
+| [game_mcp/](game_mcp/README.zh-CN.md) | 路径配置、排行榜缓存、存档同步与 BepInEx 实机执行模组 |
+| [references/](references/README.zh-CN.md) | 游戏反编译源码、科技/成就快照与外部研究来源 |
+| [docs/](docs/README.zh-CN.md) | 项目架构、游戏机制与脚本验证规范 |
+| [typings/](typings/README.zh-CN.md) | 游戏 API 类型声明与编辑器配置 |
 | `gamesave/` | 指向本机真实 `Save0` 的链接，由配置脚本生成 |
 
 ## 推荐优化工作流（五层验证闭环）
 
 为了把算力和精力集中在真正能提速的结构突破上，日常优化遵循“**先廉价证伪，再写码验证，最后实机提交**”的五层闭环：
 
-1. **看差距、刷单榜缓存**：先从[排行榜进度总表](leaderboard/leaderboard_progress.md)选定目标榜，阅读[共用方法](leaderboard/README.md)与对应 `leaderboard/research/<lb_xxx>/README.md`，刷新当前榜公开记录与账号成绩：
+1. **看差距、刷单榜缓存**：先从[排行榜进度总表](leaderboard/leaderboard_progress.md)选定目标榜，阅读[共用方法](leaderboard/README.zh-CN.md)与对应 `leaderboard/research/<lb_xxx>/README.zh-CN.md`，刷新当前榜公开记录与账号成绩：
 
    ```bash
    python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_hay_single
@@ -82,7 +82,7 @@ WSL 中请使用 Windows 的 `dotnet.exe` 并从仓库根目录传相对路径�
    python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --max-leaderboard-runs 0 --total-timeout 1800
    ```
 
-   - **只有完整统计（`--max-leaderboard-runs 0`，累计约 7200 游戏秒且本轮成功）才会上传成绩**；去掉该参数默认在两轮稳定后停止，仅作快速筛选。运行中可用 `run_real_game_script.py --status-only` 观察进度；完整控制命令与协议见[游戏控制](game_mcp/README.md#ai任务接口)。
+   - **只有完整统计（`--max-leaderboard-runs 0`，累计约 7200 游戏秒且本轮成功）才会上传成绩**；去掉该参数默认在两轮稳定后停止，仅作快速筛选。运行中可用 `run_real_game_script.py --status-only` 观察进度；完整控制命令与协议见[游戏控制](game_mcp/README.zh-CN.md#ai任务接口)。
 
 ## 实机首次配置
 
@@ -96,7 +96,7 @@ TFWR_GAME_ROOT=D:\Steam\steamapps\common\The Farmer Was Replaced
 TFWR_BEPINEX_ROOT=C:\Users\YourName\AppData\Roaming\r2modmanPlus-local\TheFarmerWasReplaced\profiles\Default\BepInEx
 ```
 
-`TFWR_BEPINEX_ROOT` 指向所选 r2modman（R2）profile 的 `BepInEx` 目录（手动安装可留空，回退游戏目录 `BepInEx`）。在 R2 中安装作者 `MengLei` 的 `TFWR_Oracle_Runner` 并经所选 profile 启动游戏后，执行连接自检（详见[模组说明](game_mcp/mod/README.md)）：
+`TFWR_BEPINEX_ROOT` 指向所选 r2modman（R2）profile 的 `BepInEx` 目录（手动安装可留空，回退游戏目录 `BepInEx`）。在 R2 中安装作者 `MengLei` 的 `TFWR_Oracle_Runner` 并经所选 profile 启动游戏后，执行连接自检（详见[模组说明](game_mcp/mod/README.zh-CN.md)）：
 
 ```bash
 python3 game_mcp/tools/refresh_gamesave_link.py
@@ -119,7 +119,7 @@ python3 game_mcp/tools/run_real_game_script.py --status-only
 - 代理行为约束与边界：[AGENTS.md](AGENTS.md)
 - 解释器费用与代码生成：[interpreter_cost_notes.md](leaderboard/interpreter_cost_notes.md)
 - 功能脚本算法与产出速率：[算法与速率汇总](docs/script-rate-validation.md)
-- 游戏语言类型检查：[typings/README.md](typings/README.md)
-- 反编译与资产快照更新：[资源快照与反编译工具](game_mcp/README.md#资源快照与反编译工具)
+- 游戏语言类型检查：[typings/README.zh-CN.md](typings/README.zh-CN.md)
+- 反编译与资产快照更新：[资源快照与反编译工具](game_mcp/README.zh-CN.md#资源快照与反编译工具)
 
 本仓库采用 [MIT 协议](LICENSE)。

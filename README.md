@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 This repository collects leaderboard, resource-farming, and achievement scripts for *The Farmer Was Replaced*, paired with a **native C# headless simulator** built directly from the game's original logic (for exact local reproduction and tick-level profiling) and a **BepInEx mod controller** (for automated in-game verification and official leaderboard submissions). Leaderboard optimization uses public `#1` times as a benchmark while continually targeting the shortest possible legal completion time, with Steam public records serving as the official source of truth.
 
-> Note: Most detailed research notes and subdirectory manuals are currently written in Simplified Chinese.
+> Note: Every `README.md` in this repository has a Simplified Chinese counterpart (`README.zh-CN.md`); a few deep-dive non-README notes remain in Simplified Chinese.
 
 ## Quick Start: Local Simulation
 
@@ -84,7 +84,7 @@ To focus compute and effort on genuine structural speedups, optimization follows
    python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --max-leaderboard-runs 0 --total-timeout 1800
    ```
 
-   - **Only full statistics (`--max-leaderboard-runs 0`, ~7,200 cumulative game seconds with a successful final run) submits a score to Steam**; omitting it stops early after two stable runs for quick screening. Monitor progress with `run_real_game_script.py --status-only`; full protocol details are in [Game Control](game_mcp/README.md#ai任务接口).
+   - **Only full statistics (`--max-leaderboard-runs 0`, ~7,200 cumulative game seconds with a successful final run) submits a score to Steam**; omitting it stops early after two stable runs for quick screening. Monitor progress with `run_real_game_script.py --status-only`; full protocol details are in [Game Control](game_mcp/README.md#ai-task-interface).
 
 ## First-Time Real-Game Setup
 
@@ -122,6 +122,6 @@ Before your first AI-driven leaderboard run, create a `test.py` window inside th
 - Interpreter cost and code generation: [interpreter_cost_notes.md](leaderboard/interpreter_cost_notes.md)
 - Farming script algorithms and rates: [Rate Validation Summary](docs/script-rate-validation.md)
 - Game-language type checking: [typings/README.md](typings/README.md)
-- Updating decompiled source and asset snapshots: [Resource Snapshots & Decompile Tools](game_mcp/README.md#资源快照与反编译工具)
+- Updating decompiled source and asset snapshots: [Resource Snapshots & Decompile Tools](game_mcp/README.md#resource-snapshots-and-decompile-tools)
 
 Licensed under the [MIT License](LICENSE).

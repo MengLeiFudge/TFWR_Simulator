@@ -1,49 +1,51 @@
-# 藏宝图（`lb_treasure_map`）
+# Treasure Map (`lb_treasure_map`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本使用原版 115,000 Gold 目标，由代码生成器构建。2026-12-10 原版游戏随机抽样完成 **316/316 轮**，累计 7207.053 游戏秒，均值 **22.807 秒**，SD 2.376 秒，停采调整后 95% CI [22.189, 23.425] 秒，范围 17.310–31.421 秒，墙钟 7.90 秒（20 并行）。零失败、零警告、零丢输出。 [当前脚本](../../scripts/lb_treasure_map.py) · [生成器](treasure_map_gen.py) · [配方](lb_treasure_map.codegen.json)
+## Current Strategy and Results
 
-同一榜单固定 seed 1–60 与上版 `b4a0f91` 配对，由 24.491 秒降至 22.955 秒，**58/60** 更快，配对差值均值 **−1.536 秒**，95% CI **[−1.861, −1.212] 秒**。原始回执在 `.codex/tmp/tm_accept/`。
+The current script targets vanilla 115,000 Gold and is built by a code generator. On 2026-12-10, vanilla game-random sampling completed **316/316 runs**, totaling 7207.053 game seconds, with a mean of **22.807 seconds**, SD 2.376s, stopping-adjusted 95% CI [22.189, 23.425]s, range 17.310–31.421s, and wall clock 7.90s (20-way parallel). Zero failures, zero warnings, zero dropped output. [Current Script](../../scripts/lb_treasure_map.py) · [Generator](treasure_map_gen.py) · [Recipe](lb_treasure_map.codegen.json)
 
-地图保持 8×8。开局静态构建 9 层 × 64 格字典节点图（`m9` 仅存访问标记，`m1..m8` 预连 `E/W/N/S/D` 与 16 个 `[2..5]×[2..5]` 藏宝图起点），使路径解析从 3t/字符（`shifts[letter]` 加法与字典写）降至 **2t/字符**（`node = node[letter]; node[0] = mark`），并在逐层 BFS 中采用单标记覆写（访问即清零 `q[0] = 0`）消除 `came_from` 字典分配与双重查询。横移隧道仅在当前层深 `(-z) % 16 > left` 时对中间柱调用 `dig()`，消除浅层（`z <= left`）无塌方收益的空挖。对长度不足 480 且无法直接收官的极短藏宝图（收益偏低但仍须付 9 次固定下挖）在 `measure()` 后立即跳过重开。
+Paired on fixed seeds 1–60 of the same leaderboard against the previous version `b4a0f91`, mean dropped from 24.491s to 22.955s, with **58/60** faster, paired mean difference **−1.536 seconds**, 95% CI **[−1.861, −1.212] seconds**. Raw receipts are in `.codex/tmp/tm_accept/`.
 
-账号公开成绩 **0:22.882（#4）** 来自 2026-12-10 请求 609 的 **315 轮完整实机统计**（最好 17.369 秒，最差 29.199 秒，墙钟 92.7 秒，零错误零警告，较原纪录 26.892 秒 #15 提升 4.010 秒并前进 11 名）。公开名次和缓存时间见快照。 [公开快照](../../status_snapshot.md)
+The map remains 8×8. At startup, a static 9-layer × 64-tile dictionary node graph is built (`m9` stores only visit marks, while `m1..m8` pre-link `E/W/N/S/D` and the 16 `[2..5]×[2..5]` treasure map start nodes), cutting path parsing from 3t/char (`shifts[letter]` addition + dict write) down to **2t/char** (`node = node[letter]; node[0] = mark`). Per-layer BFS uses single-mark overwriting (clearing `q[0] = 0` upon visit) to eliminate `came_from` dict allocations and double lookups. Horizontal tunnels call `dig()` on intermediate columns only when current layer depth satisfies `(-z) % 16 > left`, eliminating wasted digs at shallow depths (`z <= left`) where cave-ins yield no benefit. Ultra-short treasure maps with length under 480 that cannot immediately finish the run (low reward while still paying 9 fixed downward digs) are skipped and restarted immediately after `measure()`.
 
-## 淘汰与未采用方案
+The public account score **0:22.882 (#4)** comes from the **315-run full live-game statistics** of request 609 on 2026-12-10 (best 17.369s, worst 29.199s, wall clock 92.7s, zero errors and zero warnings—improving on the previous 26.892s #15 record by 4.010 seconds and climbing 11 ranks). See the snapshot for public ranks and cache timestamps. [Public Snapshot](../../status_snapshot.md)
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+## Eliminated and Unused Approaches
+
+| Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 完整执行原路线，只做方向查表 | 三seed289.540321秒；正式274.988秒 | 减少分支只有小收益，没有消除大量合法回环 | [旧版合集](history/)（多方向见版本表） |
-| 旧最后出口配同片找图、4/6格世界 | 旧同片三seed42.629秒，4/6格首seed57.566/40.381秒 | 该路径组合下找图与重生摊销不如8格逐图重生；不否定同片隧道配最近下降点的新组合 | [20261107_rejected_last_exit_size4.py](history/20261107_rejected_last_exit_size4.py) |
-| 按原字符串长度筛图 | 三seed41.912秒且波动更大 | 原串长度不能代表去环后必要动作和净奖励 | [20261107_rejected_last_exit_select1000.py](history/20261107_rejected_last_exit_select1000.py) |
-| 旧逐层BFS配逐图重生 | 首seed35.123秒，对当时同seed34.584秒 | 该初始化和路径组合的规划费用未回本，不代表所有BFS组合无效 | [20261107_rejected_layer_bfs_reset8.py](history/20261107_rejected_layer_bfs_reset8.py) |
-| 栈式一次去环 | 后续完整对照未改善 | 解析维护也计费，不能仅因渐近复杂度更低就采用 | [20261110_rejected_stack.py](history/20261110_rejected_stack.py) |
-| 同片坍塌隧道配旧最后出口 | seed0/1/123为47.10331611/35.99247033/38.50063290秒，均慢于同批基线 | 只改找图并不足够，须连同最近下降点路径一起比较；旧同片负例不能否定新组合 | `fa567eb`旧入口去掉轮间clear，并使用现源`treasure_tunnel`；原报告留本轮`.codex/` |
-| BFS前循环检查四个邻格能否直接下降 | `f589e13`基线五seed均28.538995374秒；候选29.652516180/25.451998200/28.622880630/32.102077590/27.182213910秒，均28.602337302秒，慢0.22% | seed0/1/123/2/42全部慢，必要动作未减少，额外首圈查询未回本；仅关闭此循环代表，不外推到其他BFS构造 | `f589e13`的`treasure_exit`开头按East/West/North/South循环检查同层及下一层成员，成功则move并返回，否则走原BFS；`treasure-first-ring`及指纹留`.codex/brigante-review-20261115/`（原始材料已于 2026-11-17 清理） |
-| 侧向 `dig(direction)` | 冻结候选通过静态解析，seed 1 实际执行报 `error_expected_no_args` | 原版 `dig()` 的运行时入口只接受零参数。正式候选沿用无参 `dig()` 和塌方隧道 | `.codex/tmp/treasure-wave14c/sideways-runtime.json` |
-| 全图三维逆向 BFS | 100 种子离线 30.237 秒，同批现行脚本 26.944 秒 | 少走约 25 步，三维搜索使每轮规划耗时由 1.71 秒增至 5.73 秒 | `.codex/tests/a-treasure-map/calibrated100.json` |
-| 4×4／6×6 | 100 种子侧挖离线模型 39.678／29.183 秒，同结构 8×8 为 23.879 秒 | 小地图每图奖励减少，采够 115,000 Gold 需要更多次完整下挖 | `.codex/tests/a-treasure-map/final100.json` |
-| 运行时循环建 9 层节点图 | 固定 30 种子 24.367 秒（静态生成版 22.610 秒） | 运行时嵌套循环与取模建图开销抵消了 2t/字符解析收益 | `.codex/tmp/tm_opt4/loop_k0.py` |
-| 静态图上三维 0-1 分桶 BFS | Stage 1 两种子慢 +3.125 秒，提前淘汰 | 离线 10 种子证实三维最优仅省约 2.08 步/图（0.58s），但分桶扩展节点数增加导致解释器反增 | `.codex/tmp/tm_opt3/r5_3d_noskip.py` |
-| 取消全部隧道中间 `dig()` | Stage 1 两种子慢 +0.083 秒 | 深层（`bz > left`）中间 `dig()` 触发塌方仍净省挖，仅在浅层（`bz <= left`）省略最优 | `.codex/tmp/tm_opt/c3_light_direct.py` |
+| Executing the original route in full with only direction table lookup | 3-seed 289.540321s; official 274.988s | Reducing branching gave only small gains without eliminating large legal loops | [Legacy Archive](history/) (see version table for directions) |
+| Legacy last-exit paired with same-chunk map search, 4/6-tile worlds | Legacy same-chunk 3-seed 42.629s; 4/6-tile first seed 57.566 / 40.381s | Under that path combination, map search and respawn amortization lost to 8-tile per-map reset; does not rule out new combinations of same-chunk tunneling with nearest descent points | [20261107_rejected_last_exit_size4.py](history/20261107_rejected_last_exit_size4.py) |
+| Filtering maps by raw string length | 3-seed 41.912s with higher variance | Raw string length does not reflect necessary actions or net reward after loop removal | [20261107_rejected_last_exit_select1000.py](history/20261107_rejected_last_exit_select1000.py) |
+| Legacy layer-by-layer BFS with per-map reset | First seed 35.123s vs. 34.584s on the same seed at the time | Planning overhead under that initialization and route did not pay back; does not mean all BFS designs fail | [20261107_rejected_layer_bfs_reset8.py](history/20261107_rejected_layer_bfs_reset8.py) |
+| Single-pass stack-based loop elimination | No improvement in subsequent full comparisons | Parsing maintenance also costs ticks; lower asymptotic complexity alone is not enough to adopt | [20261110_rejected_stack.py](history/20261110_rejected_stack.py) |
+| Same-chunk cave-in tunnel paired with legacy last-exit | Seeds 0/1/123: 47.10331611 / 35.99247033 / 38.50063290s, all slower than same-batch baseline | Changing only map finding is insufficient and must be compared together with nearest-descent routing; legacy same-chunk negative results do not rule out new combinations | Removed inter-run `clear` from `fa567eb` legacy entry and used current `treasure_tunnel`; original report kept in `.codex/` for that round |
+| Looping over four neighbors before BFS to check direct descent | `f589e13` baseline 5-seed mean 28.538995374s; candidate 29.652516180 / 25.451998200 / 28.622880630 / 32.102077590 / 27.182213910s, mean 28.602337302s (0.22% slower) | Slower on all of seeds 0/1/123/2/42; necessary actions did not decrease and extra first-ring queries did not pay back; closes only this loop representative without extrapolating to other BFS designs | Checked East/West/North/South same-layer and next-layer membership at start of `f589e13`'s `treasure_exit`, moving and returning on hit else falling back to BFS; `treasure-first-ring` and fingerprints in `.codex/brigante-review-20261115/` (raw artifacts cleaned up on 2026-11-17) |
+| Sideways `dig(direction)` | Frozen candidate passed static parsing, but seed 1 runtime threw `error_expected_no_args` | Vanilla `dig()` runtime entry accepts zero arguments only. Official candidates stay with zero-arg `dig()` and cave-in tunnels | `.codex/tmp/treasure-wave14c/sideways-runtime.json` |
+| Full-map 3D reverse BFS | 100-seed offline 30.237s vs. 26.944s for current script in the same batch | Saved ~25 steps, but 3D search raised per-run planning time from 1.71s to 5.73s | `.codex/tests/a-treasure-map/calibrated100.json` |
+| 4×4 / 6×6 | 100-seed side-dig offline model 39.678 / 29.183s vs. 23.879s for same structure on 8×8 | Smaller maps reduce per-map reward, requiring more full descents to gather 115,000 Gold | `.codex/tests/a-treasure-map/final100.json` |
+| Building the 9-layer node graph via runtime loops | Fixed 30 seeds 24.367s (static generated version 22.610s) | Runtime nested loops and modulo graph-building overhead offset the 2t/char parsing gain | `.codex/tmp/tm_opt4/loop_k0.py` |
+| 3D 0-1 bucketed BFS on the static graph | Stage 1 2-seed `+3.125s` slower, eliminated early | Offline 10-seed confirmed 3D-optimal saves only ~2.08 steps/map (0.58s), while extra bucketed node expansions increased interpreter cost | `.codex/tmp/tm_opt3/r5_3d_noskip.py` |
+| Removing all intermediate tunnel `dig()` calls | Stage 1 2-seed `+0.083s` slower | Intermediate `dig()` at deep layers (`bz > left`) triggers cave-ins that still net-save digs; omitting only at shallow layers (`bz <= left`) is optimal | `.codex/tmp/tm_opt/c3_light_direct.py` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+The table below is ordered by first commit date, and archives include the source code from that time. Full-run comments preserve their original reporting basis; early records with only a filename timestamp and no category specified are labeled "version note" and are not treated as formal local results.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 277.200秒（构建26462009，26轮官方完整统计；请求354）。 | 补齐其余十个地下榜的正式实机基线 | [20261106_v01_4m37.200s_8b327985.py](history/20261106_v01_4m37.200s_8b327985.py) |
-| 2026-11-06 | 274.988秒（构建26462009，27轮官方完整统计；请求384）。 | 藏宝图逐字符方向查表并完成同种子实机对照 | [20261106_v02_4m34.988s_a76923e8.py](history/20261106_v02_4m34.988s_a76923e8.py) |
-| 2026-11-15 | 原版 115,000 Gold 五 seed 均值 28.539 秒。2026-11-21 游戏随机 1920 轮均值 26.944 秒 | 同一井连续下挖，逐层 BFS 寻找最近下降点 | [连续下井版](history/20261115_v03_sim_26.944s_f589e13.py) |
-| 2026-12-05 | 游戏随机 295 轮均值 24.423 秒 | 浅井重开与近区块末续井，逐层搜索允许环绕 | [v04 归档](history/20261205_v04_sim_24.423s_b4a0f91.py) |
-| 2026-12-10 | 游戏随机 316 轮均值 22.807 秒，固定 60 种子均省 1.536 秒 | 静态 9 层图 2t/字符解析、单标记零分配 BFS、浅层智能隧道与短图跳过 | [当前脚本](../../scripts/lb_treasure_map.py) |
+| 2026-11-06 | 277.200s (build 26462009, 26-run official full statistics; request 354). | Established formal live-game baselines for the remaining ten underground leaderboards | [20261106_v01_4m37.200s_8b327985.py](history/20261106_v01_4m37.200s_8b327985.py) |
+| 2026-11-06 | 274.988s (build 26462009, 27-run official full statistics; request 384). | Per-character direction lookup for treasure maps with same-seed live comparison | [20261106_v02_4m34.988s_a76923e8.py](history/20261106_v02_4m34.988s_a76923e8.py) |
+| 2026-11-15 | Vanilla 115,000 Gold 5-seed mean 28.539s. 2026-11-21 game-random 1920-run mean 26.944s | Continuous descent in the same shaft with layer-by-layer BFS for nearest descent point | [Continuous-shaft version](history/20261115_v03_sim_26.944s_f589e13.py) |
+| 2026-12-05 | Game-random 295-run mean 24.423s | Shallow-shaft reset and near-chunk-end shaft continuation, with wrapping allowed in layer-by-layer search | [v04 archive](history/20261205_v04_sim_24.423s_b4a0f91.py) |
+| 2026-12-10 | Game-random 316-run mean 22.807s; fixed 60-seed mean savings 1.536s | Static 9-layer graph 2t/char parsing, single-mark zero-allocation BFS, shallow smart tunneling, and short-map skipping | [Current Script](../../scripts/lb_treasure_map.py) |
 
-2026-11-15 的五轮对照以 `fa567eb` 为基线，seed 0／1／123／2／42 依次由 39.774／34.584／28.411／42.404／39.276 秒变为 29.612／25.355／28.525／32.026／27.177 秒。原始报告保存在 `.codex/gemini-directions-20261115/`，已于 2026-11-17 清理。 [来源记录](../../github_strategy_research.md#gemini交接的公开机制)
+The 2026-11-15 five-run comparison used `fa567eb` as baseline: seeds 0 / 1 / 123 / 2 / 42 improved from 39.774 / 34.584 / 28.411 / 42.404 / 39.276s to 29.612 / 25.355 / 28.525 / 32.026 / 27.177s respectively. Raw reports were saved in `.codex/gemini-directions-20261115/` and cleaned up on 2026-11-17. [Source Record](../../github_strategy_research.md#gemini交接的公开机制)
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 本版已通过 2t/字符静态图解析、单标记 BFS、智能避浅坑隧道与短图跳过将本地随机均值降至 **22.807 秒**（已快于 `#10 24.630s` 达 1.82s，距 `#1 19.434s` 剩 3.37s）。下一步需检查是否能进一步压缩开局 592 节点建表（约 0.6s）或在 2t/字符基础上减少每层 BFS 展开与移动次数。
+- This version has reduced the local random mean to **22.807 seconds** via 2t/char static-graph parsing, single-mark BFS, smart shallow-pit avoidance tunneling, and short-map skipping (already 1.82s faster than `#10 24.630s`, with 3.37s remaining to `#1 19.434s`). Next steps should check whether startup construction of the 592-node table (~0.6s) can be compressed further, or whether per-layer BFS expansions and movement steps can be reduced on top of 2t/char parsing.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [shared strategy selection process](../../README.md#strategy-selection-and-elimination) to record mechanics, budgets, confidence levels, and stopping conditions; new results are written back to this page and the research state JSON.

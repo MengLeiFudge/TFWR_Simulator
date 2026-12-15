@@ -1,46 +1,48 @@
-# 石英矿·单机（`lb_ores_single`）
+# Quartz Ores · Single-Drone (`lb_ores_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本：[lb_ores_single.py](../../scripts/lb_ores_single.py)。公开账号最高 **5:42.752（#1）**，较原公开纪录快 **0.684 秒**，较账号先前的 8:54.068 快 **3:11.316**。原版榜单条件下的本地完整抽样均值为 **5:40.530**。
+## Current Strategy and Results
 
-公开数据取自[该榜Steam页面](https://steamcommunity.com/stats/2060160/leaderboards/21444637/)，具体榜单与账号最新抓取时间、#1/#3/#10及差距见[进度总表](../../leaderboard_progress.md)与[公开快照](../../status_snapshot.md)。
+Current script: [lb_ores_single.py](../../scripts/lb_ores_single.py). Public account best is **5:42.752 (#1)**, **0.684 seconds** faster than the prior public record and **3:11.316** faster than the account's previous 8:54.068. Full local random sampling under vanilla leaderboard conditions averages **5:40.530**.
 
-**核心策略**：
-- **单井浅锚 + 塌方免挖邻锚**：每轮在 `(0,0)` 仅挖一口 `z=-8` 纯 Dirt（`h=1`）浅锚井（必要时退至 `-11`），利用 Dirt `autodestroyWhenDugBeside` 使 `(1,0)`、`(0,1)` 自动免费塌方，彻底省去旧版三口 `-31` 锚井约 45 块 Rock（`h=2`）开挖，同时通过 2 步角点 L 型定位首针（仅查 `-32..-39` 完整矿针顶）。
-- **矿底原地链式勘探 + 双模态 `O(1)` 奇偶剪枝解析器**：采完每根矿针后不返锚点，直接借矿底与双正交同深邻格（已免费塌至 `z0+1`）链式锁定下一最近矿针，既省返程又最大化利用既有深坑塌方锥；解析器同时支持跨层竖针 `dz=0` `O(1)` 求解与单块 `O(1)` 奇偶预检线性方程，且用 1t `get_ground_type(dir)` 优先免费采收已暴露邻格石英。
-- **70% 矿针 `(±1,±1)` 偏移追踪 + 对角正交桥塌方**：采完矿针上段若 `r0≤2`，1–2 步精准定位正交或对角偏移下段；对角偏移先在已深正交桥单挖 1 块触发塌方揭盖，省去 3 块 Chunk 2 高硬度土（`h=6..10`）。
-- **Voronoi 梯度逃逸取代盲猜与全沟回退**：四点 L 型均无精确解时（处于两针等距 Voronoi 脊线），不立即盲挖猜测井、更不回退 64 列 `ore_trench`，而是先向最小距离角点移 1 步脱困再精确求解，大幅消除误挖与长尾方差（SD 由旧版 `~43.6s` 降至 `12.3s`）。
-- **安全 Rock 波前接近 + 低成本铁筹资**：矿间若非环面捷径占优，沿更深邻格在 `z=-31→-32`（`h=2` Rock）推进单步波前清覆土（永不伤及 `-32..-47` 石英层）；筹资改挖隔距 `(0,0)/(4,4)` 避开塌方清煤，配合 1t 邻格暴露铁簇顺收与动态铁上限，整局通常仅开局筹资 1 次（~2s）即自给自足。
+Public leaderboard data is sourced from the [Steam leaderboard page](https://steamcommunity.com/stats/2060160/leaderboards/21444637/); latest fetch timestamps, #1/#3/#10 times, and gaps are listed in the [Progress Overview](../../leaderboard_progress.md) and [Public Snapshot](../../status_snapshot.md).
 
-**模拟与实机记录**：
-- 新版官方条件完整游戏随机抽样（C# 构建 `26732695`，`game_leaderboard_random`，`leaderboard_has_overrides=false`，`jobs=2`）：**22/22 轮完成（0 失败、0 警告、0 截断），累计 `7,491.654` 游戏秒，均值 `340.530s`（`5:40.530`），SD `12.304s`，SE `2.623s`，标准 95% CI `±5.455s`，自适应停采 95% CI `±9.827s`，区间 `314.792s ~ 358.863s`**。
-- 配对 seed 1..6 对照（同构建 `26732695`）：原正式版 `542.903s` → 新版 **`335.750s`**（SD `9.07s`，`-207.153s` / `-38.2%`）。
-- 2026-11-25 实机请求 `565`，22 轮官方完整统计均值 **5:42.752**，累计约 7,540.535 游戏秒，提交后在 Steam 确认 #1。实机均值比本地模拟慢 2.222 秒。上一正式版实机参考见历史版本表。
+**Core Strategy**:
+- **Single shallow anchor shaft + collapse-free neighbor anchors**: Each cycle digs only a single pure-Dirt (`h=1`) shallow anchor shaft at `(0,0)` to `z=-8` (falling back to `-11` when needed), leveraging Dirt `autodestroyWhenDugBeside` to collapse `(1,0)` and `(0,1)` automatically for free. This completely eliminates roughly 45 Rock (`h=2`) digs from the old three `-31` anchor shafts while locating the first needle via a 2-step corner L-probe (searching only full needle tops in `-32..-39`).
+- **In-place chained prospecting from needle bottom + dual-mode `O(1)` parity-pruned solver**: After mining each needle, the drone does not return to the anchor; it chains directly from the needle bottom and two orthogonal same-depth neighbors (already collapsed for free to `z0+1`) to lock onto the next nearest needle, saving return travel and maximizing reuse of existing deep collapse cones. The solver supports both cross-layer vertical needle `dz=0` `O(1)` solving and single-block `O(1)` parity-prechecked linear equations, while using 1t `get_ground_type(dir)` to opportunistically harvest exposed adjacent quartz for free.
+- **70% needle `(±1,±1)` offset tracking + diagonal orthogonal-bridge collapse**: If `r0≤2` after mining the upper segment of a needle, 1–2 steps pinpoint an orthogonal or diagonal offset lower segment. For diagonal offsets, digging 1 block at an already-deep orthogonal bridge triggers collapse to uncover the lower segment, saving 3 high-hardness Chunk 2 blocks (`h=6..10`).
+- **Voronoi gradient escape replacing blind guesses and full-trench fallbacks**: When a four-point L-probe has no exact solution (sitting on an equidistant Voronoi ridge between two needles), the drone does not blindly dig a guess shaft or fall back to the 64-column `ore_trench`; instead, it steps once toward the minimum-distance corner to escape the ridge and re-solves exactly, sharply reducing misdigs and tail variance (SD dropped from `~43.6s` in the legacy version to `12.3s`).
+- **Safe Rock wavefront approach + low-cost iron funding**: Between needles, unless a toroidal shortcut is better, the drone advances a single-step wavefront along deeper neighbors at `z=-31→-32` (`h=2` Rock) to clear overburden without ever damaging the `-32..-47` quartz layer. Iron funding digs spaced shafts at `(0,0)/(4,4)` to avoid collapsing away coal; combined with 1t opportunistic harvesting of adjacent exposed iron clusters and a dynamic iron cap, a full run normally needs only one initial funding pass (~2s) to stay self-sufficient.
 
-## 淘汰与未采用方案
+**Simulation and Live-Game Records**:
+- Full random game sampling under official conditions (C# build `26732695`, `game_leaderboard_random`, `leaderboard_has_overrides=false`, `jobs=2`): **22/22 runs completed (0 failures, 0 warnings, 0 truncations), totaling `7,491.654` game seconds, mean `340.530s` (`5:40.530`), SD `12.304s`, SE `2.623s`, standard 95% CI `±5.455s`, adaptive-stopping 95% CI `±9.827s`, range `314.792s ~ 358.863s`**.
+- Paired seeds 1..6 comparison (same build `26732695`): previous official version `542.903s` → new version **`335.750s`** (SD `9.07s`, `-207.153s` / `-38.2%`).
+- On 2026-11-25, live-game request `565` completed 22 official full runs with a mean of **5:42.752**, totaling ~7,540.535 game seconds, confirmed #1 on Steam upon submission. The live mean is 2.222 seconds slower than local simulation. See the historical versions table for previous official live references.
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+## Eliminated and Unused Approaches
+
+| Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 强求三个最近距离球相交同一矿 | 首seed723.429秒 | 各次最近矿可能不同，频繁误定位/回退 | [20261107_rejected_prospect_funded.py](history/20261107_rejected_prospect_funded.py) |
-| 全覆盖沟网 | 三seed694.006/745.302/683.232秒 | 单机全覆盖的开挖与移动多于付费信息收益 | [20261107_rejected_trench_sweep.py](history/20261107_rejected_trench_sweep.py) |
-| 全田逐层剥离 | 7200秒仅3432/4000 Quartz | 大量无矿开挖及塌方损失，未完成目标 | [旧版合集](history/)（多方向见版本表） |
-| 四口井 | 正式1069.625秒，初版1279.818秒 | 准备虽可摊销，仍没有消除无矿井搜索 | [旧版合集](history/)（多方向见版本表） |
-| Chunk 2 高硬度（`z≤-32`）波前步进（`single_v4`） | 6-seed均值 `359.839s`（对 `single_v3` `352.622s`） | `h=6..10` 步进易过度下挖并波及浅顶 `-32` 矿针，净增加挖掘耗时 `+17s` | 可由本版逻辑复现，留结论 |
-| 压低初始/被动铁上限至 64（`single_v5`） | 6-seed均值 `353.360s`（对 `single_v6` `350.841s`） | 中局偶发缺铁触发二次独立筹资，反增额外 `clear()` 与挖煤耗时 | 可由本版参数复现，留结论 |
+| Requiring three nearest-distance spheres to intersect the same ore block | Seed 1: 723.429 s | Each nearest ore block can differ, causing frequent mislocalization and fallbacks | [20261107_rejected_prospect_funded.py](history/20261107_rejected_prospect_funded.py) |
+| Full-coverage trench grid | 3 seeds: 694.006 / 745.302 / 683.232 s | Digging and movement cost of single-drone full coverage outweighed paid-prospecting value | [20261107_rejected_trench_sweep.py](history/20261107_rejected_trench_sweep.py) |
+| Full-field layer-by-layer stripping | Only 3,432 / 4,000 Quartz in 7,200 s | Heavy barren digging and collapse losses; failed to reach target | [Legacy Archive](history/) (see version table for multiple branches) |
+| Four shafts | Official 1,069.625 s, initial 1,279.818 s | Preparation could be amortized, but barren-shaft searching was not eliminated | [Legacy Archive](history/) (see version table for multiple branches) |
+| Chunk 2 high-hardness (`z≤-32`) wavefront stepping (`single_v4`) | 6-seed mean `359.839s` (vs. `single_v3` `352.622s`) | `h=6..10` stepping tended to over-dig and damage shallow `-32` needle tops, adding `+17s` net digging time | Reproducible from current logic; conclusion retained |
+| Lowering initial/passive iron cap to 64 (`single_v5`) | 6-seed mean `353.360s` (vs. `single_v6` `350.841s`) | Occasional mid-run iron shortages triggered a second standalone funding pass, adding extra `clear()` and coal-digging overhead | Reproducible via current parameters; conclusion retained |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+The table below is ordered by first commit date, with archived source code from each release. Full-run notes preserve the original reporting basis; early records with only filename timestamps and no category specified are labeled "version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Simulated / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 1279.818秒（构建26462009，6轮官方完整统计；请求347）。 | 补齐其余十个地下榜的正式实机基线 | [20261106_v01_21m19.818s_effd70d1.py](history/20261106_v01_21m19.818s_effd70d1.py) |
-| 2026-11-06 | 1069.625秒（构建26462009，7轮官方完整统计；请求376）。 | 矿石单双机四井采样复用同片准备 | [20261106_v02_17m49.625s_7acb6913.py](history/20261106_v02_17m49.625s_7acb6913.py) |
-| 2026-11-25 | 548.381秒（构建26462009，14轮官方完整统计；请求436；公开账号534.068秒；构建26732695 6-seed模拟542.903秒）。 | 角点三口-31锚点测距+球内排除+全图沟网回退，被单浅锚链式勘探+偏移追踪+Voronoi逃逸版本取代 | [20261125_v03_9m08.381s_d30b5f59.py](history/20261125_v03_9m08.381s_d30b5f59.py) |
+| 2026-11-06 | 1279.818 s (build 26462009, 6 official full runs; request 347). | Established official live-game baselines for the remaining ten underground leaderboards | [20261106_v01_21m19.818s_effd70d1.py](history/20261106_v01_21m19.818s_effd70d1.py) |
+| 2026-11-06 | 1069.625 s (build 26462009, 7 official full runs; request 376). | Reused shared map preparation across quad-shaft sampling for single- and multi-drone ores | [20261106_v02_17m49.625s_7acb6913.py](history/20261106_v02_17m49.625s_7acb6913.py) |
+| 2026-11-25 | 548.381 s (build 26462009, 14 official full runs; request 436; public account 534.068 s; build 26732695 6-seed sim 542.903 s). | Three corner `-31` anchor ranging shafts + sphere exclusion + full-map trench-grid fallback; superseded by single shallow-anchor chained prospecting + offset tracking + Voronoi escape | [20261125_v03_9m08.381s_d30b5f59.py](history/20261125_v03_9m08.381s_d30b5f59.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 实机回归后若需继续压缩最后 ~5–10 秒（当前纯采 500 块石英下界已占 `195.1s`、剩余覆土约 `127s`、移动 `20s`、解释器仅 `~6s`）：可探索在不损矿前提下基于 1t `get_hardness(dir)` 择轻覆土桥及终轮精确缺口控铁。
+- If further trimming the final ~5–10 seconds after live regression (currently pure mining of 500 quartz blocks has a lower bound of `195.1s`, remaining overburden is ~`127s`, movement `20s`, and interpreter only `~6s`): explore selecting lighter-overburden bridges via 1t `get_hardness(dir)` without losing ore, and exact deficit-based iron control on the final cycle.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.

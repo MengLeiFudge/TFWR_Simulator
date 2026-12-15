@@ -1,100 +1,102 @@
-# 干草·多机（`lb_hay`）
+# Hay (Multi-Drone) (`lb_hay`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-32 台无人机各维护一个 2×2 活动区。按 `(6, 0), (3, 3)` 晶格布置的 128 个活动格互不进入对方的伴生范围，外围 **551 株**固定灌木各由一台机负责。主机建一次调度表，派机时继承已有表。派机、铺设和返程共用重复的移动步序。原版开局已有 32×32 草地。 [执行脚本](../../scripts/lb_hay.py) · [生成配方](lb_hay.codegen.json) · [冻结策略和布局](lb_hay.policy.json)
+## Current Strategy and Results
 
-子机沿途派发后铺完自己的灌木立即生产。每个活动区先将北侧两格种为临时灌木，在南侧轮收 51 次满伴生干草，优先给刚重生的干格补第一桶。临时灌木随固定灌木一同铺设。暖机结束时清掉临时灌木，沿途给两格新草补第一桶，随后进入四格调度。
+32 drones each maintain a 2×2 active zone. The 128 active tiles arranged on the `(6, 0), (3, 3)` lattice do not enter one another's companion range, and the **551** peripheral fixed Bushes are each handled by one drone. The main drone builds the dispatch table once, and spawned workers inherit the existing table. Spawning, setup, and return trips share repeated movement step sequences. The native game starts with a 32×32 Grass field. [Execution Script](../../scripts/lb_hay.py) · [Codegen Recipe](lb_hay.codegen.json) · [Frozen Policy and Layout](lb_hay.policy.json)
 
-四格策略按愿望、角色和单步草龄选择动作。每个朝向的 72 键解码表共用坐标和愿望键，移动后交换表引用，96 条高频后继直接引用调度行。水库存达到 12 桶可补一桶，达到 32 桶最多补两桶，达到 72 桶则补满。前 700 次计数收割（含暖机）跳过干草库存查询，此后每四次查一次。任一机位确认库存达到 20 亿后清场，原版将该机位的执行状态切为主机并移除其余机位。
+Worker drones are spawned along the way and begin production immediately after planting their own Bushes. Each active zone first plants the two northern tiles as temporary Bushes and alternates harvesting full-companion Hay 51 times on the two southern tiles, prioritizing the first water tank for newly regrown dry tiles. Temporary Bushes are planted together with fixed Bushes. At the end of warm-up, the temporary Bushes are cleared, the first water tank is applied to the two new Grass tiles along the way, and the drone transitions into 4-tile scheduling.
 
-2026-12-06 原版 `hay` 游戏随机自适应抽样 **68/68** 完成，累计 **7,279.514 游戏秒**，均值 **1:47.052**，SD **0.412 秒**，自适应 95% CI **[1:46.848, 1:47.255]**。用满队列的 5 个并行名额，墙钟 **48.200 秒**。逐轮期末库存 **2,000,033,792–2,001,267,712**，全部正常结束且仅剩主机。零失败、零警告、零丢输出，原生 AST **29,213**。回执和逐轮库存记录见 `.codex/tmp/hay-multi-v2/final-formal*`。
+The 4-tile policy selects actions based on companion request, tile role, and 1-step grass age. The 72-key decode tables for each orientation share coordinate and companion-request keys; table references are swapped after moves, and 96 hot-path successors reference dispatch rows directly. Watering adds 1 tank once water stock reaches 12 tanks, up to 2 tanks at 32 tanks, and tops off to full at 72 tanks. The first 700 counted harvests (including warm-up) skip Hay inventory queries, checking every 4 harvests thereafter. Once any drone confirms stock has reached 2 billion, it clears the field; the native game switches that drone's execution state to the main drone and removes the rest.
 
-固定种子 1–30 对照 `eec44b3`，均值 **1:47.690 → 1:47.075**，**28/30** 更快，平均省 **0.615 秒**，95% 配对 CI **[0.499, 0.730] 秒**，墙钟 **25.980／21.530 秒**。2026-12-07 实机完整统计（request 587，**68/68** 轮，`finished=true`，墙钟 **368.0 秒**，零错误零警告，单轮范围 **1:46.234–1:47.569**）取得均值 **1:46.997**，与本地随机均值 **1:47.052** 仅差 **0.055 秒（0.05%）**。2026-12-06 18:42 UTC 通过 Steam SDK 刷新，账号公开最高已更新为 **1:46.997（#5）**，距 #1 **1:45.935** 差 **+1.0%（1.062 秒）**，距 #3 **1:46.165** 差 **+0.8%（0.832 秒）**，比 #10 **1:47.725** 快 **0.7%（0.728 秒）**。 [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+On 2026-12-06, native `hay` game-random adaptive sampling completed **68/68** runs, totaling **7,279.514 game seconds**, mean **1:47.052**, SD **0.412 s**, adaptive 95% CI **[1:46.848, 1:47.255]**. Using all 5 parallel queue slots, wall time was **48.200 s**. Per-run final stock was **2,000,033,792–2,001,267,712**, all finishing normally with only the main drone remaining. Zero failures, zero warnings, zero dropped output, native AST **29,213**. Receipts and per-run stock logs are in `.codex/tmp/hay-multi-v2/final-formal*`.
 
-### 种子 1 费用
+Paired against `eec44b3` on fixed seeds 1–30, the mean improved **1:47.690 → 1:47.075**, **28/30** faster, average saving **0.615 s**, 95% paired CI **[0.499, 0.730] s**, wall time **25.980 / 21.530 s**. On 2026-12-07, the official full live-game run (request 587, **68/68** runs, `finished=true`, wall time **368.0 s**, zero errors and zero warnings, per-run range **1:46.234–1:47.569**) achieved a mean of **1:46.997**, differing from the local random mean **1:47.052** by only **0.055 s (0.05%)**. Refreshed via Steam SDK on 2026-12-06 18:42 UTC, the account's public best updated to **1:46.997 (#5)**, **+1.0% (1.062 s)** behind #1 **1:45.935**, **+0.8% (0.832 s)** behind #3 **1:46.165**, and **0.7% (0.728 s)** faster than #10 **1:47.725**. [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-前 20 秒产量从 **301,085,184** 提高到 **307,240,960**（+2.04%）。进入等待循环 **696 → 503** 次，成熟检查与等熟 **278,022 → 107,971t**，加上同期补水和移动合计 **1,433,822 → 1,259,371t**。
+### Seed 1 Cost Breakdown
 
-C# 热点按各机位费用之和除以 `32 × 6,075t/s` 折算下表。派发期间机位尚未就绪的差值计入其他费用，主机串行建表另按单机计价。
+Output in the first 20 s rose from **301,085,184** to **307,240,960** (+2.04%). Entries into wait loops dropped **696 → 503** times; maturity checks and waiting for ripeness dropped **278,022 → 107,971t**, and together with concurrent watering and movement totaled **1,433,822 → 1,259,371t**.
 
-| 项目 | `eec44b3`（秒） | 双草暖机版（秒） |
+C# hotspot costs are converted in the table below by dividing the sum across all drone slots by `32 × 6,075t/s`. The gap while drones are not yet active during spawning is counted under other costs, while serial table construction on the main drone is priced on a single-drone basis.
+
+| Item | `eec44b3` (s) | Dual-Grass Warm-Up Version (s) |
 | --- | ---: | ---: |
-| 建表与函数定义 | 0.088 | 0.085 |
-| 派机与铺设 | 1.721 | 1.843 |
-| 生产收割、移动与种植 | 101.001 | 101.585 |
-| 补水 | 0.756 | 0.743 |
-| 成熟检查与等熟 | 1.559 | 0.681 |
-| 生产解释器，不含等熟 | 1.731 | 1.744 |
-| 读愿望等其余 API、调度差额 | 0.955 | 0.875 |
-| **整轮** | **107.811** | **107.557** |
+| Table construction & function definitions | 0.088 | 0.085 |
+| Spawning & setup | 1.721 | 1.843 |
+| Production harvest, movement & planting | 101.001 | 101.585 |
+| Watering | 0.756 | 0.743 |
+| Maturity checks & waiting for ripeness | 1.559 | 0.681 |
+| Production interpreter (excl. ripeness wait) | 1.731 | 1.744 |
+| Remaining APIs (reading companions, etc.) & scheduling delta | 0.955 | 0.875 |
+| **Full run** | **107.811** | **107.557** |
 
-派机前的模块初始化与调度表从 **1,562 → 994t**，实省 **0.093 秒**。同暖机消融中，仅共享步序元组就省 **635t**，30 种子均值省 **0.100 秒**。调度表移到子机并行构造后，同 30 种子游戏时间逐轮相同，墙钟从 **27.080 → 27.930 秒**，建表从 **688t/轮** 变为 **688t/机**。每机四格解码仍需 **484t**，移到暖机后构造。整轮热点墙钟为 **5.126／3.835 秒**，账单见 `.codex/tmp/hay-multi-v2/native-breakdown.txt`。
+Pre-spawn module initialization and dispatch-table setup dropped **1,562 → 994t**, saving **0.093 s** in practice. In the same warm-up ablation, sharing step-sequence tuples alone saved **635t**, saving **0.100 s** on the 30-seed mean. Moving dispatch-table construction to run in parallel on worker drones yielded identical per-run game times across the same 30 seeds while wall time rose **27.080 → 27.930 s**, shifting table building from **688t/run** to **688t/drone**. Per-drone 4-tile decode setup still takes **484t**, deferred until after warm-up. Full-run hotspot wall times were **5.126 / 3.835 s**; the breakdown is in `.codex/tmp/hay-multi-v2/native-breakdown.txt`.
 
-### 旧版共享灌木与启动重叠
+### Legacy Shared-Bush Layout and Startup Overlap
 
-旧版在 436 株共享灌木下使用 32 对水平草格，各机位在一次二叉派发后各自铺设并进入生产。该实现曾以 66 轮完整实机统计提交 **1:50.512**。
+The legacy version used 32 horizontal pairs of Grass tiles under 436 shared Bushes, where each drone set up its tiles and began production after a single binary-tree spawn wave. That implementation previously submitted **1:50.512** over 66 full live-game runs.
 
-2026-11-15上阶段，冻结`fa567eb`基线，**原版2B Hay目标**，seed0/1/123完整对照：
+In the 2026-11-15 phase, freezing the `fa567eb` baseline under the **native 2B Hay target**, full comparison on seeds 0 / 1 / 123:
 
-| seed | 基线／秒 | 共享布局版／秒 |
+| seed | Baseline (s) | Shared-Layout Version (s) |
 | --- | ---: | ---: |
 | 0 | 112.337106840 | 111.470599800 |
 | 1 | 112.696615080 | 111.748296870 |
 | 123 | 112.247065170 | 111.593728080 |
 
-共享布局版均值112.426929030→111.604208250秒，用时减少0.73%。seed1实际plant从768→436、move从26983→25663；旧版960是逻辑支撑访问次数，不能称为960次种植。报告、几何与源码指纹留`.codex/gemini-directions-20261115/{hay-base,final-hay}-seed*.json`（原始材料已于 2026-11-17 清理）及`hay-geometry.json`，固定来源见[来源记录](../../github_strategy_research.md#gemini交接的公开机制)。旧版request255正式65轮112.014277秒属于历史，公开最高111.991秒来自更早版本。
+The shared-layout mean improved 112.426929030 → 111.604208250 s, a 0.73% reduction. On seed 1, actual `plant` calls dropped 768 → 436 and `move` dropped 26983 → 25663; the legacy figure of 960 was the count of logical support visits and should not be described as 960 plantings. Reports, geometry, and source fingerprints were stored in `.codex/gemini-directions-20261115/{hay-base,final-hay}-seed*.json` (raw materials cleaned up on 2026-11-17) and `hay-geometry.json`; pinned sources are in [Source Record](../../github_strategy_research.md#gemini交接的公开机制). The legacy request 255 official 65-run result of 112.014277 s is historical, and the earlier public best of 111.991 s came from an even older version.
 
-继续读取上游演进及派工规则后，以`f589e13`共享布局版为基线，仅改准备与生产的重叠方式：
+After further review of upstream evolution and dispatch rules, taking the `f589e13` shared-layout version as baseline and changing only how preparation overlaps with production:
 
-| seed | `f589e13`／秒 | `5f34716`／秒 |
+| seed | `f589e13` (s) | `5f34716` (s) |
 | --- | ---: | ---: |
 | 0 | 111.470599800 | 110.600965170 |
 | 1 | 111.748296870 | 110.974959090 |
 | 123 | 111.593728080 | 110.817262710 |
 
-均值111.604208250→110.797728990秒，用时减少0.72%，三个seed均改善。派机62→31次，plant仍为436；seed1移动25663→25728，说明收益来自启动重叠，不能称为总移动减少。每例15墙钟秒、原版初始场景与2B目标，最终源码三例均正常结束、达标、状态完整、只剩主机，原版Parser通过；程序集、资源与初始状态和基线一致。共享水箱竞争产生的缺水警告保留，未补额外库存。报告及指纹留`.codex/brigante-review-20261115/{final-hay-seed*.json,results.json}`（原始材料已于 2026-11-17 清理），来源与取舍见[接续研究](../../github_strategy_research.md#指定仓库的演进与接续验证)。
+The mean improved 111.604208250 → 110.797728990 s, a 0.72% reduction, with all three seeds improving. Spawns dropped 62 → 31 while `plant` stayed at 436; seed 1 moves went 25663 → 25728, showing the gain came from startup overlap rather than fewer total moves. At 15 wall-clock seconds per case under the native initial scene and 2B target, all three runs of the final source finished normally, met the target, preserved state integrity with only the main drone remaining, and passed the native parser; assemblies, assets, and initial state matched the baseline. Low-water warnings from shared water-tank contention were kept without adding extra stock. Reports and fingerprints were stored in `.codex/brigante-review-20261115/{final-hay-seed*.json,results.json}` (raw materials cleaned up on 2026-11-17); sources and trade-offs are in [Follow-Up Research](../../github_strategy_research.md#指定仓库的演进与接续验证).
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 四格定向第一桶与干格复访定价 | 种子 1 前 20 秒产量 300,687,360；固定 30 种子均省 0.190 秒，23/30 更快 | 暖机先把有限的水集中到两格，完整轮收益更大。只加定向第一桶的版本均省 0.122 秒 | `.codex/tests/hay-multi-v2/{hybrid.py,variants.py}` |
-| 双草暖机，一桶余量 6 | 首批 68 轮平均 1:46.914，其中 1 轮报缺水 | 多台机同时按低库存取水。升到 12 桶后重新整轮抽样 | `.codex/tmp/hay-multi-v2/reserve6-formal.json` |
-| 水足后切低动作表 | 对同双草暖机对照，固定 30 种子均慢 0.155 秒；仅当补水有用才接受原地等待的版本均慢 0.168 秒 | 种子 1 直接等待均值约 268t/次；经补水筛选后等待约 247t/次，整轮仍未回本 | `.codex/tests/hay-multi-v2/hybrid.py` |
-| 两步草龄动态四格 | 种子 1 为 119.9–120.5 秒 | 所筛定价进入相同长期循环，几乎停止改种支撑，数学动作底升为约 885.71t/份。单步模型最低约 799.41t/份并保留原生成熟检查 | `.codex/tests/hay-multi-dyn/{solve.js,sweep.sh,sweep_low.sh}` |
-| 解包后先判断伴生类型 | 同一两步草龄策略下，种子 1 为 121.006 秒，72 键直查版为 119.908 秒 | 省下的建表开销小于逐次判类型和分派的开销 | `.codex/tests/hay-multi-dyn/{split,direct}.py` |
-| 开放铺设路径，从最近角落入场 | 三条候选在种子 1 都比采用版慢，四种子里的最好方案均值只快约 0.033 秒 | 模型能少走几步，早期有效支撑与水分配抵消了收益 | `.codex/tests/hay-multi-dyn/route_tune.py` |
-| 纯滚动收草 | 历史外部入口修正目标后仍明显慢于双草伴生 | 缺少160倍伴生，现实加速下的库存增长不能当游戏成绩 | [归档入口](history/)（原记录未标独立源） |
-| 四生产位固定Bush异步队列 | 组件64.921855秒净551896064 Hay | 初始化、重抽和成熟轮转未形成比双草更好的吞吐 | [归档入口](history/)（原记录未标独立源） |
-| 双机共用动态支撑、整代冻结 | 组件62.699949秒净187724800 Hay | 集中安装、派发和等待占掉接受率收益 | [归档入口](history/)（原记录未标独立源） |
-| 同机追远点承接Tree/Carrot；实体邮箱与helper | 历史同机动态支撑及通信预算均未回本 | 往返、翻地、物理信号和减少常驻生产机的费用高于原地重抽；Carrot在机制上可作支撑 | [归档入口](history/)（原记录未标独立源） |
-| GitHub错列分层派发 | seed1候选与父版均112.69529820秒 | 低倍率收获减少但整轮未加快，同效不替换 | [20261028_rejected_github.py](history/20261028_rejected_github.py) |
-| 31单元、Tree-only、三桶-only补水 | 既有实机较慢 | 降低并行量或削弱低库存补水，均没有净收益 | [旧版合集](history/)（多方向见版本表） |
-| 共享支撑后再提高周期补水 | 三seed112.35768309/112.60443348/112.46007051秒，均慢于共享支撑版，两个seed也慢于基线 | 前13周期额外0.4阈值补1桶、以后每8周期0.73阈值补2桶未回本，关闭该代表 | 当前`hay_pair`增加上述补水条件可重建；`hay-steady`报告留本轮`.codex/` |
+| 4-tile targeted first tank & dry-tile revisit pricing | Seed 1 first-20s output 300,687,360; fixed 30-seed mean saved 0.190 s, 23/30 faster | Warm-up concentrates limited water on two tiles first, yielding a larger full-run gain. Adding only the targeted first tank saved 0.122 s on average | `.codex/tests/hay-multi-v2/{hybrid.py,variants.py}` |
+| Dual-grass warm-up, 1-tank reserve of 6 | First 68 runs averaged 1:46.914, with 1 run reporting low water | Multiple drones simultaneously drew water at low stock. Raised to 12 tanks and re-ran full sampling | `.codex/tmp/hay-multi-v2/reserve6-formal.json` |
+| Switch to low-action table once water is plentiful | Against the same dual-grass warm-up control, fixed 30-seed mean was 0.155 s slower; accepting in-place wait only when watering helps was 0.168 s slower | Seed 1 direct wait averaged ~268t/occurrence; after watering-filter gating, waits averaged ~247t/occurrence and still did not break even over a full run | `.codex/tests/hay-multi-v2/hybrid.py` |
+| 2-step grass-age dynamic 4-tile policy | Seed 1 took 119.9–120.5 s | Screened pricing converged to the same long-run cycle and nearly stopped replanting supports, raising the mathematical action floor to ~885.71t/harvest. The 1-step model reached ~799.41t/harvest while keeping native maturity checks | `.codex/tests/hay-multi-dyn/{solve.js,sweep.sh,sweep_low.sh}` |
+| Check companion type before lookup after unpacking | Under the same 2-step grass-age policy, seed 1 was 121.006 s vs 119.908 s for direct 72-key lookup | Table-building savings were smaller than per-step type checking and dispatch overhead | `.codex/tests/hay-multi-dyn/{split,direct}.py` |
+| Open setup path entering from nearest corner | All three candidates were slower than the adopted version on seed 1; the best on 4 seeds saved only ~0.033 s on average | The model saved a few steps, but early active supports and water allocation offset the gain | `.codex/tests/hay-multi-dyn/route_tune.py` |
+| Pure rolling grass harvest | After fixing the target, historical external entry was still far slower than dual-grass polyculture | Lacks the 160× companion bonus; stock growth under real-time speedup is not a game-time score | [Archived Entries](history/) (original log did not cite a standalone source) |
+| 4 production tiles with fixed Bush async queue | Component run 64.921855 s, net 551896064 Hay | Initialization, rerolls, and maturity rotation did not beat dual-grass throughput | [Archived Entries](history/) (original log did not cite a standalone source) |
+| Two drones sharing dynamic supports, whole-generation freeze | Component run 62.699949 s, net 187724800 Hay | Centralized installation, dispatch, and waiting consumed the acceptance-rate gain | [Archived Entries](history/) (original log did not cite a standalone source) |
+| Same drone chasing distant Tree/Carrot support; entity mailbox & helper | Historical same-drone dynamic support and communication budgets failed to break even | Round-trip travel, tilling, physical signaling, and losing resident producer drones cost more than rerolling in place; Carrot is mechanically valid as a support | [Archived Entries](history/) (original log did not cite a standalone source) |
+| GitHub staggered-column layered spawn | Both seed 1 candidate and parent were 112.69529820 s | Fewer low-multiplier harvests did not speed up the full run; no replacement for ties | [20261028_rejected_github.py](history/20261028_rejected_github.py) |
+| 31 units, Tree-only, 3-tank-only watering | Slower in prior live-game tests | Lower parallelism or weaker low-stock watering yielded no net gain | [Legacy Archive](history/) (multiple directions; see version table) |
+| Higher periodic watering on top of shared supports | Three seeds 112.35768309 / 112.60443348 / 112.46007051 s, all slower than shared-support version and two slower than baseline | Extra 1-tank watering at 0.4 threshold for the first 13 cycles and 2-tank watering at 0.73 every 8 cycles thereafter did not pay off; representative closed | Reproducible by adding the above watering rules to current `hay_pair`; `hay-steady` report stored in that round's `.codex/` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date; archives preserve the source code at the time. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without a category are labeled "Version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-22 | 未记录 | 初步更新部分打榜脚本 | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
-| 2026-04-24 | 未记录 | 提升草榜伴生路线 | [20260424_v03_2160f4c6.py](history/20260424_v03_2160f4c6.py) |
-| 2026-04-24 | 未记录 | 微调草榜补水阈值 | [20260424_v04_966327c5.py](history/20260424_v04_966327c5.py) |
-| 2026-04-24 | 未记录 | 提高草榜补水强度 | [20260424_v05_f3edac6e.py](history/20260424_v05_f3edac6e.py) |
-| 2026-04-25 | 未记录 | 提高多机草榜补水强度 | [20260425_v06_59977c47.py](history/20260425_v06_59977c47.py) |
-| 2026-05-31 | 版本注记 2m48.124s | 调整：收敛 leaderboard 脚本真源 | [20260531_v07_2m48.124s_0224fb21.py](history/20260531_v07_2m48.124s_0224fb21.py) |
-| 2026-06-09 | 版本注记 2m48.124s | 缓存资源榜补水库存读取 | [20260609_v08_2m48.124s_55e362fc.py](history/20260609_v08_2m48.124s_55e362fc.py) |
-| 2026-11-15 | 本地固定三种子 1:50.798，实机 1:50.512（66 轮） | 436 株共享支撑，铺设与双草生产重叠 | [执行版 5f34716](history/20261115_v09_sim_1m50.798s_5f34716.py) |
-| 2026-12-07 | 本地游戏随机 1:47.673（67/67），固定种子 1–30 均省 2.952 秒 | 32 个动态四格与低库存分档补水 | [执行版 eec44b3](history/20261207_v10_sim_1m47.673s_eec44b3.py) |
-| 2026-12-07 | 本地游戏随机 1:47.052（68/68），固定种子 1–30 均省 0.615 秒 | 双草暖机，步序元组共享 | [当前执行脚本](../../scripts/lb_hay.py) |
+| 2026-04-18 | Unrecorded | Import TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-22 | Unrecorded | Initial updates to selected leaderboard scripts | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
+| 2026-04-24 | Unrecorded | Improve Hay leaderboard polyculture route | [20260424_v03_2160f4c6.py](history/20260424_v03_2160f4c6.py) |
+| 2026-04-24 | Unrecorded | Tune Hay leaderboard watering thresholds | [20260424_v04_966327c5.py](history/20260424_v04_966327c5.py) |
+| 2026-04-24 | Unrecorded | Increase Hay leaderboard watering intensity | [20260424_v05_f3edac6e.py](history/20260424_v05_f3edac6e.py) |
+| 2026-04-25 | Unrecorded | Increase multi-drone Hay watering intensity | [20260425_v06_59977c47.py](history/20260425_v06_59977c47.py) |
+| 2026-05-31 | Version note 2m48.124s | Refactor: consolidate leaderboard script sources of truth | [20260531_v07_2m48.124s_0224fb21.py](history/20260531_v07_2m48.124s_0224fb21.py) |
+| 2026-06-09 | Version note 2m48.124s | Cache water-stock reads for resource leaderboards | [20260609_v08_2m48.124s_55e362fc.py](history/20260609_v08_2m48.124s_55e362fc.py) |
+| 2026-11-15 | Local fixed 3-seed 1:50.798, live 1:50.512 (66 runs) | 436 shared supports; overlap setup with dual-grass production | [Executable 5f34716](history/20261115_v09_sim_1m50.798s_5f34716.py) |
+| 2026-12-07 | Local game-random 1:47.673 (67/67), fixed seeds 1–30 avg −2.952 s | 32 dynamic 4-tile zones with tiered low-stock watering | [Executable eec44b3](history/20261207_v10_sim_1m47.673s_eec44b3.py) |
+| 2026-12-07 | Local game-random 1:47.052 (68/68), fixed seeds 1–30 avg −0.615 s | Dual-grass warm-up, shared step-sequence tuples | [Current Execution Script](../../scripts/lb_hay.py) |
 
-`eec44b3` 的原版随机 67 轮累计 7,214.059 游戏秒，95% CI [1:47.460, 1:47.885]，墙钟 52.990 秒。它将整桶补水原型种子 1 的前 20 秒等熟从 4.130 秒降到 1.430 秒，对 `5f34716` 的固定种子 1–30 全部更快，平均省 2.952 秒。回执见 `.codex/tmp/hay-multi-dyn/final-formal*`。
+The native random 67-run benchmark for `eec44b3` totaled 7,214.059 game seconds, 95% CI [1:47.460, 1:47.885], wall time 52.990 s. It reduced seed 1's first-20s ripeness wait from 4.130 s (full-tank prototype) to 1.430 s and beat `5f34716` on all 30 fixed seeds (1–30) by an average of 2.952 s. Receipts are in `.codex/tmp/hay-multi-dyn/final-formal*`.
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 本版种子 1 的成熟检查与等熟为 0.681 秒，仍集中在前 20 秒。距公开 #1 尚差约 1.1 秒。比较短期开局时，同时核对铺设、伴生大动作和尾段吞吐，防止把等熟开销转移到其他动作。
+- Seed 1 maturity checks and ripeness waits are 0.681 s in this version, still concentrated in the first 20 s, with ~1.1 s remaining to public #1. When comparing short-horizon openings, also verify setup, major companion actions, and late-game throughput so ripeness-wait cost is not merely shifted onto other actions.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.

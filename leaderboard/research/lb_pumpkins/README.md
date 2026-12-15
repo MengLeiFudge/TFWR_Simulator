@@ -1,198 +1,200 @@
-# 南瓜·多机（`lb_pumpkins`）
+# Pumpkins — Multi-Drone (`lb_pumpkins`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本的默认游戏随机均值为 **5:59.116**（`359.116327s`），首次稳定突破 6 分大关，比 `2906fc4`（`v12`）的 **6:01.985** 快 **2.869 秒**。21/21 轮完成，累计 7,541.442869 游戏秒，标准差 1.212672 秒，标准误 0.264627 秒，自适应 95% CI 为 358.128231–360.104423 秒（范围 356.770–360.836 秒，与旧版区间完全分离）。零失败、零警告、零输出截断，20 路并行墙钟 176.29 秒，首过 7,200 游戏秒用 176.226 秒。CPython AST 47,261 节点，原版 `--syntax-only` 与 `generate.py --check` 通过。 [当前脚本](../../scripts/lb_pumpkins.py) · [配方](lb_pumpkins.codegen.json)
+## Current Strategy and Results
 
-2026-12-10 请求 `613` 的 21 轮完整实机统计均值 **5:59.539**（范围 `5:56.778–6:01.589`，墙钟 752.3 秒，零告警零错误），较 2026-11-16 请求 `549` 的旧实机纪录 **6:11.733**（#26）快 **12.194 秒**，首次在实机突破 6 分大关。2026-12-10 UTC 刷新时账号升至 **#12**（1615 人），榜首 5:40.992（#3 5:51.224，#10 5:57.942，距 #10 仅 1.597 秒）。 [公开快照](../../status_snapshot.md)
+The current script averages **5:59.116** (`359.116327s`) under default game random, breaking the 6-minute barrier consistently for the first time and beating `2906fc4` (`v12`) at **6:01.985** by **2.869 s**. It completed 21/21 runs totaling 7,541.442869 game seconds, with SD 1.212672 s, SE 0.264627 s, and adaptive 95% CI 358.128231–360.104423 s (range 356.770–360.836 s, completely disjoint from the previous version's interval). There were 0 failures, 0 warnings, and 0 output truncations; 20-way parallel wall time was 176.29 s (first crossing 7,200 game seconds at 176.226 s). CPython AST has 47,261 nodes, and both native `--syntax-only` and `generate.py --check` passed. [Current script](../../scripts/lb_pumpkins.py) · [Recipe](lb_pumpkins.codegen.json)
 
-852 格仍分成 16 个双机区（4×6×6 + 4×7×7 + 8×8×8），7×7 两侧为 24／25 格。核心改动四项叠加：① **收割前预派下轮副手**：`wait_for(child)` 返回后先 `spawn_drone` 派出下轮助手再 `harvest()`，让助手东行进场与机主 200t 收割重叠（副手进场后以 `while get_entity_type() == PUMPKIN: pass` 消除距 1 格时的竞态）；② **凸水位斜坡 + 稳态主阈值 + 尾格瞬补**：前 30 秒 `0.25`、30–68 秒 `0.50`、68 秒后 `0.72` 贴合 `25.6/s` 稳态水供，修补末两格与 `settle_last` 用 `wet_tail()`（低水位 `< 0.48` 一次双罐补水至 `0.92` 以上）；③ **关键路径控肥**：机主仅在 `has_finished(child)` 为真时以低门槛（`reserve=8`）施肥，副手仅在超时（`6/7/8` 分别为 `2.6/3.5/4.4s`）后按 `reserve=12/20` 施肥，复肥间隔缩至 `0.06s`，目标检查延后至 320 秒后；④ **无自旋最近邻回访 + 偶数半区精简循环**：`finish()` 用预编译距离矩阵 `D` 按轮次无自旋最近邻选点，对 `active==1` 与 `len(todo)==1` 走快路径，偶数块省去 `extra` 解包并在第二趟内联补水判断。
+On 2026-12-10, request `613` completed 21 full live-game runs averaging **5:59.539** (range `5:56.778–6:01.589`, wall time 752.3 s, 0 warnings, 0 errors)—**12.194 s** faster than the previous live-game record of **6:11.733** (#26) from 2026-11-16 request `549`, breaking 6 minutes live for the first time. At the 2026-12-10 UTC refresh, the account rose to **#12** (out of 1615 players), with #1 at 5:40.992 (#3 5:51.224, #10 5:57.942—only 1.597 s behind #10). [Public snapshot](../../status_snapshot.md)
 
-| 固定种子 | `2906fc4`（`v12`）均值（秒） | 当前（`v13`）均值（秒） | 配对节省及 95% CI（秒） | 更快轮数 | 墙钟（秒） |
+The 852 tiles remain split into 16 two-drone zones (4×6×6 + 4×7×7 + 8×8×8), with 7×7 halves split 24/25 tiles. Four stacked core changes drive the gain: ① **Pre-spawning next-wave helper before harvest**: after `wait_for(child)` returns, call `spawn_drone` for the next helper before `harvest()`, overlapping the helper's eastward entry with the host's 200t harvest (the helper runs `while get_entity_type() == PUMPKIN: pass` upon arrival to eliminate the 1-tile race); ② **Convex water ramp + steady-state main threshold + instant tail watering**: `0.25` for the first 30 s, `0.50` for 30–68 s, and `0.72` after 68 s to match the `25.6/s` steady-state water supply, while repairing the last two tiles and `settle_last` call `wet_tail()` (when water `< 0.48`, double-watering in one visit to above `0.92`); ③ **Critical-path fertilizer control**: the host fertilizes at a low threshold (`reserve=8`) only when `has_finished(child)` is true, while the helper fertilizes only after timeout (`2.6/3.5/4.4s` for `6/7/8`) at `reserve=12/20`, with re-fertilize interval tightened to `0.06s` and target checks deferred past 320 s; ④ **Spin-free nearest-neighbor revisiting + streamlined even-half loop**: `finish()` uses a precompiled distance matrix `D` for per-round spin-free nearest-neighbor selection with fast paths for `active==1` and `len(todo)==1`, while even blocks drop `extra` unpacking and inline the second-pass watering check.
+
+| Fixed Seeds | `2906fc4` (`v12`) Mean (s) | Current (`v13`) Mean (s) | Paired Savings & 95% CI (s) | Faster Runs | Wall Time (s) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1–12 | 361.758925 | 359.311888 | 2.447037 [1.4099, 3.4841] | 11/12 | 46.25 / 63.62 |
 
-正式生成物 SHA256 为 `0de3403984cccda968a98b2c910567bf55c2367078c2ca42f3c1b5b743c200be`（仅更新第 2 行实机时间注释，可执行体与 L3 验收产物 `41bb2d5767b446bfe308efe802bd49fb78b44af0192bbddfa57837e89ff63732` 完全一致），原版随机验收回执见 `.codex/tmp/pumpkins-v8/accept_v13_random.json`，12 种子配对回执见 `.codex/tmp/pumpkins-v8/pair12_report.json`。
+The official generated file SHA256 is `0de3403984cccda968a98b2c910567bf55c2367078c2ca42f3c1b5b743c200be` (only line 2's live-time comment updated; executable body is byte-identical to L3-accepted artifact `41bb2d5767b446bfe308efe802bd49fb78b44af0192bbddfa57837e89ff63732`). Native random acceptance receipt: `.codex/tmp/pumpkins-v8/accept_v13_random.json`; 12-seed paired receipt: `.codex/tmp/pumpkins-v8/pair12_report.json`.
 
-### 历史版本 `v12` 热点基线（`2906fc4`）
+### Historical Version `v12` Hot-Spot Baseline (`2906fc4`)
 
-| 固定种子 | `b6c96eb` 均值（秒） | `2906fc4` 均值（秒） | 配对节省及 95% CI（秒） | 更快轮数 |
+| Fixed Seeds | `b6c96eb` Mean (s) | `2906fc4` Mean (s) | Paired Savings & 95% CI (s) | Faster Runs |
 | --- | ---: | ---: | ---: | ---: |
 | 1–3 | 361.091953 | 360.945121 | 0.146832 [−3.790144, 4.083808] | 1/3 |
 | 1–6 | 361.898350 | 361.254176 | 0.644174 [−1.180840, 2.469187] | 3/6 |
 | 1–12 | 361.697045 | 361.758925 | −0.061880 [−1.276700, 1.152941] | 6/12 |
 
-固定种子显示两版接近。正式替换依据默认游戏随机完整均值，两个版本的 95% 区间有重叠。固定种子四批墙钟分别为 73.97、59.18、57.72、60.69 秒，首批含 seed 1 热点。
+Fixed seeds showed the two builds were close. Official replacement relied on the default game random full-run mean, though the two versions' 95% intervals overlapped. Wall times for the four fixed-seed batches were 73.97, 59.18, 57.72, and 60.69 s, with the first batch including seed 1 hot-spot collection.
 
-| Seed 1 指标 | `b6c96eb` | 当前 |
+| Seed 1 Metric | `b6c96eb` | Current |
 | --- | ---: | ---: |
-| 游戏秒 | 360.069725 | 361.212612 |
-| 移动次数 / 步每格·波 | 197,307 / 3.026 | 199,135 / 3.052 |
-| 全队解释器 tick | 4,176,650 | 3,972,049 |
-| `settle_last` 解释器 tick | 3,166,854 | 2,992,413 |
-| `settle_last` API 调用 / API tick | 867,661 / 925,379 | 820,616 / 906,532 |
-| `settle_last` 秒/槽位 | 21.051 | 20.056 |
-| `spawn_drone` / `wait_for` 调用 | 1,315 / 1,315 | 1,310 / 1,310 |
-| `wait_for` 秒/槽位 | 15.953 | 15.576 |
-| 终点剩余肥料 | 34 | 19 |
+| Game seconds | 360.069725 | 361.212612 |
+| Moves / steps per (tile·wave) | 197,307 / 3.026 | 199,135 / 3.052 |
+| Fleet interpreter ticks | 4,176,650 | 3,972,049 |
+| `settle_last` interpreter ticks | 3,166,854 | 2,992,413 |
+| `settle_last` API calls / API ticks | 867,661 / 925,379 | 820,616 / 906,532 |
+| `settle_last` s/slot | 21.051 | 20.056 |
+| `spawn_drone` / `wait_for` calls | 1,315 / 1,315 | 1,310 / 1,310 |
+| `wait_for` s/slot | 15.953 | 15.576 |
+| Remaining fertilizer at finish | 34 | 19 |
 
-`settle_last` 解释器费用减少 5.51%，与它的 API 费用合计约省 0.99 秒/槽位。收费 tick 与等待时间会在并行槽位之间重叠，seed 1 整轮反而慢了 1.143 秒。当前生成物和长程输入的 SHA256 均为 `07d1e1cb052181b1e12e71c8a2dc8583cb7e68cf928f0fd7778e1fd87567101a`。回执为 `.codex/tmp/pumpkins-multi-v3/accept-m4-wave6.json`，冻结版回执为同目录的 `accept-m3-rebuild.json`。
+`settle_last` interpreter cost dropped 5.51%, saving ~0.99 s/slot combined with its API cost. Because billed ticks and waiting overlap across parallel slots, seed 1 itself ran 1.143 s slower. Both the generated file and long-run input share SHA256 `07d1e1cb052181b1e12e71c8a2dc8583cb7e68cf928f0fd7778e1fd87567101a`. Receipt: `.codex/tmp/pumpkins-multi-v3/accept-m4-wave6.json`; frozen baseline receipt: `accept-m3-rebuild.json` in the same directory.
 
-原 826 格由 latiao_jun 的 B 站画面重建，原版 seed 0／1／123 对较早 824 格分别省 0.501／1.424／1.887 秒。帧、叠图和历史回执见[画面复核与反思](../../bilibili_strategy_research.md#画面复核与反思)。
+The earlier 826-tile layout was reconstructed from latiao_jun's Bilibili video frames, saving 0.501 / 1.424 / 1.887 s over the older 824-tile layout on native seeds 0 / 1 / 123. Frames, overlays, and historical receipts are in [Frame Review and Reflection](../../bilibili_strategy_research.md#画面复核与反思).
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-### 2026-12-10 多块混编、内脊跳扫与主动跨区帮修消融
+### 2026-12-10 Multi-Block Mixed Allocation, Inner-Ridge Skip-Scan, and Proactive Cross-Zone Help Ablations
 
-| 尝试方案 | 2 种子／L1 表现 | 淘汰原因 |
+| Attempted Approach | 2-Seed / L1 Performance | Elimination Reason |
 | --- | ---: | --- |
-| `19 × 6×6` 混编（`6` 单机螺旋 + `13` 双机，684 格） | `395.9s` → 修 `0.75` 水位与编译扫邻后 `381.0s`（`+20.1s`） | `6×6` 单机半程过短（仅 9/36 格首趟成熟可销账），且缩掉 8 块 `8×8` 损失 `-12.8 cw/s` |
-| 外圈播种 + 内脊巡检（全尺寸 / 加跨区帮修） | `408.9s` / `411.7s`（`+48.1s` / `+50.9s`） | 内脊格最晚播种、回扫时未成熟全部涌入尾队列，且开放路径增加波间回起点步数 |
-| `8×8` 四角年龄全对齐双列内脊（`v6b`） | `366.0s`（`+5.1s`） | 首趟外列提前浇水加剧水供竞争，且波间移至最近角与 `col 3` 零死苗未熟尾部抵消步数收益 |
-| 精确 `DUE_TABLE` 零移动销账 + 4 邻扫查（`expA1/A2`） | `362.1s` / `373.4s`（`+1.2s` / `+12.5s`） | 半区第二趟耗时仅 `0.71–1.26s`，多数格未过确定性上界且 `measure()` 已覆盖已融合格 |
-| 机主空闲期跨半区主动帮修 + 换边免回程（`v7b/v7c`） | `361.3s` / `361.7s`（较 `v5c` 慢 `2.7–3.1s`） | 跨区打乱收割落点拉长副手进场步数，且与副手争抢尾格水肥 |
-| `32×32` `1×32` 单列环绕 + 邻列帮修 + 4.2 肥/波 | L1 `519s`（NO-GO） | 单列纵向跳步过长、32 路同步尾差与低均衡水位（0.625）不可克服 |
-| `16` 块超 `852` 格（如 `10×8+6×6`、`2×9+6×8+4×7+4×6`）与 `17` 块含 `8×8` 布局 | SA 均无解 | `32×32` 零跨区 `2×2` 几何硬约束下不可行 |
+| `19 × 6×6` mixed (`6` single-drone spiral + `13` two-drone, 684 tiles) | `395.9s` → `381.0s` (`+20.1s`) after fixing `0.75` water & compiled neighbor scan | `6×6` single-drone half-cycle too short (only 9/36 tiles mature enough to retire on pass 1), and losing 8 `8×8` blocks costs `-12.8 cw/s` |
+| Outer-ring sow + inner-ridge patrol (all sizes / + cross-zone help) | `408.9s` / `411.7s` (`+48.1s` / `+50.9s`) | Inner-ridge tiles are sown last, flooding the tail queue as immature on rescan, and open paths add inter-wave return steps |
+| `8×8` four-corner age-aligned dual-column inner ridge (`v6b`) | `366.0s` (`+5.1s`) | Early outer-column watering on pass 1 worsens water contention; moving to nearest corner between waves and zero-death immature tail on `col 3` offset step savings |
+| Exact `DUE_TABLE` zero-move retirement + 4-neighbor scan (`expA1/A2`) | `362.1s` / `373.4s` (`+1.2s` / `+12.5s`) | Half-zone pass 2 takes only `0.71–1.26s`, most tiles haven't passed the deterministic upper bound, and `measure()` already covers merged tiles |
+| Host idle-time proactive cross-half help + side swap without return (`v7b/v7c`) | `361.3s` / `361.7s` (`2.7–3.1s` slower than `v5c`) | Crossing disrupts harvest landing spot, lengthening helper entry steps and contesting water/fertilizer on tail tiles |
+| `32×32` `1×32` single-column wrap + adjacent-column help + 4.2 fert/wave | L1 `519s` (NO-GO) | Long vertical jumps in single columns, 32-way sync tail variance, and low equilibrium water (0.625) are insurmountable |
+| `16` blocks exceeding `852` tiles (e.g., `10×8+6×6`, `2×9+6×8+4×7+4×6`) & `17` blocks with `8×8` | SA found no solution | Infeasible under the `32×32` zero cross-block `2×2` geometric hard constraint |
 
-### 全盘与多机大块的常驻收割
+### Persistent Harvesting for Full-Map and Multi-Drone Large Blocks
 
-32×32 全盘需要 64 波，满产 201,326,592 个南瓜，可承受 863 格活感染。要在 5:55 完成，平均每波只有 5.547 秒，按榜首 5:43.332 算是 5.365 秒。900 格的 15×15 与 10×10 布局若吞吐均衡，达到 5:55 都需要约 4.90 秒的块周期。固定水位 0.70 的成长模型按播种先后叠加重试，给出全盘最后一株平均 4.61 秒，15×15 为 3.82 秒，四机 10×10 为 3.35 秒。模型假定死苗立即重播。全盘长期维持 0.70 平均水位约需 28.7 份水/秒，实际被动供给为 25.6 份/秒。
+A full 32×32 field requires 64 waves (full output 201,326,592 pumpkins, tolerating up to 863 live infected tiles). Finishing in 5:55 allows only 5.547 s per wave on average—or 5.365 s at the #1 pace of 5:43.332. Balanced 900-tile 15×15 and 10×10 layouts each require ~4.90 s block cycles to hit 5:55. A fixed-0.70-water growth model stacking retries by sow order gives a mean last-plant time of 4.61 s for full-map, 3.82 s for 15×15, and 3.35 s for 4-drone 10×10, assuming instant replanting on death. Sustaining 0.70 mean water across the full map takes ~28.7 water/s against a passive supply of 25.6 water/s.
 
-`measure(direction)` 可以越界读对侧，合并组按物理方形计算。全盘原型由领机检查四角的合并编号和可收割性。编号为 32 位散列，同号仍有碰撞可能。三个种子各兑现 64 次整盘收割。工作机从本区读到空格后开播，无额外标记格，整轮只在启动和退出时调用 `spawn_drone` 和 `wait_for` 各 31 次。帮修版仅在脚边有死苗时离位，重查后替换，返回本区再查看是否已收割。 [合并与收割源码](../../../local_simulator/headless/Native/World.cs)
+`measure(direction)` wraps across map edges, while merge groups are computed as physical squares. The full-map prototype had the leader verify merge IDs and harvestability at the four corners (IDs are 32-bit hashes, so collisions remain possible). All three seeds achieved 64 full-map harvests. Workers began sowing upon seeing an empty tile in their own zone with no extra marker tiles, invoking `spawn_drone` and `wait_for` only 31 times each (at startup and exit). The helper variant left position only when a dead pumpkin was immediately adjacent, rechecked and replaced it, then returned to check whether harvest had occurred. [Merge and harvest source](../../../local_simulator/headless/Native/World.cs)
 
-| 候选 | Seed 1–3 结果 | 批次墙钟（秒） | Seed 1 步/格·波 |
+| Candidate | Seeds 1–3 Result | Batch Wall Time (s) | Seed 1 Steps/(Tile·Wave) |
 | --- | --- | ---: | ---: |
-| 32×32 双趟和尾肥 | 422.068 s，3/3 达标 | 44.73 | 2.992 |
-| 32×32 双趟无肥 | 432.517 s，3/3 达标 | 46.69 | 3.000 |
-| 32×32 单趟邻格成熟证明 | 446.656 s，3/3 达标 | 44.00 | 3.095 |
-| 32×32 单趟加接缝帮修 | 447.994 s，3/3 达标 | 43.80 | 3.078 |
-| 4 块 15×15，8 机/块 | 452.724–457.446 s 时触调用上限，0/3 达标 | 58.60 | 3.838（截至上限） |
-| 9 块 10×10，3–4 机/块 | Seed 2/3 为 507.956/506.414 s，seed 1 触墙钟上限 | 77.00 | — |
+| 32×32 two-pass + tail fertilizer | 422.068 s, 3/3 met target | 44.73 | 2.992 |
+| 32×32 two-pass, no fertilizer | 432.517 s, 3/3 met target | 46.69 | 3.000 |
+| 32×32 single-pass neighbor-maturity proof | 446.656 s, 3/3 met target | 44.00 | 3.095 |
+| 32×32 single-pass + seam help | 447.994 s, 3/3 met target | 43.80 | 3.078 |
+| 4 × 15×15, 8 drones/block | Hit call cap at 452.724–457.446 s, 0/3 met target | 58.60 | 3.838 (up to cap) |
+| 9 × 10×10, 3–4 drones/block | Seed 2/3: 507.956 / 506.414 s; seed 1 hit wall cap | 77.00 | — |
 
-全盘双趟带肥的 192 波均值 6.588 秒，P95 为 9.21 秒，第一波各耗 10.82–11.40 秒。收割发生在 120 秒后的波次均值为 6.198 秒。领机本区完成并到达见证角后，到整盘收割返回平均隔 1.395 秒，P95 为 2.56 秒，最长 4.18 秒。去掉肥料后整轮均值慢 10.45 秒。单趟帮修将领机等待降到平均 1.176 秒，但播种和补苗回访拉长了整轮。15×15 与 10×10 方案沿块内对角核实合并，往返与轮询计入周期。两者补跑分别在 379.768 和 426.743 游戏秒达到墙钟上限，均已超过正式版的整轮时间。
+The 192 waves of full-map two-pass with fertilizer averaged 6.588 s (P95 9.21 s), with wave 1 taking 10.82–11.40 s; waves harvesting after 120 s averaged 6.198 s. From the leader completing its own zone and reaching the witness corner until full-map harvest returned averaged 1.395 s (P95 2.56 s, max 4.18 s). Removing fertilizer slowed the full-run mean by 10.45 s. Single-pass help reduced leader wait to 1.176 s on average, but sowing and replant revisits lengthened the full run. Both 15×15 and 10×10 verified merges along block diagonals, adding round-trip and polling time to each cycle; retries hit wall caps at 379.768 and 426.743 game seconds, already past the production script's full-run time.
 
-### 852 格补苗与跳扫消融
+### 852-Tile Replanting and Skip-Scan Ablations
 
-全水位下最短自然成熟约 0.04 秒，刚重播时无法据此证明还有 0.35 秒能用于跨线。主动帮修只在脚边确有死苗时离位。跳扫按真实播种时刻和保守水位衰减计算成熟上界，超过上界且邻格仍是活苗才跳过。这个证明依赖独占播种权，跨线重播会让原时间戳失效。
+At full water, minimum natural maturity is ~0.04 s, so freshly replanted tiles cannot prove 0.35 s of slack for crossing the seam. Proactive help only leaves position when a dead pumpkin is actually right beside the drone. Skip-scanning computes a maturity upper bound from true sow timestamp and conservative water decay, skipping only when past the bound and the neighbor is still alive. Because this proof relies on exclusive sowing rights, cross-seam replanting invalidates the original timestamp.
 
-| 消融 | 完成的种子与均值（秒） | 批次墙钟（秒） | 观察 |
+| Ablation | Completed Seeds & Mean (s) | Batch Wall Time (s) | Observations |
 | --- | --- | ---: | --- |
-| 最后一株重播时跨线 | Seed 1–3，363.606 | 48.28 | Seed 1 触发 3 次补苗，移动密度 3.055 |
-| 加入上一趟刚重播的最后一株 | Seed 1–3，362.787 | 86.35 | Seed 1 触发 1 次补苗，接缝命中少 |
-| 按播种时间证明外格成熟 | Seed 1–3，366.101 | 50.67 | 8×8 使用独占播种，移动密度 3.024 |
-| 跳扫并用邻格同号消除回访 | Seed 1–3，365.208 | 51.37 | 移动密度 2.989，尾格回访拉长整轮 |
-| 对齐播种与骨干扫描 | Seed 1 两版均超时，seed 2/3 为 362.712/359.848 和 362.608/361.614 | 71.98/72.23，重跑 45.46/45.57 | 未完轮不计均值 |
-| 精简原地轮询 | Seed 1–3，363.225 | 43.48 | Seed 1 API tick 下降，解释器 tick 上升 |
-| 肥料只投 8×8 | Seed 1–12，362.509 | 41.47/48.51/43.32/48.28 | 分肥仍比同种子正式版慢 |
-| 轮询精简与 8×8 分肥 | Seed 1–3，364.177 | 44.84 | 两项合用仍慢 |
-| 最后一株重播即补肥，保留两株时的施肥 | Seed 1–6，361.703 | 66.93/63.16/58.21 | Seed 1 首次触墙钟上限，补跑完成 |
-| 肥料留给最后一株的原型 | Seed 1–12，361.093 | 56.67/56.00/56.22/56.81 | 平均快 0.604 秒，95% 配对区间 −0.162 至 1.370 秒 |
-| 两株相距至少四步时先在脚下等 0.22 秒 | Seed 2/3 为 362.163/362.495，seed 1 触墙钟上限 | 67.01 | 部分样本，无整组均值 |
+| Cross seam when replanting last plant | Seeds 1–3, 363.606 | 48.28 | Seed 1 triggered 3 replants; move density 3.055 |
+| Include last plant freshly replanted on prior pass | Seeds 1–3, 362.787 | 86.35 | Seed 1 triggered 1 replant; few seam hits |
+| Prove outer-tile maturity by sow timestamp | Seeds 1–3, 366.101 | 50.67 | Exclusive sowing on 8×8; move density 3.024 |
+| Skip-scan + neighbor same-ID revisit elimination | Seeds 1–3, 365.208 | 51.37 | Move density 2.989; tail revisits lengthened full run |
+| Aligned sowing & backbone scan | Both variants timed out on seed 1; seeds 2/3: 362.712/359.848 & 362.608/361.614 | 71.98/72.23, rerun 45.46/45.57 | Incomplete runs excluded from means |
+| Streamlined in-place polling | Seeds 1–3, 363.225 | 43.48 | Seed 1 API ticks fell while interpreter ticks rose |
+| Fertilizer restricted to 8×8 only | Seeds 1–12, 362.509 | 41.47/48.51/43.32/48.28 | Restricted fertilizing still slower than same-seed production |
+| Streamlined polling + 8×8-only fertilizer | Seeds 1–3, 364.177 | 44.84 | Combined pair still slower |
+| Fertilize immediately on last-plant replant, keep 2-plant fertilize | Seeds 1–6, 361.703 | 66.93/63.16/58.21 | Seed 1 hit wall cap on first try, finished on rerun |
+| Reserve-fertilizer-for-last-plant prototype | Seeds 1–12, 361.093 | 56.67/56.00/56.22/56.81 | Mean 0.604 s faster, 95% paired CI −0.162 to 1.370 s |
+| Wait 0.22 s in place when two plants are ≥4 steps apart | Seeds 2/3: 362.163/362.495; seed 1 hit wall cap | 67.01 | Partial sample, no batch mean |
 
-第二趟的跳扫收益被未成熟格的回访抵消。`get_time()` 的 API 计费为 0，只按调用数推算会高估轮询费用。正式版删除了中途施肥分支，按默认随机完整轮验收。数学预算、生成器和原生对照归 `.codex/tests/pumpkins-multi-v3/wave6_budget.md` 与 `.codex/tmp/pumpkins-multi-v3/`。
+Second-pass skip-scan gains were offset by revisits to immature tiles. Because `get_time()` has 0 API tick cost, estimating polling overhead from call counts alone overstates it. The production build removed the mid-pass fertilize branch and passed default random full-run acceptance. Mathematical budgets, generators, and native comparisons are in `.codex/tests/pumpkins-multi-v3/wave6_budget.md` and `.codex/tmp/pumpkins-multi-v3/`.
 
-最后一株施肥的初始原型也完成默认随机验收。20/20 轮累计 7,243.504201 游戏秒，均值 362.175210 秒，95% CI 为 361.312514–363.037906 秒，墙钟 247.76 秒，零失败、零警告、零截断。正式版的默认随机均值再低 0.190 秒，也删掉了到不了的中途施肥分支。两组区间重叠。原型回执为 `.codex/tmp/pumpkins-multi-v3/accept-m4-wave6-raw.json`。
+The initial last-plant-fertilizer prototype also passed default random acceptance: 20/20 runs totaling 7,243.504201 game seconds, mean 362.175210 s, 95% CI 361.312514–363.037906 s, wall time 247.76 s, 0 failures, 0 warnings, 0 truncations. The official build lowered the default random mean by a further 0.190 s while removing the unreachable mid-pass fertilize branch; the two intervals overlapped. Prototype receipt: `.codex/tmp/pumpkins-multi-v3/accept-m4-wave6-raw.json`.
 
-### 常驻、闭环编译与水肥消融
+### Persistent Workers, Closed-Loop Compilation, and Water/Fertilizer Ablations
 
-冻结 `0e14c296` 的脚本在 seed 1 得到 363.899212 秒。用南瓜和异物库存反推，它实际兑现了 65,210 格·波，移动密度为 2.9921 步/格·波。旧版解释器和 1 tick 查询等操作合计 7,006,737 tick，摊到 32 个槽位约 36.04 秒。`wait_for` 的累计延迟摊到全队为 15.27 秒，各无人机之间的等待会重叠。完整分类账和离线协议见 `.codex/tests/pumpkins-multi-v3/design_budget.md`。
+Frozen `0e14c296` scored 363.899212 s on seed 1. Back-calculating from pumpkin and weird substance inventory, it delivered 65,210 tile·waves at a move density of 2.9921 steps/(tile·wave). Old interpreter plus 1-tick queries totaled 7,006,737 ticks, or ~36.04 s amortized across 32 slots. Cumulative `wait_for` delay amortized to 15.27 s across the fleet, with waits overlapping across drones. Full ledger and offline protocol: `.codex/tests/pumpkins-multi-v3/design_budget.md`.
 
-常驻方案的土壤相位与哨兵通过了 50 种子离线压力验证。原生校准中，外侧标记往返、固定播种起点和轮询增加了费用。四份候选均通过原生语法与静态节点检查，固定 seed 1–3 全部完成。下表墙钟为每组批次的现实时间，包含 seed 1 热点采集。
+Soil-phase and sentinel logic for persistent workers passed 50-seed offline stress tests. In native calibration, outer marker round trips, fixed sow origins, and polling increased cost. All four candidates passed native syntax and static node checks and finished fixed seeds 1–3. Wall times below are batch real times including seed 1 hot-spot collection.
 
-| 方案 | 纯 Python 预测（游戏秒） | C# 均值（游戏秒） | 墙钟（秒） | 原生静态节点 |
+| Approach | Pure-Python Forecast (game s) | C# Mean (game s) | Wall Time (s) | Native Static Nodes |
 | --- | ---: | ---: | ---: | ---: |
-| 冻结 852 格正式版 | 365.25 | 364.601 | 32.04 | 5,389 |
-| 852 格常驻单趟 | 381.82 | 458.420 | 61.59 | 33,366 |
-| 852 格常驻展开 | 379.32 | 438.230 | 57.83 | 40,905 |
-| 852 格单机与三机混配常驻 | 392.50 | 454.662 | 56.08 | 55,306 |
-| 900 格三至四机常驻 | 428.60 | 484.854 | 63.59 | 88,099 |
+| Frozen 852-tile official | 365.25 | 364.601 | 32.04 | 5,389 |
+| 852-tile persistent single-pass | 381.82 | 458.420 | 61.59 | 33,366 |
+| 852-tile persistent unrolled | 379.32 | 438.230 | 57.83 | 40,905 |
+| 852-tile 1- & 3-drone mixed persistent | 392.50 | 454.662 | 56.08 | 55,306 |
+| 900-tile 3- to 4-drone persistent | 428.60 | 484.854 | 63.59 | 88,099 |
 
-预先为原地编译留出 15–22 秒/槽位的解释器节省目标。单趟若从 2.992 降至 2.4 步/格·波，约少 38,600 个移动动作，摊到 32 槽为 39.7 秒的动作费用。块内的成熟和交接能覆盖其中一部分，因此分别对照整轮和热点。跨线只在完成侧脚边就有死苗时尝试一次，最多付两步。按 0.1 秒一次、10% 概率衰减计算，水位期望半衰期约 69.3 秒。900 格维持 0.70 平均水位约需 25.2 份水/秒，几乎吃完 25.6 份/秒供给。批量用水与改造布局必须一起计入供给竞争。
+In-place compilation was budgeted for 15–22 s/slot in interpreter savings. Cutting single-pass movement from 2.992 to 2.4 steps/(tile·wave) removes ~38,600 moves, or 39.7 s of action cost across 32 slots, part of which is masked by in-block growth and handoff—hence comparing both full runs and hot spots. Cross-seam help triggers at most once when a dead tile is immediately adjacent on completion, costing at most 2 steps. With 10% decay probability every 0.1 s, water has an expected half-life of ~69.3 s; sustaining 0.70 mean water on 900 tiles takes ~25.2 water/s, nearly exhausting the 25.6 water/s supply. Bulk watering and layout changes must be evaluated together with supply contention.
 
-| 消融 | seed | 均值（游戏秒） | 墙钟（秒） | 观察 |
+| Ablation | Seeds | Mean (game s) | Wall Time (s) | Observations |
 | --- | --- | ---: | ---: | --- |
-| 原地双趟编译 | 1–6、7–12 | 362.484 / 362.014 | 36.95 / 37.40 | 短跳与四格展开省下部分解释器计费，移动略增 |
-| 两份批量补水 | 1–3 | 367.938 | 39.39 | seed 1 `use_item` 总调用降到 7,155，取得足够水位的时序拖长整轮 |
-| 8×8 单趟与邻格观测 | 1–3 | 378.515 | 48.11 | 半区播种时间短，未成熟格回访增多 |
-| 单株留位等成熟 | 1–3 | 362.774 | 34.39 | 降低尾段库存查询 |
-| 第二趟末格留位 | 1–6 | 362.841 | 36.90 | 检查结束少回一步，六种子略慢于双趟编译 |
-| 单株留位，后段 0.75 水 | 1–6、7–12 | 362.340 / 362.592 | 36.40 / 36.44 | 水位合并后跨种子收益接近双趟编译 |
-| 8×8 单趟加前向合流 | 1–3 | 380.838 | 43.70 | 这套观察与补苗顺序仍留下过多尾格 |
-| 8×8 双列巡检，播种时补水 | 1–3 | 375.815 | 39.00 | 提前浇水增加早段竞争 |
-| 8×8 双列巡检，回访补水 | 1–3 | 363.491 | 39.61 | seed 1 缩至 194,449 步，尾队列抵消所省步时 |
-| 双列巡检加按距离选择尾格 | 1–3 | 368.037 | 43.56 | seed 1 有 194,689 步，选择与复查增加费用 |
-| 脚边跨线帮修 | 1–6 | 363.124 | 38.74 | 不为寻找对侧死苗先走路，收益随种子波动 |
-| 机主少播一至两格 | 1–3 | 363.710 | 39.54 | 新接缝、助手负载和闭环抵消让出的播种量 |
-| 8×8 贴边标记常驻 | 1–3 | 367.486 | 35.53 | 取消这些块每波助手重派，末端仍需走到交接格并轮询 |
-| 852 格，6×6 单机、7×7 三机 | 1–3 | 379.593 | 49.65 | 7×7 分成 16/17/16 格，6×6 单机的周期损失超过收益 |
-| 801 格货架布局 | 1–3 | 366.337 | 36.88 | 更少的作业面抵消部分较短双趟周期 |
-| 只让 8×8 施肥，库存门槛 16 | 1–3 | 362.832 | 35.97 | 放宽肥料储备在这组种子中未能缩短整轮 |
-| 跨线帮修加后段 0.75 水 | 1–12 | 361.697 | 60.06 | 决赛最短，生成器保留该巡检与修补时序 |
-| 只在接缝禁用旧成熟时间判断 | 1–6 | 362.710 | 47.90 | 恢复区内相邻时间判断未提升配对结果 |
-| 跨线版本移除时间字典 | 1–12 | 362.149 | 55.56 | 查表版少了计费，但完整轮配对略慢 |
-| 首次清理生成物分支 | 1–12 | 362.681 | 57.93 | 静态 36,085 节点，清理改变了运行时序，采用原决赛版本 |
+| In-place two-pass compilation | 1–6, 7–12 | 362.484 / 362.014 | 36.95 / 37.40 | Short jumps & 4-tile unrolling cut interpreter cost; moves rose slightly |
+| Two-unit bulk watering | 1–3 | 367.938 | 39.39 | Seed 1 `use_item` calls fell to 7,155, but timing to reach adequate water lengthened full run |
+| 8×8 single-pass + neighbor observation | 1–3 | 378.515 | 48.11 | Short half-zone sowing caused more immature-tile revisits |
+| Single-plant stay-in-place wait | 1–3 | 362.774 | 34.39 | Reduced tail inventory queries |
+| Stay on last tile of pass 2 | 1–6 | 362.841 | 36.90 | Saved 1 return step after check; slightly slower than two-pass compiled on 6 seeds |
+| Single-plant stay + late 0.75 water | 1–6, 7–12 | 362.340 / 362.592 | 36.40 / 36.44 | Combined water tier matched two-pass compiled across seeds |
+| 8×8 single-pass + forward merge | 1–3 | 380.838 | 43.70 | Observation & replant order still left too many tail tiles |
+| 8×8 dual-column patrol, water on sow | 1–3 | 375.815 | 39.00 | Early watering increased early contention |
+| 8×8 dual-column patrol, water on revisit | 1–3 | 363.491 | 39.61 | Seed 1 dropped to 194,449 steps; tail queue offset step time saved |
+| Dual-column patrol + distance-sorted tail | 1–3 | 368.037 | 43.56 | Seed 1 had 194,689 steps; selection & rechecks added overhead |
+| Adjacent cross-seam help | 1–6 | 363.124 | 38.74 | Never walks to look for opposite dead tiles; gain varied by seed |
+| Host sows 1–2 fewer tiles | 1–3 | 363.710 | 39.54 | New seam, helper load, and loop closure offset ceded sowing |
+| 8×8 edge-marker persistent | 1–3 | 367.486 | 35.53 | Removed per-wave helper respawn on those blocks, still had to walk to handoff tile and poll |
+| 852 tiles: 6×6 1-drone, 7×7 3-drone | 1–3 | 379.593 | 49.65 | 7×7 split 16/17/16; 6×6 single-drone cycle loss outweighed gains |
+| 801-tile shelf layout | 1–3 | 366.337 | 36.88 | Less working area offset shorter two-pass cycles |
+| 8×8-only fertilizer, reserve threshold 16 | 1–3 | 362.832 | 35.97 | Looser fertilizer reserve did not shorten full run on these seeds |
+| Cross-seam help + late 0.75 water | 1–12 | 361.697 | 60.06 | Fastest finalist; generator kept this patrol and repair timing |
+| Disable old maturity-time check at seam only | 1–6 | 362.710 | 47.90 | Restoring intra-zone neighbor time check did not improve paired results |
+| Cross-seam variant without time dict | 1–12 | 362.149 | 55.56 | Table lookup cut overhead, slightly slower on full-run pairing |
+| First generated-branch cleanup | 1–12 | 362.681 | 57.93 | 36,085 static nodes; cleanup shifted runtime timing, kept original finalist |
 
-贴边标记常驻版首次原生语法通过，执行时因游戏字典没有 `get` 方法而失败，三例在 1.081 秒停止，墙钟 2.08 秒。改为成员检查后得到表中结果。其余表中完成轮均达到 2 亿净产量，零警告、零失败、零截断。阶段报告在 `.codex/tmp/pumpkins-multi-v3/` 的 `phase1-*-summary.json`、`p2-*-summary.json`、`accept-m3-paired-summary.json`，候选生成器在 `.codex/tests/pumpkins-multi-v3/`。
+The edge-marker persistent build initially passed native syntax but failed at runtime because game dicts lack `.get()`, stopping all 3 runs at 1.081 s (2.08 s wall time); replacing with membership checks produced the tabled result. All other completed runs in the table reached 200M net output with 0 warnings, 0 failures, and 0 truncations. Stage reports: `.codex/tmp/pumpkins-multi-v3/` (`phase1-*-summary.json`, `p2-*-summary.json`, `accept-m3-paired-summary.json`); candidate generators: `.codex/tests/pumpkins-multi-v3/`.
 
-### 闭环与分区消融
+### Closed-Loop and Partition Ablations
 
-冻结 826 格入口在 seed 1–3 的热点对照为 371.746170、371.570202、374.911456 秒。原版 32 机、胡萝卜和能量各 10 亿，水和肥料初始为零。全队被动补给为每游戏秒 25.6 份水和 0.8 份肥料。seed 1 的 `spawn_drone` 调用合计 274,600 tick，回起点合计 1,060,886 tick，偶数半区 `traverse_rectangle` 调用树合计 39,103,108 tick（含内部动作）。这些账按无人机累加。
+The frozen 826-tile entry scored 371.746170, 371.570202, and 374.911456 s on seeds 1–3 in hot-spot comparison. Native setup provides 32 drones, 1B carrots, and 1B power, starting with 0 water and 0 fertilizer; fleet passive supply is 25.6 water/s and 0.8 fertilizer/s. On seed 1, `spawn_drone` calls totaled 274,600 ticks, returning to start totaled 1,060,886 ticks, and the even-half `traverse_rectangle` call tree totaled 39,103,108 ticks (including inner actions), summed across drones.
 
-按每区整轮时长除以收割次数估算有效收割间隔，三个 seed 的各尺寸区均值为 6×6 的 3.369–3.404 秒、7×7 的 4.588–4.747 秒、8×8 的 5.550–5.577 秒。seed 1 按满波产量折算，三种尺寸每区约 32.82k、32.39k、35.43k 南瓜/秒。大区的收割间隔更长，单区吞吐仍较高。
+Dividing full-run duration by per-zone harvest count gave mean effective harvest intervals across the 3 seeds of 3.369–3.404 s for 6×6, 4.588–4.747 s for 7×7, and 5.550–5.577 s for 8×8. Converted via full-wave yield on seed 1, per-zone throughputs were ~32.82k, 32.39k, and 35.43k pumpkins/s respectively—larger zones have longer intervals yet higher throughput.
 
-| 候选 | 场景与结果 | 结论 |
+| Candidate | Scenario & Result | Conclusion |
 | --- | --- | --- |
-| 闭环双趟，统一水位，旧式延时施肥 | seed 1–2 均值 381.838739 秒，墙钟 31.89 秒 | 独立替换遍历后仍有回访和半区成熟尾差 |
-| 同一闭环加阶段水位 | seed 1–2 均值 377.727275 秒，墙钟 35.11 秒 | 水位随时间和块尺寸分档带来改善 |
-| 同一闭环加尾段施肥 | seed 1–2 均值 378.056577 秒，墙钟 30.15 秒 | 按待定株数集中施肥，再与队列合并验证 |
-| 旧几何闭环，FIFO、邻格合并观察、水肥组合 | seed 1 为 369.803608 秒，196,296 步 | 保留可用的双趟结构 |
-| 826 格，7×7 均衡半区与镜像路径 | seed 1 为 366.267291 秒，193,506 步 | 中区分为 24/25 格，缩小两侧工作量差 |
-| 单趟、沿途补苗、含水成熟上界 | 相同 826 格，seed 1 为 382.155284 秒，188,836 步 | 移动更少，短半区留给生长的时间也更短，尾段补回时间超过所省步行 |
-| 844 格，12 个 7×7、4 个 8×8 | seed 1 为 381.392646 秒 | 通过物理接缝检验，搭配这套路径后仍慢于 826 格 |
-| 912 格，12 个 8×8、4 个 6×6 | seed 1 在 650 秒只入库 100,939,008 | 枚举出 125 个跨块满 2×2，局部合并打散计划波次 |
-| 公开参考的 824 格重建 | seed 1 为 367.712732 秒 | 使用坐标事实与独立闭环实现，保留作布局参照 |
+| Closed-loop two-pass, uniform water, legacy delayed fertilizer | Seeds 1–2 mean 381.838739 s, wall time 31.89 s | Replacing traversal alone still left revisits and half-zone maturity tail gap |
+| Same closed loop + staged water | Seeds 1–2 mean 377.727275 s, wall time 35.11 s | Time- and size-tiered water thresholds improved performance |
+| Same closed loop + tail fertilizer | Seeds 1–2 mean 378.056577 s, wall time 30.15 s | Concentrated fertilizing by pending count; combined with queue next |
+| Legacy geometry closed loop, FIFO, neighbor-merge check, water/fert combo | Seed 1: 369.803608 s, 196,296 steps | Retained viable two-pass structure |
+| 826 tiles, balanced 7×7 halves & mirrored path | Seed 1: 366.267291 s, 193,506 steps | Split 7×7 into 24/25 tiles, narrowing side workload imbalance |
+| Single-pass, en-route replant, watered maturity upper bound | Same 826 tiles, seed 1: 382.155284 s, 188,836 steps | Fewer moves, but shorter half-zone gave less grow time; tail catch-up outweighed walking saved |
+| 844 tiles, 12 × 7×7 + 4 × 8×8 | Seed 1: 381.392646 s | Passed physical seam check, still slower than 826 tiles with this pathing |
+| 912 tiles, 12 × 8×8 + 4 × 6×6 | Seed 1 banked only 100,939,008 in 650 s | Enumerated 125 cross-block full 2×2s; partial merges broke planned waves |
+| Public-reference 824-tile reconstruction | Seed 1: 367.712732 s | Used coordinate facts and independent closed-loop code; kept as layout reference |
 
-852 格由有界离线搜索得到。16 块分别为 4 个 6×6、4 个 7×7、8 个 8×8。源码 `LargestSquare` 只合并物理连续方形，因此跨块合并必先有跨块满 2×2。生成器检查全部物理 2×2，852 格通过；在本次布局搜索中也以此约束淘汰了 912 格代表。原始报告、路径消融与复现参数归 `.codex/tmp/pumpkins/` 和 `.codex/tests/pumpkins/`。
+The 852-tile layout came from bounded offline search: 16 blocks consisting of 4 × 6×6, 4 × 7×7, and 8 × 8×8. Because `LargestSquare` in source only merges physically contiguous squares, any cross-block merge requires a cross-block full 2×2 first. The generator verifies all physical 2×2s; 852 tiles passed, while the same constraint eliminated the 912-tile representative. Raw reports, path ablations, and reproduction parameters: `.codex/tmp/pumpkins/` and `.codex/tests/pumpkins/`.
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason & Scope | Reference Code |
 | --- | --- | --- | --- |
-| 四个15×15大区、每区八机 | 468.942614秒仅达95.53%原2亿目标，触预算 | 更多往返和全区收尾等待抵消较大方阵收益 | [20261029_rejected_eight_worker.py](history/20261029_rejected_eight_worker.py) |
-| 全场1024格就绪后唯一收割 | 四波47.304634秒，条件外推809.728936秒 | 每波重派、补死苗和最慢成熟尾部过重；组件正确不代表整轮快 | [20261025_rejected_full_cover_component.py](history/20261025_rejected_full_cover_component.py) |
-| 成熟小块立即收 | 62.833612秒组件净12507136 | 大量仅1株或4株收获，丢失大方阵倍率 | [20261030_rejected_partial.py](history/20261030_rejected_partial.py) |
-| 缓存已合并成熟矩形 | 模型374.843637秒；正式374.957900秒，对父正式374.308350秒 | 省2056步但正式完整统计未确认收益 | [20261028_rejected_merged_bounds.py](history/20261028_rejected_merged_bounds.py) |
-| 初种后额外补水 | seed1完整383.164014秒，对父375.234256秒 | 水费和后续补种/成熟反馈没有回本 | [20261028_rejected_seed_water.py](history/20261028_rejected_seed_water.py) |
-| 固定正反交替修补 | 冻结轨迹条件省约5.995%该段移动当量，未运行新候选 | 角测列改变缺等价保证，立即折返也改变死苗/成熟时序；不据几何省步放行 | 仅预算，未写候选 |
-| 亲一口芙宝简介初版的16块6×6代表，保留原824格版水肥及队列 | 三seed120秒净产速率−3.80%／−3.17%／−4.74% | 这个576格组合更慢；实际对应该作者简介初版，未验证latiao_jun视频的混合分区 | 基线SHA256`50c7c18b`；`JOBS`改为16个入口`(8i+2,8j)`、size6，i/j为0..3 |
-| 12个7×7加4个8×8，844格布局 | 同窗口−2.21%／−0.05%／−1.24% | 已检查844格无重叠；仅替换布局、沿用现行遍历及水肥没有回本，不能否定作者配套路径／水肥 | [固定来源](https://github.com/nql1314/The-Farmer-Was-Replaced-AI-Code/blob/688325db004607563e59535a15ce94fad092ff9f/rank/pumpkin_v6.py)的`create_shared`坐标；7格入口为原点+(3,3)，8格为原点+(3,0) |
-| 修补队列少于3株时水位提高到0.9 | 同窗口−1.23%／+0.82%／+0.38% | 这个固定尾部条件有正有负，未证明稳定更快；完整分层供水仍待独立比较 | 基线；仅`cycle_pumpkin`调用时启用尾部条件，初始巡检仍用W=0.80 |
-| 按上轮实际时长的一半触发施肥 | 同窗口−1.87%／+0.04%／+0.40% | 固定比例代表未稳定胜出；不是对所有自适应施肥的否定 | 基线；首轮5.5秒，随后`fertilize_after=0.5*(get_time()-start_time)` |
-| 待办列表按轮遍历，替换双栈出队 | 同窗口−0.09%／+0.58%／+2.18% | FIFO保持，减少容器操作但改变成熟时序；短窗出现负值，尚无整体稳定收益证据 | 基线；保留上轮列表、清空输出列表、直接for遍历，未成熟坐标append到新列表 |
-| 826格＋偶数块角落起步、两列交替、底行回程 | 完整目标375.802／370.322／373.412秒，对824格基线分别省−3.113／+2.848／−0.048秒 | 与现行水肥、队列组合有正有负；保留几何单改。seed1的370.32196473秒有效，计入最好模拟；未复现作者完整参数，不关闭视频整套路线 | 826格坐标、18／32步闭环及具体替换规则见来源JSON的`frame_review`；生成入口归`.codex/tests/video-research/bilibili-BV1TekFBEEWy/`，可重建原始报告归`.codex/tmp/video-research/bilibili-BV1TekFBEEWy/` |
-| 按 6×6／7×7／8×8 分区使用 0.65／0.80／0.85 水位 | 原版场景 seed 1～3 均完成 2 亿目标、无警告。现版均值 372.743 秒，候选 375.400 秒 | 三轮差值为 +4.186、+4.205、−0.418 秒，保留统一水位 0.80 | 以 `work_drone_task(size)` 的区域大小选择巡查水位，布局和肥料均相同 |
+| 4 × 15×15 large zones, 8 drones/zone | 468.942614 s reached only 95.53% of 200M target, hit budget | Extra round trips and full-zone tail waiting offset larger-square bonus | [20261029_rejected_eight_worker.py](history/20261029_rejected_eight_worker.py) |
+| Single harvest after full 1024-tile field ready | 4 waves in 47.304634 s, conditional extrapolation 809.728936 s | Per-wave respawns, replanting, and slowest-maturity tail too heavy; component correctness ≠ full-run speed | [20261025_rejected_full_cover_component.py](history/20261025_rejected_full_cover_component.py) |
+| Immediate harvest of mature sub-blocks | 62.833612 s component net 12507136 | Many 1-plant or 4-plant harvests lost large-square multiplier | [20261030_rejected_partial.py](history/20261030_rejected_partial.py) |
+| Cache merged mature rectangles | Model 374.843637 s; official 374.957900 s vs. parent 374.308350 s | Saved 2056 steps, unconfirmed in official full stats | [20261028_rejected_merged_bounds.py](history/20261028_rejected_merged_bounds.py) |
+| Extra watering after initial sowing | seed1 full 383.164014 s vs. parent 375.234256 s | Water cost and downstream replant/maturity feedback did not pay back | [20261028_rejected_seed_water.py](history/20261028_rejected_seed_water.py) |
+| Fixed alternating forward/reverse repair | Frozen-trace budget saved ~5.995% move-equivalent in that segment, no candidate built | Corner-measure column change lacks equivalence guarantee; immediate reversal shifts death/maturity timing; never ship on geometric step savings alone | Budget only, no candidate written |
+| 16 × 6×6 from "亲一口芙宝" intro v1, keeping 824-tile water/fert/queue | 3-seed 120 s net rate −3.80% / −3.17% / −4.74% | This 576-tile combo was slower; matched the author's intro v1, did not test latiao_jun's mixed partition | Baseline SHA256 `50c7c18b`; `JOBS` changed to 16 entries `(8i+2,8j)`, size 6, i/j in 0..3 |
+| 12 × 7×7 + 4 × 8×8, 844-tile layout | Same window −2.21% / −0.05% / −1.24% | Verified zero overlap on 844 tiles; swapping layout alone under current traversal/water/fert did not pay back; does not rule out author's paired path/water/fert | `create_shared` coords from [pinned source](https://github.com/nql1314/The-Farmer-Was-Replaced-AI-Code/blob/688325db004607563e59535a15ce94fad092ff9f/rank/pumpkin_v6.py); 7-tile entry origin+(3,3), 8-tile origin+(3,0) |
+| Raise water threshold to 0.9 when repair queue < 3 | Same window −1.23% / +0.82% / +0.38% | Mixed signs on fixed tail condition, no consistent gain; full tiered watering still open for separate test | Baseline; tail condition enabled only in `cycle_pumpkin`, initial patrol kept W=0.80 |
+| Trigger fertilizer at half of previous wave duration | Same window −1.87% / +0.04% / +0.40% | Fixed-ratio variant did not consistently win; does not rule out all adaptive fertilizing | Baseline; wave 1 at 5.5 s, then `fertilize_after=0.5*(get_time()-start_time)` |
+| Round-by-round todo-list traversal replacing dual-stack dequeue | Same window −0.09% / +0.58% / +2.18% | Preserved FIFO and reduced container ops but shifted maturity timing; negative on short window, no consistent full-run evidence yet | Baseline; kept prior list, cleared output list, iterated with `for`, appended immature coords to new list |
+| 826 tiles + corner start on even blocks, alternating 2-col, bottom-row return | Full target 375.802 / 370.322 / 373.412 s vs. 824-tile baseline: −3.113 / +2.848 / −0.048 s | Mixed results with current water/fert/queue; kept geometry-only change. seed1 370.32196473 s valid (counted as best sim); author's full params not reproduced, video route not closed | 826-tile coords, 18/32-step loops & exact rules in source JSON `frame_review`; generator `.codex/tests/video-research/bilibili-BV1TekFBEEWy/`, raw reports `.codex/tmp/video-research/bilibili-BV1TekFBEEWy/` |
+| Per-size water thresholds 0.65 / 0.80 / 0.85 for 6×6 / 7×7 / 8×8 | Native seeds 1–3 all hit 200M target, 0 warnings. Current mean 372.743 s vs. candidate 375.400 s | 3-run diffs +4.186, +4.205, −0.418 s; kept uniform 0.80 | Patrol water selected by zone size in `work_drone_task(size)`, same layout and fertilizer |
 
-首轮五代表来自[B站原作者与后续分享](../../bilibili_strategy_research.md#南瓜路线与本地筛选)。数字按seed0／1／123顺序，均以当时824格基线、原版`pumpkins`库存与科技、120游戏秒、每例20墙钟秒、500万API及1亿节点上限；基线净入库53673984／53101056／52930560，18例均状态完整且效率有效，未完成2亿目标。固定基线提交、精确替换规则及候选指纹归[来源事实](../../../references/bilibili/strategy_sources_20261112.json)的`latest_research.local_screen_rebuild`。首轮原始报告留`.codex/bilibili-research-20261113/`（原始材料已于 2026-11-17 清理）；500秒窗口触墙钟上限且状态不完整的报告已排除，未放宽预算。后续画面核对的完整目标数据按上表单列，不与首轮短窗混算。
+The first five representatives came from [Bilibili original authors and follow-ups](../../bilibili_strategy_research.md#南瓜路线与本地筛选). Numbers are ordered seed 0 / 1 / 123 against the contemporaneous 824-tile baseline under native `pumpkins` inventory/tech, 120 game seconds, 20 s wall cap per case, 5M API and 100M node limits; baseline net banked was 53673984 / 53101056 / 52930560, with all 18 cases intact and efficiency-valid (below the 200M full target). Pinned baseline commit, exact replacement rules, and candidate fingerprints are in `latest_research.local_screen_rebuild` of [source facts](../../../references/bilibili/strategy_sources_20261112.json). First-round raw reports lived in `.codex/bilibili-research-20261113/` (cleaned 2026-11-17); 500 s window runs that hit the wall cap with incomplete state were excluded without relaxing budgets. Full-target data from subsequent frame review are tabulated separately above and never mixed with short-window screens.
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date, with archived source code for each version. Full-run annotations retain their original reporting basis; early records with only filename timestamps and no category are marked as "version note" and not treated as official local scores.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Score (Live / Sim / Version Note) | Core Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-22 | 未记录 | 初步更新部分打榜脚本 | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
-| 2026-04-24 | 未记录 | 杂项：整理打榜策略脚本与迭代规则 | [20260424_v03_8deede45.py](history/20260424_v03_8deede45.py) |
-| 2026-04-24 | 未记录 | 缩短多机南瓜收割路径 | [20260424_v04_6f979a94.py](history/20260424_v04_6f979a94.py) |
-| 2026-04-24 | 未记录 | 实现多机南瓜助手协作 | [20260424_v05_62b17ecf.py](history/20260424_v05_62b17ecf.py) |
-| 2026-04-25 | 未记录 | 提高多机南瓜补水效率 | [20260425_v06_88a6ac4f.py](history/20260425_v06_88a6ac4f.py) |
-| 2026-04-25 | 未记录 | 迁入南瓜榜外部候选 | [20260425_v07_6a12900b.py](history/20260425_v07_6a12900b.py) |
-| 2026-05-31 | 版本注记 6m40.273s | 调整：收敛 leaderboard 脚本真源 | [20260531_v08_6m40.273s_0224fb21.py](history/20260531_v08_6m40.273s_0224fb21.py) |
-| 2026-11-15 | 默认随机模拟 6:11.860 | 826 格混合布局，保留原双趟巡查 | [旧版归档](history/20261115_v09_6m11.860s_fa567eb1.py) |
-| 2026-12-02 | 默认随机模拟 6:05.710 | 852 格双机闭环、分区水位与 FIFO 回访 | [v10 归档](history/20261202_v10_6m05.710s_0e14c296.py) |
-| 2026-12-04 | 默认随机模拟 6:02.667 | 852 格闭环编译、脚边跨线补苗与后段补水 | [v11 归档](history/20261204_v11_6m02.667s_b6c96eb0.py) |
-| 2026-12-04 | 默认随机模拟 6:01.985 | 肥料留给最后一株、重播即补肥与 8×8 低库存门槛 | [v12 归档](history/20261204_v12_6m01.985s_2906fc4.py) |
+| 2026-04-18 | Unrecorded | Imported TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-22 | Unrecorded | Initial updates to several leaderboard scripts | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
+| 2026-04-24 | Unrecorded | Chore: organized leaderboard strategy scripts and iteration rules | [20260424_v03_8deede45.py](history/20260424_v03_8deede45.py) |
+| 2026-04-24 | Unrecorded | Shortened multi-drone pumpkin harvesting path | [20260424_v04_6f979a94.py](history/20260424_v04_6f979a94.py) |
+| 2026-04-24 | Unrecorded | Implemented multi-drone pumpkin helper collaboration | [20260424_v05_62b17ecf.py](history/20260424_v05_62b17ecf.py) |
+| 2026-04-25 | Unrecorded | Improved multi-drone pumpkin watering efficiency | [20260425_v06_88a6ac4f.py](history/20260425_v06_88a6ac4f.py) |
+| 2026-04-25 | Unrecorded | Ported external candidate for pumpkins leaderboard | [20260425_v07_6a12900b.py](history/20260425_v07_6a12900b.py) |
+| 2026-05-31 | Version note 6m40.273s | Adjustment: converged leaderboard script sources of truth | [20260531_v08_6m40.273s_0224fb21.py](history/20260531_v08_6m40.273s_0224fb21.py) |
+| 2026-11-15 | Default random sim 6:11.860 | 826-tile mixed layout, retained original two-pass patrol | [Legacy archive](history/20261115_v09_6m11.860s_fa567eb1.py) |
+| 2026-12-02 | Default random sim 6:05.710 | 852-tile two-drone closed loop, zone-tiered water & FIFO revisit | [v10 archive](history/20261202_v10_6m05.710s_0e14c296.py) |
+| 2026-12-04 | Default random sim 6:02.667 | 852-tile closed-loop compilation, adjacent cross-seam replant & late watering | [v11 archive](history/20261204_v11_6m02.667s_b6c96eb0.py) |
+| 2026-12-04 | Default random sim 6:01.985 | Reserve fertilizer for last plant, immediate fertilize on replant & 8×8 low reserve threshold | [v12 archive](history/20261204_v12_6m01.985s_2906fc4.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 当前已达 `5:59.116`（较实机 `6:11.733 #26` 快 12.6 秒，满足实机自动准入）；距 `#1`（`5:40.992`）仍差 `18.1s`。`16` 块双机两趟框架（`~3.0` 步/格·波）已被证实接近局部平台，下一步突破须在保证零跨块 `2×2` 与 `w_eq ≈ 0.75` 前提下，探索能把半区巡查+尾修总移动压缩至 `< 2.4` 步/格·波且不放大未熟回流的新协同调度范式。
+- Currently at `5:59.116` (12.6 s faster than the prior live record `6:11.733 #26`, already meeting live qualification); still `18.1s` behind `#1` (`5:40.992`). The `16`-block two-drone two-pass framework (`~3.0` steps/(tile·wave)) has been verified to sit near a local plateau; breaking through requires a new cooperative scheduling paradigm that preserves zero cross-block `2×2`s and `w_eq ≈ 0.75` while compressing total half-zone patrol + tail repair movement below `< 2.4` steps/(tile·wave) without amplifying immature-tile backflow.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Record mechanics, budgets, confidence, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.

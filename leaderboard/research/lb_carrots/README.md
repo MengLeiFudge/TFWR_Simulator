@@ -1,63 +1,65 @@
-# 胡萝卜·多机（`lb_carrots`）
+# Carrots (Multi-Drone) (`lb_carrots`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本的官方实机完整统计为 **3:08.128（#4 / 714，2026-12-08，39/39 轮，request 594，现实耗时 510.79s，0 报错）**，本地原版游戏随机均值为 **3:08.271**（比 `628936a` 的 **3:42.419** 快 **34.148 秒**）。实机刷新了账号最高记录（原 **3:51.310 #19**，净提速 **43.182 秒**）。[当前脚本](../../scripts/lb_carrots.py) · [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-用 `(16,0)` 和 `(6,2)` 生成 32 个平移分区。每区 14 个生产核心首访翻土，外围保持草地。跨区只接邻区四格永久草的草请求，区内可写支撑按预约改种。已匹配的外围支撑在固定环上直接跳过，草上的新作物直接覆种。每机使用同一套分格代码，按生成的派机路线开工，全部子机退出后主机才结束。
+The current script's official full live-game run scored **3:08.128 (#4 / 714, 2026-12-08, 39/39 runs, request 594, wall time 510.79s, 0 errors)**, with a local native game-random mean of **3:08.271** (**34.148 s** faster than `628936a` at **3:42.419**). The live run updated the account's best record (previously **3:51.310 #19**, a net speedup of **43.182 s**). [Current Script](../../scripts/lb_carrots.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-前 `48` 秒优先就近收成熟株、补支撑或在空闲核心播种。预计成熟时刻按 `6.5 / (1 + 4 × 水位)` 估算，收割前仍用原生接口确认。暖机期同类预约按引用次数合并，异类冲突和产生依赖环的请求重抽。到时停止新播并兑现存量，再切回 28 格固定巡回。共享库存水档为 `12 / 32 / 72`，低档库存至少有 9 桶才补水，库存过 100 桶时单次最多用 2 桶。
+Uses `(16,0)` and `(6,2)` to generate 32 translated partitions. In each zone, the 14 production cores are tilled on first visit while the perimeter remains Grass. Cross-zone requests are accepted only for Grass on the four permanent Grass tiles of neighboring zones, and writable in-zone supports are replanted according to reservations. Already-matched peripheral supports are skipped directly on the fixed loop, and new crops on Grass are planted directly over it. Every drone runs the same per-tile code along a generated spawn route, and the main drone exits only after all worker drones finish.
 
-| 验收 | 结果 |
+During the first `48` s, drones prioritize harvesting nearby mature plants, installing supports, or planting idle cores. Expected maturity time is estimated as `6.5 / (1 + 4 × water_level)`, while still confirming via the native API before harvesting. During warm-up, same-type reservations merge via reference counts, while conflicting-type requests and cycle-forming dependencies are rerolled. When warm-up ends, new sowing stops to drain standing crops before switching back to the 28-tile fixed tour. Shared water-stock tiers are `12 / 32 / 72`, requiring at least 9 tanks in the low tier to water and using at most 2 tanks per call when stock exceeds 100 tanks.
+
+| Verification | Result |
 | --- | --- |
-| 固定种子 1–12 对旧版 | `222.522s → 188.003s`，12/12 更快，平均省 `34.519s`，95% 配对 t 区间 `[34.089, 34.949]s`。模拟墙钟 `10.17s / 38.03s`。 |
-| 固定种子 1–12 对固定环 | 最快固定环均值 `190.027s`，暖机版 12/12 更快，平均省 `2.024s`，95% 配对 t 区间 `[1.665, 2.384]s`。正式生成物通过 12 轮逐笔审计，0 警告、0 掉倍。 |
-| 固定环原生拆账 | 首轮水库扫描选择保留 8 桶检查六个 seed，均值 `190.141s`。按每株生产收割计，移动 `404.04t`、重抽 `201.98t`、支撑 `216.91t`，六轮 0 普通收成、0 警告。 |
-| seed 1 暖机拆账 | 固定环 `190.507s`，暖机 `188.568s`。前 48 秒满倍收割 `3,617 → 4,028` 株，用水均为 `1,217` 桶。每株显式等熟 `195.43t → 28.63t`，移动 `404.17t → 452.15t`，重抽 `202.14t → 216.90t`，支撑 `217.33t → 216.83t`，扣除等熟后的解释器 `39.05t → 126.89t`。 |
-| 完整游戏随机 | `game_leaderboard_random`，39/39 轮，累计 `7,342.565s`，均值 `188.271s`，自适应 95% 区间 `[188.040, 188.502]s`，SD `0.369s`。5 个可用模拟槽全部使用，带逐轮审计达门槛现实耗时 `144.637s`。 |
-| 随机逐轮审计 | 0 失败、0 警告、0 丢输出。库存 `2,000,076,800–2,000,240,640`，每轮仅剩主机，128 格永久草零改动。全程 `952,199` 次生产收割均为 `81,920`，含 `30,626` 次越区满倍。 |
-| 生成与原生解析 | 原生 `--syntax-only` 通过，AST 19,047 个节点。 |
+| Fixed seeds 1–12 vs legacy | `222.522s → 188.003s`, 12/12 faster, average saving `34.519s`, 95% paired t-interval `[34.089, 34.949]s`. Sim wall time `10.17s / 38.03s`. |
+| Fixed seeds 1–12 vs fixed loop | Fastest fixed loop averaged `190.027s`; warm-up version was 12/12 faster, average saving `2.024s`, 95% paired t-interval `[1.665, 2.384]s`. Official generated output passed 12-run per-event audit with 0 warnings and 0 multiplier drops. |
+| Fixed-loop native breakdown | Initial water-pool sweep tested 6 seeds with an 8-tank reserve, mean `190.141s`. Per production harvest: movement `404.04t`, rerolls `201.98t`, supports `216.91t`; 0 normal harvests and 0 warnings across 6 runs. |
+| Seed 1 warm-up breakdown | Fixed loop `190.507s`, warm-up `188.568s`. First-48s full-multiplier harvests rose `3,617 → 4,028` with identical water usage (`1,217` tanks). Per plant: explicit ripeness wait `195.43t → 28.63t`, movement `404.17t → 452.15t`, rerolls `202.14t → 216.90t`, supports `217.33t → 216.83t`, interpreter excluding ripeness wait `39.05t → 126.89t`. |
+| Full game-random sampling | `game_leaderboard_random`, 39/39 runs, cumulative `7,342.565s`, mean `188.271s`, adaptive 95% interval `[188.040, 188.502]s`, SD `0.369s`. All 5 available simulation slots used; wall time to reach threshold with per-run audit was `144.637s`. |
+| Per-run random audit | 0 failures, 0 warnings, 0 dropped output. Stock `2,000,076,800–2,000,240,640`, only main drone remaining per run, all 128 permanent Grass tiles untouched. All `952,199` production harvests yielded `81,920`, including `30,626` cross-zone full-multiplier harvests. |
+| Codegen & native parser | Native `--syntax-only` passed; AST has 19,047 nodes. |
 
-配对、原生热点和逐轮回执在 `.codex/tmp/carrots-multi-v1/`。
+Paired runs, native hotspots, and per-run receipts are in `.codex/tmp/carrots-multi-v1/`.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 小库存全机抢水 | 1 桶保留量六轮均告警，4 桶保留量六轮中四轮告警；暖机保留 8 桶时 12 轮中一轮告警 | 并发读到的桶数可能在用水前被其他机消耗。定稿优先检查低库存档，并将最低放行库存设为 9 桶 | `.codex/tmp/carrots-multi-v1/` |
-| 高库存一次补满 2–4 桶 | 固定环保留 4 桶的六轮，和每次最多 2 桶版逐轮时间相同 | 本组样本无完整轮收益，采用每次最多 2 桶 | `.codex/tmp/carrots-multi-v1/` |
-| 无预约、自由跨区直接补伴生 | 503.663472秒仅739794432/2000000000 Carrot，触预算 | 支撑互相覆盖，高倍率成熟仅约24.3%；移动与未熟移除远高于现源 | [20261029_rejected_direct_companion_worker.py](history/20261029_rejected_direct_companion_worker.py) |
-| 4×8固定棋盘、冻结支撑批次 | 完整269.950359秒；当时两阶段父版277.755507秒 | 跨区拒绝、排队空访与20743次支撑改写限制吞吐，后由动态请求版替代 | [20261026_rejected_multi_cohort.py](history/20261026_rejected_multi_cohort.py) |
-| 全图无伴生纯种植 | 历史短窗无完成轮 | 种子消耗与低倍率吞吐均不支持目标 | [旧版合集](history/)（多方向见版本表） |
-| 两阶段全场Bush准备 | 正式276.794秒 | 解决启动支撑未就绪，但准备与静态接受率成本更高；作为正确性历史保留 | [旧版合集](history/)（多方向见版本表） |
-| 全场加水，旧巡回 | seed 1 的 W 0.35 / 0.50 / 0.75 / 0.90 分别为 238.570 / 245.168 / 248.664 / 248.412s | 多浇水超出旧巡回可兑现的产量，0.75 及以上供给不足以维持全图目标水位。 | `s-carrots-v2/build.py --mode base` |
-| 边缘奇数静态草与混色锚点 | 同 seed，静态草跨区允许／禁止为 237.575 / 267.264s，混色 236.498s，四角草 230.336s | 证明跨区接纳有收益，但锚点占地和绕行抵消大部分收益。 | `rim`、`rim_no_foreign`、`mixed`、`corners` |
-| 2×16／8×4及只种中心格 | 同 seed，静态草的 2×16／8×4 为 260.776 / 236.786s。4×8 中心区配交错路线，三 seed 约 226.6s | 缩小生产区减少重抽，去边缘补支撑及更多轮回增加移动。 | `thin`、`wide`、`ready_core` |
-| 未熟保留时不续订支撑 | 三 seed 约 232.6s | 只延后收获会让已兑现的支撑在下一圈被改写。 | `ready_nor` |
+| All drones racing for water at low stock | 1-tank reserve warned in 6/6 runs, 4-tank reserve warned in 4/6 runs; warm-up with 8-tank reserve warned in 1/12 runs | Water stock read concurrently can be consumed by another drone before use. Final version checks the low-stock tier first and sets the minimum release floor to 9 tanks | `.codex/tmp/carrots-multi-v1/` |
+| Top off 2–4 tanks at once under high stock | On 6 fixed-loop runs with a 4-tank reserve, per-run times matched the max-2-tanks-per-call version identically | No full-run gain in this sample; kept max 2 tanks per call | `.codex/tmp/carrots-multi-v1/` |
+| No reservations, free cross-zone direct companion planting | 503.663472 s with only 739794432/2000000000 Carrots, hitting budget | Supports overwrote one another; high-multiplier maturity rate only ~24.3%; movement and immature removals far higher than current source | [20261029_rejected_direct_companion_worker.py](history/20261029_rejected_direct_companion_worker.py) |
+| 4×8 fixed checkerboard, frozen support batches | Full run 269.950359 s; contemporary two-phase parent 277.755507 s | Cross-zone rejections, queued empty visits, and 20743 support overwrites limited throughput; superseded by dynamic requests | [20261026_rejected_multi_cohort.py](history/20261026_rejected_multi_cohort.py) |
+| Full-field pure planting without polyculture | Historical short window had no completed runs | Seed consumption and low-multiplier throughput cannot meet the target | [Legacy Archive](history/) (multiple directions; see version table) |
+| Two-phase full-field Bush preparation | Official 276.794 s | Fixed unready startup supports, but setup and static acceptance costs were higher; kept as correctness history | [Legacy Archive](history/) (multiple directions; see version table) |
+| Full-field watering on legacy tour | Seed 1 with W 0.35 / 0.50 / 0.75 / 0.90 took 238.570 / 245.168 / 248.664 / 248.412s | Extra watering exceeded realizable throughput of the legacy tour; at 0.75 and above, supply could not sustain the full-field target water level. | `s-carrots-v2/build.py --mode base` |
+| Rim odd static Grass and mixed-color anchors | Same seed: static Grass with cross-zone allowed / forbidden 237.575 / 267.264s, mixed 236.498s, corner Grass 230.336s | Confirmed cross-zone acceptance helps, but anchor footprint and detours offset most of the gain. | `rim`, `rim_no_foreign`, `mixed`, `corners` |
+| 2×16 / 8×4 and center-tile-only planting | Same seed: static-Grass 2×16 / 8×4 took 260.776 / 236.786s. 4×8 center zone with staggered route averaged ~226.6s across 3 seeds | Shrinking the production zone cut rerolls, but edge support trips and extra laps increased movement. | `thin`, `wide`, `ready_core` |
+| Retain immature crops without renewing support reservations | ~232.6s across 3 seeds | Merely deferring harvest allows fulfilled supports to be overwritten on the next lap. | `ready_nor` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date; archives preserve the source code at the time. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without a category are labeled "Version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-22 | 未记录 | 初步更新部分打榜脚本 | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
-| 2026-04-26 | 未记录 | 优化胡萝卜榜伴生路线 | [20260426_v03_5451789b.py](history/20260426_v03_5451789b.py) |
-| 2026-05-31 | 版本注记 9m33.732s | 调整：收敛 leaderboard 脚本真源 | [20260531_v04_9m33.732s_0224fb21.py](history/20260531_v04_9m33.732s_0224fb21.py) |
-| 2026-06-08 | 版本注记 4m45.820s | 刷新胡萝卜六锚点布局 | [20260608_v05_4m45.820s_79f09ff3.py](history/20260608_v05_4m45.820s_79f09ff3.py) |
-| 2026-06-08 | 版本注记 4m41.545s | 刷新胡萝卜八锚点布局 | [20260608_v06_4m41.545s_2037d095.py](history/20260608_v06_4m41.545s_2037d095.py) |
-| 2026-06-08 | 版本注记 4m34.363s | 刷新胡萝卜折线锚点布局 | [20260608_v07_4m34.363s_88e63930.py](history/20260608_v07_4m34.363s_88e63930.py) |
-| 2026-06-08 | 版本注记 4m32.943s | 刷新胡萝卜补水阈值 | [20260608_v08_4m32.943s_964926a0.py](history/20260608_v08_4m32.943s_964926a0.py) |
-| 2026-06-09 | 版本注记 4m32.943s | 移除多机胡萝卜统计计数 | [20260609_v09_4m32.943s_1a010ab5.py](history/20260609_v09_4m32.943s_1a010ab5.py) |
-| 2026-06-09 | 版本注记 4m32.943s | 缓存资源榜补水库存读取 | [20260609_v10_4m32.943s_55e362fc.py](history/20260609_v10_4m32.943s_55e362fc.py) |
-| 2026-10-27 | 4:36.794（2026-10-26，官方完整27轮，request 86）。 | 迁入七项实机上榜策略并记录完整统计 | [20261027_v11_4m36.794s_9d2d3c31.py](history/20261027_v11_4m36.794s_9d2d3c31.py) |
-| 2026-11-03 | 实机 3:51.429（请求 251，32 轮）；本地随机 3:51.477（60 轮）。 | 区内动态预约、越区重抽与 0.15 补水 | [20261103_v12_3m51.429s_d8541c9f.py](history/20261103_v12_3m51.429s_d8541c9f.py) |
-| 2026-12-05 | 本地随机 3:42.419（33 轮） | 未熟延收并续订支撑，跳过已匹配支撑，按 0.25 补水 | [20261205_v13_sim_3m42.419s_628936a.py](history/20261205_v13_sim_3m42.419s_628936a.py) |
-| 2026-12-07 | 实机 3:08.128（#4，39 轮，request 594）；本地随机 3:08.271（39 轮） | 14 核心紧凑区、永久草越区契约、48 秒暖机和动态水档 | [当前脚本](../../scripts/lb_carrots.py) |
+| 2026-04-18 | Unrecorded | Import TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-22 | Unrecorded | Initial updates to selected leaderboard scripts | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
+| 2026-04-26 | Unrecorded | Optimize Carrots leaderboard polyculture route | [20260426_v03_5451789b.py](history/20260426_v03_5451789b.py) |
+| 2026-05-31 | Version note 9m33.732s | Refactor: consolidate leaderboard script sources of truth | [20260531_v04_9m33.732s_0224fb21.py](history/20260531_v04_9m33.732s_0224fb21.py) |
+| 2026-06-08 | Version note 4m45.820s | Refresh Carrots 6-anchor layout | [20260608_v05_4m45.820s_79f09ff3.py](history/20260608_v05_4m45.820s_79f09ff3.py) |
+| 2026-06-08 | Version note 4m41.545s | Refresh Carrots 8-anchor layout | [20260608_v06_4m41.545s_2037d095.py](history/20260608_v06_4m41.545s_2037d095.py) |
+| 2026-06-08 | Version note 4m34.363s | Refresh Carrots polyline-anchor layout | [20260608_v07_4m34.363s_88e63930.py](history/20260608_v07_4m34.363s_88e63930.py) |
+| 2026-06-08 | Version note 4m32.943s | Refresh Carrots watering thresholds | [20260608_v08_4m32.943s_964926a0.py](history/20260608_v08_4m32.943s_964926a0.py) |
+| 2026-06-09 | Version note 4m32.943s | Remove multi-drone Carrots statistics counters | [20260609_v09_4m32.943s_1a010ab5.py](history/20260609_v09_4m32.943s_1a010ab5.py) |
+| 2026-06-09 | Version note 4m32.943s | Cache water-stock reads for resource leaderboards | [20260609_v10_4m32.943s_55e362fc.py](history/20260609_v10_4m32.943s_55e362fc.py) |
+| 2026-10-27 | 4:36.794 (2026-10-26, official full 27 runs, request 86). | Migrate seven live-ranked strategies and record full statistics | [20261027_v11_4m36.794s_9d2d3c31.py](history/20261027_v11_4m36.794s_9d2d3c31.py) |
+| 2026-11-03 | Live 3:51.429 (request 251, 32 runs); local random 3:51.477 (60 runs). | In-zone dynamic reservations, cross-zone rerolls, and 0.15 watering | [20261103_v12_3m51.429s_d8541c9f.py](history/20261103_v12_3m51.429s_d8541c9f.py) |
+| 2026-12-05 | Local random 3:42.419 (33 runs) | Defer immature harvests with support renewal, skip matched supports, water at 0.25 | [20261205_v13_sim_3m42.419s_628936a.py](history/20261205_v13_sim_3m42.419s_628936a.py) |
+| 2026-12-07 | Live 3:08.128 (#4, 39 runs, request 594); local random 3:08.271 (39 runs) | 14-core compact zone, permanent-Grass cross-zone contract, 48 s warm-up, and dynamic water tiers | [Current Script](../../scripts/lb_carrots.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 暖机把显式等熟换成了额外移动与任务扫描。后续比较就近任务的筛选和派发成本，按前 48 秒有效收割及完整轮净收益择优。
+- Warm-up traded explicit ripeness waits for extra movement and task scanning. Next, compare filtering and dispatch costs for nearest-task selection, choosing by first-48s effective harvests and full-run net gain.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.

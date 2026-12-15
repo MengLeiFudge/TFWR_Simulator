@@ -1,73 +1,75 @@
-# 蘑菇·多机（`lb_mushrooms`）
+# Mushrooms · Multi-Drone (`lb_mushrooms`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-本地原版模拟均值为 **1:46.739**，比上一版随机抽样均值低 7.802 秒，距公开快照里的 #1 **1:20.684** 还有 26.055 秒（+32.3%）。2026-12-13 请求 `633` 完成 68 轮，墙钟 730.001 秒，实机均值 **1:47.207（Steam #3）**，比此前账号纪录 **1:53.890** 快 6.683 秒。 [当前脚本](../../scripts/lb_mushrooms.py) · [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-- 主机在 `(0,0)` 挖穿覆岩并检查层厚，第六层用当前地表类型确认。常规接受 5–6 层场。剩余不超过 26,000 蘑菇时可接 4 层，剩余不超过 16,000 时可接 3 层。二叉树派出 32 台无人机，较远的分区先出发。
-- 每机负责一个 `4×8` 分区。生成器按 32×32 田地的环绕距离选入口，并按入口翻转 16 格 U 形脊线。沿两条内列挖掘时读取两侧格的实际高度和顶色。
-- 配对依次尝试直推、反推、过桥和汇合，再从整数就绪边栈取边。目标较远时先尝试向低邻堆叠以露出新色。直推、反推、入栈和蓄色选向按格生成，过桥共用按格预建的两步路线。`push()` 失败或预期有蘑菇却读到空值时，重新读取受影响的高度与颜色。
-- 6、5、4、3 层场分别共用 12.0、10.0、7.5、6.0 秒的匹配截止线。每轮匹配前查截止线，剩余不超过 55,000 蘑菇的场次每四轮再检查一次共享库存。
-- 修改母版后用 `python leaderboard/research/generate.py leaderboard/research/lb_mushrooms/lb_mushrooms.codegen.json` 生成，附加 `--check` 校验。 [母版](lb_mushrooms.py) · [生成器](mushroom_multi_gen.py)
+The local vanilla simulation mean is **1:46.739**, 7.802 seconds lower than the previous version's random sampling mean, leaving a 26.055-second (+32.3%) gap to the public snapshot #1 of **1:20.684**. On 2026-12-13, request `633` completed 68 runs in 730.001 wall-clock seconds, achieving a live-game mean of **1:47.207 (Steam #3)**, 6.683 seconds faster than the previous account record of **1:53.890**. [Current Script](../../scripts/lb_mushrooms.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-原生模拟使用游戏构建 `26732695`、32×32 原版排行榜初始条件、32 台无人机及 240,000 蘑菇目标。
+- The coordinator digs through overburden at `(0,0)` to check layer thickness, confirming a sixth layer via the current ground type. Normally 5–6 layer fields are accepted; 4-layer fields are accepted when ≤26,000 mushrooms remain, and 3-layer fields when ≤16,000 remain. A binary tree dispatches 32 drones, sending farther partitions first.
+- Each drone owns a `4×8` partition. The generator picks the entry corner by toroidal distance on the 32×32 field and flips a 16-cell U-shaped spine accordingly. While digging along the two inner columns, it reads actual heights and top colors of the flanking cells.
+- Pairing tries direct push, reverse push, bridge push, and convergence in order before popping from an integer ready-edge stack. When targets are distant, it first tries stacking onto a lower neighbor to expose new colors. Direct push, reverse push, stack enqueueing, and staging direction selection are generated per cell, while bridging shares prebuilt two-step routes per cell. Whenever `push()` fails or an expected mushroom reads as null, the affected heights and colors are re-read.
+- 6-, 5-, 4-, and 3-layer fields use shared matching cutoffs of 12.0, 10.0, 7.5, and 6.0 seconds respectively. The cutoff is checked before every matching iteration, and fields with ≤55,000 mushrooms remaining additionally check shared inventory every four iterations.
+- After editing the template, regenerate via `python leaderboard/research/generate.py leaderboard/research/lb_mushrooms/lb_mushrooms.codegen.json` and pass `--check` to verify. [Template](lb_mushrooms.py) · [Generator](mushroom_multi_gen.py)
 
-| 验收 | 结果 |
+Native simulation used game build `26732695`, 32×32 vanilla leaderboard initial conditions, 32 drones, and the 240,000-mushroom target.
+
+| Validation | Result |
 | --- | --- |
-| 固定种子 1–24 | 基线 114.261s，新版 107.849s，23/24 轮提速。配对均差 −6.412s（−5.61%），普通 95% 区间 [−7.489, −5.335]s。墙钟分别为 42.51s 和 73.70s。 |
-| 固定种子 1–16 与留出种子 17–24 | 1–16 均差 −6.475s，16/16 轮提速。17–24 均差 −6.286s，7/8 轮提速，普通 95% 区间 [−9.192, −3.381]s。 |
-| 原版游戏随机 | 24/24 轮，累计 2,561.736 游戏秒，均值 106.739s，SD 5.191s，SE 1.060s，普通 95% 区间 [104.547, 108.931]s，范围 98.670–117.373s。墙钟 80.98s。 |
-| 语法与正确性 | 原版语法和 `generate.py --check` 通过，原版 AST 22,039 / 100,000 节点。配对和随机均为零失败、零警告、零丢输出。 |
+| Fixed seeds 1–24 | Baseline 114.261s, new 107.849s, 23/24 runs faster. Paired mean difference −6.412s (−5.61%), standard 95% CI [−7.489, −5.335]s. Wall-clock times 42.51s and 73.70s respectively. |
+| Fixed seeds 1–16 & holdout seeds 17–24 | Seeds 1–16 mean diff −6.475s, 16/16 runs faster. Seeds 17–24 mean diff −6.286s, 7/8 runs faster, standard 95% CI [−9.192, −3.381]s. |
+| Vanilla game random | 24/24 runs, totaling 2,561.736 game seconds, mean 106.739s, SD 5.191s, SE 1.060s, standard 95% CI [104.547, 108.931]s, range 98.670–117.373s. Wall-clock 80.98s. |
+| Syntax and correctness | Passed vanilla syntax and `generate.py --check`; vanilla AST 22,039 / 100,000 nodes. Both paired and random runs had 0 failures, 0 warnings, and 0 dropped outputs. |
 
-逐轮回执、配对报告和 AST 计数保存在 `.codex/tmp/mush-multi-v2/`。
+Per-run receipts, pairing reports, and AST counts are stored in `.codex/tmp/mush-multi-v2/`.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 固定朝向的 `4×8` 编译内核 | 固定种子 1–24 配对均差 −5.358s，24/24 提速。 | 相同基线下，按近角进入脊线的方案均差 −6.412s。 | `.codex/tmp/mush-multi-v2/l3_v6_pair.json` |
-| 三列单脊，配 `2×16` 补齐末两列 | 完整覆盖变体的六种子配对均差 −2.090 至 −2.212s，95% 区间跨零。 | 初版三列在种子 1 多开一场，缩短的揭盖抵不过换场。补齐整田后的六种子收益也小于 `4×8` 方案。 | `.codex/tmp/mush-multi-v2/confirm-v5c/` |
-| 每四轮匹配检查一次截止线 | 同用 14.0/11.0 秒预算时，种子 1 的编译内核比基线慢 2.350s，均开 8 个有效场。 | 前七场多产 1,440 蘑菇，个别场尾仍多耗约半秒。现版每轮匹配前检查截止线。 | `.codex/tmp/mush-multi-v2/v2_diag.json` |
-| 仅接受 6 层场（`H_MIN=6`）配本版多机表面场 | seed1-3 均 114.64 秒，对 `H_MIN=5 (T6=14,T5=11)` 113.08 秒（v3 口径） | 多机虽单场价值放大 32 倍，但串行拒场重掷占 ~18s；接受 5 层并配较短截止线略快且方差更小 | v3 消融验证（可由 `h_min=6` 重建） |
-| 取消或放宽共享截止线（`T=20.0s` / 无截止线） | `T=20.0s` seed1-3 均 138.17 秒（v3）；v1 无截止线 `wait_for` 达 24.57 秒、均 142.84 秒 | 32 机随机长尾导致其余 31 机在 `wait_for` 严重空等；`T6=14.0s / T5=11.0s` 兼顾产量与零长尾 | v1/v3 消融验证（可由 `t_budget` 重建） |
-| 过紧截止线（`T=9.0s / 10.0s`） | seed1-3 均 141.89 / 137.39 秒，对 `T=13.0s` 124.20 秒（v2 口径） | 过早打断高产中段迫使多开 1～2 场，增加串行重掷与移动揭盖次数 | v2 消融验证（可由 `t_budget` 重建） |
-| 在 4×8 多机小区保留 `d=1` 邻格前推 | v2 开启 137.39 秒对关闭 136.96 秒（同口径 `T=10.0`） | 4×8 仅 32 格且 LIFO 就绪边紧邻当前格，12 支前推检查的解释器开销大于偶发减步收益 | v2/v3 消融验证（可由参数重建） |
-| 纯表面配对（四个探针） | 探针1 400秒60096；探针3 400秒142048；探针4（四邻展开、无缓存、修好走位）178.7秒150704后到批次上限 | 只按“甲列顶色=乙列顶色且甲更高”连推，未利用异色堆叠蓄色，每场仅吃588～790次合并 | 探针与回执留 `.codex/tests/mush-surface/probe1..4.py` |
-| 去掉 `carry_match` 只留直推 | seed1-3 757.9/733.9/821.3秒才30～45次合并 | 两步搬运才是主力产出，直推只占小部分 | `.codex/tests/mush-surface/cand6.py` |
-| 先 `feed_column` 再 `carry_match` | 273.9/276.5/277.1秒，对照263.6/265.8/267.3秒 | 便宜的直推先跑会把可两格搬运的状态改掉，整轮更慢 | `.codex/tests/mush-surface/cand8.py` |
-| 不再七挖确认六层、直接接受第一场 | 331.0/333.6/303.7秒 | 六层场的产出是三层场的两倍，挑场代价远小于产出差 | `.codex/tests/mush-surface/cand10.py` |
-| 缓存改整数键并加边界判断 | seed1-3 269.9/272.3/273.8秒，对照263.6/265.8/267.3秒；解释器35.1M对31.3M | 两跳坐标的越界判断比元组哈希更贵，净变慢 | `.codex/tests/mush-surface/cand11.py` |
-| 相邻双柱连续同色配对 | 8个完整场次29152/112.04秒，约260 Mushroom/s | 材料利用率远低于约16000/片预算，少移动未回本 | [20261111_rejected_s_pairs.py](history/20261111_rejected_s_pairs.py) |
-| 每机固定列、棋盘源/接收异步供料 | 前者16片12992/116.839秒；后者11片34192/119.294秒 | 快速挖掉尚可配对块，失配损失超过省下的搬运 | [20261109_rejected_mushroom_checkerboard_supply_v1.py](history/20261109_rejected_mushroom_checkerboard_supply_v1.py) |
-| 三格高度带与空接收组合 | 137.483秒仅70816/240000并报layer失败 | 跨层、分区和塌方的组合不满足共同高度不变量 | [20261106_rejected_band3.py](history/20261106_rejected_band3.py) |
-| 分区层间平移 | 补环绕保护后首seed579.165秒，对576.859秒 | 配对收益未增而解释器费用上升；无保护首版曾失败 | [20261106_rejected_shifted_partitions_wrap_guard.py](history/20261106_rejected_shifted_partitions_wrap_guard.py) |
-| 十字Rock自动揭盖 | 多机完整场次外推均315.485秒，对311.497秒 | 少挖也损失Mushroom，窗口较高库存没有稳定保留 | [20261108_rejected_mushroom_cross_cover_v2.py](history/20261108_rejected_mushroom_cross_cover_v2.py) |
-| 8×4转置分区候选 | 三seed完整301.098秒，对同批306.999秒；未采用 | 约1.92%单项收益尚未与当前六层选场作同条件完整组合，不能拼成更好当前值 | [20261110_rejected_blocks_4x8.py](history/20261110_rejected_blocks_4x8.py) |
-| 种子坑/长坑、地图贪心、坑边上坡巡走 | 局部组件分别停滞于22～23对、17对/26秒、7对/40秒 | 前者耗尽局部匹配，后两者地图维护或震荡移动过重；仅所测小区域，不是整榜上限 | [20261113_rejected_probe_grow.py](history/20261113_rejected_probe_grow.py) |
-| 平整层能推就推、精简判定删配对分支 | 8×8组件仅30对/约19秒；130秒多处理末层5582对，对现源6361对 | 降低节点同时损失配对密度，不能只看t/格 | [20261113_rejected_lb_mush_lean3.py](history/20261113_rejected_lb_mush_lean3.py) |
-| 两趟扫描：首趟保留不匹配块、次趟才削峰 | seed1前两完整场62432/100.78秒，对原版58624/68.60秒；合并局部揭盖仍97.15秒 | 每场多产约6.5%，增加的巡视超过收益；未兑现所估40k/场，不采用 | [20261116_rejected_retain_first_pass.py](history/20261116_rejected_retain_first_pass.py) |
-| 仅合并局部揭盖；固定路线仍要求dig恰降一格 | seed1四场136.23秒，对原版143.63秒；加入路线后132.25秒；seed123旧严格高度判断发生drop误报 | 合并揭盖有用，最终同时采用预建路线与允许真实连带塌方；未删实际传感读数 | Git `0102d33` 对照旧正式版实现 |
+| Fixed-orientation `4×8` compiled kernel | Fixed seeds 1–24 paired mean diff −5.358s, 24/24 faster. | Against the same baseline, entering the spine from the nearest corner achieved −6.412s mean diff. | `.codex/tmp/mush-multi-v2/l3_v6_pair.json` |
+| 3-column single spine with `2×16` padding for the last two columns | Full-coverage variants yielded −2.090 to −2.212s paired mean diff over 6 seeds, with 95% CI crossing zero. | The initial 3-column variant opened an extra field on seed 1, and shorter uncovering did not offset field switching. Even with full-field coverage, 6-seed gains trailed the `4×8` design. | `.codex/tmp/mush-multi-v2/confirm-v5c/` |
+| Checking cutoff only every four matching iterations | Under the same 14.0/11.0 s budgets, the compiled kernel was 2.350s slower than baseline on seed 1; both opened 8 valid fields. | The first seven fields produced 1,440 more mushrooms, yet individual field tails still cost ~0.5 s extra. Current version checks cutoff every matching iteration. | `.codex/tmp/mush-multi-v2/v2_diag.json` |
+| Accepting only 6-layer fields (`H_MIN=6`) with current multi-drone surface field | Seeds 1–3 mean 114.64 s vs. `H_MIN=5 (T6=14,T5=11)` 113.08 s (v3 basis) | Although single-field value scales 32× with multi-drone, serial field-rejection rerolls took ~18s; accepting 5-layer fields with a shorter cutoff was slightly faster with lower variance | v3 ablation (reconstructible via `h_min=6`) |
+| Removing or relaxing shared cutoff (`T=20.0s` / no cutoff) | `T=20.0s` seeds 1–3 mean 138.17 s (v3); v1 without cutoff had 24.57 s `wait_for` and 142.84 s mean | Long random tails among 32 drones left the other 31 idling heavily in `wait_for`; `T6=14.0s / T5=11.0s` balanced yield and zero tail wait | v1/v3 ablation (reconstructible via `t_budget`) |
+| Overly tight cutoff (`T=9.0s / 10.0s`) | Seeds 1–3 mean 141.89 / 137.39 s vs. `T=13.0s` 124.20 s (v2 basis) | Cutting off productive mid-field matching too early forced 1–2 extra fields, increasing serial rerolls and uncovering travel | v2 ablation (reconstructible via `t_budget`) |
+| Keeping `d=1` neighbor forward-push inside 4×8 multi-drone tiles | v2 enabled 137.39 s vs. disabled 136.96 s (same `T=10.0` basis) | A 4×8 tile has only 32 cells and LIFO ready edges are already adjacent; interpreter overhead of 12 forward-push checks exceeded occasional step savings | v2/v3 ablation (reconstructible via parameters) |
+| Pure surface pairing (four probes) | Probe 1: 60,096 in 400 s; Probe 3: 142,048 in 400 s; Probe 4 (4-neighbor expansion, uncached, fixed movement): 150,704 in 178.7 s before batch cap | Chaining only "col A top color == col B top color and A higher" without cross-color stacking yielded only 588–790 merges per field | Probes and receipts in `.codex/tests/mush-surface/probe1..4.py` |
+| Removing `carry_match` and keeping only direct push | Seeds 1–3: 757.9 / 733.9 / 821.3 s for only 30–45 merges | Two-step carry matching drives the bulk of yield; direct push contributes only a small fraction | `.codex/tests/mush-surface/cand6.py` |
+| Running `feed_column` before `carry_match` | 273.9 / 276.5 / 277.1 s vs. baseline 263.6 / 265.8 / 267.3 s | Cheap direct pushes mutated states that could have enabled two-cell carry matches, slowing the full run | `.codex/tests/mush-surface/cand8.py` |
+| Skipping 7-dig 6-layer check and accepting the first field | 331.0 / 333.6 / 303.7 s | A 6-layer field yields twice as much as a 3-layer field; field-selection cost is far smaller than the yield gap | `.codex/tests/mush-surface/cand10.py` |
+| Switching cache to integer keys with bounds checks | Seeds 1–3: 269.9 / 272.3 / 273.8 s vs. baseline 263.6 / 265.8 / 267.3 s; interpreter 35.1M vs. 31.3M | Bounds checks on two-hop coordinates cost more than tuple hashing, resulting in a net slowdown | `.codex/tests/mush-surface/cand11.py` |
+| Adjacent dual-column continuous same-color pairing | 8 full fields: 29,152 in 112.04 s (~260 Mushroom/s) | Material utilization fell far short of the ~16,000/field budget; movement savings did not pay back | [20261111_rejected_s_pairs.py](history/20261111_rejected_s_pairs.py) |
+| Fixed columns per drone / checkerboard source-receiver async supply | Former: 16 fields 12,992 in 116.839 s; latter: 11 fields 34,192 in 119.294 s | Quickly dug away matchable blocks; mismatch losses outweighed transport savings | [20261109_rejected_mushroom_checkerboard_supply_v1.py](history/20261109_rejected_mushroom_checkerboard_supply_v1.py) |
+| Three-cell height band combined with empty receiver | 137.483 s for only 70,816 / 240,000 with layer failure | Interaction of cross-layer transitions, partitions, and collapse violated shared height invariants | [20261106_rejected_band3.py](history/20261106_rejected_band3.py) |
+| Inter-layer partition shifting | Seed 1: 579.165 s vs. 576.859 s after adding wrap guard | No pairing gain while interpreter cost rose; unguarded first version failed | [20261106_rejected_shifted_partitions_wrap_guard.py](history/20261106_rejected_shifted_partitions_wrap_guard.py) |
+| Cross-pattern Rock auto-uncovering | Multi-drone full-field extrapolation mean 315.485 s vs. 311.497 s | Fewer digs also lost Mushrooms; higher windowed stock did not hold consistently | [20261108_rejected_mushroom_cross_cover_v2.py](history/20261108_rejected_mushroom_cross_cover_v2.py) |
+| 8×4 transposed partition candidate | 3-seed full run 301.098 s vs. same-batch 306.999 s; unused | ~1.92% isolated gain was never combined under equal conditions with current 6-layer selection and cannot be spliced into a better current result | [20261110_rejected_blocks_4x8.py](history/20261110_rejected_blocks_4x8.py) |
+| Seed-pit / long-pit, map-greedy, uphill pit-rim patrol | Local components stalled at 22–23 pairs, 17 pairs / 26 s, and 7 pairs / 40 s respectively | First exhausted local matches; latter two suffered heavy map maintenance or oscillating travel (small-region tests only, not full-leaderboard upper bounds) | [20261113_rejected_probe_grow.py](history/20261113_rejected_probe_grow.py) |
+| Flat-layer push-when-possible and pruned pairing branches | 8×8 component only 30 pairs / ~19 s; 130 s final-layer batch 5,582 pairs vs. current source 6,361 pairs | Reducing AST nodes also reduced pairing density; ticks/cell alone is insufficient | [20261113_rejected_lb_mush_lean3.py](history/20261113_rejected_lb_mush_lean3.py) |
+| Two-pass scan: retain mismatched blocks on pass 1, shave peaks on pass 2 | Seed 1 first 2 full fields: 62,432 in 100.78 s vs. baseline 58,624 in 68.60 s; merged local uncover still 97.15 s | ~6.5% more yield per field was outweighed by extra patrol time; fell short of projected 40k/field and rejected | [20261116_rejected_retain_first_pass.py](history/20261116_rejected_retain_first_pass.py) |
+| Merging local uncovering only; fixed route still requiring `dig` to drop by exactly 1 | Seed 1 four fields: 136.23 s vs. baseline 143.63 s; 132.25 s after adding routes; seed 123 hit false `drop` error under old strict height check | Merged uncovering helped; final design combined prebuilt routes with allowing real cascading collapses without removing sensor reads | Git `0102d33` compared against previous official implementation |
 
-局部对照代码：[平层扫推](history/20261113_rejected_probe_sweepB.py)、[地图贪心](history/20261113_rejected_probe_hunt.py)、[坑边巡走](history/20261113_rejected_probe_walk.py)。这些是局部预算实验，没有完整榜单成绩。
+Local comparison scripts: [Flat-Layer Sweep Push](history/20261113_rejected_probe_sweepB.py), [Map-Greedy](history/20261113_rejected_probe_hunt.py), [Pit-Rim Patrol](history/20261113_rejected_probe_walk.py). These were local-budget experiments without full-leaderboard scores.
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+The table below is ordered by first commit date, with archived source code from each release. Full-run notes preserve the original reporting basis; early records with only filename timestamps and no category specified are labeled "version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Simulated / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 572.673秒（构建26462009，13轮官方完整统计；请求348）。 | 补齐其余十个地下榜的正式实机基线 | [20261106_v01_9m32.673s_22bf18ce.py](history/20261106_v01_9m32.673s_22bf18ce.py) |
-| 2026-11-06 | 557.267秒（构建26462009，13轮官方完整统计；请求357）。 | 蘑菇多机利用空接收柱并保留单机基线 | [20261106_v02_9m17.267s_1c3d2fc9.py](history/20261106_v02_9m17.267s_1c3d2fc9.py) |
-| 2026-11-09 | 未取得（当前算法仅完成本地效率验证）。 | 迁入蘑菇配对和迷宫达标收尾并同步存档 | [20261109_v03_45bb4345.py](history/20261109_v03_45bb4345.py) |
-| 2026-11-09 | 5:14.194（2026-11-09，build26462009，官方完整23轮，request476）。 | 补齐蘑菇失败恢复并记录十二榜实机成绩 | [20261109_v04_5m14.194s_bb379e4b.py](history/20261109_v04_5m14.194s_bb379e4b.py) |
-| 2026-11-15 | 九个完整场外推299.947553105秒；未取得新版完整实机。 | 六层筛选、单次派工、逐层推进；上一轮替换前的冻结实现 | [20261115_baseline_0102d33.py](history/20261115_baseline_0102d33.py) |
-| 2026-11-16 | 4:27.653（#9 实机）；模拟 4:29.880（27轮，标准误1.50秒）。 | 复用已读柱顶、按需刷新缓存、合并后跳过 `feed_column` | [20261116_v05_4m27.653s_fc40489.py](history/20261116_v05_4m27.653s_fc40489.py) |
-| 2026-11-25 | 实机 1:53.890（#3，64 轮）；模拟 1:54.541（63 轮，95% 自适应置信区间 ±2.133 秒）。 | 二叉树派工、4×8 多米诺揭盖、埋压栈缓存、共享截止线与异色蓄色 | [20261125_v06_1m54.541s_b4a0f91.py](history/20261125_v06_1m54.541s_b4a0f91.py) |
-| 2026-12-12 | 模拟 1:46.739（24 轮）。 | 就近进入 U 形脊线，按格生成邻接探测，停用埋压栈，按层厚重调截止线。 | [当前版](../../scripts/lb_mushrooms.py) |
-| 2026-12-13 | 实机 1:47.207（#3，68 轮，请求 633） | U 形脊线与按格生成的配对内核完成实机验证 | [当前脚本](../../scripts/lb_mushrooms.py) |
+| 2026-11-06 | 572.673 s (build 26462009, 13 official full runs; request 348). | Established official live-game baselines for the remaining ten underground leaderboards | [20261106_v01_9m32.673s_22bf18ce.py](history/20261106_v01_9m32.673s_22bf18ce.py) |
+| 2026-11-06 | 557.267 s (build 26462009, 13 official full runs; request 357). | Multi-drone mushrooms used empty receiver columns while retaining single-drone baseline | [20261106_v02_9m17.267s_1c3d2fc9.py](history/20261106_v02_9m17.267s_1c3d2fc9.py) |
+| 2026-11-09 | Not obtained (algorithm only completed local efficiency validation). | Ported mushroom pairing and maze target closing and synced save | [20261109_v03_45bb4345.py](history/20261109_v03_45bb4345.py) |
+| 2026-11-09 | 5:14.194 (2026-11-09, build26462009, 23 official full runs, request476). | Added mushroom failure recovery and logged live scores across twelve leaderboards | [20261109_v04_5m14.194s_bb379e4b.py](history/20261109_v04_5m14.194s_bb379e4b.py) |
+| 2026-11-15 | Extrapolated 299.947553105 s from nine full fields; no new full live run obtained. | 6-layer filtering, single dispatch, layer-by-layer progression; frozen implementation before previous replacement | [20261115_baseline_0102d33.py](history/20261115_baseline_0102d33.py) |
+| 2026-11-16 | 4:27.653 (#9 live); simulated 4:29.880 (27 runs, SE 1.50 s). | Reused already-read column tops, refreshed cache on demand, skipped `feed_column` after merges | [20261116_v05_4m27.653s_fc40489.py](history/20261116_v05_4m27.653s_fc40489.py) |
+| 2026-11-25 | Live 1:53.890 (#3, 64 runs); simulated 1:54.541 (63 runs, adaptive 95% CI ±2.133 s). | Binary-tree dispatch, 4×8 domino uncovering, buried-stack cache, shared cutoff, and cross-color staging | [20261125_v06_1m54.541s_b4a0f91.py](history/20261125_v06_1m54.541s_b4a0f91.py) |
+| 2026-12-12 | Simulated 1:46.739 (24 runs). | Nearest-corner entry into U-shaped spine, per-cell generated neighbor probing, retired buried-stack cache, retuned cutoffs by layer thickness. | [Current Version](../../scripts/lb_mushrooms.py) |
+| 2026-12-13 | Live 1:47.207 (#3, 68 runs, request 633) | Live-game verification completed for U-shaped spine and per-cell generated pairing kernel | [Current Script](../../scripts/lb_mushrooms.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 用逐场产量与动作账衡量剩余差距。种子 1 的紧预算对照仍需要 8 个有效场，5 层场的单场产量约为 6 层场的三分之二。优先找能降低配对移动并减少换场次数的策略。
+- Measure the remaining gap via per-field yield and action accounting. Even the tight-budget baseline on seed 1 still needs 8 valid fields, and a 5-layer field yields roughly two-thirds as much as a 6-layer field. Prioritize strategies that cut pairing travel and reduce the number of field switches.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.

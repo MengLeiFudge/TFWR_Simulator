@@ -1,63 +1,65 @@
-# 蘑菇·单机（`lb_mushrooms_single`）
+# Mushrooms · Single-Drone (`lb_mushrooms_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-2026-12-12 的本地原生模拟均值为 **4:54.329**，比上一版随机抽样均值低 19.277 秒；2026-12-13 实机完整统计 **4:53.783**（Steam **#3**，请求 `625`，25 轮，墙钟 31.766 秒；原实机纪录 5:15.231，请求 `620`），距公开快照中的 #1 **3:47.961** 还有 65.822 秒（+28.9%）。[当前脚本](../../scripts/lb_mushrooms_single.py) · [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-- 在 `(0,0)` 测出蘑菇层的顶高和底高，只接受 5 层与 6 层场。沿经过四个桥接格的 28 格脊线逐列揭盖，用挖掘把塌落传到相邻岩层，再按实际格高读取蘑菇顶色。
-- 配对优先做原地直推、相邻反推、两步过桥和汇合，再从就绪边栈取配对。就绪边用整数存源格和方向，出栈时检查当前颜色和高度。蓄色优先推向最低的相邻柱。剩余块数降到 96，或就绪边耗尽且连续蓄色已达 6 次时换场。
-- 路线、距离、逐格探测及蓄色选向由生成器展开。修改策略后以 `python leaderboard/research/generate.py leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json` 生成，附加 `--check` 核对产物。[母版](lb_mushrooms_single.py) · [生成器](mushroom_single_gen.py)
+On 2026-12-12, the local native simulation mean reached **4:54.329**, 19.277 seconds lower than the previous version's random sampling mean; on 2026-12-13, a live-game full official run achieved **4:53.783** (Steam **#3**, request `625`, 25 runs, wall-clock 31.766 s; previous live record 5:15.231, request `620`), leaving a 65.822-second (+28.9%) gap to the public snapshot #1 of **3:47.961**. [Current Script](../../scripts/lb_mushrooms_single.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-原生模拟使用游戏构建 `26732695`、8×8 原版排行榜初始条件及 30,000 蘑菇目标。
+- Measures top and bottom heights of the mushroom stratum at `(0,0)`, accepting only 5-layer and 6-layer fields. Uncovers column by column along a 28-cell spine passing through four bridge cells, using digs to propagate collapse across adjacent rock layers, then reads top mushroom colors at actual cell heights.
+- Pairing prioritizes in-place direct push, adjacent reverse push, two-step bridge push, and convergence before popping pairs from a ready-edge stack. Ready edges encode source cell and direction as an integer and verify current colors and heights upon popping. Color staging pushes toward the lowest adjacent column. The field switches when remaining blocks drop to 96, or when ready edges are exhausted after 6 consecutive staging pushes.
+- Routes, distances, per-cell probing, and staging direction selection are expanded by the generator. After modifying the strategy, regenerate with `python leaderboard/research/generate.py leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json` and pass `--check` to verify output. [Template](lb_mushrooms_single.py) · [Generator](mushroom_single_gen.py)
 
-| 验收 | 结果 |
+Native simulation used game build `26732695`, 8×8 vanilla leaderboard initial conditions, and the 30,000-mushroom target.
+
+| Validation | Result |
 | --- | --- |
-| 固定种子 1–24 | 基线 317.998s，新版 293.554s，24/24 轮提速。配对均差 −24.444s（−7.69%），95% 区间 [−26.304, −22.584]s。墙钟分别为 2.25s 和 2.59s。 |
-| 原版游戏随机 | 30/30 轮，累计 8,829.863 游戏秒。均值 294.329s，SD 8.461s，SE 1.545s，普通 95% 区间 [291.170, 297.488]s，范围 276.803–315.385s。墙钟 3.54s。 |
-| 正确性与语法 | 配对和随机均零失败、零警告、零丢输出。原版语法与 `generate.py --check` 通过，原版 AST 为 78,206 / 100,000 节点。 |
-| 种子 1 热点 | 全轮 308.155 → 281.075s。移动 3,257 → 3,118 次，推送 2,871 → 2,772 次，挖掘 985 → 872 次，解释器 299,540 → 247,371 ticks。脊线重入挖岩从 149 降到 7 次。 |
+| Fixed seeds 1–24 | Baseline 317.998s, new 293.554s, 24/24 runs faster. Paired mean difference −24.444s (−7.69%), 95% CI [−26.304, −22.584]s. Wall-clock times 2.25s and 2.59s respectively. |
+| Vanilla game random | 30/30 runs, totaling 8,829.863 game seconds. Mean 294.329s, SD 8.461s, SE 1.545s, standard 95% CI [291.170, 297.488]s, range 276.803–315.385s. Wall-clock 3.54s. |
+| Correctness and syntax | Zero failures, zero warnings, and zero dropped outputs in both paired and random suites. Passed vanilla syntax and `generate.py --check`; vanilla AST 78,206 / 100,000 nodes. |
+| Seed 1 hot spots | Full run 308.155 → 281.075s. Moves 3,257 → 3,118, pushes 2,871 → 2,772, digs 985 → 872, interpreter 299,540 → 247,371 ticks. Spine re-entry rock digs fell from 149 to 7. |
 
-逐轮回执、原版 AST 计数和热点报告保存在 `.codex/tmp/mush-single-v2/`。随机抽样结束后仅在生成脚本头部补记成绩，随后重跑固定配对、原版语法与热点。
+Per-run receipts, vanilla AST counts, and hot-spot reports are saved in `.codex/tmp/mush-single-v2/`. After random sampling completed, only the header score comment of the generated script was updated, followed by rerunning fixed pairing, vanilla syntax check, and hot spots.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 接受 4 层场、替代脊线 | 两种子均差分别为 +3.146s、+1.820s 至 +11.755s | 连通脊线下，额外接受薄场或移动揭盖位置均未提升本地速度 | `.codex/tmp/mush-single-v2/v2-screen/` |
-| 就绪边近距优先、预编译颜色优先蓄色 | 两种子最快分别为 −0.293s 和 −1.463s，扩样未通过 | 在本轮配对中保留整数就绪栈和最低柱蓄色 | `.codex/tmp/mush-single-v2/v2-screen/`、`v3-screen/`、`v6-screen/` |
-| 将完整推送和状态更新展开到每条邻边 | 原版拒绝超过 100,000 节点的产物。只展开推送的版本两种子均差 +0.030s 至 +0.111s | 保留逐格探测和共用的柱状态更新 | `.codex/tmp/mush-single-v2/v6-screen/`、`v7b-screen/` |
-| 仅接受 6 层场（`H_MIN=6`）配本版表面场 | seed1-3 均 390.14 秒，对 `H_MIN=5` 373.77 秒（v2 口径） | 多米诺揭盖把单场揭盖压至 ~2.3 秒后，丢弃 5 层场的串行重掷成本高于 6 层多出的产量 | v2 消融验证（可由 `h_min=6` 重建） |
-| 禁用异色堆叠（`max_idle=0`） | seed1-3 均 475.08 秒，对 `max_idle=10` 373.77 秒（v2 口径） | 无异色蓄色时中盘过早枯竭，换场次数从 39 暴增至 128 | v2 消融验证（可由 `max_idle=0` 重建） |
-| 禁用本地过桥或 `d=1` 邻格前推 | 禁过桥 402.32 秒（+28.6s）；禁前推 324.71 秒对 318.33 秒（v5） | 8×8 环面上本地 1 步前推与 2 步过桥均显著减少跨盘移动与非匹配推送 | v2/v5 消融验证（可由参数重建） |
-| `ready` 栈多槽前瞻（`PEEK_K=4/8`） | seed1-3 均 332.94 / 332.96 秒，对 `PEEK_K=0` 328.16 秒 | 额外弹出重插的解释器费用高于偶发减步收益 | v4 消融验证（可由参数重建） |
-| 4 行加密脊线（`y=0,2,4,6`, 35 格）与隔格双挖 | 离线同口径 API 251.6s / 248.1s，对 28 格脊线 238.9s | 多挖 7+ 格的挖掘和失块成本超过初始多出的高度差边 | `.codex/tests/mushrooms/sim_lab4.py` 结论 |
-| 覆盖厚度上限截断（`C_MAX=5/8`） | seed1-3 均 392.29 / 386.89 秒，对不截断 373.77 秒 | 多米诺揭盖使每场覆盖层仅在 `(0,0)` 挖一次，提前弃深场反而增加总重掷次数 | v2 消融验证（可由 `C_MAX` 重建） |
-| 双源确定配对队列 | 完整909.809017秒，move10176/dig3373/push3192 | 每对5.43move/1.80dig/1.70push，未兑现2move/1dig预算 | [20261109_rejected_mushroom_pair_queue_v1.py](history/20261109_rejected_mushroom_pair_queue_v1.py) |
-| 直接队列/全田就绪边/最高柱混合 | 完整941.855/944.217/1069.597秒 | 全田维护和开孔没有创造更多可兑现配对；最高柱代表API单独约583秒 | [20261108_rejected_mushroom_ready_edges_v1.py](history/20261108_rejected_mushroom_ready_edges_v1.py) |
-| 双行输送/连续局部合并/三推定向滑块 | 1814.870/1481.578秒；三推预算到2617秒仅10768 | 搬运和全田规划太贵，失配材料与重复准备多 | [20261108_rejected_mushroom_routed_sliding_v1.py](history/20261108_rejected_mushroom_routed_sliding_v1.py) |
-| 固定接收井/五格双向枢纽 | 完整1113.237/1563.424秒 | 局部颜色耗尽、频繁换片，平均动作预算未兑现 | [20261108_rejected_mushroom_bidirectional_hubs_v1.py](history/20261108_rejected_mushroom_bidirectional_hubs_v1.py) |
-| 黑白格源接收/4格小田 | 完整2890.594/959.772秒 | 额外空巡和97次换片的准备抵消局部缩短 | [20261108_rejected_mushroom_small_world_v1.py](history/20261108_rejected_mushroom_small_world_v1.py) |
-| 十字自动揭盖/空接收柱 | 十字三seed828.444/843.154秒；空接收正式1344.643秒对1335.308秒 | 少挖损失配对机会，后者本地小收益未在正式样本确认 | [20261106_rejected_empty_receiver_26462009.py](history/20261106_rejected_empty_receiver_26462009.py) |
-| 固定局部模板 | 完整953.632644秒 | 配对动作和供料利用率均未支持较小预算 | [20261109_rejected_mushroom_local_templates_v1.py](history/20261109_rejected_mushroom_local_templates_v1.py) |
-| 两趟扫描，先配对后削峰 | seed1首个完整场2352/81.11秒，对原版2240/54.92秒；合并局部揭盖80.73秒 | 材料保留增加112，重复巡视多约26秒，净速率更差，不采用 | 从 `0102d33:scripts/leaderboard/lb_mushrooms_single.py` 改造；多机同构[代表](../lb_mushrooms/history/20261116_rejected_retain_first_pass.py) |
+| Accepting 4-layer fields; alternative spines | 2-seed mean diffs +3.146s, and +1.820s to +11.755s respectively | Under the connected spine, accepting thinner fields or relocating uncover positions did not improve local speed | `.codex/tmp/mush-single-v2/v2-screen/` |
+| Nearest-first ready edges; precompiled color-first staging | Best 2-seed diffs −0.293s and −1.463s respectively; failed larger-sample check | Retained integer ready-edge stack and lowest-column staging in this pairing round | `.codex/tmp/mush-single-v2/v2-screen/`, `v3-screen/`, `v6-screen/` |
+| Unrolling full push and state updates onto every adjacent edge | Vanilla parser rejected output exceeding 100,000 nodes; push-only unrolling had 2-seed mean diffs of +0.030s to +0.111s | Kept per-cell probing and shared column-state updates | `.codex/tmp/mush-single-v2/v6-screen/`, `v7b-screen/` |
+| Accepting only 6-layer fields (`H_MIN=6`) with current surface field | Seeds 1–3 mean 390.14 s vs. `H_MIN=5` 373.77 s (v2 basis) | Once domino uncovering cut per-field uncovering to ~2.3 s, serial reroll cost from discarding 5-layer fields outweighed the extra yield of 6-layer fields | v2 ablation (reconstructible via `h_min=6`) |
+| Disabling cross-color stacking (`max_idle=0`) | Seeds 1–3 mean 475.08 s vs. `max_idle=10` 373.77 s (v2 basis) | Without cross-color staging, mid-field matching dried up early, surging field switches from 39 to 128 | v2 ablation (reconstructible via `max_idle=0`) |
+| Disabling local bridging or `d=1` neighbor forward-push | No bridging 402.32 s (+28.6s); no forward-push 324.71 s vs. 318.33 s (v5) | On the 8×8 torus, both local 1-step forward-push and 2-step bridging markedly cut cross-board travel and non-matching pushes | v2/v5 ablation (reconstructible via parameters) |
+| Multi-slot lookahead on `ready` stack (`PEEK_K=4/8`) | Seeds 1–3 mean 332.94 / 332.96 s vs. `PEEK_K=0` 328.16 s | Interpreter cost of extra pop/reinsert operations exceeded occasional step savings | v4 ablation (reconstructible via parameters) |
+| 4-row dense spine (`y=0,2,4,6`, 35 cells) and alternating double-dig | Offline same-basis API 251.6s / 248.1s vs. 28-cell spine 238.9s | Extra digging and lost blocks from 7+ additional cells outweighed initial extra height-difference edges | `.codex/tests/mushrooms/sim_lab4.py` conclusion |
+| Overburden thickness cap cutoff (`C_MAX=5/8`) | Seeds 1–3 mean 392.29 / 386.89 s vs. uncapped 373.77 s | Domino uncovering digs overburden only once at `(0,0)` per field, so discarding deep fields early increased total rerolls | v2 ablation (reconstructible via `C_MAX`) |
+| Dual-source deterministic pair queue | Full run 909.809017 s, move 10,176 / dig 3,373 / push 3,192 | 5.43 moves / 1.80 digs / 1.70 pushes per pair, failing to meet the 2-move/1-dig budget | [20261109_rejected_mushroom_pair_queue_v1.py](history/20261109_rejected_mushroom_pair_queue_v1.py) |
+| Direct queue / full-field ready edges / highest-column hybrid | Full run 941.855 / 944.217 / 1,069.597 s | Full-field maintenance and pit-opening failed to create more realizable pairs; highest-column API alone took ~583 s | [20261108_rejected_mushroom_ready_edges_v1.py](history/20261108_rejected_mushroom_ready_edges_v1.py) |
+| Dual-row conveyor / continuous local merge / three-push directional slider | 1,814.870 / 1,481.578 s; three-push reached only 10,768 at 2,617 s | Transport and full-field planning were too costly, with high material mismatch and repeated prep | [20261108_rejected_mushroom_routed_sliding_v1.py](history/20261108_rejected_mushroom_routed_sliding_v1.py) |
+| Fixed receiver shaft / 5-cell bidirectional hubs | Full run 1,113.237 / 1,563.424 s | Local color depletion and frequent field switches missed average action budgets | [20261108_rejected_mushroom_bidirectional_hubs_v1.py](history/20261108_rejected_mushroom_bidirectional_hubs_v1.py) |
+| Checkerboard source-receiver / 4-cell mini-field | Full run 2,890.594 / 959.772 s | Extra empty patrols and prep across 97 field switches offset local shortening | [20261108_rejected_mushroom_small_world_v1.py](history/20261108_rejected_mushroom_small_world_v1.py) |
+| Cross auto-uncovering / empty receiver column | Cross 3-seed 828.444 / 843.154 s; empty receiver official 1,344.643 s vs. 1,335.308 s | Digging less lost pairing opportunities; small local gain of empty receiver did not hold in official sampling | [20261106_rejected_empty_receiver_26462009.py](history/20261106_rejected_empty_receiver_26462009.py) |
+| Fixed local templates | Full run 953.632644 s | Neither pairing actions nor feed utilization supported a smaller budget | [20261109_rejected_mushroom_local_templates_v1.py](history/20261109_rejected_mushroom_local_templates_v1.py) |
+| Two-pass scan: pair first, shave peaks second | Seed 1 first full field: 2,352 in 81.11 s vs. baseline 2,240 in 54.92 s; merged local uncover 80.73 s | Retained 112 more mushrooms but added ~26 s of repeat patrol, yielding worse net rate; rejected | Modified from `0102d33:scripts/leaderboard/lb_mushrooms_single.py`; isomorphic multi-drone [reference](../lb_mushrooms/history/20261116_rejected_retain_first_pass.py) |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+The table below is ordered by first commit date, with archived source code from each release. Full-run notes preserve the original reporting basis; early records with only filename timestamps and no category specified are labeled "version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Simulated / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 1335.308秒（构建26462009，6轮官方完整统计；请求349）。 | 补齐其余十个地下榜的正式实机基线 | [20261106_v01_22m15.308s_22bf18ce.py](history/20261106_v01_22m15.308s_22bf18ce.py) |
-| 2026-11-06 | 1164.739秒（构建26462009，7轮官方完整统计；请求378）。 | 蘑菇单机三格高度带完成整轮复验 | [20261106_v02_19m24.739s_af973d71.py](history/20261106_v02_19m24.739s_af973d71.py) |
-| 2026-11-09 | 13:32.194（2026-11-09，build26462009，官方完整9轮，request473）。 | 补齐蘑菇失败恢复并记录十二榜实机成绩 | [20261109_v03_13m32.194s_45bb4345.py](history/20261109_v03_13m32.194s_45bb4345.py) |
-| 2026-11-15 | 旧seed1/2/3完整均791.82913461秒。 | 六层筛选、feed结果缓存；上一轮替换前的冻结实现 | [20261115_baseline_0102d33.py](history/20261115_baseline_0102d33.py) |
-| 2026-11-16 | 12:37.850（#7，request540 10轮官方完整统计）；模拟 12:34.068（30轮）。 | 固定蛇行路线、先挑候选再配对、逐层扫描 | [20261116_v04_12m37.850s_c84ec62.py](history/20261116_v04_12m37.850s_c84ec62.py) |
-| 2026-11-25 | 实机 5:24.838（#3，23 轮）；模拟 5:22.248（23 轮，95% 自适应置信区间 ±5.366 秒）。 | 多米诺揭盖、埋压栈缓存、异色蓄色及过桥汇合 | [20261125_v05_5m24.838s_06899954.py](history/20261125_v05_5m24.838s_06899954.py) |
-| 2026-12-05 | 模拟 5:13.606（23 轮）；2026-12-10 实机 5:15.231（#3，23 轮）。 | 24 格揭盖、途中配对与静态查表 | [20261205_v06_5m13.606s_b4a0f91.py](history/20261205_v06_5m13.606s_b4a0f91.py) |
-| 2026-12-12 | 模拟 4:54.329（30 轮）。 | 连通脊线、整数就绪边及预编译移动与邻接探测 | [当前版](../../scripts/lb_mushrooms_single.py) |
+| 2026-11-06 | 1335.308 s (build 26462009, 6 official full runs; request 349). | Established official live-game baselines for the remaining ten underground leaderboards | [20261106_v01_22m15.308s_22bf18ce.py](history/20261106_v01_22m15.308s_22bf18ce.py) |
+| 2026-11-06 | 1164.739 s (build 26462009, 7 official full runs; request 378). | Single-drone mushrooms 3-cell height band completed full-run re-verification | [20261106_v02_19m24.739s_af973d71.py](history/20261106_v02_19m24.739s_af973d71.py) |
+| 2026-11-09 | 13:32.194 (2026-11-09, build26462009, 9 official full runs, request473). | Added mushroom failure recovery and logged live scores across twelve leaderboards | [20261109_v03_13m32.194s_45bb4345.py](history/20261109_v03_13m32.194s_45bb4345.py) |
+| 2026-11-15 | Legacy seeds 1/2/3 full mean 791.82913461 s. | 6-layer filtering and feed-result cache; frozen implementation before previous replacement | [20261115_baseline_0102d33.py](history/20261115_baseline_0102d33.py) |
+| 2026-11-16 | 12:37.850 (#7, request540 10 official full runs); simulated 12:34.068 (30 runs). | Fixed snake route, candidate selection before pairing, layer-by-layer scanning | [20261116_v04_12m37.850s_c84ec62.py](history/20261116_v04_12m37.850s_c84ec62.py) |
+| 2026-11-25 | Live 5:24.838 (#3, 23 runs); simulated 5:22.248 (23 runs, adaptive 95% CI ±5.366 s). | Domino uncovering, buried-stack cache, cross-color staging, and bridge convergence | [20261125_v05_5m24.838s_06899954.py](history/20261125_v05_5m24.838s_06899954.py) |
+| 2026-12-05 | Simulated 5:13.606 (23 runs); 2026-12-10 live 5:15.231 (#3, 23 runs). | 24-cell uncovering, en-route pairing, and static lookup tables | [20261205_v06_5m13.606s_b4a0f91.py](history/20261205_v06_5m13.606s_b4a0f91.py) |
+| 2026-12-12 | Simulated 4:54.329 (30 runs). | Connected spine, integer ready edges, and precompiled movement and neighbor probing | [Current Version](../../scripts/lb_mushrooms_single.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 以移动和异色推送的实际开销为基线，继续评估能减少跨田移动、又能控制解释器开销的调度。种子 1 的移动仍耗 102.650 秒，是最大的单项成本。
+- Using actual movement and cross-color push costs as the baseline, continue evaluating schedulers that reduce cross-field travel while keeping interpreter overhead controlled. Movement on seed 1 still consumes 102.650 seconds, making it the single largest cost component.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.

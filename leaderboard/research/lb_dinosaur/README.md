@@ -1,89 +1,90 @@
-# 恐龙（`lb_dinosaur`）
+# Dinosaur (`lb_dinosaur`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-2026-12-08 的 C# 游戏随机验收均值为 **8:37.672**，比上版 **9:10.128** 快 **32.456 秒**。2026-12-10 实机完整统计 **8:44.019**，Steam **#10**，14 轮，墙钟 373.289 秒（请求 `615`）。账号此前的纪录为 **10:57.023**。[现行脚本](../../scripts/lb_dinosaur.py) · [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-前段沿交错网格追果。生成器在空盘上比较同长最短路，优先选沿途各格距边界之和最小的路线，运行时直接查表。到第 470 果时，主机领回助手开局建好的七组静态表，并把蛇身排入双半场闭环。每个 `16×32` 半场留一列作通道，其余 15 列走偶数行分带，最高 24 行。只有旧分带整段落在头尾之间的前向空弧里，才按目标苹果换路径。两半场用固定边衔接，直段由生成器展开成 `move` 序列。[生成器](dinosaur_gen.py) · [母版](lb_dinosaur.py) · [配方](lb_dinosaur.codegen.json)
+The 2026-12-08 C# game-random acceptance averaged **8:37.672**, faster than the previous version's **9:10.128** by **32.456 s**. On 2026-12-10, live official full statistics achieved **8:44.019**, Steam **#10**, across 14 rounds in 373.289 s wall-clock (request `615`). The account's previous record was **10:57.023**. [Current Script](../../scripts/lb_dinosaur.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-| 原生 C# 固定种子 1～20 | 满盘 | 平均游戏秒 | 相对基线配对均差和 95% CI（秒） | 提速种子 | 墙钟秒 |
+The opening phase chases apples across a staggered grid. Among equal-length shortest paths on an empty board, the generator prefers paths minimizing the sum of cell distances to the board boundary, looked up directly in tables at runtime. At apple 470, the main drone joins a helper drone that prebuilt seven static tables at startup and aligns the snake into a dual-half closed loop. Each `16×32` half reserves one column as a corridor and runs even-row bands across the remaining 15 columns, up to 24 rows. Paths switch toward the target apple only when the entire old band lies within the forward empty arc between head and tail. Fixed edges link the two halves, and straight segments are unrolled into `move` sequences by the generator. [Generator](dinosaur_gen.py) · [Template](lb_dinosaur.py) · [Recipe](lb_dinosaur.codegen.json)
+
+| Native C# Fixed Seeds 1–20 | Full Board | Mean Game s | Paired Mean Delta vs. Baseline & 95% CI (s) | Faster Seeds | Wall-Clock s |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 基线 `8a34bf5` | 20/20 | 543.099 | — | — | 64.65 |
-| A：贴边方向表，原单场 12 行分带 | 20/20 | 536.368 | −6.731 [−15.638, +2.176] | 12/20 | 65.24 |
-| B：贴边方向表，双半场 24 行分带 | 20/20 | 526.472 | −16.627 [−26.949, −6.304] | 16/20 | 67.04 |
-| C：双半场加一台预建表助手 | 20/20 | **525.480** | −17.619 [−27.942, −7.297] | 16/20 | 66.57 |
+| Baseline `8a34bf5` | 20/20 | 543.099 | — | — | 64.65 |
+| A: Edge-hugging dir table, original single-field 12-row bands | 20/20 | 536.368 | −6.731 [−15.638, +2.176] | 12/20 | 65.24 |
+| B: Edge-hugging dir table, dual-half 24-row bands | 20/20 | 526.472 | −16.627 [−26.949, −6.304] | 16/20 | 67.04 |
+| C: Dual-half + 1 helper prebuilding tables | 20/20 | **525.480** | −17.619 [−27.942, −7.297] | 16/20 | 66.57 |
 
-四组每轮均为 **33,488,928 Bone**，零失败、零警告、零丢输出。B 比 A 平均快 **9.896 秒**，95% 配对 CI 为 **[−15.138, −4.654] 秒**。B 的每轮移动费用平均少 67,670 tick。C 与 B 的移动和测量调用及费用逐种子一致。助手用 6,231 tick 纯计算建表，主机派机和领表各付 200 和 1 tick，领表调用耗时约 1.15 毫秒。C 在 20 个种子上各省 **0.992 秒**，最终采用 C。[基线配对](../../../.codex/tmp/dino-w37/pairs.json) · [B 对 A](../../../.codex/tmp/dino-w37/a-b-pair.json) · [C 对 B](../../../.codex/tmp/dino-w37/b-c-pair.json) · [热点摘要](../../../.codex/tmp/dino-w37/summary-base-a-b-c.json)
+All four variants collected **33,488,928 Bone** on every round with zero failures, zero warnings, and zero dropped outputs. B beat A by **9.896 s** on average, 95% paired CI **[−15.138, −4.654] s**, saving an average of 67,670 ticks of movement cost per round. C matched B seed-for-seed in movement and measurement calls and charges. The helper spent 6,231 ticks of pure computation building tables while the main drone paid 200 ticks to spawn and 1 tick to join (join call took ~1.15 ms). C saved **0.992 s** on every single one of the 20 seeds and was selected. [Baseline Pairing](../../../.codex/tmp/dino-w37/pairs.json) · [B vs. A](../../../.codex/tmp/dino-w37/a-b-pair.json) · [C vs. B](../../../.codex/tmp/dino-w37/b-c-pair.json) · [Hot-Spot Summary](../../../.codex/tmp/dino-w37/summary-base-a-b-c.json)
 
-正式生成版用原版初始条件和 `game_leaderboard_random` 自动抽样。20 路并行，14/14 轮均为 **33,488,928 Bone**，累计 **7,247.405 游戏秒**，零失败、零警告、零丢输出。均值 **517.672 秒**，标准差 **17.597 秒**，95% 自适应置信区间 **[500.576, 534.767] 秒**，样本范围 **488.020～540.843 秒**。报告墙钟 **62.36 秒**，累计达到 7,200 游戏秒的墙钟为 62.368 秒。最终生成物通过原生语法检查，原生 AST 为 **20,597** 个节点。[随机报告](../../../.codex/tmp/dino-w37/random.json) · [逐轮产量](../../../.codex/tmp/dino-w37/random-audit.jsonl) · [原生节点计数](../../../.codex/tmp/dino-w37/final-ast.json)
+The official generated build was auto-sampled under vanilla initial conditions with `game_leaderboard_random` across 20 parallel workers: 14/14 rounds collected **33,488,928 Bone**, totaling **7,247.405 game seconds**, with zero failures, zero warnings, and zero dropped outputs. Mean **517.672 s**, SD **17.597 s**, 95% adaptive CI **[500.576, 534.767] s**, sample range **488.020–540.843 s**. Reported wall-clock was **62.36 s** (62.368 s to reach 7,200 cumulative game seconds). The generated script passed native syntax checking with **20,597** native AST nodes. [Random Report](../../../.codex/tmp/dino-w37/random.json) · [Per-Round Yields](../../../.codex/tmp/dino-w37/random-audit.jsonl) · [Native Node Count](../../../.codex/tmp/dino-w37/final-ast.json)
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 贴边方向表配原单场分带 | 固定种子均值 536.368 秒 | 单场 31 列分带每轮比双半场多付约 67,670 tick 的移动费用 | [单场对照](../../../.codex/tests/dino-w37/a.py) |
-| 双半场由主机建表 | 固定种子均值 526.472 秒 | 并环前主机先同步建表，比助手预建表多耗 0.992 秒 | [单机对照](../../../.codex/tests/dino-w37/b.py) |
-| 350 果稀疏局部改环（Wave 13C） | 离线 20 种子，多缝相对单缝少 1.898 秒移动，多 41.351 秒解释器开销 | 区间断接与查秩费用超过省下的移动费用 | [区间原型](../../../.codex/tests/a-dino-r3/segments.template.py) · [350 果回执](../../../.codex/tests/a-dino-r3/sparse-350-8g24-rejoin-ticks.json) |
-| Comb／双走廊／四走廊／Hilbert 固定环与 O(1) 真尾秩捷径（Wave 15B） | 离线 528 组、10,560 条轨迹。最快的满盘组 20/20，平均 95,737 步，按 3t/步解释器预算估算 10:12.02 | 最快组合的纯移动已需 564.44 秒，超过 v16 整轮 552.453 秒，未达到 7:30 筛选线 | [筛选器](../../../.codex/tests/a-dino-r4/screen_cycles.py) · [全部组合](../../../.codex/tests/a-dino-r4/summary.csv) |
-| 苹果事件 A* 与虚蛇复演 | Python 沙盒 4 个样本止于 59～66 果。仅 A* 插桩已折算 102～127 秒 | 逐格复演和增长出口检查仍在首次拒绝直达路径后陷入护尾停滞 | `.codex/tests/dinosaur-next/{undirected,astar_kernel}.py`，种子 1～4，512 节点搜索上限 |
-| 16×16 动态生成树 | Python 沙盒配对换边和带生成树证书的直达搜索均 50/50 满盘，动作费分别为 766.896、604.371 秒 | 已接受的改写保留身体弧，目标不可嵌入闭环时仍需绕行。搜索费用进一步扩大差距 | `.codex/tests/dinosaur-next/{tree_exchange,tree_path}.py`，种子 1～50 |
-| 双行 U 短切 | Python 沙盒 50/50 满盘，500～750 果从 28,306 增至 29,567 步 | 平均每轮跳过约 153 格次。目标落入缺口后要等真尾释放，绕行抵消收益 | `.codex/tests/dinosaur-next/gap_u.py`，种子 1～50，16 格缺口、850 果停切 |
-| 紧凑方向表 | 原版语法通过，固定种子六轮均值 552.614 秒，比大表多 2.049 秒 | 体积 121,623 字节。相对坐标查表及压缩分带反查会增加执行费用，保留为加载验证的备选 | `.codex/tests/dinosaur-next/compact_source.py` 基于冻结的 `candidate_v2_policy.py` 重建 |
-| 多机同时戴恐龙帽/其他机铺作物约束苹果 | 机制不成立 | 第二顶有效帽报错；普通作物不排除苹果，改变同高连通区可能移除苹果 | 机制判定，无候选代码 |
-| 两轮750或近满尾重开 | 两轮代表1564.522秒；旧256→769尾阶段477.347秒 | 平方收益损失和重复启动过重，主要费用发生在中段，免费末尾也不能补齐差距 | [20261108_rejected_partial_v1.py](history/20261108_rejected_partial_v1.py) |
-| 直段逐果更新目标 | 完整932.927998秒，对旧775.380425秒 | 少移动未覆盖解释器约309.406秒；未兑现原预算 | [20261108_rejected_event_segments_v1.py](history/20261108_rejected_event_segments_v1.py) |
-| 吃果立即结束后段直列、横向入场 | 前者800秒仍未结算；后者43.126秒仅11552 Bone | 身体/自由区没有持续恢复保证，局部move合法不能证明整轮 | [20261109_rejected_adaptive_fill_v1.py](history/20261109_rejected_adaptive_fill_v1.py) |
-| 固定行蛇形回路接入 | 71.377秒仅4608 Bone；干净起步66.940秒仅288 Bone | 闭环接入与当前身体冲突，不是有效完成时间 | [20261110_rejected_row_cycle.py](history/20261110_rejected_row_cycle.py) |
-| 动态安全Hamilton换边 | 121.675秒组件仅4果，父同窗52果 | 维护回路和搜索太贵，安全不等于快 | [20261030_rejected_dynamic_cycle.py](history/20261030_rejected_dynamic_cycle.py) |
-| 仅改真实半盘计数 | 完整778.249秒，对旧775.380秒 | 该seed观察计数与真实尾长一致，额外统计未带来路线收益 | [20261108_rejected_actual_half_v1.py](history/20261108_rejected_actual_half_v1.py) |
-| 递归追果延后到3/4盘 | seed1完整866.18325213秒、33488928 Bone，对同条件684.08607339秒 | 到切换点已794.37秒；原递归恢复费用上升，不能仅延后阈值 | 从Git `0102d33:scripts/leaderboard/lb_dinosaur.py`把 `turn_point = A // 2` 改为 `A * 3 // 4` 可重建 |
-| 真实尾事件表＋后段向北短切 | seed1到1200.05秒仅697实体，换帽结算15545888 Bone；补跑原路线到15墙钟秒仍未达目标 | 包含1024步身体整形、真实尾跳跃和64格余量；1498次短切未兑现完整周期，不计模拟成绩 | [20261116_rejected_tail_shortcuts.py](history/20261116_rejected_tail_shortcuts.py) |
-| 交错网格 v3（整行展开，未合并前段连续直行） | seed 1～12 均满盘。v3 均值 661.981 秒，v4 652.732 秒 | v4 在 11/12 个配对种子上更快，平均节省 9.248 秒，配对标准误 3.592 秒。seed 5 的 v4 慢 28.719 秒 | `.codex/tmp/leaderboard-closeout/dinosaur-v{3,4}-seeds*.json` 与两份 seed 1～3 报告 |
-| 交错网格分别追到 400 或 680 果后接原梳形环 | seed 1～3 各全部满盘，分别为 661.948、725.023 秒，对照 645.147 秒。每批现实用时 13.19、14.05、14.47 秒 | 两种交接点在这组三轮都未见收益；继续追到 680 果会使恢复阶段更晚开始，也未引入新的中后段走位 | 从 `3f31df0` 母版仅改 `switch_L` 并重新生成 |
-| 梳形环按真实蛇尾缺口短切（任意无果梳齿／只切下一行的目标） | 两组 seed 1～3 均未满盘，批次现实用时 18.40、24.50 秒。任意短切的 seed 1 补诊断至 1100 游戏秒，已走约 17 万步，仅累积 834 节，现实用时 18.29 秒 | 局部前跳会在蛇身环序里留空，后续果实仍可刷到空洞里；首版已耗时超过基线整轮，优先缩短较多果实的平均路程而非增加短切次数 | `.codex/tmp/dinosaur-shortcuts/{shortcut,near-target}.template.py`、对应 `*-screen.json` 及 `shortcut-raw.json` |
-| 后半盘对完整空矩形切换横向／纵向走位 | seed 1～3 均满盘。启用换向 683.748 秒，禁用同代码的换向 685.123 秒，正式基线 645.147 秒。三批分别用时 16.08、15.68、14.47 现实秒 | 整块覆盖避免留下空洞。每段检查苹果与尾部位置的成本大于本组换向的 1.375 秒收益 | `.codex/tests/dinosaur-shortcuts/build_rectangles.py`，报告 `.codex/tmp/dinosaur-shortcuts/rectangle*-screen.json` |
+| Edge-hugging direction table with original single-field bands | Fixed-seed mean 536.368 s | Single-field 31-column bands pay ~67,670 more ticks of movement cost per round than dual-half | [Single-Field Comparison](../../../.codex/tests/dino-w37/a.py) |
+| Dual-half with main drone building tables | Fixed-seed mean 526.472 s | Synchronous table build before loop merge costs 0.992 s more than helper prebuild | [Single-Drone Comparison](../../../.codex/tests/dino-w37/b.py) |
+| Sparse local cycle rewriting at 350 apples (Wave 13C) | Offline 20 seeds: multi-seam saved 1.898 s movement vs. single-seam but added 41.351 s interpreter cost | Interval splitting/reconnecting and rank lookups outweigh saved movement | [Interval Prototype](../../../.codex/tests/a-dino-r3/segments.template.py) · [350-Apple Receipt](../../../.codex/tests/a-dino-r3/sparse-350-8g24-rejoin-ticks.json) |
+| Comb / 2-corridor / 4-corridor / Hilbert fixed cycles with O(1) true-tail rank shortcuts (Wave 15B) | Offline 528 configs, 10,560 trajectories. Fastest full-board config 20/20 averaged 95,737 steps (~10:12.02 at 3t/step interpreter budget) | Pure movement alone took 564.44 s, slower than v16's full-round 552.453 s and missing the 7:30 screening bar | [Screener](../../../.codex/tests/a-dino-r4/screen_cycles.py) · [All Configs](../../../.codex/tests/a-dino-r4/summary.csv) |
+| Apple-event A* with virtual-snake replay | Python sandbox 4 samples stalled at 59–66 apples; A* instrumentation alone cost ~102–127 s | Per-tile replay and growth-exit checks still stalled into tail-chasing after the first rejected direct path | `.codex/tests/dinosaur-next/{undirected,astar_kernel}.py`, seeds 1–4, 512-node search cap |
+| 16×16 dynamic spanning tree | Python sandbox pairwise edge-swap and spanning-tree-certified direct search both finished 50/50 full board, action cost 766.896 s and 604.371 s | Accepted rewrites preserve the body arc, still forcing detours when the target cannot embed into the cycle; search overhead widens the gap | `.codex/tests/dinosaur-next/{tree_exchange,tree_path}.py`, seeds 1–50 |
+| Two-row U-shortcuts | Python sandbox 50/50 full board; apples 500–750 rose from 28,306 to 29,567 steps | Skipped ~153 tile-visits/round on average, but targets spawning in skipped gaps wait for the true tail to free them, negating gains | `.codex/tests/dinosaur-next/gap_u.py`, seeds 1–50, 16-tile gap, cutoff at 850 apples |
+| Compact direction table | Passed native syntax; fixed-seed 6-round mean 552.614 s (+2.049 s slower than large table) | Size 121,623 bytes. Relative-coordinate lookup and compressed band decoding increase execution cost; kept as fallback for load verification | `.codex/tests/dinosaur-next/compact_source.py` rebuilt from frozen `candidate_v2_policy.py` |
+| Multiple drones wearing Dinosaur Hats / other drones planting crops to constrain apples | Mechanism invalid | Second active hat errors; ordinary crops do not exclude apples, and altering same-height connected regions can remove apples | Mechanism check, no candidate code |
+| Two-round 750-apple or near-full-tail restart | Two-round representative 1564.522 s; old 256→769 tail phase 477.347 s | Quadratic yield loss and repeated startup are too costly; main cost occurs mid-game, and a free endgame cannot close the gap | [20261108_rejected_partial_v1.py](history/20261108_rejected_partial_v1.py) |
+| Updating target per apple along straight segments | Full 932.927998 s vs. old 775.380425 s | Reduced moves failed to cover ~309.406 s interpreter cost; did not meet original budget | [20261108_rejected_event_segments_v1.py](history/20261108_rejected_event_segments_v1.py) |
+| Immediate straight-column exit on apple eat; horizontal entry | Former unsettled at 800 s; latter 43.126 s with only 11552 Bone | No continuous recovery invariant for body/free space; local move legality does not prove full-round completion | [20261109_rejected_adaptive_fill_v1.py](history/20261109_rejected_adaptive_fill_v1.py) |
+| Joining fixed row-serpentine cycle | 71.377 s with only 4608 Bone; clean start 66.940 s with only 288 Bone | Cycle entry collides with current snake body; not a valid completion time | [20261110_rejected_row_cycle.py](history/20261110_rejected_row_cycle.py) |
+| Dynamic safe Hamiltonian edge-swaps | 121.675 s yielded only 4 apples vs. 52 apples for parent in same window | Maintaining cycle invariants and searching is too expensive; safe does not mean fast | [20261030_rejected_dynamic_cycle.py](history/20261030_rejected_dynamic_cycle.py) |
+| Changing only true half-board count | Full 778.249 s vs. old 775.380 s | Observed count already matched true tail length on that seed; extra bookkeeping yielded no routing gain | [20261108_rejected_actual_half_v1.py](history/20261108_rejected_actual_half_v1.py) |
+| Delaying recursive apple chase to 3/4 board | seed 1 full 866.18325213 s, 33488928 Bone vs. 684.08607339 s under same conditions | Already at 794.37 s upon reaching switch point; original recursive recovery cost grew, so merely raising the threshold fails | Reproducible from Git `0102d33:scripts/leaderboard/lb_dinosaur.py` by changing `turn_point = A // 2` to `A * 3 // 4` |
+| True-tail event table + late-game northward shortcuts | seed 1 reached only 697 segments at 1200.05 s, hat-swap settled 15545888 Bone; rerunning original route to 15 wall-clock s still missed target | Included 1024-step body shaping, true-tail jumps, and 64-tile margin; 1498 shortcuts failed to complete a full cycle, not counted as valid sim | [20261116_rejected_tail_shortcuts.py](history/20261116_rejected_tail_shortcuts.py) |
+| Staggered grid v3 (full-row unroll without merging consecutive straight early moves) | seeds 1–12 all full board; v3 mean 661.981 s vs. v4 652.732 s | v4 was faster on 11/12 paired seeds, saving 9.248 s on average (paired SE 3.592 s); v4 was 28.719 s slower on seed 5 | `.codex/tmp/leaderboard-closeout/dinosaur-v{3,4}-seeds*.json` and two seed 1–3 reports |
+| Staggered grid chasing to 400 or 680 apples before joining comb cycle | seeds 1–3 all full board at 661.948 s and 725.023 s vs. baseline 645.147 s; wall-clock 13.19, 14.05, 14.47 s | Neither handoff point helped across these 3 rounds; pushing to 680 delays recovery without adding better mid/late routing | Rebuilt from `3f31df0` template changing only `switch_L` |
+| Comb-cycle shortcuts across true-tail gaps (any empty comb tooth / next-row target only) | Neither group completed full board on seeds 1–3; wall-clock 18.40 and 24.50 s. Seed 1 diagnostic of unrestricted shortcuts reached 1100 game s, ~170k steps, only 834 segments (18.29 s wall-clock) | Local forward jumps leave holes in the snake's cycle order where later apples can still spawn; even initial runs exceeded full-baseline time—prioritize shortening average distance across many apples over adding shortcuts | `.codex/tmp/dinosaur-shortcuts/{shortcut,near-target}.template.py`, `*-screen.json`, and `shortcut-raw.json` |
+| Switching horizontal/vertical traversal on full empty rectangles in the second half | seeds 1–3 all full board: switching enabled 683.748 s, disabled (same code) 685.123 s, official baseline 645.147 s; wall-clock 16.08, 15.68, 14.47 s | Whole-block coverage avoids holes, but per-segment checks of apple and tail positions cost more than the 1.375 s orientation-switch gain | `.codex/tests/dinosaur-shortcuts/build_rectangles.py`, reports `.codex/tmp/dinosaur-shortcuts/rectangle*-screen.json` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by first commit date; archives contain the corresponding source code. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without category are labeled "Version Note" and are not treated as formal local results.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-22 | 未记录 | 初步更新部分打榜脚本 | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
-| 2026-04-24 | 未记录 | 杂项：整理打榜策略脚本与迭代规则 | [20260424_v03_8deede45.py](history/20260424_v03_8deede45.py) |
-| 2026-04-25 | 未记录 | 迁入恐龙榜外部候选 | [20260425_v04_e295d1d9.py](history/20260425_v04_e295d1d9.py) |
-| 2026-05-31 | 版本注记 15m26.484s | 调整：收敛 leaderboard 脚本真源 | [20260531_v05_15m26.484s_0224fb21.py](history/20260531_v05_15m26.484s_0224fb21.py) |
-| 2026-06-09 | 版本注记 15m26.484s | 减少恐龙非目标格测量 | [20260609_v06_15m26.484s_4a0dfea6.py](history/20260609_v06_15m26.484s_4a0dfea6.py) |
-| 2026-06-09 | 版本注记 15m26.484s | 减少恐龙坐标回读 | [20260609_v07_15m26.484s_075dbef9.py](history/20260609_v07_15m26.484s_075dbef9.py) |
-| 2026-06-09 | 版本注记 15m26.484s | 压缩恐龙移动热路径 | [20260609_v08_15m26.484s_b7c81abc.py](history/20260609_v08_15m26.484s_b7c81abc.py) |
-| 2026-07-23 | 版本注记 15m26.484s | 恐龙榜算法更新 | [20260723_v09_15m26.484s_55514a27.py](history/20260723_v09_15m26.484s_55514a27.py) |
-| 2026-10-27 | 14:46.835（官方完整统计9轮）；本地seed1 902.299838秒，短时2轮872.558秒。 | 恐龙失败清理并完成官方打榜 | [20261027_v10_14m46.835s_9be4f1ce.py](history/20261027_v10_14m46.835s_9be4f1ce.py) |
-| 2026-10-29 | 13:38.714（官方完整9轮，request159）；本地三seed819.568663秒，短时2轮811.857秒。 | 采用恐龙边界绕行与后期填隙策略 | [20261029_v11_13m38.714s_0876dded.py](history/20261029_v11_13m38.714s_0876dded.py) |
-| 2026-10-30 | 13:20.066（2026-10-30，官方完整9轮，request226）；十果追果后西列整形交接。 | 恐龙短蛇追果与西列整形完成正式打榜 | [20261030_v12_13m20.066s_f66370a4.py](history/20261030_v12_13m20.066s_f66370a4.py) |
-| 2026-11-12 | 本版本尚未取得实机完整统计；仅有本地模拟对照。 | 迁入恐龙递归分区并提高骨头生产速率 | [20261112_v13_13bcd149.py](history/20261112_v13_13bcd149.py) |
-| 2026-11-12 | 同模型固定 seed 1、2 完成于 684.086／704.019 秒，seed 3 到 API 调用上限 | 递归矩形追果和后半盘固定回路 | [旧存档同版 ead31f5](history/20261112_v14_ead31f5.py) |
-| 2026-11-26 | 实机 10:57.023（11 轮，墙钟 333.2 秒，请求 581），模拟 10:37.741 | 交错网格追果与梳形回路 | [v15 归档](history/20261126_v15_10m37.741s_996beaf.py) |
-| 2026-12-02 | 模拟 9:12.453（14 轮游戏随机） | 离线方向表与后段分带批处理 | [v16 归档](history/20261202_v16_9m12.453s_9d7e489.py) |
-| 2026-12-05 | 模拟 9:10.128（14 轮游戏随机） | 并环方向查表与分带直段展开 | [v17 归档](history/20261205_v17_9m10.128s_8a34bf5.py) |
-| 2026-12-08 | 模拟 8:37.672（14 轮游戏随机） | 贴边追果、双半场分带与助手预建表 | [现行实现](../../scripts/lb_dinosaur.py) |
+| 2026-04-18 | Unrecorded | Imported TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-22 | Unrecorded | Initial update of selected leaderboard scripts | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
+| 2026-04-24 | Unrecorded | Chore: organized leaderboard strategy scripts and iteration rules | [20260424_v03_8deede45.py](history/20260424_v03_8deede45.py) |
+| 2026-04-25 | Unrecorded | Imported external dinosaur leaderboard candidate | [20260425_v04_e295d1d9.py](history/20260425_v04_e295d1d9.py) |
+| 2026-05-31 | Version Note 15m26.484s | Refactor: consolidated leaderboard script sources of truth | [20260531_v05_15m26.484s_0224fb21.py](history/20260531_v05_15m26.484s_0224fb21.py) |
+| 2026-06-09 | Version Note 15m26.484s | Reduced non-target tile measurements in dinosaur | [20260609_v06_15m26.484s_4a0dfea6.py](history/20260609_v06_15m26.484s_4a0dfea6.py) |
+| 2026-06-09 | Version Note 15m26.484s | Reduced coordinate readbacks in dinosaur | [20260609_v07_15m26.484s_075dbef9.py](history/20260609_v07_15m26.484s_075dbef9.py) |
+| 2026-06-09 | Version Note 15m26.484s | Compressed dinosaur movement hot path | [20260609_v08_15m26.484s_b7c81abc.py](history/20260609_v08_15m26.484s_b7c81abc.py) |
+| 2026-07-23 | Version Note 15m26.484s | Dinosaur leaderboard algorithm update | [20260723_v09_15m26.484s_55514a27.py](history/20260723_v09_15m26.484s_55514a27.py) |
+| 2026-10-27 | 14:46.835 (official full stats 9 rounds); local seed 1 902.299838 s, short 2-round 872.558 s. | Added dinosaur failure cleanup and completed official run | [20261027_v10_14m46.835s_9be4f1ce.py](history/20261027_v10_14m46.835s_9be4f1ce.py) |
+| 2026-10-29 | 13:38.714 (official full 9 rounds, request159); local 3-seed 819.568663 s, short 2-round 811.857 s. | Adopted boundary-hugging detour and late gap-filling strategy | [20261029_v11_13m38.714s_0876dded.py](history/20261029_v11_13m38.714s_0876dded.py) |
+| 2026-10-30 | 13:20.066 (2026-10-30, official full 9 rounds, request226); 10-apple chase then west-column shaping handoff. | Short-snake apple chase and west-column shaping completed official run | [20261030_v12_13m20.066s_f66370a4.py](history/20261030_v12_13m20.066s_f66370a4.py) |
+| 2026-11-12 | Live full stats not yet obtained; local simulation comparison only. | Integrated recursive dinosaur partitioning and raised bone production rate | [20261112_v13_13bcd149.py](history/20261112_v13_13bcd149.py) |
+| 2026-11-12 | Same model fixed seeds 1, 2 finished in 684.086/704.019 s; seed 3 hit API call limit | Recursive rectangle apple chase and second-half fixed cycle | [Old Save Match ead31f5](history/20261112_v14_ead31f5.py) |
+| 2026-11-26 | Live 10:57.023 (11 rounds, wall-clock 333.2 s, request 581), Sim 10:37.741 | Staggered-grid apple chase and comb cycle | [v15 Archive](history/20261126_v15_10m37.741s_996beaf.py) |
+| 2026-12-02 | Sim 9:12.453 (14 rounds game random) | Offline direction tables and late-stage banded batching | [v16 Archive](history/20261202_v16_9m12.453s_9d7e489.py) |
+| 2026-12-05 | Sim 9:10.128 (14 rounds game random) | Loop-merge direction lookup and unrolled band straights | [v17 Archive](history/20261205_v17_9m10.128s_8a34bf5.py) |
+| 2026-12-08 | Sim 8:37.672 (14 rounds game random) | Edge-hugging chase, dual-half bands, and helper prebuilt tables | [Current Implementation](../../scripts/lb_dinosaur.py) |
 
-v17 的并环方向表和直段展开在固定种子 1～20 平均跑 543.099 秒，同组 v16 为 548.323 秒。v17 的游戏随机为 14/14 满盘，累计 7,701.793 游戏秒，标准差 11.671 秒，95% 自适应置信区间 [538.790, 561.467] 秒，样本范围 531.397～569.610 秒，报告墙钟 47.59 秒。[固定配对](../../../.codex/tmp/dino-wave13c/pairs.json) · [随机回执](../../../.codex/tmp/dino-wave13c/random-accept.json)
+v17's loop-merge direction table and unrolled straight segments averaged 543.099 s on fixed seeds 1–20 vs. 548.323 s for v16. v17's game-random acceptance completed 14/14 full boards totaling 7,701.793 game seconds, SD 11.671 s, 95% adaptive CI [538.790, 561.467] s, sample range 531.397–569.610 s, reported wall-clock 47.59 s. [Fixed Pairing](../../../.codex/tmp/dino-wave13c/pairs.json) · [Random Receipt](../../../.codex/tmp/dino-wave13c/random-accept.json)
 
-v16 的 470 果大表在固定种子 1～6 平均 550.565 秒，同组 v15 为 657.539 秒。游戏随机为 14/14 满盘，累计 7,734.345 游戏秒，标准差 12.058 秒，95% 自适应置信区间为 [540.739, 564.168] 秒，报告墙钟 50.02 秒。[v16 随机回执](../../../.codex/tmp/dinosaur-next/accept-dinosaur.json)
+v16's 470-apple large table averaged 550.565 s on fixed seeds 1–6 vs. 657.539 s for v15. Game-random acceptance completed 14/14 full boards totaling 7,734.345 game seconds, SD 12.058 s, 95% adaptive CI [540.739, 564.168] s, reported wall-clock 50.02 s. [v16 Random Receipt](../../../.codex/tmp/dinosaur-next/accept-dinosaur.json)
 
+v15's random acceptance completed 12/12 full boards totaling 7,652.889 game seconds, SD 16.836 s, 95% adaptive CI half-width 17.498 s; receipts at `.codex/tmp/leaderboard-closeout/dinosaur-release-random-{1..4}.json`. Earlier fixed seeds 1 and 2 ran 684.086/704.019 s while seed 3 hit the API call budget; under the same conditions v15 ran 661.370/651.505/622.568 s. Two earlier live full-leaderboard sessions were invalidated because a single round failed to finish.
 
-v15 的随机验收为 12/12 满盘，累计 7,652.889 游戏秒，标准差 16.836 秒，95% 自适应置信区间半宽 17.498 秒。回执为 `.codex/tmp/leaderboard-closeout/dinosaur-release-random-{1..4}.json`。更早版本的固定 seed 1、2 为 684.086／704.019 秒，第三个 seed 触及 API 调用预算。同条件 v15 为 661.370／651.505／622.568 秒。更早版本曾有两次实机整场因其中一轮未完成而作废。
+## Next Optimization Directions
 
-## 下一步优化方向
+The leaderboard's native AST cap is 100,000 nodes, counted by traversing `Node.slots` in `Workspace.Load`. Each of the 1,024 strings in the direction table consumes one literal node, and constructing the list costs 1,024 ticks (~0.169 game seconds). Source-length impact on Unity editor loading still requires live verification. [Parser & List Billing](../../../local_simulator/headless/Native/Language.cs) · [Leaderboard Node Limit](../../../local_simulator/headless/Native/Execution.cs)
 
-排行榜的原生 AST 上限为 100,000 个节点，按 `Workspace.Load` 的 `Node.slots` 遍历计数。方向表的 1,024 条字符串各占一个字面量节点，构造列表按 1,024 tick 计费，约 0.169 游戏秒。源码长度对 Unity 编辑器加载的影响待实机核对。[解析器及列表计费](../../../local_simulator/headless/Native/Language.cs) · [排行榜节点上限](../../../local_simulator/headless/Native/Execution.cs)
+Continue shortening detours around the snake body before apple 470 and traversals across the mid-game forward empty arc. Prioritize path rewrites that can embed cleanly back into a complete closed loop. Track steps per apple, rewrite overhead, and loop-return cleanup for each candidate. Post-shortcut body ordering depends on the true tail tip, and gaps left inside the active arc remain valid apple spawn candidates.
 
-继续缩短 470 果之前绕过蛇身的路程和中段前向空弧的穿行。优先验证可嵌回完整闭环的路径改写。每组同时统计每果步数、改写费用和回环收尾。短切后的身体顺序依赖真实尾尖，活跃弧内的缺口本身仍是苹果候选格。
+- A powered full-speed single drone runs at ~0.165 ms per tick (~6075 t/s theoretical ceiling). Break down hot spots using action cost, effective work time, and movement traces. See `ChangeExecutionSpeed` in `Native/Simulation.cs` and `MaxSpeedFactor` in `Native/Farm.cs`.
+- `Dinosaur.OnMove` reduces per-move tick cost with every apple eaten, floor-truncated to a minimum of 33t. In the second half of the board, focus on cutting tiles traversed per apple while verifying that modifications can still rejoin a space-filling cycle.
+- `DinosaurHat.OnMove` redraws when the preselected `nextPos` collides with the just-vacated old head tile. Fixed-cycle distance per apple should be measured from actual samples; single-step uniform empty-cell sampling cannot substitute for the full lookahead mechanic. Tail enterability flags belong to individual segments, so endgame collision analysis must follow the exact update order.
+- Official resource leaderboards drive `randomSnake` with `BufferedCryptoRandom`, sampling candidate empty tiles via `TryChooseTarget`. Fixed seeds are strictly for local pairing; official strategies can only react to the current apple and snake body.
 
-- 满速有电的单机每 tick 约 0.165 ms，理论上限约 6075 t/s。用动作费用、有效工时和移动轨迹拆分热点。源码见 `Native/Simulation.cs` 的 `ChangeExecutionSpeed` 与 `Native/Farm.cs` 的 `MaxSpeedFactor`。
-- `Dinosaur.OnMove` 每吃一个苹果降低移动单价，整数截断后最低 33t。后半盘重点削减每果走过的格数，并验证修改后还能回到可填满的回路。
-- `DinosaurHat.OnMove` 在预选的 `nextPos` 与刚离开的旧头格重合时会重抽。固定环每果距离应从实际样本求，均匀空格的单次抽样不能代替整段前瞻机制。蛇尾可进入标志属于各节，末段碰撞分析按实际更新时序处理。
-- 正式资源榜的 `randomSnake` 使用 `BufferedCryptoRandom`，按 `TryChooseTarget` 从可选空格抽取。固定 seed 用于本地配对，正式策略只能根据当前苹果和蛇身走位。
-
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.

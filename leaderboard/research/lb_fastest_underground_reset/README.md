@@ -1,188 +1,190 @@
-# 地下重置（`lb_fastest_underground_reset`）
+# Fastest Underground Reset (`lb_fastest_underground_reset`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前版保留 `u9g@fa01a2a` 地表前缀与完整矿业采购链。四机交接后在 8×8、Mazes 1 筹 32,000 金买八机。铁和石英各由两支四机队分列勘探，探费按队分配，汇合后才清场。石英保留同井复采。煤按列，蘑菇和扫雷按矩形分区，竹子的行界和种子预算共用同一套分配。末段仍用 Mining 8、Dynamite 4、Mushrooms 3、Bamboo 4 和 12×12 盘面，支付 20,000 炸药和 200,000 竹子。 [执行脚本](../../scripts/lb_fastest_underground_reset.py) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-2026-12-06 原版地下重置场景 `game_leaderboard_random` **12/12 轮完成**，累计 **21,829.890 游戏秒**，均值 **30:19.157**，比 `e2dba82` 快 **68.094 秒**。SD 73.637 秒，95% CI **[29:32.371, 31:05.944]**，范围 **28:43.637–32:38.051**。三批各四轮，有效批次墙钟合计 438.970 秒，0 失败、0 警告、0 丢输出。原生语法通过，AST 96,575。回执见 `.codex/tmp/underground-wave16a/random-accept.json`。
+The current version retains the `u9g@fa01a2a` surface prefix and the full mining procurement chain. After the 4-drone handoff, it raises 32,000 Gold on an 8×8 field with Mazes 1 to buy 8 drones. Iron and quartz are each prospected in split columns by two 4-drone teams, with prospecting fees allocated per team and field clearing deferred until rendezvous. Quartz retains same-shaft re-mining. Coal is partitioned by column, mushrooms and minesweeper by rectangle, and bamboo row bounds share the same allocation as the seed budget. The endgame still uses Mining 8, Dynamite 4, Mushrooms 3, Bamboo 4, and a 12×12 field to pay 20,000 Dynamite and 200,000 Bamboo. [Execution script](../../scripts/lb_fastest_underground_reset.py) · [Public snapshot](../../status_snapshot.md)
 
-2026-12-13 请求 `631` 完成 4 轮，墙钟 332.098 秒，实机均值 **30:09.286（Steam #3）**，比此前账号纪录 **36:43.926** 快 6:34.640。 [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+On 2026-12-06, the native underground reset scenario under `game_leaderboard_random` completed **12/12 runs** totaling **21,829.890 game seconds**, with a mean of **30:19.157**—**68.094 s** faster than `e2dba82`. SD was 73.637 s, 95% CI **[29:32.371, 31:05.944]**, and range **28:43.637–32:38.051**. Across three batches of 4 runs each, total valid-batch wall time was 438.970 s, with 0 failures, 0 warnings, and 0 dropped outputs. Native syntax passed with 96,575 AST nodes. Receipt: `.codex/tmp/underground-wave16a/random-accept.json`.
 
-### 四机与八机固定种子对照
+On 2026-12-13, request `631` completed 4 runs in 332.098 s wall time for a live-game mean of **30:09.286 (Steam #3)**, beating the previous account record of **36:43.926** by 6:34.640. [Progress summary](../../leaderboard_progress.md) · [Public snapshot](../../status_snapshot.md)
 
-种子 1–4 的完整对照均为 4/4 完赛，零失败、零警告、零丢输出。表内阶段为累计时间，断电为地下补电与采集打点推算的区间。四机基线阶段使用独立打点版，完赛时间使用关闭打点的正式源。
+### 4-Drone vs. 8-Drone Fixed-Seed Comparison
 
-| 路线与地下机数 | 四机交接→购机后 | Iron 4 | Quartz 3 | Mushrooms 1 | Dynamite 4 | 20,000 炸药 | 完赛均值 | 断电（秒） |
+All full comparisons on seeds 1–4 completed 4/4 runs with 0 failures, 0 warnings, and 0 dropped outputs. Phase entries in the table are cumulative times, and power-outage durations are ranges estimated from underground power-refill and harvesting instrumentation. Phase timings for the 4-drone baseline come from an instrumented build, while finish times use the uninstrumented production source.
+
+| Route & Underground Drones | 4-Drone Handoff → Post-Purchase | Iron 4 | Quartz 3 | Mushrooms 1 | Dynamite 4 | 20,000 Dynamite | Mean Finish | Outage (s) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `e2dba82` 四机 | 10:47.325 | 17:36.195 | 21:09.763 | 22:32.498 | 25:52.768 | 29:42.115 | 30:44.002 | 0–26.50 |
-| 8×8／Mazes 1 买八机，地下四机 | 10:47.073→12:40.835 | 19:55.263 | 23:16.128 | 24:40.075 | 28:39.578 | 32:54.493 | 34:16.328 | 0–104.58 |
-| 8×8／Mazes 1 买八机，地下八机 | 10:45.708→12:39.865 | 17:28.413 | 20:10.100 | 21:28.410 | 25:09.713 | 29:27.860 | 30:30.958 | 0.02–43.35 |
-| 12×12／Mazes 3 买八机，地下四机 | 10:47.073→14:53.428 | 24:01.613 | 27:36.708 | 29:08.440 | 32:11.288 | 35:53.295 | 36:55.784 | 0.04–52.01 |
-| 12×12／Mazes 3 买八机，地下八机 | 10:45.708→14:54.170 | 21:20.688 | 24:16.773 | 25:36.020 | 27:59.043 | 30:43.518 | 31:41.739 | 0–31.42 |
+| `e2dba82` 4-drone | 10:47.325 | 17:36.195 | 21:09.763 | 22:32.498 | 25:52.768 | 29:42.115 | 30:44.002 | 0–26.50 |
+| 8×8 / Mazes 1 buy 8 drones, 4 underground | 10:47.073→12:40.835 | 19:55.263 | 23:16.128 | 24:40.075 | 28:39.578 | 32:54.493 | 34:16.328 | 0–104.58 |
+| 8×8 / Mazes 1 buy 8 drones, 8 underground | 10:45.708→12:39.865 | 17:28.413 | 20:10.100 | 21:28.410 | 25:09.713 | 29:27.860 | 30:30.958 | 0.02–43.35 |
+| 12×12 / Mazes 3 buy 8 drones, 4 underground | 10:47.073→14:53.428 | 24:01.613 | 27:36.708 | 29:08.440 | 32:11.288 | 35:53.295 | 36:55.784 | 0.04–52.01 |
+| 12×12 / Mazes 3 buy 8 drones, 8 underground | 10:45.708→14:54.170 | 21:20.688 | 24:16.773 | 25:36.020 | 27:59.043 | 30:43.518 | 31:41.739 | 0–31.42 |
 
-8×8 购机用时 113.763 秒，地下八机比同路线地下四机省 225.370 秒。12×12 购八机总计 246.355 秒，前置扩田 50.133 秒、扩田到 Mazes 3 为 168.973 秒、Mazes 3 到八机 27.215 秒。八机后增购十六机另需 63.470 秒，四个种子均付清。八机相对原版的净收益较小，十六机仅验证到付款。
+Buying 8 drones on 8×8 took 113.763 s, and running 8 drones underground saved 225.370 s over running 4 drones underground on the same route. Buying 8 drones via 12×12 took 246.355 s in total: 50.133 s for upfront expansion, 168.973 s from expansion to Mazes 3, and 27.215 s from Mazes 3 to 8 drones. Upgrading from 8 to 16 drones required an additional 63.470 s, paid in full across all 4 seeds. Net savings of 8 drones over the prior version were modest, and 16 drones was only verified up to payment.
 
-关闭打点后，8×8 八机生产版在固定种子上均值 **30:26.103**，比四机省 **17.899 秒**，2/4 更快，配对节省的 95% CI 为 [−69.615, 105.412] 秒，墙钟 144.383 秒。阶段与配对回执见 `.codex/tmp/underground-wave16a/{screen-summary,pairs}.json`。
+With instrumentation disabled, the 8×8 8-drone production build averaged **30:26.103** on fixed seeds—saving **17.899 s** over 4 drones (2/4 faster, 95% CI for paired savings [−69.615, 105.412] s, wall time 144.383 s). Phase and paired receipts: `.codex/tmp/underground-wave16a/{screen-summary,pairs}.json`.
 
-### 四机版与地表移植版的阶段对账
+### Phase Reconciliation: 4-Drone vs. Surface-Ported Version
 
-同一 C# 构建、种子 1–4，`72793f4` 均值 31:12.975，`e2dba82` 为 30:44.002。4/4 更快，分别省 16.735、39.859、51.105、8.194 秒，均省 28.973 秒，配对 95% CI 为 [−2.717, 60.663] 秒。`e2dba82` 四轮均完成，零警告，批次墙钟 112.197 秒。下表使用独立打点版本。
+On the same C# build and seeds 1–4, `72793f4` averaged 31:12.975 while `e2dba82` averaged 30:44.002: 4/4 faster, saving 16.735, 39.859, 51.105, and 8.194 s respectively (mean savings 28.973 s, paired 95% CI [−2.717, 60.663] s). All 4 runs of `e2dba82` completed with 0 warnings in 112.197 s batch wall time. The table below uses an independently instrumented build.
 
-| 里程碑 | 目标 | 旧版种子 1–4 | 打点版种子 1–4 |
+| Milestone | Target | Old Seeds 1–4 | Instrumented Seeds 1–4 |
 | --- | ---: | ---: | ---: |
-| 开浅井 | 3:30 | — | — |
-| Expand 4、首电、Speed 4 | 6:45 | — | — |
-| 四机 | 9:45（含 Mining 4） | 10:04.122 | 10:07.658 |
+| Open shallow shaft | 3:30 | — | — |
+| Expand 4, first power, Speed 4 | 6:45 | — | — |
+| 4 drones | 9:45 (incl. Mining 4) | 10:04.122 | 10:07.658 |
 | Mining 4 | 9:45 | 12:34.045 | 12:38.908 |
-| Mining 5、Quartz 1、Mushrooms 1 | 13:15 | 22:41.165 | 22:33.063 |
-| Dynamite 1 付款 | 15:15（已连清两盘） | 25:27.060 | 25:19.453 |
-| 12×12，Dynamite ≥3，Bamboo 4 | 17:45 | 26:39.548 | 26:25.880 |
-| 20,000 净炸药 | 20:40 | 30:15.755 | 29:42.805 |
-| 200,000 竹子并付款 | 21:45 | 31:12.975 | 30:45.188 |
+| Mining 5, Quartz 1, Mushrooms 1 | 13:15 | 22:41.165 | 22:33.063 |
+| Dynamite 1 payment | 15:15 (2 consecutive boards cleared) | 25:27.060 | 25:19.453 |
+| 12×12, Dynamite ≥3, Bamboo 4 | 17:45 | 26:39.548 | 26:25.880 |
+| 20,000 net Dynamite | 20:40 | 30:15.755 | 29:42.805 |
+| 200,000 Bamboo & payment | 21:45 | 31:12.975 | 30:45.188 |
 
-精简地表实验在种子 1 于 6:50.760 开浅井，10:30.930 集齐 Expand 4、首电、Speed 4 和浅层稻米，15:10.010 开四机，随后卡在地下转地表的南瓜供应。采用版保留成熟地表路线，这两个早期节点没有独立打点。回执见 `.codex/tmp/underground-wave13b/{base,locked-pair,v14,v4}.json`。
+In the lean-surface experiment on seed 1, the shallow shaft opened at 6:50.760, Expand 4 + first power + Speed 4 + shallow rice completed at 10:30.930, and 4 drones opened at 15:10.010, after which it stalled on pumpkin supply during the underground-to-surface transition. The adopted version keeps the mature surface route, without separate instrumentation on those two early nodes. Receipts: `.codex/tmp/underground-wave13b/{base,locked-pair,v14,v4}.json`.
 
-### Dynamite 1 同片续盘
+### Dynamite 1 Same-Plot Continuation
 
-独立 8×8 实验在种子 1 于 25:02.080 付款。第一盘前为补电、建场及找层重开清过场，以下清场累计从进扫雷场起算。两盘之间保持地层，第二盘用首盘净产出的库存付下探弹耗。
+In an isolated 8×8 experiment on seed 1, payment occurred at 25:02.080. Field clears before board 1 (for power refills, field setup, and layer restarts) are excluded; the cumulative clear count below starts upon entering the minesweeper board. Strata were preserved between the two boards, and board 2 paid its descent-blasting dynamite cost from board 1's net inventory gain.
 
-| 种子 1 | 完成时刻 | 深度 | 手挖次数 / 硬度和 / 游戏秒 | 爆破弹耗 / 游戏秒 | 盘净增 / 盘后库存 | 场内累计清场 |
+| Seed 1 | Completion Time | Depth | Manual Digs / Hardness Sum / Game s | Blast Shots / Game s | Board Net Gain / Post-Board Stock | Cumulative In-Field Clears |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 第一盘 | 27:52.310 | 54 | 54 / 86 / 7.56 | 0 / 0 | +106 / 106 | 2 |
-| 第二盘 | 28:25.690 | 164 | 97 / 221 / 19.42 | 4 / 0.13 | +116 / 222 | 2 |
+| Board 1 | 27:52.310 | 54 | 54 / 86 / 7.56 | 0 / 0 | +106 / 106 | 2 |
+| Board 2 | 28:25.690 | 164 | 97 / 221 / 19.42 | 4 / 0.13 | +116 / 222 | 2 |
 
-第二盘四发炸药共下探 12 层，结算毛增 120。种子 2–4 也都连续两盘，净增依次为 136＋148、106＋106、106＋162。该 Mining 6／Dynamite 3 路线只完成整榜 3/4，完整样本耗时 47:07.587–51:05.367。采用版沿用高等级筹资。回执见 `.codex/tmp/underground-wave13b/{pivot-trace,v8}.json`。
+Board 2 spent 4 dynamite shots to descend 12 layers, yielding a gross gain of 120. Seeds 2–4 also ran two consecutive boards with net gains of 136+148, 106+106, and 106+162 respectively. This Mining 6 / Dynamite 3 route only finished 3/4 full runs, with completed samples taking 47:07.587–51:05.367. The adopted build retains high-tier funding. Receipts: `.codex/tmp/underground-wave13b/{pivot-trace,v8}.json`.
 
-### 2026-12-04 地表前缀移植对照
+### 2026-12-04 Surface-Prefix Port Comparison
 
-种子 1–6 在当前 C# 构建下重跑，旧版 **34:58.305**，移植版 **32:06.178**，6/6 更快，平均省 **172.128 秒**，配对 95% CI **[21.921, 322.334] 秒**。两版墙钟分别为 24.168 和 143.042 秒。下表各行是从上一节点到本节点的独立耗时。最后一列为移植版原生随机样本。
+Rerunning seeds 1–6 on the current C# build gave **34:58.305** for the old build vs. **32:06.178** for the ported build: 6/6 faster, saving **172.128 s** on average with a paired 95% CI of **[21.921, 322.334] s**. Wall times were 24.168 s and 143.042 s respectively. Each row below shows the incremental duration from the previous milestone to the current one; the last column gives the ported build's native random sample.
 
-| 阶段终点 | 旧版配对（秒） | 移植版配对（秒） | 配对节省（秒） | 移植版随机（秒） |
+| Phase Endpoint | Old Paired (s) | Ported Paired (s) | Paired Savings (s) | Ported Random (s) |
 | --- | ---: | ---: | ---: | ---: |
-| 8×8／四机／Poly1／F2 交接 | 864.788 | 645.355 | 219.433 | 642.852 |
+| 8×8 / 4 drones / Poly1 / F2 handoff | 864.788 | 645.355 | 219.433 | 642.852 |
 | Mining 6 | 270.320 | 267.452 | 2.868 | 281.369 |
 | Mining 8 | 528.772 | 537.685 | −8.913 | 526.365 |
 | Dynamite 4 | 140.630 | 122.295 | 18.335 | 117.582 |
 | Expand 6 | 32.820 | 32.242 | 0.578 | 32.493 |
-| 终点筹资并付款 | 260.975 | 321.149 | −60.174 | 331.697 |
+| Final funding & payment | 260.975 | 321.149 | −60.174 | 331.697 |
 
-配对中，地表交接前省 3:39.433，交接后平均净耗时多 47.306 秒。终点筹资多出的约一分钟主要落在 20,000 炸药：从首次筹炸药到首次筹竹子的窗口由 199.915 秒变为 261.707 秒，竹子窗口由 61.052 秒变为 59.433 秒。旧、新均用同一地下筹资函数，阶段耗时仍受地表交接时的库存、供电及后续随机分支影响。配对原报告在 `.codex/tmp/u9g-wave8/underground-{base,pair}.json`。
+In paired runs, 3:39.433 was saved before surface handoff, while net post-handoff time increased by 47.306 s on average. The extra ~1 minute in final funding fell mostly on the 20,000 Dynamite stretch: the window from first dynamite funding to first bamboo funding widened from 199.915 s to 261.707 s, while the bamboo window shifted from 61.052 s to 59.433 s. Both versions used the exact same underground funding functions, so phase durations still depended on handoff inventory, power state, and downstream RNG branches. Raw paired reports: `.codex/tmp/u9g-wave8/underground-{base,pair}.json`.
 
-移植版的原版游戏随机样本完成 12/12 轮，累计 23,188.299 游戏秒，均值 32:12.358，比 `5b9ac6d` 快 4:19.636。SD 67.875 秒，SE 19.594 秒，95% CI [31:29.233, 32:55.484]，范围 30:44.450–34:56.711，两批墙钟合计 284.034 秒。原生 AST 95,237，整批零失败、零丢输出，共 56 条物品短缺、12 条缺种提示。回执见 `.codex/tmp/u9g-wave8/underground-acceptance.json` 及 `underground-random-{1,2}.json`。
+The ported build's native game random sample completed 12/12 runs totaling 23,188.299 game seconds, mean 32:12.358—4:19.636 faster than `5b9ac6d`. SD was 67.875 s, SE 19.594 s, 95% CI [31:29.233, 32:55.484], range 30:44.450–34:56.711, total wall time 284.034 s across two batches. Native AST was 95,237 nodes, with 0 failures, 0 dropped outputs, 56 item-shortage notices, and 12 seed-shortage notices. Receipts: `.codex/tmp/u9g-wave8/underground-acceptance.json` and `underground-random-{1,2}.json`.
 
-### 地下引擎沿革
+### Underground Engine Evolution
 
-2026-11-25 的 `5b9ac6d` 连续深探版本已随机验收 12/12 轮，累计 26,303.925 游戏秒，均值 36:31.994，SD 79.501 秒，95% CI ±50.513 秒，范围 35:07.073–39:27.300。它移除了空搜 8 次后的致命退出，把 `ur_d_open_ground` 的并发结算终态置于竞态错误之前，盘内异常时换盘继续；原失败种子 `1438323200` 通过。其旧地表前缀已压到约 865 秒，以下地下机制由当前版沿用。
+The 2026-11-25 `5b9ac6d` continuous deep-probe version passed random acceptance with 12/12 runs totaling 26,303.925 game seconds, mean 36:31.994, SD 79.501 s, 95% CI ±50.513 s, range 35:07.073–39:27.300. It removed the fatal exit after 8 empty layer searches, placed the concurrent-settlement terminal state ahead of race errors in `ur_d_open_ground`, and switched boards on in-board exceptions; previously failing seed `1438323200` passed. Its old surface prefix had already been compressed to ~865 s, and the following underground mechanisms are retained in the current build:
 
-   - **连续深探扫雷 + 差集推理 + 零下行风险猜格**：`ur_dynamite_stock` 满清后不再 `clear()` 回浅层，利用 `GetMineRatio(z)` 随深度由 `0.10→0.17` 爬升及 112 层硬度重置，自适应限深搜索（浅层 `covers < 224`，深层 `z <= -250` 放宽至 `covers < 420`），叠加两线索差集推理与低风险破局猜格，单盘 12×12 炸药收益由 `2,832` 升至 `4,512～5,568`，末段 20k 炸药由 `~470s` 压至 **`~180–210s`**（-260s+）。
-   - **保桩浇水竹子**：迁入 `hover(1)` 齐根保桩三趟收割并利用积累水箱浇水，200k 竹子所需稻米储备由 `6,112` 骤降至 `~1,120`，末段稻米+竹子由 `~133s` 压至 **`~60s`**（-70s+），并省去昂贵的 `Rice 5`（2000 Block）。
-   - **四机并行矿采与浅层找菇**：`ur_i_stock` 改为主机 `prospect_iron()` 命中后 4 机并行掘目标柱及邻柱；`ur_q_stock` 三角定位后 4 机并行掘邻柱且同片多矿脉续采；`ur_mushroom_stock` 限制浅层搜索（`covers < 112` 避开 300+ 层全田揭盖）；筹资按 `Quartz → Iron → Coal` 依赖倒序避免重复采煤；`Mushrooms 2` 时一次筹齐 7,600 金覆盖后续 `Mushrooms 3 + Dynamite 1`；`Ore_Boost 1` 前移至 `Quartz 3` 之前；稻米收割去除 `do_a_flip()` 改为浇水轮询。
+   - **Continuous deep-probe minesweeper + subset-difference deduction + zero-downside guessing**: `ur_dynamite_stock` no longer calls `clear()` back to shallow layers after clearing a board. Exploiting `GetMineRatio(z)` climbing from `0.10→0.17` with depth and the 112-layer hardness reset, it uses an adaptive depth cap (`covers < 224` shallow, relaxed to `covers < 420` deep at `z <= -250`), combined with two-clue subset-difference deduction and low-risk stalemate guessing. Single-board 12×12 dynamite yield rose from `2,832` to `4,512–5,568`, cutting endgame 20k Dynamite from `~470s` to **`~180–210s`** (-260s+).
+   - **Stump-retaining watered bamboo**: Ported `hover(1)` root-level stump retention for three-pass harvesting with accumulated water tanks, dropping the rice reserve needed for 200k Bamboo from `6,112` to `~1,120`, cutting endgame rice+bamboo from `~133s` to **`~60s`** (-70s+), and eliminating expensive `Rice 5` (2000 Block).
+   - **4-drone parallel ore mining & shallow mushroom search**: `ur_i_stock` switched to host `prospect_iron()` followed by 4-drone parallel digging of the hit column and adjacent columns; `ur_q_stock` triangulates then mines adjacent columns with 4 drones while continuing across multiple veins on the same plot; `ur_mushroom_stock` restricts search to shallow layers (`covers < 112` to avoid 300+-layer full-field uncovering); funding runs in reverse dependency order `Quartz → Iron → Coal` to avoid repeat coal trips; `Mushrooms 2` raises 7,600 Gold in one batch to cover `Mushrooms 3 + Dynamite 1`; `Ore_Boost 1` moved ahead of `Quartz 3`; rice harvesting replaced `do_a_flip()` with watering-based polling.
 
-以下为旧版 `4ee5f51` 的 2026-11-17 历史对照记录：
+Historical 2026-11-17 comparison record for old version `4ee5f51`:
 
-2026-11-17按原版零库存地下重置目标比较，固定模型与资源，每批60墙钟秒、最多4进程、7000单轮游戏秒、500万API／1亿解释器节点。先用`session.py`完成共同seed1..7且各累计超过18000游戏秒；随后预先固定扩样到seed1..21，保留全部失败：
+On 2026-11-17, comparing against the native zero-inventory underground reset target with fixed model and resources (60 s wall limit per batch, max 4 processes, 7,000 game s per run, 5M API / 100M interpreter nodes), `session.py` first completed common seeds 1..7 exceeding 18,000 game seconds each, then expanded on a pre-fixed schedule to seeds 1..21 retaining all failures:
 
-| 版本／样本 | 完成轮数／累计游戏秒 | 均值／标准差／标准误（秒） | 结论 |
+| Version / Sample | Completed Runs / Total Game s | Mean / SD / SE (s) | Conclusion |
 | --- | --- | --- | --- |
-| 改前视频开局＋共用大迷宫，seed1..7 | 7/7／19178.968474 | 2739.852639／123.073052／46.517241 | 同条件效率对照 |
-| 当前四机独立小迷宫，seed1..7 | 7/7／18319.854894 | 2617.122128／72.299581／27.326673 | 7/7更快，均省122.730511秒（4.48%）；配对标准误26.134003秒 |
-| 改前版，扩到seed1..21 | 20/21，整组无效 | 不报成功均值 | seed8扫雷连续8次查层扑空，未解锁终点 |
-| 当前版，扩到seed1..21 | 21/21／55056.439806 | 2621.735229／94.524108／20.626851 | 作为当前模拟时间 |
+| Pre-change video opener + shared large maze, seed1..7 | 7/7 / 19178.968474 | 2739.852639 / 123.073052 / 46.517241 | Same-condition efficiency baseline |
+| Current 4-drone independent small mazes, seed1..7 | 7/7 / 18319.854894 | 2617.122128 / 72.299581 / 27.326673 | 7/7 faster, mean savings 122.730511 s (4.48%); paired SE 26.134003 s |
+| Pre-change build, expanded to seed1..21 | 20/21, entire batch invalid | No success mean reported | seed8 hit 8 consecutive empty minesweeper layer searches, failed to unlock finish |
+| Current build, expanded to seed1..21 | 21/21 / 55056.439806 | 2621.735229 / 94.524108 / 20.626851 | Recorded as current simulation time |
 
-效率节省只引用共同7轮有效对照，不拿旧版21轮中成功的20轮重算均值。当前版21轮通过不代表消除了原有查层限次风险；稻米4级组合也在新增seed8遇到扫雷8次扑空，其整组时间已撤回。原始会话、扩样批次、预算、源／模型指纹与前后存档回执统一索引在`.codex/reset-under-combinations-20261117/results.json`。最终正式路径seed1复现2681.264675502秒，目标实际支付、仅剩主机，ty零错误零警告（38条hint）。模型使用本地seed，不能作为已上传成绩。
+Efficiency savings cite only the common 7-run valid comparison rather than recomputing a mean over the 20 successful runs of the old 21-run batch. Passing 21 runs in the current build did not eliminate the original empty-search limit risk; the Rice 4 combination also hit 8 empty minesweeper searches on added seed8, so its batch time was withdrawn. Raw sessions, expanded batches, budgets, source/model fingerprints, and before/after save receipts are indexed in `.codex/reset-under-combinations-20261117/results.json`. The final production path reproduced 2681.264675502 s on seed1, paying the target with only the host drone remaining, and `ty` reported 0 errors and 0 warnings (38 hints). Because the model uses local seeds, it cannot be treated as an uploaded score.
 
-首seed首次解锁向日葵602.53秒，双机984.62、四机并进入地下链1073.27秒；Mining6 1320.70、Mining8 1900.20、Dynamite4 2071.28、Expand6 2122.94秒，最终2681.264676秒。Mining7的90 Quartz、Mining8的250 Mushroom与各产量等级都仍是可比较的投资。扫雷查层208对应Quartz解锁后的7块循环白名单[3,5]，维持8次扑空退出；最终付款前补电目标500、其他链1000。末Power0、Block10568、Rice4180、Quartz360、Dynamite2588，尚未最小化；逐盘维护供电的代表已对照，见淘汰表。
+On seed1, first sunflower unlock occurred at 602.53 s, 2 drones at 984.62 s, 4 drones entering the underground chain at 1073.27 s, Mining 6 at 1320.70 s, Mining 8 at 1900.20 s, Dynamite 4 at 2071.28 s, Expand 6 at 2122.94 s, finishing at 2681.264676 s. The 90 Quartz for Mining 7, 250 Mushrooms for Mining 8, and individual yield tiers remain comparable investments. Minesweeper layer search 208 corresponds to the 7-block cycle whitelist `[3,5]` after Quartz unlock, keeping the 8-empty-search exit; power refill targets were 500 before final payment and 1000 for other chains. Ending surpluses (Power 0, Block 10568, Rice 4180, Quartz 360, Dynamite 2588) were not yet minimized; per-board power-maintenance representatives were compared and are listed in the elimination table.
 
-Special_Soils只加成种在对应地块上的作物：Loam对Carrot/Sunflower、Perlite对Bamboo/Tree/Bush/Cactus各2倍，须计挖土、整地和回程。Jump榜内禁用，爆破钻需12M Dynamite远超终点20k，仍排除该投资。历史request542首轮找层失败整场作废，request550完整均值3118.780秒才是已上传记录。
+`Special_Soils` only boosts crops planted on the matching soil tile (Loam gives 2× to Carrot/Sunflower; Perlite gives 2× to Bamboo/Tree/Bush/Cactus) and must account for soil digging, tilling, and round trips. `Jump` is disabled on this leaderboard, and the Blast Drill costs 12M Dynamite—far above the 20k finish target—so that investment remains excluded. Historical request 542 failed layer search on run 1, invalidating the session; only request 550's full mean of 3118.780 s counted as an uploaded record.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason & Scope | Reference Code |
 | --- | --- | --- | --- |
-| Wave 15A 首菇前减科技，首菇后不回补（A） | 54:55.836，4/4 完赛，双门槛 628.130／1432.707 秒 | 低矿产倍率拉长首菇后的采购 | `.codex/tmp/underground-wave15a/a_lean.json` |
-| Wave 15A 首菇后回补 Ore Boost（B） | 50:07.934，4/4 完赛，双门槛 628.885／1332.750 秒 | 单补 Ore Boost 仍耗时 | `.codex/tmp/underground-wave15a/b_oreboost.json` |
-| Wave 15A 首菇后回补 Quartz 2（C） | 51:32.559，4/4 完赛，双门槛 628.885／1184.017 秒 | 石英提产仍未收回降级损失 | `.codex/tmp/underground-wave15a/c_q2.json` |
-| Wave 15A Mining 6、首菇后 Quartz 2（D） | 42:56.495，4/4 完赛，双门槛 628.077／909.500 秒 | 四包中最快，整轮仍比四机完整矿业链慢 732.493 秒 | `.codex/tmp/underground-wave15a/d_q2_m6.json` |
-| Wave 15A 提前 Ore Boost，及叠加 Iron 3 上限 | 31:40.529／31:55.517，各 4/4 完赛 | 比同种子四机基线 30:44.002 多 56.527／71.515 秒 | `.codex/tmp/underground-wave15a/{boost_early,boost_early_i3}.json` |
-| 提前 12×12 和 Mazes 3 后买八机 | 31:41.739，4/4 完赛 | D4 到 20,000 炸药缩到 164.475 秒，整轮采购仍比 8×8 八机路线贵 | `.codex/tmp/underground-wave16a/m2_parallel.json` |
-| Mining 5 后直付 Dynamite 1，8×8 先连盘 | 种子 1–4 连清两盘，后续都卡在补南瓜 | 低科技路线的地表交接缺少有效供料，D1 自举只验证到连续第二盘 | `.codex/tmp/underground-wave13b/hybrid.json` |
-| Mining 6／Dynamite 3，先 8×8 连盘再扩田 | 3/4 整轮完成，种子 3 到游戏时间上限 | 低采矿等级与低炸药产出的组合拉长后半程 | `.codex/tmp/underground-wave13b/v8.json` |
-| Mining 7／Dynamite 3 与中档铁、石英 | 4/4，均值 38:21.965，比同种子基线慢 428.990 秒 | 省下的采购费用被末段产出损失抵消 | `.codex/tmp/underground-wave13b/v9.json` |
-| Mining 7／Dynamite 4 加普通爆破 | 4/4，均值 31:54.799，慢 41.824 秒 | 组合整轮回退，保留 Mining 8 | `.codex/tmp/underground-wave13b/v10.json` |
-| 提前筹 200 石英和整批 830 蘑菇，另减一次勘探 | 4/4，均值 32:03.428，慢 50.453 秒 | 提前采购的组合未回本 | `.codex/tmp/underground-wave13b/v11.json` |
-| 提前 12×12，Mining 8／Iron 3／Quartz 2／Dynamite 4 | 4/4，均值 38:06.251，慢 413.276 秒 | 扩田采购和低档矿物产量拖慢整链 | `.codex/tmp/underground-wave13b/v12.json` |
-| 带方向参数调用 `dig` | 游戏 API 返回 `error_expected_no_args` | 最终用无参手挖或普通爆破 | `.codex/tmp/underground-wave13b/v7.json` |
-| 早12格＋八机，其余原包 | 3轮均2863.553615秒，对同批2724.105314秒，慢139.448秒；单seed1却更快 | 32000Gold投资未回本；不能把单轮优势当采用依据 | 从`8e6be61`重建：将Pumpkins3/Expand6移到矿物链前，再插Megafarm3；原资源筹资函数不变 |
-| 八机提前16格＋Carrots4/Pumpkins4 | seed1完整3226.182146秒；低M6/D3/B3代表3367.906231秒 | 新供料／扩田投资超过末段少跑扫雷盘的收益；关闭所测组合，不调参数挽救 | 从`8e6be61`重建：链前P3/E6/Megafarm3/C4/P4/E7；低包再将Mining/Mushrooms/Dynamite/Bamboo上限改6/2/3/3 |
-| 双机＋早12格＋M6/D3/B3 | seed1完整4746.822837秒 | 少8000Gold不能抵偿大幅降低的供料和扫雷吞吐 | 以上低包去Megafarm3，并省前缀`ur_s_next_megafarm`；保留供电 |
-| 提前矿脉强化＋Quartz4 | 3轮均2756.718259秒，慢32.612945秒；八机组合seed1 2799.536869秒 | 多800Iron投资没有稳定回收；只排除对应顺序 | 从`8e6be61`将Quartz3改先Q1→Ore_Boost1→Q4；八机版叠加早12/8机 |
-| 早12格／八机／Mazes2／Poly2 | seed1实际2947.285501秒，慢134.812秒 | D1真实筹10000Bone并付伴生2，但筹资、补电和后续采矿使整轮更慢；不否定其他高伴生时点 | [实际付款的Poly2组合](history/20261117_rejected_early12_eight_poly2_maze2.py) |
-| 八机12格＋Quartz4/Dynamite5 | 3轮均2922.254685秒，慢198.149371秒 | 额外800Iron与800Quartz未回收，不能仅看末段盘数减半 | 早12/八机版在M8后买Q4，Dynamite目标级改5 |
-| 联合预备后续7600Gold的Weird，买Trees3/Carrots4/Watering4 | 七轮均2700.565122秒，对同批基线2739.852639秒；只比八机小宫版2693.732687秒更慢 | 相对八机小宫没有新增收益，且只4/7快于原基线，不替换已采用四机版 | 八机小宫首次筹32000Gold时额外预备后续金币Weird及派机开销；先T3，再C4/W4，实际付款 |
-| 八机购买时点移到M6后 | 七轮均2693.129490秒，只有5/7快于原基线；只省46.723秒，配对标准误48.283秒 | 不足以替代四机小宫；提前八机、延后扩田的另一代表seed6未解锁，整场无效 | 当前`ur_route_gold`加早P3/E6/Megafarm3；将其中P3/E6或全部移到M6后，宫数限定在地图容量内 |
-| 四机小宫＋Rice4 | 前7轮均2587.129552秒，扩样21轮有seed8扫雷8次扑空，整组无效 | 必须保留失败；不能把43:07当可用成绩，也不能说是缺米造成 | [稻米4级失败组合](history/20261117_rejected_small_maze_rice4_seed8_failure.py) |
-| 四机小宫，逐盘低电时补到500 | 七轮均2613.115326秒，对四机小宫2617.122128秒只省4.007秒，配对标准误13.263秒 | 补电与随机盘变化未给出可区分收益，继续保留采用版 | 当前源`ur_dynamite_stock`每盘开始若Power<100则真实`ur_power_stock(500)`；R4/M7叠加代表seed1为2770.828130秒 |
-| Ore_Boost2、Jump、12M炸药爆破钻 | 机制／成本直接排除，不模拟不可能代表 | Ore_Boost最高1级；Jump榜内禁用；钻头费远超终点2万炸药 | 原版UnlockSO、API与榜内规则 |
-| 只加胡萝卜一田预备与提前供电 | 7200秒会话3轮均3057.933735秒，对同批2991.607495秒 | 首seed四机前缀1424.16秒虽比1483.03早，整轮反慢66.326秒；不采用，不能否定视频固定布局与路径 | [前缀候选](history/20261116_rejected_carrot_forecast_prefix.py) |
-| 轻量Mining6/D3/B3或M7/D3/B4 | 完整3941.048～4334.263秒及4002.216秒 | 少科技费没有抵消慢矿采、蘑菇与更多扫雷盘 | [20261111_rejected_sim_72m14.263s_package_m6_d3_b3_funded.py](history/20261111_rejected_sim_72m14.263s_package_m6_d3_b3_funded.py) |
-| Mining7/D4/B4及中档矿物等级 | 合并供料三seed3309.435秒；Iron4/Quartz2首seed3249.595秒 | 少90石英或低一级增产的整条成本仍高于当时3182.025秒 | [20261111_rejected_sim_54m09.595s_balanced_ore_i4_q2.py](history/20261111_rejected_sim_54m09.595s_balanced_ore_i4_q2.py) |
-| 单机早下地、藏宝图筹Gold后买机 | 首双机2068.51秒，完整4783.336秒；旧早下地7000秒未完成 | 较短地上前缀被串行矿采和筹Gold回吐，只关闭所测组合 | [20261111_rejected_sim_79m43.336s_minimal_treasure_light_ore_complete.py](history/20261111_rejected_sim_79m43.336s_minimal_treasure_light_ore_complete.py) |
-| 无电感染先四机/不买伴生 | 完整3644.515/3750.546秒 | 缺电且推迟提速/增产，四机1619.88秒仍晚，不能否定有电早并行 | [20261111_rejected_infected_lean.py](history/20261111_rejected_infected_lean.py) |
-| 独占列并行采铁、额外备煤 | 采铁代表3503.526秒；备煤共同八seed均3136.516秒 | 阶段备煤虽省约27.5秒，地形/供料及后续费用回吐 | [20261111_rejected_parallel_iron.py](history/20261111_rejected_parallel_iron.py) |
-| 所有筹金小宫、蘑菇查层48/80 | 中期小宫三seed3024.479秒对3006.673秒；查层八seed3142.196/3075.309秒 | 单项均未改善；部分组合有失败seed，不能删坏样本报均值 | [20261112_rejected_followup_under-seg80.py](history/20261112_rejected_followup_under-seg80.py) |
-| Rice6/Bamboo5及米预留减半 | 八seed3072.353/3147.393秒；米减半组seed8找层失败 | 升级未回本、减少种子储备后完整组合未通过，保留联产时点账 | [20261112_rejected_followup_rice6-late.py](history/20261112_rejected_followup_rice6-late.py) |
-| 全程减供电/末段仅300 | 前者途中断电，后者又补一整批 | 需区分前期工作量和末段余额；末段500才有同条件完整收益 | [20261112_rejected_followup_power-late300.py](history/20261112_rejected_followup_power-late300.py) |
-| 常规蘑菇按片路线复用迁入 | 八seed3052.779018秒，对3034.092696秒，仅3/8更快 | 全科技局部收益不等于低科技整轮收益；只缓存或其他派发仍开放 | [20261112_rejected_followup_mushroom-route.py](history/20261112_rejected_followup_mushroom-route.py) |
-| 竹子完整功能版迁入 | 末段20万组件三seed87.543秒，对现源63.877秒 | 500M重派收益不在该目标触发，筛种和升降增加成本 | [20261112_rejected_followup_bamboo-retained-stumps.py](history/20261112_rejected_followup_bamboo-retained-stumps.py) |
-| 早Special_Soils、Treasure_Map3、Petrified_Pumpkins4 | 历史晚土组合六seed10172.228秒，其他代表更慢 | 局部2倍增产不足以抵偿整链投资/访问，历史结果不能套到当前路线 | [归档入口](history/)（原记录未标独立源） |
-| 稻米同田连续找Clay、三趟种收 | 2026-11-15共同seed1/2/3完整均3028.405526312秒，对父版2991.607494878秒，慢36.798秒 | 普通地层的深挖、成熟、塌方和供料全部计入；专用稻米榜的收益不能直接迁移，关闭这一实现 | [深挖模块](history/20261115_rejected_reset_deep_rice.py)，原报告`under-rice-seed*.json` |
-| 竹子每机单井闭环、首花及次花全筛 | 早期200目标seed1耗尽Rice、Bamboo0；仅末段启用仍在126605/200000时耗尽Rice | 旧6112米储备不能支付140株完整花节筛选；禁止补虚拟种子或将提前退出当完成 | [全筛模块](history/20261115_rejected_reset_closed_bamboo_full.py)，原报告`under-bamboo[-late]-seed1.json` |
-| 竹子闭环仅筛首花、保留竹桩 | 共同三seed完整均3045.906270510秒，对2991.607494878秒，慢54.299秒 | 能完成目标；省去二次筛选后整轮仍无改善，不替换现源 | [首花模块](history/20261115_rejected_reset_closed_bamboo_first.py)，原报告`under-bamboo-first-seed*.json` |
-| 后期供电复用四机分瓣生产、达标免收余档 | 共同三seed完整均3028.261093838秒，对2991.607494878秒，慢36.654秒 | 补电局部缩短但整轮未改善；真实Carrot、水、成熟及后续生产均计入，未实现统一时钟 | 从`5f34716`重建：`ur_s_parallel_solar_reserve(size,target=0)`每瓣前检查目标；`ur_power_stock`保留实际筹种和clear，后接该调用，替代原串行种收；原源`under-power/lb_fastest_underground_reset.py` |
+| Wave 15A cut tech before first mushroom, no backfill after (A) | 54:55.836, 4/4 finished, two thresholds 628.130 / 1432.707 s | Low mineral multipliers prolonged post-mushroom procurement | `.codex/tmp/underground-wave15a/a_lean.json` |
+| Wave 15A backfill Ore Boost after first mushroom (B) | 50:07.934, 4/4 finished, two thresholds 628.885 / 1332.750 s | Backfilling Ore Boost alone remained slow | `.codex/tmp/underground-wave15a/b_oreboost.json` |
+| Wave 15A backfill Quartz 2 after first mushroom (C) | 51:32.559, 4/4 finished, two thresholds 628.885 / 1184.017 s | Quartz yield boost did not recover downgrade losses | `.codex/tmp/underground-wave15a/c_q2.json` |
+| Wave 15A Mining 6, Quartz 2 after first mushroom (D) | 42:56.495, 4/4 finished, two thresholds 628.077 / 909.500 s | Fastest of the 4 packages, still 732.493 s slower than full 4-drone mining chain | `.codex/tmp/underground-wave15a/d_q2_m6.json` |
+| Wave 15A early Ore Boost, and with Iron 3 cap | 31:40.529 / 31:55.517, 4/4 finished each | 56.527 / 71.515 s slower than same-seed 4-drone baseline 30:44.002 | `.codex/tmp/underground-wave15a/{boost_early,boost_early_i3}.json` |
+| Early 12×12 and Mazes 3 before buying 8 drones | 31:41.739, 4/4 finished | Cut D4→20,000 Dynamite to 164.475 s, but full-run procurement remained costlier than 8×8 8-drone route | `.codex/tmp/underground-wave16a/m2_parallel.json` |
+| Direct Dynamite 1 after Mining 5, consecutive 8×8 boards first | Cleared 2 boards on seeds 1–4, then stalled on pumpkin refill | Low-tech route lacked effective surface-handoff supply; D1 bootstrap only verified through board 2 | `.codex/tmp/underground-wave13b/hybrid.json` |
+| Mining 6 / Dynamite 3, consecutive 8×8 boards before expand | 3/4 finished full run; seed 3 hit game-time cap | Low mining tier and low dynamite yield dragged out the second half | `.codex/tmp/underground-wave13b/v8.json` |
+| Mining 7 / Dynamite 3 with mid-tier Iron and Quartz | 4/4, mean 38:21.965 (+428.990 s vs. same-seed baseline) | Procurement savings were offset by endgame output loss | `.codex/tmp/underground-wave13b/v9.json` |
+| Mining 7 / Dynamite 4 plus normal blasting | 4/4, mean 31:54.799 (+41.824 s slower) | Regressed full-run time; retained Mining 8 | `.codex/tmp/underground-wave13b/v10.json` |
+| Pre-fund 200 Quartz and full 830 Mushrooms, minus 1 prospect | 4/4, mean 32:03.428 (+50.453 s slower) | Upfront procurement combination did not pay back | `.codex/tmp/underground-wave13b/v11.json` |
+| Early 12×12, Mining 8 / Iron 3 / Quartz 2 / Dynamite 4 | 4/4, mean 38:06.251 (+413.276 s slower) | Expansion cost and lower ore yield slowed the entire chain | `.codex/tmp/underground-wave13b/v12.json` |
+| Calling `dig` with a direction argument | Game API returned `error_expected_no_args` | Used argument-free manual digging or normal blasting instead | `.codex/tmp/underground-wave13b/v7.json` |
+| Early 12×12 + 8 drones, rest unchanged | 3-run mean 2863.553615 s vs. 2724.105314 s (+139.448 s); faster on seed1 alone | 32000 Gold investment did not pay back; single-seed gain cannot justify adoption | Rebuilt from `8e6be61`: move Pumpkins3/Expand6 before ore chain, insert Megafarm3; funding functions unchanged |
+| 8 drones + early 16×16 + Carrots4/Pumpkins4 | seed1 full 3226.182146 s; low M6/D3/B3 variant 3367.906231 s | New supply/expansion cost exceeded savings from fewer endgame minesweeper boards; closed tested combos without parameter rescue | Rebuilt from `8e6be61`: P3/E6/Megafarm3/C4/P4/E7 before chain; low variant capped Mining/Mushrooms/Dynamite/Bamboo at 6/2/3/3 |
+| 2 drones + early 12×12 + M6/D3/B3 | seed1 full 4746.822837 s | Saving 8000 Gold could not offset drastically lower supply and minesweeper throughput | Above low package without Megafarm3, omitting prefix `ur_s_next_megafarm`; power kept |
+| Early Ore Boost + Quartz 4 | 3-run mean 2756.718259 s (+32.612945 s); 8-drone combo seed1 2799.536869 s | Extra 800 Iron investment did not pay back consistently; excludes only this ordering | From `8e6be61`: change Quartz3 to Q1→Ore_Boost1→Q4; 8-drone variant stacks early 12/8-drone |
+| Early 12×12 / 8 drones / Mazes2 / Poly2 | seed1 actual 2947.285501 s (+134.812 s) | D1 actually raised 10000 Bone and paid Poly2, but funding, power refills, and subsequent mining made full run slower; does not rule out other Poly timings | [Actually-paid Poly2 combo](history/20261117_rejected_early12_eight_poly2_maze2.py) |
+| 8-drone 12×12 + Quartz4 / Dynamite5 | 3-run mean 2922.254685 s (+198.149371 s) | Extra 800 Iron and 800 Quartz did not pay back; halving endgame boards alone is insufficient | Early 12/8-drone build buying Q4 after M8 with Dynamite target tier 5 |
+| Pre-fund 7600 Gold Weird jointly, buy Trees3/Carrots4/Watering4 | 7-run mean 2700.565122 s vs. baseline 2739.852639 s; slower than 8-drone small-maze 2693.732687 s | No added gain over 8-drone small-maze and only 4/7 faster than baseline; did not replace adopted 4-drone build | On first 32000 Gold raise in 8-drone small-maze, also prep Weird for later gold & drone spawn; T3 then C4/W4 paid in full |
+| Defer 8-drone purchase until after M6 | 7-run mean 2693.129490 s, only 5/7 faster than baseline; saved 46.723 s, paired SE 48.283 s | Insufficient to replace 8-drone small-maze; another early-8-drone/late-expand variant failed to unlock on seed6, invalidating batch | Current `ur_route_gold` + early P3/E6/Megafarm3; moving P3/E6 or all after M6, maze count capped by map capacity |
+| 4-drone small-maze + Rice4 | First 7 runs mean 2587.129552 s; expanded 21 runs failed on seed8 (8 empty minesweeper searches), invalidating batch | Must keep failure; cannot treat 43:07 as valid score or blame rice shortage | [Rice 4 failure combo](history/20261117_rejected_small_maze_rice4_seed8_failure.py) |
+| 4-drone small-maze, refill power to 500 per board when low | 7-run mean 2613.115326 s vs. 2617.122128 s (saved 4.007 s, paired SE 13.263 s) | Refills and random board variance yielded no distinguishable gain; retained adopted build | Current `ur_dynamite_stock` calling `ur_power_stock(500)` if Power<100 at board start; R4/M7 stacked variant seed1 2770.828130 s |
+| Ore_Boost2, Jump, 12M-Dynamite Blast Drill | Excluded directly by mechanics/cost without simulating impossible representatives | Ore_Boost caps at tier 1; Jump disabled on leaderboard; drill cost vastly exceeds 20k Dynamite finish | Native UnlockSO, API, and leaderboard rules |
+| Add 1-field Carrot prep + early power only | 7200 s session 3-run mean 3057.933735 s vs. 2991.607495 s | seed1 4-drone prefix earlier (1424.16 s vs. 1483.03 s), but full run 66.326 s slower; rejected without ruling out video fixed layout & path | [Prefix candidate](history/20261116_rejected_carrot_forecast_prefix.py) |
+| Light Mining6/D3/B3 or M7/D3/B4 | Full 3941.048–4334.263 s and 4002.216 s | Lower tech cost did not offset slow mining, mushrooms, and extra minesweeper boards | [20261111_rejected_sim_72m14.263s_package_m6_d3_b3_funded.py](history/20261111_rejected_sim_72m14.263s_package_m6_d3_b3_funded.py) |
+| Mining7/D4/B4 and mid-tier mineral levels | Merged-supply 3-seed 3309.435 s; Iron4/Quartz2 seed1 3249.595 s | Total cost of skipping 90 Quartz or 1 yield tier exceeded contemporaneous 3182.025 s | [20261111_rejected_sim_54m09.595s_balanced_ore_i4_q2.py](history/20261111_rejected_sim_54m09.595s_balanced_ore_i4_q2.py) |
+| Single-drone early underground, Treasure Map Gold for drones | First 2 drones at 2068.51 s, full 4783.336 s; older early-underground failed to finish in 7000 s | Shorter surface prefix was clawed back by serial mining and gold farming; closes tested combo only | [20261111_rejected_sim_79m43.336s_minimal_treasure_light_ore_complete.py](history/20261111_rejected_sim_79m43.336s_minimal_treasure_light_ore_complete.py) |
+| Unpowered infected early 4 drones / skip Polyculture | Full 3644.515 / 3750.546 s | Lack of power and delayed speed/yield still left 4 drones late at 1619.88 s; does not rule out powered early parallelism | [20261111_rejected_infected_lean.py](history/20261111_rejected_infected_lean.py) |
+| Exclusive-column parallel iron mining, extra coal reserve | Iron variant 3503.526 s; coal reserve common 8-seed mean 3136.516 s | Phase coal prep saved ~27.5 s locally but terrain/supply and downstream costs clawed it back | [20261111_rejected_parallel_iron.py](history/20261111_rejected_parallel_iron.py) |
+| Small mazes for all gold raises, mushroom layer checks 48/80 | Mid-game small maze 3-seed 3024.479 s vs. 3006.673 s; layer checks 8-seed 3142.196 / 3075.309 s | Neither improved individually; some combos had failing seeds (cannot drop bad samples to report mean) | [20261112_rejected_followup_under-seg80.py](history/20261112_rejected_followup_under-seg80.py) |
+| Rice6 / Bamboo5 and halving rice reserve | 8-seed 3072.353 / 3147.393 s; halved-rice seed8 failed layer search | Upgrades did not pay back; reduced seed reserve failed full combo; retained co-production timing ledger | [20261112_rejected_followup_rice6-late.py](history/20261112_rejected_followup_rice6-late.py) |
+| Reduced power throughout / endgame-only 300 | Former ran out of power mid-run; latter triggered another full refill batch | Must distinguish early workload from endgame balance; only endgame 500 gave full-run same-condition gain | [20261112_rejected_followup_power-late300.py](history/20261112_rejected_followup_power-late300.py) |
+| Porting standard mushroom patch-route reuse | 8-seed 3052.779018 s vs. 3034.092696 s, only 3/8 faster | Full-tech local gain does not equal low-tech full-run gain; caching-only or other dispatches remain open | [20261112_rejected_followup_mushroom-route.py](history/20261112_rejected_followup_mushroom-route.py) |
+| Porting full-featured bamboo script | Endgame 200k component 3-seed 87.543 s vs. current 63.877 s | 500M re-dispatch gain does not trigger at this target; screening and elevation changes add cost | [20261112_rejected_followup_bamboo-retained-stumps.py](history/20261112_rejected_followup_bamboo-retained-stumps.py) |
+| Early Special_Soils, Treasure_Map3, Petrified_Pumpkins4 | Historical late-soil combo 6-seed 10172.228 s; other variants slower | Local 2× yield did not repay full-chain investment/visits; historical results cannot be extrapolated to current route | [Archive index](history/) (original log did not list standalone source) |
+| Rice continuous same-field Clay search, 3-pass plant/harvest | 2026-11-15 common seeds 1/2/3 full mean 3028.405526312 s vs. parent 2991.607494878 s (+36.798 s) | Deep digging, growth, collapse, and supply in normal strata fully accounted for; dedicated rice-board gains did not transfer; closes this implementation | [Deep-rice module](history/20261115_rejected_reset_deep_rice.py), raw reports `under-rice-seed*.json` |
+| Bamboo per-drone single-shaft loop, full 1st & 2nd flower screening | Early 200 target exhausted Rice with Bamboo 0 on seed1; endgame-only still exhausted Rice at 126605/200000 | Old 6112 rice reserve could not pay for full flower-node screening of 140 stalks; never inject virtual seeds or count early exit as complete | [Full-screen module](history/20261115_rejected_reset_closed_bamboo_full.py), raw reports `under-bamboo[-late]-seed1.json` |
+| Bamboo closed loop screening 1st flower only, retaining stumps | Common 3-seed full mean 3045.906270510 s vs. 2991.607494878 s (+54.299 s) | Completed target; removing 2nd screening still did not improve full run; did not replace current source | [First-flower module](history/20261115_rejected_reset_closed_bamboo_first.py), raw reports `under-bamboo-first-seed*.json` |
+| Late power reusing 4-drone petal production, skipping remaining tiers once target met | Common 3-seed full mean 3028.261093838 s vs. 2991.607494878 s (+36.654 s) | Power refill shortened locally without improving full run; real Carrot, water, growth, and downstream work all counted; unified clock not implemented | Rebuilt from `5f34716`: `ur_s_parallel_solar_reserve(size,target=0)` checks target per petal; `ur_power_stock` keeps real seed prep & clear then calls it instead of serial loop; original `under-power/lb_fastest_underground_reset.py` |
 
-本批原源、完整报告和指纹索引留`.codex/gemini-reset-maze-20261115/results.json`（原始材料已于 2026-11-17 清理）。稻米和竹子模块重建时分别复制为`deep_rice.py`、`closed_bamboo.py`，取`5f34716`入口，在末尾main之前静态导入`reset_rice_stock`或`reset_bamboo_stock`，以同名`ur_rice_stock`或`ur_bamboo_stock`返回其结果。末段竹子代表将原`ur_bamboo_stock`改名`ur_bamboo_stock_original`，新入口对goal<10000沿用原版，其余调用模块；`ur_need`的实际稻米预算保持不变。归档及原路径/SHA256映射见[manifest](../history_manifest.json)。
+Original sources, full reports, and fingerprint indices for this batch were stored in `.codex/gemini-reset-maze-20261115/results.json` (raw materials cleaned on 2026-11-17). To rebuild the rice and bamboo modules, copy them as `deep_rice.py` and `closed_bamboo.py`, take the `5f34716` entry point, statically import `reset_rice_stock` or `reset_bamboo_stock` before `main`, and return their results from `ur_rice_stock` or `ur_bamboo_stock`. For the endgame-only bamboo variant, rename the original `ur_bamboo_stock` to `ur_bamboo_stock_original`, keep the original for `goal < 10000`, and call the module otherwise; the actual rice budget in `ur_need` stays unchanged. Archive and original path/SHA256 mappings are in [manifest](../history_manifest.json).
 
-2026-11-15这批完整比较均为原版零库存重置场景、同一seed、原目标，每例15墙钟秒，最多两进程；三个新整轮代表均正常完成、目标达成、状态完整、效率有效并回收全部工人。因初筛均值已退步，没有选择性扩seed或与旧八seed均值混比，也没有撤回八seed3026.821846秒的有效旧候选。这里只关闭已测的低科技组合，不否定同田、闭环或并行供电的全部构造。
+All 2026-11-15 full comparisons used the native zero-inventory reset scenario, identical seeds, and original targets (15 s wall limit per case, max 2 processes); all three new full-run variants completed normally with target met, intact state, valid efficiency, and all workers reclaimed. Because initial screening means regressed, no selective seed expansion or mixing with the old 8-seed mean was performed, nor was the valid 8-seed 3026.821846 s old candidate withdrawn. This closes only the tested low-tech combinations and does not rule out all same-field, closed-loop, or parallel-power constructions.
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date, with archived source code for each version. Full-run annotations retain their original reporting basis; early records with only filename timestamps and no category are marked as "version note" and not treated as official local scores.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Score (Live / Sim / Version Note) | Core Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 31535.109秒（构建26462009，1轮官方完整统计；请求355）。 | 补齐其余十个地下榜的正式实机基线 | [20261106_v01_525m35.109s_87447cee.py](history/20261106_v01_525m35.109s_87447cee.py) |
-| 2026-11-06 | 29133.641秒（构建26462009，1轮官方完整统计；请求366）。 | 地下重置提前准备补给科技与满级速度 | [20261106_v02_485m33.641s_5200e71b.py](history/20261106_v02_485m33.641s_5200e71b.py) |
-| 2026-11-06 | 25147.408秒（构建26462009，1轮官方完整统计；请求371）。 | 地下重置支付资源升级Mining8缩短末段挖掘 | [20261106_v03_419m07.408s_05774719.py](history/20261106_v03_419m07.408s_05774719.py) |
-| 2026-11-06 | 22699.482秒（构建26462009，1轮官方完整统计；请求391）。 | 地下重置提前投资煤铁产量并复用扫雷状态 | [20261106_v04_378m19.482s_34edeb18.py](history/20261106_v04_378m19.482s_34edeb18.py) |
-| 2026-11-06 | 22108.401秒（构建26462009，1轮官方完整统计；请求394）。 | 地下重置用公开石英距离定位并全额计入勘探成本 | [20261106_v05_368m28.401s_95e81154.py](history/20261106_v05_368m28.401s_95e81154.py) |
-| 2026-11-07 | 18140.125秒（构建26462009，1轮官方完整统计；请求401）。 | 地下重置通过付费勘探减少采铁开挖 | [20261107_v06_302m20.125s_f9c155a2.py](history/20261107_v06_302m20.125s_f9c155a2.py) |
-| 2026-11-07 | 16670.354秒（构建26462009，1轮官方完整统计；请求404）。 | 地下重置扫雷按需清理覆盖层 | [20261107_v07_277m50.354s_5167e0ae.py](history/20261107_v07_277m50.354s_5167e0ae.py) |
-| 2026-11-07 | 15440.645秒（构建26462009，1轮官方完整统计；请求411）。 | 地下重置在大田与Mining5后升级Coal3 | [20261107_v08_257m20.645s_20d5421c.py](history/20261107_v08_257m20.645s_20d5421c.py) |
-| 2026-11-07 | 15255.250秒（构建26462009，1轮官方完整统计；请求415）。 | 地下重置用前置采矿库存升级Rice5 | [20261107_v09_254m15.250s_9d317937.py](history/20261107_v09_254m15.250s_9d317937.py) |
-| 2026-11-07 | 13559.391秒（构建26462009，1轮官方完整统计；请求418）。 | 地下重置采完首段煤后重生 | [20261107_v10_225m59.391s_b4d62610.py](history/20261107_v10_225m59.391s_b4d62610.py) |
-| 2026-11-08 | 11912.122秒（本地原目标三seed均值；当前供能与增量扫雷版本未实机验证）。 | 迁入地下功能与榜单的高效结构并固化模拟证据 | [20261108_v11_198m32.122s_feca66ac.py](history/20261108_v11_198m32.122s_feca66ac.py) |
-| 2026-11-10 | 11067.625秒（本地原目标三seed均值；Dynamite3后Expand5版本未实机验证）。 | 地下Reset末段提前纳入Expand5 | [20261110_v12_184m27.625s_59c3edc1.py](history/20261110_v12_184m27.625s_59c3edc1.py) |
-| 2026-11-11 | 54:39.570（2026-11-11官方完整3轮，request497）；C#原目标3seed均值3390.747秒。 | 地下重置打榜压缩至一小时以内 | [20261111_v13_54m39.570s_05212f0a.py](history/20261111_v13_54m39.570s_05212f0a.py) |
-| 2026-11-11 | 未取得；C#原目标3seed均值3182.025秒（2026-11-11，当前策略未实机）。 | 调整双重置迷宫筹资与矿物投资路线 | [20261111_v14_53m02.025s_8ec59b43.py](history/20261111_v14_53m02.025s_8ec59b43.py) |
-| 2026-11-12 | 未取得；C#原目标3seed均值3067.141秒（2026-11-12，当前策略未实机）。 | 重置榜按原料订单保留伴生产区 | [20261112_v15_51m07.141s_425a5024.py](history/20261112_v15_51m07.141s_425a5024.py) |
-| 2026-11-12 | 未取得；C#原目标3seed均值3006.673秒（2026-11-12，当前策略未实机）。 | 迁入重置榜常驻采集与分区复用 | [20261112_v16_50m06.673s_5f25fe9a.py](history/20261112_v16_50m06.673s_5f25fe9a.py) |
-| 2026-11-16 | 改前7200秒会话3轮均2991.607495秒，非新实机 | 冻结旧固定前缀，作为视频混种与路径的共同对照 | [旧固定前缀](history/20261116_v17_sim_49m51.607s_3973de2.py) |
-| 2026-11-17 | 视频混种原3轮均2724.105314秒；本轮7轮2739.852639秒，新增seed8失败，21轮均值无效 | 作为小迷宫筹金改动的冻结对照，保留失败范围 | [8e6be61正式源](history/20261117_v18_sim_45m24.105s_8e6be61.py) |
-| 2026-11-17 | 实机 43:21.273（#4）；本地 seed1..21 均 43:41.735；2026-11-21 随机复测 19/20 失败（seed=1438323200） | 四机独立小迷宫筹金，仍含 `empty>=8` 与 `ur_d_open_ground` 竞态 | [4ee5f51正式源](history/20261117_v19_sim_43m41.735s_4ee5f51.py) |
-| 2026-11-25 | 实机 36:43.926（#4，4 轮，请求 575），随机模拟 36:31.994（12 轮） | 连续向下探测扫雷、保桩浇水采竹和四机矿采 | [执行版 5b9ac6d](history/20261125_v20_sim_36m31.994s_5b9ac6d.py) |
-| 2026-12-04 | 随机模拟 32:12.358（12/12），种子 1–6 配对省 172.128 秒 | 移植 `u9g@fa01a2a` 地表生产与四机筹金，接续地下科技链 | [执行版 72793f4](history/20261204_v21_sim_32m12.358s_72793f4.py) |
-| 2026-12-05 | 随机模拟 31:27.252（12/12），种子 1–4 配对省 28.973 秒 | 同井续采石英，按硬度和层位爆破下探 | [执行版 e2dba82](history/20261205_v22_sim_31m27.252s_e2dba82.py) |
-| 2026-12-06 | 随机模拟 30:19.157（12/12），种子 1–4 配对省 17.899 秒 | 8×8 买八机，双队矿采，末段按实际机数分区 | [当前执行脚本](../../scripts/lb_fastest_underground_reset.py) |
-| 2026-12-13 | 实机 30:09.286（#3，4 轮，请求 631） | 八机开荒与双队矿采版完成实机验证 | [当前执行脚本](../../scripts/lb_fastest_underground_reset.py) |
+| 2026-11-06 | 31535.109 s (build 26462009, 1-run official full stats; request 355). | Completed official live-game baselines for the remaining 10 underground boards | [20261106_v01_525m35.109s_87447cee.py](history/20261106_v01_525m35.109s_87447cee.py) |
+| 2026-11-06 | 29133.641 s (build 26462009, 1-run official full stats; request 366). | Prepared supply tech and max speed earlier in underground reset | [20261106_v02_485m33.641s_5200e71b.py](history/20261106_v02_485m33.641s_5200e71b.py) |
+| 2026-11-06 | 25147.408 s (build 26462009, 1-run official full stats; request 371). | Paid resources to upgrade Mining 8 to shorten endgame digging | [20261106_v03_419m07.408s_05774719.py](history/20261106_v03_419m07.408s_05774719.py) |
+| 2026-11-06 | 22699.482 s (build 26462009, 1-run official full stats; request 391). | Invested earlier in coal/iron yield and reused minesweeper state | [20261106_v04_378m19.482s_34edeb18.py](history/20261106_v04_378m19.482s_34edeb18.py) |
+| 2026-11-06 | 22108.401 s (build 26462009, 1-run official full stats; request 394). | Used public quartz distance localization with full prospecting cost accounted | [20261106_v05_368m28.401s_95e81154.py](history/20261106_v05_368m28.401s_95e81154.py) |
+| 2026-11-07 | 18140.125 s (build 26462009, 1-run official full stats; request 401). | Reduced iron excavation via paid prospecting | [20261107_v06_302m20.125s_f9c155a2.py](history/20261107_v06_302m20.125s_f9c155a2.py) |
+| 2026-11-07 | 16670.354 s (build 26462009, 1-run official full stats; request 404). | Cleared minesweeper cover layers on demand | [20261107_v07_277m50.354s_5167e0ae.py](history/20261107_v07_277m50.354s_5167e0ae.py) |
+| 2026-11-07 | 15440.645 s (build 26462009, 1-run official full stats; request 411). | Upgraded Coal 3 after large field and Mining 5 | [20261107_v08_257m20.645s_20d5421c.py](history/20261107_v08_257m20.645s_20d5421c.py) |
+| 2026-11-07 | 15255.250 s (build 26462009, 1-run official full stats; request 415). | Upgraded Rice 5 using pre-mined inventory | [20261107_v09_254m15.250s_9d317937.py](history/20261107_v09_254m15.250s_9d317937.py) |
+| 2026-11-07 | 13559.391 s (build 26462009, 1-run official full stats; request 418). | Respawned after finishing initial coal batch | [20261107_v10_225m59.391s_b4d62610.py](history/20261107_v10_225m59.391s_b4d62610.py) |
+| 2026-11-08 | 11912.122 s (local native-target 3-seed mean; power & incremental minesweeper version not live-verified). | Ported efficient underground feature/board structures and recorded sim evidence | [20261108_v11_198m32.122s_feca66ac.py](history/20261108_v11_198m32.122s_feca66ac.py) |
+| 2026-11-10 | 11067.625 s (local native-target 3-seed mean; Expand5-after-Dynamite3 version not live-verified). | Pulled Expand 5 earlier into underground reset endgame | [20261110_v12_184m27.625s_59c3edc1.py](history/20261110_v12_184m27.625s_59c3edc1.py) |
+| 2026-11-11 | 54:39.570 (2026-11-11 official 3 full runs, request 497); C# native-target 3-seed mean 3390.747 s. | Compressed underground reset under one hour | [20261111_v13_54m39.570s_05212f0a.py](history/20261111_v13_54m39.570s_05212f0a.py) |
+| 2026-11-11 | Not obtained; C# native-target 3-seed mean 3182.025 s (2026-11-11, not live-verified). | Adjusted maze funding and mineral investment paths across both resets | [20261111_v14_53m02.025s_8ec59b43.py](history/20261111_v14_53m02.025s_8ec59b43.py) |
+| 2026-11-12 | Not obtained; C# native-target 3-seed mean 3067.141 s (2026-11-12, not live-verified). | Retained polyculture zones by raw-material orders | [20261112_v15_51m07.141s_425a5024.py](history/20261112_v15_51m07.141s_425a5024.py) |
+| 2026-11-12 | Not obtained; C# native-target 3-seed mean 3006.673 s (2026-11-12, not live-verified). | Ported persistent harvesting and partition reuse for reset boards | [20261112_v16_50m06.673s_5f25fe9a.py](history/20261112_v16_50m06.673s_5f25fe9a.py) |
+| 2026-11-16 | Pre-change 7200 s session 3-run mean 2991.607495 s (not new live-game) | Froze old fixed prefix as common baseline for video mixed-planting & pathing | [Old fixed prefix](history/20261116_v17_sim_49m51.607s_3973de2.py) |
+| 2026-11-17 | Video mixed-planting original 3-run mean 2724.105314 s; 7-run 2739.852639 s, failed on added seed8, 21-run mean invalid | Frozen baseline for small-maze gold-funding change, preserving failure scope | [`8e6be61` production source](history/20261117_v18_sim_45m24.105s_8e6be61.py) |
+| 2026-11-17 | Live 43:21.273 (#4); local seed1..21 mean 43:41.735; 2026-11-21 random retest 19/20 failed (seed=1438323200) | 4-drone independent small-maze gold funding; still had `empty>=8` & `ur_d_open_ground` race | [`4ee5f51` production source](history/20261117_v19_sim_43m41.735s_4ee5f51.py) |
+| 2026-11-25 | Live 36:43.926 (#4, 4 runs, request 575), random sim 36:31.994 (12 runs) | Continuous deep-probe minesweeper, stump-retaining watered bamboo, and 4-drone mining | [Release `5b9ac6d`](history/20261125_v20_sim_36m31.994s_5b9ac6d.py) |
+| 2026-12-04 | Random sim 32:12.358 (12/12), seeds 1–6 paired savings 172.128 s | Ported `u9g@fa01a2a` surface production & 4-drone gold funding into underground tech chain | [Release `72793f4`](history/20261204_v21_sim_32m12.358s_72793f4.py) |
+| 2026-12-05 | Random sim 31:27.252 (12/12), seeds 1–4 paired savings 28.973 s | Same-shaft quartz re-mining; hardness- and layer-aware blast descent | [Release `e2dba82`](history/20261205_v22_sim_31m27.252s_e2dba82.py) |
+| 2026-12-06 | Random sim 30:19.157 (12/12), seeds 1–4 paired savings 17.899 s | 8×8 8-drone purchase, dual-team mining, dynamic endgame partitioning by active drone count | [Current execution script](../../scripts/lb_fastest_underground_reset.py) |
+| 2026-12-13 | Live 30:09.286 (#3, 4 runs, request 631) | Live-game verification completed for 8-drone opening and dual-team mining build | [Current execution script](../../scripts/lb_fastest_underground_reset.py) |
 
-### 2026-11-25 新增淘汰与对照记录
+### 2026-11-25 Additional Eliminations and Comparisons
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 重建依据 |
+| Attempted Approach | Live / Sim Performance | Reason & Scope | Rebuild Basis |
 | --- | --- | --- | --- |
-| 跳过 `Ore_Boost 1`（`ur_v3b`） | seed1..6 均 `36:28.018`（比保留 `Ore_Boost 1` 的 `35:27.359` 慢 **+60.7s**，6/6 更慢） | `Ore_Boost 1` 对后续 400+ 石英与铁矿提速远超自身成本，保留并前移至 `Quartz 3` 前 | `.codex/tests/reset/build_ur_v3.py` |
-| 4 机分 2 列带各自 `prospect_iron()`（`ur_v1`） | 400 铁耗 ~147s 且反复重采 96 煤；4 机全沟网（`trench48/64`）耗 142s/192s | 窄带内勘探越界浪费煤；改为主机勘探+命中后 4 机掘相邻柱仅 **51.7s** | `.codex/tests/reset/probe_iron.py` |
-| 连续扫雷不限单次跨层上限（`covers < 700`，`ur_v2`） vs 全局短上限（`covers < 256`，`ur_v3a`） | `covers < 700` 遇 678 层空洞耗时 ~100s；`covers < 256` 频繁清掉 `-430` 深层 | 改为浅层 `224` / 深层（`z <= -250`）`420` 自适应上限（`ur_v4` seed1..6 `35:10.521`） | `.codex/tests/reset/build_ur_v4.py` |
+| Skip `Ore_Boost 1` (`ur_v3b`) | seed1..6 mean `36:28.018` (**+60.7s** slower than keeping `Ore_Boost 1` at `35:27.359`, 6/6 slower) | `Ore_Boost 1` speedup on subsequent 400+ Quartz and Iron vastly outweighs its cost; retained and moved before `Quartz 3` | `.codex/tests/reset/build_ur_v3.py` |
+| 4 drones each calling `prospect_iron()` in 2-column strips (`ur_v1`) | 400 Iron took ~147s with repeated 96-coal re-mining; 4-drone full trench grids (`trench48/64`) took 142s/192s | Narrow-strip prospecting went out of bounds and wasted coal; host prospecting + 4-drone adjacent-column digging took only **51.7s** | `.codex/tests/reset/probe_iron.py` |
+| Unbounded per-step layer span (`covers < 700`, `ur_v2`) vs. global short cap (`covers < 256`, `ur_v3a`) | `covers < 700` spent ~100s on a 678-layer void; `covers < 256` frequently cleared `-430` deep strata | Switched to adaptive cap: shallow `224` / deep (`z <= -250`) `420` (`ur_v4` seed1..6 `35:10.521`) | `.codex/tests/reset/build_ur_v4.py` |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 8×8 八机版从地下交接到首菇平均 528.545 秒，四机版为 705.173 秒。下一轮优先缩短四机到八机的筹金与供电成本，并单独拆查 D4 至 20,000 炸药的 258.148 秒。十六机路线须覆盖 63.470 秒的增购时间，再比较完整下游收益。
+- From underground handoff to first mushroom, the 8×8 8-drone version averages 528.545 s vs. 705.173 s for the 4-drone version. Next round should prioritize cutting the gold-funding and power cost from 4 drones to 8 drones, and separately dissect the 258.148 s spent from D4 to 20,000 Dynamite. Any 16-drone route must first cover the 63.470 s upgrade cost before comparing full downstream gains.

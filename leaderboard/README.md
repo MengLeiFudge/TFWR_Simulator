@@ -1,177 +1,179 @@
-# 排行榜策略与研究记录
+# Leaderboard Strategies and Research Notes
 
-本目录保存[排行榜脚本](scripts/README.md)、[按榜研究](research/README.md)和[进度总表](leaderboard_progress.md)。策略结论写回对应 `research/<lb_xxx>/README.md`，旧正式版和有保留价值的候选归同榜 `history/`。
+English | [简体中文](README.zh-CN.md)
 
-## 排行榜状态汇报
+This directory holds [leaderboard scripts](scripts/README.md), [per-leaderboard research](research/README.md), and the [progress summary table](leaderboard_progress.md). Strategy conclusions are written back to the corresponding `research/<lb_xxx>/README.md`, while older official versions and candidates worth keeping are archived under that leaderboard's `history/` directory.
 
-用户询问排行榜时，回复与[进度总表](leaderboard_progress.md)统一使用六列，顺序固定（各榜策略与下一步点击榜名见对应单榜 `README.md`）：
+## Leaderboard Status Reporting
 
-| 排行榜 | 实机 | 模拟 | #1 | #3 | #10 |
+Whenever the user asks about leaderboards, both chat replies and the [progress summary table](leaderboard_progress.md) use a fixed six-column layout in the exact order below (click a leaderboard name to view its strategy and next steps in its dedicated `README.md`):
+
+| Leaderboard | In-Game | Simulated | #1 | #3 | #10 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 榜名及单／多机 | 账号最高时间（#排名） | 已有最好有效模拟 | 公开第一名时间（差距%） | 公开第三名时间（差距%） | 公开第十名时间（差距%） |
+| Name & single/multi-drone | Account best time (#rank) | Best valid simulation | Public #1 time (gap %) | Public #3 time (gap %) | Public #10 time (gap %) |
 
-- #1、#3、#10取对应公开排名；不足3人或10人时，相关列显示末名时间、差距及排名，例如`9:10.000（+50.0%）（#8，末名）`，百分比按该末名时间计算。空榜或缺失数据写“未取得”。所有榜以#1为目标，#3、#10与前排分布用于判断可实现水平。
-- “实机”只指当前账号在该公开榜上的历史最高记录，并附排名。本机最近完整统计、最好单轮、短筛和缓存估位另记，不能代填账号记录。确认无记录写“未上榜”，查询失败且无可用旧值写“未核实”。
-- “模拟”取榜单初始条件和默认游戏随机下的固定轮数／墙钟封顶抽样完整轮次均值（快榜 30–100 轮、慢榜 12–20 轮、单次墙钟 ≤ 60–120s，0 失败 / 0 警告）；新版是否提速以同条件固定 seed 配对为主判据（高方差榜加独立留出 seed 块），单 seed 单轮只作方向筛选。记录轮数、随机模式、均值、标准差、标准误和逐轮明细，原始报告留在 `.codex/`。任一轮失败或未完成目标时，本次抽样无正式均值。历史成绩保留原口径，到该榜取得新抽样后更新。短程预估与批量机制的效率对照见[脚本验证](../docs/script-validation.md)。
-- 基准时间取有效实机、有效模拟中较快者；仅有一种有效时间时用该值。#1、#3、#10时间后各附`(基准时间 / 该名次时间 - 1) × 100%`，保留一位小数与正负号，正数表示我们更慢，负数表示我们更快。例如基准150秒、#1为100秒，显示`1:40.000（+50.0%）`；基准50秒、#1为100秒，则显示`1:40.000（-50.0%）`。两种有效时间均缺失时只显示公开时间。总表排序按相对#1的差距降序排列（重置榜排在各表末尾）。
-- 时间显示为累计分钟、秒和毫秒，比例用原始精度计算。
-- 榜单事实、账号状态及各自查询时间归[公开缓存](leaderboard_cache.json)；逐榜来源、日期和刷新失败信息归[公开快照](status_snapshot.md)。离线重建保留原抓取时间，表格单元格不重复添加“历史缓存”；使用旧缓存时在来源说明其时效。
+- `#1`, `#3`, and `#10` show the corresponding public ranks. When fewer than 3 or 10 entries exist, the affected column shows the last-place time, gap, and rank—for example `9:10.000 (+50.0%) (#8, last)`—with the percentage computed against that last-place time. Empty leaderboards or missing data are marked `Unavailable`. Every leaderboard targets `#1`; `#3`, `#10`, and the top-rank distribution serve as benchmarks for achievable performance.
+- **In-Game** refers strictly to the current account's all-time best public record on that leaderboard, along with its rank. Recent local full-statistics runs, best single runs, short screens, and cache-estimated ranks are recorded separately and must never substitute for the account record. Confirmed absent records are marked `Unranked`; failed lookups without a usable prior value are marked `Unverified`.
+- **Simulated** uses the full-run mean from fixed-run / wall-clock-capped sampling under the leaderboard's starting conditions and default game randomness (30–100 runs for fast leaderboards, 12–20 runs for slow leaderboards, single-batch wall-clock ≤ 60–120s, 0 failures / 0 warnings). Whether a new version is faster is judged primarily by matched-condition fixed-seed pairing (with an independent holdout seed block for high-variance leaderboards); single-seed single runs are directional screens only. Record run count, RNG mode, mean, SD, SE, and per-run details, keeping raw reports in `.codex/`. If any run fails or misses the goal, the batch has no official mean. Historical results retain their original methodology until a fresh sample is collected for that leaderboard. See [Script Validation](../docs/script-validation.md) for short-window estimates and batch-mechanism efficiency comparisons.
+- The **baseline time** is the faster of valid In-Game and valid Simulated times (or whichever single valid time exists). Each `#1`, `#3`, and `#10` time is followed by `(baseline / rank_time - 1) × 100%` rounded to one decimal place with an explicit sign: positive means we are slower, negative means we are faster. For example, with baseline 150s and `#1` at 100s, display `1:40.000 (+50.0%)`; with baseline 50s and `#1` at 100s, display `1:40.000 (-50.0%)`. When both valid times are missing, show only the public time. The summary table is sorted in descending order of gap to `#1` (with reset leaderboards placed at the end of each table).
+- Times are displayed as cumulative minutes, seconds, and milliseconds; percentages are calculated at full raw precision.
+- Leaderboard facts, account status, and individual query timestamps live in the [public cache](leaderboard_cache.json); per-leaderboard sources, dates, and refresh errors live in the [public snapshot](status_snapshot.md). Offline rebuilds preserve original fetch timestamps without repeating "cached" labels in table cells; note staleness in the source section when relying on older cache data.
 
-单榜研究只刷新该榜；用户查询全榜时刷新全部30榜，默认前100名。修改本地结果后，更新`leaderboard_progress.json`并运行：
+Single-leaderboard research refreshes only that leaderboard; full-leaderboard queries refresh all 30 leaderboards (top 100 by default). After updating local results, update `leaderboard_progress.json` and run:
 
 ```bash
 python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_maze
 python3 game_mcp/tools/refresh_leaderboard_cache.py --offline
 ```
 
-工具生成进度总表、公开快照和[人工总览面板](scripts/lb_start.py)。参数和代理设置见[排行榜缓存](../game_mcp/README.md#排行榜缓存)。阶段顺序见[三阶段计划](strategy_review.md#三阶段计划)。
+This regenerates the progress summary table, public snapshot, and [manual overview launcher](scripts/lb_start.py). See [Leaderboard Cache](../game_mcp/README.md#leaderboard-cache) for flags and proxy settings, and [Three-Phase Plan](strategy_review.md#三阶段计划) for phase ordering.
 
-## 共用打榜注意事项
+## Strategy Selection and Elimination
 
-### 策略选择与淘汰
+Whenever starting a leaderboard, receiving an optimization idea, or seeing results insufficient to justify further investment, first answer: *why pursue this direction, what other directions exist, and what are the expected gain and confidence?* Record this assessment in the leaderboard's page. Broadening the search means boldly proposing alternative hypotheses from first-principles premises first, then checking mechanics and costs; the current script's flow, layout, and drone assignment do not automatically represent game constraints. User-specified changes that are mechanically feasible must receive a minimal candidate and local comparison rather than being skipped because the gain seems small or the route still needs work.
 
-每次开始一个榜、收到优化方向或结果不足以支持继续投入时，先回答“为什么做这个方向、还有哪些方向、预计收益和置信度如何”，将判断写入对应单榜页。拓宽方向须从最基础的前提出发大胆提出替代假设，先列出来，再核对机制与成本；现有脚本的流程、布局和分工不自动成为游戏限制。用户明确指定且机制可行的改动须完成最小候选与本地对照，不以收益小或仍需找路线为由跳过。
+1. First distinguish rules proven by game source code or controlled comparison, unverified mechanic hypotheses, and arrangements chosen solely for convenience in the current code. Any hard constraint that rules out an entire class of approaches must cite evidence and scope; insufficiently proven claims stay marked as unverified and must not be carried forward as established facts.
+2. Propose alternative premises row by row from the table below, then distinguish algorithms by maintained state, allowed transformations, and recovery conditions. Similar names, sharing a data structure, or testing one representative do not prove a category has been covered.
 
-1. 先区分已由游戏源码／对照证实的规则、尚未验证的机制判断、仅为当前代码方便而采用的安排。会排除整类方向的硬限制必须附证据与适用场景；证据不足保留为待验证，不能写成确定事实继续沿用。
-2. 从下表逐项提出替代前提，再按维护的状态、允许的变形和恢复条件区分算法。名称相似、用过同种数据结构或试过一个代表，都不能证明已经覆盖。
-
-| 基础前提 | 必须主动比较的问题 |
+| Core Premise | Questions to Actively Compare |
 | --- | --- |
-| 世界和地形 | 必须clear重生吗，能否保留进度继续下探？必须当前地图大小吗，能否多个独立小任务？ |
-| 布局与生产准备 | 必须种满吗，能否少种换短闭环？必须全部筛选／准备完才生产吗，能否先兑现已有产出？支撑能否全图静态共享？ |
-| 机器分工 | 必须所有机器协作同一任务吗，能否各做独立任务？单机阶段的其他机器能否准备后续资源？ |
-| 定位和信息 | 必须全扫吗，能否先勘探、少量采样或利用已有几何？需要重复测量吗，旧信息何时失效？ |
-| 阶段与同步 | 必须沿用当前阶段顺序或实体信号屏障吗，能否用统一时钟、限制每档负载、增量推进或重叠成熟？ |
-| 资源和结算 | 必须取得当前数量、买当前科技、跑当前批次吗？混合获取、副产物、按缺口收尾与提前投资能否降低总成本？ |
+| World & Terrain | Must we `clear()` and respawn, or can we preserve progress and dig deeper? Must we use the current map size, or can we run multiple independent smaller tasks? |
+| Layout & Production Prep | Must we plant the whole field, or can fewer tiles yield a tighter loop? Must all filtering/prep finish before production, or can we cash out early output? Can companion supports be statically shared across the map? |
+| Drone Assignment | Must all drones collaborate on one task, or can each run independent tasks? During single-drone phases, can other drones prepare downstream resources? |
+| Localization & Information | Must we scan the entire map, or can we prospect, sample lightly, or exploit existing geometry? Must measurements be repeated, and when does old information go stale? |
+| Phases & Synchronization | Must we keep the current phase order or physical signal barriers, or can we use a unified clock, cap per-tier load, advance incrementally, or overlap growth? |
+| Resources & Settlement | Must we gather the current amount, buy the current tech, or run the current batch? Can mixed gathering, byproducts, deficit-targeted tail closure, and earlier investments reduce total cost? |
 
-3. 核对替代前提。与已证实规则冲突立即淘汰并注明依据，不为已知不可能者编写探针；未知前提用最小、有预算的对照判断。机制不可行、实现错误、耗时过高分别记录。对可行方向先做闭式或近似预算，包含初始化、定位、供料、移动、成熟、同步和结算；标明距当前#1差距、收益置信度及依据、最小验证和停止条件，再选少量代表深入。
-4. 每个已列方向记录“待验证／机制否定／已对照／已采用”及实际下一步；待验证者给出本轮要验证的代表或暂缓理由。写入“下一步”不算已尝试，检查时须能找到对应候选、报告或机制否定证据。较好时间仍超过2×#1时优先重列主机制，不在旧框架无界调参；用户指定细化当前算法时仍采用每个有效改善。
-5. 失败只排除实际验证的前提、布局、路径、状态表示和调度组合。换前提或组合后重新算完整费用，不把单项负例扩展为整类方向无效，也不把独立提速相加。已证实更慢的相同组合不原样重试；尚未覆盖的组合不能标为已关闭。
-6. 阶段无进展时复查上表、旧结论的证据和未验证方向，必要时读外部源码、依赖及策略演进记录，保存来源、版本、许可和已读范围。不能只按文件名或作者成绩判断算法，也不能等用户给出具体构造后才检查基础前提。策略稳定后再按实际费用做机械优化；选择依据或通用方法变化时立即更新正式文档，草稿只保留进行中状态和引用。
+3. Audit each alternative premise. Eliminate any premise that conflicts with proven rules immediately with its basis, without writing probes for known impossibilities; evaluate unknown premises with minimal, budgeted comparisons. Record mechanical infeasibility, implementation bugs, and excessive runtime separately. For viable directions, write a closed-form or approximate budget covering initialization, localization, supply, movement, growth, synchronization, and settlement; note the gap to `#1`, confidence and rationale, minimal test, and stop condition before diving into a small set of representatives.
+4. For every listed direction, track its status (`Unverified / Mechanically Refuted / Compared / Adopted`) and actual next step; unverified items must state the representative to test this round or the reason for deferral. Writing something into "Next Steps" does not count as trying it—audits must find a matching candidate, report, or mechanical refutation. When the best time still exceeds `2×#1`, prioritize re-evaluating the main mechanism rather than open-ended tuning inside the old framework; when the user asks to refine the current algorithm, adopt every validated improvement.
+5. A failure eliminates only the actually tested combination of premises, layout, path, state representation, and schedule. Recompute full costs after changing premises or combinations; never extrapolate a single negative result to an entire class, and never blindly sum independent speedups. Do not retry identical proven-slower combinations unchanged, and never mark untested combinations as closed.
+6. When a phase stalls, revisit the table above, the evidence behind old conclusions, and unverified directions. Read external source code, dependencies, and strategy evolution logs when needed, preserving source, revision, license, and read scope. Never judge an algorithm solely by filename or author score, and do not wait for the user to supply a concrete construction before questioning base premises. Perform mechanical cost optimizations only after the strategy stabilizes; update formal docs immediately when selection criteria or shared methods change, keeping drafts strictly for in-progress state and references.
 
-已核实的具体遗漏与纠正见[六类经验](github_strategy_research.md#从基础前提拓宽的经验)。
+Verified omissions and corrections are documented in [Six Categories of Lessons](github_strategy_research.md#从基础前提拓宽的经验).
 
-### 重置榜的科技路线计价
+## Reset Leaderboard Tech-Path Costing
 
-两项快速重置均以“从零到实际解锁排行榜的总时间”为唯一目标，先按资源速率比较科技路线，再写完整脚本。由最终付款倒推生产方式、真实API要求和最低资源，必要前置与可选投资分列；科技树UI父连线及普通Reset前缀不是地下Reset的必经链。现行脚本的订单与分段不限制规划范围。
+Both Fastest Reset leaderboards share a single objective: **total time from zero to actually unlocking `Unlocks.Leaderboard`**. Compare tech paths by resource rate first before writing full scripts. Work backward from the final payment to derive production methods, real API requirements, and minimum resources, separating mandatory prerequisites from optional investments; tech-tree UI parent links and the standard Reset prefix are not mandatory chains for Underground Reset. Existing script orders and staging do not constrain the planning space.
 
-1. 建立按时间排列的资源账，包含最终付款、必要解锁、可选升级、种子／勘探消耗、阶段库存和终点余额。`unlock`可不检查UI父项，但附加条件仍须满足。前期种植看随后数笔需求及种子周转，不能只满足当前一笔升级再重新筹下一笔。
-2. 先检查改变后续全程速率的决策：首次供电、速度、各级伴生、机器数、地图和主作物产量。只要不依赖某项升级，供电就须与该升级交换顺序比较；不能把树／草增产默认当成向日葵的必要前置。在供电成本相同、A/B为可加速工作的粗算中，`A+B+C`与`C+(A+B)/2`直接比较，再扣新增供电筹资和耗电。天然成熟等待等不随动作翻倍的部分单列，不因此跳过第一轮粗算。
-3. 每个可购买伴生等级都比较筹骨投资与之后草、树、胡萝卜、Weird等实际受益需求，包含何时购买和可提前支付的后续科技。一个Poly2负例不能成为整轮固定Poly1的依据；升高伴生后的生产率也必须用于重算其他投资，不能只在旧路线中插入一次购买。
-4. 混合获取同时检查副产物和成熟等待重叠。记录联合净产量、科技、机器数和可用时点；按后续需求比例种植长周期作物，等待时在少量短周期格收草、补种或筹其他资源，比较全田巡回与局部短闭环。后续缺口扣实际副产物，删除生产也扣其副产物；不重复计算时间，不把末段库存倒用到前期。水肥自动积累、感染联产同样入账。
-5. 粗算必须覆盖改变相互回报的组合。普通Reset至少列现行8机/C2/D4、16机/C3/D5及高阶伴生下的代表，注明购买时点；地下Reset按自己的终点选机器数、地图、采矿／作物等级。先用8→16机的可并行部分约减半、C2→C3的同量仙人掌生产约减半做低成本筛选，再校正派工、成熟和串行项。所有新增科技均按候选当时的新速率筹资，不能用旧速率算投资、用新速率算收益。迁入新的生产／筹金模块时，保留“只换模块、原机数与地图不变”的对照，再比较增机、扩田与购买时点；生产模块改变后须重算机数的回本，避免昂贵投资掩盖模块本身的收益。
-6. 明显余量同时比较“少采省多少”和“提前／推迟投入升级省多少”，再比较组合。不为清零买无法回本的科技；整批零头、自动积累和有用副产物须说明。独立串行资源用`缺口 / 当前净速率`估算；混采使用联合约束，可并行阶段算依赖关键路径，另计切换。升级比较新增筹资与剩余需求的`Σ需求 × (1/旧速率 − 1/新速率)`，倍率只作用于实际受影响部分；计入耗电动作和缺水肥等待。
-7. 写候选前留下少量路线的成本表：科技等级与购买时点、分段速率／倍率、剩余需求、新增投资、混采与等待重叠、预估总时间、主要不确定项、保留／排除理由。缺少组合写“未粗算”，不能写成已淘汰；没有这张表，不能声称完成了路线筛选。粗算的用途是快速暴露大收益组合，不要求先写完整脚本或跑模拟。
-8. 对粗算保留的少量代表，用相同初始条件和预先选择的seed集配对模拟，记录科技、阶段库存和真实结算。新seed加入后按共同较大样本重比，不删失败seed报均值，不拼接阶段节省当整轮成绩。精确模拟负责检验粗算与实现，不能替代前面的策略枚举和计价。
-9. 比较路线时同时看已解锁能力、支付后的库存、正在生长的作物、可用工人和后续支出。仅有解锁列表时，时刻差只能指出哪里需要查，不能判断谁的生产更快、剩余资源有多少或断言瓶颈。把另一条路线的库存标为未知，不用本机另一个版本的库存或时差代替。
-   用户给出完整时间线要求复刻时，从原清单逐项建立独立采购路线；同秒购买保留顺序，不漏买、不加买，不按时间戳空等。用成熟工序生产可以，但不能接回旧版采购或用旧路线的小改进代替复刻。逐笔核实种费、付款、结余与实际解锁，最后以从零解锁排行榜的整轮时间判定；顺序一致、局部更早、超过旧版和达到参考终点是四件不同的事。
-10. 最终从零筹资并实际付款，复查漏账和余额。所有路线仍远离榜首时重新检查资源来源、升级顺序与可用机制。两榜的当前账目、已覆盖范围和淘汰组合分别归[普通Reset](research/lb_fastest_reset/README.md)和[地下Reset](research/lb_fastest_underground_reset/README.md)；单项负例只排除所测等级、顺序和生产条件。
+1. Build a time-ordered resource ledger covering the final payment, required unlocks, optional upgrades, seed/prospecting costs, stage inventories, and terminal leftovers. `unlock` does not necessarily enforce UI parent prerequisites, though additional conditions still apply. Early planting must look ahead across several upcoming purchases and seed turnover rather than farming strictly for the next single upgrade.
+2. First evaluate decisions that change downstream rates across the entire run: first power, speed, each polyculture tier, drone count, map size, and primary crop yields. Whenever an upgrade is not a prerequisite for power, compare swapping its order with power; do not treat tree/grass yield upgrades as default prerequisites for sunflowers. In a first-pass estimate where power cost is fixed and A/B are speedable work, compare `A + B + C` directly against `C + (A + B) / 2`, then deduct added power-funding and consumption costs. Separate work that does not halve with action speed (such as natural growth waiting), without using it to skip the first-pass comparison.
+3. For every purchasable Polyculture tier, compare the bone-farming investment against all downstream grass, wood, carrot, and Weird Substance demand that benefits—including purchase timing and downstream techs that can be unlocked earlier. A single negative Poly2 result cannot justify locking Poly1 for the entire run; post-upgrade production rates must also feed back into re-costing other investments rather than merely splicing one purchase into the old path.
+4. For mixed farming, evaluate byproducts and growth-wait overlap together. Record joint net yields, tech levels, drone count, and availability timestamps; plant long-cycle crops in proportion to upcoming demand, and during waits harvest grass, replant, or farm other resources on a small short-cycle subset, comparing full-field sweeps against local tight loops. Subtract actual byproducts from downstream deficits, and remove those byproducts if the producing step is deleted; do not double-count time or borrow late-game inventory backward into early stages. Account for passive water/fertilizer accumulation and infection co-production as well.
+5. Rough costing must cover combinations that alter mutual returns. Standard Reset should list at least representatives for the legacy 8-drone/C2/D4, 16-drone/C3/D5, and higher-Polyculture setups with purchase timings; Underground Reset chooses drone count, map size, and mining/crop levels from its own endgame. Use low-cost first-order scaling—e.g. 8→16 drones roughly halving parallelizable work, C2→C3 roughly halving equal-volume cactus work—to screen candidates, then refine dispatch, growth, and serial terms. Fund every added tech at the candidate's own new production rate rather than costing investments at old rates and returns at new rates. When porting a new production/gold module, keep a "module-swap only, same drone count and map size" control before comparing extra drones, expansions, and purchase timings; recompute drone payback whenever production modules change so expensive investments do not mask module gains.
+6. Whenever obvious leftovers appear, compare both "how much is saved by farming less" and "how much is saved by shifting upgrades earlier/later", then compare combinations. Never buy unprofitable techs merely to zero out leftovers; explain whole-batch remainders, passive accumulation, and useful byproducts. Estimate independent serial resources with `deficit / current_net_rate`; use joint constraints for mixed farming, critical-path dependencies for parallel phases, and separate transition costs. Evaluate upgrades by comparing added funding time against `Σ demand × (1/old_rate − 1/new_rate)` over remaining demand, applying multipliers only to affected work while accounting for power-draining actions and water/fertilizer waits.
+7. Before writing a candidate, produce a compact cost table across a few routes: tech levels and purchase timings, per-stage rates/multipliers, remaining demand, added investments, mixed-farming/wait overlap, estimated total time, major uncertainties, and keep/reject reasons. Mark uncovered combinations as `Not Estimated` rather than eliminated; without this table, route screening is not complete. Rough costing exists to rapidly surface high-gain combinations without first writing full scripts or running simulations.
+8. For the few representatives retained after costing, run paired simulations under identical starting conditions and a pre-selected seed set, logging techs, stage inventories, and real settlements. When adding new seeds, re-compare on the common larger sample; never drop failed seeds from reported means, and never stitch per-stage savings into a claimed full-run score. Exact simulation verifies rough costing and implementation—it does not replace upstream strategy enumeration and costing.
+9. When comparing routes, inspect unlocked capabilities, post-payment inventories, growing crops, available workers, and upcoming expenses simultaneously. With only an unlock timeline, timestamp gaps show *where* to investigate—not whose production is faster, how much stock remains, or where the true bottleneck lies. Mark the other route's inventory as unknown rather than substituting stock or deltas from another local version.
+   When the user provides a full timeline to replicate, build an independent purchase route item by item from that list—preserving same-second order, neither omitting nor adding purchases, and never idling to match timestamps. Mature production subroutines may be reused, but do not fall back to legacy purchases or treat small tweaks on an old route as replication. Verify seed costs, payments, balances, and actual unlocks item by item, and judge by total time from zero to unlocking `Leaderboard`: matching order, earlier local splits, beating the old version, and matching the reference finish are four distinct outcomes.
+10. Finally, fund everything from zero, execute actual payments, and audit for missing costs and leftover balances. If all routes still trail `#1` significantly, re-examine resource sources, upgrade ordering, and available mechanics. Current ledgers, covered scope, and eliminated combinations live in [Standard Reset](research/lb_fastest_reset/README.md) and [Underground Reset](research/lb_fastest_underground_reset/README.md); a single negative example excludes only its tested levels, order, and production conditions.
 
-分析重置录屏时，阶段目标和升级时间之外，必须记录实际种植与移动：按地图阶段画格子布局，标出作物／留空位置、收补顺序、环绕方向、短闭环、回访时机及布局切换条件。先用连续相邻帧确认一段完整巡回，再写最小复现候选；只改科技顺序、沿用自己的生产路径，不能称为复现视频。画面已能确认的可行操作直接照做并本地比较，不要求先发明另一种算法；看不清的操作明确标注并补看，不能用旧脚本填补后宣称已经验证。
+When analyzing a reset video recording, in addition to phase goals and upgrade timestamps, record actual planting and movement: map out tile layouts per map stage, marking crops/empty tiles, harvest-replant order, wrap-around direction, tight loops, revisit timing, and layout-switch conditions. Verify a full tour from consecutive adjacent frames before writing a minimal reproduction candidate; changing only tech order while reusing your own production paths is not video reproduction. Replicate visibly confirmed feasible actions directly for local comparison without inventing a new algorithm first; explicitly flag unclear frames and inspect closer rather than backfilling from an old script and claiming verification.
 
-### 固定效率闭环
+## Shared Leaderboard Guidelines
 
-所有游戏脚本先满足[语法、正确性、效率与替换要求](../docs/script-validation.md)。[资源生产脚本](../resource_farming/README.md)适配当前田边和机位，重置榜用原版初始条件。已有模型优先用[C#完整模拟器](../local_simulator/headless/README.md)；简化动作模型不计完整解释器费用，不能代替完整执行证据。当前模型覆盖、误差和未覆盖部分以[验收记录](../local_simulator/headless/validation.md)为准。
+### Fixed Efficiency Loop
 
-- 以当前#1反推核心预算：伴生有效收获周期与重抽／支撑、恐龙move/apple、仙人掌move/swap/measure、迷宫节点与宝藏路径；初始化、成熟、同步和结算均计入。
-- 理论枚举先剪枝，探针保存在`.codex/`并设置规模、时间、动作上限及早停。预计超过60秒有进度，30秒无有效输出停止缩小输入。阶段日志用0t的`quick_print()`，`print()`约耗1游戏秒，参数计算仍计费。廉价写法见[解释器费用](interpreter_cost_notes.md)。
-- 策略基线正确稳定后，按[母版与固定代码生成](interpreter_cost_notes.md#母版与固定代码生成)检查源码实际费用，生成少量有依据的变体并同条件择优；有效微小收益也采用。已接入者只手改母版及规则，配方与当前最好产物一起入Git，临时A/B/C及回执留`.codex/`。
-- 有效改善先更新最快源码及单榜文档，组合后复验。存档覆盖另核对旧版、依赖、idle并备份；可用实际短程效率，不必等原目标完整结束，但批量机制须正常兑现。复制不授权游戏执行。
-- **实机准入仅限用户明确授权**：取消自动实机路径；未经用户明确指令不启动游戏或发起实机打榜（覆盖短筛、迁入复验与包装入口）。获授权执行实机前须已完成本地语法、正确性与同条件提速对照。
-- 获用户授权执行游戏内打榜时，游戏引擎本身要求攒满约7200游戏秒才结算完整统计，上传分数取该场全部轮次的均值，并要求本场结束时`finished=true`；两三轮的短样本即使每轮更快也不会改动公开记录，任何一轮失败还会让整场作废。正式上传须用`--max-leaderboard-runs 0`跑完一场完整统计并给足客户端等待预算`--total-timeout`，以`full_statistics=true`的会话记为游戏打榜时间。短筛只认真实`run=`，取消摘要可能含未完成轮。
-- 请求前部署；运行至同ID终态确认并回到idle期间冻结全部存档`.py`。运行中观察BepInEx日志，结束读`output.txt`并查Unity日志。连续30秒无模组日志停止诊断，快照心跳不证明产出。`--request-only`由调用者负责有界监测、停止和终态回收。
-- 首轮资源线性增长才可外推。比较目标时间用`estimated_total_game_seconds`，剩余时间是`eta_game_seconds`，墙钟ETA仅安排占用。恐龙、仙人掌等未结算批量不能据零库存判卡住，重置榜按阶段判断。
+All game scripts must first satisfy [syntax, correctness, efficiency, and replacement requirements](../docs/script-validation.md). [Resource farming scripts](../resource_farming/README.md) adapt to the current field size and drone cap, while reset leaderboards use vanilla starting conditions. Prefer the [full C# simulator](../local_simulator/headless/README.md) whenever a model exists; simplified action models omit full interpreter costs and cannot substitute for full-execution evidence. Refer to the [validation record](../local_simulator/headless/validation.md) for current simulator coverage, error margins, and uncovered mechanics.
 
-### 耗时构成与机制上限
+- Back-calculate core budgets from public `#1`: effective polyculture harvest cycle and reroll/support overhead, dinosaur moves/apple, cactus move/swap/measure, maze nodes and treasure paths—including initialization, growth, sync, and settlement.
+- Prune theoretical enumerations early; keep probes in `.codex/` with bounded scale, time, action caps, and early stopping. Emit progress if expected runtime exceeds 60s; stop and shrink inputs if 30s pass with no useful output. Use 0-tick `quick_print()` for stage logs (`print()` costs ~1 game-second, though argument evaluation is still billed). See [Interpreter Cost Notes](interpreter_cost_notes.md) for low-cost idioms.
+- Once the strategy baseline is correct and stable, audit actual source costs per [Master Sources and Fixed Code Generation](interpreter_cost_notes.md#母版与固定代码生成), generate a small set of principled variants, and pick the best under matched conditions—adopting even small verified gains. For codegen-integrated leaderboards, edit only the master source and rules; commit recipes alongside the current best output, keeping temporary A/B/C builds and receipts in `.codex/`.
+- Record verified improvements into the fastest source and single-leaderboard doc, then re-verify after combining changes. Before overwriting save files, check the prior version, dependencies, and `idle` state, and back up first; short-window efficiency is acceptable without waiting for full goal completion provided batch mechanics actually realize their payoff. Copying never authorizes launching the game.
+- **In-game execution requires explicit user authorization**: all automatic in-game paths are removed. Never launch the game or start an in-game leaderboard run without explicit user instruction (covering short screens, post-port verification, and wrapper entry points). Complete local syntax, correctness, and matched speedup verification before any authorized live run.
+- When running an authorized in-game leaderboard session, the game engine requires roughly 7,200 cumulative game-seconds to finalize full statistics; the uploaded score is the mean of all runs in that session and requires `finished=true` at session end. Two- or three-run short samples will never update public records even if each run is faster, and any single failed run invalidates the entire session. Official submissions must use `--max-leaderboard-runs 0` with adequate client wait budget (`--total-timeout`), recording sessions with `full_statistics=true` as the official game leaderboard time. Short screens only trust actual `run=` completions, as canceled summaries may include unfinished runs.
+- Deploy before submitting requests; freeze all `.py` files in the save from request submission until terminal confirmation and return to `idle`. Monitor BepInEx logs during execution, then read `output.txt` and check Unity logs afterward. Stop and diagnose if 30 consecutive seconds pass without new mod logs (snapshot heartbeats do not prove output). Callers using `--request-only` own bounded monitoring, stopping, and terminal collection.
+- Extrapolate first-run progress only when resource growth is linear. Compare target times via `estimated_total_game_seconds`, remaining game time via `eta_game_seconds`, and schedule occupancy via wall-clock ETA. Never judge unsettled batch tasks (dinosaurs, cactus, etc.) stuck from zero inventory; track reset leaderboards by stage.
 
-`--hot-spots`可按源码行和无人机拆分API tick与解释器tick。先用它判断脚本属于哪一类，再决定优化方向，不凭直觉换结构：
+### Time Breakdown and Mechanic Ceilings
 
-| 类别 | 观测判据（总tick／游戏秒） | 含义与可行手段 |
+`--hot-spots` breaks down API ticks and interpreter ticks by source line and drone. Always classify a script with it before choosing an optimization direction rather than refactoring on intuition:
+
+| Category | Observed Criterion (Total Ticks / Game-Second) | Meaning & Viable Levers |
 | --- | ---: | --- |
-| 动作／解释器受限 | 约1.5e5～1.95e5 | 游戏时钟被动作与解释器追满，用时近似正比于总tick；减move／use_item／dig次数和解释器节点直接省时 |
-| 机制等待受限 | 约6.1e3 | 脚本大多在等成熟、生长或动作计时，时钟按上限推进；压tick几乎无用，只能减少等待次数或提高单位时间产出 |
-| 混合 | 3e4～1.5e5 | 两类都占一定比例，先分别核算有效动作与等待再选方向 |
+| Action / Interpreter Bound | ~1.5e5–1.95e5 | The game clock is saturated by actions and interpreter execution; runtime is roughly proportional to total ticks. Reducing `move` / `use_item` / `dig` counts and interpreter nodes saves time directly. |
+| Mechanic-Wait Bound | ~6.1e3 | The script spends most of its time waiting on growth, maturity, or action timers while the clock advances at its ceiling; trimming ticks barely helps—reduce wait count or raise yield per unit time instead. |
+| Hybrid | 3e4–1.5e5 | Both components matter; account for effective actions and wait time separately before picking a direction. |
 
-2026-11-16 seed1单窗口实测分类：迷宫、干草、向日葵、稻米、竹子、胡萝卜、仙人掌、南瓜、蘑菇多机、石英矿在动作受限侧；恐龙、蘑菇单机、仙人掌单机、藏宝图、炸药单机、木头单机在机制等待侧；金字塔多机5.5e4、炸药多机3.4e4属混合。换结构后类别可能改变，优化前重新测。
+2026-11-16 seed-1 single-window measurements: Maze, Hay, Sunflowers, Rice, Bamboo, Carrots, Cactus, Pumpkins, multi-drone Mushrooms, and Ores are action-bound; Dinosaurs, single-drone Mushrooms, single-drone Cactus, Treasure Map, single-drone Dynamite, and single-drone Wood are mechanic-wait-bound; multi-drone Pyramids (5.5e4) and multi-drone Dynamite (3.4e4) are hybrid. Re-measure after structural changes since a rewrite can shift categories.
 
-### 已验证的产出机制
+### Verified Production Mechanics
 
-| 机制 | 事实（反编译源码与资产表） | 预算含义 |
+| Mechanic | Facts (Decompiled Source & Asset Tables) | Budget Implications |
 | --- | --- | --- |
-| 迷宫宝藏 | 每次收取`dropAmount(1)×mazeSize²×2^(mazes-1)`；`use_item(Weird_Substance,N)`要求`N`是`2^(mazes-1)`的倍数且`desired_size≥mazeSize`，支付200动作tick，新箱位置在宫内随机；同一箱`treasureFactor`上限301；每次搬迁按0.002概率拆掉内墙，越搬越通 | 目标9,863,168＝301×32,768，正好是32格迷宫一箱收满301次；宫数与边长决定“总收取次数×每箱路程” |
-| 蘑菇 | 一次push把同色蘑菇推到“正下方同类”的格子即合并，奖励`1<<(mushrooms-1)`（满级16）；要求目标格下方同类，不要求两侧对称 | 每对至少1次push(200t)加到位移动；单机当前属机制等待，多机属动作受限 |
-| 炸药 | 扫雷层在`farm_resources`榜的雷密度固定0.135；挖到安全格得`1×2^(dynamite-1)`，清层按层内内部雷数`num`给`num²×2^(dynamite-1)` | 单层收益由雷拓扑决定，不是挖得越多越好 |
-| 恐龙 | 一次完整循环骨量`(格子数-1)²×2^(dinosaurs-1)`，满盘33,488,928；循环不完整则该轮目标不成立 | 目标只认满盘，中途停下必须整盘重来 |
-| 仙人掌 | 一次收获拿走整个连通且有序的组件，产量`YF*s²`（`s`为组件格数，`YF=2^(cactus-1)*harvestFactor`）；有序只看相邻四格：西/南≤本格≤东/北，空格不约束 | 收益按链长平方增长，排序代价看单调段长度；稀疏连通链（谷-峰交替）比满盘二维排序便宜得多 |
-| 官方统计 | 累计约7200游戏秒才结算，上传该场各轮均值，本场最后一轮成功才生效 | 短样本不改变公开记录，失败轮令整场作废 |
+| Maze Treasure | Each harvest yields `dropAmount(1) × mazeSize² × 2^(mazes-1)`; `use_item(Weird_Substance, N)` requires `N` to be a multiple of `2^(mazes-1)` with `desired_size ≥ mazeSize`, costs 200 action ticks, and relocates the chest randomly inside the maze; a single chest's `treasureFactor` caps at 301; each relocation removes interior walls with probability 0.002, making the maze progressively more open. | Target `9,863,168 = 301 × 32,768` is exactly one 32×32 maze harvested 301 times; maze count and side length govern `total harvests × distance per chest`. |
+| Mushrooms | A single `push` that slides a mushroom onto a tile with a same-color mushroom directly underneath merges them, awarding `1 << (mushrooms - 1)` (16 at max level); requires a matching mushroom below the target tile, not bilateral symmetry. | Each pair costs at least 1 `push` (200t) plus positioning moves; single-drone is currently wait-bound, multi-drone is action-bound. |
+| Dynamite | Minesweeper layers in `farm_resources` leaderboards have a fixed mine density of 0.135; digging a safe tile yields `1 × 2^(dynamite-1)`, and clearing a layer awards `num² × 2^(dynamite-1)` where `num` is the number of interior mines in that layer. | Per-layer payoff is determined by mine topology—digging more tiles is not always better. |
+| Dinosaurs | One full loop yields `(tiles - 1)² × 2^(dinosaurs - 1)` bones (33,488,928 on a full board); an incomplete loop fails the run's target. | Only a full-board completion counts; stopping mid-run forces restarting the entire board. |
+| Cactus | One harvest collects the entire connected sorted component with yield `YF * s²` (`s` = component size, `YF = 2^(cactus-1) * harvestFactor`); sortedness checks only the 4 neighbors (`West/South ≤ tile ≤ East/North`), and empty tiles impose no constraint. | Yield scales quadratically with component size, while sorting cost depends on monotone run length; sparse connected chains (valley–peak alternating) are far cheaper than full 2D board sorting. |
+| Official Statistics | Settles only after ~7,200 cumulative game-seconds, uploads the session mean across all runs, and takes effect only if the final run succeeds. | Short samples never update public records; any failed run invalidates the whole session. |
 
-### 共用策略原则
+### Shared Strategy Principles
 
-伴生倍率按真实`Growable.YieldFactor`及`5 << polyculture_level`计算，收益扣种子、重抽、支撑、移动和等待。初始化／失败重抽与成熟生产收获分开计数，支撑须在兑现时仍匹配。跨区域请求只能按真实收获倍率计产，不因接受时匹配就记高倍。已存在的成熟失配及其策略取舍在单榜页明确保留，新方案不能默认为正确。
+Compute polyculture multipliers from real `Growable.YieldFactor` and `5 << polyculture_level`, deducting seeds, rerolls, supports, movement, and waiting. Count initialization/failed rerolls separately from mature production harvests; supports must still match at cash-out time. Cross-region requests count only at their real harvest multiplier—never credit high multipliers merely because they matched on acceptance. Preserve documented maturity-mismatch trade-offs on each leaderboard's page rather than assuming a new scheme is bug-free.
 
-无人机字典不共享；脚本API没有`get_drone_id`、`send`或`receive`。helper、物理邮箱或接力须证明写入归属、坐标传递、无阻塞和总吞吐；不能把反编译中未注册的方法体当作可用API。同机可以按支撑格与类型分批保持请求，多机还须处理唯一写者和真实种子资金。具体已失败布局查对应单榜表。
+Drones do not share dictionaries; the scripting API has no `get_drone_id`, `send`, or `receive`. Helpers, physical mailboxes, or relays must prove write ownership, coordinate transfer, deadlock freedom, and total throughput; never treat unregistered decompiled methods as usable APIs. A single drone can batch requests by support tile and crop type; multi-drone setups must also enforce single-writer ownership and real seed budgets. Consult each leaderboard's table for previously failed layouts.
 
-地图大小、环绕、生产密度与兑现结构需主动比较。区分200t动作和1t判断，少判断若带来更多误操作可能更慢。水、肥、支撑成熟、重种与规划均按完整收益收费。不得利用结算窗口重复收同一迷宫宝藏。
+Actively compare map size, wrap-around, planting density, and cash-out geometry. Distinguish 200t actions from 1t checks—fewer checks can be slower if they cause extra misactions. Charge water, fertilizer, support growth, replanting, and planning against full yield. Never exploit the settlement window to double-harvest the same maze treasure.
 
-### 机制推导与对照口径
+### Mechanic Derivation and Comparison Criteria
 
-1. **从源码不变量推出零移动观测。** 先找出状态何时改变，再用时钟与相邻格读取判断下一步。南瓜只会在成熟时变成枯苗。把播种时刻加上计入水分衰减的生长上界，用 `get_time()`（0t）与 `get_entity_type(dir)`（1t）沿原路径检查，确认成熟的活苗就地移出待查集合，确认枯苗才走过去补种。按实际动作和观测费用核算收益。
-2. **主机制变化后重做耦合预算。** 网格边长、遍历路径、水肥和同步屏障共同决定回访间隔。旧的 6×6 双趟布局中，某个水位或 8×8 布局单独更慢，只能说明旧组合的结果。换路径后重新比较一轮作业时间与生长窗口，再选少量单项与组合做消融。
-3. **将批量副作用折成整轮配额。** 先用 `计划波数 × 单波满额产量 − 目标产量` 算出可消耗的总余量，再按施肥感染、早收或截断的每次减产换算配额。按累计配额触发加速，核对实际产量足够在计划波数内结算，并计入备料、等待和失败重试。
-4. **优先离线编译策略。** 仅展开固定循环，通常只能省解释器指令，早期因此只有 4/30 榜形成生成配方。优先预生成几何路径、闭环步序和物理接缝，有限域标量槽和每格分派（低于 100,000 AST 节点），按需或按无人机延迟加载的表，以及由产量推导的配额表。比较含建表、作业和结算的整轮用时。见[配方与生成器接口](interpreter_cost_notes.md#配方与生成器接口)。
-5. **布局先过机制的接缝检查。** 把能跨区触发状态变化的最小形状列到离线检查里。南瓜的跨区方形必含一个跨区满 2×2，生成布局时先枚举这类接缝，再按各区 `单波净产量 ÷ 收割间隔` 求合计吞吐。仙人掌分区也应先检查相邻格的排序约束和交换归属；恐龙换回路前核对蛇身可达格与换向接缝。
-6. **迁移成熟回访前重算并发时间和共享库存。** 单机一圈的步数、含水条件和回头间隔迁到双机半区后都要重新测量。把可省的移动、最慢工人等待、被动补给与弃种／重试一起记账。快速重置遇到新增无人机或补电换序时，也按相同阶段和实际净库存比较前后吞吐。
-7. **参考外部源码固定走“先读懂写报告 → 有用直接照抄作本地基线 → 吸收思想继续优化”。** 拿到高质量外部实现时，先完整阅读并写出分析报告：拆透控制流、数据结构、几何/决策树/绕行策略、时间不变量与 AST 预算分配，**重点标注我们此前没想到的核心机制与工作流创新**（通用方法论及时合入本节或对应文档）。确认机制有效后，**不必从零重复造轮子，直接照抄/适配为本地强基线**（补齐入口、依赖与语法检查，经本机模拟器完整验收确认真实表现；无明确开源许可者严守仅本地使用、不对外 push 或公开发布的边界），再在其基础上吸收思想、排查短板并继续优化；禁止没搞懂结构差距就在旧骨架上盲目调参。
-8. **面对外部拆段用时与目标时间线，先从机制和数学反推必要结构再验证。** 拿到新的外部参考成绩或分段用时（如快速重置的各桶耗时）时，先逐段按游戏机制、资源吞吐速率、理论动作下限、可并行性与解锁边际回本推导出达成该时间必须具备的结构条件，确认每一个关键细节后再写最小实验验证结论；禁止在明显无法满足该数学下限的旧路线上反复做小幅试错。
-9. **研究铁律：上限前置、队头拆账、库存折价、样本分离、结构化结案。**（吸收自 `u9g/the-farmer-was-replaced` 四路源码审计）
-   - **上限神谕前置（Ceiling-Check-Before-Rewrite）**：任何超过 ~30 行的结构重写或宣告某方向“到达地板/封死”之前，必须交出一项最小闭式预算、离线模型或单机制反事实干预证据（如自由水、零轮询、零计算、全伴生命中），标明基线、窗口、游戏约束与现实可兑现部分；天花板已被生长/水/屏障锁死时直接切换方向。
-   - **多机先查挡住结算的队头最慢机（Head-of-Line, $E[\max_d T_d]$）**：仙人掌、南瓜、向日葵、金字塔等多机同步屏障榜不能只看全机总 tick，须保留 per-role 事件账，拆出“静态不均衡（$\max_d \mu_d - \bar\mu$）”“随机长尾抬升（$E[\max_d T_d] - \max_d \mu_d$）”与“实际结算延迟”，优先用 softmax / 经验最大值均衡负载、用离线静态分析去掉多余运行期锁/轮询（须附事件顺序与唯一写者证明），或用空闲机槽动态窃活削平尾段。
-   - **期末库存影子价格（`GIVE_AT` + `STOCK_PRICE`）**：对快速重置或分阶段任务做局部窗口筛选（如截至 `Megafarm 1`）时，必须同步记录起末检查点、库存、地图/机数与候选实际进入时刻，同时输出裸时间差与按整轮影子价格折算的库存校正值（涉及补给/供电悬崖须测正负剂量），最终由从零完整轮确认，禁止只比到达时刻奖励掏空库存的假赢家。
-   - **选候选与确认候选严格分离样本集**：先登记同 seed 配对、最小有效收益、预算与分层淘汰规则，报告均值差、SE/区间与失败轮；组合改动与调参筛选使用独立 seed 块，新鲜非 CRN 留出集与固定轮数默认随机抽样各自固化回执。
-   - **覆盖率驱动 AST 回收与可推翻的失败结案**：接近 100,000 AST 上限时，先按静态+动态覆盖率回收冷代码，但**低命中保护分支只有已证结构不可达或有明确替代行为与异常回放时才可删除**；每条失败结论必须保存基线、场景、seed 块、失败类别（未执行/挂起/局部假胜/噪声/确实更慢）及可推翻前提，严禁把某一种具体实现的成本写成游戏物理上限。
+1. **Derive zero-move observations from source invariants.** Identify exactly when state changes, then combine clocks with neighbor reads to decide the next step. Pumpkins turn dead only upon maturity: add the water-decay-adjusted growth upper bound to the planting timestamp, inspect along the existing path with `get_time()` (0t) and `get_entity_type(dir)` (1t), drop confirmed mature live pumpkins from the watch set in place, and walk over only to replant confirmed dead ones. Account for actual action and observation costs.
+2. **Redo coupled budgets after changing the core mechanism.** Grid side length, traversal path, water/fertilizer, and sync barriers jointly determine revisit intervals. A water level or 8×8 layout that ran slower inside an older 6×6 two-pass scheme only reflects that old combination. After changing the path, re-compare cycle work time against the growth window, then ablate a small set of individual and combined tweaks.
+3. **Convert batch side effects into whole-run quotas.** Compute total spendable slack via `planned_waves × full_wave_yield − target_yield`, then convert per-event yield losses from fertilizer infection, early harvests, or truncation into quotas. Trigger acceleration from cumulative quota budgets, verify actual yield clears the goal within the planned wave count, and bill prep, waits, and retries.
+4. **Prefer offline-compiled strategies.** Unrolling fixed loops alone usually saves only interpreter instructions, which is why only 4/30 leaderboards initially had codegen recipes. Prefer pre-generating geometric paths, closed-loop step sequences, physical seams, finite-domain scalar slots and per-tile dispatch (under the 100,000 AST node cap), lazy per-demand or per-drone tables, and yield-derived quota tables. Compare total run time including table build, execution, and settlement. See [Recipes and Generator Interfaces](interpreter_cost_notes.md#配方与生成器接口).
+5. **Run mechanical seam checks on layouts first.** Put the minimal cross-zone state-triggering shape into an offline checker. Any cross-zone giant pumpkin requires a cross-zone full 2×2, so enumerate such seams during layout generation and sum per-zone `wave_net_yield ÷ harvest_interval` throughput. Cactus partitions should likewise verify cross-boundary sorting constraints and swap ownership; dinosaur loop changes should verify reachable tiles and turnaround seams.
+6. **Recompute concurrency timing and shared stocks before porting maturity revisits.** Step count, water level, and revisit interval from a single-drone full tour must all be re-measured after migrating to dual-drone half-zones. Bill saved movement, slowest-worker waits, passive replenishment, and abandoned/retried crops together. In Fastest Reset, whenever adding drones or reordering power refills, compare before/after throughput at identical stages and net inventories.
+7. **Follow "Read & Analyze First → Direct Port as Local Baseline if Useful → Absorb Ideas & Optimize Further" for external source code.** When acquiring a strong external implementation, read it completely and write a structured analysis report dissecting control flow, data structures, geometry/decision trees/detours, timing invariants, and AST budget allocation—**explicitly highlighting core mechanics and workflow innovations we had not previously considered** (merging generalizable methods into this section or relevant docs). Once validated, **do not reinvent the wheel from scratch: port/adapt it directly as a strong local baseline** (adding entry points, dependencies, and syntax checks, then running full local simulator verification; for code lacking a clear open-source license, strictly keep it local and never `git push` or publicly redistribute it), and iterate on its gaps from there. Never blindly tune an old skeleton before understanding the structural gap.
+8. **Against external split timings and target timelines, derive necessary structure mathematically before experimenting.** Given new external benchmarks or bucket timings (such as Fastest Reset per-bucket breakdowns), work bucket by bucket from game mechanics, resource throughput rates, theoretical action floors, parallelism, and marginal unlock payback to derive the structural conditions required to hit those times, then write minimal experiments to verify each key detail—never run repeated minor tweaks on an old route that mathematically cannot meet the floor.
+9. **Five Research Iron Laws: Ceiling-First, Head-of-Line Accounting, Inventory Shadow Pricing, Split Selection/Confirmation Samples, and Structured Case Closure.** (Distilled from the four-way `u9g/the-farmer-was-replaced` source audit.)
+   - **Ceiling-Check-Before-Rewrite**: Before any structural rewrite exceeding ~30 lines—or before declaring a direction "at the floor / closed"—deliver a minimal closed-form budget, offline model, or single-mechanic counterfactual intervention (e.g. free water, zero polling, zero compute, 100% polyculture hit) stating baseline, window, game constraints, and realistically realizable share. Switch directions immediately if growth, water, or barriers already cap the ceiling.
+   - **Audit Head-of-Line Slowest Drone ($E[\max_d T_d]$) First in Multi-Drone Leaderboards**: For multi-drone sync-barrier leaderboards (Cactus, Pumpkins, Sunflowers, Pyramids), total ticks across all drones are insufficient. Keep per-role event ledgers separating static imbalance ($\max_d \mu_d - \bar\mu$), stochastic tail lift ($E[\max_d T_d] - \max_d \mu_d$), and actual settlement delay. Prioritize softmax / empirical-max load balancing, removing redundant runtime locks/polling via offline static analysis (with event-order and single-writer proofs), or idle-slot dynamic work stealing to shave tails.
+   - **Terminal Inventory Shadow Pricing (`GIVE_AT` + `STOCK_PRICE`)**: When screening local windows on Fastest Reset or staged tasks (e.g. up to `Megafarm 1`), log start/end checkpoints, inventories, map/drone state, and actual entry timestamps, reporting both raw time deltas and inventory-adjusted values priced at full-run shadow prices (testing positive and negative doses near supply/power cliffs). Always confirm winners on full from-zero runs; never let raw checkpoint timing reward inventory-draining false winners.
+   - **Strictly Separate Candidate Selection and Confirmation Samples**: Pre-register matched-seed pairing, minimum effective gain, budget, and tiered elimination rules; report mean delta, SE/CI, and failed runs. Screen combined edits and parameter tuning on dedicated seed blocks, with fresh non-CRN holdout blocks and fixed-run default-RNG sampling each preserving their own receipts.
+   - **Coverage-Driven AST Reclamation & Falsifiable Failure Closure**: Near the 100,000 AST ceiling, reclaim cold code using static + dynamic coverage first, **deleting low-hit guard branches only when structurally proven unreachable or backed by explicit fallback behavior and exception replay**. Every failure record must preserve baseline, scenario, seed block, failure class (unexecuted / hang / local false win / noise / genuinely slower), and falsification conditions—never record one concrete implementation's cost as a physical game floor.
 
-### 地下榜已验证的结构结论
+### Verified Structural Conclusions for Underground Leaderboards
 
-| 机制 | 可复用结论与边界 | 单榜记录 |
+| Mechanic | Reusable Conclusions & Boundaries | Leaderboard Docs |
 | --- | --- | --- |
-| Rice | 每个Clay带有两层；成功收首株后再挖干梯田种第二株，可重叠成长。两茬后仍可在同片继续找下一个Clay带，不必clear。下挖须避开未收植株的坍塌范围，干地面不证明已收获 | [多机](research/lb_rice/README.md)、[单机](research/lb_rice_single/README.md) |
-| Bamboo | 首花筛为5，二花可在生产巡回中继续筛；合格树桩跨批保留，按最低水位及实际高度安排三趟。切花高度浇水会重置飞行高度，须在低位补水或恢复高度 | [多机](research/lb_bamboo/README.md)、[单机](research/lb_bamboo_single/README.md) |
-| Mushrooms | 共同高度带、采样柱与失配材料利用率共同约束；不能只比少移动，普通田与专用场找层范围分开 | [多机](research/lb_mushrooms/README.md)、[单机](research/lb_mushrooms_single/README.md) |
-| Ores | 多机相邻沟网借邻柱降低覆土成本；单机付费勘探须实筹煤铁，最近距离可能来自不同矿，几何只是选孔依据 | [多机](research/lb_ores/README.md)、[单机](research/lb_ores_single/README.md)、[勘探机制](../docs/block-mining.md#铁与石英勘探) |
-| Dynamite | 覆盖层按实际开格推迟准备；零扩张不自动公开邻格雷层数字。固定几何可复用，盘面事实每盘重建，安全证明不等于已挖开 | [多机](research/lb_dynamite/README.md)、[单机](research/lb_dynamite_single/README.md) |
-| Pyramids | 同时只修一塔，保留原沙，几何定高、清理后按八邻支撑维修；主机提前中心并最后补尖，实际缺口与人为挖空分开 | [多机](research/lb_pyramids/README.md)、[单机](research/lb_pyramids_single/README.md) |
-| Treasure Map | 同片坍塌隧道与逐层最近下降点BFS已获完整目标改善；只走公开有效三维通路，正常兑现宝藏。旧最后出口仍可合法去环，但其同片负例不否定新的路径组合 | [藏宝图](research/lb_treasure_map/README.md) |
-| Underground Reset | 科技、真实地层周期和副产物联合计价；普通地形产出不能直接当专用榜吞吐，特殊土仅加成种在其上的对应作物 | [地下Reset](research/lb_fastest_underground_reset/README.md) |
+| Rice | Each Clay band has two layers; after harvesting the first crop, dig a dry terrace to plant the second for overlapping growth. After two crops, continue searching downward in the same patch for the next Clay band instead of calling `clear()`. Digging must avoid collapsing unharvested plants; dry ground does not prove harvest completion. | [Multi-drone](research/lb_rice/README.md), [Single-drone](research/lb_rice_single/README.md) |
+| Bamboo | Screen the first flower to 5, and keep screening the second flower during production sweeps; retain qualified stumps across batches and schedule three passes by minimum water level and actual height. Watering at cut-flower height resets flight altitude, so top up water at low altitude or restore height afterward. | [Multi-drone](research/lb_bamboo/README.md), [Single-drone](research/lb_bamboo_single/README.md) |
+| Mushrooms | Jointly constrained by shared elevation bands, sampling columns, and mismatched-material utilization; do not optimize for movement count alone. Layer search ranges differ between regular fields and dedicated fields. | [Multi-drone](research/lb_mushrooms/README.md), [Single-drone](research/lb_mushrooms_single/README.md) |
+| Ores | Multi-drone adjacent trench grids reduce overburden cost via neighbor columns; single-drone paid prospecting must genuinely fund Coal/Iron, and nearest distance can come from different ore types—geometry only guides hole selection. | [Multi-drone](research/lb_ores/README.md), [Single-drone](research/lb_ores_single/README.md), [Prospecting Mechanics](../docs/block-mining.md#铁与石英勘探) |
+| Dynamite | Defer cover-layer prep until tiles actually open; zero-expansion does not automatically expose neighboring mine-layer counts. Fixed geometry is reusable, but board facts must be rebuilt each board; a safety proof does not mean a tile is already dug. | [Multi-drone](research/lb_dynamite/README.md), [Single-drone](research/lb_dynamite_single/README.md) |
+| Pyramids | Repair only one pyramid at a time, keep original sand, determine height geometrically, clear, then repair with 8-neighbor support; the main drone advances to center early and caps the apex last, distinguishing genuine gaps from intentional excavations. | [Multi-drone](research/lb_pyramids/README.md), [Single-drone](research/lb_pyramids_single/README.md) |
+| Treasure Map | Same-patch collapse tunnels and layer-by-layer nearest descent BFS yield full-target gains; traverse only legal open 3D paths and claim treasure normally. Legacy final-exit detours can still be legally de-looped, and negative same-patch results do not rule out new path combinations. | [Treasure Map](research/lb_treasure_map/README.md) |
+| Underground Reset | Jointly price tech, real stratum cycles, and byproducts; regular terrain yields cannot stand in for dedicated leaderboard throughput, and special soils boost only the matching crop planted directly on them. | [Underground Reset](research/lb_fastest_underground_reset/README.md) |
 
-## 外部候选 `.py` 评估流程
+## External Candidate `.py` Evaluation Process
 
-先读入口、依赖、目标和许可，记录仓库/commit/许可及已读范围，**并先写出结构化分析报告**。拆解核心机制，重点标出此前未想到的机制与工作流技巧，并将通用方法合入本目录文档。确认有用时，可直接照抄或适配为本地候选或强基线，再继续优化。策略使用已有 `lb_xxx.py`，AI 打榜和探针使用已有 `test.py`。外部依赖迁入仓库或内联，遵循 [Save0 文件约束](../AGENTS.md#存档与部署)。
+First read entry points, dependencies, goals, and licenses; log repository, commit, license, and read scope, **and write a structured analysis report first**. Break down core mechanics, highlight previously unconsidered techniques and workflow innovations, and fold generalizable methods into this directory's docs. When confirmed useful, copy or adapt directly into a local candidate or strong baseline, then keep optimizing. Strategies use existing `lb_xxx.py` files; AI leaderboard runs and probes use existing `test.py`. Port or inline external dependencies in compliance with [Save0 File Constraints](../AGENTS.md#存档与部署).
 
-对缺少明确开源许可或仅限个人使用的仓库，获授权后可在本地直接照抄适配、模拟与实机验证，但**严守不对外 `git push` 或公开发布其源码的边界**。正式文档保存来源元数据、机制分析报告与本项目实测数据。
+For repositories lacking a clear open-source license or restricted to personal use, once authorized they may be copied, adapted, simulated, and live-tested locally, while **strictly never running `git push` or publicly redistributing their source code**. Formal documentation keeps source metadata, mechanic analysis reports, and our own measured data.
 
-用本地语法、正确性和完整费用对照筛选，再按上述实机准入运行。更快候选须解释打破了哪个假设，并在迁入源码后核对执行副本；新版本正式成绩取迁入复验，作者自述成绩不算本机实测。来源汇总见[GitHub](github_strategy_research.md)和[B站](bilibili_strategy_research.md)。
+Screen candidates via local syntax, correctness, and full-cost comparisons before any authorized live run. Faster candidates must explain which assumption they broke and have their active copy verified after porting; official scores for a new version come from post-port re-verification, never from an author's self-reported timing. Source roundups live in [GitHub](github_strategy_research.md) and [Bilibili](bilibili_strategy_research.md).
 
-## 单榜研究模板
+## Single-Leaderboard Research Template
 
-`research/<lb_xxx>/README.md` 固定四节，数值和机制结论直接保存在正文，原始轨迹、长哈希及批次回执留`.codex/`，不新建过程MD／JSON。
+`research/<lb_xxx>/README.md` uses four fixed sections. Keep numbers and mechanic conclusions directly in the body; put raw traces, long hashes, and batch receipts in `.codex/` without creating new process `.md`/`.json` files.
 
-1. **当前策略与成绩**：目标和对应脚本、当前分工／状态／同步、主瓶颈；账号最高、有效模拟及本版本完整统计分开说明，注明日期、版本和模拟口径。
-2. **淘汰与未采用方案**：表格列方向、实际表现、失败原因及适用范围、归档代码。机制判定与仅预算项注明未写代码，失败不扩大为整个算法类别不可能。
-3. **历史正式版本演进**：按日期列核心变化、实机／模拟时间及归档文件；旧版合集中的函数可注明原入口。未注明成绩类别的旧注记不能升级为正式实机。
-4. **下一步优化方向**：保留1～3个尚开放方向，写机制、收益依据、置信度、最小验证和停止条件；已关闭方向移入淘汰表。
+1. **Current Strategy and Results**: target and script link, current drone assignment/state/sync, primary bottleneck; report account best, valid simulation, and current-version full statistics separately with date, revision, and simulation methodology.
+2. **Eliminated and Unused Approaches**: table listing direction, observed performance, failure reason & scope, and archived code. Mark mechanic-only or budget-only rejections as uncoded; never extrapolate a failure to an entire algorithm class.
+3. **Historical Official Versions**: chronological table of core changes, in-game/simulated times, and archive files; note original entry functions for legacy bundle files. Never promote untyped legacy notes to official in-game times.
+4. **Next Optimization Directions**: keep 1–3 open directions with mechanism, gain rationale, confidence, minimal test, and stop condition; move closed directions into the elimination table.
 
-| 时间名称 | 取值与最小证据 |
+| Time Label | Value & Minimum Evidence |
 | --- | --- |
-| 本地模拟预估时间 | 同脚本、同场景完整结果或实际窗口外推；记录模型、源码版本、seed、实际进度、方法和未覆盖部分 |
-| 短时打榜测试时间 | 筛选请求中真实完成`run=`的均值；记录请求、完成轮、范围和停止原因 |
-| 游戏打榜时间 | 一次正常完成官方完整统计；记录请求、完成轮、最终值、部署版本和双日志 |
+| Local Simulated Estimate | Full run or window extrapolation of the same script and scenario; record model, source revision, seed, actual progress, method, and uncovered mechanics. |
+| Short Live Screen Time | Mean of real completed `run=` entries in a screening request; record request ID, completed runs, range, and stop reason. |
+| Game Leaderboard Time | One normally completed official full-statistics session; record request ID, completed runs, final value, deployed revision, and both logs. |
 
-各项附日期及游戏／模型版本；官方最终值和逐轮重算均值如有舍入差保留各自来源。不同seed均值差不等于同seed模型误差。账号最高仍独立取公开记录。
+Include date and game/model version for each entry; preserve both sources if official final time and recomputed per-run mean differ by rounding. Mean differences across different seeds do not equal same-seed model error. Account best is always taken independently from the public record.
 
-历史代码归`leaderboard/research/<lb_xxx>/history/`，旧正式版本按日期、版本号、成绩及提交号命名，候选按日期、方向及有效时间命名。失败或局部窗口的档名时间不能当整轮成绩，代码、来源路径和提交映射维护在`history_manifest.json`。档案不参与类型检查、部署或游戏导入。
+Historical code lives in `leaderboard/research/<lb_xxx>/history/`, with old official versions named by date, version number, score, and commit hash, and candidates named by date, direction, and valid time. Never treat timings in failed or partial-window filenames as full-run scores; maintain code, source-path, and commit mappings in `history_manifest.json`. Archives do not participate in type checking, deployment, or game imports.
 
-## `lb_*.py` 注释边界
+## lb_*.py Comment Boundaries
 
-当前可执行脚本固定：首行`from __builtins__ import *`，随后完整轮时间注释，第一个函数与文件同名，辅助函数随后，末尾`if __name__ == "__main__":`调用同名入口。可执行目录只保留当前确认最快实现；已接入生成者在成绩注释后标明母版和配方，只修改母版及规则，不能手改生成物。母版、生成器和配方按[存放约定](interpreter_cost_notes.md#文件存放与人工修改)入库；版本、失败和接近候选移入对应文档及历史代码库。
+Executable scripts follow a fixed layout: line 1 is `from __builtins__ import *`, followed by a full-run timing comment, then the primary function matching the filename, helper functions below, and `if __name__ == "__main__":` calling the matching entry point at the bottom. The executable directory keeps only the currently confirmed fastest implementation; codegen-integrated scripts specify master source and recipe after the timing comment, and must be modified exclusively through the master source and rules rather than hand-editing generated outputs. Commit masters, generators, and recipes per [File Storage and Manual Edits](interpreter_cost_notes.md#文件存放与人工修改); move older versions, failures, and near-miss candidates to the leaderboard doc and history archive.
 
-[lb_start.py](scripts/lb_start.py) 随缓存刷新自动重建，供手动打榜。AI 单榜部署生成存档 `test.py`。完整打榜后将本次成绩记入对应研究文档，再刷新该榜公开缓存及账号记录。
+[lb_start.py](scripts/lb_start.py) is rebuilt automatically on cache refresh for manual leaderboard runs. Single-leaderboard AI deployment generates `test.py` in the save. After a full leaderboard run, record the new result in the corresponding research doc, then refresh that leaderboard's public cache and account record.

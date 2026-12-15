@@ -1,65 +1,67 @@
-# 炸药·单机（`lb_dynamite_single`）
+# Dynamite · Single-Drone (`lb_dynamite_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前版本的原版随机模拟均值为 **3:12.301**，比旧版快 **10.073 秒**。以公开 #1 **2:10.815** 为基准，模拟差距从 **+54.7%** 降到 **+47.0%**。2026-12-10 实机完整统计 **3:15.804**，Steam **#6**，37 轮，墙钟 42.272 秒（请求 `618`）。账号此前的纪录为 **3:19.527**（请求 `571`）。[当前脚本](../../scripts/lb_dynamite_single.py) · [公开快照](../../status_snapshot.md) · [进度总表](../../leaderboard_progress.md)
+## Current Strategy and Results
 
-- **相邻安全格优先**。静态方向表在有多条一步路线时优先走向盘面内部，断点优先选择两步以内且覆土已清的安全落点。远距离移动按 8×8 环绕位移查表。
-- **增量约束传播**。未判定格记作 `1`，已知雷记作 `-16`。取八邻格状态之和，再用余数和商解出未知格数及已知雷数。每个未知格只追踪关联的活动线索，状态确定时更新对应约束。
-- **精确处理一至两颗剩余雷**。每条活动线索占一个三进制位，每格记录它涉及的线索。两格编码相加就能与剩余雷数逐位比较，用于判定确定的雷、安全格和最低雷率猜格。更复杂的停滞盘面继续使用双侧差集和有界枚举。全雷已知后直接挖剩余安全格。
-- **连续下潜**。主机返回 `(3,3)`，按相邻层最低间距，在确认炸药层尚远时爆破穿过岩层。接近炸药层后改用逐层下挖。
+The current version's vanilla random simulation mean is **3:12.301**, **10.073 seconds** faster than the previous version. Relative to the public #1 of **2:10.815**, the simulated gap narrowed from **+54.7%** to **+47.0%**. On 2026-12-10, a live-game full official run achieved **3:15.804**, Steam **#6**, over 37 runs in 42.272 wall-clock seconds (request `618`). The previous account record was **3:19.527** (request `571`). [Current Script](../../scripts/lb_dynamite_single.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)
 
-### 移动与解释器拆账
+- **Adjacent safe cells first.** A static direction table prefers stepping inward toward the board interior when multiple 1-step routes exist; at dead ends, it prioritizes safe landings within 2 steps whose overburden is already cleared. Longer moves use an 8×8 wraparound displacement lookup table.
+- **Incremental constraint propagation.** Undecided cells are encoded as `1` and known mines as `-16`. Summing the 8 neighbors yields both the unknown-cell count and known-mine count via remainder and quotient. Each unknown cell tracks only its associated active clues, updating those constraints when its state is determined.
+- **Exact handling of 1–2 remaining mines.** Each active clue occupies one ternary digit, and each cell stores the clues it participates in. Adding two cells' encodings allows digit-by-digit comparison against remaining mine counts to identify forced mines, safe cells, and lowest-mine-probability guesses. More complex stalled boards continue to use two-sided set-difference and bounded enumeration. Once all mines are known, remaining safe cells are dug directly.
+- **Continuous diving.** The drone returns to `(3,3)` and, using the minimum spacing between adjacent layers, blasts through rock layers when the dynamite layer is confirmed to be far away, switching to layer-by-layer digging when close.
 
-旧版 seed 1 全轮跑完 47 盘。3,310 步中约有 257 步用于找层，2,613 步发生在全雷已知前，433 步用于全雷已知后的扫尾。12 个配对种子中，平均移动从 `3,493.42` 步降至 `3,483.25` 步，节省 `0.335` 秒。同一 seed 1 的新脚本仍跑 47 盘，移动增至 3,340 步，但原生解释器计费从约 `44.65s` 降至 `40.23s`，挖掘计费从 `17.59s` 降至 `16.34s`。费用报告和动作轨迹保存在 `.codex/tmp/a-dyn-single/`。
+### Movement and Interpreter Cost Breakdown
 
-### 本地验收
+On seed 1, the previous version completed 47 boards. Out of 3,310 steps, roughly 257 were spent finding layers, 2,613 occurred before all mines were known, and 433 were cleanup after all mines were known. Across 12 paired seeds, average movement dropped from `3,493.42` to `3,483.25` steps, saving `0.335` seconds. On the same seed 1, the new script still ran 47 boards and increased movement to 3,340 steps, but reduced native interpreter cost from ~`44.65s` to `40.23s` and digging cost from `17.59s` to `16.34s`. Cost reports and action traces are saved in `.codex/tmp/a-dyn-single/`.
 
-| 项目 | 结果 |
+### Local Validation
+
+| Item | Result |
 | --- | --- |
-| 固定 seed 1–12 | 12/12 全部达标且全部更快。旧版 `202.585s`，新版 `194.977s`，平均快 `7.608s`，95% 配对 t 区间 `[5.746, 9.470]s`。墙钟分别为 `2.26s` 和 `2.01s`。 |
-| 额外固定 seed 13–48 | 36/36 全部更快，平均快 `7.525s`，95% 配对 t 区间 `[6.533, 8.516]s`。 |
-| 完整游戏随机 | `game_leaderboard_random`，38/38 轮，累计 `7,307.421s`，`valid: true`，0 失败、0 警告、0 丢输出。均值 `192.301s`，SD `8.835s`，停采调整后 95% CI `[186.711, 197.890]s`，范围 `178.637–224.873s`，报告墙钟 `4.02s`。 |
-| 固定轮数的随机复核 | 96/96 轮，0 失败、0 警告、0 丢输出。均值 `193.154s`，95% CI `[191.420, 194.889]s`，上界低于公开榜首的 1.5 倍 `196.223s`。墙钟 `10.28s`。 |
-| 原生解析 | `--syntax-only` 通过，排行榜计数口径下 AST 为 8,466 个节点。 |
+| Fixed seeds 1–12 | 12/12 met target and all 12 were faster. Previous `202.585s`, new `194.977s`, mean speedup `7.608s`, 95% paired t-interval `[5.746, 9.470]s`. Wall-clock times `2.26s` and `2.01s` respectively. |
+| Additional fixed seeds 13–48 | 36/36 faster, mean speedup `7.525s`, 95% paired t-interval `[6.533, 8.516]s`. |
+| Full game random | `game_leaderboard_random`, 38/38 runs, totaling `7,307.421s`, `valid: true`, 0 failures, 0 warnings, 0 dropped outputs. Mean `192.301s`, SD `8.835s`, stopping-rule-adjusted 95% CI `[186.711, 197.890]s`, range `178.637–224.873s`, reported wall-clock `4.02s`. |
+| Fixed-count random recheck | 96/96 runs, 0 failures, 0 warnings, 0 dropped outputs. Mean `193.154s`, 95% CI `[191.420, 194.889]s`, upper bound below 1.5× public #1 (`196.223s`). Wall-clock `10.28s`. |
+| Native parsing | `--syntax-only` passed; 8,466 AST nodes under leaderboard counting rules. |
 
-`.codex/tmp/a-dyn-single/` 保留配对 `final-delta.json`、随机验收 `final-random.json` 和阈值复核 `threshold-random.json`。
+`.codex/tmp/a-dyn-single/` stores the pairing report `final-delta.json`, random acceptance `final-random.json`, and threshold recheck `threshold-random.json`.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码／重建依据 |
+| Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code / Reconstruction Basis |
 | --- | --- | --- | --- |
-| 动态择路、蛇形路线和预编排贴边 | 动态按相邻安全格度数择路在 seed 1–12 平均慢 `7.878s`，静态向内优先平均快 `5.014s`。 | 动态路由每次落点都要查询多个安全格，有限的步数节省抵不过解释器费用。 | `.codex/tests/a-dyn-single/make_route.py`、`make_order.py` |
-| 每盘选择较近的中心格起爆 | 与相同推理逻辑组合后，首批 12 seed 平均快 `13.036s`，随后 36 seed 平均快 `6.864s`。采用的固定起点在后 36 seed 平均快 `7.525s`。 | 起点会改变首挖保护区和后续随机盘面。固定起点的净收益在两批种子中更一致。 | `.codex/tests/a-dyn-single/few_compact.py`、`few_compact_plain.py` |
-| 增加邻格 measure | 完整 391.166 秒 | 零扩张只清覆盖层，未开雷层不能读出额外煤灰数字 | [20261108_rejected_dynamite_sensors_v1.py](history/20261108_rejected_dynamite_sensors_v1.py) |
-| 不实际开内部逻辑 0 格（含全雷已知仅挖雷邻格 `v21`） | 旧版 396.117 秒；新版 `v21` seeds 1..6 均 229.774 秒（vs 基线 203.504 秒） | 8×8 单格 16 炸药占单盘 0.74%，跳过 0 格破坏连续 1 步路径并增加盘数与煤灰结算开销 | [20261108_rejected_dynamite_interior_v1.py](history/20261108_rejected_dynamite_interior_v1.py)；`v21` 在 `v20` 基础上跳过全邻格已清的 0 格并末尾原地挖煤灰 |
-| 只换相邻访问路线（含蛇形/反序 `WSEN`/`ENWS`/`(0,0)` 开局） | 旧版 348.072 秒；新版蛇形 `v23a` 210.07s、`(0,0)` 开局 217.37s、`ENWS` 215.00s | `(0,0)` 仅保 4 格安全不如内点 3×3 保 9 格；`S->W->E->N` 与近角起点天然形成低跳步扫描 | [20261108_rejected_dynamite_routes_v1.py](history/20261108_rejected_dynamite_routes_v1.py)；由当前版改动起点或 `o0..o3` 顺序重建 |
-| 去 `exposed` 改每格 `get_pos_z` (`v22a`) | seeds 1..6 均 205.780 秒（慢 +2.28s） | 失去对未露覆土格的 `+5` 避让惩罚，过早跳入深埋格导致额外挖岩 | 由 `v20` 删除 `exposed[]` 并在每次 `dig()` 前循环 `get_pos_z() > depth` 重建 |
-| 活跃盘面深埋格直接 `use_item` (`v26a`) | seeds 1..6 均 220.117 秒 | 爆炸波沿相邻已开竖井（空气硬度 0）下窜触发活跃盘面提前引爆 | 由 `v25d` 在活跃盘面 `z - depth >= 8` 时调用 `use_item(Items.Dynamite)` 重建 |
-| 浅层 `clear()` + 1~2 发地表爆破重掷 (`v28b/v28c`) | 16 seeds 均 210.584 秒（2 发超时/慢） | 丢弃 1~4 层浅盘且仍需每盘 `clear()`，不及连续爆破下潜 | 由 `v28a` 在每盘 `clear()` 后地表连炸检查 `z == -4/-8` 重建 |
-| 批次/并行规划与按区包装 | 约 2692/4133 秒；按区无改善 | 单机场景调度与全盘重建大于局部连续求解 | [20261106_rejected_dynamite_parallel_plan.py](history/20261106_rejected_dynamite_parallel_plan.py) |
-| 旧子集枚举和猜测求解 | 旧正式 880.591 秒，初版 1437.266 秒 | 早期无增量状态与剪枝，枚举和准备费用过高 | [旧版合集](history/)（多方向见版本表） |
-| 从零重写惰性 `clues` 求解器 (`lazy_edge` / `lazy_snake`) | 2 种子 `238.7s ~ 267.5s`（慢 `+48s ~ +77s`） | 断点全扫 `clues` 重复算 8 邻和导致 `interp` 从 `40.2s` 增至 `60.6s`，弱于现行增量 `watch` | `.codex/tmp/dyn-single-v3/screen2/` |
-| 利用 `0`-flood `z==depth` 跳过内部 `0` 格 + 雷邻完结即挖 `soot` 爆破 | 仅改收尾 `soot` seed 1 慢 `+4.55s` (`180.0s`)；跳过内部 `0` 格理论移动底线 `2,480` 步与全盘 `2,484` 步持平，原型 `proto_v4` `313.0s` | 跳过 ~19.8 个非雷邻格虽提高单格产率，但总盘数由 `46` 增至 `52` 且破坏 1 步连续路径；且 `dig()` 触发四邻岩体塌方会暴露雷格，必须 `dig()` 前感知 | `.codex/tmp/l1-pyr-dyn/proto_v2_soot_only.py`、`proto_v4.py` |
-| 替换静态 `step_order`（蛇形/外扩/环面 1 步跨边）与按 16 层 chunk 边界下潜 | seeds 1–4 蛇形 `203.4s`、非跨边蛇形 `198.1s`、外扩 `195.1s`、环面内聚 `197.9s`（vs 基线 `191.8s`）；seeds 1–8 `cdive_{-6..10}` `201.4s ~ 256.4s`、`dz` 窗口 `192.5s ~ 234.0s`（vs 基线 `192.5s`） | 现行 `(3,3)` 起爆与 `dz <= 5 or 12 <= dz <= 20` 已在防误炸与少挖岩间处于局部最优点；无全局 0-flood 地图时蛇形/环面反而增加折返步数 | `.codex/tmp/l1-pyr-dyn/route_*.py`、`cdive_*.py`、`dz_*.py` |
+| Dynamic routing, snake routing, and pre-scheduled edge hugging | Dynamic routing by adjacent safe-cell degree averaged `7.878s` slower on seeds 1–12; static inward preference averaged `5.014s` faster. | Dynamic routing queries multiple safe cells at every landing; modest step savings did not pay back interpreter cost. | `.codex/tests/a-dyn-single/make_route.py`, `make_order.py` |
+| Blasting at the nearer center cell on each board | Combined with the same deduction logic, averaged `13.036s` faster on the first 12 seeds and `6.864s` faster on the next 36 seeds. The adopted fixed start averaged `7.525s` faster on the latter 36 seeds. | Start position alters the opening safe zone and subsequent random boards; the fixed start delivered more consistent net gain across both seed blocks. | `.codex/tests/a-dyn-single/few_compact.py`, `few_compact_plain.py` |
+| Adding adjacent-cell `measure` | Full run 391.166 s | Zero-expansion only clears overburden; unopened mine layers cannot yield extra soot numbers | [20261108_rejected_dynamite_sensors_v1.py](history/20261108_rejected_dynamite_sensors_v1.py) |
+| Skipping interior logical 0 cells (including `v21` digging only mine-adjacent cells once all mines are known) | Legacy 396.117 s; new `v21` seeds 1..6 mean 229.774 s (vs. baseline 203.504 s) | On 8×8, 16 dynamite per cell is 0.74% of a board; skipping 0 cells breaks contiguous 1-step paths and increases board count and soot-settlement overhead | [20261108_rejected_dynamite_interior_v1.py](history/20261108_rejected_dynamite_interior_v1.py); `v21` built on `v20` by skipping 0 cells whose neighbors are all cleared and digging soot in place at the end |
+| Changing only adjacent visit order (including snake / reverse `WSEN` / `ENWS` / `(0,0)` start) | Legacy 348.072 s; new snake `v23a` 210.07s, `(0,0)` start 217.37s, `ENWS` 215.00s | `(0,0)` guarantees only 4 safe cells vs. 9 for an interior 3×3; `S->W->E->N` with a near-corner start naturally forms a low-jump sweep | [20261108_rejected_dynamite_routes_v1.py](history/20261108_rejected_dynamite_routes_v1.py); reconstructible by modifying start position or `o0..o3` order in current version |
+| Removing `exposed` and checking `get_pos_z` per cell (`v22a`) | Seeds 1..6 mean 205.780 s (`+2.28s` slower) | Lost the `+5` avoidance penalty for unexposed overburden cells, jumping prematurely into buried cells and causing extra rock digging | Reconstructible from `v20` by deleting `exposed[]` and looping `get_pos_z() > depth` before each `dig()` |
+| Direct `use_item` on deep-buried cells of an active board (`v26a`) | Seeds 1..6 mean 220.117 s | Blast wave propagated down adjacent opened shafts (air hardness 0), prematurely detonating the active board | Reconstructible from `v25d` by calling `use_item(Items.Dynamite)` on an active board when `z - depth >= 8` |
+| Shallow `clear()` + 1–2 surface-blast rerolls (`v28b/v28c`) | 16-seed mean 210.584 s (2-blast timed out / slow) | Discarded shallow 1–4 layer boards while still needing per-board `clear()`, inferior to continuous blasting descent | Reconstructible from `v28a` by surface-blasting after each `clear()` to check `z == -4/-8` |
+| Batch/parallel planning and regional wrapping | ~2,692 / 4,133 s; regional wrapping showed no gain | Single-drone scheduling and full-board reconstruction cost outweighed local continuous solving | [20261106_rejected_dynamite_parallel_plan.py](history/20261106_rejected_dynamite_parallel_plan.py) |
+| Legacy subset enumeration and guess solver | Legacy official 880.591 s, initial 1,437.266 s | Lacked incremental state and pruning; enumeration and prep costs were too high | [Legacy Archive](history/) (see version table for multiple branches) |
+| From-scratch lazy `clues` solver rewrite (`lazy_edge` / `lazy_snake`) | 2 seeds `238.7s ~ 267.5s` (`+48s ~ +77s` slower) | Full `clues` rescans at dead ends repeatedly recomputed 8-neighbor sums, pushing `interp` from `40.2s` to `60.6s`, worse than current incremental `watch` | `.codex/tmp/dyn-single-v3/screen2/` |
+| Exploiting `0`-flood `z==depth` to skip interior `0` cells + digging `soot` to blast once mine-neighbors finish | Changing only closing `soot` slowed seed 1 by `+4.55s` (`180.0s`); skipping interior `0` cells has a theoretical movement floor of `2,480` steps vs. `2,484` full-board, and prototype `proto_v4` ran `313.0s` | Skipping ~19.8 non-mine-adjacent cells raised yield per cell but increased total boards from `46` to `52` and broke 1-step contiguous paths; also `dig()` triggers 4-neighbor rock collapse that exposes mines, requiring sensing before `dig()` | `.codex/tmp/l1-pyr-dyn/proto_v2_soot_only.py`, `proto_v4.py` |
+| Replacing static `step_order` (snake / outward / 1-step toroidal wrap) and diving on 16-layer chunk boundaries | Seeds 1–4: snake `203.4s`, non-wrapping snake `198.1s`, outward `195.1s`, toroidal-cohesive `197.9s` (vs. baseline `191.8s`); seeds 1–8: `cdive_{-6..10}` `201.4s ~ 256.4s`, `dz` windows `192.5s ~ 234.0s` (vs. baseline `192.5s`) | Current `(3,3)` blast start and `dz <= 5 or 12 <= dz <= 20` are already at a local optimum between preventing accidental blasts and minimizing rock digs; without a global 0-flood map, snake/toroidal orders add backtracking steps | `.codex/tmp/l1-pyr-dyn/route_*.py`, `cdive_*.py`, `dz_*.py` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+The table below is ordered by first commit date, with archived source code from each release. Full-run notes preserve the original reporting basis; early records with only filename timestamps and no category specified are labeled "version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Simulated / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 1437.266秒（构建26462009，6轮官方完整统计；请求351）。 | 补齐其余十个地下榜的正式实机基线 | [20261106_v01_23m57.266s_6702ac6a.py](history/20261106_v01_23m57.266s_6702ac6a.py) |
-| 2026-11-06 | 1266.656秒（构建26462009，6轮官方完整统计；请求381）。 | 单机炸药复用同盘求解状态并记录完整复验 | [20261106_v02_21m06.656s_4948b8b1.py](history/20261106_v02_21m06.656s_4948b8b1.py) |
-| 2026-11-07 | 880.591秒（构建26462009，9轮官方完整统计；请求407）。 | 炸药单机按需准备开格覆盖层 | [20261107_v03_14m40.591s_b4936193.py](history/20261107_v03_14m40.591s_b4936193.py) |
-| 2026-11-08 | 354.964秒（本地原目标三seed均值；当前增量求解版本未实机验证）。 | 迁入地下功能与榜单的高效结构并固化模拟证据 | [20261108_v04_5m54.964s_feca66ac.py](history/20261108_v04_5m54.964s_feca66ac.py) |
-| 2026-11-09 | 未取得（缓存约束、就近开格与原地结算；本地原目标已通过）。 | 缓存扫雷约束并就近结算降低单机炸药耗时 | [20261109_v05_397be014.py](history/20261109_v05_397be014.py) |
-| 2026-11-09 | 4:20.318（#9，2026-11-16 request541 28轮官方完整统计；本地三seed模拟 4:18.986）。 | 对齐游戏乘法类型并修正初始化；停滞时原地煤灰结算不猜格 | [20261109_v06_4m20.318s_0cd0f82.py](history/20261109_v06_4m20.318s_0cd0f82.py) |
-| 2026-11-25 | 实机 3:19.527（#6，37 轮，请求 571），随机模拟 3:22.374（36 轮） | 连续爆破下潜和全雷已知快收 | [20261125_v07_3m19.527s_f5b8efcd.py](history/20261125_v07_3m19.527s_f5b8efcd.py) |
-| 2026-12-05 | 随机模拟 3:12.301（38 轮） | 静态短跳表与一至两颗剩余雷的精确推理 | 当前 [lb_dynamite_single.py](../../scripts/lb_dynamite_single.py) |
+| 2026-11-06 | 1437.266 s (build 26462009, 6 official full runs; request 351). | Established official live-game baselines for the remaining ten underground leaderboards | [20261106_v01_23m57.266s_6702ac6a.py](history/20261106_v01_23m57.266s_6702ac6a.py) |
+| 2026-11-06 | 1266.656 s (build 26462009, 6 official full runs; request 381). | Reused same-board solver state in single-drone dynamite and logged full re-verification | [20261106_v02_21m06.656s_4948b8b1.py](history/20261106_v02_21m06.656s_4948b8b1.py) |
+| 2026-11-07 | 880.591 s (build 26462009, 9 official full runs; request 407). | On-demand overburden preparation for opening cells in single-drone dynamite | [20261107_v03_14m40.591s_b4936193.py](history/20261107_v03_14m40.591s_b4936193.py) |
+| 2026-11-08 | 354.964 s (local original-target 3-seed mean; incremental solver version not live-verified). | Ported high-efficiency underground structures and recorded simulation evidence | [20261108_v04_5m54.964s_feca66ac.py](history/20261108_v04_5m54.964s_feca66ac.py) |
+| 2026-11-09 | Not obtained (cached constraints, nearest-cell opening, and in-place settlement; passed local original target). | Cached minesweeper constraints and settled in place to reduce single-drone dynamite time | [20261109_v05_397be014.py](history/20261109_v05_397be014.py) |
+| 2026-11-09 | 4:20.318 (#9, 2026-11-16 request541 28 official full runs; local 3-seed sim 4:18.986). | Aligned game multiplication types and fixed initialization; settled soot in place on stalls instead of guessing | [20261109_v06_4m20.318s_0cd0f82.py](history/20261109_v06_4m20.318s_0cd0f82.py) |
+| 2026-11-25 | Live 3:19.527 (#6, 37 runs, request 571), random sim 3:22.374 (36 runs) | Continuous blasting descent and fast cleanup once all mines are known | [20261125_v07_3m19.527s_f5b8efcd.py](history/20261125_v07_3m19.527s_f5b8efcd.py) |
+| 2026-12-05 | Random sim 3:12.301 (38 runs) | Static short-hop tables and exact deduction for 1–2 remaining mines | Current [lb_dynamite_single.py](../../scripts/lb_dynamite_single.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 已通读 `SweeperController` 与 `Dynamite` 全部 C# 源码并证实 8×8 固定 9 雷全盘最小移动底线为 `46×54 = 2,484` 步（`81.8s`），当前 seed 1 拆账为 `move 110.15s`（`3,340` 步）+ `interp 43.96s` + `dig/use_item 20.62s`。局部换表、改下潜窗口与跳过内部 `0` 格均已实测证伪，后续只有做面向近哈密顿低回跳路径（压低盘内 `fast_move` 888 步）与超精简位掩码/整数求解器（把 `interp` 从 `44s` 压到 `<20s`）的整套范式重构，才具备逼近 `#1 (130.8s)` 的空间。
+- Complete reading of the `SweeperController` and `Dynamite` C# source confirmed that the full-board minimum movement floor for 8×8 with fixed 9 mines is `46×54 = 2,484` steps (`81.8s`); current seed 1 breaks down into `move 110.15s` (`3,340` steps) + `interp 43.96s` + `dig/use_item 20.62s`. Local table swaps, diving-window tweaks, and skipping interior `0` cells have all been empirically falsified; only a full paradigm rewrite targeting near-Hamiltonian low-backtrack routing (cutting intra-board `fast_move` 888 steps) paired with an ultra-lean bitmask/integer solver (cutting `interp` from `44s` to `<20s`) has headroom to approach `#1 (130.8s)`.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.

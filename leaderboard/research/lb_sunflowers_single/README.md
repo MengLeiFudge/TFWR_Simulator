@@ -1,61 +1,63 @@
-# 向日葵·单机（`lb_sunflowers_single`）
+# Sunflowers (Single-Drone) (`lb_sunflowers_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-本版原版 C# 游戏随机 30 轮均值 **4:07.113**。2026-12-13 实机完整统计为 **4:06.793**，Steam **#7**，30 轮，墙钟 15.144 秒（请求 `624`；原实机纪录 4:23.402，#15，请求 `616`）。[执行脚本](../../scripts/lb_sunflowers_single.py) · [母版](lb_sunflowers_single.py) · [生成器](sunflower_single_gen.py) · [配方](lb_sunflowers_single.codegen.json) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-首轮在播满 10 株后用自动补给的肥料取得首电。上电后按瓣数从高到低巡收，普通花等熟后收满 8 Power。滚动补种剩余最高为 13–15 瓣时开启，最高为 12 瓣时需要库存有肥料。合规重抽可以用肥料立即收 4 Power，保留下一次满奖资格。补种从上次收割的格子开始，跳过已有花株，最后按净 Power 缺口缩小播种量。
+This version achieves a native C# game-random 30-run mean of **4:07.113**. The 2026-12-13 official full live-game run scored **4:06.793**, Steam **#7**, 30 runs, wall time 15.144 s (request `624`; prior live record 4:23.402, #15, request `616`). [Execution Script](../../scripts/lb_sunflowers_single.py) · [Template](lb_sunflowers_single.py) · [Generator](sunflower_single_gen.py) · [Recipe](lb_sunflowers_single.codegen.json) · [Public Snapshot](../../status_snapshot.md)
 
-2026-12-12 使用原版 8×8、单机、10,000 净 Power 场景验收。时间单位为秒。
+In wave 1, after sowing 10 flowers, auto-supplied fertilizer is used to obtain the first Power. Once powered, flowers are harvested in descending petal order, waiting for regular flowers to mature to collect the full 8 Power. Rolling replanting activates when the highest remaining petal tier is 13–15, and at tier 12 requires fertilizer in stock. Compliant rerolls may use fertilizer to harvest 4 Power immediately while preserving eligibility for the next full bonus. Replanting resumes from the last harvested tile, skipping occupied tiles, and finally scales down the sowing count based on the remaining net Power deficit.
 
-| 对照 | 基线 | 本版 |
+Verified on 2026-12-12 using the native 8×8, single-drone, 10,000 net Power scenario (times in seconds).
+
+| Comparison | Baseline | Current |
 | --- | ---: | ---: |
-| 固定 seed 1–24 均值 | 263.953233 | 247.061254 |
-| 固定种子墙钟 | 1.19 | 1.22 |
-| 游戏随机 30 轮均值 | — | 247.113362 |
-| 游戏随机 SD / SE | — | 1.940030 / 0.354199 |
-| 游戏随机 95% t 区间 | — | [246.388943, 247.837781] |
-| 游戏随机墙钟 | — | 1.27 |
+| Fixed seeds 1–24 mean | 263.953233 | 247.061254 |
+| Fixed-seed wall time | 1.19 | 1.22 |
+| Game-random 30-run mean | — | 247.113362 |
+| Game-random SD / SE | — | 1.940030 / 0.354199 |
+| Game-random 95% t-interval | — | [246.388943, 247.837781] |
+| Game-random wall time | — | 1.27 |
 
-固定 seed 24 对全部提速，均差 −16.891979 秒，95% 配对 t 区间 [−18.032763, −15.751195] 秒。随机及配对抽样零失败、零警告、零丢输出。额外用 seed 1001–1100 核对水库存，100 轮均达标且无警告，墙钟 3.90 秒。正式生成物包含 15,645 个原版 AST 节点，原版语法和 `generate.py --check` 均通过。 [配对报告](../../../.codex/tmp/sun-single-v2/l3-pairs.json) · [游戏随机报告](../../../.codex/tmp/sun-single-v2/l3-random.json) · [供水压测](../../../.codex/tmp/sun-single-v2/water-stress.json) · [AST 计数](../../../.codex/tmp/sun-single-v2/final-ast.jsonl)
+All 24 paired fixed seeds improved, mean difference −16.891979 s, 95% paired t-interval [−18.032763, −15.751195] s. Zero failures, zero warnings, and zero dropped output across both random and paired runs. An additional water-stock check on seeds 1001–1100 passed 100/100 runs with zero warnings in 3.90 s wall time. The official generated script contains 15,645 native AST nodes and passed both native syntax checks and `generate.py --check`. [Paired Report](../../../.codex/tmp/sun-single-v2/l3-pairs.json) · [Game-Random Report](../../../.codex/tmp/sun-single-v2/l3-random.json) · [Water Stress Test](../../../.codex/tmp/sun-single-v2/water-stress.json) · [AST Count](../../../.codex/tmp/sun-single-v2/final-ast.jsonl)
 
-Seed 1 用时 248.624960 秒。移动从 3,774 步降至 3,524 步，播种从 1,583 次降至 1,410 次，解释器从 133,054 tick 降到 107,628 tick。首电在 2.908650 秒入账，两个分瓣巡收阶段共 1,185 次正式收割，每次产出 8 Power。 [费用报告](../../../.codex/tmp/sun-single-v2/final-hot.json) · [收割轨迹](../../../.codex/tmp/sun-single-v2/final-trace.jsonl)
+Seed 1 completed in 248.624960 s. Movement dropped from 3,774 to 3,524 steps, plantings dropped from 1,583 to 1,410, and interpreter cost dropped from 133,054 to 107,628 ticks. First Power arrived at 2.908650 s, and the two petal-tiered harvest phases performed 1,185 official harvests yielding 8 Power each. [Cost Report](../../../.codex/tmp/sun-single-v2/final-hot.json) · [Harvest Trace](../../../.codex/tmp/sun-single-v2/final-trace.jsonl)
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 全局最大值高频sweep或max-only/高瓣跳收 | 历史阈值候选约27～28分钟，慢于盲收10:23 | 收获密度崩溃，查询和等稀疏高瓣过贵；旧惩罚链解释已撤回 | [旧版合集](history/)（多方向见版本表） |
-| 固定九株7瓣永久支撑 | 正式338.927秒，后自然九株333.201秒 | 重抽支撑和固定生产位较贵，后由自然分桶方案替代 | [旧版合集](history/)（多方向见版本表） |
-| 只缩田到6×6 | 独立筛选见归档 | 减少移动同时减少有效生产格，须连同成熟与种收密度比较 | [20261024_rejected_size6.py](history/20261024_rejected_size6.py) |
-| 普通曼哈顿选花 | seed1 305.075783秒；环绕选点300.820286秒、查表更快 | 选点距离与真实环绕移动不一致，后由环绕查表替代 | [20261028_rejected_wrap_choice.py](history/20261028_rejected_wrap_choice.py) |
-| 直接滚动补种首代表 | seed1 294.617935504 秒，对同批 294.007406975 秒，退步 | 补种本身不足以回本；后续加入晚苗筛选、启动供电、按瓣补水与整数几何才获益 | `sunflower-rolling`，从 v10 撤去首轮晚 15 瓣重抽、启动收割、次高瓣 0.85 水位，并恢复动态二维距离 |
-| 低瓣停水并跳过成熟检查 | seed 1 正式收割中 7 次零产出 | 末轮和晚补种仍可能碰到未熟花，正式收割保留成熟检查 | [收割轨迹](../../../.codex/tmp/sun-single-v2/v7a-trace.jsonl) |
-| 留下刚滚动补种的更高瓣苗，回升收割档 | 两种子快筛慢至少 22.348 秒，另有候选触及单轮游戏时间上限 | 最高瓣常卡在未熟新苗，低瓣全场一起等 | [快筛报告](../../../.codex/tmp/sun-single-v2/screen-v4/fast_screen_summary.json) |
-| 预排低瓣桶，并尝试相邻交换 | 两种子快筛慢 3.207 秒 | 规划和操作列表的费用超过减少走位的收益 | [快筛报告](../../../.codex/tmp/sun-single-v2/screen-v6/fast_screen_summary.json) |
+| High-frequency global-max sweep or max-only / high-petal skip harvest | Historical threshold candidates took ~27–28 min, slower than blind harvesting at 10:23 | Harvest density collapsed; querying and waiting for sparse high petals was too expensive; old penalty-chain explanation retracted | [Legacy Archive](history/) (multiple directions; see version table) |
+| Fixed nine 7-petal permanent supports | Official 338.927 s; later natural nine flowers 333.201 s | Rerolling supports and dedicating fixed tiles was expensive; superseded by natural bucketing | [Legacy Archive](history/) (multiple directions; see version table) |
+| Shrink field only to 6×6 | Independent screening in archive | Reduces travel while reducing active production tiles; must be weighed together with maturity and sow/harvest density | [20261024_rejected_size6.py](history/20261024_rejected_size6.py) |
+| Plain Manhattan flower selection | Seed 1 305.075783 s; wrap-around selection 300.820286 s, table lookup faster | Selection distance did not match true torus wrap-around travel; superseded by wrap-around lookup table | [20261028_rejected_wrap_choice.py](history/20261028_rejected_wrap_choice.py) |
+| Direct rolling replant first representative | Seed 1 294.617935504 s vs matched batch 294.007406975 s, regressed | Replanting alone does not break even; gains came only after adding late-sprout filtering, startup power, per-petal watering, and integer geometry | `sunflower-rolling`, reverting wave-1 late 15-petal reroll, startup harvest, second-highest-petal 0.85 water level, and dynamic 2D distance from v10 |
+| Stop watering low petals and skip maturity checks | 7 zero-yield harvests among official seed 1 harvests | Late waves and late replants can still hit unripe flowers; official harvests retain maturity checks | [Harvest Trace](../../../.codex/tmp/sun-single-v2/v7a-trace.jsonl) |
+| Keep freshly rolling-replanted higher-petal sprouts and step harvest tier back up | 2-seed fast screen at least 22.348 s slower; another candidate hit the per-run game-time cap | Highest petal tier frequently stalled on unripe new sprouts, blocking all lower petals | [Fast-Screen Report](../../../.codex/tmp/sun-single-v2/screen-v4/fast_screen_summary.json) |
+| Pre-order low-petal buckets with adjacent swaps | 2-seed fast screen 3.207 s slower | Planning and list manipulation overhead exceeded saved travel | [Fast-Screen Report](../../../.codex/tmp/sun-single-v2/screen-v6/fast_screen_summary.json) |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date; archives preserve the source code at the time. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without a category are labeled "Version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-25 | 未记录 | 迁入单机向日葵外部候选 | [20260425_v02_c4a691e2.py](history/20260425_v02_c4a691e2.py) |
-| 2026-04-26 | 未记录 | 优化单向日葵高吞吐路线 | [20260426_v03_d27deec7.py](history/20260426_v03_d27deec7.py) |
-| 2026-05-31 | 版本注记 10m35.599s | 调整：收敛 leaderboard 脚本真源 | [20260531_v04_10m35.599s_0224fb21.py](history/20260531_v04_10m35.599s_0224fb21.py) |
-| 2026-06-09 | 版本注记 10m35.599s | 复用单机向日葵能量查询 | [20260609_v05_10m35.599s_d6152c1b.py](history/20260609_v05_10m35.599s_d6152c1b.py) |
-| 2026-06-09 | 版本注记 10m35.599s | 移除单机向日葵统计计数 | [20260609_v06_10m35.599s_dcc8a765.py](history/20260609_v06_10m35.599s_dcc8a765.py) |
-| 2026-10-24 | 版本注记 5m38.927s | 向日葵单机采用最低瓣支撑并记录完整打榜成绩 | [20261024_v07_5m38.927s_6995176d.py](history/20261024_v07_5m38.927s_6995176d.py) |
-| 2026-10-27 | 5:33.201（2026-10-26，官方完整22轮，request 83）。 | 迁入七项实机上榜策略并记录完整统计 | [20261027_v08_5m33.201s_9d2d3c31.py](history/20261027_v08_5m33.201s_9d2d3c31.py) |
-| 2026-10-29 | 5:06.334（官方完整24轮，request168）；本地三seed306.495105秒，短时11轮306.156秒。 | 单机向日葵分瓣用水并修正分桶巡收 | [20261029_v09_5m06.334s_ed91277c.py](history/20261029_v09_5m06.334s_ed91277c.py) |
-| 2026-11-15 | 实机 4:32.418（2026-11-16，27 轮，范围 4:26.553–4:35.381，请求 539），原版三 seed 模拟均值 4:32.152 | 较低瓣滚动补种、按瓣成熟选择和固定环绕表 | [20261115_v10_4m32.418s_f589e139.py](history/20261115_v10_4m32.418s_f589e139.py) |
-| 2026-12-05 | 实机 4:23.402（#15，28 轮，请求 616）；原版随机 28 轮模拟均值 4:24.175 | 晚苗筛选、低瓣低水阈值与 16 步长环绕表 | [20261205_v11_4m24.175s_b4a0f91.py](history/20261205_v11_4m24.175s_b4a0f91.py) |
+| 2026-04-18 | Unrecorded | Import TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-25 | Unrecorded | Migrate external candidate for single-drone Sunflowers | [20260425_v02_c4a691e2.py](history/20260425_v02_c4a691e2.py) |
+| 2026-04-26 | Unrecorded | Optimize single-drone Sunflowers high-throughput route | [20260426_v03_d27deec7.py](history/20260426_v03_d27deec7.py) |
+| 2026-05-31 | Version note 10m35.599s | Refactor: consolidate leaderboard script sources of truth | [20260531_v04_10m35.599s_0224fb21.py](history/20260531_v04_10m35.599s_0224fb21.py) |
+| 2026-06-09 | Version note 10m35.599s | Reuse single-drone Sunflowers power queries | [20260609_v05_10m35.599s_d6152c1b.py](history/20260609_v05_10m35.599s_d6152c1b.py) |
+| 2026-06-09 | Version note 10m35.599s | Remove single-drone Sunflowers statistics counters | [20260609_v06_10m35.599s_dcc8a765.py](history/20260609_v06_10m35.599s_dcc8a765.py) |
+| 2026-10-24 | Version note 5m38.927s | Adopt lowest-petal support and record full leaderboard score | [20261024_v07_5m38.927s_6995176d.py](history/20261024_v07_5m38.927s_6995176d.py) |
+| 2026-10-27 | 5:33.201 (2026-10-26, official full 22 runs, request 83). | Migrate seven live-ranked strategies and record full statistics | [20261027_v08_5m33.201s_9d2d3c31.py](history/20261027_v08_5m33.201s_9d2d3c31.py) |
+| 2026-10-29 | 5:06.334 (official full 24 runs, request168); local 3-seed 306.495105 s, short 11-run 306.156 s. | Per-petal watering and corrected bucketed harvest patrol | [20261029_v09_5m06.334s_ed91277c.py](history/20261029_v09_5m06.334s_ed91277c.py) |
+| 2026-11-15 | Live 4:32.418 (2026-11-16, 27 runs, range 4:26.553–4:35.381, request 539), native 3-seed sim mean 4:32.152 | Lower-petal rolling replant, per-petal maturity selection, and fixed wrap-around table | [20261115_v10_4m32.418s_f589e139.py](history/20261115_v10_4m32.418s_f589e139.py) |
+| 2026-12-05 | Live 4:23.402 (#15, 28 runs, request 616); native random 28-run sim mean 4:24.175 | Late-sprout filtering, low-petal low-water threshold, and 16-stride wrap-around table | [20261205_v11_4m24.175s_b4a0f91.py](history/20261205_v11_4m24.175s_b4a0f91.py) |
 
-v10 在 2026-11-15 的 seed 0/1/123 完整对照中，从 `fa567eb` 的 294.318081 秒降至 272.152114 秒。相同母版预生成环绕表后，三例分别再省 5.749、2.184、2.411 秒。 [历史来源](../../github_strategy_research.md#gemini交接的公开机制) · [归档索引](../history_manifest.json)
+In the 2026-11-15 seed 0/1/123 full comparison, v10 improved from `fa567eb`'s 294.318081 s down to 272.152114 s. After pre-generating wrap-around tables from the same template, the three seeds saved a further 5.749, 2.184, and 2.411 s respectively. [Historical Source](../../github_strategy_research.md#gemini交接的公开机制) · [Archive Index](../history_manifest.json)
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 比较高瓣重抽次数和相邻瓣档之间的移动费用，同时保留首电、补水与 10,000 净 Power 全轮计费。折算移动节省时一并计入桶内规划的解释器开销。
+- Compare high-petal reroll counts against travel costs between adjacent petal tiers while keeping full-run accounting for first Power, watering, and 10,000 net Power. Include intra-bucket planning interpreter overhead when valuing travel savings.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.

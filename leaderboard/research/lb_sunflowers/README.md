@@ -1,70 +1,72 @@
-# 向日葵·多机（`lb_sunflowers`）
+# Sunflowers (Multi-Drone) (`lb_sunflowers`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本：[lb_sunflowers.py](../../scripts/lb_sunflowers.py)。原版 C# 游戏随机完整抽样均值 **2:25.277（145.277 秒）**；公开账号最高 **2:25.185（#4）**，来自 2026-12-10 请求 610 的 **50 轮完整实机统计**（最好 2:24.201／最差 2:27.099，墙钟 6m50s，零错误零警告，较原纪录 2:33.030 #8 快 7.845 秒）。
+## Current Strategy and Results
 
-公开数据取自[该榜Steam页面](https://steamcommunity.com/stats/2060160/leaderboards/17869894/)，#1、#3、#10及差距见[进度总表](../../leaderboard_progress.md)。
+Current script: [lb_sunflowers.py](../../scripts/lb_sunflowers.py). Native C# game-random full sampling mean is **2:25.277 (145.277 s)**; public account best is **2:25.185 (#4)** from the 2026-12-10 request 610 **50-run full live-game benchmark** (best 2:24.201 / worst 2:27.099, wall time 6m50s, zero errors and zero warnings, 7.845 s faster than the prior record 2:33.030 #8).
 
-32 机各负责 4×8 区域，在统一时钟与同瓣工作量限额（`work[rank] <= 3650`）骨架上完成五项改进：
-1. **首波 2× 满速冷启**：首波前 4 格种花并优先补水 14–15 瓣，利用成熟空窗耕完 4..15 格后于 `t=4.3s` 抢收 15→14 瓣提前供电，消除首波前 15 秒半速耕种损耗。
-2. **往返蛇形播种 + 静态局部表**：用静态 `SUN_XS/SUN_YS/SUN_FWD/SUN_BWD/SUN_DISTS` 消除热路径 `abs()` 与坐标除法，按末位就近在 `0→31` 与 `31→0` 间切换，并在末档 `stage_end` 等待前预移动到下一波起点。
-3. **档间预移动 + 紧缩档宽**：每档先预移动到首株位置再等 `stage_end - duration`，档宽由 `0.72s` 压至 `0.65s`（`work <= 3650` 严格对齐蛇形路径上界，避免超时失倍）。
-4. **共享水余量保护**：补水按 `max(0, num_items(Items.Water) - 24)` 上限扣除，彻底消除旧版每轮约 8 次并发抢水警告。
-5. **无竞态末波短播**：第 11 波起避开 `0.2s` `UsePower` 扣电边界统一读取 `Power`，剩余缺口 `<3800` 时将播种窗由 `3.8s` 缩至 `2.5s`。
+Public data comes from the [Steam Leaderboard Page](https://steamcommunity.com/stats/2060160/leaderboards/17869894/); #1, #3, #10, and gaps are listed in the [Progress Summary](../../leaderboard_progress.md).
 
-2026-12-10 原版 32×32、32 机、100,000 净 Power 场景验收（表内时间为游戏秒，墙钟单列）：
+32 drones each manage a 4×8 zone, adding five improvements on top of the synchronized-clock and same-petal workload-cap (`work[rank] <= 3650`) skeleton:
+1. **Wave-1 2× full-speed cold start**: Sow the first 4 tiles and prioritize watering 14–15-petal flowers, till tiles 4..15 during the maturation window, then harvest 15→14 petals early at `t=4.3s` to supply power ahead of time—eliminating half-speed tilling/sowing losses during the first 15 seconds of wave 1.
+2. **Bidirectional snake sowing + static lookup tables**: Use static `SUN_XS/SUN_YS/SUN_FWD/SUN_BWD/SUN_DISTS` to remove hot-path `abs()` and coordinate divisions, switch between `0→31` and `31→0` based on nearest endpoint, and pre-move to the next wave's start tile before waiting on the final tier's `stage_end`.
+3. **Inter-tier pre-moving + tighter tier windows**: Pre-move to the first flower of each tier before waiting until `stage_end - duration`, tightening tier width from `0.72s` to `0.65s` (`work <= 3650` tightly aligned to the snake-path upper bound to avoid timeout multiplier loss).
+4. **Shared water-reserve guard**: Cap watering by `max(0, num_items(Items.Water) - 24)`, completely eliminating the ~8 concurrent water-contention warnings per run in the previous version.
+5. **Race-free final short wave**: Starting from wave 11, read `Power` in sync away from the `0.2s` `UsePower` deduction boundary, shortening the sowing window from `3.8s` to `2.5s` when the remaining deficit is `<3800`.
 
-| 对照 | 旧版（v13） | 本版 |
+2026-12-10 verification on the native 32×32, 32-drone, 100,000 net Power scenario (table times in game seconds; wall time listed separately):
+
+| Comparison | Legacy (v13) | Current |
 | --- | ---: | ---: |
-| 固定 seed 1–20 | 152.960，20/20 达标（含抢水警告） | **145.115**，20/20 达标，0 警告 |
-| 游戏随机自动抽样 | 152.960（60 轮，9177.6s） | **145.277**（50/50 轮，7263.862s） |
-| 随机 SD / 95% 自适应 CI | SD 0.271 / ±0.092 | SD 0.828 / `[144.811, 145.744]`（范围 `144.168–150.461`） |
-| 随机抽样墙钟（20 并行） | 136.089 秒（达 7200s） | **27.75 秒**（首次达 7200s 27.706 秒） |
+| Fixed seeds 1–20 | 152.960, 20/20 passed (with water-contention warnings) | **145.115**, 20/20 passed, 0 warnings |
+| Game-random adaptive sampling | 152.960 (60 runs, 9177.6s) | **145.277** (50/50 runs, 7263.862s) |
+| Random SD / 95% adaptive CI | SD 0.271 / ±0.092 | SD 0.828 / `[144.811, 145.744]` (range `144.168–150.461`) |
+| Random sampling wall time (20 workers) | 136.089 s (to 7200s) | **27.75 s** (first reaching 7200s in 27.706 s) |
 
-固定 seed 1–20 配对 20/20 全部更快，候选减旧版均差 **−7.8467 秒**（SD `0.5709`，95% 配对 t 区间 `[−8.1139, −7.5796]` 秒，最佳 −8.9528 秒、最差 −6.8195 秒），零失败、零警告、零丢输出。报告留 `.codex/tmp/sunflowers-agy/{l3_random,base_20,cand_20,pair_20}.json`。
+Paired on fixed seeds 1–20, 20/20 were faster with mean difference (candidate minus legacy) **−7.8467 s** (SD `0.5709`, 95% paired t-interval `[−8.1139, −7.5796]` s, best −8.9528 s, worst −6.8195 s), zero failures, zero warnings, zero dropped output. Reports are in `.codex/tmp/sunflowers-agy/{l3_random,base_20,cand_20,pair_20}.json`.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 绝对Hay库存阈值屏障 | 普通已有库存可提前放行并使慢机永远等待 | clear保留库存，固定满科技产量/种子费不能作为任意场景常量；现源按起点增量核算 | [旧版合集](history/)（多方向见版本表） |
-| 全场逐花贪心/四机DP切段 | 全场规划约28.00秒；四机最慢组规划2.476秒 | 免费几何有收益，在线计算未回本；两机单切点才可实际采用 | [20261026_rejected_cut_planner_planner.py](history/20261026_rejected_cut_planner_planner.py) |
-| 16×16小田固定消费屏障 | 六批43.671837秒，净9207.484 Power，210.83/s | 信号、成熟和低密度收益限制吞吐；组件不是10万目标成绩 | [20261029_rejected_small_field.py](history/20261029_rejected_small_field.py) |
-| 32步闭合播种、固定方向模板 | 完整209.199998/209.296789秒，父约208.669秒 | 少移动仍多付重建桶序/管理及后续等待 | [20261029_rejected_seed_cycle.py](history/20261029_rejected_seed_cycle.py) |
-| 三带流水、不断重种 | 组件2731花中2423次仅1倍，净4060.410 Power | 跨代高瓣抬高全局最大值，低档收获失去8倍 | [20261030_rejected_pipeline.py](history/20261030_rejected_pipeline.py) |
-| 冷启动切换、16秒统一截止 | 六批净426.09/422.39 Power/s，父429.73/s | 丢花和等待策略未改善真实净产出 | [20261030_rejected_cutoff_rescue.py](history/20261030_rejected_cutoff_rescue.py) |
-| 只救最高两档水分 | 冻结路径后两批至多省0.924/0.613秒 | 低档干花接过等待尾部，不是整批等待消失 | [归档入口](history/)（原记录未标独立源） |
-| 波内级联原地补种 / 跨区重种 / 双机共摊 | 2026-12-10 快筛退步 +24~35s 或触及 209s 上限 | 收割期重种低瓣受成熟时间与长尾限制，直接 `harvest()` 未熟花会置位 `hadIncorrectSunflowerHarvest` 掉 8 倍；双机无共享内存通信费过高 | `.codex/tmp/sunflowers-opt/` |
-| 0 移动南瓜（−512 Carrot）屏障 + 9/8 档全收 | 2026-12-10 快筛 173.7~199.9s（零警告，慢于统一时钟 +22~48s） | 32 机顺序统计量 max-of-32 尾部拉长各档耗时，叠加 8/9 档与前期全图蓄水（25.6 桶/秒）不足导致等熟；`Water // 32` 还会引发库存 <32 全图拒水 | `.codex/tmp/sunflowers-agy/` |
-| 桶内贪心最近邻 / 1024 项 `PATHS` 顶层字面量 | 2026-12-10 同参对照慢 +9.3s / +5~8s | 贪心序可局部长于 `work[rank]` 蛇形估界且多出循环开销，冲破 `stage_end` 引发整档掉 8 倍；`PATHS[32][32]` 顶层列表在首波半速期消耗约 3s 解析构造 | `.codex/tmp/sunflowers-agy/` |
-| 固定时钟下扩到 `min_p=8/7` 或盲压 `maturity` | 2026-12-10 快筛慢 +0.28~23.8s | 多 1–2 档增加总档宽或压低单档工作量上限，盲压 `maturity` 触发未熟收获扣倍 | `.codex/tmp/sunflowers-agy/` |
-| 32 格 L1 菱形分区 / 半区大小瓣切分（L1 蒙特卡洛） | 纯 Python L1 模拟：菱形 128.0s vs 4×8 125.4s；半区切分 153~162s | 菱形边角退化未优于 4×8；半区重抽成本高于节省的移动步数，L1 直接 NO-GO | `scratch/l1_sunflowers_*.py` |
+| Absolute Hay inventory-threshold barrier | Existing stock in normal runs can release early and leave slow drones waiting forever | `clear` preserves inventory; max-tech yields and seed costs cannot be hardcoded as scenario-independent constants; current source accounts by increment from start | [Legacy Archive](history/) (multiple directions; see version table) |
+| Full-field per-flower greedy / 4-drone DP cut planning | Full-field planning ~28.00 s; slowest 4-drone group planning 2.476 s | Free geometry helps, but online computation does not break even; only 2-drone single-cut was practical | [20261026_rejected_cut_planner_planner.py](history/20261026_rejected_cut_planner_planner.py) |
+| 16×16 small field with fixed consumption barrier | 6 batches 43.671837 s, net 9207.484 Power, 210.83/s | Signaling, maturity, and lower density limited throughput; component result is not a 100k-target time | [20261029_rejected_small_field.py](history/20261029_rejected_small_field.py) |
+| 32-step closed sowing loop, fixed direction template | Full runs 209.199998 / 209.296789 s vs parent ~208.669 s | Fewer moves still paid more in bucket-order reconstruction, management, and subsequent waiting | [20261029_rejected_seed_cycle.py](history/20261029_rejected_seed_cycle.py) |
+| Three-band pipeline with continuous replanting | Component: 2423 of 2731 flowers got only 1×, net 4060.410 Power | High-petal flowers from newer waves raised the global max, stripping the 8× bonus from lower tiers | [20261030_rejected_pipeline.py](history/20261030_rejected_pipeline.py) |
+| Cold-start switch, 16 s unified cutoff | 6 batches net 426.09 / 422.39 Power/s vs parent 429.73/s | Flower dropping and wait strategy did not improve true net output | [20261030_rejected_cutoff_rescue.py](history/20261030_rejected_cutoff_rescue.py) |
+| Rescue water only for top two petal tiers | On frozen paths, two batches saved at most 0.924 / 0.613 s | Dry lower-tier flowers inherited the wait tail rather than eliminating batch wait | [Archived Entries](history/) (original log did not cite a standalone source) |
+| In-wave cascading in-place replant / cross-zone replant / 2-drone sharing | 2026-12-10 fast screen regressed +24~35s or hit the 209s cap | Replanting low petals during harvest is bounded by growth time and long tails; calling `harvest()` directly on an immature flower sets `hadIncorrectSunflowerHarvest` and forfeits 8×; 2-drone coordination without shared memory is too expensive | `.codex/tmp/sunflowers-opt/` |
+| 0-move Pumpkin (−512 Carrot) barrier + 9/8-tier full harvest | 2026-12-10 fast screen 173.7~199.9s (0 warnings, +22~48s slower than unified clock) | 32-drone order-statistic max-of-32 tail stretches each tier, compounded by 8/9 tiers and insufficient early map-wide water accumulation (25.6 tanks/s) causing ripeness waits; `Water // 32` also blocks watering map-wide when stock <32 | `.codex/tmp/sunflowers-agy/` |
+| Intra-bucket greedy nearest neighbor / 1024-entry top-level `PATHS` literal | 2026-12-10 matched-parameter test slower by +9.3s / +5~8s | Greedy order can locally exceed the `work[rank]` snake bound and adds loop overhead, overrunning `stage_end` and losing 8× for the whole tier; top-level `PATHS[32][32]` burns ~3s of parse/construction during wave 1's half-speed phase | `.codex/tmp/sunflowers-agy/` |
+| Expand fixed clock to `min_p=8/7` or blindly compress `maturity` | 2026-12-10 fast screen slower by +0.28~23.8s | 1–2 extra tiers add total tier width or lower per-tier work caps; blindly compressing `maturity` triggers immature harvests and multiplier loss | `.codex/tmp/sunflowers-agy/` |
+| 32-tile L1 diamond partition / half-zone high-low petal split (L1 Monte Carlo) | Pure-Python L1 sim: diamond 128.0s vs 4×8 125.4s; half-zone split 153~162s | Diamond corners degraded and did not beat 4×8; half-zone reroll cost outweighed saved steps—NO-GO at L1 | `scratch/l1_sunflowers_*.py` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date; archives preserve the source code at the time. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without a category are labeled "Version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-22 | 未记录 | 初步更新部分打榜脚本 | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
-| 2026-04-24 | 未记录 | 杂项：整理打榜策略脚本与迭代规则 | [20260424_v03_8deede45.py](history/20260424_v03_8deede45.py) |
-| 2026-04-24 | 未记录 | 提升向日葵打榜吞吐 | [20260424_v04_5bd6de97.py](history/20260424_v04_5bd6de97.py) |
-| 2026-05-31 | 版本注记 3m57.101s | 调整：收敛 leaderboard 脚本真源 | [20260531_v05_3m57.101s_0224fb21.py](history/20260531_v05_3m57.101s_0224fb21.py) |
-| 2026-10-29 | 3:46.886（2026-10-28，官方完整32轮，request 191）。 | 向日葵两机切段完整生产提升实机成绩 | [20261029_v06_3m46.886s_5614d749.py](history/20261029_v06_3m46.886s_5614d749.py) |
-| 2026-10-29 | 3:43.460（2026-10-28，官方完整33轮，request 194）。 | 向日葵使用局部距离表降低规划费用 | [20261029_v07_3m43.460s_cae04bc7.py](history/20261029_v07_3m43.460s_cae04bc7.py) |
-| 2026-10-29 | 3:35.906（2026-10-28，官方完整34轮，request 197）。 | 向日葵比较两机顺序减少收割移动 | [20261029_v08_3m35.906s_abd698ae.py](history/20261029_v08_3m35.906s_abd698ae.py) |
-| 2026-10-29 | 3:32.883（2026-10-28，官方完整34轮，request 200）。 | 向日葵比较正反花序四种切段 | [20261029_v09_3m32.883s_2a694954.py](history/20261029_v09_3m32.883s_2a694954.py) |
-| 2026-10-29 | 3:29.487（2026-10-28，官方完整35轮，request 203）。 | 向日葵达到目标后统一结束最后一波 | [20261029_v10_3m29.487s_67f96e26.py](history/20261029_v10_3m29.487s_67f96e26.py) |
-| 2026-10-30 | 3:27.825（2026-10-30，官方完整35轮，request219）。 | 向日葵最大间隔收割完成207.825秒打榜 | [20261030_v11_3m27.825s_d879be17.py](history/20261030_v11_3m27.825s_d879be17.py) |
-| 2026-11-03 | 3:26.089（2026-11-03，build26385848，官方完整35轮，request267）。 | 采用新版实测更快的向日葵施肥实现 | [20261103_v12_3m26.089s_55f9f221.py](history/20261103_v12_3m26.089s_55f9f221.py) |
-| 2026-12-06 | 模拟 2:32.960（60 轮随机）；实机 2:33.030（request 533，48 轮，#3） | 32 机 4×8 统一时钟、同瓣限额与按剩余时间补水 | [20261206_v13_sim_152.960s_b4a0f91.py](history/20261206_v13_sim_152.960s_b4a0f91.py) |
-| 2026-12-10 | 实机 **2:25.185（#4，request 610，50 轮）**；模拟 2:25.277（50 轮随机，0 警告） | 首波 2× 满速冷启、往返蛇形静态表、档间预移动、0.65s 紧档宽、共享水保护与无竞态末波短播 | [当前脚本](../../scripts/lb_sunflowers.py) |
+| 2026-04-18 | Unrecorded | Import TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-22 | Unrecorded | Initial updates to selected leaderboard scripts | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
+| 2026-04-24 | Unrecorded | Chore: organize leaderboard strategy scripts and iteration rules | [20260424_v03_8deede45.py](history/20260424_v03_8deede45.py) |
+| 2026-04-24 | Unrecorded | Increase Sunflowers leaderboard throughput | [20260424_v04_5bd6de97.py](history/20260424_v04_5bd6de97.py) |
+| 2026-05-31 | Version note 3m57.101s | Refactor: consolidate leaderboard script sources of truth | [20260531_v05_3m57.101s_0224fb21.py](history/20260531_v05_3m57.101s_0224fb21.py) |
+| 2026-10-29 | 3:46.886 (2026-10-28, official full 32 runs, request 191). | Two-drone cut segmentation full production improves live score | [20261029_v06_3m46.886s_5614d749.py](history/20261029_v06_3m46.886s_5614d749.py) |
+| 2026-10-29 | 3:43.460 (2026-10-28, official full 33 runs, request 194). | Use local distance table to reduce planning cost | [20261029_v07_3m43.460s_cae04bc7.py](history/20261029_v07_3m43.460s_cae04bc7.py) |
+| 2026-10-29 | 3:35.906 (2026-10-28, official full 34 runs, request 197). | Compare two-drone orders to reduce harvest travel | [20261029_v08_3m35.906s_abd698ae.py](history/20261029_v08_3m35.906s_abd698ae.py) |
+| 2026-10-29 | 3:32.883 (2026-10-28, official full 34 runs, request 200). | Compare four forward/reverse flower-order cuts | [20261029_v09_3m32.883s_2a694954.py](history/20261029_v09_3m32.883s_2a694954.py) |
+| 2026-10-29 | 3:29.487 (2026-10-28, official full 35 runs, request 203). | Synchronously terminate final wave upon reaching target | [20261029_v10_3m29.487s_67f96e26.py](history/20261029_v10_3m29.487s_67f96e26.py) |
+| 2026-10-30 | 3:27.825 (2026-10-30, official full 35 runs, request219). | Max-gap harvesting achieves 207.825 s live score | [20261030_v11_3m27.825s_d879be17.py](history/20261030_v11_3m27.825s_d879be17.py) |
+| 2026-11-03 | 3:26.089 (2026-11-03, build26385848, official full 35 runs, request267). | Adopt faster live-verified Sunflowers fertilizer implementation | [20261103_v12_3m26.089s_55f9f221.py](history/20261103_v12_3m26.089s_55f9f221.py) |
+| 2026-12-06 | Sim 2:32.960 (60 random runs); live 2:33.030 (request 533, 48 runs, #3) | 32-drone 4×8 unified clock, same-petal cap, and remaining-time watering | [20261206_v13_sim_152.960s_b4a0f91.py](history/20261206_v13_sim_152.960s_b4a0f91.py) |
+| 2026-12-10 | Live **2:25.185 (#4, request 610, 50 runs)**; sim 2:25.277 (50 random runs, 0 warnings) | Wave-1 2× full-speed cold start, bidirectional snake static tables, inter-tier pre-move, 0.65s tight tier width, shared water guard, race-free short final wave | [Current Script](../../scripts/lb_sunflowers.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 当前 `2:25.277`（`145.277s`）距 `#1 (2:08.656 / 128.656s)` 仍有 `16.62s` 差距，热点中仍有约 `24s` 统一时钟空等与 `15s` 重抽。后续冲 `#1` 的关键是打破 32 机顺序统计量 max-of-32 尾部（如找到零额外解析税的紧凑档内路径缩短单档 `work`，或用前期动态水量规划 + 低尾差动态屏障压低 `sow + 7 档` 总周期），不再在当前固定参数骨架上做亚秒级微调。
-- 本版已于 2026-12-10 完成实机完整 50 轮打榜（`2:25.185`，Steam `#4`），并与模拟均值高度吻合（误差 0.092 秒）。
+- Current `2:25.277` (`145.277s`) still trails `#1 (2:08.656 / 128.656s)` by `16.62s`, with hotspots showing ~`24s` of unified-clock idle waiting and `15s` of rerolls. Breaking through toward `#1` requires defeating the 32-drone max-of-32 order-statistic tail (e.g., compact intra-tier paths with zero extra parse tax to shrink per-tier `work`, or early dynamic water planning + low-tail-variance dynamic barriers to compress `sow + 7 tiers` cycle time), rather than sub-second tuning on the current fixed-parameter skeleton.
+- This version completed a full 50-run live-game benchmark on 2026-12-10 (`2:25.185`, Steam `#4`), closely matching the simulated mean (0.092 s delta).
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.

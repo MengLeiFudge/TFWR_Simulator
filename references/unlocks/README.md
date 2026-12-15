@@ -1,24 +1,26 @@
-# TFWR 科技事实表
+# TFWR Unlock Fact Sheet
 
-本目录固化科技解锁事实，供 leaderboard 策略脚本和策略文档引用。
+English | [简体中文](README.zh-CN.md)
 
-## 文件职责
+This directory freezes unlock facts for reference by leaderboard strategy scripts and strategy documentation.
+
+## File Responsibilities
 
 - `unlock_snapshot.json`
-  - 机器可读事实表
-  - 包含每个科技的前置、最高等级、成本字段、效果字段和每级展开结果
+  - Machine-readable fact table
+  - Contains each unlock's prerequisite, maximum level, cost fields, effect fields, and per-level expanded results
 - `unlock_snapshot.md`
-  - 人工阅读版事实表
-  - 用于快速检查每个科技的解锁顺序、每级成本和每级效果
+  - Human-readable fact table
+  - Used to quickly inspect unlock order, per-level costs, and per-level effects
 
-## 事实来源
+## Sources of Truth
 
-- 科技原始数据来自真实游戏资源里的 `UnlockSO`。
-- 字段定义参考 `references/DecompiledSource/Core/Core.decompiled.cs` 的 `UnlockSO`。
-- 每级成本展开参考 `Farm.GetUnlockCost()`。
-- 前置检查参考 `Farm.UnlockOrUpgrade()`。
-- 每级效果显示参考 `TooltipUtils.UnlockTooltip()`。
-- 实际机制额外参考：
+- Raw unlock data is extracted from `UnlockSO` in real game assets.
+- Field definitions reference `UnlockSO` in `references/DecompiledSource/Core/Core.decompiled.cs`.
+- Per-level cost expansion references `Farm.GetUnlockCost()`.
+- Prerequisite checks reference `Farm.UnlockOrUpgrade()`.
+- Per-level effect descriptions reference `TooltipUtils.UnlockTooltip()`.
+- Actual gameplay mechanics additionally reference:
   - `Farm.MaxSpeedFactor()`
   - `Farm.ReceiveWater()`
   - `Farm.ReceiveFertilizer()`
@@ -26,23 +28,22 @@
   - `GridManager.WorldSize`
   - `Helper.NumDrones()`
 
-## 刷新命令
+## Refresh Commands
 
-需要先安装提取 Unity 资源所需的 Python 依赖：
+First install the Python dependencies required to extract Unity assets:
 
 ```bash
 python3 -m pip install UnityPy TypeTreeGeneratorAPI
 ```
 
-然后在仓库根目录执行：
+Then run from the repository root:
 
 ```bash
 python3 game_mcp/tools/extract_unlock_snapshot.py --format json --output references/unlocks/unlock_snapshot.json
 python3 game_mcp/tools/extract_unlock_snapshot.py --format markdown --output references/unlocks/unlock_snapshot.md
 ```
 
-如果不想修改当前 Python 环境，可以把依赖安装到临时目录，再临时设置
-`PYTHONPATH`：
+If you prefer not to modify your active Python environment, install the dependencies into a temporary directory and set `PYTHONPATH` temporarily:
 
 ```bash
 python3 -m pip install --target /tmp/tfwr_unitypy_deps UnityPy TypeTreeGeneratorAPI
@@ -50,9 +51,9 @@ PYTHONPATH=/tmp/tfwr_unitypy_deps python3 game_mcp/tools/extract_unlock_snapshot
 PYTHONPATH=/tmp/tfwr_unitypy_deps python3 game_mcp/tools/extract_unlock_snapshot.py --format markdown --output references/unlocks/unlock_snapshot.md
 ```
 
-刷新后应重点检查：
+After refreshing, verify the following:
 
-- `parent_unlock` 是否符合当前游戏科技树。
-- `max_unlock_level` 是否符合当前游戏资源。
-- `levels[].cost` 是否已经按 `multiUnlockFactor` 展开。
-- `levels[].effect` 是否符合反编译 tooltip 和真实机制。
+- `parent_unlock` matches the current in-game tech tree.
+- `max_unlock_level` matches the current game assets.
+- `levels[].cost` is properly expanded by `multiUnlockFactor`.
+- `levels[].effect` matches decompiled tooltips and actual game mechanics.

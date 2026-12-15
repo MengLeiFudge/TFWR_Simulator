@@ -1,68 +1,70 @@
-# 木头·单机（`lb_wood_single`）
+# Wood (Single-Drone) (`lb_wood_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-8×8 环面上保留 32 个核心格，按 `(x // 2 + y) % 2 == 0` 排成 16 对相邻树。每站从左树向东到右树，随后穿过两格支撑间的过道进入下一站。16 站的过道恰好覆盖全部 32 个支撑格。只需改种一侧时走两步，两侧都需改种才走四步，因此完整巡回费用为 **48 步 + 2 步 × 双侧改种站数**。已匹配的实体照常释放预约，跨列回绕的四站优先走东侧。 [正式脚本](../../scripts/lb_wood_single.py) · [母版](lb_wood_single.py) · [生成器](wood_single_gen.py) · [生成配方](lb_wood_single.codegen.json)
+## Current Strategy and Results
 
-完整伴生键直接派发到固定格受理函数。核心格拒绝胡萝卜。过道一侧已有改种请求时，另一侧需要新种的胡萝卜请求优先重抽，既有预约和已匹配的实体继续复用。每格首种树补四桶水，每九圈重新开放一轮补水；成熟检查发现异常时先补水再等。末段沿用在田树估算和实际库存停机，继续完成剩余支撑预约。
+Retains 32 core tiles on an 8×8 torus, arranged into 16 pairs of adjacent trees by `(x // 2 + y) % 2 == 0`. Each station moves east from the left tree to the right tree, then crosses a corridor between two support tiles to enter the next station. The corridors of the 16 stations cover all 32 support tiles exactly. Replanting only one side takes 2 steps and replanting both sides takes 4 steps, giving a full-tour cost of **48 steps + 2 steps × number of both-side replant stations**. Already-matched entities release reservations as usual, and the four column-wrapping stations prefer the east side. [Official Script](../../scripts/lb_wood_single.py) · [Template](lb_wood_single.py) · [Generator](wood_single_gen.py) · [Codegen Recipe](lb_wood_single.codegen.json)
 
-2026-12-07 原版游戏随机自适应抽样 **30/30** 完整轮，累计 **7,338.973 游戏秒**，均值 **4:04.632**，SD **2.200 秒**，95% CI **[4:03.094, 4:06.171]**。用满队列的 5 个并行名额，墙钟 **2.530 秒**。每轮期末 Wood **500,001,280–500,408,320**，零失败、零警告、零丢输出。核对 **36,299** 次生产树收割，未成熟收割 **0** 次。原生 AST **19,540** 节点。回执见 `.codex/tmp/wood-single-v2/final-formal*`。
+Full companion keys dispatch directly to fixed-tile handler functions. Core tiles reject Carrots. When one side of a corridor already has a replant request, a Carrot request requiring a fresh planting on the other side prefers rerolling, while existing reservations and matched entities continue to be reused. Each tile receives 4 water tanks on its first tree planting, and watering re-opens for one lap every 9 laps; if a maturity check detects an anomaly, the drone waters before waiting. The endgame retains in-field tree estimation and actual-inventory termination while continuing to fulfill remaining support reservations.
 
-固定种子 1–30 对照 `a0f2f24`，均值 **251.791 → 243.309 秒**，**30/30** 更快，平均省 **8.482 秒**，95% 配对 CI **[7.442, 9.521] 秒**，单轮省 **3.557–15.498 秒**。冻结旧版和带逐轮审计的正式新版墙钟分别为 **1.380／2.580 秒**，新版 **36,304** 次生产树收割全部成熟。Astra R3 的独立 L1 八种子对照为 **253.76 → 244.41 秒**，8/8 更快。
+On 2026-12-07, native game-random adaptive sampling completed **30/30** full runs, totaling **7,338.973 game seconds**, mean **4:04.632**, SD **2.200 s**, 95% CI **[4:03.094, 4:06.171]**. Using all 5 parallel queue slots, wall time was **2.530 s**. Per-run final Wood was **500,001,280–500,408,320**, zero failures, zero warnings, zero dropped output. Audited **36,299** production tree harvests with **0** immature harvests. Native AST **19,540** nodes. Receipts are in `.codex/tmp/wood-single-v2/final-formal*`.
 
-2026-12-07 实机官方完整统计（请求 `589`，30/30 轮，墙钟 `10.7s`，零错误）为 **4:04.049**，按 2026-12-07 12:46 UTC 刷新的公开榜排 **#5（共 419 人）**，距 #4 **4:03.722** 仅 **0.327 秒**，距 #1 **3:57.159** 差 **6.890 秒**（本地模拟均值 `4:04.632`）。 [公开快照](../../status_snapshot.md) · [进度总表](../../leaderboard_progress.md)
+Paired on fixed seeds 1–30 against `a0f2f24`, the mean improved **251.791 → 243.309 s**, **30/30** faster, average saving **8.482 s**, 95% paired CI **[7.442, 9.521] s**, per-run saving **3.557–15.498 s**. Wall times for the frozen baseline and audited official new version were **1.380 / 2.580 s**, with all **36,304** production tree harvests mature in the new version. Astra R3's independent L1 8-seed comparison was **253.76 → 244.41 s**, 8/8 faster.
 
-### 原生费用
+On 2026-12-07, the official full live-game run (request `589`, 30/30 runs, wall time `10.7s`, zero errors) scored **4:04.049**, ranking **#5 (out of 419 players)** on the public leaderboard refreshed on 2026-12-07 12:46 UTC—only **0.327 s** behind #4 **4:03.722** and **6.890 s** behind #1 **3:57.159** (local simulated mean `4:04.632`). [Public Snapshot](../../status_snapshot.md) · [Progress Summary](../../leaderboard_progress.md)
 
-固定 30 种子的合计费用除以实际生产树收割数。补水与等待包含浇水动作、开局等水和成熟等待；后两项的循环开销从 VM 与轻量 API 扣出。种子 1 旧版 **254.840 秒**，新版 **242.708 秒**，热点墙钟 **0.688／0.729 秒**。
+### Native Cost Breakdown
 
-| 项目 | 门槛（t/树） | 种子 1 旧版 | 种子 1 新版 | 新版 30 种子合计口径 | 新版逐种子最高 |
+Total cost across 30 fixed seeds divided by actual production tree harvests. Watering & waiting includes watering actions, opening water waits, and ripeness waits; loop overhead from the latter two is deducted from VM & lightweight APIs. Seed 1 improved from **254.840 s** (old) to **242.708 s** (new), hotspot wall times **0.688 / 0.729 s**.
+
+| Item | Target (t/tree) | Seed 1 Old | Seed 1 New | New 30-Seed Aggregate | New Per-Seed Max |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 移动 | 445 | 506.777 | 429.917 | 435.170 | 442.349 |
-| 补水与等待 | 46 | 10.745 | 41.589 | 38.981 | 43.506 |
-| VM 与轻量 API | 30 | 32.186 | 29.518 | 29.466 | 29.771 |
+| Movement | 445 | 506.777 | 429.917 | 435.170 | 442.349 |
+| Watering & waiting | 46 | 10.745 | 41.589 | 38.981 | 43.506 |
+| VM & lightweight APIs | 30 | 32.186 | 29.518 | 29.466 | 29.771 |
 
-种子 1 移动 **613,200 → 520,200t**，少走 **465 步**。补水动作 **13,000 → 40,400t**，新版等水与等熟合计 **9,923t**。30 种子原生费用核对墙钟 **3.485 秒**，账单见 `.codex/tmp/wood-single-v2/{native-breakdown.txt,final-native-budget.json}`。
+Seed 1 movement dropped **613,200 → 520,200t**, saving **465 steps**. Watering actions rose **13,000 → 40,400t**, with water and ripeness waits totaling **9,923t** in the new version. The 30-seed native budget check took **3.485 s** wall time; breakdowns are in `.codex/tmp/wood-single-v2/{native-breakdown.txt,final-native-budget.json}`.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| Astra R2 的 L1 替代方向 | 40 树 `k=2`、32 多米诺固定巡检、中水 5×5／6×6／7×7、无条件开放核心格胡萝卜均未过筛 | R3 在多米诺布局上改用二选一过道，核心格继续禁胡萝卜 | Astra R2 L1 交接 |
-| Astra R3 的 L1 替代方向 | A 高水小图、B 自由棋盘与局部改路、C 全图最近任务、D 停止阈值与固定 Soil 均未过筛 | 保留 8×8 与原库存收尾，在固定几何上减少通行 | Astra R3 L1 交接 |
-| 每次重种按单双树水位补水 | `k=1` 阈值 0.60／0.65／0.70／0.75 的 30 种子均值分别为 245.444／243.947／244.000／244.881 秒 | 水位查询和阈值分支让种子 1 的 VM 与轻量 API 超过 30t/树 | `.codex/tests/wood-single-v2/variants.py` |
-| 每九圈看水位选择两桶或四桶 | 同一过道顺序下，30 种子均值 243.432 秒，直接四桶版本为 243.371 秒 | 两桶与四桶动作费相同，按圈直接四桶省一次查询，低水时能补足 | `.codex/tests/wood-single-v2/second.py` |
-| 跳过已满足且无活树的核心端点处理 | 同水策略下 30 种子均值从 243.923 升到 244.712 秒 | 两端仍在过道连接路径上，额外状态判断使种子 1 的 VM 与轻量 API 从 29.565 升至 33.422t/树 | `.codex/tests/wood-single-v2/second.py` |
-| Route C 零绕路切换冲突支撑 | 与同口径候选比，种子 1 排入 5 次切换；固定种子 1–30 均值 255.466 → 257.210 秒 | 默认折返的交接窗口少，截止期记录与换种成本超过节省的重抽 | `.codex/tests/wood-single-v1/deadlines.py` |
-| 只在首种树时浇水或完全停浇 | 固定 30 种子分别完赛 19/30、0/30 | 深入生产期后水分衰减导致未成熟，采用周期补水和成熟保护 | `.codex/tmp/wood-single-v1/{wfirst,dry}-30.json` |
-| 只接受奇格请求，或排除偶格灌木 | 30 种子分别完赛 6/30、30/30，后者均值 265.591 秒 | 多保留的生产位未覆盖重抽增加 | `.codex/tests/wood-single-v1/actions.py` |
-| 首份木头前拒绝胡萝卜请求 | 固定 30 种子均值 257.266 秒，同口径对照为 256.357 秒 | 增加前段重抽，整轮更慢 | `.codex/tests/wood-single-v1/actions.py` |
-| 旧claim仅记期望、不确认种植成功 | 旧三seed含4/2/3次普通成熟Tree | 开局Carrot支撑可能欠料；支撑已登记不等于已安装 | [旧版合集](history/)（多方向见版本表） |
-| 准备首树并核对真实支撑就绪 | seed1完整378.299953秒；后来冻结批次正式337.969682秒 | 正确性修正有效，但启动、引用和巡回维护费用较高，均被现源替代 | [20261024_rejected_readiness.py](history/20261024_rejected_readiness.py) |
-| 24树成熟后逐株往返兑现 | 乐观动作账398.868962秒；再赠送支撑收益仍332.499782秒 | 平均往返距离与支撑改写费用过大；未进入运行 | 仅预算，未写候选 |
-| 免往返缓存、不按类型调度 | 独立均匀请求假设下条件长期账318.107229秒，敏感性最低297.722126秒 | 命中率约1/3且命中时没有移除Bush副产；不能把命中收益与最高副产同时套用 | [归档入口](history/)（原记录未标独立源） |
-| 支撑补水/等成熟、额外收割orphan或claimed Bush | 历史实机未刷新 | 伴生只看类型，等待与额外收种没有对应收益 | [旧版合集](history/)（多方向见版本表） |
+| Astra R2 L1 alternative directions | 40-tree `k=2`, 32-domino fixed patrol, medium-water 5×5 / 6×6 / 7×7, unconditional core Carrots all failed screening | R3 switched to a 1-of-2 support corridor on the domino layout while keeping core tiles Carrot-free | Astra R2 L1 handoff |
+| Astra R3 L1 alternative directions | A high-water small field, B free checkerboard with local rerouting, C global nearest task, D stop thresholds and fixed Soil all failed screening | Kept 8×8 and original inventory endgame, cutting travel on fixed geometry | Astra R3 L1 handoff |
+| Water on every replant by single/double-tree water level | `k=1` thresholds 0.60 / 0.65 / 0.70 / 0.75 gave 30-seed means of 245.444 / 243.947 / 244.000 / 244.881 s | Water-level queries and threshold branches pushed seed 1 VM & lightweight APIs above 30t/tree | `.codex/tests/wood-single-v2/variants.py` |
+| Every 9 laps, choose 2 or 4 tanks based on water level | Under the same corridor order, 30-seed mean was 243.432 s vs 243.371 s for unconditional 4 tanks | 2-tank and 4-tank action costs are identical; unconditional 4 tanks per lap saves a query and tops up when dry | `.codex/tests/wood-single-v2/second.py` |
+| Skip satisfied core endpoints with no live tree | Under the same water policy, 30-seed mean rose from 243.923 to 244.712 s | Both endpoints still lie on the corridor link path; extra state checks raised seed 1 VM & lightweight APIs from 29.565 to 33.422t/tree | `.codex/tests/wood-single-v2/second.py` |
+| Route C zero-detour conflicting-support switch | Scheduled 5 switches on seed 1 vs matched baseline; fixed seeds 1–30 mean rose 255.466 → 257.210 s | Default turnaround handoff windows were scarce; deadline tracking and replant cost exceeded saved rerolls | `.codex/tests/wood-single-v1/deadlines.py` |
+| Water only on first tree planting or disable watering | Fixed 30 seeds finished 19/30 and 0/30 respectively | Water decay later in production caused immature trees; adopted periodic watering and maturity protection | `.codex/tmp/wood-single-v1/{wfirst,dry}-30.json` |
+| Accept only odd-tile requests, or exclude even-tile Bushes | Fixed 30 seeds finished 6/30 and 30/30 respectively; the latter averaged 265.591 s | Preserving more production slots did not pay for increased rerolls | `.codex/tests/wood-single-v1/actions.py` |
+| Reject Carrot requests before first Wood harvest | Fixed 30-seed mean 257.266 s vs matched control 256.357 s | Added early rerolls, slowing the full run | `.codex/tests/wood-single-v1/actions.py` |
+| Legacy claim recorded intent only without confirming planting | Legacy 3 seeds had 4 / 2 / 3 normal mature Trees | Opening Carrot supports could lack materials; a registered support is not guaranteed installed | [Legacy Archive](history/) (multiple directions; see version table) |
+| Prepare first tree and verify true support readiness | Seed 1 full run 378.299953 s; later frozen batches official 337.969682 s | Correctness fix worked, but startup, reference, and tour maintenance costs were high; superseded by current source | [20261024_rejected_readiness.py](history/20261024_rejected_readiness.py) |
+| Per-tree round-trip fulfillment after 24 trees mature | Optimistic action budget 398.868962 s; still 332.499782 s even gifting support yield | Average round-trip distance and support overwrite costs were too high; not implemented | Budget only, no candidate written |
+| Round-trip-free cache without type-based scheduling | Conditional long-run budget 318.107229 s under i.i.d. uniform requests; lowest sensitivity 297.722126 s | Hit rate ~1/3 with no Bush-removal byproduct on hits; cannot combine hit savings with maximum byproduct simultaneously | [Archived Entries](history/) (original log did not cite a standalone source) |
+| Support watering/maturity wait, extra harvest of orphan or claimed Bush | Did not improve prior live-game runs | Companions only check entity type; waiting and extra harvest/plant gave no corresponding return | [Legacy Archive](history/) (multiple directions; see version table) |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date; archives preserve the source code at the time. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without a category are labeled "Version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 版本注记 5m40.868s | 杂项：补齐打榜文档并整理各榜单说明 | [20260418_v01_5m40.868s_5bf0cea6.py](history/20260418_v01_5m40.868s_5bf0cea6.py) |
-| 2026-04-24 | 版本注记 5m40.868s | 杂项：整理打榜策略脚本与迭代规则 | [20260424_v02_5m40.868s_8deede45.py](history/20260424_v02_5m40.868s_8deede45.py) |
-| 2026-05-31 | 版本注记 5m36.679s | 调整：收敛 leaderboard 脚本真源 | [20260531_v03_5m36.679s_0224fb21.py](history/20260531_v03_5m36.679s_0224fb21.py) |
-| 2026-06-09 | 版本注记 5m36.679s | 移除单机木头探针计数 | [20260609_v04_5m36.679s_380649aa.py](history/20260609_v04_5m36.679s_380649aa.py) |
-| 2026-10-27 | 5:37.970（2026-10-26，官方完整22轮，request 109）。 | 单机木头采用自付启动资金与冻结支撑批次 | [20261027_v05_5m37.970s_13b3f691.py](history/20261027_v05_5m37.970s_13b3f691.py) |
-| 2026-11-07 | 5:23.269（2026-11-16，请求 518 的三轮均值）；同条件六轮模拟均值 5:21.937。 | 棋盘树巡田同时处理伴生支撑与种费 | [20261107_v06_5m23.269s_d30b5f5.py](history/20261107_v06_5m23.269s_d30b5f5.py) |
-| 2026-12-06 | 随机模拟 4:18.670（28/28），实机 4:18.103（请求 576） | 双列折返与底行合扫，由 `fc73f0a` 迁入 | [目录重组后正式产物 b4a0f91](history/20261206_v07_sim_4m18.670s_b4a0f91.py) |
-| 2026-12-07 | 随机模拟 4:12.347（29/29），固定种子配对平均省 6.522 秒 | 固定格伴生派发、2×2 折返与库存收尾 | [执行版 a0f2f24](history/20261207_v08_sim_4m12.347s_a0f2f24.py) |
-| 2026-12-07 | 随机模拟 4:04.632（30/30），固定种子配对平均省 8.482 秒 | 48 步多米诺环与二选一支撑过道 | [当前执行脚本](../../scripts/lb_wood_single.py) |
+| 2026-04-18 | Version note 5m40.868s | Chore: complete leaderboard docs and organize per-board notes | [20260418_v01_5m40.868s_5bf0cea6.py](history/20260418_v01_5m40.868s_5bf0cea6.py) |
+| 2026-04-24 | Version note 5m40.868s | Chore: organize leaderboard strategy scripts and iteration rules | [20260424_v02_5m40.868s_8deede45.py](history/20260424_v02_5m40.868s_8deede45.py) |
+| 2026-05-31 | Version note 5m36.679s | Refactor: consolidate leaderboard script sources of truth | [20260531_v03_5m36.679s_0224fb21.py](history/20260531_v03_5m36.679s_0224fb21.py) |
+| 2026-06-09 | Version note 5m36.679s | Remove single-drone Wood probe counters | [20260609_v04_5m36.679s_380649aa.py](history/20260609_v04_5m36.679s_380649aa.py) |
+| 2026-10-27 | 5:37.970 (2026-10-26, official full 22 runs, request 109). | Self-funded startup capital and frozen support batches for single-drone Wood | [20261027_v05_5m37.970s_13b3f691.py](history/20261027_v05_5m37.970s_13b3f691.py) |
+| 2026-11-07 | 5:23.269 (2026-11-16, 3-run mean of request 518); matched 6-run sim mean 5:21.937. | Checkerboard tree patrol handling companion supports and seed costs concurrently | [20261107_v06_5m23.269s_d30b5f5.py](history/20261107_v06_5m23.269s_d30b5f5.py) |
+| 2026-12-06 | Random sim 4:18.670 (28/28), live 4:18.103 (request 576) | Dual-column switchback and bottom-row combined sweep, migrated from `fc73f0a` | [Post-reorg Official Build b4a0f91](history/20261206_v07_sim_4m18.670s_b4a0f91.py) |
+| 2026-12-07 | Random sim 4:12.347 (29/29), fixed-seed paired avg −6.522 s | Fixed-tile companion dispatch, 2×2 switchback, and inventory endgame | [Executable a0f2f24](history/20261207_v08_sim_4m12.347s_a0f2f24.py) |
+| 2026-12-07 | Random sim 4:04.632 (30/30), fixed-seed paired avg −8.482 s | 48-step domino loop and 1-of-2 support corridors | [Current Execution Script](../../scripts/lb_wood_single.py) |
 
-双列折返最初的种子 1–6 对照将均值从 321.937 降到 256.473 秒，全展开原型为 255.723 秒。当时采用了列内展开版。
+The initial seeds 1–6 comparison of the dual-column switchback lowered the mean from 321.937 to 256.473 s, while a fully unrolled prototype reached 255.723 s. The column-unrolled variant was adopted at that time.
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 距公开 #1 尚差 7.473 秒。原生账显示当前绕行仍来自双侧改种，水费主要来自定期补水。用相同多米诺环比较减少双侧改种的接单费用与少浇一次的等熟代价。
+- Still 7.473 s behind public #1. Native cost accounting shows current detours still come from both-side replants, and watering cost comes mainly from periodic watering. On the same domino loop, compare the acceptance cost of reducing both-side replants against the ripeness-wait penalty of skipping one watering cycle.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.

@@ -1,67 +1,69 @@
-# 木头·多机（`lb_wood`）
+# Wood (Multi-Drone) (`lb_wood`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-2026-12-07 实机官方完整统计（请求 `590`，34/34 轮，墙钟 `437.1s`，零错误）为 **3:33.200**，按 2026-12-07 12:46 UTC 刷新的公开榜登顶 **#1（共 1,015 人）**，领先 #2 **3:33.825** 达 **0.625 秒**；本地原版游戏随机均值为 **3:33.100**（比 `cccd20b` 的 **3:41.030** 快 **7.930 秒**，95% 区间上界 **3:33.442**，与实机偏差仅 `0.05%`）。[当前脚本](../../scripts/lb_wood.py) · [公开快照](../../status_snapshot.md) · [进度总表](../../leaderboard_progress.md)
+## Current Strategy and Results
 
-沿用 `(6,2)` 和 `(2,6)` 格点及 `(0.24, 0.16)` 最近代表映射。每区有 11 个无邻树核心、16 个可写支撑和 5 格永久草。每机沿 22 步核心闭环巡回，按最小增量距离插入支撑，跳过实体已匹配和无请求的支撑格。越区只接邻区永久草的草请求。全路跳核心和仅在折返处跳核心的版本都比固定巡回慢，正式版保留固定核心巡回。
+On 2026-12-07, the official full live-game run (request `590`, 34/34 runs, wall time `437.1s`, zero errors) scored **3:33.200**, taking **#1 (out of 1,015 players)** on the public leaderboard refreshed on 2026-12-07 12:46 UTC and beating #2 **3:33.825** by **0.625 s**; the local native game-random mean is **3:33.100** (**7.930 s** faster than `cccd20b` at **3:41.030**, 95% CI upper bound **3:33.442**, differing from live by only `0.05%`). [Current Script](../../scripts/lb_wood.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Summary](../../leaderboard_progress.md)
 
-共享库存不到 `12` 桶时暂缓补水，到 `12` 和 `32` 桶分别在树位水位低于 `0.25` 和 `0.50` 时补 1 桶。库存达到 `72` 桶时，种树前水位低于 `0.75` 就按缺口补满，未熟树保留补救。种胡萝卜仍需预留 `16,384` Hay，空闲的成熟核心草主动收 Hay 的门槛单独设为 `49,152`。
+Retains the `(6,2)` and `(2,6)` lattice and `(0.24, 0.16)` nearest-representative mapping. Each zone has 11 non-adjacent-tree cores, 16 writable supports, and 5 permanent Grass tiles. Each drone follows a 22-step closed core tour, inserting support visits by minimum incremental distance while skipping support tiles that already match or have no pending request. Cross-zone requests are accepted only for Grass on neighboring zones' permanent Grass tiles. Variants that skipped cores across the whole tour or only at turnarounds were both slower than the fixed tour, so the official version keeps the fixed core tour.
 
-| 验收项目 | 结果 |
+Watering is deferred when shared water stock is below `12` tanks; at `12` and `32` tanks, 1 tank is applied when tree-tile water drops below `0.25` and `0.50`, respectively. Once stock reaches `72` tanks, tree tiles below `0.75` before planting are topped off to full, and immature trees retain rescue watering. Planting Carrots still reserves `16,384` Hay, while the threshold for proactively harvesting idle mature core Grass for Hay is set separately to `49,152`.
+
+| Verification Item | Result |
 | --- | --- |
-| 固定 seed 1–12 | `cccd20b` 均值 `220.791s`，现版 `212.976s`，12/12 更快。平均省 `7.814s`，95% 配对 t 区间 `[7.322, 8.306]s`，单轮省 `6.466–9.078s`。墙钟 `31.84s / 31.25s`。 |
-| 固定 seed 1 原生热点 | `220.522s → 213.490s`。全机移动 `13,168,800t → 12,890,400t`，重抽 `24,504 → 22,045` 次，解释器总计 `2,955,379t → 2,876,921t`，扣除等熟轮询后 `700,646t → 741,241t`。 |
-| 固定 seed 1–6 逐笔审计 | 旧版 `1,090` 次本区低倍全部是收割时胡萝卜愿望落在灌木格，原生追踪定位到种料不足时的灌木回退。新版本区低倍 `222` 次（单轮 `28–46` 次），越区低倍 `0` 次。重抽按 32 机平摊折合 `45.50s`，平均耗水 `5,348 / 5,452` 桶。 |
-| 完整游戏随机 | `game_leaderboard_random`，34/34 轮，累计 `7,245.386s`，0 失败、0 警告、0 丢输出。5 个可用模拟槽全部使用，带事件审计达门槛现实耗时 `110.625s`。 |
-| 随机时间分布 | 均值 `213.100s`，自适应 95% 区间 `[212.758, 213.442]s`，SD `0.516s`。 |
-| 随机逐轮审计 | 终点库存 `10,000,024,064–10,001,226,240` 木头，每轮仅剩主机。越区满倍 `50,275` 次，越区低倍和未熟生产收割均为 `0`。本区低倍 `1,193` 次（单轮 `24–48` 次），每轮 160 格永久草零改动。 |
-| 生成与原生解析 | 9 份 `generate.py --check`、原生 `--syntax-only` 通过，排行榜口径 AST 为 10,419 个节点。 |
+| Fixed seeds 1–12 | `cccd20b` mean `220.791s`, current `212.976s`, 12/12 faster. Average saving `7.814s`, 95% paired t-interval `[7.322, 8.306]s`, per-run saving `6.466–9.078s`. Wall time `31.84s / 31.25s`. |
+| Fixed seed 1 native hotspots | `220.522s → 213.490s`. All-drone movement `13,168,800t → 12,890,400t`, rerolls `24,504 → 22,045`, total interpreter `2,955,379t → 2,876,921t`, excluding ripeness-wait polling `700,646t → 741,241t`. |
+| Fixed seeds 1–6 per-event audit | All `1,090` in-zone low-multiplier harvests in the old version were Carrot companion requests landing on Bush tiles; native tracing pinpointed Bush fallback when seed materials ran short. Current in-zone low-multiplier count is `222` (`28–46` per run), cross-zone low-multiplier `0`. Rerolls amortized over 32 drones equal `45.50s`; average water consumed `5,348 / 5,452` tanks. |
+| Full game-random sampling | `game_leaderboard_random`, 34/34 runs, cumulative `7,245.386s`, 0 failures, 0 warnings, 0 dropped output. All 5 available simulation slots used; wall time to reach threshold with event audit was `110.625s`. |
+| Random time distribution | Mean `213.100s`, adaptive 95% interval `[212.758, 213.442]s`, SD `0.516s`. |
+| Per-run random audit | Final Wood stock `10,000,024,064–10,001,226,240`, only main drone remaining per run. Cross-zone full-multiplier harvests `50,275`, cross-zone low-multiplier and immature production harvests both `0`. In-zone low-multiplier `1,193` (`24–48` per run); all 160 permanent Grass tiles untouched in every run. |
+| Codegen & native parser | All 9 `generate.py --check` checks and native `--syntax-only` passed; leaderboard AST count is 10,419 nodes. |
 
-主动补 Hay 门槛 `32,768 / 49,152 / 65,536` 的固定六种子均值分别为 `213.295 / 212.968 / 213.256s`。对照 `0.72 / 0.75 / 0.78` 高水阈值、库存下限 `16` 和第 `75` 圈开启尾部检查后，按 12 种子结果保留 `0.75` 与第 `60` 圈的组合。固定种子、原生热点、伴生诊断和随机审计回执在 `.codex/tmp/wood-multi-v2/`。
+Proactive Hay-harvest thresholds of `32,768 / 49,152 / 65,536` gave 6-seed fixed means of `213.295 / 212.968 / 213.256s`. After comparing high-water thresholds `0.72 / 0.75 / 0.78`, water-stock floor `16`, and enabling tail checks on lap `75`, the 12-seed results kept `0.75` with lap `60`. Fixed-seed, native-hotspot, companion-diagnostic, and random-audit receipts are in `.codex/tmp/wood-multi-v2/`.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 跳过已满足的非生长核心 | 全路跳转 `213.367s`，同参数固定巡回 `213.023s`。只在可缩短折返的窗口跳转，最快 `213.149s`，现版固定巡回 `212.976s` | 两种跳转的原生完整轮均值均上升 | 固定 seed 1–12，`.codex/tmp/wood-multi-v2/` |
-| 16 核心热身、换格点、动态格盲接 | Astra L1 淘汰 | Wave 24 布局与接单筛选 | Astra L1 方向筛选 |
-| 到站换序、混合 `k=1` 树对、二四机专程协作 | Astra L1 淘汰 | Wave 24 巡回与协作筛选 | Astra L1 方向筛选 |
-| 16 核心树对多米诺 | Astra L1 `297.8s`，等熟 `709t`/份 | 单机平面闭环留有内孔，32 机共享水箱供不起 512 棵相邻树 | Astra L1 方向筛选 |
-| 菱形 16 核心紧凑区 | Astra L1 淘汰 | Phase 1 采用 12 核心和永久草边界的组合 | Astra L1 方向筛选 |
-| 把动态请求严格限制在本区 | seed1完整308.66696001秒 | 高倍兑现更多但重抽、未熟移除和管理的总费用更高 | [20261028_rejected_github_multi_dynamic.py](history/20261028_rejected_github_multi_dynamic.py) |
-| 固定棋盘永久支撑与四分之一树布局 | 2048株组件41.090936秒；含启动条件外推362.986578秒 | 接受率、成熟空访及支撑准备不能支持预算 | [20261024_rejected_quarter_component.py](history/20261024_rejected_quarter_component.py) |
-| 32机冻结支撑批次 | 正式283.894731秒 | 全伴生正确性成立，但冻结/排队费用由当前巡田请求结构降低 | [旧版合集](history/)（多方向见版本表） |
-| 保留Soil的旧动态支撑 | 三seed388.641082秒，对旧403.344651秒有收益 | 省翻地仍保留大量支撑往返与低倍率，已被后续结构替代 | [20261024_rejected_soil_preserve.py](history/20261024_rejected_soil_preserve.py) |
-| 保护Bush、支撑补水、Tree-slot接力与helper | 历史support-lock约433.784秒；多个代理预算未回本 | 减少改写会损失覆盖率；树位改写/恢复及等待需要实际费用，支撑本身无需成熟 | [旧版合集](history/)（多方向见版本表） |
+| Skip already-satisfied non-growing cores | Full-tour skipping `213.367s` vs same-parameter fixed tour `213.023s`. Skipping only in windows that shorten turnarounds reached `213.149s` vs current fixed tour `212.976s` | Both skipping schemes increased native full-run mean | Fixed seeds 1–12, `.codex/tmp/wood-multi-v2/` |
+| 16-core warm-up, lattice swap, blind dynamic-tile acceptance | Eliminated at Astra L1 | Wave 24 layout and acceptance screening | Astra L1 direction screening |
+| On-arrival reordering, mixed `k=1` tree pairs, dedicated 2/4-drone collaboration | Eliminated at Astra L1 | Wave 24 tour and collaboration screening | Astra L1 direction screening |
+| 16-core tree-pair dominoes | Astra L1 `297.8s`, ripeness wait `709t`/harvest | Single-drone planar loop leaves interior holes; the 32-drone shared water pool cannot sustain 512 adjacent trees | Astra L1 direction screening |
+| Diamond 16-core compact zone | Eliminated at Astra L1 | Phase 1 adopted the 12-core plus permanent-Grass-boundary combination | Astra L1 direction screening |
+| Strictly restrict dynamic requests to own zone | Seed 1 full run 308.66696001 s | More full-multiplier realizations, but total cost of rerolls, immature removals, and management was higher | [20261028_rejected_github_multi_dynamic.py](history/20261028_rejected_github_multi_dynamic.py) |
+| Fixed-checkerboard permanent supports & quarter-tree layout | 2048-tree component 41.090936 s; extrapolated with startup 362.986578 s | Acceptance rate, unripe empty visits, and support prep could not meet budget | [20261024_rejected_quarter_component.py](history/20261024_rejected_quarter_component.py) |
+| 32-drone frozen support batches | Official 283.894731 s | Full-companion correctness held, but freeze/queuing overhead was reduced by the current patrolling-request structure | [Legacy Archive](history/) (multiple directions; see version table) |
+| Legacy dynamic supports preserving Soil | 3-seed 388.641082 s, improved over older 403.344651 s | Saved tilling but still incurred heavy support round-trips and low multipliers; superseded by later structures | [20261024_rejected_soil_preserve.py](history/20261024_rejected_soil_preserve.py) |
+| Protect Bush, water supports, Tree-slot relay & helper | Historical support-lock ~433.784 s; multiple helper budgets failed to break even | Reducing overwrites loses coverage; tree-slot rewrite/restore and waiting carry real cost, and supports do not need to mature | [Legacy Archive](history/) (multiple directions; see version table) |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date; archives preserve the source code at the time. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without a category are labeled "Version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-22 | 未记录 | 初步更新部分打榜脚本 | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
-| 2026-04-24 | 未记录 | 提升木头榜伴生路线 | [20260424_v03_ebfb10f3.py](history/20260424_v03_ebfb10f3.py) |
-| 2026-04-25 | 未记录 | 迁入木头榜外部候选 | [20260425_v04_7ae1014e.py](history/20260425_v04_7ae1014e.py) |
-| 2026-05-31 | 版本注记 10m22.851s | 调整：收敛 leaderboard 脚本真源 | [20260531_v05_10m22.851s_0224fb21.py](history/20260531_v05_10m22.851s_0224fb21.py) |
-| 2026-06-08 | 版本注记 7m36.580s | 刷新木头榜 Grass support 接力策略 | [20260608_v06_7m36.580s_9f8142fa.py](history/20260608_v06_7m36.580s_9f8142fa.py) |
-| 2026-06-08 | 版本注记 7m06.871s | 刷新木头榜 Grass Carrot support 策略 | [20260608_v07_7m06.871s_3b31b4e7.py](history/20260608_v07_7m06.871s_3b31b4e7.py) |
-| 2026-06-08 | 版本注记 6m40.073s | 刷新木头榜未成熟 Bush 改写策略 | [20260608_v08_6m40.073s_4d4057a1.py](history/20260608_v08_6m40.073s_4d4057a1.py) |
-| 2026-06-09 | 版本注记 6m40.073s | 减少木头目标检查频率 | [20260609_v09_6m40.073s_fcd6b90d.py](history/20260609_v09_6m40.073s_fcd6b90d.py) |
-| 2026-06-09 | 版本注记 6m40.073s | 移除多机木头统计计数 | [20260609_v10_6m40.073s_ec6beb18.py](history/20260609_v10_6m40.073s_ec6beb18.py) |
-| 2026-06-09 | 版本注记 6m40.073s | 缓存木头榜胡萝卜种植成本 | [20260609_v11_6m40.073s_76713914.py](history/20260609_v11_6m40.073s_76713914.py) |
-| 2026-06-09 | 版本注记 6m40.073s | 减少木头榜地块复核读取 | [20260609_v12_6m40.073s_e87552f6.py](history/20260609_v12_6m40.073s_e87552f6.py) |
-| 2026-10-27 | 4:43.895（2026-10-26，官方完整26轮，request 113）。 | 多机木头以独占支撑批次缩短至4分43秒 | [20261027_v13_4m43.895s_2cd0d665.py](history/20261027_v13_4m43.895s_2cd0d665.py) |
-| 2026-11-03 | 实机 4:37.434（26 轮，请求 261），随机模拟 4:37.531（30 轮） | 动态请求承接奇数格，越区请求沿用上游策略 | [20261103_v14_4m37.434s_d8541c9f.py](history/20261103_v14_4m37.434s_d8541c9f.py) |
-| 2026-12-05 | 随机模拟 4:07.717（30 轮） | 树位兼作草和灌木支撑，越区接纳奇数格草，预存巡田坐标 | [20261205_v15_sim_4m07.717s_9a7a6a1.py](history/20261205_v15_sim_4m07.717s_9a7a6a1.py) |
-| 2026-12-07 | 随机模拟 3:41.030（33 轮） | 12 核心紧凑区、永久草越区契约和按需绕行 | [20261207_v16_sim_3m41.030s_cccd20b.py](history/20261207_v16_sim_3m41.030s_cccd20b.py) |
-| 2026-12-07 | 随机模拟 3:33.100（34 轮） | 11 核心与 5 格永久草、22 步巡回、动态水档和主动补 Hay | [当前脚本](../../scripts/lb_wood.py) |
+| 2026-04-18 | Unrecorded | Import TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-22 | Unrecorded | Initial updates to selected leaderboard scripts | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
+| 2026-04-24 | Unrecorded | Improve Wood leaderboard polyculture route | [20260424_v03_ebfb10f3.py](history/20260424_v03_ebfb10f3.py) |
+| 2026-04-25 | Unrecorded | Migrate external candidate for Wood leaderboard | [20260425_v04_7ae1014e.py](history/20260425_v04_7ae1014e.py) |
+| 2026-05-31 | Version note 10m22.851s | Refactor: consolidate leaderboard script sources of truth | [20260531_v05_10m22.851s_0224fb21.py](history/20260531_v05_10m22.851s_0224fb21.py) |
+| 2026-06-08 | Version note 7m36.580s | Refresh Wood leaderboard Grass support relay strategy | [20260608_v06_7m36.580s_9f8142fa.py](history/20260608_v06_7m36.580s_9f8142fa.py) |
+| 2026-06-08 | Version note 7m06.871s | Refresh Wood leaderboard Grass/Carrot support strategy | [20260608_v07_7m06.871s_3b31b4e7.py](history/20260608_v07_7m06.871s_3b31b4e7.py) |
+| 2026-06-08 | Version note 6m40.073s | Refresh Wood leaderboard immature Bush overwrite strategy | [20260608_v08_6m40.073s_4d4057a1.py](history/20260608_v08_6m40.073s_4d4057a1.py) |
+| 2026-06-09 | Version note 6m40.073s | Reduce Wood target-check frequency | [20260609_v09_6m40.073s_fcd6b90d.py](history/20260609_v09_6m40.073s_fcd6b90d.py) |
+| 2026-06-09 | Version note 6m40.073s | Remove multi-drone Wood statistics counters | [20260609_v10_6m40.073s_ec6beb18.py](history/20260609_v10_6m40.073s_ec6beb18.py) |
+| 2026-06-09 | Version note 6m40.073s | Cache Carrot planting cost for Wood leaderboard | [20260609_v11_6m40.073s_76713914.py](history/20260609_v11_6m40.073s_76713914.py) |
+| 2026-06-09 | Version note 6m40.073s | Reduce tile re-verification reads for Wood leaderboard | [20260609_v12_6m40.073s_e87552f6.py](history/20260609_v12_6m40.073s_e87552f6.py) |
+| 2026-10-27 | 4:43.895 (2026-10-26, official full 26 runs, request 113). | Exclusive support batches cut multi-drone Wood to 4m43s | [20261027_v13_4m43.895s_2cd0d665.py](history/20261027_v13_4m43.895s_2cd0d665.py) |
+| 2026-11-03 | Live 4:37.434 (26 runs, request 261), random sim 4:37.531 (30 runs) | Dynamic requests on odd tiles; cross-zone requests follow upstream policy | [20261103_v14_4m37.434s_d8541c9f.py](history/20261103_v14_4m37.434s_d8541c9f.py) |
+| 2026-12-05 | Random sim 4:07.717 (30 runs) | Tree tiles double as Grass/Bush supports; accept cross-zone odd Grass; pre-stored tour coordinates | [20261205_v15_sim_4m07.717s_9a7a6a1.py](history/20261205_v15_sim_4m07.717s_9a7a6a1.py) |
+| 2026-12-07 | Random sim 3:41.030 (33 runs) | 12-core compact zone, permanent-Grass cross-zone contract, on-demand detours | [20261207_v16_sim_3m41.030s_cccd20b.py](history/20261207_v16_sim_3m41.030s_cccd20b.py) |
+| 2026-12-07 | Random sim 3:33.100 (34 runs) | 11 cores + 5 permanent Grass tiles, 22-step tour, dynamic water tiers, proactive Hay harvesting | [Current Script](../../scripts/lb_wood.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 模拟均值与 95% 区间均短于公开 #1，下一步用完整实机统计核对这段差距。
-- 本区低倍收获主要来自胡萝卜供料不足时的灌木回退。后续如再改策略，按实际材料库存和产量核对进一步降低回退的成本。
+- Both the simulated mean and 95% CI are faster than public #1; the next step is verifying this gap with a full live-game benchmark.
+- In-zone low-multiplier harvests come mainly from Bush fallback when Carrot materials run short. If modifying the strategy further, evaluate the cost of reducing fallback against actual material stock and yield.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.

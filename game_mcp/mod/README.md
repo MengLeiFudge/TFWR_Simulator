@@ -1,48 +1,50 @@
 # TFWR Oracle Runner
 
-让外部 Python 工具、编辑器和自动化程序调用 The Farmer Was Replaced 的真实脚本执行入口，并收集执行状态、leaderboard 时间和资源快照。
+English | [简体中文](README.zh-CN.md)
 
-模组通过 BepInEx 5 与 Harmony 接入游戏。Thunderstore 依赖为 `BepInEx-BepInExPack-5.4.2305`。它执行存档中已有的脚本窗口，不提供外部 Python 解释器。
+Enables external Python tools, editors, and automation workflows to invoke the real script execution entrypoints of *The Farmer Was Replaced* and collect execution status, leaderboard times, and resource snapshots.
 
-客户端和本地模拟器从 GitHub 仓库取得，Thunderstore 包只安装游戏模组。后台控制接口需要支持协议2的DLL。
+The mod integrates with the game via BepInEx 5 and Harmony, with Thunderstore dependency `BepInEx-BepInExPack-5.4.2305`. It executes existing script windows inside the save rather than providing an external Python interpreter.
 
-当前源码面向 Steam 构建26462009编译，原生输出使用当前`MainSim`的实例日志器。游戏的`Saver.Save(MainSim)`已改为返回`Task<bool>`；使用旧`bool`签名的DLL会报`MissingMethodException`，并阻断包括`prepare`在内的请求。`quit`等待保存成功后才发布完成状态，并在同一请求终态落盘后退出。需用当前游戏程序集重新编译并替换 DLL 后重启游戏加载；该修复已随 0.2.3 及之后的公开包发布。
+The client and local simulator are obtained from the GitHub repository; the Thunderstore package installs only the game mod. Background control interfaces require a protocol 2+ DLL.
 
-## 后台控制
+Current source targets Steam build 26462009, routing native output through the current `MainSim` instance logger. The game's `Saver.Save(MainSim)` signature changed to return `Task<bool>`; DLLs compiled against the legacy `bool` signature throw `MissingMethodException` and block requests including `prepare`. `quit` waits for save confirmation before publishing completion and exits only after the request's terminal state is persisted to disk. Rebuild and replace the DLL against the current game assemblies, then restart the game to load it; this fix has shipped in release 0.2.3 and later.
 
-`prepare` 结束当前执行、确认已有结果页并进入工作区，返回 `workspace_ready=true`。普通脚本请求也会从主菜单自动进入工作区；已有脚本仍在执行时，普通请求继续等待，不主动中断。
+## Background Control
 
-`quit` 先停止执行，再调用游戏保存和退出入口；保存出现确认窗口时保留游戏并报告失败。模组先持久化请求终态再退出，客户端确认进程消失后返回 `game_exited=true`。任务结束且近期不再实机验证时调用它。
+`prepare` stops current execution, dismisses any open result screen, enters the workspace, and returns `workspace_ready=true`. Regular script requests also auto-enter the workspace from the main menu; if another script is already running, a regular request waits rather than interrupting it.
+
+`quit` stops execution first, then invokes the game's save and exit entrypoints; if a confirmation dialog appears during saving, the game stays open and reports failure. The mod persists the terminal request state before exiting, and the client returns `game_exited=true` once the process terminates. Call `quit` when finishing a session if no live verification is planned soon.
 
 ```bash
 python3 game_mcp/tools/run_real_game_script.py --action prepare
 python3 game_mcp/tools/run_real_game_script.py --action quit
 ```
 
-有活动外部请求时，须显式加 `--replace`；已有终态须先收取结果。没有外部请求时保留手动游玩的主菜单和排行榜结果页。
+When an active external request exists, `--replace` is required; an existing terminal state must have its result collected first. When no external request is pending, the main menu and manual leaderboard result screens are left untouched.
 
-## 版本历史
+## Version History
 
-各版本变更见 [CHANGELOG.md](CHANGELOG.md)。
+See [CHANGELOG.md](CHANGELOG.md) for per-version changes.
 
-仓库中的本地模拟器只提供预测，精度与已验证范围见[模拟器验收与限制](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/local_simulator/headless/validation.md)。候选策略仍须真实游戏确认。
+The local simulator in the repository provides predictions only—see [Simulator Validation and Limitations](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/local_simulator/headless/validation.md) for accuracy and verified coverage. Candidate strategies still require live-game verification.
 
-## 安装到 R2
+## Installing with R2
 
-1. 在 r2modman 的 TFWR profile 中安装上述 BepInExPack。
-2. 在 R2 的在线模组列表中搜索 `TFWR_Oracle_Runner`，选择作者 `MengLei` 的包并安装。也可导入发布 ZIP。
-3. 通过 R2 的模组启动入口打开游戏，或按下述 INI 配置经 Steam 启动；外部请求负责进入工作区。
-4. 在 profile 中检查 `BepInEx/config/mlj.tfwr.oracle-runner.cfg` 和 `BepInEx/LogOutput.log`。日志会输出实际 `state_file=` 路径。
+1. Install the BepInExPack dependency above into your TFWR profile in r2modman.
+2. Search for `TFWR_Oracle_Runner` in R2's online mod list, select the package by author `MengLei`, and install it (or import a release ZIP).
+3. Launch the game via R2's modded launch button, or launch through Steam with the INI configuration below; external requests handle entering the workspace.
+4. Check `BepInEx/config/mlj.tfwr.oracle-runner.cfg` and `BepInEx/LogOutput.log` inside the profile. The log prints the actual `state_file=` path.
 
-新配置默认 `AutoPlayMainMenu=false`，没有外部请求时保留主菜单。设为 `true` 可在启动后直接进入工作区；已有配置保留原值。
+Fresh configs default to `AutoPlayMainMenu=false`, leaving the main menu open when no external request is present. Set it to `true` to enter the workspace immediately on launch; existing configs keep their previous value.
 
-手动安装时，使用游戏安装目录下的 `BepInEx` 目录。BepInEx 5 和 6 的插件入口不同，本版本须在 BepInEx 5 下加载；迁移时使用独立的 R2 profile，避免混放两套加载器的 core 文件。客户端与模组须一起更新，以共同遵守文件锁协议。
+For manual installs, use the `BepInEx` folder inside the game installation directory. BepInEx 5 and 6 have different plugin entrypoints, and this release requires BepInEx 5; when migrating, use a separate R2 profile so loader core files are not mixed. Update the client and mod together so both honor the file-lock protocol.
 
-## 连接 Python 客户端
+## Connecting the Python Client
 
-客户端来自 [TFWR_Simulator 仓库](https://github.com/MengLeiFudge/TFWR_Simulator)。需要 Python 3.11 或更新版本。从仓库根目录执行下面的命令；Windows 可将 `python3` 替换为 `python`。
+Obtain the client from the [TFWR_Simulator repository](https://github.com/MengLeiFudge/TFWR_Simulator). Python 3.11 or newer is required. Run the commands below from the repository root (replace `python3` with `python` on Windows).
 
-在仓库 `.env` 中填写自己的路径：
+Fill in your local paths in the repository `.env`:
 
 ```env
 TFWR_GAME_ROOT=D:\Steam\steamapps\common\The Farmer Was Replaced
@@ -50,68 +52,67 @@ TFWR_SAVE_ROOT=C:\Users\YourName\AppData\LocalLow\TheFarmerWasReplaced\TheFarmer
 TFWR_BEPINEX_ROOT=C:\Users\YourName\AppData\Roaming\r2modmanPlus-local\TheFarmerWasReplaced\profiles\Default\BepInEx
 ```
 
-`TFWR_BEPINEX_ROOT` 指向所选 profile 的 **BepInEx 目录**。可从 R2 打开 profile 文件夹后取得路径；不同安装方式可能使用不同位置。未设置时，客户端使用 `TFWR_GAME_ROOT/BepInEx`。也可通过 CLI 的 `--bepinex-root` 覆盖。WSL 支持上述 Windows 路径写法。
+`TFWR_BEPINEX_ROOT` points to the selected profile's **`BepInEx` directory**. You can find it by opening the profile folder from R2; paths vary by install method. When unset, the client defaults to `TFWR_GAME_ROOT/BepInEx`. It can also be overridden via `--bepinex-root`. WSL supports the Windows-style paths above.
 
-先加载该 profile 的游戏，再调用 `prepare` 或提交脚本。使用 R2 profile 时，Python 客户端只连接已有游戏进程；代理可按实机任务授权执行以下启动步骤。
+Launch the game with that profile first, then call `prepare` or submit scripts. In R2 profile mode, the Python client only attaches to an existing game process; agents may follow the launch steps below when authorized for a live-game task.
 
-经 Steam 使用 R2 已安装的模组时：
+To launch an R2-installed mod via Steam:
 
-1. 在游戏关闭时备份游戏目录的 `doorstop_config.ini`。
-2. 保持 `enabled = true`，将 `target_assembly` 改为所选 `TFWR_BEPINEX_ROOT` 下 `core\BepInEx.Preloader.dll` 的 Windows 绝对路径，并确认 DLL 存在。目标是 BepInEx Preloader，不是 Oracle 插件 DLL。
-3. 通过 Steam 库启动游戏，或打开 `steam://rungameid/2060160`。
-4. 检查所选 profile 的新 `LogOutput.log`，确认 Oracle 已加载、`state_file` 路径正确；榜单运行后另核对 Steam 初始化与提交结果。
-5. 任务结束使用 `--action quit` 保存并正常退出。云存档冲突由用户选择，不代选。
+1. While the game is closed, back up `doorstop_config.ini` in the game directory.
+2. Keep `enabled = true` and set `target_assembly` to the absolute Windows path of `core\BepInEx.Preloader.dll` under the chosen `TFWR_BEPINEX_ROOT`, verifying that the DLL exists. Point to the BepInEx Preloader, not the Oracle plugin DLL.
+3. Launch the game via the Steam library or open `steam://rungameid/2060160`.
+4. Check the selected profile's fresh `LogOutput.log` to confirm Oracle loaded and `state_file` points to the right location; after leaderboard runs, also verify Steam initialization and submission results.
+5. Call `--action quit` when done to save and exit cleanly. Steam Cloud save conflicts must be resolved by the user—never auto-select on their behalf.
 
-查询状态：
+Check status:
 
 ```bash
 python3 game_mcp/tools/run_real_game_script.py --status-only
 ```
 
-运行已有脚本 `my_script.py`，等待完成后打印结果：
+Run an existing script `my_script.py`, wait for completion, and print results:
 
 ```bash
 python3 game_mcp/tools/run_real_game_script.py --target-script my_script --total-timeout 600
 ```
 
-只提交请求并立即退出：
+Submit a request only and exit immediately:
 
 ```bash
 python3 game_mcp/tools/run_real_game_script.py --target-script my_script --total-timeout 60 --request-only
 ```
 
-`--request-only` 默认拒绝覆盖活动请求；明确替换须加 `--replace`。终态 `done`/`failed`/`superseded` 不是活动请求，可直接被新请求覆盖。AI调用推荐 `--action submit/status/wait/cancel/result/health` 的JSON任务接口，支持幂等提交和结果留存，沿用当前DLL协议。常规文本等待模式先等待 `idle`。本仓库打榜使用 `lb_start` 派生入口；参数与任务生命周期见 [协调器说明](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/game_mcp/README.md)。
+`--request-only` refuses to overwrite an active request by default; pass `--replace` to replace one explicitly. Terminal states (`done`/`failed`/`superseded`) are not active requests and can be overwritten by a new request. For AI callers, use the `--action submit/status/wait/cancel/result/health` JSON task interface, which supports idempotent submission and result archiving over the same DLL protocol. Legacy text wait mode waits for `idle` first. This repository's leaderboard runs use `lb_start`-derived entrypoints; see the [Orchestrator Guide](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/game_mcp/README.md) for parameters and task lifecycle.
 
-## 榜单页面与 Steam 数据
+## Leaderboard Screen and Steam Data
 
-手动运行结束后，结果页保留到用户按 OK 或 Esc。外部请求开始前会先确认已有结果页；外部请求产生的结果页由模组自动确认。`simulate()` 共用游戏运行浮层，但不会获得关闭之后手动结果页的权限。
+After a manual run ends, the result screen remains open until the user presses OK or Esc. Before starting an external request, the mod dismisses any existing result screen; result screens produced by external requests are auto-dismissed by the mod. `simulate()` shares the game's execution overlay, but does not grant permission to dismiss subsequent manual result screens.
 
-结果页右侧的成绩列表由游戏向 Steam 获取，与模组的页面自动确认分别处理。日志中的 `steam_leaderboard load` 记录 Steam 初始化状态，`find` 记录榜单查询结果，`entries` 记录列表下载是否失败及条目数量。`initialized=False` 时，游戏不会发起查询；先检查 Steam 客户端与启动方式。
+The score list on the right side of the result screen is fetched from Steam by the game itself, independently of the mod's auto-OK handling. In the logs, `steam_leaderboard load` records Steam initialization status, `find` records the leaderboard lookup result, and `entries` records whether list download failed and the entry count. When `initialized=False`, the game will not issue queries; check the Steam client and launch path first.
 
-本机直接启动 EXE 时曾复现 Steam 未初始化、结果页列表空白。云同步恢复后，通过 Steam 启动同一份模组，已确认初始化成功、榜单查找成功并下载 300 条记录；手动结果页正常显示且持续保留。替换 DLL 后应通过正常 Steam/R2 启动路径打开游戏。Steam 云同步提示由用户处理，模组不代选存档。
+Launching the game EXE directly on a local machine reproduced Steam staying uninitialized with a blank result list. After cloud sync recovered and the same mod was launched through Steam, initialization succeeded, leaderboard lookup succeeded, and 300 entries downloaded cleanly, while manual result screens displayed normally and stayed open. Always launch the game through normal Steam/R2 paths after replacing the DLL. Steam Cloud sync prompts are handled by the user; the mod never selects saves on their behalf.
 
+## Configuration
 
-## 配置
+Config file: `<BepInEx root>/config/mlj.tfwr.oracle-runner.cfg`.
 
-配置文件：`<BepInEx 根目录>/config/mlj.tfwr.oracle-runner.cfg`。
+The `General` section holds everyday toggles; the `Advanced` section controls internal runner timings and normally needs no changes.
 
-`General` 段是日常会动的开关，`Advanced` 段是执行器内部时序，一般不用改。
-
-| 段 | 配置项 | 默认值 | 用途 |
+| Section | Setting | Default | Purpose |
 | --- | --- | --- | --- |
-| General | `Enabled` | `true` | 启用执行器 |
-| General | `AutoPlayMainMenu` | `false` | 没有外部请求时是否自动进入工作区；请求准备不受此项限制 |
-| General | `AutoOkLeaderboardResult` | `false` | 排行榜结果页一出现就按 OK，供等"运行结束"的外部队列使用 |
-| Advanced | `DefaultTargetScript` | `lb_start` | 请求未给 `target_script` 时使用的脚本窗口 |
-| Advanced | `StartupPollIntervalMs` | `250` | 状态文件同步间隔，最小生效值 50ms |
-| Advanced | `ScriptReadyTimeoutSeconds` | `0` | 等待工作区、空闲执行器或停止生效的现实秒上限，范围0～3600；0表示不限时，请求保持 `requested` |
-| Advanced | `MaxRunSeconds` | `0` | 单次 `run` 无条件生效的现实秒上限，范围0～86400；0表示不限时。按运行时长判断，不检测客户端存活 |
-| Advanced | `SaveTimeoutSeconds` | `10` | 保存等待上限，范围0～60秒；0表示不限时 |
-| Advanced | `RequestStopGracePeriodSeconds` | `3` | 停止后等待 `StopMainExecution()` 生效的观察窗口 |
+| General | `Enabled` | `true` | Enables the runner |
+| General | `AutoPlayMainMenu` | `false` | Whether to enter the workspace automatically when no external request is pending; request preparation is not restricted by this |
+| General | `AutoOkLeaderboardResult` | `false` | Presses OK as soon as a leaderboard result screen appears, for external queues waiting on run completion |
+| Advanced | `DefaultTargetScript` | `lb_start` | Script window used when a request omits `target_script` |
+| Advanced | `StartupPollIntervalMs` | `250` | State-file sync interval; minimum effective value 50ms |
+| Advanced | `ScriptReadyTimeoutSeconds` | `0` | Wall-clock limit (0–3600s) for waiting on workspace readiness, an idle runner, or stop completion; 0 means unlimited and the request stays `requested` |
+| Advanced | `MaxRunSeconds` | `0` | Unconditional wall-clock cap (0–86400s) for a single `run`; 0 means unlimited. Measured by elapsed run time without checking client liveness |
+| Advanced | `SaveTimeoutSeconds` | `10` | Maximum wait for saving (0–60s); 0 means unlimited |
+| Advanced | `RequestStopGracePeriodSeconds` | `3` | Grace window after stopping to observe `StopMainExecution()` taking effect |
 
-## 文件协议
+## File Protocol
 
-状态文件位于 `<BepInEx 根目录>/config/mlj.tfwr.oracle-runner.state.json`，只承载控制状态。最小请求如下：
+The state file lives at `<BepInEx root>/config/mlj.tfwr.oracle-runner.state.json` and carries control state only. Minimal request:
 
 ```json
 {
@@ -124,80 +125,80 @@ python3 game_mcp/tools/run_real_game_script.py --target-script my_script --total
 }
 ```
 
-- `request_id` 为递增的非负 32 位整数；分配新 ID 和提交必须在同一次锁内完成。
-- `run` 没有时间参数：模组启动脚本后一直观察到它自然结束，再写 `done`；客户端要停止就写同请求的 `stop_requested`。防止客户端掉线后无限运行只用配置 `Advanced.MaxRunSeconds`，默认0表示不限。
-- `command` 缺省或为 `run` 时执行脚本。控制命令：`prepare`（停在空闲工作区）、`save`（只存档，游戏继续）、`quit`（存档确认后退出，等于 `save` 加退出）、`play`、`stop`、`ok`、`open`、`close`、`minimize`、`unminimize`、`dock`、`arrange`、`list`。模组写回 `protocol_version=4`。
-- `minimize`/`unminimize` 收放单个窗口；`dock` 只把 `target_script` 挂到 `second_script` 链尾；`arrange` 把所有窗口按名字排序挂成一列，锚点取 `target_script`（缺省 `stand`）。
-- 即时命令 `play`、`stop`、`ok`、`list`、`minimize`、`unminimize` 不等待空闲，收到请求的当帧完成并写回终态；其中 `stop` 主动停止当前程序。
-- `save`、`quit` 与 `open`、`close`、`dock`、`arrange` 共用异步保存流程，等保存确认后才写终态；保存等待只使用 `Advanced.SaveTimeoutSeconds`。超时、保存未确认或警告弹窗未关闭时记为失败并保留现场；后台保存可能继续完成。取消或被新请求替换后不再退出游戏，不回滚已经开始的磁盘保存。保存期间状态文件丢失会记录警告并撤销退出；状态读取失败时保留等待句柄并定期警告，待恢复读取后继续处理。
-- `open` 读取 `code_file` 指定的源码（超过 1 MB 拒绝），按 `second_script`（缺省 `stand`）停靠；`open/close/minimize/unminimize/dock` 必须指定 `target_script`，`dock` 另需 `second_script`。`arrange` 用 `target_script`（缺省 `stand`）作首窗口，先解除其停靠再排列；`list` 把窗口清单写进 `result_text`。
-- `protocol_version` 只由模组发布，客户端只读；请求里带不带都不影响执行。模组收到不认识的 `command` 时写 `failed`，旧DLL遇到新命令同样报未知命令，所以不需要客户端先声明版本。
-- 重复或落后的 `request_id` 不再静默丢弃：模组写 `failed`，`last_error` 说明当前已处理到哪个编号，客户端应改用更大的ID。
-- 工作区已就绪却没有目标窗口时立即 `failed`；其余等待（未进工作区、别的脚本在跑、确认弹窗未关闭）持续保持 `requested`，要兜底就把 `ScriptReadyTimeoutSeconds` 设为正数。
-- 终态 `done`/`failed`/`superseded` 不是活动请求，可直接被更大的新请求覆盖；`requested`/`running`/`stop_requested` 才是活动请求。模组不会自动归档旧结果，本仓库客户端在覆盖前要求旧结果已归档（见 [协调器说明](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/game_mcp/README.md)）。
-- 实时字段 `executing`、`leaderboard_running`、`leaderboard_screen`、`saving`、`busy_windows` 每轮刷新，与请求字段互不覆盖；`saving` 直接取原版 `Saver.IsSaving`，请求超时或取消后仍反映后台写盘，改写存档前必须等它为 `false`；`busy_windows` 只报模组已知的运行窗口，手工运行其它窗口时可能为空。
-- 配置 `AutoOkLeaderboardResult=true` 时，结果页一出现就按 OK，供等“运行结束”的外部脚本使用；不开启时仍只关闭属于本模组请求的结果页。
-- 脚本正常流转为 `idle → requested → running → done/failed`；回到 `idle` 是客户端为了让状态文件可读的自选动作，模组不强制。快速控制请求可直接从 `requested` 写回带起止时间的终态。
-- `requested` 或 `running` 可写入同一请求的 `stop_requested`；停止完成后进入 `failed`，`last_error` 保存停止原因。
-- 更大的请求 ID 替换旧请求；模组本身不写 `superseded`，由客户端观察到更大 ID 后自行判定，不再确认或清除新请求。
-- 模组的状态修改先排队，下一次同步将请求快照与实时字段合并后一次原子落盘；写入失败保留快照重试。执行监控和 leaderboard 观察仍逐帧进行。
+- `request_id` is a monotonically increasing non-negative 32-bit integer; allocating a new ID and submitting must happen within the same lock acquisition.
+- `run` takes no time parameter: once started, the mod watches the script until it finishes naturally and writes `done`; to stop it, the client writes `stop_requested` for the same request. Guarding against runaway scripts if a client disconnects is handled solely by `Advanced.MaxRunSeconds` (default `0`, unlimited).
+- Omitting `command` or setting it to `run` executes a script. Control commands: `prepare` (stop in an idle workspace), `save` (save only, keep game open), `quit` (exit after save confirmation, equivalent to `save` + exit), `play`, `stop`, `ok`, `open`, `close`, `minimize`, `unminimize`, `dock`, `arrange`, `list`. The mod writes back `protocol_version=4`.
+- `minimize`/`unminimize` collapse or expand a single window; `dock` attaches `target_script` to the tail of `second_script`'s chain; `arrange` sorts all windows by name into a single column anchored at `target_script` (default `stand`).
+- Immediate commands (`play`, `stop`, `ok`, `list`, `minimize`, `unminimize`) do not wait for idle—they execute on the frame received and write back their terminal state immediately (`stop` actively halts the running program).
+- `save`, `quit`, `open`, `close`, `dock`, and `arrange` share the async save pipeline and only write their terminal state after save confirmation, governed strictly by `Advanced.SaveTimeoutSeconds`. On timeout, unconfirmed save, or an unclosed warning dialog, the request fails while preserving current state (background saving may still finish). Cancelling or superseding a request cancels exit without rolling back an in-flight disk save. If the state file vanishes during saving, a warning is logged and exit is aborted; on state read errors, the wait handle is kept with periodic warnings until reads recover.
+- `open` reads source code from `code_file` (rejected if over 1 MB) and docks against `second_script` (default `stand`); `open`/`close`/`minimize`/`unminimize`/`dock` require `target_script`, and `dock` also requires `second_script`. `arrange` uses `target_script` (default `stand`) as the leading window, undocking it first before arranging; `list` writes the window list to `result_text`.
+- `protocol_version` is published solely by the mod and is read-only for clients; including or omitting it in requests has no effect. Unrecognized `command` values produce `failed` on both new and old DLLs, so clients do not need to declare a protocol version up front.
+- Duplicate or stale `request_id` values are no longer silently dropped: the mod writes `failed` with `last_error` stating the highest processed ID so the client knows to use a larger ID.
+- If the workspace is ready but the target window does not exist, the request fails immediately; all other waits (not in workspace, another script running, confirmation dialog open) stay `requested`—set `ScriptReadyTimeoutSeconds` to a positive value for a hard fallback timeout.
+- Terminal states (`done`/`failed`/`superseded`) are not active requests and can be overwritten by a higher request ID; only `requested`/`running`/`stop_requested` are active. The mod does not auto-archive prior results; this repository's client enforces archiving before overwriting (see [Orchestrator Guide](https://github.com/MengLeiFudge/TFWR_Simulator/blob/master/game_mcp/README.md)).
+- Live fields (`executing`, `leaderboard_running`, `leaderboard_screen`, `saving`, `busy_windows`) refresh every poll cycle without clobbering request fields. `saving` reads native `Saver.IsSaving` directly and continues reflecting background writes even after timeout or cancellation—always wait for `saving=false` before modifying save files. `busy_windows` reports only running windows known to the mod and may be empty when another window is started manually.
+- When `AutoOkLeaderboardResult=true`, any leaderboard result screen is dismissed immediately for external queues waiting on completion; when `false`, only result screens belonging to this mod's requests are auto-dismissed.
+- Normal script flow is `idle → requested → running → done/failed`; returning to `idle` is an optional client convention to keep the state file readable and is not enforced by the mod. Fast control requests can transition directly from `requested` to a terminal state with start/end timestamps.
+- A `requested` or `running` task can be transitioned to `stop_requested` for the same request ID; once stopped, it enters `failed` with the stop reason recorded in `last_error`.
+- A larger request ID supersedes an older request; the mod itself never writes `superseded`—clients infer it upon observing a larger ID and refrain from acknowledging or clearing the newer request.
+- Mod-side state updates are queued and merged with live fields on the next sync tick for a single atomic write; write failures retain the snapshot and retry. Execution monitoring and leaderboard observation still run every frame.
 
-两端通过独占创建 `<状态文件>.lock` 来保护读改写：C# 使用 `FileMode.CreateNew`，Python 使用 `O_CREAT | O_EXCL`。持锁期间重新读取状态，写入同目录临时文件并原子替换，最后释放锁。模组遇到占用或 I/O 错误时等待下一次轮询，不在主线程 sleep；客户端进行有限重试。
+Both sides protect read-modify-write cycles by exclusively creating `<state-file>.lock` (`FileMode.CreateNew` in C#, `O_CREAT | O_EXCL` in Python). While holding the lock, each side re-reads the state, writes to a temporary file in the same directory, atomically replaces the state file, and releases the lock. On contention or I/O errors, the mod defers to the next poll tick without sleeping on the main thread; the client performs bounded retries.
 
-自写客户端须遵守相同的锁协议；直接覆盖 JSON 不具备并发保护。取消和终态确认还必须核对当前请求 ID。可复用 Python 模块中的 `request_script_run`、`request_script_stop` 与 `acknowledge_terminal_state`。
+Custom clients must follow the same lock protocol; overwriting JSON directly provides no concurrency safety. Cancellations and terminal acknowledgments must also verify the active request ID. You can reuse `request_script_run`, `request_script_stop`, and `acknowledge_terminal_state` from the Python module.
 
-如果进程异常退出并留下 `.lock`，先停止游戏和全部客户端，再移除该残留锁并重新启动。程序不会按锁龄自动抢锁。无效 JSON 或未知状态会报告错误，不会被当成新会话重置。
+If a process crashes and leaves a `.lock` file behind, stop the game and all clients first, then remove the stale lock and restart. Neither side steals locks based on lock age. Invalid JSON or unknown states report an error instead of resetting as a fresh session.
 
-## 为什么这样设计
+## Design Rationale
 
-游戏实例和本地模拟器不是同一种东西，协议按这个区别定形：
+A live game instance is fundamentally different from a local simulator, and the protocol reflects that boundary:
 
-- **单实例、串行**：同一时刻只有一个脚本在跑，进工作区、结果页、存档都耦合在同一时间线上；本地模拟可以多核铺满、几分钟出一个榜，游戏里同一件事可能两小时。所以游戏侧只给异步命令——投递即返回，客户端按ID轮询，想什么时候回来读都行。
-- **游戏秒与现实秒**：排行榜累计至少 7200 游戏秒且最后一轮完成后结算。加速只改变现实耗时。脚本结束与保存、启动和运行的兜底超时配置各自独立。
-- **强终不产生成绩**：被外部时钟掐掉的运行是未完成，写 `failed`；只有脚本自然结束才写 `done` 并被客户端当成结果。
-- **失败代价不对称**：本地一次失败几分钟，改参数重跑即可；游戏一次失败废掉一轮两小时，还可能污染榜单成绩。所以请求ID递增、终态只由模组写、结果与终态分开保存，都是为了事后能核对到底发生了什么。
-- **墙钟只防跑飞**：只有客户端掉线、脚本死循环这类异常才需要外部时钟介入，因此这些上限默认关闭或给足余量，不参与成绩语义。
+- **Single-instance, serial**: Only one script runs at a time, and workspace entry, result screens, and saving all share a single timeline. Local simulation saturates all CPU cores and finishes a board in minutes, whereas the same session in-game can take two hours. The game side therefore exposes asynchronous commands only—submit returns immediately, and clients poll by ID whenever they want.
+- **Game seconds vs. wall-clock seconds**: Leaderboards settle only after accumulating at least 7200 game seconds and finishing the final run. Speedup only changes wall-clock time. Script completion, save timeouts, startup readiness, and runaway guards are configured independently.
+- **Forced stops never produce scores**: A run cut off by an external clock is incomplete and records `failed`; only a naturally finished script writes `done` and counts as a result.
+- **Asymmetric failure cost**: A failed local simulation costs a few minutes; a failed live run wastes a two-hour session and risks polluting leaderboard standings. Monotonic request IDs, mod-only terminal transitions, and separated result archiving exist so you can always audit exactly what happened.
+- **Wall-clock limits only prevent runaways**: External clocks only intervene on client disconnects or infinite loops, so those caps default to disabled or generous bounds and never enter score semantics.
 
-## 输出
+## Output
 
-- 游戏 `output.txt`：脚本打印和游戏原生输出；从 `TFWR_SAVE_ROOT` 推导。运行中默认不读取，避免抢占游戏写入句柄。
-- `<BepInEx 根目录>/LogOutput.log`：模组生命周期、leaderboard 完成轮/汇总、每秒 `item_snapshot` 和失败诊断。模组在同步终态前刷新磁盘日志。
-- Unity `Player.log`：引擎日志和异常堆栈；与游戏 `output.txt` 同处持久数据根目录，诊断时与 BepInEx 日志一起检查。
+- Game `output.txt`: script prints and native game output, derived from `TFWR_SAVE_ROOT`. Skipped by default while running to avoid contending with the game's write handle.
+- `<BepInEx root>/LogOutput.log`: mod lifecycle events, leaderboard completed runs/summaries, per-second `item_snapshot` entries, and failure diagnostics. Flushed to disk before the mod syncs terminal state.
+- Unity `Player.log`: engine logs and exception stack traces, located in the same persistent data root as `output.txt`; inspect alongside the BepInEx log when diagnosing issues.
 
-客户端按字节偏移读取新增完整日志行，保留跨次读取的半行；文件替换或缩短时重读。已启动请求的 `output.txt` 会被游戏清空，因此结束后从头读取；启动前失败只读追加诊断。最终在文件事务中回读三份输出并确认同一请求，防止新请求清空输出。
+The client reads newly appended complete log lines by byte offset, carrying partial trailing lines across reads and re-reading if the file is rotated or truncated. Because the game clears `output.txt` when starting a script, it is read from the beginning after completion; pre-start failures read only appended diagnostics. Final collection reads all three outputs and acknowledges the matching request inside a single file transaction so a new request cannot wipe outputs prematurely.
 
-实机排行榜首轮完成后，模组在 `item_snapshot` 中写 `leaderboard_eta_real_seconds`。它用已完成轮次的游戏时长均值估算还需跑几轮，用最近两次快照间的实机推进速度换算剩余现实秒，并计入最后一轮跑完的用时。`simulate()`、暂停、未观察到推进或样本不足时省略该字段。
+Once the first run of a live leaderboard session completes, the mod emits `leaderboard_eta_real_seconds` in `item_snapshot`. It estimates remaining runs from the mean game duration of completed runs, converts remaining game time using the observed real-time progression rate between the last two snapshots, and includes completion of the final run. This field is omitted during `simulate()`, pauses, zero progression, or insufficient samples.
 
-轮内百分比和 `estimated_total_game_seconds` 是库存净增长预测，不能代替 leaderboard 成绩。批量收获前可能无法估算；首轮完成后显示真实完成轮均值，取消摘要不混入成绩。
+In-run percentages and `estimated_total_game_seconds` are linear inventory-growth projections and do not substitute for leaderboard scores. Batch-harvest strategies may be unestimable prior to harvest; after the first run finishes, output switches to the true completed-run mean, and cancellation summaries are never mixed into scores.
 
-## 显示帧率与 VSync
+## Display Frame Rate and VSync
 
-如果 Unity `Player.log` 出现 `using refresh rate causes time drift` 或 `vsync is broken`，同时开启垂直同步后实际 FPS 仍高达数百，可在游戏内按 `Esc → 选项 → 图像 → 帧数`，改为固定 `60 fps`。返回工作区，确认画面上的 FPS 接近60，并继续检查 `Player.log` 与 BepInEx `LogOutput.log` 是否新增相同提示。
+If Unity `Player.log` logs `using refresh rate causes time drift` or `vsync is broken` while actual FPS remains in the hundreds with VSync enabled, open `Esc → Options → Graphics → Frame Rate` in-game and set a fixed `60 fps`. Return to the workspace, verify on-screen FPS sits near 60, and confirm that neither `Player.log` nor BepInEx `LogOutput.log` appends the warning again.
 
-这是 Unity 显示计时的回退提示。固定帧率是本机已验证的处理方式，无需重启游戏或给模组增加全局图形补丁；实际设置由游戏保存到持久数据目录的 `options.txt`。显示帧率、现实计算速度与脚本游戏时间分别记录，不用 FPS 代替策略成绩。
+This is a Unity display-timing fallback notice. Fixing the frame rate is a verified local workaround that requires neither restarting the game nor adding a global graphics patch to the mod; the game persists the setting to `options.txt` in the persistent data directory. Display FPS, wall-clock compute speed, and in-game script time are tracked separately—never use FPS as a proxy for strategy performance.
 
-## 构建与打包
+## Building and Packaging
 
-使用 Windows .NET SDK，并通过属性指定游戏目录和 BepInEx 5 目录。BepInEx 目录可来自 R2 profile，也可来自解压后的 BepInExPack：
+Use the Windows .NET SDK and pass the game and BepInEx 5 directories as MSBuild properties (the BepInEx directory can come from an R2 profile or an extracted BepInExPack):
 
 ```powershell
 dotnet build game_mcp/mod/TFWROracleRunner.csproj -c Release -p:TFWRGameRoot="D:\Steam\steamapps\common\The Farmer Was Replaced" -p:TFWRBepInExRoot="C:\path\to\profile\BepInEx"
 ```
 
-WSL 中使用 `dotnet.exe`，两个属性仍传 Windows 路径。MSBuild 也读取进程环境变量 `TFWR_GAME_ROOT` 与 `TFWR_BEPINEX_ROOT`，但不会读取仓库 `.env`。
+In WSL, invoke `dotnet.exe` and still pass Windows paths for both properties. MSBuild also honors process environment variables `TFWR_GAME_ROOT` and `TFWR_BEPINEX_ROOT`, though it does not read the repository `.env`.
 
-也可在 Windows 执行 `py -3 game_mcp/tools/build_game_mod.py`，入口通过 Python 协调器读取仓库 `.env` 和现有环境变量，定位仓库、游戏与BepInEx；需要Windows Python 3（`py -3`）及PATH中的 `dotnet.exe`。额外MSBuild参数可跟在命令后面。
+Alternatively, run `py -3 game_mcp/tools/build_game_mod.py` on Windows; this wrapper reads `.env` and existing environment variables through the Python orchestrator to locate the repository, game, and BepInEx (requires Windows Python 3 via `py -3` and `dotnet.exe` on `PATH`). Any extra MSBuild arguments can be appended directly.
 
-生成 Thunderstore/R2 ZIP：
+To package a Thunderstore/R2 ZIP:
 
 ```powershell
 dotnet build game_mcp/mod/TFWROracleRunner.csproj -c Release -t:PackageThunderstore -p:TFWRGameRoot="D:\Steam\steamapps\common\The Farmer Was Replaced" -p:TFWRBepInExRoot="C:\path\to\profile\BepInEx"
 ```
 
-输出位于 `game_mcp/mod/bin/Release/netstandard2.1/`。ZIP 包含 manifest、README、MIT 许可证、图标与本模组 DLL；加载器由依赖包提供，游戏程序集仅用于编译引用。
+Artifacts are written to `game_mcp/mod/bin/Release/netstandard2.1/`. The ZIP contains the manifest, README, MIT license, icon, and mod DLL; the loader comes from the dependency pack, and game assemblies are used as compile-time references only.
 
-发布用 `game_mcp\mod\publish_mod.ps1`：默认 `-Check` 核对版本号四处一致与包内文件字节一致，`-Publish` 上传并核对远端结果，`-Verify` 只核对已发布版本。激活状态以包接口的 `latest` 为准，版本接口发布后有几秒到几分钟缓存延迟；等待总时长由 `-WaitSeconds` 限制（默认 30）。
+Publishing uses `game_mcp\mod\publish_mod.ps1`: default `-Check` verifies version consistency across all four locations and byte-for-byte package contents, `-Publish` uploads and verifies remote state, and `-Verify` checks an already-published release. Activation status is determined by the package API's `latest` entry, as the version endpoint can lag behind by seconds to minutes after publishing; total wait duration is bounded by `-WaitSeconds` (default `30`).
 
-## 许可证
+## License
 
-本模组采用 MIT 许可证，完整条款见包内 `LICENSE`。BepInEx、Harmony 和游戏程序集的许可由各自权利人提供。
+This mod is licensed under the MIT License; see `LICENSE` inside the package for full terms. BepInEx, Harmony, and game assemblies remain subject to their respective owners' licenses.

@@ -1,74 +1,76 @@
-# 干草·单机（`lb_hay_single`）
+# Hay (Single-Drone) (`lb_hay_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-3×3 田上采用 **5-P 五格动态活动区** `((0,2),(1,2),(2,2),(0,1),(1,1))`（仅 4 株固定灌木），保留水平镜向对称 `x'=(1-x) mod 3` 与三个规范落点解码表（共用 9 坐标与 27 愿望键）。通过在 Bellman RVI 迭代内部嵌入保真回退投影（`max_keep=2600`、`wait=370`），将原 29,080 读点无损压至 **857 个最小化读点、71 个动作与 224 条专用后继**，保持 100% 实体与伴生健全性且远低于 100,000 原生 AST 上限。开局由 `(0,0)` 按东、东、北、北四步铺完四株灌木直达 `(2,2)`，较旧版 T 形再省一移一种（400t）。 [当前脚本](../../scripts/lb_hay_single.py) · [生成器](hay_single_gen.py) · [配方](lb_hay_single.codegen.json) · [冻结状态表](lb_hay_single.policy.json)
+## Current Strategy and Results
 
-2026-12-09 原版 `hay_single` 游戏随机 **200/200** 完成，累计 **32,824.869 游戏秒**，均值 **2:44.124**，SD **2.092 秒**，95% CI **[2:43.833, 2:44.416]**，墙钟 **6.59 秒**（首过 7200 游戏秒 **2.702 秒**，20 并行），零失败、零警告、零丢输出。固定种子 1–256 与上版 `ba13e08` 配对 **167/256** 更快（**2:45.047 → 2:44.061**），平均净省 **0.986 秒**（95% 配对 CI **[0.742, 1.230] 秒**），256/256 达标，零警告。原版 `--syntax-only` 与 `generate.py --check` 全部通过。回执见 `.codex/tmp/hay-single-5p/`。
+Uses a **5-P 5-tile dynamic active zone** `((0,2),(1,2),(2,2),(0,1),(1,1))` on a 3×3 field (only 4 fixed Bushes), preserving horizontal mirror symmetry `x'=(1-x) mod 3` and three canonical landing decode tables (sharing 9 coordinates and 27 companion-request keys). By embedding fidelity-preserving fallback projection (`max_keep=2600`, `wait=370`) inside Bellman RVI iterations, the original 29,080 read states are losslessly compressed into **857 minimized read states, 71 actions, and 224 dedicated successors**, maintaining 100% entity and companion soundness well below the 100,000 native AST limit. The opening walks East, East, North, North from `(0,0)` to plant all four Bushes and arrive directly at `(2,2)`, saving another move and plant (400t) over the previous T-shaped layout. [Current Script](../../scripts/lb_hay_single.py) · [Generator](hay_single_gen.py) · [Recipe](lb_hay_single.codegen.json) · [Frozen State Table](lb_hay_single.policy.json)
 
-2026-12-09 实机官方完整统计（请求 `606`，**44/44** 轮，`finished=true`，墙钟 **18.8 秒**，零错误零警告）取得均值 **2:44.237**（与本地 200 轮随机均值 **2:44.124** 偏差仅 **0.113 秒 / 0.07%**）。2026-12-09 14:53 UTC 通过 Steam SDK 刷新，已登顶世界 **#1（共 1,883 人）**，领先原榜首（现 #2）**2:44.378** 达 **0.141 秒**，领先 #3 **2:44.844** 达 **0.607 秒**。 [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+On 2026-12-09, native `hay_single` game-random sampling completed **200/200** runs, totaling **32,824.869 game seconds**, mean **2:44.124**, SD **2.092 s**, 95% CI **[2:43.833, 2:44.416]**, wall time **6.59 s** (first crossing 7200 game seconds in **2.702 s**, 20 parallel workers), zero failures, zero warnings, zero dropped output. Paired on fixed seeds 1–256 against the previous `ba13e08` version, **167/256** were faster (**2:45.047 → 2:44.061**), net average saving **0.986 s** (95% paired CI **[0.742, 1.230] s**), 256/256 passing, zero warnings. Both native `--syntax-only` and `generate.py --check` passed. Receipts are in `.codex/tmp/hay-single-5p/`.
 
-### 上版 T 形基准与种子 1 原生费用（归档对照）
+On 2026-12-09, the official full live-game run (request `606`, **44/44** runs, `finished=true`, wall time **18.8 s**, zero errors and zero warnings) achieved a mean of **2:44.237** (differing from the local 200-run random mean **2:44.124** by only **0.113 s / 0.07%**). Refreshed via Steam SDK on 2026-12-09 14:53 UTC, it reached world **#1 (out of 1,883 players)**, **0.141 s** ahead of the former #1 (now #2) at **2:44.378** and **0.607 s** ahead of #3 at **2:44.844**. [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-开局含初始化及原生草首割，其余按计数循环内的实际 API 分类。下表对照 `dea9493` 和首次采用 T 形活动区的 `04149e9`。
+### Prior T-Shape Baseline and Seed 1 Native Cost (Archived Reference)
 
-| 项目（tick） | `dea9493` 2×2 | T 形四格 |
+Opening includes initialization and the first native Grass harvest; the rest are categorized by actual API calls inside the counted loop. The table below compares `dea9493` and `04149e9` (first adoption of the T-shaped active zone).
+
+| Item (ticks) | `dea9493` 2×2 | T-Shaped 4-Tile |
 | --- | ---: | ---: |
-| 开局 API／解释器 | 2,400／1,029 | 2,602／1,921 |
-| 收割（含重抽） | 592,400 | 638,400 |
-| 移动 | 312,200 | 305,400 |
-| 种支撑 | 73,200 | 67,200 |
-| `harvest_wait` 补水／成熟检查 | 8,200／8,904 | 8,400／9,002 |
-| `harvest_full` 补水／成熟检查 | 1,400／1,390 | 1,600／1,449 |
+| Opening API / interpreter | 2,400 / 1,029 | 2,602 / 1,921 |
+| Harvest (incl. rerolls) | 592,400 | 638,400 |
+| Movement | 312,200 | 305,400 |
+| Support planting | 73,200 | 67,200 |
+| `harvest_wait` watering / maturity check | 8,200 / 8,904 | 8,400 / 9,002 |
+| `harvest_full` watering / maturity check | 1,400 / 1,390 | 1,600 / 1,449 |
 | `get_companion()` | 2,962 | 3,192 |
-| 其余 API | 56 | 59 |
-| 生产解释器 | 16,198 | 17,152 |
-| **整轮** | **1,020,339** | **1,056,377** |
+| Remaining APIs | 56 | 59 |
+| Production interpreter | 16,198 | 17,152 |
+| **Full run** | **1,020,339** | **1,056,377** |
 
-256 轮平均每轮移动 **1,561.75 → 1,518.29** 次，种支撑 **372.58 → 332.06** 次，收割含重抽 **2,894.34 → 2,946.86** 次。三类原生动作合计平均节省约 **6,292t**，额外补水、等熟与启动花掉其中一部分。生成器读取冻结的 1,225 个读点，机械重建执行脚本。定价变动须重新求解并验证状态表。
+Across 256 runs, average moves per run dropped **1,561.75 → 1,518.29**, support plantings dropped **372.58 → 332.06**, and harvests including rerolls went **2,894.34 → 2,946.86**. Those three native action categories saved ~**6,292t** on average, partially offset by extra watering, ripeness waiting, and startup. The generator reads the frozen 1,225 read states and mechanically rebuilds the execution script. Any pricing change requires re-solving and verifying the state table.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 给 2×2 原地补水加 0.85／0.98 门槛 | 固定种子均值 2:45.897／2:45.711，原版 2:45.707 | 0.98 使种子 1 原地补水从 41 次降到 31 次，原地等熟 API 增 1,921t，抵销了大部分行动节省 | `.codex/tmp/hay-single-v3/{gate85,gate98}.json` |
-| 2×2 开局灌四桶并加门槛 | 固定种子均值 2:45.692 | 平均省 0.015 秒，收益小于采用的布局变更 | `.codex/tmp/hay-single-v3/warm.json` |
-| 2×2 将原地等待报价提高到 500／600／800 | 三种固定种子均值均为 2:46.330，原地等熟归零 | 更多往返，整轮慢 0.624 秒 | `.codex/tmp/hay-single-v3/nostall500.json` |
-| 2×2 绝对方向、热点单层表、`None` 内联重抽 | 固定种子均值 2:46.011／2:46.524／2:46.677 | 原版引用交换自身 0t。绝对表与额外分派增加启动或生产成本 | `.codex/tmp/hay-single-v3/{absolute,absolute_direct,none_loop}.json` |
-| 2×2 延长年龄记忆 | `age_warm` 固定种子均值 2:45.234，独立 226 轮均省 0.191 秒，配对 95% CI 跨零 | 小样本改善在独立批次缩小，采用 T 形组合 | `.codex/tmp/hay-single-v3/age_warm_native_h-holdout.json` |
-| 3×3 四格，每个读点展开分支 | 全量展开原生 AST 103,393。压缩后高频 180 读点内联，固定种子均值 2:48.297 | 种子 1 解释器 30,707t，重抽判断和派发开销较大 | `.codex/tmp/hay-single-dyn/a_hot180.json` |
-| 3×3 四格，两层表与逐读点临时元组 | 固定种子均值 2:47.516，种子 1 解释器 25,448t | 共用动作并预绑定后继后，临时元组与逐读点派发均可省掉 | `.codex/tmp/hay-single-dyn/a_table.json` |
-| 预绑定后，按 455t 计原地等待 | 固定种子均值 2:46.495 | 等候定价降至 390t 后少走路，并在等待内补水 | `.codex/tmp/hay-single-dyn/a_bound.json` |
-| 固定 2×2 活动区的 5×5 版 | 固定种子均值 2:46.048，对 3×3 慢 0.341 秒 | 开局多铺 16 株，种子 1 多读 456 次伴生 | `.codex/tmp/hay-single-dyn/size-pair.json` |
-| 每 80 对固定补三桶，去掉成熟检查 | 种子 1–30 全过，均值 2:49.013。扩大后 255/256 达标，种子 168 漏两次满伴生 | 重抽耗时和衰减次数会波动，固定周期可能过干 | `.codex/tmp/hay-single-opt/fast_period80-stress-87.json` |
-| 每 100 对固定补三桶 | 种子 1–30 中 26/30 达标 | 补水间隔过长 | `.codex/tmp/hay-single-opt/period100_split.json` |
-| `for` 主循环展开 2／4／8／16 倍 | 种子 1 四版均为 1,081,277t | `for range()` 只对建立迭代器和循环进入计费，展开无收益 | `.codex/tmp/hay-single-opt/unroll{2,4,8,16}-hot.json` |
-| 重抽改用局部枚举、下标、前两抽展开或合法集合 | 局部枚举与静态枚举同为 15,832 解释器 tick，下标为 21,120，前两抽展开为 15,202，集合为 15,930 | 下标收费。集合键按整个伴生元组大小收费，另有建表费用。先筛类型及按需核对坐标更快 | `.codex/tmp/hay-single-opt/water_*-hot.json` |
-| 按安全期限减少水位查询 | 种子 1–30 均值 2:49.577，比逐次离格查水位的同骨架慢 0.142 秒 | 计算和更新期限的代价超过少查水位的收益 | `.codex/tmp/hay-single-opt/fast_deadline.json` |
-| 原地单草、4×4及同机动态改支撑 | 历史单草窗口无完成轮；部分布局明显慢于双草 | 成熟/重抽空档或额外支撑往返无法摊销 | [旧版合集](history/)（多方向见版本表） |
-| 删除开局水、双桶及改横向草位 | 历史实机均未优于约172秒基线 | 开局成熟与两点访问节奏被打乱 | [旧版合集](history/)（多方向见版本表） |
-| GitHub高水位与近终点计数 | seed1 175.42965069秒，对照175.15623348秒 | 新增计数和水策略未形成完整收益 | [20261028_rejected_github_hay.py](history/20261028_rejected_github_hay.py) |
-| 首抽有效时低于0.8补四桶，未熟时也按该水位补水 | 三seed174.950964810/179.191976850/173.542397040秒，均175.895112900秒，慢0.48% | 保留实际成熟检查；与当前相同种收次数，新增水位查询和补水没有带来整轮收益，关闭该组合 | 基于`f589e13`入口改上述补水条件；候选`hay-single-water`及完整报告留本轮`.codex/` |
-| 把伴生类型／排除另一草格改为19项合法元组字典查询 | 三seed174.368245410/178.528433940/172.912599180秒，均175.269759510秒，慢0.12% | seed1节点61358→45721、API费用1067537→1067337tick，但整轮仍慢0.179秒；节点数降低不等于实际费用降低，关闭此代表 | 基于`f589e13`生成两草半径3内的Bush请求字典、排除另一草格，四处重抽改为完整元组成员查询；`hay-single-membership`报告留本轮`.codex/` |
+| Add 0.85 / 0.98 gate to 2×2 in-place watering | Fixed-seed mean 2:45.897 / 2:45.711 vs native 2:45.707 | The 0.98 gate cut seed 1 in-place watering from 41 to 31 times, but in-place ripeness-wait APIs rose by 1,921t, offsetting most action savings | `.codex/tmp/hay-single-v3/{gate85,gate98}.json` |
+| 2×2 opening 4-tank watering with gate | Fixed-seed mean 2:45.692 | Saved 0.015 s on average, smaller than the adopted layout change | `.codex/tmp/hay-single-v3/warm.json` |
+| Raise 2×2 in-place wait price to 500 / 600 / 800 | All three fixed-seed means were 2:46.330, eliminating in-place ripeness wait | Extra round-trips slowed full runs by 0.624 s | `.codex/tmp/hay-single-v3/nostall500.json` |
+| 2×2 absolute directions, hot single-layer table, inline `None` reroll | Fixed-seed means 2:46.011 / 2:46.524 / 2:46.677 | Native reference swaps themselves cost 0t. Absolute tables and extra dispatch added startup or production overhead | `.codex/tmp/hay-single-v3/{absolute,absolute_direct,none_loop}.json` |
+| Extend 2×2 age memory | `age_warm` fixed-seed mean 2:45.234; independent 226 runs saved 0.191 s on average with paired 95% CI crossing zero | Small-sample gain shrank on an independent batch; adopted T-shape combination instead | `.codex/tmp/hay-single-v3/age_warm_native_h-holdout.json` |
+| 3×3 4-tile with per-read-state expanded branches | Full expansion native AST 103,393. After compressing and inlining top 180 hot read states, fixed-seed mean 2:48.297 | Seed 1 interpreter cost 30,707t due to heavy reroll check and dispatch overhead | `.codex/tmp/hay-single-dyn/a_hot180.json` |
+| 3×3 4-tile, two-level table with per-read-state temp tuples | Fixed-seed mean 2:47.516, seed 1 interpreter 25,448t | Sharing actions and pre-binding successors eliminates both temporary tuples and per-read-state dispatch | `.codex/tmp/hay-single-dyn/a_table.json` |
+| Pre-bound table pricing in-place wait at 455t | Fixed-seed mean 2:46.495 | Lowering wait pricing to 390t reduced walking and watered during waits | `.codex/tmp/hay-single-dyn/a_bound.json` |
+| 5×5 version with fixed 2×2 active zone | Fixed-seed mean 2:46.048, 0.341 s slower than 3×3 | Planted 16 extra Bushes at startup and read 456 extra companions on seed 1 | `.codex/tmp/hay-single-dyn/size-pair.json` |
+| Fixed 3-tank watering every 80 pairs, drop maturity check | Seeds 1–30 all passed, mean 2:49.013. Expanded test 255/256 passed; seed 168 missed two full companions | Reroll duration and decay count fluctuate, so a fixed period can run too dry | `.codex/tmp/hay-single-opt/fast_period80-stress-87.json` |
+| Fixed 3-tank watering every 100 pairs | 26/30 passed on seeds 1–30 | Watering interval too long | `.codex/tmp/hay-single-opt/period100_split.json` |
+| Unroll `for` main loop 2× / 4× / 8× / 16× | All four versions were 1,081,277t on seed 1 | `for range()` only charges for iterator creation and loop entry; unrolling yields zero gain | `.codex/tmp/hay-single-opt/unroll{2,4,8,16}-hot.json` |
+| Reroll via local enum, indexing, unrolled first two draws, or valid set | Local and static enum tied at 15,832 interpreter ticks; indexing 21,120; unrolled first two draws 15,202; set 15,930 | Indexing costs ticks. Set keys charge by full companion-tuple size plus table setup. Filtering type first and checking coordinates on demand is faster | `.codex/tmp/hay-single-opt/water_*-hot.json` |
+| Reduce water-level queries via safe deadline | Seeds 1–30 mean 2:49.577, 0.142 s slower than same skeleton checking water on every tile exit | Computing and updating deadlines cost more than the saved water queries | `.codex/tmp/hay-single-opt/fast_deadline.json` |
+| In-place single grass, 4×4, and same-drone dynamic support changes | Historical single-grass window had no completed runs; some layouts were clearly slower than dual grass | Ripeness/reroll idle gaps or extra support round-trips could not be amortized | [Legacy Archive](history/) (multiple directions; see version table) |
+| Remove opening water, dual-tank, and horizontal grass pair | Prior live-game runs never beat the ~172 s baseline | Disrupted opening ripeness and two-tile visitation cadence | [Legacy Archive](history/) (multiple directions; see version table) |
+| GitHub high water level and near-target counting | Seed 1 175.42965069 s vs control 175.15623348 s | Added counting and water policy did not produce a full-run gain | [20261028_rejected_github_hay.py](history/20261028_rejected_github_hay.py) |
+| Water 4 tanks below 0.8 on valid first draw and when unripe | Three seeds 174.950964810 / 179.191976850 / 173.542397040 s, mean 175.895112900 s, 0.48% slower | Kept actual maturity checks; same plant/harvest count as current, extra water queries and watering yielded no full-run gain; combination closed | Modified `f589e13` entry with these watering conditions; candidate `hay-single-water` and full report in that round's `.codex/` |
+| Replace companion type / other-tile exclusion with 19-entry valid-tuple dict lookup | Three seeds 174.368245410 / 178.528433940 / 172.912599180 s, mean 175.269759510 s, 0.12% slower | Seed 1 nodes dropped 61358 → 45721 and API cost 1067537 → 1067337 ticks, yet full run was still 0.179 s slower; fewer nodes do not equal lower actual cost; representative closed | Based on `f589e13`, built radius-3 Bush request dict excluding the other grass tile and switched four reroll sites to full-tuple membership lookup; `hay-single-membership` report in that round's `.codex/` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date; archives preserve the source code at the time. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without a category are labeled "Version note" and are not treated as official local benchmarks.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-24 | 未记录 | 杂项：整理打榜策略脚本与迭代规则 | [20260424_v02_8deede45.py](history/20260424_v02_8deede45.py) |
-| 2026-05-31 | 版本注记 2m58.741s | 调整：收敛 leaderboard 脚本真源 | [20260531_v03_2m58.741s_0224fb21.py](history/20260531_v03_2m58.741s_0224fb21.py) |
-| 2026-11-03 | 本地游戏随机 2:51.672（60/60），请求 256 实机 2:52.449（42 轮），账号最佳 2:51.998 | 双草轮转，按库存结束，低水导致待熟时补一桶 | [定次收获前的执行版](history/20261103_v04_sim_2m51.672s_d8541c9f.py) |
-| 2026-12-06 | 本地游戏随机 2:50.581（200/200），种子 1–30 均省 1.237 秒 | 定次收割、离格保水，先筛灌木和按需核对坐标 | [执行版 a8feda3](history/20261206_v05_sim_2m50.581s_a8feda3.py) |
-| 2026-12-06 | 本地游戏随机 2:45.599（200/200），种子 1–30 均省 3.648 秒 | 3×3 的 2×2 动态换役，预绑定动作和后继 | [执行版 dea9493](history/20261206_v06_sim_2m45.599s_dea9493.py) |
-| 2026-12-06 | 本地游戏随机 2:45.476（200/200），独立种子 31–256 均省 0.438 秒 | T 形跨边、最近再生决策、合并镜像读点 | [执行版 04149e9](history/20261206_v07_sim_2m45.476s_04149e9.py) |
-| 2026-12-06 | 本地游戏随机 2:45.188（200/200），实机 2:45.081（#3） | 五步开局、解码键共用、224 条直接后继 | [执行版 ba13e08](history/20261207_v08_2m45.081s_ba13e08.py) |
-| 2026-12-09 | 实机完整 44 轮 **2:44.237（#1）**，本地游戏随机 2:44.124（200/200），固定 256 种子均省 0.986 秒 | 3×3 5-P 五格动态活动区、投影 RVI 857 读点表与四步开局 | [当前执行脚本](../../scripts/lb_hay_single.py) |
+| 2026-04-18 | Unrecorded | Import TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-24 | Unrecorded | Chore: organize leaderboard strategy scripts and iteration rules | [20260424_v02_8deede45.py](history/20260424_v02_8deede45.py) |
+| 2026-05-31 | Version note 2m58.741s | Refactor: consolidate leaderboard script sources of truth | [20260531_v03_2m58.741s_0224fb21.py](history/20260531_v03_2m58.741s_0224fb21.py) |
+| 2026-11-03 | Local game-random 2:51.672 (60/60), request 256 live 2:52.449 (42 runs), account best 2:51.998 | Dual-grass alternation, stop on inventory, water 1 tank when low water causes ripeness wait | [Pre-fixed-count Executable](history/20261103_v04_sim_2m51.672s_d8541c9f.py) |
+| 2026-12-06 | Local game-random 2:50.581 (200/200), seeds 1–30 avg −1.237 s | Fixed-count harvests, water preservation on exit, filter Bush first and check coordinates on demand | [Executable a8feda3](history/20261206_v05_sim_2m50.581s_a8feda3.py) |
+| 2026-12-06 | Local game-random 2:45.599 (200/200), seeds 1–30 avg −3.648 s | 2×2 dynamic role-switching on 3×3, pre-bound actions and successors | [Executable dea9493](history/20261206_v06_sim_2m45.599s_dea9493.py) |
+| 2026-12-06 | Local game-random 2:45.476 (200/200), independent seeds 31–256 avg −0.438 s | Cross-edge T-shape, nearest-regrowth decisions, merged mirror read states | [Executable 04149e9](history/20261206_v07_sim_2m45.476s_04149e9.py) |
+| 2026-12-06 | Local game-random 2:45.188 (200/200), live 2:45.081 (#3) | 5-step opening, shared decode keys, 224 direct successors | [Executable ba13e08](history/20261207_v08_2m45.081s_ba13e08.py) |
+| 2026-12-09 | Full live 44 runs **2:44.237 (#1)**, local game-random 2:44.124 (200/200), fixed 256 seeds avg −0.986 s | 3×3 5-P 5-tile dynamic active zone, projected RVI 857-read-state table, and 4-step opening | [Current Execution Script](../../scripts/lb_hay_single.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- 已登顶 Steam 世界 #1（2:44.237）；后续如需扩大领先优势，可在同一投影 RVI 框架下补充 2 步草龄或测试 6 格（3×2）活动区。
+- Already holds Steam world #1 (2:44.237); to widen the lead later, consider adding 2-step grass age or testing a 6-tile (3×2) active zone under the same projected RVI framework.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.

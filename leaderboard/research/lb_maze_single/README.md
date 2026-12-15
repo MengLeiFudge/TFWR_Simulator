@@ -1,61 +1,63 @@
-# 迷宫·单机（`lb_maze_single`）
+# Maze · Single-Drone (`lb_maze_single`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本的完整随机模拟均值为 **1:56.060**。2026-12-13 请求 `629` 完成 62 轮，墙钟 19.822 秒，实机均值 **1:56.450（Steam #20）**，比此前账号纪录 **1:58.532** 快 2.082 秒。 [当前脚本](../../scripts/lb_maze_single.py) · [公开快照](../../status_snapshot.md)
+## Current Strategy and Results
 
-8×8 迷宫仍从 `(0,0)` 建宫并在线探图。`in_d` 记录已进入距离表的格子，`sensed` 记录已探清四邻的格子。发现可达的新叶格就将其纳入 `D`，开墙后继续用增量更新维护最短距离。
+The current script averages **1:56.060** in full random simulation. On 2026-12-13, request `629` completed 62 rounds in 19.822 s wall-clock with a live mean of **1:56.450 (Steam #20)**, faster than the previous account record of **1:58.532** by 2.082 s. [Current Script](../../scripts/lb_maze_single.py) · [Public Snapshot](../../status_snapshot.md)
 
-每个格点用静态函数选邻并发出固定方向的 `move()`。进入一段路径时把目标的距离行解包为局部变量。新开墙改变距离后重新解包，必要时重新选路。
+The 8×8 maze is still built from `(0,0)` and explored online. `in_d` tracks tiles already entered into the distance table, while `sensed` tracks tiles whose four neighbors have been probed. Newly discovered reachable leaf tiles are incorporated into `D`, and shortest distances are maintained via incremental updates whenever walls open.
 
-墙表按探测顺序保存方向编号，开墙后从相邻两格移除对应方向。`scan_cell_walls` 直接访问求解器内的墙表和距离表。每隔 6 箱可重新扫描同一格，每两箱沿途复检，第 255 箱起停扫。新开墙只在 `rem_boxes * (D[p][q] - 1) >= 150` 时进入增量更新。每轮完成 300 次搬迁和一次最终收割，结算 616,448 Gold。
+Each grid cell uses a static function to pick the next neighbor and emit a fixed-direction `move()`. Upon starting a path segment, the target's distance row is unpacked into local variables; if newly opened walls alter distances, it is re-unpacked and rerouted as needed.
 
-固定 seed 1–30 的 C# 配对由 **114.834 秒降至 114.747 秒**，30/30 更快，平均省 0.087 秒，节省量的 95% CI 为 [0.084, 0.091] 秒。逐轮移动步数相同，平均 2687.33 步。纯 VM 从 15.177 降至 15.084 秒，轻量 API 从 1.209 增至 1.215 秒。基线和候选墙钟分别为 1.41 秒和 1.44 秒。
+The wall table stores direction indices in probe order, removing the corresponding direction from both adjacent cells once a wall opens. `scan_cell_walls` accesses the solver's wall and distance tables directly via closure. The same cell may be rescanned every 6 chests, en-route checks run every 2 chests, and scanning stops starting at chest 255. Newly opened walls enter incremental updates only when `rem_boxes * (D[p][q] - 1) >= 150`. Each round completes 300 relocations plus one final harvest, settling 616,448 Gold.
 
-2026-12-09 原版游戏随机完成 **63/63 轮**，累计 7311.780 游戏秒，均值 **116.060 秒**，SD 10.960 秒，停采调整后 95% CI [110.456, 121.664] 秒，范围 96.706–152.750 秒，墙钟 2.97 秒。每轮结算 616,448 Gold，零失败、零警告、零丢输出，原生 AST 19,433 节点。逐轮回执和筛选结果保存在 `.codex/tmp/maze-single-w46/`。
+In C# fixed-seed 1–30 pairing, runtime dropped from **114.834 s to 114.747 s**, faster on 30/30 seeds with an average saving of 0.087 s and 95% CI [0.084, 0.091] s. Per-round move counts were identical, averaging 2687.33 steps. Pure VM time fell from 15.177 to 15.084 s while lightweight API cost edged up from 1.209 to 1.215 s. Baseline and candidate wall-clock times were 1.41 s and 1.44 s respectively.
 
-## 淘汰与未采用方案
+On 2026-12-09, vanilla `game_leaderboard_random` completed **63/63 rounds**, totaling 7311.780 game seconds, mean **116.060 s**, SD 10.960 s, stopping-adjusted 95% CI [110.456, 121.664] s, range 96.706–152.750 s, wall-clock 2.97 s. Every round settled 616,448 Gold with zero failures, zero warnings, zero dropped outputs, and 19,433 native AST nodes. Per-round receipts and screening logs are stored in `.codex/tmp/maze-single-w46/`.
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+## Eliminated and Unused Approaches
+
+| Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
-| DFS父指针替代图最短路 | 历史短筛277.846秒，对当时双向BFS184.233秒 | 省计算却走更长树路径，忽略后续开墙收益 | [旧版合集](history/)（多方向见版本表） |
-| 旧完整next-hop逐目标建表 | 历史短筛262.971秒，其中建表约14.14秒 | 旧构造过重；不等同于当前增量纯 `D` 表 | [旧版合集](history/)（多方向见版本表） |
-| 按target懒缓存旧路径树（含 `single_v1` 新版） | 历史短筛226.522秒；新版 `single_v1` 181.4秒（65.5s 解释器） | 每次开墙失效大量缓存树，重建开销远高于增量 APSP | [旧版合集](history/) |
-| A*或直线贪心（含 2-bucket 网格 A* 与混合乐观 A*） | 历史A*303.261秒；新版 2-bucket A* `151.0s`（2,784步/45s解释器）；未见目标乐观 A*+APSP `124.6~125.0s` | 每箱独立搜索的解释器开销为增量 `D` 表的 4× 以上；混合版仅省 ~23 步却增 +3.9s 解释器 | 同框架变体，由 `lb_maze_single.py` 可重建 |
-| `D+H` 同步首步表（`single_v15`）与展开 `Q0..Q3` 邻接 | `single_v15` seed 1..12 均 `117.787s`（慢 `v14` `+1.015s`）；`Q0..Q3` 展开 `123.2s` 慢于 `adj` 元组解包 `121.4s` | `H` 表初始化与增量更新开销（+4.3s）超过省下的查邻开销（-3.3s）；多数组索引反贵于 2-元组解包 | 同框架变体，由 `lb_maze_single.py` 可重建 |
-| 更密/更疏沿途探墙与仅出发点探墙扫描 | seed 1..12：`v16`（每箱探墙+剪枝）`119.488s`（仅省 18.5 步却增 +3.33s 解释器）；仅出发点探墙 `119.98~120.70s`；更疏 `m3/m4` `117.07~118.19s` | `scan_gap=6, prof_thresh=150, path_scan_mod=2, stop_scan=255` 为实测最优平衡点 | [20261028_rejected_path_scan_path_scan.py](history/20261028_rejected_path_scan_path_scan.py) |
-| 缩小宫尺寸与开局中心度数重掷 | 8×8 唯一总动作最优（301×2048=616,448）；重掷中心 `deg=3` 仅降初始均距 `16.25→15.81`（概率 7.3%） | 更小宫总步数+迁移动作严格更多；重掷收益不足抵消开销 | 理论与离线抽样验证，无候选代码 |
-| Vehn 单基点流场 + LCA 路径后缀消去（`BASE=(4,4)`） | 8×8、301 箱（30 轮离线精确仿真）：纯路径 `3,086.8` 步（相对全知 APSP `2,632.9` 多 `+453.9` 步 / `+14.94s`）+ 开局全扫 DFS `126` 步（`+4.15s`）= `115.71s` 纯动作（未计解释器，已逼近现行总用时 `116.07s`） | 三处硬伤：① 每次搬迁按 `p=0.002` 破墙生环后，单基点最短路树无法利用绕开 `BASE` 的跨分支捷径（步数多 `+453.9`）；② 先整图 DFS 126 步停顿；③ 原示例用旧版 `Items.Fertilizer` 与 `move()`+`move(OPP)`（400t 代替 1t `can_move`）。但其**纯树阶段 $O(V)$ 单基点流场 + LCA 消去**可借鉴于开局少破墙期或配合多锚点降解释器费用 | [20261204_ref_vehn_single_base_lca.py](history/20261204_ref_vehn_single_base_lca.py) |
-| 第 35 箱起保留最多 6 条显式捷径 | 固定 30 种子离线均值 119.732 秒，较现行基线 116.168 秒慢 **3.564 秒** | 更新费用降至 2.276 秒，动作费用增至 105.083 秒，吞掉更新收益 | `.codex/tests/a-maze-single/defer-35.json` |
-| 度为 2 的走廊收缩，只维护岔口距离（含预存方向段直冲 4 变体） | 首版两种子慢 12.524 秒；预存有向走廊段直冲最快版两种子仍慢 0.978 秒（126.819 vs 125.841s），均止步 Stage 1 | 走廊内部省去逐格查询后，跨段规划与分裂维护开销仍高于原静态选邻 | `.codex/tmp/maze-single-w46/corridor/`、`direct-locked/` |
-| 位掩码墙表、前沿目标偏置、按搬迁次数调扫描或纳边门槛 | 全部在 2 或 6 种子阶段淘汰 | 保序方向列表通过筛选，改探测顺序或调整纳边门槛未获得稳定收益 | `.codex/tmp/maze-single-w46/lean/`、`trim/`、`last/` |
-| 更新距离时展开内循环，沿路直探宝藏相邻墙 | 两种子配对分别慢 1.134 秒、1.617 秒 | 分组和额外探测增加解释器开销 | `.codex/tmp/maze-single-w46/last/`、`goal/` |
+| DFS parent pointers replacing graph shortest paths | Historical short screen 277.846 s vs. bidirectional BFS 184.233 s at the time | Saves compute but walks longer tree paths, ignoring later wall-removal shortcuts | [Legacy Archive](history/) (see version table) |
+| Legacy full per-target next-hop table construction | Historical short screen 262.971 s (~14.14 s spent building tables) | Legacy construction too heavy; distinct from current incremental pure-`D` table | [Legacy Archive](history/) (see version table) |
+| Lazy per-target cached path trees (incl. new `single_v1`) | Historical short screen 226.522 s; new `single_v1` 181.4 s (65.5 s interpreter) | Each opened wall invalidates many cached trees; rebuild cost far exceeds incremental APSP | [Legacy Archive](history/) |
+| A* or straight-line greedy (incl. 2-bucket grid A* & hybrid optimistic A*) | Historical A* 303.261 s; new 2-bucket A* `151.0s` (2,784 steps / 45 s interpreter); unseen-target optimistic A*+APSP `124.6~125.0s` | Per-chest independent search costs >4× the interpreter overhead of incremental `D`; hybrid saves only ~23 steps while adding +3.9 s interpreter cost | Same-framework variants reproducible from `lb_maze_single.py` |
+| `D+H` synced first-hop table (`single_v15`) & unrolled `Q0..Q3` adjacency | `single_v15` seeds 1..12 mean `117.787s` (+1.015 s slower than `v14`); `Q0..Q3` unroll `123.2s` slower than `adj` tuple unpacking `121.4s` | `H`-table init and incremental update cost (+4.3 s) exceeds neighbor-lookup savings (-3.3 s); multi-array indexing is slower than 2-tuple unpacking | Same-framework variants reproducible from `lb_maze_single.py` |
+| Denser/sparser en-route probing & start-tile-only probing | seeds 1..12: `v16` (every-chest probe + pruning) `119.488s` (saves only 18.5 steps while adding +3.33 s interpreter); start-tile-only `119.98~120.70s`; sparser `m3/m4` `117.07~118.19s` | `scan_gap=6, prof_thresh=150, path_scan_mod=2, stop_scan=255` is the empirically optimal balance point | [20261028_rejected_path_scan_path_scan.py](history/20261028_rejected_path_scan_path_scan.py) |
+| Shrinking maze size & rerolling center degree at start | 8×8 is uniquely action-optimal (301×2048=616,448); rerolling center `deg=3` lowers initial mean distance only `16.25→15.81` (7.3% probability) | Smaller mazes strictly increase total steps + relocations; reroll gains cannot offset overhead | Theory & offline sampling, no candidate code |
+| Vehn single-base flow field + LCA path-suffix cancellation (`BASE=(4,4)`) | 8×8, 301 chests (30-round exact offline sim): pure path `3,086.8` steps (+`453.9` steps / `+14.94s` over omniscient APSP `2,632.9`) + initial full-scan DFS `126` steps (`+4.15s`) = `115.71s` pure actions (excluding interpreter, already near current `116.07s` total) | Three hard flaws: (1) once relocations open walls at `p=0.002` creating cycles, a single-base shortest-path tree misses cross-branch shortcuts bypassing `BASE` (+`453.9` steps); (2) 126-step upfront full-graph DFS stall; (3) original demo used legacy `Items.Fertilizer` and `move()`+`move(OPP)` (400t instead of 1t `can_move`). However, its **pure-tree $O(V)$ single-base flow field + LCA cancellation** may be useful during early low-cycle phases or with multiple anchors to cut interpreter cost | [20261204_ref_vehn_single_base_lca.py](history/20261204_ref_vehn_single_base_lca.py) |
+| Retaining up to 6 explicit shortcuts starting at chest 35 | Fixed 30-seed offline mean 119.732 s, **3.564 s** slower than current baseline 116.168 s | Update cost dropped to 2.276 s, but action cost rose to 105.083 s, wiping out update savings | `.codex/tests/a-maze-single/defer-35.json` |
+| Degree-2 corridor contraction maintaining only junction distances (incl. 4 pre-stored directed corridor sprint variants) | First version 12.524 s slower on 2 seeds; fastest pre-stored directed corridor sprint still 0.978 s slower on 2 seeds (126.819 vs 125.841 s); all stopped at Stage 1 | Even after skipping per-cell lookups inside corridors, cross-segment planning and corridor-split maintenance still cost more than static per-cell neighbor selection | `.codex/tmp/maze-single-w46/corridor/`, `direct-locked/` |
+| Bitmask wall table, frontier target bias, relocation-dependent scan or edge-admission thresholds | All eliminated at 2-seed or 6-seed stage | Insertion-ordered direction lists passed screening; changing probe order or tuning admission thresholds gave no consistent gain | `.codex/tmp/maze-single-w46/lean/`, `trim/`, `last/` |
+| Unrolling inner loop in distance updates; directly probing walls adjacent to treasure en route | Paired 2-seed runs slower by 1.134 s and 1.617 s respectively | Grouping and extra probing increased interpreter overhead | `.codex/tmp/maze-single-w46/last/`, `goal/` |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by first commit date; archives contain the corresponding source code. Full-run annotations keep their original reporting conventions; early records carrying only a filename timestamp without category are labeled "Version Note" and are not treated as formal local results.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-22 | 未记录 | 初步更新部分打榜脚本 | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
-| 2026-04-25 | 未记录 | 迁入单机迷宫外部候选 | [20260425_v03_61737dfd.py](history/20260425_v03_61737dfd.py) |
-| 2026-04-26 | 未记录 | 优化单迷宫 DFS BFS 寻路 | [20260426_v04_f39a443c.py](history/20260426_v04_f39a443c.py) |
-| 2026-04-26 | 未记录 | 复用单机迷宫寻路缓冲 | [20260426_v05_c9a03253.py](history/20260426_v05_c9a03253.py) |
-| 2026-04-26 | 未记录 | 改进单机迷宫双向寻路 | [20260426_v06_e4daa3e8.py](history/20260426_v06_e4daa3e8.py) |
-| 2026-05-31 | 版本注记 2m43.788s | 调整：收敛 leaderboard 脚本真源 | [20260531_v07_2m43.788s_0224fb21.py](history/20260531_v07_2m43.788s_0224fb21.py) |
-| 2026-06-09 | 版本注记 2m43.788s | 减少单机迷宫路径检查 | [20260609_v08_2m43.788s_087d0ad9.py](history/20260609_v08_2m43.788s_087d0ad9.py) |
-| 2026-06-09 | 版本注记 2m43.788s | 移除单机迷宫诊断计数 | [20260609_v09_2m43.788s_df88665c.py](history/20260609_v09_2m43.788s_df88665c.py) |
-| 2026-10-27 | 2:25.112（2026-10-26，官方完整50轮，request 84）。 | 迁入七项实机上榜策略并记录完整统计 | [20261027_v10_2m25.112s_9d2d3c31.py](history/20261027_v10_2m25.112s_9d2d3c31.py) |
-| 2026-11-07 | 2:06.355（2026-11-03，官方完整57轮，request 258）；本地seed1 128.237s，seed 1..12 均 124.554s。 | 8×8整图DFS建表、出发点探墙与对称增量路由 | [20261107_v11_2m06.355s_d30b5f5.py](history/20261107_v11_2m06.355s_d30b5f5.py) |
-| 2026-11-25 | 账号实机 1:59.281（请求 572，61 轮）；本地游戏随机 1:59.513（61/61，7290.275 游戏秒） | 在线边探边收、增量距离表及低频复检 | [在线探图旧版](history/20261125_v12_sim_1m59.513s_f718ae01.py) |
-| 2026-12-05 | 本地游戏随机 1:57.044（62/62，7256.744 游戏秒） | 静态格点函数选邻，目标距离行提前解包 | [静态选邻旧版](history/20261205_v13_sim_1m57.044s_0fe9371.py) |
-| 2026-12-09 | 账号实机 1:58.532（请求 603，61 轮，#22）；本地游戏随机 1:56.060（63/63，7311.780 游戏秒） | 保序方向墙表和闭包扫描 | [当前脚本](../../scripts/lb_maze_single.py) |
-| 2026-12-13 | 实机 1:56.450（#20，62 轮，请求 629） | 保序方向墙表版实机复测 | [当前脚本](../../scripts/lb_maze_single.py) |
+| 2026-04-18 | Unrecorded | Imported TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-22 | Unrecorded | Initial update of selected leaderboard scripts | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
+| 2026-04-25 | Unrecorded | Imported external single-drone maze candidate | [20260425_v03_61737dfd.py](history/20260425_v03_61737dfd.py) |
+| 2026-04-26 | Unrecorded | Optimized single-maze DFS/BFS pathfinding | [20260426_v04_f39a443c.py](history/20260426_v04_f39a443c.py) |
+| 2026-04-26 | Unrecorded | Reused single-drone maze pathfinding buffers | [20260426_v05_c9a03253.py](history/20260426_v05_c9a03253.py) |
+| 2026-04-26 | Unrecorded | Improved single-drone maze bidirectional pathfinding | [20260426_v06_e4daa3e8.py](history/20260426_v06_e4daa3e8.py) |
+| 2026-05-31 | Version Note 2m43.788s | Refactor: consolidated leaderboard script sources of truth | [20260531_v07_2m43.788s_0224fb21.py](history/20260531_v07_2m43.788s_0224fb21.py) |
+| 2026-06-09 | Version Note 2m43.788s | Reduced path checks in single-drone maze | [20260609_v08_2m43.788s_087d0ad9.py](history/20260609_v08_2m43.788s_087d0ad9.py) |
+| 2026-06-09 | Version Note 2m43.788s | Removed diagnostic counters from single-drone maze | [20260609_v09_2m43.788s_df88665c.py](history/20260609_v09_2m43.788s_df88665c.py) |
+| 2026-10-27 | 2:25.112 (2026-10-26, official full 50 rounds, request 84). | Imported seven live-ranked strategies and recorded full statistics | [20261027_v10_2m25.112s_9d2d3c31.py](history/20261027_v10_2m25.112s_9d2d3c31.py) |
+| 2026-11-07 | 2:06.355 (2026-11-03, official full 57 rounds, request 258); local seed 1 128.237 s, seeds 1..12 mean 124.554 s. | 8×8 full-graph DFS table build, start-tile wall probing, and symmetric incremental routing | [20261107_v11_2m06.355s_d30b5f5.py](history/20261107_v11_2m06.355s_d30b5f5.py) |
+| 2026-11-25 | Live account 1:59.281 (request 572, 61 rounds); local game random 1:59.513 (61/61, 7290.275 game seconds) | Online explore-while-collecting, incremental distance table, and low-frequency rescan | [Old Online-Explore Build](history/20261125_v12_sim_1m59.513s_f718ae01.py) |
+| 2026-12-05 | Local game random 1:57.044 (62/62, 7256.744 game seconds) | Static per-cell neighbor selection functions and upfront unpacking of target distance row | [Old Static-Neighbor Build](history/20261205_v13_sim_1m57.044s_0fe9371.py) |
+| 2026-12-09 | Live account 1:58.532 (request 603, 61 rounds, #22); local game random 1:56.060 (63/63, 7311.780 game seconds) | Insertion-ordered direction wall table and closure-based scanning | [Current Script](../../scripts/lb_maze_single.py) |
+| 2026-12-13 | Live 1:56.450 (#20, 62 rounds, request 629) | Live re-verification of insertion-ordered direction wall table build | [Current Script](../../scripts/lb_maze_single.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-- `add_edge_dist` 仍是主要解释器开销。若继续做走廊收缩，先按每个出口缓存走廊的另一端、长度和首步，再测选邻成本与更新成本。
-- 早期破墙少时可比较单基点或少量锚点的流场，记录何时切换到增量距离表，以及切换前的额外步数。
+- `add_edge_dist` remains the primary interpreter overhead. If continuing corridor contraction, cache each exit's opposite endpoint, corridor length, and first step first, then measure neighbor-selection cost versus update cost.
+- During the early phase when few walls have opened, compare single-base or small-anchor-set flow fields, recording when to switch to the incremental distance table and the extra steps incurred before switching.
 
-新方向按[共用策略选择流程](../../README.md#策略选择与淘汰)记录机制、预算、置信度和停止条件；新结果写回本页及研究状态JSON。
+Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.

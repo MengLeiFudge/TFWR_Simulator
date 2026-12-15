@@ -1,283 +1,285 @@
-# 快速重置（`lb_fastest_reset`）
+# Fastest Reset (`lb_fastest_reset`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-当前脚本经作者授权，适配 [u9g 的 `run_reset.py`](https://github.com/u9g/the-farmer-was-replaced/blob/a31c314/run_reset.py)（代码提交 `fa01a2a`）。保留 `43efcca` 的采购与生产路线，并合入 3×3 胡萝卜够额后改种灌木、Expand 4 缺料回退、6×6 南瓜重播按 0.25 补水、12×12 仙人掌按剩余轮数截断，以及恐龙在循环中自围后重启循环。自围恢复由源码确认，本机抽样只覆盖观察到的完赛情况。
+## Current Strategy and Results
 
-- **早期几何与收割序**：`1×3` 条带先收首熟灌木留草使第二株伴生命中翻倍（`1/6→1/3`）；`3×3` 湿格 `(2,2)` 双重利用 + `Trees 1` 先于 `Speed 3` + 五树循环原地等湿树成熟；`4×4` 四主对角线阶梯晶格达到曼哈顿距离 3 理论极值 `P_hit = 30.56%`；`6×6` 树落感染奇偶位并以 `4×4 power_mini rep 2` 省去单机 `6×6` 补电轮；开局 `opening()` 置顶早执行避开低速顶层定义开销。
-- **零回炉跨阶段链式接力与共享位图**：`mixed_pk` / `pk_chain12` / `pk_chain_setup` 让在线无人机在胡萝卜 → 南瓜 → `Expand 7` → `power_round2` → `16×16` 仙人掌/迷宫间无重派衔接；多机迷宫建图在棋盘偶格顺手 `till()`，用树篱下持久土壤充当零通信共享已访位图；`12×12` 迷宫中途热买入 `Megafarm 4` 让 4 台新机 `0.4s` 内并入。
-- **终盘并轨**：`16×16` 193 格 3 宽反对角带仙人掌（54 纯低 + 54 纯高 + 85 混合）每轮 `1.58s` 收 `148,996` 并联产诡异物质、批内直接买 `Dinosaurs 1..5` 与 `Mazes 4`；终盘 `Mazes 5` 单座 16×16 连续取宝仅需 `62,720` 异物（较旧版 `650,000` 储备少 90.4%）；终盘双蛇采用五阶段 `30/43/44` 块路径库 + `U_TAB` DAG + 辅助机并行建表（AST 约 `98,214 / 100,000`）。
+With the author's permission, the current script adapts [u9g's `run_reset.py`](https://github.com/u9g/the-farmer-was-replaced/blob/a31c314/run_reset.py) (commit `fa01a2a`). It retains the `43efcca` procurement and production route while incorporating: switching 3×3 carrots to bushes once quota is met, Expand 4 shortage fallback, watering to 0.25 on 6×6 pumpkin replanting, truncating 12×12 cactus by remaining waves, and restarting the dinosaur loop upon mid-loop self-enclosure. Self-enclosure recovery is confirmed from source code; local sampling covers only the observed completed runs.
 
-**本机 C# 原生完整验收（2026-12-04，原版零库存重置场景，`game_leaderboard_random`）**
+- **Early geometry and harvest order**: On the `1×3` strip, harvesting the first ripe bush first while leaving grass doubles the second plant's companion hit rate (`1/6 → 1/3`); on `3×3`, double-utilizing wet tile `(2,2)` + unlocking `Trees 1` before `Speed 3` + waiting in place on wet trees in a five-tree cycle; on `4×4`, a four-main-diagonal stepped lattice hits the theoretical Manhattan-distance-3 maximum `P_hit = 30.56%`; on `6×6`, trees sit on infection parity tiles and `4×4 power_mini rep 2` eliminates the single-drone `6×6` power refill round; placing `opening()` at the top for early execution avoids slow top-level definition overhead.
+- **Zero-respawn cross-phase chained relays & shared bitmap**: `mixed_pk` / `pk_chain12` / `pk_chain_setup` seamlessly hand off live drones across carrots → pumpkins → `Expand 7` → `power_round2` → `16×16` cactus/mazes without respawning; during multi-drone maze mapping, drones opportunistically `till()` even checkerboard tiles so persistent soil under hedges acts as a zero-communication shared visited bitmap; hot-buying `Megafarm 4` mid-`12×12` maze merges 4 new drones in within `0.4s`.
+- **Endgame convergence**: The `16×16` 193-tile 3-wide anti-diagonal cactus band (54 pure-low + 54 pure-high + 85 mixed) harvests `148,996` every `1.58s` while co-producing Weird Substance, buying `Dinosaurs 1..5` and `Mazes 4` inline between batches; endgame `Mazes 5` continuous treasure farming on a single 16×16 maze needs only `62,720` Weird Substance (90.4% less than the legacy `650,000` reserve); endgame dual snakes use a five-phase `30/43/44`-block path library + `U_TAB` DAG + helper-drone parallel table building (AST ~`98,214 / 100,000`).
 
-- 12/12 轮完成，累计 13,586.151 游戏秒，均值 **18:52.179**，SD 9.966 秒，SE 2.877 秒，自适应 95% CI **[18:41.821, 19:02.537]**，范围 **18:38.885–19:09.117**，墙钟 213.89 秒。0 失败、0 丢输出，记录 87 条短路径提示。原生语法通过，AST 97,555。均值比 `a514ae4` 的 18:55.832 少 3.653 秒，比公开快照 #1 的 19:37.135 少 44.956 秒。
-- 固定种子 1–12 由 **18:49.217** 降到 **18:48.714**，5/12 更快，平均快 0.503 秒，配对 95% CI 为 −6.995 至 +8.001 秒（按节省计），候选墙钟 119.38 秒。两组本机结果给出当前样本均值，配对区间跨零。回执在 `.codex/tmp/u9g-wave8/reset-{pair,random}.json`，旧版在 `.codex/tmp/u9g-reset/`。
-- 2026-12-13 请求 `630` 完成 7 轮，墙钟 284.746 秒，实机均值 **18:40.072（Steam #5）**，比此前账号纪录 **27:05.106** 快 8:25.034。 [执行脚本](../../scripts/lb_fastest_reset.py) · [进度总表](../../leaderboard_progress.md) · [公开快照](../../status_snapshot.md)
+**Local Native C# Full Acceptance (2026-12-04, vanilla zero-inventory reset scenario, `game_leaderboard_random`)**
 
-*(历史旧版 `26:51.031`（`f278b2b`）策略摘要：)* 从 1×1 零库存开始。推迟 Carrots4 至 Poly1 之后，Expand7 与 Cactus2 共用一次南瓜供料。终盘 16 机用仙人掌链联产异物，从 650,000 的目标库存开 16×16 流水迷宫，缺金时换小宫补差。恐龙按小图方向表追果，回到固定环后只在空带内改路，D5 第二条蛇按仙人掌下限收 245 格。伴生支撑限定在所属分区，肥料库存覆盖在场机数才施用。2026-12-02 原版场景游戏随机 12/12 轮达标，累计 19,332.371 游戏秒，均值 26:51.031，SD 31.920 秒，自适应 95% CI [1,577.855, 1,644.207] 秒，零警告、零丢输出。报告 `.codex/tmp/fastest-reset-v2/accept-fastest-reset.json`。
+- 12/12 runs completed, cumulative 13,586.151 game-seconds, mean **18:52.179**, SD 9.966s, SE 2.877s, adaptive 95% CI **[18:41.821, 19:02.537]**, range **18:38.885–19:09.117**, wall-clock 213.89s. 0 failures, 0 dropped outputs, 87 short-path advisories logged. Native syntax passed, AST 97,555. Mean is 3.653s faster than `a514ae4`'s 18:55.832 and 44.956s faster than public snapshot `#1`'s 19:37.135.
+- Fixed seeds 1–12 dropped from **18:49.217** to **18:48.714**, 5/12 faster, mean speedup 0.503s, paired 95% CI −6.995s to +8.001s (expressed as savings), candidate wall-clock 119.38s. Both local runs give current sample means, with the paired CI crossing zero. Receipts in `.codex/tmp/u9g-wave8/reset-{pair,random}.json`, older version in `.codex/tmp/u9g-reset/`.
+- 2026-12-13 request `630` completed 7 runs in 284.746s wall-clock for an in-game mean of **18:40.072 (Steam #5)**, beating the previous account record of **27:05.106** by 8:25.034. [Executable Script](../../scripts/lb_fastest_reset.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-2026-11-25 本轮优化（同 seed 1..6 配对由 `27:13.206` SD `44.082s` 降至 **`27:03.377`** SD **`24.569s`**，-9.829s，且原 30/30 轮共 ~1,126 次抢水警告全部清零，12 轮游戏随机仅余 2 次无害跨区翻地提示）：
-- **Pre-poly 隐藏 5× 随机伴生优化**：① `3×3 nursery` 阶段 6（`Carrots 1` 后）改为正交 4 胡萝卜 + 4 灌木（避开 3×3 环绕权重高达 15% 的对角同类），阶段 7～13（`Trees 1` 后）改为 `1草 + 3树 + 3胡萝卜 + 2静态灌木锚`（胡萝卜期望伴生倍率由 `1.64×` 升至 `2.02×`，节省种费）；② `4×4 orchard_lane` 在闲置行 `y=2,3` 一次性种 7 株静态灌木锚，将 `(0,0)` 草格期望倍率由 `1.56×` 拉升至 `2.333×`；③ 单机 `solar_reserve()` 收完花后补 `clear()`，1 步恢复 36 格自然草消除空 Soil 零伴生开荒；④ `mixed_worker` 在纯胡萝卜单且木材/异物充足时保留成熟树为静态伴生背景，减少跨单无效囤木。
-- **终盘恐龙加速与防 0 骨兜底**：16×16 恐龙 `turn_point` 由 `128` 调至 `100`（恰对齐第 100 果进入 33t 移动地板，双蛇均省 ~6.0s）；`bones_stock` 增加 0 骨退出后的纯哈密顿安全回路兜底（`safe_cycle=True`）。
-- **多机竞态警告清理**：统一按并发机数保护 `use_item(Items.Water)` 与 `tend` 胡萝卜种子库存门槛。
+*(Legacy `26:51.031` (`f278b2b`) strategy summary:)* Starts from 1×1 with zero inventory. Delays `Carrots 4` until after `Poly 1`, and shares one pumpkin supply pass between `Expand 7` and `Cactus 2`. Endgame 16 drones co-produce Weird Substance via cactus chains, launch a 16×16 pipelined maze from a 650,000 target reserve, and fall back to small mazes if short on gold. Dinosaurs chase apples via a small-board direction table and detour only within empty bands after rejoining the fixed cycle; the second D5 snake collects 245 tiles based on the cactus floor. Companion supports are restricted to their owning zones, and fertilizer is applied only when stock covers active drone count. 2026-12-02 vanilla scenario game-random 12/12 runs passed, cumulative 19,332.371 game-seconds, mean 26:51.031, SD 31.920s, adaptive 95% CI [1,577.855, 1,644.207]s, zero warnings, zero dropped outputs. Report `.codex/tmp/fastest-reset-v2/accept-fastest-reset.json`.
 
-以下为上版 `5346631` 的种子 1～6 逐笔对照基准（累计 9799.238s，均值 27:13.206）：
+2026-11-25 optimization pass (matched seeds 1..6 dropped from `27:13.206` SD `44.082s` to **`27:03.377`** SD **`24.569s`**, −9.829s, eliminating all ~1,126 water-contention warnings across 30/30 runs, leaving only 2 harmless cross-zone tilling notices across 12 game-random runs):
+- **Pre-poly hidden 5× random companion optimization**: (1) `3×3 nursery` stage 6 (after `Carrots 1`) switched to orthogonal 4 carrots + 4 bushes (avoiding same-type diagonals that carry 15% wrap-around weight on 3×3), and stages 7–13 (after `Trees 1`) switched to `1 grass + 3 trees + 3 carrots + 2 static bush anchors` (raising expected carrot companion multiplier from `1.64×` to `2.02×` and saving seed costs); (2) `4×4 orchard_lane` plants 7 static bush anchors once on idle rows `y=2,3`, lifting expected `(0,0)` grass multiplier from `1.56×` to `2.333×`; (3) single-drone `solar_reserve()` calls `clear()` after harvesting flowers, restoring 36 natural grass tiles in 1 step and eliminating empty-soil zero-companion ramp-up; (4) `mixed_worker` retains mature trees as static companion backdrop on pure-carrot orders when Wood/Weird Substance are sufficient, cutting wasteful cross-order wood hoarding.
+- **Endgame dinosaur speedup & zero-bone fallback**: 16×16 dinosaur `turn_point` lowered from `128` to `100` (aligning right when the 100th apple hits the 33t movement floor, saving ~6.0s on both snakes); `bones_stock` added a pure Hamiltonian safe-cycle fallback (`safe_cycle=True`) after any 0-bone exit.
+- **Multi-drone race warning cleanup**: Unified active-drone-count guards on `use_item(Items.Water)` and `tend` carrot-seed stock thresholds.
 
-### 24:49 路线逐笔对照
+Below is the item-by-item benchmark on seeds 1–6 for the prior `5346631` revision (cumulative 9,799.238s, mean 27:13.206):
 
-本机时刻取六轮购买后的平均值。末列给出第一轮每次付款后的实际结余，依次为「草、木、胡萝卜 / 南瓜、仙人掌、异物 / 金、骨、电」。参考方只分享了解锁时刻。每段的用时差可以直接计算，余料、田上作物和工人的活动要由各自的记录解释。
+### Item-by-Item Comparison Against the 24:49 Route
 
-| 科技 | 参考时刻 | 本机均时 | 科技付款 | 本机第一轮付款后库存 |
+Local timestamps are six-run averages after each purchase. The last column shows actual post-payment stock in run 1 in the order: `Hay, Wood, Carrot / Pumpkin, Cactus, Weird / Gold, Bone, Power`. The reference shared only unlock timestamps. Per-segment deltas can be computed directly, while leftovers, field crops, and worker activity must be explained from each side's own records.
+
+| Tech | Ref Time | Local Mean | Tech Cost | Local Run-1 Post-Payment Stock |
 | --- | ---: | ---: | --- | --- |
-| Expand 1 | 0:16 | 0:17.32 | 30草 | 0,0,0 / 0,0,0 / 0,0,0 |
-| Plant 1 | 0:42 | 0:44.31 | 50草 | 0,0,0 / 0,0,0 / 0,0,0 |
-| Speed 1 | 1:06 | 1:00.64 | 20草 | 0,12,0 / 0,0,0 / 0,0,0 |
-| Speed 2 | 1:20 | 1:22.88 | 20木 | 45,0,0 / 0,0,0 / 0,0,0 |
-| Expand 2 | 1:46 | 1:50.32 | 20木 | 119,1,0 / 0,0,0 / 0,0,0 |
-| Carrots 1 | 2:21 | 2:31.22 | 50木 | 150,0,0 / 0,0,0 / 0,0,0 |
-| Trees 1 | 3:42 | 4:07.24 | 50木＋70胡萝卜 | 139,16,0 / 0,0,0 / 0,0,0 |
-| Watering 1 | 4:00 | 4:27.82 | 50木 | 188,10,30 / 0,0,0 / 0,0,0 |
-| Speed 3 | 4:55 | 5:13.40 | 50木＋50胡萝卜 | 271,32,2 / 0,0,0 / 0,0,0 |
-| Grass 2 | 5:04 | 5:16.32 | 300草 | 2,32,2 / 0,0,0 / 0,0,0 |
-| Trees 2 | 5:15 | 5:31.46 | 300草 | 1,82,7 / 0,0,0 / 0,0,0 |
-| Grass 3 | 5:45 | 6:18.62 | 500木 | 405,26,53 / 0,0,0 / 0,0,0 |
-| Trees 3 | 5:59 | 6:37.00 | 1200草 | 8,51,62 / 0,0,0 / 0,0,0 |
-| Expand 3 | 6:03 | 6:37.90 | 30木＋20胡萝卜 | 8,21,42 / 0,0,0 / 0,0,0 |
-| Carrots 2 | 6:16 | 6:53.95 | 250木 | 73,80,50 / 0,0,0 / 0,0,0 |
-| Carrots 3 | 6:57 | 7:37.98 | 1250木 | 91,4,136 / 0,0,0 / 0,0,0 |
-| Watering 2 | 7:04 | 7:46.13 | 200木 | 79,36,212 / 0,0,0 / 0,0,0 |
-| Speed 4 | 7:51 | 8:38.28 | 500胡萝卜 | 47,2276,0 / 0,0,0 / 0,0,0 |
-| Watering 3 | 7:51 | 8:38.40 | 800木 | 47,1476,0 / 0,0,0 / 0,0,0 |
-| Fertilizer 1 | 7:51 | 8:41.46 | 500木 | 47,976,0 / 0,0,0 / 0,0,0 |
-| Expand 4 | 7:57 | 8:46.22 | 100木＋50胡萝卜 | 71,1020,10 / 0,0,0 / 0,0,0 |
-| Sunflowers 1 | 8:59 | 9:37.67 | 500胡萝卜 | 49,1852,16 / 0,0,953 / 0,0,0 |
-| Watering 4 | 9:29 | 10:36.11 | 3200木 | 219,12,226 / 0,0,1427 / 0,0,249.26 |
-| Grass 4 | 9:59 | 11:02.18 | 2500木 | 283,12,626 / 0,0,1427 / 0,0,234.94 |
-| Speed 5 | 10:08 | 11:18.06 | 1000胡萝卜 | 123,1832,2 / 0,0,1427 / 0,0,219.56 |
-| Mazes 1 | 10:18 | 11:18.10 | 1000异物 | 123,1832,2 / 0,0,427 / 0,0,219.41 |
-| Megafarm 1 | 10:48 | 11:43.74 | 2000金 | 123,1832,2 / 0,0,83 / 16,0,189.87 |
-| Pumpkins 1 | 11:05 | 11:51.30 | 500木＋200胡萝卜 | 499,2220,18 / 0,0,83 / 16,0,173.7 |
-| Expand 5 | 11:32 | 12:19.23 | 1000南瓜 | 347,3288,132 / 68,0,95 / 16,0,120.58 |
-| Carrots 4 | 11:53 | 12:44.24 | 6250木 | 1747,54,814 / 68,0,2213 / 16,0,72.62 |
-| Pumpkins 2 | 11:53 | 12:47.24 | 1000胡萝卜 | 1723,262,26 / 68,0,2217 / 16,0,67.51 |
-| Megafarm 2 | 12:48 | 13:48.77 | 8000金 | 1787,1382,186 / 68,0,209 / 0,0,392.19 |
-| Polyculture 1 | 13:19 | 14:16.95 | 3000南瓜 | 1955,2622,440 / 92,0,257 / 0,0,276.57 |
-| Pumpkins 3 | 13:34 | 14:27.45 | 4000胡萝卜 | 1531,2094,48 / 92,0,257 / 0,0,231.14 |
-| Fertilizer 2 | 13:34 | 14:27.49 | 1500木 | 1531,594,48 / 92,0,257 / 0,0,231.14 |
-| Trees 4 | 13:38 | 14:34.13 | 4800草 | 35,782,1248 / 92,0,257 / 0,0,204.16 |
-| Watering 5 | 13:43 | 14:44.70 | 12800木 | 1251,78,1440 / 92,0,257 / 0,0,153.45 |
-| Cactus 1 | 14:01 | 15:42.71 | 5000南瓜 | 891,1310,1020 / 8772,0,401 / 0,0,339.1 |
-| Expand 6 | 14:35 | 15:42.75 | 8000南瓜 | 891,1310,1020 / 772,0,401 / 0,0,339.1 |
-| Mazes 2 | 14:47 | 16:01.78 | 12000仙人掌 | 891,1310,1020 / 484,3336,5786 / 0,0,263.34 |
-| Dinosaurs 1 | 14:47 | 16:01.82 | 2000仙人掌 | 891,1310,1020 / 484,1336,5786 / 0,0,263.34 |
-| Polyculture 2 | 15:22 | 16:39.87 | 10000骨 | 891,1310,1020 / 484,1108,5786 / 0,26,223.87 |
-| Megafarm 3 | 16:03 | 17:39.24 | 32000金 | 1731,1022,880 / 484,1108,390 / 40,26,1030.48 |
-| Carrots 5 | 16:26 | 17:56.02 | 31250木 | 7955,114470,1128 / 484,1108,390 / 40,26,898.92 |
-| Watering 6 | 16:36 | 17:56.05 | 51200木 | 7955,63270,1128 / 484,1108,390 / 40,26,898.92 |
-| Pumpkins 4 | 16:36 | 18:02.12 | 16000胡萝卜 | 8091,89158,760 / 484,1108,390 / 40,26,851.1 |
-| Pumpkins 5 | 16:52 | 18:16.56 | 64000胡萝卜 | 6347,90086,488 / 484,1108,390 / 40,26,734.81 |
-| Expand 7 | 17:23 | 18:52.55 | 64000南瓜 | 6443,93774,6904 / 4404,1108,1590 / 40,26,454.51 |
-| Fertilizer 3 | 17:23 | 18:52.58 | 9000木 | 6443,84774,6904 / 4404,1108,1590 / 40,26,454.51 |
-| Cactus 2 | 17:32 | 19:02.53 | 20000南瓜 | 6443,84774,1800 / 8740,1108,1830 / 40,26,389.53 |
-| Mazes 3 | 17:42 | 19:17.72 | 72000仙人掌 | 6443,84774,1800 / 6904,44317,27020 / 40,26,298.91 |
-| Megafarm 4 | 18:23 | 20:03.42 | 128000金 | 6499,84774,1594 / 6904,44317,1264 / 40,26,1004.33 |
-| Cactus 3 | 19:07 | 20:44.34 | 120000南瓜 | 12859,86790,16570 / 8104,44317,2944 / 40,26,362.79 |
-| Mazes 4 | 19:23 | 20:59.35 | 432000仙人掌 | 12859,86790,16570 / 1984,7057,76304 / 40,26,202.34 |
-| Dinosaurs 2 | 19:23 | 21:01.86 | 12000仙人掌 | 12859,86790,16570 / 760,74005,90976 / 40,26,163.32 |
-| Dinosaurs 3 | 19:27 | 21:01.89 | 72000仙人掌 | 12859,86790,16570 / 760,2005,90976 / 40,26,163.32 |
-| Dinosaurs 4 | 19:44 | 21:30.23 | 432000仙人掌 | 10555,84486,11930 / 17608,43693,179392 / 40,26,1528.58 |
-| Dinosaurs 5 | 20:47 | 22:35.61 | 2592000仙人掌 | 10555,84486,7738 / 6496,92943,254933 / 40,26,514.72 |
-| Fertilizer 4 | 20:47 | 22:35.65 | 54000木 | 10555,30486,7738 / 6496,92943,254933 / 40,26,512.61 |
-| Leaderboard 1 | 24:49 | 27:13.20 | 1000000金＋2000000骨 | 8635,28438,7594 / 6496,76911,4373 / 104,826,45.85 |
+| Expand 1 | 0:16 | 0:17.32 | 30 Hay | 0,0,0 / 0,0,0 / 0,0,0 |
+| Plant 1 | 0:42 | 0:44.31 | 50 Hay | 0,0,0 / 0,0,0 / 0,0,0 |
+| Speed 1 | 1:06 | 1:00.64 | 20 Hay | 0,12,0 / 0,0,0 / 0,0,0 |
+| Speed 2 | 1:20 | 1:22.88 | 20 Wood | 45,0,0 / 0,0,0 / 0,0,0 |
+| Expand 2 | 1:46 | 1:50.32 | 20 Wood | 119,1,0 / 0,0,0 / 0,0,0 |
+| Carrots 1 | 2:21 | 2:31.22 | 50 Wood | 150,0,0 / 0,0,0 / 0,0,0 |
+| Trees 1 | 3:42 | 4:07.24 | 50 Wood + 70 Carrot | 139,16,0 / 0,0,0 / 0,0,0 |
+| Watering 1 | 4:00 | 4:27.82 | 50 Wood | 188,10,30 / 0,0,0 / 0,0,0 |
+| Speed 3 | 4:55 | 5:13.40 | 50 Wood + 50 Carrot | 271,32,2 / 0,0,0 / 0,0,0 |
+| Grass 2 | 5:04 | 5:16.32 | 300 Hay | 2,32,2 / 0,0,0 / 0,0,0 |
+| Trees 2 | 5:15 | 5:31.46 | 300 Hay | 1,82,7 / 0,0,0 / 0,0,0 |
+| Grass 3 | 5:45 | 6:18.62 | 500 Wood | 405,26,53 / 0,0,0 / 0,0,0 |
+| Trees 3 | 5:59 | 6:37.00 | 1200 Hay | 8,51,62 / 0,0,0 / 0,0,0 |
+| Expand 3 | 6:03 | 6:37.90 | 30 Wood + 20 Carrot | 8,21,42 / 0,0,0 / 0,0,0 |
+| Carrots 2 | 6:16 | 6:53.95 | 250 Wood | 73,80,50 / 0,0,0 / 0,0,0 |
+| Carrots 3 | 6:57 | 7:37.98 | 1250 Wood | 91,4,136 / 0,0,0 / 0,0,0 |
+| Watering 2 | 7:04 | 7:46.13 | 200 Wood | 79,36,212 / 0,0,0 / 0,0,0 |
+| Speed 4 | 7:51 | 8:38.28 | 500 Carrot | 47,2276,0 / 0,0,0 / 0,0,0 |
+| Watering 3 | 7:51 | 8:38.40 | 800 Wood | 47,1476,0 / 0,0,0 / 0,0,0 |
+| Fertilizer 1 | 7:51 | 8:41.46 | 500 Wood | 47,976,0 / 0,0,0 / 0,0,0 |
+| Expand 4 | 7:57 | 8:46.22 | 100 Wood + 50 Carrot | 71,1020,10 / 0,0,0 / 0,0,0 |
+| Sunflowers 1 | 8:59 | 9:37.67 | 500 Carrot | 49,1852,16 / 0,0,953 / 0,0,0 |
+| Watering 4 | 9:29 | 10:36.11 | 3200 Wood | 219,12,226 / 0,0,1427 / 0,0,249.26 |
+| Grass 4 | 9:59 | 11:02.18 | 2500 Wood | 283,12,626 / 0,0,1427 / 0,0,234.94 |
+| Speed 5 | 10:08 | 11:18.06 | 1000 Carrot | 123,1832,2 / 0,0,1427 / 0,0,219.56 |
+| Mazes 1 | 10:18 | 11:18.10 | 1000 Weird | 123,1832,2 / 0,0,427 / 0,0,219.41 |
+| Megafarm 1 | 10:48 | 11:43.74 | 2000 Gold | 123,1832,2 / 0,0,83 / 16,0,189.87 |
+| Pumpkins 1 | 11:05 | 11:51.30 | 500 Wood + 200 Carrot | 499,2220,18 / 0,0,83 / 16,0,173.7 |
+| Expand 5 | 11:32 | 12:19.23 | 1000 Pumpkin | 347,3288,132 / 68,0,95 / 16,0,120.58 |
+| Carrots 4 | 11:53 | 12:44.24 | 6250 Wood | 1747,54,814 / 68,0,2213 / 16,0,72.62 |
+| Pumpkins 2 | 11:53 | 12:47.24 | 1000 Carrot | 1723,262,26 / 68,0,2217 / 16,0,67.51 |
+| Megafarm 2 | 12:48 | 13:48.77 | 8000 Gold | 1787,1382,186 / 68,0,209 / 0,0,392.19 |
+| Polyculture 1 | 13:19 | 14:16.95 | 3000 Pumpkin | 1955,2622,440 / 92,0,257 / 0,0,276.57 |
+| Pumpkins 3 | 13:34 | 14:27.45 | 4000 Carrot | 1531,2094,48 / 92,0,257 / 0,0,231.14 |
+| Fertilizer 2 | 13:34 | 14:27.49 | 1500 Wood | 1531,594,48 / 92,0,257 / 0,0,231.14 |
+| Trees 4 | 13:38 | 14:34.13 | 4800 Hay | 35,782,1248 / 92,0,257 / 0,0,204.16 |
+| Watering 5 | 13:43 | 14:44.70 | 12800 Wood | 1251,78,1440 / 92,0,257 / 0,0,153.45 |
+| Cactus 1 | 14:01 | 15:42.71 | 5000 Pumpkin | 891,1310,1020 / 8772,0,401 / 0,0,339.1 |
+| Expand 6 | 14:35 | 15:42.75 | 8000 Pumpkin | 891,1310,1020 / 772,0,401 / 0,0,339.1 |
+| Mazes 2 | 14:47 | 16:01.78 | 12000 Cactus | 891,1310,1020 / 484,3336,5786 / 0,0,263.34 |
+| Dinosaurs 1 | 14:47 | 16:01.82 | 2000 Cactus | 891,1310,1020 / 484,1336,5786 / 0,0,263.34 |
+| Polyculture 2 | 15:22 | 16:39.87 | 10000 Bone | 891,1310,1020 / 484,1108,5786 / 0,26,223.87 |
+| Megafarm 3 | 16:03 | 17:39.24 | 32000 Gold | 1731,1022,880 / 484,1108,390 / 40,26,1030.48 |
+| Carrots 5 | 16:26 | 17:56.02 | 31250 Wood | 7955,114470,1128 / 484,1108,390 / 40,26,898.92 |
+| Watering 6 | 16:36 | 17:56.05 | 51200 Wood | 7955,63270,1128 / 484,1108,390 / 40,26,898.92 |
+| Pumpkins 4 | 16:36 | 18:02.12 | 16000 Carrot | 8091,89158,760 / 484,1108,390 / 40,26,851.1 |
+| Pumpkins 5 | 16:52 | 18:16.56 | 64000 Carrot | 6347,90086,488 / 484,1108,390 / 40,26,734.81 |
+| Expand 7 | 17:23 | 18:52.55 | 64000 Pumpkin | 6443,93774,6904 / 4404,1108,1590 / 40,26,454.51 |
+| Fertilizer 3 | 17:23 | 18:52.58 | 9000 Wood | 6443,84774,6904 / 4404,1108,1590 / 40,26,454.51 |
+| Cactus 2 | 17:32 | 19:02.53 | 20000 Pumpkin | 6443,84774,1800 / 8740,1108,1830 / 40,26,389.53 |
+| Mazes 3 | 17:42 | 19:17.72 | 72000 Cactus | 6443,84774,1800 / 6904,44317,27020 / 40,26,298.91 |
+| Megafarm 4 | 18:23 | 20:03.42 | 128000 Gold | 6499,84774,1594 / 6904,44317,1264 / 40,26,1004.33 |
+| Cactus 3 | 19:07 | 20:44.34 | 120000 Pumpkin | 12859,86790,16570 / 8104,44317,2944 / 40,26,362.79 |
+| Mazes 4 | 19:23 | 20:59.35 | 432000 Cactus | 12859,86790,16570 / 1984,7057,76304 / 40,26,202.34 |
+| Dinosaurs 2 | 19:23 | 21:01.86 | 12000 Cactus | 12859,86790,16570 / 760,74005,90976 / 40,26,163.32 |
+| Dinosaurs 3 | 19:27 | 21:01.89 | 72000 Cactus | 12859,86790,16570 / 760,2005,90976 / 40,26,163.32 |
+| Dinosaurs 4 | 19:44 | 21:30.23 | 432000 Cactus | 10555,84486,11930 / 17608,43693,179392 / 40,26,1528.58 |
+| Dinosaurs 5 | 20:47 | 22:35.61 | 2592000 Cactus | 10555,84486,7738 / 6496,92943,254933 / 40,26,514.72 |
+| Fertilizer 4 | 20:47 | 22:35.65 | 54000 Wood | 10555,30486,7738 / 6496,92943,254933 / 40,26,512.61 |
+| Leaderboard 1 | 24:49 | 27:13.20 | 1000000 Gold + 2000000 Bone | 8635,28438,7594 / 6496,76911,4373 / 104,826,45.85 |
 
-### 历史路线的本地复测
+### Local Retests of Historical Routes
 
-2026-11-16采用源与改前冻结源按原版零库存重置目标比较，同用seed1..4、每批60墙钟秒、最多4进程，均累计超过7200游戏秒：
+2026-11-16 comparison between the adopted source and the pre-edit frozen source under vanilla zero-inventory reset goals, both using seeds 1..4, 60s wall-clock per batch, up to 4 workers, both exceeding 7,200 cumulative game-seconds:
 
-| 版本 | 完整轮数／累计游戏秒 | 均值／标准差／标准误（秒） | 逐轮游戏秒 |
+| Version | Completed Runs / Cumulative Game-s | Mean / SD / SE (s) | Per-Run Game-s |
 | --- | --- | --- | --- |
-| 改前8机/P1/C2/D4 | 4／9938.395685 | 2484.598921／29.514382／14.757191 | 2445.382402、2471.831149、2495.889700、2525.292433 |
-| 当前视频开局＋P3/16机/P6/C3/D5 | 4／8336.497189 | 2084.124297／28.117375／14.058687 | 2117.298809、2106.540809、2058.985647、2053.671923 |
+| Pre-edit 8-drone / P1 / C2 / D4 | 4 / 9938.395685 | 2484.598921 / 29.514382 / 14.757191 | 2445.382402, 2471.831149, 2495.889700, 2525.292433 |
+| Video opening + P3 / 16-drone / P6 / C3 / D5 | 4 / 8336.497189 | 2084.124297 / 28.117375 / 14.058687 | 2117.298809, 2106.540809, 2058.985647, 2053.671923 |
 
-四轮均达原目标，平均省400.474624秒（16.1%）。最终正式路径另跑seed1，逐纳秒复现2117.298809458秒，只有主机、正常换回草帽。7200秒会话原报告为`.codex/reset-global-20261116/session-{ground-baseline,ground-final-80}.json`（原始材料已于 2026-11-17 清理），正式源单轮、源码/程序集/资源指纹与其他筛选回执见同目录`results.json`。本地seed随机源不同于正式榜加密随机源，不能当成已上传时间。ty仍有改前14处Measure相关类型错误；新增开局与投资代码无错误，未将既有诊断写成零错。
+All four runs met the original goal, saving 400.474624s on average (16.1%). Re-running the final official path on seed 1 reproduced 2117.298809458s to the nanosecond, ending with only the main drone wearing the Straw Hat. Original 7,200s session reports were `.codex/reset-global-20261116/session-{ground-baseline,ground-final-80}.json` (raw materials cleaned up on 2026-11-17); single-run, source/assembly/asset fingerprints, and other screening receipts were in `results.json` in the same directory. Local seeded RNG differs from the official leaderboard's cryptographic RNG and cannot be treated as an uploaded score. `ty` still reports 14 pre-existing `Measure`-related type errors; added opening and investment code has zero diagnostics, without claiming zero pre-existing diagnostics.
 
-2026-11-18 重测：模拟器补齐原版挖掘速度等机制后，把 `Expand 7` 从“Pumpkins 4 之后”移到“16 机 + Pumpkins 6 之后”（先啜 32x 单产再扩田）。两版各 6 轮（seed1..6）、累计均超 7200 游戏秒，逐轮均正常结束并达成目标：
+2026-11-18 retest: after the simulator added vanilla digging speed and related mechanics, `Expand 7` was moved from "after Pumpkins 4" to "after 16 drones + Pumpkins 6" (harvesting at 32× per-tile yield before expanding). Each version ran 6 runs (seeds 1..6), all exceeding 7,200 cumulative game-seconds, with every run completing cleanly and reaching the goal:
 
-| 版本 | 完整轮数／累计游戏秒 | 均值／标准差／标准误（秒） | 逐轮游戏秒 |
+| Version | Completed Runs / Cumulative Game-s | Mean / SD / SE (s) | Per-Run Game-s |
 | --- | --- | --- | --- |
-| 改前：先扩 16×16 再拉 16 机 | 6／12501.329221 | 2083.554870／25.257545／10.311350 | 2119.717424、2096.451698、2076.741963、2036.530261、2092.442328、2079.445547 |
-| 改后：先拉满 16 机＋P6 再扩田 | 6／12200.017530 | 2033.336255／22.710400／9.271482 | 2060.433133、2047.503433、2010.876070、1995.382041、2046.865770、2038.957084 |
-| 改后：棋盘位树常驻（当前版） | 6／12086.022442 | 2014.337074／26.233456／10.709764 | 2050.439948、2041.598089、1987.280446、1979.187188、2021.319454、2006.197317 |
-| 补料不足改种草补草（当前版） | 6／12108.578629 | 2018.183899／31.158944／12.720819 | 2065.077243、2056.199263、1988.644030、1986.041437、2004.878402、2008.266846 |
-| 缺料结束本格重抽＋Trees 固定补到 3 级（当前版） | 6／12114.398064 | 2019.066344／32.155767／13.128025 | 2073.524053、2046.350057、1993.049302、1980.677081、2000.569247、2020.228086 |
-| 向日葵1 后立即付肥料1（当前版） | 6／12072.137755 | 2012.022959／28.698110／11.715980 | 2062.584747、2035.921123、1985.330193、1984.843245、1993.052821、2010.406044 |
-| 伴生前两台机分区混采＋翻转前置6×6首宫 | 6／11926.313691 | 1987.718948／31.943757／13.040984 | 2038.997439、2017.356789、1953.434178、1961.070740、1961.459255、1993.995289 |
-| 伴生2/3 与 Maze2 的仙人掌一次备齐 | 6／11906.161805 | 1984.360301／30.735433／12.547688 | 2033.895023、2015.719907、1954.840606、1958.037636、1958.552901、1985.115732 |
-| 首电后混种果园＋仙人掌合单（当前版） | 6／11800.763784 | 1966.793964／23.001753／9.390426 | 1999.447862、1995.118075、1938.555017、1956.950149、1946.700057、1963.992625 |
+| Before: expand to 16×16 before scaling to 16 drones | 6 / 12501.329221 | 2083.554870 / 25.257545 / 10.311350 | 2119.717424, 2096.451698, 2076.741963, 2036.530261, 2092.442328, 2079.445547 |
+| After: scale to 16 drones + P6 before expanding | 6 / 12200.017530 | 2033.336255 / 22.710400 / 9.271482 | 2060.433133, 2047.503433, 2010.876070, 1995.382041, 2046.865770, 2038.957084 |
+| After: persistent checkerboard trees | 6 / 12086.022442 | 2014.337074 / 26.233456 / 10.709764 | 2050.439948, 2041.598089, 1987.280446, 1979.187188, 2021.319454, 2006.197317 |
+| Switch to grass to replenish Hay when low on seed stock | 6 / 12108.578629 | 2018.183899 / 31.158944 / 12.720819 | 2065.077243, 2056.199263, 1988.644030, 1986.041437, 2004.878402, 2008.266846 |
+| Stop tile reroll on low stock + fixed Trees upgrade to level 3 | 6 / 12114.398064 | 2019.066344 / 32.155767 / 13.128025 | 2073.524053, 2046.350057, 1993.049302, 1980.677081, 2000.569247, 2020.228086 |
+| Pay Fertilizer 1 immediately after Sunflowers 1 | 6 / 12072.137755 | 2012.022959 / 28.698110 / 11.715980 | 2062.584747, 2035.921123, 1985.330193, 1984.843245, 1993.052821, 2010.406044 |
+| Pre-poly two-drone zoned mixed farming + front-loaded flip for 6×6 first maze | 6 / 11926.313691 | 1987.718948 / 31.943757 / 13.040984 | 2038.997439, 2017.356789, 1953.434178, 1961.070740, 1961.459255, 1993.995289 |
+| Single-batch cactus supply for Poly 2/3 and Maze 2 | 6 / 11906.161805 | 1984.360301 / 30.735433 / 12.547688 | 2033.895023, 2015.719907, 1954.840606, 1958.037636, 1958.552901, 1985.115732 |
+| Post-first-power mixed orchard + merged cactus order | 6 / 11800.763784 | 1966.793964 / 23.001753 / 9.390426 | 1999.447862, 1995.118075, 1938.555017, 1956.950149, 1946.700057, 1963.992625 |
 
-配对比较 6/6 更快，逐 seed 省 59.284291／48.948265／65.865893／41.148220／45.576558／40.488463 秒，均值省 50.218615 秒（配对节省量的样本 SE 4.192）。常驻混种版相对上一行再省 18.999 秒（配对样本 SE 4.138），报告 `.codex/tmp/fr-session-m1.json`。改序前 Expand 7 在 Pumpkins 4 后空转 77.5 秒，改序后 16 机＋P6 到位后只用 14.8 秒。报告：`.codex/tmp/fr-session-{base,new}.json`（同 seed 列表、逐轮完成情况、累计、均值/SD/SE）。未实机、未部署，不能当成已上传成绩。
+Paired comparison was 6/6 faster, saving 59.284291 / 48.948265 / 65.865893 / 41.148220 / 45.576558 / 40.488463s per seed, mean saving 50.218615s (paired sample SE 4.192). The persistent mixed-tree version saved another 18.999s over the prior row (paired sample SE 4.138), report `.codex/tmp/fr-session-m1.json`. Before reordering, `Expand 7` idled 77.5s after `Pumpkins 4`; after reordering, once 16 drones + P6 were online it took only 14.8s. Reports: `.codex/tmp/fr-session-{base,new}.json` (same seed list, per-run status, totals, mean/SD/SE). Not live-tested or deployed; not an uploaded score.
 
-2026-11-19 仙人掌一次备齐：`early_companion_upgrade()` 把 D1/D2 的 14000 与 Maze2 的 12000 合并成一次 `cactus_stock(14000+size²·8+12000)`，Maze2 也在两条蛇之前买下，少跑一轮仙人掌和一次清场重建。同 seed1..6 配对 5/6 更快，逐 seed 省 5.102416／1.636882／−1.406428／3.033104／2.906354／8.879557 秒，均值省 3.358648 秒（配对 SE 1.408，约 2.4×SE）。报告 `.codex/tmp/reset-fast/fr-session-cactus-once.json`。未实机、未部署。
+2026-11-19 single-batch cactus supply: `early_companion_upgrade()` merged the 14,000 cactus for D1/D2 with the 12,000 cactus for Maze 2 into one `cactus_stock(14000+size²·8+12000)` call and bought `Maze 2` before the two snakes, saving one cactus cycle and one field clear/rebuild. Paired on seeds 1..6: 5/6 faster, saving 5.102416 / 1.636882 / −1.406428 / 3.033104 / 2.906354 / 8.879557s per seed, mean saving 3.358648s (paired SE 1.408, ~2.4×SE). Report `.codex/tmp/reset-fast/fr-session-cactus-once.json`. Not live-tested or deployed.
 
-2026-11-18 分段对账（当前版 seed83 完整 2040.772028 秒，视频同 seed 1683.13 秒，差 357.64 秒）：
+2026-11-18 split reconciliation (then-current version on seed 83 finished in 2040.772028s vs. video same-seed 1683.13s, gap 357.64s):
 
-| 阶段 | 视频 | 当前版 | 本段差 |
+| Stage | Video | Local Version | Segment Delta |
 | --- | --- | --- | --- |
-| 开局 → Sunflowers 1 | 477.89 | 578.93 | +101.04 |
+| Start → Sunflowers 1 | 477.89 | 578.93 | +101.04 |
 | Sunflowers 1 → Polyculture 1 | 217.98 | 315.22 | +97.24 |
 | Polyculture 1 → Mazes 2 | 355.09 | 424.21 | +69.12 |
 | Mazes 2 → Dinosaurs 5 | 417.44 | 456.50 | +39.06 |
-| Dinosaurs 5 → 通关 | 214.73（蛇 161.46＋金 53.27） | 265.91（金 87.70＋蛇 178.21） | +51.18 |
+| Dinosaurs 5 → Finish | 214.73 (snakes 161.46 + gold 53.27) | 265.91 (gold 87.70 + snakes 178.21) | +51.18 |
 
-合规修正：视频末段 53.27 秒是已修复的迷宫漏洞，本机同口径合法取金为 87.70 秒；用本地合法取金耗时代换后，差距估算为 323.20 秒（+19.2%），而非 357.64。这是估算而非已证明可追回的时间。本机末段两条 D5 蛇合计 178.21 秒、收 2,000,800 Bone（按 D5 的 16×长度² 反推为 255 节与 245 节；日志里的 `dinosaur_finish 129/130` 是切到 `fill_main_cycle` 的长度，不是结算节数），比视频 161.46 秒慢 16.75 秒，属同一量级而非主要缺口。
+Compliance adjustment: the video's 53.27s endgame gold used a now-patched maze exploit, whereas local compliant gold farming took 87.70s; substituting compliant gold time puts the estimated gap at 323.20s (+19.2%) rather than 357.64s. This is an estimate, not proven recoverable time. Local endgame two D5 snakes totaled 178.21s for 2,000,800 Bone (at D5's 16×length², lengths 255 and 245; `dinosaur_finish 129/130` in logs is the length when switching to `fill_main_cycle`, not the final settlement length), 16.75s slower than the video's 161.46s—same order of magnitude and not the main gap.
 
-首seed阶段：Sunflowers解锁603.65秒；伴生1 901.93秒；双机984.83、四机1088.30；伴生2/3 1269.30／1323.36；八机1389.96、16机1636.11；投资完成1850.16；最终解锁2117.298809。末Bone906、Gold104、Power163.513，Wood161880/Cactus201560仍有联产和整田余量，尚未证明已最小。旧request528第二轮`bone_incomplete_cycle`使整场作废，公开记录仍为request506完整统计2507.696秒；本次4轮完成不代表已穷尽所有随机盘面。
+Seed-1 milestones for that run: Sunflowers unlocked at 603.65s; Poly 1 at 901.93s; 2 drones 984.83s, 4 drones 1088.30s; Poly 2/3 at 1269.30 / 1323.36s; 8 drones 1389.96s, 16 drones 1636.11s; investments finished at 1850.16s; final unlock at 2117.298809s. Terminal stock: 906 Bone, 104 Gold, 163.513 Power, with 161,880 Wood / 201,560 Cactus still left over from co-production and full-field batches (not yet proven minimal). Earlier `request 528` invalidated its session via `bone_incomplete_cycle` on run 2, so the public record remained `request 506` full statistics at 2507.696s; passing 4 runs did not exhaust all random boards.
 
-### Josh 28:03视频：阶段目标与路线差异
+### Josh 28:03 Video: Stage Goals and Route Differences
 
-来源：[Josh：WORLD RECORD FULL RESET (28:03)](https://www.youtube.com/watch?v=hdBSvuOim74)，发布于2025-11-09，2026-11-16读取说明、评论及相关作者回复，并按阶段查看41张真实1080p视频帧。终点日志是`Unlocks.Leaderboard 1 || Time: 28:3.13`；画面可见`simulate("Main2.0", {}, {}, {}, 83, 1)`，作为作者的一次路线展示，不写成当前公开榜成绩或本机完整统计。下表时间均取画面内游戏日志；YouTube播放位置通常晚约1.6～1.9秒。原始帧、公开回复、67项升级转录及校核在`.codex/sources/videos/youtube-hdBSvuOim74/`，以`frame-manifest.json`和`observations.json`定位。
+Source: [Josh: WORLD RECORD FULL RESET (28:03)](https://www.youtube.com/watch?v=hdBSvuOim74), published 2025-11-09. On 2026-11-16 we read the description, comments, and author replies, and inspected 41 actual 1080p video frames across stages. The finish log reads `Unlocks.Leaderboard 1 || Time: 28:3.13`; the screen shows `simulate("Main2.0", {}, {}, {}, 83, 1)`, serving as a single-seed route showcase by the author rather than a current public leaderboard entry or local full-statistics score. All times below come from the in-game log on screen (YouTube playback time typically lags by ~1.6–1.9s). Raw frames, public replies, 67-upgrade transcription, and checks live in `.codex/sources/videos/youtube-hdBSvuOim74/`, indexed by `frame-manifest.json` and `observations.json`.
 
-| 游戏时间段 | 阶段目标 | 画面与升级日志 |
+| Game-Time Window | Stage Goal | Visible Field & Upgrade Log |
 | --- | --- | --- |
-| 0:00→2:10.38 | 打开种植、速度和胡萝卜 | Expand1 0:41.02、Plant1 0:41.65、Speed1 1:03.47、Expand2 1:15.62、Speed2 1:33.08、Carrots1 2:10.38；由1×1扩到1×3、3×3 |
-| 2:10.38→5:54.13 | 用低阶混采进入6×6 | 草、灌木、胡萝卜同时保留；先Grass2 3:47.91，再Trees1/2、Expand3、Carrots2、Speed3 5:36.29、Watering1、Expand4 5:54.13 |
-| 5:54.13→7:57.89 | 先筹胡萝卜与首次供电条件 | Watering2 6:15.61、Carrots3 7:01.77、Grass3 7:35.37、Sunflowers1 7:57.89；尚未买Trees3/Grass4 |
-| 7:57.89→10:20.63 | 供电后继续提速并筹南瓜种子 | 8:03.377时Power0，8:18.378时Power5，8:58.385时125；其间Fertilizer1 8:49.59、Speed4 8:55.49、Watering3 9:15.35，最后Pumpkins1/2 |
-| 10:20.63→11:35.87 | 南瓜支付首次伴生 | 可见局部南瓜合并与坏苗；Polyculture1 11:35.87 |
-| 11:35.87→12:34.61 | 补科技并取得第一台子机 | Trees3、Fertilizer2、Watering4、Speed5 12:08.32、Mazes1 12:13.51、Megafarm1 12:34.61 |
-| 12:34.61→15:20.13 | 双机补产量并扩到12×12 | Expand5、Grass4、Trees4、Watering5、Fertilizer3、Carrots4、Pumpkins3、Expand6 15:16.84、Cactus1 15:20.13 |
-| 15:20.13→16:16.89 | 第一批仙人掌开启D2恐龙 | Dinosaurs1/2分别在16:16.84/16:16.89购买 |
-| 16:16.89→17:30.91 | 提前跑两条蛇供高阶伴生 | 12×12田上确实跑恐龙；Polyculture2 16:46.15、Polyculture3 17:30.91，随后Bone只剩500 |
-| 17:30.91→20:48.60 | 高阶伴生与筹金交替，双机扩到16机 | Mazes2、Megafarm2 18:05.11、Megafarm3 18:54.92、Grass5、Trees5/6、Fertilizer4、Watering6/7、Mazes3 19:58.96、Megafarm4 20:48.60；17:38和17:58画面仍为12×12迷宫中正常行走 |
-| 20:48.60→21:56.21 | 为更高恐龙产量建立生产包 | Carrots5/6、Pumpkins4/5/6、Expand7 21:26.21、Cactus2/3 21:56.17/.21；地图16×16、16机 |
-| 21:56.21→24:28.40 | 集中仙人掌购买D5 | Dinosaurs3/4 24:09.62/.67、Dinosaurs5 24:28.40；视频确实为较高终盘产量支付了额外仙人掌投资 |
-| 24:28.40→27:09.86 | 两条D5恐龙完成最终骨头 | 第一条后Bone约1.04M，第二条后约2.08M；接着买Mazes4 27:09.86，两个节点相隔2:41.46 |
-| 27:09.86→28:03.13 | 末段筹百万金币并解锁 | 左下4×4密集驻机，其余地面自然长草；27:43.125时Gold577k、28:02.073时963k，最终Leaderboard1 28:03.13。此53.27秒包含已被修复的maze spam，不能直接迁入 |
+| 0:00 → 2:10.38 | Open planting, speed, and carrots | Expand 1 0:41.02, Plant 1 0:41.65, Speed 1 1:03.47, Expand 2 1:15.62, Speed 2 1:33.08, Carrots 1 2:10.38; expands from 1×1 to 1×3 and 3×3 |
+| 2:10.38 → 5:54.13 | Enter 6×6 via low-tier mixed farming | Keeps grass, bush, and carrot together; Grass 2 3:47.91 first, then Trees 1/2, Expand 3, Carrots 2, Speed 3 5:36.29, Watering 1, Expand 4 5:54.13 |
+| 5:54.13 → 7:57.89 | Fund carrots and first-power prerequisites | Watering 2 6:15.61, Carrots 3 7:01.77, Grass 3 7:35.37, Sunflowers 1 7:57.89; Trees 3 / Grass 4 not bought yet |
+| 7:57.89 → 10:20.63 | Speed up under power and fund pumpkin seeds | Power 0 at 8:03.377, Power 5 at 8:18.378, Power 125 at 8:58.385; buys Fertilizer 1 8:49.59, Speed 4 8:55.49, Watering 3 9:15.35, then Pumpkins 1/2 |
+| 10:20.63 → 11:35.87 | Pay for first Polyculture with pumpkins | Local pumpkin merges and dead pumpkins visible; Polyculture 1 11:35.87 |
+| 11:35.87 → 12:34.61 | Backfill tech and unlock first child drone | Trees 3, Fertilizer 2, Watering 4, Speed 5 12:08.32, Mazes 1 12:13.51, Megafarm 1 12:34.61 |
+| 12:34.61 → 15:20.13 | Dual-drone yield catch-up and expand to 12×12 | Expand 5, Grass 4, Trees 4, Watering 5, Fertilizer 3, Carrots 4, Pumpkins 3, Expand 6 15:16.84, Cactus 1 15:20.13 |
+| 15:20.13 → 16:16.89 | First cactus batch opens D2 dinosaurs | Dinosaurs 1/2 bought at 16:16.84 / 16:16.89 |
+| 16:16.89 → 17:30.91 | Run two early snakes to fund higher Polyculture | Runs dinosaurs directly on 12×12; Polyculture 2 16:46.15, Polyculture 3 17:30.91, leaving only 500 Bone |
+| 17:30.91 → 20:48.60 | Alternate high-tier Poly and gold to reach 16 drones | Mazes 2, Megafarm 2 18:05.11, Megafarm 3 18:54.92, Grass 5, Trees 5/6, Fertilizer 4, Watering 6/7, Mazes 3 19:58.96, Megafarm 4 20:48.60; frames at 17:38 and 17:58 show normal traversal inside 12×12 mazes |
+| 20:48.60 → 21:56.21 | Build production package for higher dinosaur yield | Carrots 5/6, Pumpkins 4/5/6, Expand 7 21:26.21, Cactus 2/3 21:56.17/.21; 16×16 map, 16 drones |
+| 21:56.21 → 24:28.40 | Concentrated cactus farming to buy D5 | Dinosaurs 3/4 24:09.62/.67, Dinosaurs 5 24:28.40; video genuinely pays extra cactus investment for higher endgame bone yield |
+| 24:28.40 → 27:09.86 | Two D5 snakes complete final bones | ~1.04M Bone after first snake, ~2.08M after second; buys Mazes 4 at 27:09.86 (2:41.46 elapsed between milestones) |
+| 27:09.86 → 28:03.13 | Final 1M gold and leaderboard unlock | Dense drones parked in bottom-left 4×4 while rest grows natural grass; Gold 577k at 27:43.125, 963k at 28:02.073, Leaderboard 1 at 28:03.13. This 53.27s uses now-patched maze spam and cannot be ported directly |
 
-**迷宫边界。** 用户指出的“4×4密集驻机刷金”与末段画面相符。[视频说明](https://www.youtube.com/watch?v=hdBSvuOim74)预告将修复maze spam；[作者回复](https://www.youtube.com/watch?v=hdBSvuOim74&lc=UgzetcKh1HkkEqg0ZJJ4AaABAg)写明“The only thing broken is the maze strat - it got patched out”，[另一回复](https://www.youtube.com/watch?v=hdBSvuOim74&lc=UgzJke5WrkVZIpDpBw14AaABAg)强调现在必须正常解迷宫。这条录像只买到Megafarm4即16机，没有确认“每格两机”的具体配置，也没有源码证明漏洞的调用顺序；不把这些推断记成事实。当前模拟器`Treasure`的`repositioning`防重入、移动期间不可收割及301次上限可静态核对，但不能仅凭这些反推旧版补丁的确切实现。前期正常走迷宫与末段spam分别判断。
+**Maze boundary.** The user's observation of "4×4 dense drone gold spamming" matches the endgame frames. The [video description](https://www.youtube.com/watch?v=hdBSvuOim74) notes that maze spam would be patched; an [author reply](https://www.youtube.com/watch?v=hdBSvuOim74&lc=UgzetcKh1HkkEqg0ZJJ4AaABAg) states "The only thing broken is the maze strat - it got patched out", and [another reply](https://www.youtube.com/watch?v=hdBSvuOim74&lc=UgzJke5WrkVZIpDpBw14AaABAg) confirms mazes must now be solved legitimately. The video only buys up to `Megafarm 4` (16 drones), does not confirm a "two drones per tile" layout, and offers no source proving exact exploit call order—none of those inferences are recorded as facts. The current simulator's `Treasure.repositioning` re-entrancy guard, unharvestable state during relocation, and 301-harvest cap can be verified statically, but cannot alone reconstruct the exact legacy patch. Early legitimate maze solving and endgame spam are evaluated separately.
 
-**与本轮修改前路线比较。** 对照采用现存完整seed1报告`.codex/gemini-reset-maze-20261115/final-reset-seed1.json`（原始材料已于 2026-11-17 清理）（40:45.382，达到原目标）；其冻结源码与本轮改前源码的Python AST一致，差异为后续注释。视频seed83与本地seed1不是同条件因果实验，下表用于找路线分歧，不把时差直接承诺成可追回收益。
+**Comparison against the pre-edit route.** The baseline uses the existing complete seed-1 report `.codex/gemini-reset-maze-20261115/final-reset-seed1.json` (raw materials cleaned up on 2026-11-17; 40:45.382, goal reached), whose frozen source matches the pre-edit Python AST aside from later comments. Video seed 83 and local seed 1 are not matched causal trials; the table below pinpoints route divergence without promising raw deltas as recoverable time.
 
-| 节点 | 视频游戏时间 | 改前seed1游戏时间 | 改前较晚 |
+| Milestone | Video Game-Time | Pre-Edit Seed-1 Game-Time | Pre-Edit Lag |
 | --- | --- | --- | --- |
-| Grass2 | 3:47.91 | 7:34.91 | 3:47.00 |
-| Speed3 | 5:36.29 | 5:45.49 | 0:09.20 |
-| Expand4（6×6） | 5:54.13 | 9:22.82 | 3:28.69 |
-| Carrots3 | 7:01.77 | 12:48.29 | 5:46.52 |
-| Sunflowers1 | 7:57.89 | 14:28.25 | 6:30.36 |
-| Polyculture1 | 11:35.87 | 19:18.85 | 7:42.98 |
-| 首次双机 | 12:34.61 | 20:17.14 | 7:42.53 |
-| 八机 | 18:54.92 | 25:17.61 | 6:22.69 |
-| Polyculture2/3 | 16:46.15／17:30.91 | 整轮未购买 | 改前仅伴生1 |
-| 终盘生产包 | 16机／Cactus3／D5 | 8机／Cactus2／D4 | 需重新算完整投资回报 |
+| Grass 2 | 3:47.91 | 7:34.91 | 3:47.00 |
+| Speed 3 | 5:36.29 | 5:45.49 | 0:09.20 |
+| Expand 4 (6×6) | 5:54.13 | 9:22.82 | 3:28.69 |
+| Carrots 3 | 7:01.77 | 12:48.29 | 5:46.52 |
+| Sunflowers 1 | 7:57.89 | 14:28.25 | 6:30.36 |
+| Polyculture 1 | 11:35.87 | 19:18.85 | 7:42.98 |
+| First 2 Drones | 12:34.61 | 20:17.14 | 7:42.53 |
+| 8 Drones | 18:54.92 | 25:17.61 | 6:22.69 |
+| Polyculture 2/3 | 16:46.15 / 17:30.91 | Never bought | Pre-edit stayed at Poly 1 |
+| Endgame Package | 16 drones / Cactus 3 / D5 | 8 drones / Cactus 2 / D4 | Requires full ROI recomputation |
 
-视频在第一次伴生之前已领先7:42.98，当时还没买Mazes；末段旧迷宫不能解释这一段。Speed3则只差9.20秒，不能继续笼统归因于“速度升级晚”。更具体的分歧是：视频先Grass2，再Trees2/Carrots2/6×6、水和Carrots3、首次供电；改前先推进Trees1、Expand3、Speed3，才买Grass2，又在供电前支付Trees3和Grass4。视频的Trees3、Grass4均在供电后。应比较前缀的完整资源账和供电时点，而非只交换一个升级后看瞬时领先。
+The video already led by 7:42.98 before `Polyculture 1`, before buying `Mazes` at all—endgame maze spam cannot explain that gap. Meanwhile `Speed 3` differed by only 9.20s, ruling out a vague "late speed upgrade" explanation. The real divergence is structural: the video buys `Grass 2` first, then `Trees 2` / `Carrots 2` / 6×6, water + `Carrots 3`, and first power; our pre-edit route pushed `Trees 1`, `Expand 3`, `Speed 3` before `Grass 2`, and paid for `Trees 3` and `Grass 4` before power. The video delays both `Trees 3` and `Grass 4` until after power. Prefix resource ledgers and power timing must be compared holistically rather than judging one swap by instantaneous lead.
 
-中期另一项实质分歧是先跑D2恐龙，为Polyculture2/3支付共60000 Bone，再扩大生产。改前整轮停在伴生1。历史上确实试过D1筹骨买Poly2：2026-11-12三seed完整均2749.113418634秒，对同批采用版2751.645866159秒，平均快2.532447525秒；seed3慢18.739022583秒，因此当时未采用。生成脚本`.codex/reset-persistent-20261112/make_poly2.py`（原始材料已于 2026-11-17 清理）是在既有`staged_supply`前插入一条短蛇和一次伴生购买，后续等级／终盘包仍沿用原安排；三份`ground-funded-poly2-s*.json`保留完整结果。这个局部组合没有比较视频中的D2→Poly3及后续16机/C3/D5，不能据它选择整轮固定Poly1。按现行`5 << polyculture`，伴生1→3对命中收获的倍率由10升40，为原来的4倍；整轮还含未命中、种子、支撑、移动和筹骨成本。早期14000 Cactus的D1/2科技费、真实苹果费用、清场重建和后续Weird/Wood混采收益应作为同一条路线计价。
+A second major midgame divergence is running early D2 dinosaurs to spend 60,000 Bone on `Polyculture 2/3` before scaling up production, whereas pre-edit stayed at Poly 1 all run. Historically we tested D1 bones for Poly 2: on 2026-11-12, 3-seed full mean was 2749.113418634s vs. adopted 2751.645866159s (2.532447525s faster on average, but seed 3 was 18.739022583s slower, so it was dropped). The generator script `.codex/reset-persistent-20261112/make_poly2.py` (cleaned up on 2026-11-17) merely spliced one short snake and one Poly buy ahead of existing `staged_supply` while keeping all downstream tiers and endgame packages unchanged; three `ground-funded-poly2-s*.json` files held full outputs. That local splice never evaluated the video's `D2 → Poly 3` plus `16 drones / C3 / D5` package and cannot justify locking Poly 1 all run. Under current `5 << polyculture`, Poly 1 → 3 raises hit multipliers 4× (10× → 40×); full costing must bundle the early 14,000 Cactus for D1/2, actual apple costs, clear/rebuild overhead, and downstream Weird/Wood co-production into one route.
 
-作者还确认了[草地自然产草以省plant](https://www.youtube.com/watch?v=hdBSvuOim74&lc=UgwbT_kL7TvliM9JDzt4AaABAg)、仙人掌cocktail sort、恐龙先搜索再带捷径的Hamiltonian回路。改前`tick_cell`已利用自然草地，不能把相同做法列为新收益；评论里未由作者确认的猜测不替代画面或源码。
+The author also confirmed [natural grass growth to skip `plant`](https://www.youtube.com/watch?v=hdBSvuOim74&lc=UgwbT_kL7TvliM9JDzt4AaABAg), cocktail sort for cactus, and search-then-shortcut Hamiltonian loops for dinosaurs. Pre-edit `tick_cell` already used natural grass, so that is not a new gain; unconfirmed comment guesses never replace frames or source code.
 
-此前遗漏的原因是把“有没有可直接迁入的公开代码”放在过高优先级，又因旧迷宫失效过早降低整条视频的研究优先级。对修改前脚本及旧成本记录的进一步核对表明，主要问题是把现行固定升级顺序和按笔供料当成研究边界，缺少以最终解锁时间比较整条路线的成本表：
+Earlier omissions stemmed from over-prioritizing "directly portable public code" and prematurely deprioritizing the entire video because the endgame maze exploit was patched. Auditing the pre-edit script and old cost logs showed the core flaw was treating our fixed upgrade order and per-purchase farming as hard boundaries without a full-route cost table keyed to final unlock time:
 
-- **供电排序没有先作交换计算。** 入口固定先买Trees3、Grass4等再解锁Sunflowers和补电；这些产量科技不直接提高向日葵产能，却把其后的工作留在无电状态。应先比较提前供电的投资与之后全部可加速工作的收益，再决定哪些科技确实有必要先买。
-- **只试了高阶伴生的一种局部插入。** 上述Poly2结果没有支持继续固定Poly1，也没有覆盖Poly3、购买时点与新生产率下的其他升级。小幅均值改善且有单seed回退说明该实现需要进一步判断，不能关闭高阶伴生规划。
-- **有混种，但缺少跨升级目标的种植和等待安排。** `basic(cost)`只收眼前这一笔科技所需的资源；`tick_cell`在仍缺Hay时不主动补Carrot，随后全田巡回。保留未熟作物并不等于已实现“多数格生长长周期作物，少数格短闭环收草”的调度；应按后续需求和成熟时刻规划配比、回访与购买。
-- **组合粗算没有覆盖。** 现有D5理由按8机/C2估算额外仙人掌时间，历史16机负例属于另一固定科技顺序；两者都不是16机/C3/D5、高阶伴生组合的成本账。当时没有可出示的该组合完整粗算，记录为漏项，不能写成已研究后排除。按一阶吞吐估计，8→16机与C2→C3可令可并行仙人掌段的同量生产时间缩至约1/4，已足以要求把组合列入初筛，再计额外科技投资与串行成本。
+- **Power ordering was never swap-costed.** The entry script rigidly bought `Trees 3`, `Grass 4`, etc. before `Sunflowers` and power; those yield techs do not boost sunflower output directly, yet left subsequent work unpowered. Compare earlier power funding against all downstream speedable work first to see which techs truly belong before power.
+- **Only one local splice of higher Polyculture was tested.** The Poly 2 result above did not justify freezing Poly 1, nor did it cover Poly 3, purchase timing, or re-costing downstream techs at the higher rate. A slight mean gain with single-seed regression called for deeper analysis rather than closing higher Polyculture.
+- **Mixed planting existed, but lacked multi-upgrade planting and wait scheduling.** `basic(cost)` farmed strictly for the immediate next unlock; `tick_cell` did not actively replant carrots while still short on Hay, then swept the full field. Leaving unripe crops standing is not equivalent to "growing long-cycle crops on most tiles while tight-looping grass on a few tiles"; plan crop ratios, revisits, and purchases around upcoming demand and maturity times.
+- **Combined costing was missing.** The old D5 rejection priced extra cactus at 8-drone/C2 rates, while the historical 16-drone negative ran under a different fixed tech order; neither costed the combined `16-drone / C3 / D5 + high-Poly` package. With no complete cost table on record, it was logged as an omission rather than an eliminated approach. At first order, `8 → 16` drones and `C2 → C3` cut parallelizable cactus time to ~1/4, easily warranting inclusion in initial screening before adding extra tech and serial costs.
 
-共用的供电交换计算、逐级伴生、成熟等待重叠和组合成本表归[重置榜的科技路线计价](../../README.md#重置榜的科技路线计价)。这些要求此前已有方向性说明，实际执行没有给出覆盖这些决策的账表；问题不能归因于模拟复杂或算不动。后续粗算表须区分已计算、机制排除和未计算，完成后才选代表写脚本。研究录屏先记录阶段目标、升级时刻、地图/机数、关键库存和可见动作，再逐机制标注版本差异；只淘汰已证明失效的那一段。
+Shared rules for power swap-costing, per-tier Polyculture, growth-wait overlap, and route cost tables are documented in [Reset Leaderboard Tech-Path Costing](../../README.md#reset-leaderboard-tech-path-costing). Directional notes already existed, yet execution had skipped producing the actual ledger—not because simulation was too slow or complex. Future rough-costing tables must separate calculated, mechanically refuted, and uncalculated entries before picking representatives to code. Video studies must log stage goals, unlock times, map/drone count, key stocks, and visible actions, flagging version differences per mechanic and eliminating only proven-invalid segments.
 
-### 开局种植与移动的复现
+### Reproducing Opening Planting and Movement
 
-2026-11-16补看同一视频的68张真实相邻／阶段帧：3×3段取150～160播放秒、每0.5秒一帧，6×6段取420～426播放秒、每0.5秒一帧，另34张覆盖初始到首次供电。保存实际播放位置及SHA256，原图和索引在`.codex/reset-global-20261116/video/frames-{150,420,stages}.json`（原始材料已于 2026-11-17 清理）。以下坐标以左下为(0,0)，不是视频源码的转录；固定布局与移动由画面确认，未展示的调度条件仍须通过本地候选判断。
+On 2026-11-16 we inspected 68 additional consecutive/stage frames from the same video: 3×3 at 150–160s playback (0.5s intervals), 6×6 at 420–426s playback (0.5s intervals), plus 34 frames from start to first power. Actual playback positions and SHA256 hashes were saved in `.codex/reset-global-20261116/video/frames-{150,420,stages}.json` (raw materials cleaned up on 2026-11-17). Coordinates below place `(0,0)` at bottom-left and are not a source transcription; fixed layouts and moves are visually confirmed, while unshown scheduling rules still require local candidate testing.
 
-这次再次遗漏的原因是把“读到了升级节点”和“已经理解开局算法”混为一谈：此前41张疏采样画面没有还原完整巡回，又把现有`basic(cost)`的混采当作视频布局的等价实现。实际差异在固定格子的作物比例、草格访问频率及扩田后的配比切换；只交换科技顺序仍保留了原先的供料瓶颈。纠正方式是先保存相邻帧的格子／位置变化，能确认的直接写最小复现，再比较整轮；已合入[共用工作流](../../README.md#重置榜的科技路线计价)。
+The repeated omission happened because reading upgrade timestamps was conflated with understanding the opening algorithm: the earlier 41 sparse frames missed full tours, and existing `basic(cost)` mixed farming was mistakenly treated as equivalent to the video's layout. The true differences lay in fixed per-tile crop ratios, grass visit cadence, and post-expansion ratio switches; swapping tech order alone kept the old supply bottleneck. The fix—recording tile/position changes from consecutive frames, writing a minimal reproduction of confirmed actions, and comparing full runs—was merged into the [Shared Workflow](../../README.md#reset-leaderboard-tech-path-costing).
 
-3×3混种画面对应草(0,0)/(0,1)，胡萝卜(1,0)/(1,1)/(2,2)，其余4格灌木。可见巡回按(0,1)→(1,1)→(1,2)→(1,0)→(2,0)→(2,1)→(2,2)→(0,2)回到草格，再在两格草往返；6×6按列向北、跨边界环绕继续下一列。当前候选的4秒草回访是有限实现选择，不能称为作者源码中的精确阈值。
+The 3×3 mixed frames show grass at `(0,0)/(0,1)`, carrots at `(1,0)/(1,1)/(2,2)`, and bushes on the remaining 4 tiles. Visible tour: `(0,1) → (1,1) → (1,2) → (1,0) → (2,0) → (2,1) → (2,2) → (0,2)` back to grass, then shuttling between the two grass tiles; 6×6 sweeps north by column, wrapping across the boundary into the next column. The candidate's 4-second grass revisit is a bounded implementation choice, not a claimed exact threshold from the author's source.
 
-2026-11-19 已把整段视频落地到 `.codex/sources/videos/youtube-hdBSvuOim74/source-1080p.mp4`（1920×1080、28:15.61，用户特别允许，该目录不计入 `.codex` 容量），不用再靠外部播放器或疏采样帧。取帧命令、裁剪参数、以及“农民和装饰性 UFO 都是橙色飞碟，必须按轨迹区分”的坑写在同目录 [`path-analysis.md`](../../../.codex/sources/videos/youtube-hdBSvuOim74/path-analysis.md)。全分辨率复核确认 3×3 仍是 2 草＋3 胡萝卜＋4 灌木（`frames-path/field-0155.png`），1×2 阶段两格都是草（`field-0062.png`）；现行 `nursery` 的“单格草＋2～6 秒驻留”与视频的两格草还没在同种子下正面比过。
+On 2026-11-19 the full video was saved locally at `.codex/sources/videos/youtube-hdBSvuOim74/source-1080p.mp4` (1920×1080, 28:15.61, specially permitted by the user and excluded from `.codex` size limits), eliminating reliance on external players or sparse frames. Frame-extraction commands, crop parameters, and the pitfall that "both the drone and decorative UFOs are orange saucers and must be distinguished by trajectory" are documented in [`path-analysis.md`](../../../.codex/sources/videos/youtube-hdBSvuOim74/path-analysis.md). Full-res review confirmed 3×3 is still 2 grass + 3 carrots + 4 bushes (`frames-path/field-0155.png`), and 1×2 has both tiles as grass (`field-0062.png`); our then-current `nursery` "1 grass tile + 2–6s dwell" vs. the video's 2 grass tiles had not yet been head-to-head tested on identical seeds.
 
-| 地图／阶段 | 可见种植安排 | 移动与回访 |
+| Map / Stage | Visible Planting Layout | Movement & Revisit Pattern |
 | --- | --- | --- |
-| 1×3、种植已解锁 | 先出现中间灌木和两端草；Speed1后可见下方两格灌木、上方草 | 竖直循环收补，草与木同时取得；Expand1与Plant1在41.02／41.65秒连续购买，实付30＋50 Hay，因此扩田前已筹齐两笔，不能照搬旧版扩田后巡回筹50草 |
-| 3×3、Carrots1后 | 草(0,0)/(0,1)；胡萝卜(1,0)/(1,1)/(2,2)；灌木(0,2)/(1,2)/(2,0)/(2,1) | 连续帧可见中列和右列向北环绕收补，再经左上回到两格草，随后在两格草间短循环；不能只记“混采”而继续按自己的全田订单巡回 |
-| 4×4、Expand3后 | 树／胡萝卜棋盘格，右列保留相邻草格 | 按列巡回，收草同时等待其他格；升级瞬间的新格自然草与之后完成布置分开记录 |
-| 6×6、Carrots3前 | 树在奇数棋盘格；余格中x=0/3种胡萝卜，其余留草，即18树＋6胡萝卜＋12草 | 按列向北循环；不能将所有非树格都种胡萝卜，否则种子耗草挤掉后续增长 |
-| 6×6、Carrots3后 | 仍保留奇数棋盘树；余格中x=0/3留草，其余改胡萝卜，即18树＋12胡萝卜＋6草 | 连续帧与前后画面共同确认配比变化；科技购买后的布局切换与成熟回访要一起复现 |
+| 1×3, Plant unlocked | Initially middle bush with grass on both ends; after Speed 1, two bottom bushes and top grass | Vertical loop harvesting/replanting to gather Hay and Wood together; Expand 1 and Plant 1 bought back-to-back at 41.02 / 41.65s (30 + 50 Hay), proving both were funded before expanding—cannot copy legacy expand-then-loop-for-50-Hay |
+| 3×3, post-Carrots 1 | Grass `(0,0)/(0,1)`; carrots `(1,0)/(1,1)/(2,2)`; bushes `(0,2)/(1,2)/(2,0)/(2,1)` | Consecutive frames show north-wrapping sweeps across middle and right columns, returning via top-left to the two grass tiles, then tight-looping between them; cannot simply note "mixed farming" while running our own full-field order sweep |
+| 4×4, post-Expand 3 | Tree/carrot checkerboard with adjacent grass tiles kept in the right column | Column sweep harvesting grass while waiting on other tiles; separate natural grass immediately after expansion from the finalized layout |
+| 6×6, pre-Carrots 3 | Trees on odd checkerboard tiles; among remaining tiles, `x=0/3` planted with carrots and rest left as grass (18 trees + 6 carrots + 12 grass) | Northward column loop; cannot plant carrots on every non-tree tile or seed Hay consumption chokes downstream growth |
+| 6×6, post-Carrots 3 | Keeps odd checkerboard trees; among remaining tiles, `x=0/3` left as grass and rest switched to carrots (18 trees + 12 carrots + 6 grass) | Consecutive and surrounding frames confirm the ratio shift; post-upgrade layout switch and maturity revisits must be reproduced together |
 
-### 解锁路线与 Phase B 原版配对
+### Unlock Routes and Phase B Native Pairing
 
-A1 延后 6,250 木的 Carrots 4 到 Poly1 之后，并合并 Expand7 和 Cactus2 的南瓜供料。六轮均值从 1,618.148 降到 1,614.289 秒。A2 的果园、供电、共享宫和南瓜四组调整均未再提速。A3 的 51 笔路线六轮全部解锁，均值 1,905.653 秒。基于该路线再删 Fertilizer2 和 Polyculture2，49 笔也六轮全过，均值 2,109.394 秒。解锁的实付笔数随路线变化，排行榜达标以 `goal_reached` 并且 `Leaderboard=1` 判定。49 笔是已验证上界，最少笔数尚未穷举。
+A1 delayed the 6,250-Wood `Carrots 4` until after `Poly 1` and merged pumpkin supply for `Expand 7` and `Cactus 2`, lowering the 6-run mean from 1,618.148s to 1,614.289s. None of A2's four tweaks (orchard, power, shared maze, pumpkins) improved further. A3's 51-purchase route unlocked cleanly on all 6 runs at mean 1,905.653s; dropping `Fertilizer 2` and `Polyculture 2` too gave a 49-purchase route passing 6/6 runs at mean 2,109.394s. Actual purchase count varies by route; leaderboard success is judged by `goal_reached` and `Leaderboard=1`. 49 purchases is a verified upper bound, not yet a proven minimum.
 
-| 配方 | 付单 | 达标／零警告 | 均值（游戏秒） | Δ A2 | 现实秒 | 原生节点／语法现实秒 |
+| Recipe | Purchases | Pass / 0-Warn | Mean (Game-s) | Δ A2 | Wall-s | Native Nodes / Syntax Wall-s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `b12_a3_prune_fert4__dino_small` | 59 | 12/12／10 | 1581.584 | — | 40.666 | 17,818／0.533 |
-| `b12_phase_a2__dino_small` | 60 | 12/12／12 | 1593.446 | — | 34.577 | 17,824／0.574 |
-| `b12_phase_a2__pumpkin_dino` | 60 | 12/12／12 | 1600.873 | — | 41.358 | 18,072／0.560 |
-| `b_a3_prune_fert4` | 59 | 6/6／6 | 1612.392 | -1.897 | 22.336 | 15,339／0.502 |
-| `b_a3_prune_fert4__pumpkin_dino` | 59 | 6/6／5 | 1592.000 | -22.289 | 26.135 | 18,066／0.516 |
-| `b_a3_prune_fert4__pumpkin_slim` | 59 | 6/6／5 | 1621.464 | +7.175 | 23.010 | 15,587／0.514 |
-| `b_phase_a2` | 60 | 6/6／6 | 1614.289 | +0.000 | 21.954 | 15,345／0.499 |
-| `b_phase_a2__dino_small` | 60 | 6/6／6 | 1589.208 | -25.081 | 25.209 | 17,824／0.493 |
-| `b_phase_a2__pumpkin_dino` | 60 | 6/6／6 | 1594.407 | -19.882 | 25.787 | 18,072／0.494 |
-| `b_phase_a2__pumpkin_slim` | 60 | 6/6／5 | 1633.580 | +19.290 | 22.407 | 15,593／0.500 |
-| `bx_b_boundary49` | 49 | 6/6／6 | 2109.394 | +495.104 | 37.291 | 15,239／0.604 |
-| `bx_b_cactus_cache` | 60 | 6/6／5 | 1576.144 | -38.146 | 28.042 | 16,252／0.908 |
-| `bx_b_clean` | 60 | 6/6／5 | 1575.017 | -39.272 | 28.500 | 16,246／0.608 |
-| `bx_b_clean_safe` | 60 | 12/12／12 | 1600.545 | — | 40.761 | 16,261／0.599 |
+| `b12_a3_prune_fert4__dino_small` | 59 | 12/12 / 10 | 1581.584 | — | 40.666 | 17,818 / 0.533 |
+| `b12_phase_a2__dino_small` | 60 | 12/12 / 12 | 1593.446 | — | 34.577 | 17,824 / 0.574 |
+| `b12_phase_a2__pumpkin_dino` | 60 | 12/12 / 12 | 1600.873 | — | 41.358 | 18,072 / 0.560 |
+| `b_a3_prune_fert4` | 59 | 6/6 / 6 | 1612.392 | -1.897 | 22.336 | 15,339 / 0.502 |
+| `b_a3_prune_fert4__pumpkin_dino` | 59 | 6/6 / 5 | 1592.000 | -22.289 | 26.135 | 18,066 / 0.516 |
+| `b_a3_prune_fert4__pumpkin_slim` | 59 | 6/6 / 5 | 1621.464 | +7.175 | 23.010 | 15,587 / 0.514 |
+| `b_phase_a2` | 60 | 6/6 / 6 | 1614.289 | +0.000 | 21.954 | 15,345 / 0.499 |
+| `b_phase_a2__dino_small` | 60 | 6/6 / 6 | 1589.208 | -25.081 | 25.209 | 17,824 / 0.493 |
+| `b_phase_a2__pumpkin_dino` | 60 | 6/6 / 6 | 1594.407 | -19.882 | 25.787 | 18,072 / 0.494 |
+| `b_phase_a2__pumpkin_slim` | 60 | 6/6 / 5 | 1633.580 | +19.290 | 22.407 | 15,593 / 0.500 |
+| `bx_b_boundary49` | 49 | 6/6 / 6 | 2109.394 | +495.104 | 37.291 | 15,239 / 0.604 |
+| `bx_b_cactus_cache` | 60 | 6/6 / 5 | 1576.144 | -38.146 | 28.042 | 16,252 / 0.908 |
+| `bx_b_clean` | 60 | 6/6 / 5 | 1575.017 | -39.272 | 28.500 | 16,246 / 0.608 |
+| `bx_b_clean_safe` | 60 | 12/12 / 12 | 1600.545 | — | 40.761 | 16,261 / 0.599 |
 
-`b12_` 与分区修正版用 seed 1～12，其余用 1～6。C# 原版解析器节点通过遍历 `Node.slots` 计数。`b_clean` 删去旧入口的辅助函数后复现跨分区翻地警告。`b_cactus_cache` 在 C2/C3 现有连续链内复用当前格的读数，均值比同基线慢 1.126 秒。C1 的 5,760 异物、C2 的 27,000 异物和终盘 650,000 异物补差沿用原算法。Phase B 逐笔、逐田、逐蛇与现实时间见 `.codex/tmp/fastest-reset-v2/phase_b_audit.json`。
+`b12_` and the zone-safe build used seeds 1–12; all others used seeds 1–6. Native C# parser nodes are counted by walking `Node.slots`. Removing legacy entry helpers in `b_clean` reproduced the cross-zone tilling warning. `b_cactus_cache` reused the current tile's reading inside C2/C3 continuous chains and averaged 1.126s slower than the same baseline. Weird Substance top-ups for C1 (5,760), C2 (27,000), and endgame (650,000) kept the original algorithm. Per-purchase, per-field, per-snake, and wall-clock data for Phase B live in `.codex/tmp/fastest-reset-v2/phase_b_audit.json`.
 
-| 八桶（游戏秒） | official | phase_a2 | a3_prune_fert4 | phase_a2__pumpkin_slim | a3_prune_fert4__pumpkin_slim | phase_a2__dino_small | phase_a2__pumpkin_dino | a3_prune_fert4__pumpkin_dino | b_clean_safe | 19:41.71 分桶 |
+| Eight Buckets (Game-s) | official | phase_a2 | a3_prune_fert4 | phase_a2__pumpkin_slim | a3_prune_fert4__pumpkin_slim | phase_a2__dino_small | phase_a2__pumpkin_dino | a3_prune_fert4__pumpkin_dino | b_clean_safe | 19:41.71 Split |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 伴生前农耕 | 690.037 | 685.320 | 690.832 | 687.035 | 686.167 | 705.437 | 696.168 | 705.255 | 684.890 | 522.940 |
-| 伴生后农耕 | 68.513 | 72.227 | 67.317 | 73.258 | 68.264 | 72.915 | 72.491 | 67.712 | 83.170 | 77.510 |
-| 向日葵 | 99.138 | 100.755 | 101.175 | 101.873 | 102.500 | 101.852 | 103.538 | 101.495 | 105.918 | 59.210 |
-| 南瓜 | 196.922 | 201.722 | 204.098 | 213.588 | 216.232 | 202.112 | 216.093 | 217.263 | 203.883 | 119.780 |
-| 异物 | 3.132 | 3.678 | 3.013 | 2.397 | 3.065 | 3.872 | 4.618 | 3.878 | 4.477 | 24.640 |
-| 迷宫 | 211.573 | 213.268 | 212.685 | 212.635 | 212.575 | 213.413 | 214.728 | 213.638 | 214.785 | 162.470 |
-| 仙人掌 | 124.978 | 125.347 | 124.990 | 125.442 | 124.775 | 125.512 | 125.410 | 125.142 | 124.998 | 81.350 |
-| 恐龙 | 209.540 | 209.537 | 209.538 | 209.543 | 209.543 | 170.187 | 170.193 | 170.188 | 170.195 | 133.650 |
-| **前六桶** | 1269.314 | 1276.970 | 1279.121 | 1290.786 | 1288.802 | 1299.600 | 1307.638 | 1309.242 | 1297.123 | 966.550 |
-| **合计** | 1603.833 | 1611.853 | 1613.649 | 1625.771 | 1623.121 | 1595.299 | 1603.241 | 1604.572 | 1592.317 | 1181.550 |
+| Pre-Poly Farming | 690.037 | 685.320 | 690.832 | 687.035 | 686.167 | 705.437 | 696.168 | 705.255 | 684.890 | 522.940 |
+| Post-Poly Farming | 68.513 | 72.227 | 67.317 | 73.258 | 68.264 | 72.915 | 72.491 | 67.712 | 83.170 | 77.510 |
+| Sunflowers | 99.138 | 100.755 | 101.175 | 101.873 | 102.500 | 101.852 | 103.538 | 101.495 | 105.918 | 59.210 |
+| Pumpkins | 196.922 | 201.722 | 204.098 | 213.588 | 216.232 | 202.112 | 216.093 | 217.263 | 203.883 | 119.780 |
+| Weird Substance | 3.132 | 3.678 | 3.013 | 2.397 | 3.065 | 3.872 | 4.618 | 3.878 | 4.477 | 24.640 |
+| Mazes | 211.573 | 213.268 | 212.685 | 212.635 | 212.575 | 213.413 | 214.728 | 213.638 | 214.785 | 162.470 |
+| Cactus | 124.978 | 125.347 | 124.990 | 125.442 | 124.775 | 125.512 | 125.410 | 125.142 | 124.998 | 81.350 |
+| Dinosaurs | 209.540 | 209.537 | 209.538 | 209.543 | 209.543 | 170.187 | 170.193 | 170.188 | 170.195 | 133.650 |
+| **First 6 Buckets** | 1269.314 | 1276.970 | 1279.121 | 1290.786 | 1288.802 | 1299.600 | 1307.638 | 1309.242 | 1297.123 | 966.550 |
+| **Total** | 1603.833 | 1611.853 | 1613.649 | 1625.771 | 1623.121 | 1595.299 | 1603.241 | 1604.572 | 1592.317 | 1181.550 |
 
-未做分区保护的恐龙单项先完成了一批游戏随机验收。12/12 达标，累计 19,002.970 游戏秒，均值 26:23.581，现实耗时 80.17 秒。一个 seed 在多机混采时耗尽共用肥料，触发 `warning_no_item_to_use`。分区修正版限制跨区支撑写入，肥料使用前检查库存能覆盖在场机数。被淘汰的随机样本保存在 `.codex/tmp/fastest-reset-v2/accept-fastest-reset-rejected-dino.json`。
+The unprotected dinosaur-only candidate ran a game-random acceptance batch first: 12/12 passed, cumulative 19,002.970 game-seconds, mean 26:23.581, wall-clock 80.17s, but one seed exhausted shared fertilizer during multi-drone mixed farming and triggered `warning_no_item_to_use`. The zone-safe revision restricted cross-zone support writes and checked that fertilizer stock covered active drone count before use. The rejected random batch is archived at `.codex/tmp/fastest-reset-v2/accept-fastest-reset-rejected-dino.json`.
 
-时钟版按 `get_time()` 的嵌套区间排他归因，额外调用会改变个别 seed 的资源和游戏秒。并行花田归迷宫，主产物联产的异物归主产作业。早期未标注的时间按 Poly1 前后归基础农耕。19:41.71 分桶来自外部拆解，表内合计差 0.16 秒。现行候选的时钟版六轮中，D1 两蛇各收 9,801 与 225 骨，D5 两蛇各收 1,040,400 与 960,400 骨。D5 两条长度是 255 和 245，未触发零增量重试。每轮核对 32 次多机南瓜整田收割，南瓜与异物合计均与预期一致。终点六轮各剩 826 骨、104 金，异物余量为 3,580～4,308，电量余量为 701.971～1,030.689。
+The timed build uses exclusive attribution across nested `get_time()` intervals; extra calls shift resources and timings on some seeds. Parallel sunflower strips count under Mazes, co-produced Weird Substance counts under the primary crop task, and unannotated early time splits into Pre-/Post-Poly farming around Poly 1. The 19:41.71 split comes from an external breakdown (0.16s rounding difference in table total). Across six timed runs of that candidate, the two D1 snakes yielded 9,801 and 225 Bone, and the two D5 snakes yielded 1,040,400 and 960,400 Bone at lengths 255 and 245 with zero zero-delta retries. All 32 multi-drone full-field pumpkin harvests per run matched expected pumpkin and Weird Substance totals. Terminal leftovers across six runs: 826 Bone, 104 Gold, 3,580–4,308 Weird Substance, and 701.971–1,030.689 Power.
 
-恐龙桶相对 A2 时钟版省 39.342 秒。距 19:41.71 的前六桶相差 330.573 秒。
+The dinosaur bucket saved 39.342s over timed A2, leaving a 330.573s gap to the 19:41.71 reference across the first six buckets.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-### Phase A1～A3 配方对照
+### Phase A1–A3 Recipe Comparisons
 
-A1 以冻结对照 1,618.148 秒为比较基准，`maze_fixed` 与次外圈流水候选配对。A2 和 A3 以 1,614.289 秒的 A2 路线为基准。Δ 为候选减对照。到限轮次未纳入整轮成绩。原始数据保留在 `.codex/tmp/fastest-reset-v2/`。
+A1 used the 1,618.148s frozen control as baseline, while `maze_fixed` paired against the inner-ring pipeline candidate. A2 and A3 used the 1,614.289s A2 route as baseline. Δ = candidate − control. Timed-out runs are excluded from full-run scores. Raw data live in `.codex/tmp/fastest-reset-v2/`.
 
-| 阶段 | 配方 | 达标 | 配对 Δ（游戏秒） |
+| Phase | Recipe | Pass | Paired Δ (Game-s) |
 | --- | --- | ---: | ---: |
 | A1 | `sun_first` | 6/6 | +36.827 |
-| A1 | `stage1_prepoly` / `prepoly_fert` / `prepoly_power` | 各 6/6 | +131.966 / +130.815 / +143.965 |
-| A1 | `prepoly_8x8` / `prepoly_two` | 各 6/6 | +164.249 / +127.829 |
+| A1 | `stage1_prepoly` / `prepoly_fert` / `prepoly_power` | 6/6 each | +131.966 / +130.815 / +143.965 |
+| A1 | `prepoly_8x8` / `prepoly_two` | 6/6 each | +164.249 / +127.829 |
 | A1 | `delay_carrots4` | 6/6 | **−5.018** |
-| A1 | `maze_sizes` / `maze_tree` / `maze3_late` | 各 6/6 | +7.647 / +19.324 / +39.833 |
+| A1 | `maze_sizes` / `maze_tree` / `maze3_late` | 6/6 each | +7.647 / +19.324 / +39.833 |
 | A1 | `maze_fixed` | 6/6 | +117.551 |
 | A1 | `stage2_mazes` | 6/6 | +56.922 |
 | A1 | `maze_inner_stock` | 6/6 | +49.040 |
 | A1 | `pumpkin_closed` / `pumpkin_split` | 5/6 / 3/6 | — |
 | A1 | `pumpkin_merge` | 6/6 | **−7.001** |
 | A1 | `weird_tree` | 6/6 | +0.018 |
-| A1 | `poly3` | 6/6（61 笔） | +75.248 |
-| A2 | `a2_orchard` 整田三类作物蛇形巡回 | 6/6 | +105.161 |
-| A2 | `a2_orchard_route` 整田＋先 Expand3 | 6/6 | +171.140 |
-| A2 | `a2_order` 先 Expand3，4×4 Trees3 用现行果园 | 6/6 | +162.463 |
-| A2 | `a2_sun_stock` 只在 6×6 的首花订单用整田 | 6/6 | +16.526 |
-| A2 | `a2_power_poll` 成熟等待降低查询频率 | 6/6 | +0.642 |
-| A2 | `a2_power` 统一最低储备并限制花区轮换 | 6/6 | +14.632 |
-| A2 | `a2_no_margin` 撤掉花区，补电后八机全进小宫 | 6/6 | +13.580 |
-| A2 | `a2_power_last` 终盘补电目标 1,740→1,280 | 6/6 | +1.722 |
-| A2 | `a2_maze_shared` 2/4/8 机进入同一座大宫 | 6/6 | +70.939 |
-| A2 | `a2_pumpkin` 直走扫田、预备完整批次种料、12×12 起提高水线 | 6/6 | +5.979 |
-| A2 | `a2_pumpkin_expand` 热路径＋先付 Expand6，Cactus1 订单改在 12×12 筹料 | 6/6 | +22.356 |
-| A2 | `a2_pumpkin16` 仅 16×16／16 机启用直走热路径 | 6/6 | +6.902 |
+| A1 | `poly3` | 6/6 (61 buys) | +75.248 |
+| A2 | `a2_orchard` full-field 3-crop snake sweep | 6/6 | +105.161 |
+| A2 | `a2_orchard_route` full-field + earlier Expand 3 | 6/6 | +171.140 |
+| A2 | `a2_order` earlier Expand 3, 4×4 Trees 3 with current orchard | 6/6 | +162.463 |
+| A2 | `a2_sun_stock` full-field only for first 6×6 sunflower order | 6/6 | +16.526 |
+| A2 | `a2_power_poll` lower poll frequency during growth waits | 6/6 | +0.642 |
+| A2 | `a2_power` unified min reserve & restricted flower-zone rotation | 6/6 | +14.632 |
+| A2 | `a2_no_margin` drop flower zone, send all 8 drones to small mazes after power | 6/6 | +13.580 |
+| A2 | `a2_power_last` endgame power target 1,740 → 1,280 | 6/6 | +1.722 |
+| A2 | `a2_maze_shared` 2/4/8 drones sharing one large maze | 6/6 | +70.939 |
+| A2 | `a2_pumpkin` straight-line sweep, pre-stock full batch seeds, higher water line from 12×12 | 6/6 | +5.979 |
+| A2 | `a2_pumpkin_expand` hot path + buy Expand 6 first, fund Cactus 1 on 12×12 | 6/6 | +22.356 |
+| A2 | `a2_pumpkin16` straight-line hot path only on 16×16 / 16 drones | 6/6 | +6.902 |
 | A3 | `phase_a2` | 6/6 | +0.000 |
 | A3 | `a3_prune_fert` | 6/6 | +10.857 |
 | A3 | `a3_prune_water` | 6/6 | +73.934 |
@@ -300,250 +302,250 @@ A1 以冻结对照 1,618.148 秒为比较基准，`maze_fixed` 与次外圈流�
 | A3 | `a3_cactus3_matched_log` | 6/6 | +2.482 |
 | A3 | `a3_cactus3_matched_bank` | 6/6 | +2.487 |
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Simulated Performance | Reason & Scope | Reference Code |
 | --- | --- | --- | --- |
-| 16×16 对角带加十个连接格，行列交替排序 | 同科技组件三个种子各收三批，九批均实收 131,044 仙人掌，每批 20.08～25.96 游戏秒 | 现版种子 1 的 153 株链在 58.01 秒交付 29 批。按毛产量折算，新布局每批需约 2.8 秒才能追平。该排序方式耗时超出预算 | `5346631`，布局取 `(x+y)%3!=1` 并连接各带，参考 `.codex/tests/reset-2449/diagonal181/component.py` |
-| 终点先筹骨头再筹金币 | 种子 1～3 均完成。供电目标 1740／1530 的整轮分别慢 5.65／6.04 秒 | 保留先金后骨 | 在 `5346631` 的终点金币分支先调用 `bones_stock(cost[Items.Bone])` |
-| 供电只让有对应瓣数的工人发同步信号／先浇 14～15 瓣花 | 三轮均完成。只改同步快 0.11 秒，预浇水慢 4.35 秒，两项合用慢 4.95 秒 | 保留原供电方式 | `5346631`；`solar_wave` 的每档木料门槛按非空桶数计算，预浇水版播种时用三箱水 |
-| 3×3 收草时回访相邻的高水量胡萝卜 | 种子 1～6 整轮平均快 1.79 秒，7～12 平均慢 17.89 秒，全部付清 60 笔 | 首组六轮提前解锁速度 3，整轮收益未能在另一组六轮复现 | `5346631`；`nursery` 在速度 3 订单中从草格向南回访，攒够 80 木和 140 草时在两格间轮收最多 5 秒 |
-| 仙人掌只等预计整链入库 | 种子 2 收了 95 株，田上还有 58 株，工人等到调用预算用完 | 按实际库存结算后，种子 6 走过补种路径并付完 60 笔 | `chain_group` 按 `expected` 的整链库存等待 |
-| 3×3 将部分胡萝卜格转成草、前两列向日葵先收电 | 同样六个种子，转草版到四机平均晚 22.48 秒，先收电版晚 1.19 秒 | 按四机时刻比较了两种前期供料方式 | 第 9～12 笔且库存满 25 胡萝卜时换草，或在 `solar_reserve` 前两列收最高瓣后立即补种 |
-| 南瓜连续作业时连最后一批也抢先收割 | 两个种子都在后续仙人掌交单中止，未取得成绩 | 少数工人还在补苗，收割后可能留苗。首轮仙人掌等齐 16 份异物消耗时，实测净消耗只有 8。末批让所有分区先退出再整田收割，12 轮均交单 | 在现版 `parallel_pumpkin_stock` 的末批沿用中间批的对角判断即可重建 |
-| 两档供料单独比较 | 仅南瓜常驻，两组六轮均 28:12.325、28:16.920。再用八机阶梯仙人掌，均值分别再省 7.08、2.36 秒 | 两组从开局到 Pumpkins 1 的每笔实付时刻和库存均与 28:24.835 版一致。首组六轮到 Mazes 3 已累计省 12.81 秒，到 D5 省 20.21 秒 | 在本版 `cactus_stock` 里让八机走原有整田分支，可重建仅南瓜常驻版 |
-| 第一万骨头在 10×10 半盘后才接固定回路，再用 4×4 补齐 | 组件种子 2 第一条只结算 1,521 骨，两条共 1,746。把接回路时点提前到约 32 节后，组件六轮全部实收 10,026 骨 | 首蛇长度按本轮实物结算，短收时回到普通场补差。正式入口每次恢复到自然田地尺寸 | 在 `run_dinosaur_chase_loop` 内对 10×10 用 `turn_point = 50` 可重建半盘版本 |
-| 恐龙按空闲 2×2 区扩缩闭环 | 三轮 2494.922、2051.755、2109.617 秒 | 12×12 首蛇和 16×16 长蛇均能结算，回到目标所经的步数过多 | 头前接入空方块，尾部释放无身体的叶块 |
-| 每宫多机分区守箱，沿开放通路追当前宝箱 | 三轮 1929.1、1960.1、2006.3 秒，各付完原清单 | 相同科技下少耗异物，建图和取金增加整轮时间 | 两机守 8×8、八机守四座 8×8，终盘四宫各四机独立重建 |
-| 三台子机跨订单同时准备草、木、胡萝卜，主机按同一 60 笔表付款 | 六轮均 1813.797 秒，分区南瓜版 1810.131 秒，配对差 SE 4.709 秒 | 提前准备跨单库存的这一种分工未改善整轮 | 同一采购表在 P1 后及八机后保留各区工人，分别到 Watering5 与 Pumpkins5 回收 |
-| 终盘 4 座 8×8 迷宫，每座四机驻守 | 两个完整轮次 1866.044、1945.142 秒。第一轮两批合计取金 131.57 秒 | 大箱节省异物，四机分区仍需返回驻点，实际取金耗时高于当前 4×4 宫 | 每座独立建树，用树上最近的四个区主独占宝箱，分两批完成百万金 |
-| 末田只种 12×12 仙人掌，空地供电 | 两轮净收 82,944 仙人掌，带供电 1835.180、1789.715 秒，空地不用 1810.760、1804.959 秒 | 确实把终点剩余仙人掌压到 13,654，所测两轮未体现整轮收益 | 按 D5 缺口加 16,448 预留选最小正方形，其余列按瓣收向日葵 |
-| 终盘 181 株反对角连通带替代整田排序 | 两轮全程 1831.741、1795.213 秒，其中每批实收 131,044 仙人掌 | 带内一次消逆序，桥点修补、成熟与跨批补种仍进入总账，单批约 5 秒 | 每三条反对角线留两条，交替从两边加桥，合龙后再核验整组收获 |
-| 22×22＋D4 替代 16×16＋D5 | `ebc2133` 同 seed83 完整 2049.873→2167.443 秒（慢 117.57） | 少买 D5 仍需第二条蛇，且多付扩田南瓜；单轮只筛掉这组配置 | `staged_supply` 的目标改为 Expand8、D4，原两百万骨头结算 |
-| 无伴生双机走满全田 | 对 `636b9e0`，seed1/83 到伴生1 晚 9.70／7.80 秒 | 增加种植点没有让这两轮提前交单 | `stock_worker` 在 `not companions` 时访问全部格子 |
-| 穿插扩田5或合单筹扩田＋伴生的南瓜 | 对同一果园，seed1/83 到四机分别晚 31.14／7.47 秒（先扩）、22.30／5.82 秒（合单） | 少收几田没有让两种能力一起早到；不是整轮成绩 | `Pumpkins2` 后先 `buy(Expand)` 再买伴生；合单版 `pumpkin_stock` 筹两笔实价 |
-| 两列浇水短回访；30 草买首扩；首电前用余木买肥料并感染 | 两列浇水七个种子到伴生1 有 6/7 更晚，其余两种也未稳定提前。供电后复用 `opening_cell` 并去掉可选树3的果园六轮均 32:48.374；与同样未合并仙人掌的 32:47.170 比，差 1.205 秒、配对 SE 2.676 | 短筛不作全路线结论；两种果园的整轮差未能区分优劣 | 水科技后只走 `x=0,size−1`；仅改首扩的 80 草门槛；肥料不挤占当前木订单 |
-| 先跑完供电，再单独买 Grass3 | 会话均 2021.809174（6/6 达标，3/6 更快，均值慢 7.47 秒，配对 SE 5.27） | 未见净收益，关闭本换序。与同源 M12 对到共同节点 Sunflowers1（均 607.86）：M13 首批电实际早 0.67 秒，但 P1 晚 2.72 秒、整轮慢 2.14 秒；相对 M1 的 +28.09 秒在买向日葵之前就已形成，不能算给本换序 | `opening_technologies()` 去掉 Grass3，`step1()` 在 `solar_reserve()` 后 `opening_buy(Unlocks.Grass)`；报告 `.codex/tmp/fr-session-m13.json` |
-| 先买向日葵、再买 Grass3、再供电 | 相对同拆分参考 `fr-session-step1split.json`：均值快 0.11 秒、配对 SE 6.97，未定不采用 | 只换了 `opening_technologies()` 列表末两项，没有把 Grass3 移到供电之后，所以测的不是“先供电”。seed83 日志 Sunflowers1 607.86 → Grass3 608.09 → `solar_reserve()` 652.77；到 Carrots3 已比 M1 晚 35.52 秒，不能把 28.76 秒绝对时差都算给换序 | 把 `opening_technologies()` 列表末两位换成 `Unlocks.Sunflowers, Unlocks.Grass`；报告 `.codex/tmp/fr-session-m12.json` |
-| D2 → P2 → Maze2 → 八机 → P3 | 会话均 2015.303306（6/6 达标，1/6 更快，均值慢 4.23 秒，配对 SE 1.99） | 更慢。对同拆分基线 `split2-s83`：八机早 49.30 秒，但八机＋P3 都到手反而晚 2.56 秒；实际解迷宫均 42.93 秒，P2 筹 Weird 多 2.57 秒，16 机晚 6.12 秒，整轮慢 1.57 秒。单轮足够停止在这个换序上继续调 | 把 `eight_drones()` 尾部改成 `companion_dinosaurs()`+`companion_bones(2)`→`buy(Mazes)`→`next_megafarm()`→`companion_bones(3)`；报告 `.codex/tmp/fr-session-m11.json` |
-| 全扫时让 `(size-1,1)/(size-1,2)` 优先留草 | 会话均 2014.938778（6/6 达标，3/6 更快，均值慢 0.60 秒，配对 SE 4.93） | 差异小于 1×SE，记未定不采用；组合未测出整轮收益。`size > 3` 同时改了 4×4 与 6×6，不能排除单段收益；6×6 的树格是 `(5,2)`，`(5,1)` 在 Carrots3 前是草、之后才是胡萝卜 | 在 `opening_stock` 的布局判断前加 `size > 3 and (x, y) in [(size - 1, 1), (size - 1, 2)]` 强制草；报告 `.codex/tmp/fr-session-m10.json` |
-| 只留 P2，跳过第二条蛇与 P3 | 会话均 2030.204679（6/6 达标，0/6 更快，均值慢 15.87 秒，配对 SE 2.58） | 跳过第二条蛇与 P3 后整轮慢 15.87 秒。`Native/World.cs:3959` 骨头只看长度与恐龙等级；51.85 秒是基线 P2→P3 间隔，不是配对节省 | `early_companion_upgrade()` 的 `for level in [2, 3]` 改成 `[2]`；报告 `.codex/tmp/fr-session-m8.json` |
-| Maze2 → 八机 → 两蛇与 P2/P3 | seed83 完整 2004.05（快 2.09 秒，未做六轮会话） | 首田 20736 先付 Maze2 余 8736，八机从 1328.21 提前到 **1218.12（−110 秒）**，但两蛇与 P2/P3 推到 1230.69／1277.55／1329.41，16 机 1476.25（原 1476.86）、Mazes3 1430.94（原 1432.41）几乎不变。提前八机的时刻不是净收益 | 把 `buy(Unlocks.Mazes)` 与 `next_megafarm()` 提到 `early_companion_upgrade()` 之前；报告 `.codex/tmp/m9-s83.json` |
-| D1 单蛇付伴生2，跳过 D2 与 P3 | **未通关，3164.80 是退出时刻，不是成绩** | `goal_reached=false`、Leaderboard=0、总骨 1,172,896：第一条 D5 正常得 1,040,400，第二条约 1200 秒后报 `bone_incomplete_cycle`，只拿到 132,496（=91²×16）。**不是 D1/P2 方向被证伪**，要先查末蛇为何没到目标 245 节 | `companion_dinosaurs(1, 2000)`＋`companion_bones(2, False)`＋Maze2＋八机，不买 D2/P3；报告 `.codex/tmp/m16-s83.json` |
-| D1 单蛇付伴生2，八机后补 D2 与 P3 | seed83 完整 2110.40（慢 104.26 秒） | 更慢：P2 一条蛇实收 10,000 骨（设计达成），但到 P3 时余额不足，要跑两条蛇（40,898＋10,368）多花 42 秒；现版 P2 预筹 19,102 骨正好让 P3 一条蛇够用 | `companion_dinosaurs(1, 2000)`＋`companion_bones(2, False)`＋Maze2＋八机＋`companion_dinosaurs()`＋`companion_bones(3)`；报告 `.codex/tmp/m17-s83.json` |
-| 首田仙人掌先买 Maze2，再开 D1/D2 与蛇 | 会话均 2013.411389（6/6 达标，3/6 更快，均值快 0.93 秒，配对 SE 1.39） | 差异小于 1×SE，记未定不采用。Maze2 从 1279.49 提前到 1163.05（−116 秒），但 D1/D2 推到 1180.78、八机 1329.82（原 1328.21）、16 机 1474.72（原 1476.86）几乎不变——八机由金币门槛决定，提前 Maze2 不改变它的筹资路径 | 把 `cactus_stock(12000)` 与 `buy(Unlocks.Mazes)` 移到 `early_companion_upgrade()` 之前；报告 `.codex/tmp/fr-session-m7.json` |
-| 4×4 留 4 格草 | seed83 完整 2013.83（慢 7.69 秒） | 只说明这一版更慢：草格从 2 加到 4 后，Sunflowers 1 时的干草净库存从 277 到 297、木料从 1003 到 791。净库存含补种与消费，不等于产量或扫描次数，不能据此断定瓶颈在哪 | 在 `opening_stock` 加 `size == 4` 分支，4 格草 4 格胡萝卜 8 棵树；报告 `.codex/tmp/m5-s83.json` |
-| Trees 1 与 Watering 1 提到 Grass 2 之前 | 会话均 2077.190715（6/6 达标，0/6 更快，均值慢 62.85 秒，配对 SE 7.14） | 只说明这一版更慢（0/6）；不能据此断言其他购买顺序必然断料 | 把 `step1` 列表的 `Trees`、`Watering` 前移两项；报告 `.codex/tmp/fr-session-m6.json` |
-| 3×3 解锁 Trees 后常驻树 | 会话均 2018.227523（6/6 达标，3/6 更快，均值慢 3.89 秒，配对 SE 8.02） | 差异小于 1×SE，记未定不采用；3×3 满扫约 4 秒，灌木基础成熟 4 秒、树 7 秒，换树把四格木料提高但挤掉胡萝卜与干草，瓶颈只是换了一类 | `opening_stock` 的 3×3 分支改成 Trees 已解锁就种树；报告 `.codex/tmp/fr-session-m3.json` |
-| 整列留草（开局＋常驻两处） | 会话均 2032.043702（6/6 达标，1/6 更快，均值慢 17.71 秒，配对 SE 8.33） | 整列留草未改善这两版；Expand 3→4 是 4×4→6×6（`Native/Helper.cs:106–107`），该版整列草把 4×4 的胡萝卜与木料一起压掉 | `opening_stock` 的 `x > 0` 胡萝卜限制＋`tick_cell` 的 `get_pos_x() == 0` 全列草；报告 `.codex/tmp/fr-session-m4.json` |
-| 只把开局布局改成整列留草 | 会话均 2025.004747（6/6 达标，2/6 更快，均值慢 10.67 秒，配对 SE 6.51） | 整列留草未改善这两版；仅动 `opening_stock` 同样更慢，不能据此排除其他草/胡萝卜比例 | 只保留上一条的 `opening_stock` 改动；报告 `.codex/tmp/fr-session-m4b.json` |
-| 非树格常驻胡萝卜 | 会话均 33:36.609（6/6 完成，比常驻混种版慢 2.27 秒） | 整轮慢 2.27 秒，未证实收益；该版只改 `tick_cell`，而 Trees 2/Grass 2 走 `step1`→`opening_stock`，不能把差异归到这两项 | 把 `tick_cell` 的胡萝卜条件改成恒真；报告 `.codex/tmp/fr-session-m2.json` |
-| P3却缩减Trees/Carrots等级 | seed1完整2505.143632秒 | 基础产量被缩减后，后续Weird/Wood速率仍接近旧P1，高伴生投资没有兑现；只关闭此组合 | [缩减等级代表](history/20261116_rejected_poly3_reduced_yields.py) |
-| 新前缀＋P1/16机/C3/D5 | 7200秒会话4轮均2336.066660秒，比2484.598921秒基线快 | 有效中间版，后被P3/P6及视频布局组合替代；证明旧8机/C2账不能排除D5 | [16机P1代表](history/20261116_rejected_poly1_16_c3_d5.py) |
-| P3/16机/P6、仍用自己的开局巡回 | 7200秒会话4轮均2290.415902秒 | P6使额外仙人掌投资更便宜，但缺录屏的固定混种与回访；被当前2084.124297秒组合替代 | [尚未复现视频布局的组合](history/20261116_rejected_poly3_16_p6_without_video_layout.py) |
-| 只提前双机，再补原科技 | 双机约883～902秒；三seed完整均2851.091秒，对当时2790.992秒 | 低产量/速度的筹资与后续补购回吐前缀领先 | [20261111_rejected_sim_47m34.665s_ground_early_two_guarded.py](history/20261111_rejected_sim_47m34.665s_ground_early_two_guarded.py) |
-| 低科技先伴生、推迟首次供电 | 缺肥代表2217.230秒退出；先供电P1完整2948.098秒 | 只证明这些固定支付顺序无收益，不否定所有早并行 | [20261111_rejected_sim_49m08.098s_ground_powered_poly_p1_infected.py](history/20261111_rejected_sim_49m08.098s_ground_powered_poly_p1_infected.py) |
-| 终点保留Mazes3、较早扩田或16机 | M3完整2877.175秒；历史16机包3081.834秒 | 少投资增加导航/重建，早买机增加Gold/Weird并挤掉供能 | [20261111_rejected_sim_47m57.175s_ground_terminal_maze3.py](history/20261111_rejected_sim_47m57.175s_ground_terminal_maze3.py) |
-| 每单清场、整田批量备料 | 普通完整3504.220秒 | 丢掉未熟作物与自然伴生，已由保场订单替代 | [20261111_rejected_ground_bulk_basic.py](history/20261111_rejected_ground_bulk_basic.py) |
-| 全科技向日葵批水/目标退出直接迁入 | 往返组合2752.542/2756.377秒，对当时采用2744.219秒 | 水库存竞争、低科技成本及完整时序不同；功能收益不能直接套整轮 | [20261112_rejected_followup_lb_fastest_reset-snake-solar-goal-water.py](history/20261112_rejected_followup_lb_fastest_reset-snake-solar-goal-water.py) |
-| 统一四条250节 | seed1完整2511.468秒，对同前缀2501.429秒 | 每步计数开销抵消少吃果；只计末条缺口的235节版本才被采用 | [20261112_rejected_followup_lb_fastest_reset-dino-inline-all250.py](history/20261112_rejected_followup_lb_fastest_reset-dino-inline-all250.py) |
-| 提早在水电前混采Weird | seed1完整2610.187秒，比同阶段父慢109.022秒 | 联产木头有用，但到货时点与当时速率不合适 | [20261112_rejected_followup_lb_fastest_reset-mixed-early.py](history/20261112_rejected_followup_lb_fastest_reset-mixed-early.py) |
-| 已有肥料催回访南瓜、购买F3催熟 | 三seed2522.040秒对2514.803秒；F3首seed2511.712秒慢10.546秒 | 催熟/感染/费用没有完整回本，只关闭所测政策 | [20261112_rejected_followup_lb_fastest_reset-fertilizer-use.py](history/20261112_rejected_followup_lb_fastest_reset-fertilizer-use.py) |
-| 仙人掌窗口复用＋单调边界/仅缓存 | seed1完整2472.427480/2465.679293秒，对2464.635501秒 | measure少约43%仍未改善整轮，成熟与后续时序反馈须实测 | [20261112_rejected_sim_41m12.427s_reset_cactus_transfer_sources_window.py](history/20261112_rejected_sim_41m12.427s_reset_cactus_transfer_sources_window.py) |
-| 单机太阳花仅改最短环绕 | 三seed完整均2476.690677629秒，对2479.105835994秒，省2.415秒 | 单项有效，现已被增加有限低瓣补种的2471.034秒组合替代 | 从`5f34716`的`solar_reserve`将原正向East/North到点循环替换为`go(x,y)`即可重建；原报告`.codex/gemini-reset-maze-20261115/reset-solar-shortest-seed*.json`（原始材料已于 2026-11-17 清理） |
-| 同瓣最近邻贪心选点 | 三seed完整均2480.776315973秒，比共同父版慢1.670秒 | 单seed领先不足代表整轮平均收益；本实现不采用 | 在上行版本中，每瓣反复按环绕曼哈顿距离选最近点、`pop(best)`后`go`；原源`solar-nearest/lb_fastest_reset.py`与报告留同一`.codex`目录 |
+| 16×16 diagonal bands + 10 bridge tiles with alternating row/column sorting | Same-tech component ran 3 batches × 3 seeds; all 9 batches yielded 131,044 Cactus at 20.08–25.96 game-s per batch | Seed 1 of the 153-cactus chain delivered 29 batches in 58.01s. Scaled by gross yield, the new layout needed ~2.8s/batch to break even; sorting cost far exceeded budget | `5346631`, layout `(x+y)%3!=1` with inter-band bridges, ref `.codex/tests/reset-2449/diagonal181/component.py` |
+| Endgame bones before gold | Seeds 1–3 all finished; power targets 1740 / 1530 were 5.65s / 6.04s slower full-run | Kept gold before bones | Call `bones_stock(cost[Items.Bone])` first in the endgame gold branch of `5346631` |
+| Power sync only from drones holding matching petals / pre-watering 14–15 petal flowers | All 3 runs completed: sync-only was 0.11s faster, pre-watering was 4.35s slower, combined was 4.95s slower | Kept original power routine | `5346631`; `solar_wave` per-tier Wood threshold from non-empty buckets, pre-watered version spent 3 Water at planting |
+| Revisit adjacent high-water carrot while harvesting grass on 3×3 | Seeds 1–6 averaged 1.79s faster, seeds 7–12 averaged 17.89s slower; all paid 60 purchases | First 6 runs unlocked Speed 3 earlier, but gain failed to replicate on the second 6-seed block | `5346631`; during Speed 3 order in `nursery`, revisit south from grass tile, alternating up to 5s once reaching 80 Wood and 140 Hay |
+| Wait only for expected full-chain cactus stock | Seed 2 harvested 95 cacti with 58 left on field; workers waited until call budget expired | Switching to actual-stock settlement let seed 6 replant and complete all 60 purchases | `chain_group` waiting on `expected` full-chain stock |
+| Convert some 3×3 carrot tiles to grass / harvest power early on first two sunflower columns | Same 6 seeds: grass conversion reached 4 drones 22.48s later on average; early power was 1.19s later | Compared two early-supply variants up to the 4-drone milestone | Switch to grass on purchases 9–12 once holding 25 Carrots, or immediately replant top petals on first two columns in `solar_reserve` |
+| Preemptive final-batch harvest during continuous pumpkin waves | Two seeds halted during subsequent cactus delivery with no finish | A few workers were still replanting, leaving stray plants after harvest; first cactus wave waited for 16 Weird consumption but net consumption was only 8. Letting all zones exit before full-field harvest on the last batch passed 12/12 | Reuse intermediate-batch diagonal check on the last batch in `parallel_pumpkin_stock` |
+| Standalone comparison of two supply tiers | Persistent pumpkins alone averaged 28:12.325 and 28:16.920 across two 6-run blocks; adding 8-drone stepped cactus saved another 7.08s and 2.36s | Every purchase timestamp and stock through `Pumpkins 1` matched the 28:24.835 build; first block already saved 12.81s by `Mazes 3` and 20.21s by `D5` | Force 8 drones into the original full-field branch in `cactus_stock` to rebuild the persistent-pumpkin-only build |
+| Delay fixed loop until half-board on 10×10 for first 10k bones, then top up on 4×4 | Component seed 2 settled only 1,521 Bone on snake 1 (1,746 total across two); pulling loop entry up to ~32 tiles settled 10,026 Bone on all 6 seeds | First snake settles by real count and returns to normal field to top up shortfalls; official entry always restores natural field size | Set `turn_point = 50` for 10×10 in `run_dinosaur_chase_loop` to rebuild half-board variant |
+| Expand/shrink dinosaur loop by free 2×2 blocks | Three runs: 2494.922, 2051.755, 2109.617s | Both 12×12 first snake and 16×16 long snakes settled, but required too many steps to reach targets | Attach free squares ahead of head, release body-free leaf blocks at tail |
+| Multi-drone zoned chest guarding per maze, chasing active chest along open passages | Three runs: 1929.1, 1960.1, 2006.3s, completing original list | Saved Weird Substance at identical tech, but mapping and collection lengthened full-run time | 2 drones guarding 8×8, 8 drones across four 8×8, endgame four 8×8 × 4 drones rebuilt independently |
+| Three child drones pre-farm Hay/Wood/Carrot across orders while main pays the same 60-item table | 6-run mean 1813.797s vs. zoned-pumpkin build 1810.131s (paired SE 4.709s) | This specific cross-order pre-farming split did not improve full-run time | Retain zoned workers after P1 and 8 drones on the same purchase table, recalling at Watering 5 and Pumpkins 5 |
+| Endgame four 8×8 mazes, four drones stationed per maze | Two full runs: 1866.044, 1945.142s; run 1 took 131.57s across two batches for 1M gold | Bigger chests saved Weird Substance, but 4-drone zone return trips made actual gold collection slower than 4×4 mazes | Independent tree per maze, 4 zone owners nearest on tree claim chests exclusively, two batches for 1M gold |
+| Plant only 12×12 cactus on final field, power on remaining tiles | Net 82,944 cactus per wave; with power 1835.180 / 1789.715s, unused empty space 1810.760 / 1804.959s | Cut terminal leftover cactus to 13,654, but neither run showed full-run gain | Pick smallest square for D5 deficit + 16,448 reserve, harvest sunflowers by petal on remaining columns |
+| Endgame 181-tile anti-diagonal connected band replacing full-field sort | Two full runs: 1831.741, 1795.213s, netting 131,044 cactus per batch | Single-pass inversion fix inside bands, but bridge patching, maturity, and cross-batch replanting pushed each batch to ~5s | Keep 2 of every 3 anti-diagonals, add alternating bridges from both sides, verify whole-group harvest after closing |
+| 22×22 + D4 replacing 16×16 + D5 | `ebc2133` same seed 83 full run 2049.873 → 2167.443s (+117.57s slower) | Skipping D5 still required a second snake plus extra expansion pumpkins; single run screened out this config | Change `staged_supply` targets to Expand 8, D4 with original 2M Bone settlement |
+| Pre-poly two drones sweeping full field | vs. `636b9e0`, seeds 1/83 reached Poly 1 9.70s / 7.80s later | More planting tiles did not finish orders earlier on those two runs | Have `stock_worker` visit all tiles when `not companions` |
+| Interleave Expand 5 or merge Expand 5 + Poly pumpkins | On same orchard, seeds 1/83 reached 4 drones 31.14s / 7.47s later (early expand) and 22.30s / 5.82s later (merged) | Fewer pumpkin fields did not deliver both unlocks earlier; not full-run scores | Buy `Expand` before Poly after `Pumpkins 2`; merged `pumpkin_stock` farms combined cost |
+| Two-column watered short revisit; 30-Hay first expand; spend surplus wood on fertilizer + infection before first power | Two-column watering was slower to Poly 1 on 6/7 seeds; other two also failed to lead consistently. Post-power reusing `opening_cell` and dropping optional Trees 3 averaged 32:48.374 (6 runs) vs. 32:47.170 without merged cactus (diff 1.205s, paired SE 2.676) | Short screens are not full-route verdicts; the two orchard builds were statistically indistinguishable | Sweep only `x=0,size−1` post-Watering; lower only first-expand 80-Hay threshold; never crowd current Wood order with fertilizer |
+| Finish power before buying Grass 3 separately | Session mean 2021.809174 (6/6 passed, 3/6 faster, mean +7.47s slower, paired SE 5.27) | No net gain; closed this reorder. Against same-base M12 at shared `Sunflowers 1` (both 607.86): M13 got first power 0.67s earlier, but Poly 1 was 2.72s later and full run 2.14s slower; the +28.09s vs. M1 already accumulated before Sunflowers | Remove Grass 3 from `opening_technologies()`, add `opening_buy(Unlocks.Grass)` after `solar_reserve()` in `step1()`; report `.codex/tmp/fr-session-m13.json` |
+| Buy Sunflowers, then Grass 3, then power | vs. split reference `fr-session-step1split.json`: 0.11s faster, paired SE 6.97, inconclusive/not adopted | Only swapped last two entries of `opening_technologies()` without moving Grass 3 after power, so did not test "power first". Seed 83 log: Sunflowers 1 607.86 → Grass 3 608.09 → `solar_reserve()` 652.77; already 35.52s behind M1 by Carrots 3 | Swap last two entries of `opening_technologies()` to `Unlocks.Sunflowers, Unlocks.Grass`; report `.codex/tmp/fr-session-m12.json` |
+| D2 → P2 → Maze 2 → 8 drones → P3 | Session mean 2015.303306 (6/6 passed, 1/6 faster, mean +4.23s slower, paired SE 1.99) | Slower. vs. split baseline `split2-s83`: 8 drones arrived 49.30s earlier, but having both 8 drones + P3 was 2.56s later; maze solving averaged 42.93s, P2 Weird took +2.57s, 16 drones 6.12s later, full run +1.57s | Reorder tail of `eight_drones()` to `companion_dinosaurs()`+`companion_bones(2)` → `buy(Mazes)` → `next_megafarm()` → `companion_bones(3)`; report `.codex/tmp/fr-session-m11.json` |
+| Prefer grass at `(size-1,1)/(size-1,2)` during full sweeps | Session mean 2014.938778 (6/6 passed, 3/6 faster, mean +0.60s slower, paired SE 4.93) | Within 1×SE, inconclusive/not adopted. `size > 3` altered both 4×4 and 6×6, not ruling out single-stage gain; on 6×6, `(5,2)` is a tree and `(5,1)` is grass pre-Carrots 3, carrot after | Force grass for `size > 3 and (x, y) in [(size - 1, 1), (size - 1, 2)]` before layout check in `opening_stock`; report `.codex/tmp/fr-session-m10.json` |
+| Keep only P2, skip second snake and P3 | Session mean 2030.204679 (6/6 passed, 0/6 faster, mean +15.87s slower, paired SE 2.58) | Skipping second snake and P3 cost 15.87s full-run. `Native/World.cs:3959` bones depend only on length and Dino level; 51.85s was the baseline P2→P3 span, not paired savings | Change `for level in [2, 3]` to `[2]` in `early_companion_upgrade()`; report `.codex/tmp/fr-session-m8.json` |
+| Maze 2 → 8 drones → two snakes & P2/P3 | Seed 83 full run 2004.05 (2.09s faster, no 6-run session) | First cactus field (20,736) paid Maze 2 leaving 8,736, pulling 8 drones from 1328.21 to **1218.12 (−110s)**, but pushed snakes and P2/P3 to 1230.69 / 1277.55 / 1329.41; 16 drones (1476.25 vs. 1476.86) and Mazes 3 (1430.94 vs. 1432.41) barely moved. Early 8-drone timestamp wasn't net gain | Move `buy(Unlocks.Mazes)` and `next_megafarm()` before `early_companion_upgrade()`; report `.codex/tmp/m9-s83.json` |
+| Single D1 snake for Poly 2, skip D2 and P3 | **Did not finish; 3164.80 is exit time, not a score** | `goal_reached=false`, Leaderboard=0, total Bone 1,172,896: first D5 yielded 1,040,400 normally, second failed with `bone_incomplete_cycle` after ~1200s at 132,496 (=91²×16). **Does not refute D1/P2**; inspect why final snake missed 245 tiles first | `companion_dinosaurs(1, 2000)` + `companion_bones(2, False)` + Maze 2 + 8 drones, skipping D2/P3; report `.codex/tmp/m16-s83.json` |
+| Single D1 snake for Poly 2, add D2 & P3 after 8 drones | Seed 83 full run 2110.40 (+104.26s slower) | Slower: P2 snake yielded 10,000 Bone as intended, leaving too little balance for P3, forcing two snakes (40,898 + 10,368) and +42s; current pre-farmed 19,102 Bone at P2 lets P3 finish in one snake | `companion_dinosaurs(1, 2000)` + `companion_bones(2, False)` + Maze 2 + 8 drones + `companion_dinosaurs()` + `companion_bones(3)`; report `.codex/tmp/m17-s83.json` |
+| Buy Maze 2 from first cactus field before D1/D2 & snakes | Session mean 2013.411389 (6/6 passed, 3/6 faster, mean −0.93s faster, paired SE 1.39) | Within 1×SE, inconclusive/not adopted. Maze 2 moved from 1279.49 to 1163.05 (−116s), but D1/D2 slipped to 1180.78 while 8 drones (1329.82 vs. 1328.21) and 16 drones (1474.72 vs. 1476.86) barely moved—8 drones is gold-gated | Move `cactus_stock(12000)` and `buy(Unlocks.Mazes)` before `early_companion_upgrade()`; report `.codex/tmp/fr-session-m7.json` |
+| Leave 4 grass tiles on 4×4 | Seed 83 full run 2013.83 (+7.69s slower) | Proves only this build is slower: doubling grass from 2 to 4 shifted Sunflowers-1 net stock from 277→297 Hay and 1003→791 Wood; net stock conflates replanting and spending and cannot pinpoint the bottleneck alone | Add `size == 4` branch in `opening_stock` with 4 grass, 4 carrots, 8 trees; report `.codex/tmp/m5-s83.json` |
+| Move Trees 1 & Watering 1 ahead of Grass 2 | Session mean 2077.190715 (6/6 passed, 0/6 faster, mean +62.85s slower, paired SE 7.14) | Proves only this build is slower (0/6); does not claim all other purchase orders starve | Move `Trees`, `Watering` two slots earlier in `step1` list; report `.codex/tmp/fr-session-m6.json` |
+| Persistent trees on 3×3 once Trees unlocks | Session mean 2018.227523 (6/6 passed, 3/6 faster, mean +3.89s slower, paired SE 8.02) | Within 1×SE, inconclusive/not adopted; full 3×3 sweep takes ~4s, bush matures in 4s vs. tree 7s, boosting Wood on 4 tiles while crowding out carrots and Hay | Switch `size==3` branch in `opening_stock` to plant trees once Trees unlocked; report `.codex/tmp/fr-session-m3.json` |
+| Reserve full grass column (opening + persistent) | Session mean 2032.043702 (6/6 passed, 1/6 faster, mean +17.71s slower, paired SE 8.33) | Full grass column did not help either build; Expand 3→4 is 4×4→6×6 (`Native/Helper.cs:106–107`), and full column squeezed both carrots and wood on 4×4 | Restrict carrots to `x > 0` in `opening_stock` + full grass column `get_pos_x() == 0` in `tick_cell`; report `.codex/tmp/fr-session-m4.json` |
+| Full grass column in opening layout only | Session mean 2025.004747 (6/6 passed, 2/6 faster, mean +10.67s slower, paired SE 6.51) | Also slower when editing `opening_stock` alone; does not rule out other grass/carrot ratios | Keep only the `opening_stock` change from above; report `.codex/tmp/fr-session-m4b.json` |
+| Persistent carrots on all non-tree tiles | Session mean 33:36.609 (6/6 passed, +2.27s slower than persistent mixed) | 2.27s slower full-run, no confirmed gain; only changed `tick_cell` while Trees 2 / Grass 2 ran through `step1` → `opening_stock` | Make carrot condition always true in `tick_cell`; report `.codex/tmp/fr-session-m2.json` |
+| Poly 3 while trimming Trees/Carrots tiers | Seed 1 full run 2505.143632s | Trimming base yield kept downstream Weird/Wood rate near old Poly 1, failing to pay back high-Poly investment; closes only this combo | [Reduced-Yield Representative](history/20261116_rejected_poly3_reduced_yields.py) |
+| New prefix + P1 / 16 drones / C3 / D5 | 7,200s session 4-run mean 2336.066660s vs. 2484.598921s baseline | Valid intermediate step later superseded by P3/P6 + video layout; proved old 8-drone/C2 ledger could not rule out D5 | [16-Drone P1 Representative](history/20261116_rejected_poly1_16_c3_d5.py) |
+| P3 / 16 drones / P6 with legacy opening sweep | 7,200s session 4-run mean 2290.415902s | P6 cheapened extra cactus investment, but lacked the video's fixed mixed layout and revisits; superseded by 2084.124297s combo | [Pre-Video-Layout Combo](history/20261116_rejected_poly3_16_p6_without_video_layout.py) |
+| Rush 2 drones first, backfill original tech | 2 drones ~883–902s; 3-seed mean 2851.091s vs. 2790.992s then-current | Low-yield/speed funding and backfill gave back the prefix lead | [20261111_rejected_sim_47m34.665s_ground_early_two_guarded.py](history/20261111_rejected_sim_47m34.665s_ground_early_two_guarded.py) |
+| Early Poly at low tech, delay first power | Low-fert run exited at 2217.230s; powered-first P1 finished in 2948.098s | Rules out only these fixed payment orders, not all early parallelism | [20261111_rejected_sim_49m08.098s_ground_powered_poly_p1_infected.py](history/20261111_rejected_sim_49m08.098s_ground_powered_poly_p1_infected.py) |
+| Keep Mazes 3 at endgame, earlier expansion or 16 drones | M3 finished 2877.175s; legacy 16-drone bundle 3081.834s | Under-investing increased navigation/rebuild cost; buying drones too early raised Gold/Weird cost and starved power | [20261111_rejected_sim_47m57.175s_ground_terminal_maze3.py](history/20261111_rejected_sim_47m57.175s_ground_terminal_maze3.py) |
+| Clear field per order, full-field bulk prep | Normal full run 3504.220s | Discarded growing crops and natural companions; superseded by field-preserving orders | [20261111_rejected_ground_bulk_basic.py](history/20261111_rejected_ground_bulk_basic.py) |
+| Direct port of max-tech sunflower batch-water / goal-exit | Round-trip combos 2752.542 / 2756.377s vs. adopted 2744.219s | Water stock contention, low-tech costs, and full-run timing differ; utility gains do not transfer blindly | [20261112_rejected_followup_lb_fastest_reset-snake-solar-goal-water.py](history/20261112_rejected_followup_lb_fastest_reset-snake-solar-goal-water.py) |
+| Uniform four 250-tile snakes | Seed 1 full run 2511.468s vs. same-prefix 2501.429s | Per-step counting overhead offset eating fewer apples; only deficit-counting the final 235-tile snake won | [20261112_rejected_followup_lb_fastest_reset-dino-inline-all250.py](history/20261112_rejected_followup_lb_fastest_reset-dino-inline-all250.py) |
+| Mixed Weird farming before water/power | Seed 1 full run 2610.187s (+109.022s slower than same-stage parent) | Co-produced wood helped, but arrival timing and rate were poor | [20261112_rejected_followup_lb_fastest_reset-mixed-early.py](history/20261112_rejected_followup_lb_fastest_reset-mixed-early.py) |
+| Spend existing fertilizer on pumpkin revisits / buy F3 to force-ripen | 3-seed 2522.040s vs. 2514.803s; F3 seed 1 2511.712s (+10.546s slower) | Forcing/infection/cost did not pay back; closes only tested policy | [20261112_rejected_followup_lb_fastest_reset-fertilizer-use.py](history/20261112_rejected_followup_lb_fastest_reset-fertilizer-use.py) |
+| Cactus window reuse + monotone bounds / cache-only | Seed 1 full run 2472.427480 / 2465.679293s vs. 2464.635501s | Cutting `measure` by ~43% still failed to speed up full run; maturity and downstream timing feedback require full measurement | [20261112_rejected_sim_41m12.427s_reset_cactus_transfer_sources_window.py](history/20261112_rejected_sim_41m12.427s_reset_cactus_transfer_sources_window.py) |
+| Single-drone sunflowers: shortest wrap-around only | 3-seed mean 2476.690677629s vs. 2479.105835994s (−2.415s faster) | Individually effective, later superseded by the 2471.034s combo adding bounded low-petal replanting | Replace forward East/North loops in `5f34716`'s `solar_reserve` with `go(x,y)`; original report `.codex/gemini-reset-maze-20261115/reset-solar-shortest-seed*.json` (cleaned up 2026-11-17) |
+| Greedy nearest-neighbor selection within same petal tier | 3-seed mean 2480.776315973s (+1.670s slower than shared parent) | Single-seed lead did not translate to full-run mean gain; rejected | In above build, repeatedly pick closest tile by wrap-around Manhattan distance, `pop(best)`, `go`; source `solar-nearest/lb_fastest_reset.py` and report in same `.codex` dir |
+| Single-drone pumpkin watering toggle | Session mean 2028.294336 (4/6 faster, paired SE 4.18) | ~1.2×SE, below replacement threshold; video "missing water" was not the main gap | Change `watering = max_drones() > 1` to `True` in `pumpkin_strip`; report `.codex/tmp/fr-session-c1.json` |
+| Wait in place for pumpkin maturity on revisits | Session mean 2507.177 (6/6 passed, +822s slower) | `pumpkin_strip` averaged 6.63 visits/tile (941 passes with `pending>1` across 142 batches, 17,500 `go` calls vs. 4,696 plants) when sprouts were fractions of a second from ripening; intuitively waiting seemed cheaper, but tight `pass` loops saturate the interpreter and stall every other drone in the same process—waiting costs far more than walking. Only tick-consuming actions can wait, which are no cheaper than walking | In `pumpkin_strip`, replace `if not can_harvest(): retry.append((x, y))` with `until = get_time() + 2` tight `pass` loop before re-queuing; report `.codex/tmp/reset-fast/screen-pwait-*.json`, pass probe `.codex/tmp/reset-fast/pstrip1.json` |
+| Pre-farm 600 Carrots before pumpkins | Session mean 2036.922841 (1/6 faster) | Early field sweep delayed unlocks; net negative | Insert `basic({Items.Carrot: 600})` before Pumpkins 2 in `step1`; report `.codex/tmp/fr-session-c2.json` |
+| Mixed farming for 5 post-power prerequisites | Session mean 2031.426880 (4/6 faster) | Within noise; `boost_stock` variant threw `error_missing_x_unlock[Polyculture]` | Replace `buy` with `opening_stock` supply in `step1`; report `.codex/tmp/fr-session-s2a.json` |
+| Over-stock full-field sunflower seeds before unlocking Sunflowers | Session mean 2041.820307 (+8.48s slower) | Cost of delaying Sunflowers unlock exceeded two unpowered passes saved | Raise carrot target to `get_cost + size*size + 36`; source not retained |
+| Cut first D2 snake early (threshold + 2,000) | Session mean 2074.613913 (+41.28s slower) | Every snake restarts at length 1 and yield is convex in length, so pushing bones onto snake 2 loses time | Change `target = max(target, 60000 - maximum*maximum*factor)` to `target + 2000` in `early_companion_upgrade`; report `.codex/tmp/fr-session-s2b.json` |
+| Cut first D2 snake right at threshold | Session mean 2068.663646 (+35.33s slower) | Same reason; length 71 cannot offset forcing snake 2 to reach 142 tiles | Same line changed to `target = target`; report `.codex/tmp/fr-session-s2b2.json` |
+| Plant trees on 3×3 when short on Wood | Session mean 2037.03 (3/6 faster, paired SE 7.46) | Longer tree maturity offset Wood gain; within noise | Swap bushes to trees on wood shortage in `opening_stock` `size==3`; report `.codex/tmp/fr-session-o1.json` |
+| Keep only 1 bush on 1×3 | Session mean 2038.86 (3/6 faster, +5.53s slower) | Doubled Hay but halved Wood, delaying Expand 2 | Restrict bush condition in `step1` to `get_pos_y() == 1`; report `.codex/tmp/fr-session-o2.json` |
+| 1×3 two grass tiles + Wood threshold lowered to 17 | Invalid: only 1/6 passed, rest exited around ~100s | Failed to reach Expand 2's 20 Wood cost so `unlock` failed and exited; not a valid negative against revisit routes | Add `Wood < 17` to same line; report `.codex/tmp/fr-session-o2b.json` (`valid=false`, not a score) |
+| Visit only 4 bush tiles on 3×3 when short only on Wood | Session mean 2058.54 (1/6 faster, +25.20s slower) | Skipping 5 tiles yielded Wood, but Hay and Carrots fell behind, delaying downstream upgrades | Route only `[(2,0),(1,2),(2,1),(0,2)]` in `opening_stock` on wood-only deficit; report `.codex/tmp/fr-session-o3.json` |
+| Visit only deficit crop tiles on 6×6 (keep grass) | Invalid: all 6 runs hit the 7,000s cap unfinished | Skipping trees starved Wood, making level-scaled carrot seeds unaffordable (`Native/Execution.cs:1781` doubles with Carrots level); `opening_cell` returned silently, deadlocking carrot replanting (trees themselves cost no seed) | Filter `cells` by deficit each pass in `opening_stock`; report `.codex/tmp/fr-session-o4b.json` (`valid=false`) |
+| Visit only deficit crop tiles on 6×6 (including seed costs) | Session mean 2048.314 (6/6 passed, 2/6 faster, +14.98s slower) | Completed cleanly but slower: skipping tiles thinned mixed-farming buffers and delayed subsequent unlocks | Set skip threshold `need` = purchase cost + tree/carrot seed cost; report `.codex/tmp/fr-session-o4c.json` |
+| Pull Trees 3 earlier + first child drone before pumpkins | Single-run screen only: seed 83 finished 2105.94 (+65.17s slower) | Pulled first child drone from 16:10 to 15:09, but pushed Polyculture 1 from 14:54 to 17:16; no 6-run session, not official verdict | Add `weird_supply` and move Mazes 1 / Megafarm 1 before pumpkin block; report `.codex/tmp/o5-s83.json` |
+| Move only Trees 3 right after Fertilizer 1 | Session mean 2054.85 (0/6 faster, +21.51s slower, SE 6.38) | 1,200 Hay competed with pumpkins, pushing Pumpkins 1 from 11:37 to 12:16; clean 1-line edit with zero function shift | Move `Unlocks.Trees` from post-`first_megafarm` list to earlier loop; report `.codex/tmp/fr-session-o6.json` |
+| Reorder entire opening queue to match top-ranked route | Seed 83 screen 2559.30 (+518.53s slower), no 6-run session | Dragged Grass 3 out to 966s without unlocking extra tiles | Reorder `step1` tech list to top-rank order; report `.codex/tmp/o7-s83.json` |
+| Above + plant trees on 3×3 when short on Wood | Seed 83 screen 2205.78 (+165.01s slower), no 6-run session | Trees cut Grass 3 funding (966 → 586), yet Sunflowers 1 was still 175s late; slower overall | Same as above plus wood-deficit tree selection in `opening_stock` 3×3; report `.codex/tmp/o8-s83.json` |
+| Move only Watering 1 right after Trees 1 | Seed 83 screen 2091.94 (+51.17s slower), no 6-run session | Paying 50 Wood early pushed back every subsequent purchase | Swap two entries in `step1` list only; report `.codex/tmp/o9-s83.json` |
+| Unlock 4 drones (M2) before Polyculture 1 | Session mean 2056.998 (6/6 passed, 0/6 faster, +69.28s slower) | Pre-Poly1 Weird farming lacked companion multipliers, more than doubling the 8,000-Gold trip; Poly 1's 10× harvest must come first | Insert `four_drones()` ahead of `Pumpkins, Pumpkins, Polyculture` in `lb_fastest_reset`; report `.codex/tmp/reset-fast/screen-m2-poly-*.json` |
+| Above + buy Carrots 4 right after 4 drones | Session mean 2098.127 (+110.41s slower) | Paying 6,250 Wood early pushed the whole pumpkin chain back; early Carrots 4 alone was also negative (2024.713, +36.99s slower) | Same plus buying `Unlocks.Carrots` after Expand 5 in `four_drones`; reports `.codex/tmp/reset-fast/screen-m2-poly-c4-*.json`, `screen-c4-early-*.json` |
+| Move Speed 5 ahead of Polyculture 1 | Session mean 2008.705 (6/6 passed, 1/6 faster, +20.99s slower) | 500 Carrots competed with the pumpkin chain and delayed Polyculture 1; 1.5× speed did not offset delaying Poly | Move `while num_unlocked(Unlocks.Speed) < 5` right after `next_megafarm(6)`; report `.codex/tmp/reset-fast/screen-speed5-early-*.json` |
+| Buy Pumpkins 1/2 and Poly 1 right after opening | Seed 83 screen 2129.313 (+120.76s slower); skipping Pumpkins 2 gave 2158.971 | Seven single-drone 6×6 Speed-3 pumpkin waves for 3,000 Pumpkins cost more than all later funding; early Poly could not recover it | Move `Pumpkins, Pumpkins, Polyculture` loop right after `step1()`; report `.codex/tmp/reset-fast/screen-poly1-early-*.json` |
+| Buy only Poly 2, skip second snake & Poly 3 | Seed 83 screen 2028.976 (+20.42s slower) | Matches 2026-11-18 6-run direction (+15.87s slower); Poly 3's 40× harvest pays back that snake | Remove `companion_bones(3)` from `early_companion_upgrade`; report `.codex/tmp/reset-fast/screen-no-p3-83.json` |
+| Endgame gold via 6×6 / 8×8 small mazes | Invalid: `maze_capacity` returned immediately, unfinished | On 16×16 with 16 drones, only 4×4 fits 4×4 = 16 mazes; larger mazes lacked capacity | Change `finish_gold` to `small_maze_gold(1000000, 6)` / `8`; report `.codex/tmp/reset-fast/screen-gold-n6-*.json` |
+| Endgame gold via 2×2 small mazes | Seed 83 screen 2195.671 (+187.11s slower) | Gold per relocation fell from 128 to 32; 4× more relocations overwhelmed walking savings | Change `finish_gold` to `small_maze_gold(1000000, 2)`; report `.codex/tmp/reset-fast/screen-gold-n2-83.json` |
+| 5×5 mazes for Megafarm 4 gold | Invalid: `maze_capacity 8 2` | Field was still 12×12 (`12//5 = 2` fits only 4 mazes, insufficient for 8 drones) | Change `small_maze_gold(..., 4)` to `5` in `staged_supply`; report `.codex/tmp/reset-fast/screen-maze-n5-*.json` |
+| Buy Cactus 4 before endgame cactus grind | Seed 83 screen 2078.363 (+69.80s slower) | 720,000 Pumpkins (~15 waves) outweighed saving 6 cactus waves | Raise Cactus cap to 4 in `staged_supply`; report `.codex/tmp/reset-fast/screen-cactus4-83.json` |
+| Increase infection flip centers from 4 to 5 / 6 | Seed 83 screen 2017.878 / 2022.318 (+9.32s / +13.76s slower) | Extra centers mostly flipped grass without raising tree coverage while spending extra Weird each pass | Expand `centers` in `weird_flip` to 5 / 6 entries; report `.codex/tmp/reset-fast/screen-flip{5,6}-83.json` |
+| Dynamic deficit-proportional opening planting | Seed 83 screen 2411.278 (pure proportional) / 2220.522 (trees ≥ half, grass ≥ 1/6) | Both 400s / 215s slower. Pure proportional deadlocked around ~300 Carrots because planting carrots across the whole field starved seed Hay/Wood; reserving supply tiles avoided deadlock but remained slower. Current 6×6 board (18 trees + 18 carrots + 0 grass at C≥3) uses the 4s two-column grass patch at end of `opening_stock`, beating dynamic tile swaps | Replace fixed checkerboard in `opening_stock` / `tick_cell` with `opening_mix` sized by `missing()`; report `.codex/tmp/reset-fast/screen-mix{,-half,-pure,2,3}-83.json`, artifacts moved to `.codex/trash/20261119-reset-fast-mix/` |
+| Batch opening purchases 3 at a time | Seed 83 screen 2237.637 (+231.70s slower) | Batching held back early multipliers (Speed 1, Carrots 1, etc.) that start paying off immediately; buying each upgrade the moment it's affordable beats saving a few field passes | Group `opening_technologies` by 3s, take elementwise max for one `opening_stock`, then buy in loop; report `.codex/tmp/reset-fast/screen-batch3-83.json` |
+| Full-field trees on wood deficit / full-field grass on hay deficit on 3×3 | Session mean 2075.511 (6/6 passed, 0/6 faster, +109s slower) | Switching the whole field paid a full maturity wait every shift (7s trees, 3s grass), outweighing yield gains; carrots still capped at 3 tiles since 9 tilled tiles drained water (pure-carrot variant stalled at 30 Carrots) | Pick crop by `missing()` in `opening_stock` `size == 3`; report `.codex/tmp/reset-fast/screen-whole3{,b}-*.json` |
+| Replace 3×3 bushes with trees | 12-run paired mean only 4.75s faster (paired SE 6.90, 5/12 faster) | Mechanically promising (1 Wood bush vs. 10 Wood Trees 2), but buried in noise (<1×SE); inconclusive/not adopted | Replace `Entities.Bush` with tree check on `num_unlocked(Trees)` in same branch; reports `.codex/tmp/reset-fast/screen-head-tree3x3-{1..12}.json` and `screen-head-{1..12}.json` |
+| Reorder opening queue to match the 24:49 table | Session mean 2018.332 (6/6 passed, +52s slower); single seed 83 had looked 50s faster | Single seed 83 was misleading; squeezing Trees 3 (1,200 Hay) ahead of Sunflowers 1 blew up to 3,236s, showing early Hay ceiling is harder than buy order | Rewrite `opening_technologies` in 24:49 order adding Speed 4 / Watering 3 / Fertilizer 1 / Trees 3 / Expand 4; reports `.codex/tmp/reset-fast/screen-{reforder,order2,order3}-*.json` |
+| Move Trees 1 ahead of Grass 2 (per 24:49 table) | Session mean 2018.369 (+52s slower); also pulling Watering 1 earlier gave 2175.934 (+209s slower) | Trees need Grass 2's Hay throughput first; buying Trees early drained Hay budget and pushed every later unlock back | Reorder only first three items of `opening_technologies`; report `.codex/tmp/reset-fast/screen-swap{1,2}-*.json` |
+| Visit two-tile grass patch every pass | 4s window 2051.843 (+85s slower); 12 sweeps 2319.185 (+352s slower) | The grass patch itself works well (Grass 2 two tiles yield 44–52 Hay in 4.68s, ~10 Hay/s), but consumes almost the entire action budget; one 36-tile sweep takes ~6.5s ≈ tree growth (~7s), so inserting grass passes directly delays Wood. Gating by Hay deficit averages ~1.6 Hay/s | Move grass-patch loop before full-field sweep in `opening_stock` and drop `missing(Hay) > 0` gate; report `.codex/tmp/reset-fast/screen-grassfarm{,4}-*.json` |
+| Farm grass patch until 800 Hay reserve | Session mean 2021.632 (+55s slower) | Cushioning Hay upfront pushed Trees 1/2 back by tens of seconds, cascading across all later purchases | Same as above with `num_items(Hay) < 800`; report `.codex/tmp/reset-fast/screen-hayreserve-*.json` |
+| Split half of 6×6 non-tree tiles to grass (video "checkerboard tree/grass") | Session mean 1978.797 (+12s slower) | Close but net negative: carrots are tighter than Hay on 6×6, so converting 9 carrot tiles to grass delayed Carrots 2/3 and Sunflowers 1 | Leave `x % 2 == 0` as grass in `size == 6` branch; report `.codex/tmp/reset-fast/screen-board-grass-*.json` |
+| Drop Hay-deficit gate on grass patch while keeping position (4s after sweep) | Session mean 2031.015 (+64s slower) | Same takeaway as moving it before sweep (+85s): extra grass time comes directly out of Wood production regardless of placement | Change `if missing(cost, Items.Hay) > 0:` to `if True:`; report `.codex/tmp/reset-fast/screen-hayalways-*.json` |
+| Add two permanent grass tiles on 3×3 (2 trees + 3 carrots + 4 grass) | Session mean 1982.128 (+15s slower) | Opportunistic free Hay almost worked (~15s gap, comparable to 6×6 split's 12s), but leaving only 2 wood tiles slowed Trees 1/2's 50+50 Wood | Switch `(2,0)`, `(2,1)` from bush to grass in 3×3 branch; report `.codex/tmp/reset-fast/screen-board3g-*.json` |
 
-| 单机南瓜浇水开关 | 会话均 2028.294336（4/6 快，配对 SE 4.18） | 约 1.2×SE，未达替换门槛；视频“漏浇水”并非主要缺口 | 将 `pumpkin_strip` 的 `watering = max_drones() > 1` 改为 `True` 即可重建；报告 `.codex/tmp/fr-session-c1.json` |
-| 南瓜复查改成原地等苗熟 | 会话均 2507.177（6/6 达标，慢 822 秒） | `pumpkin_strip` 每格平均被走 6.63 趟（142 批共 941 趟 pending>1 的实走，17,500 次 `go` 对 4,696 次播种），苗只差零点几秒，直觉上原地等更便宜；但 `pass` 紧循环会吃满解释器，把同一进程里其他机的进度一起拖住，等待的代价远大于走路。要等只能用带游戏 tick 的动作，那又不比走一趟便宜 | 把 `pumpkin_strip` 的 `if not can_harvest(): retry.append((x, y))` 改成先 `until = get_time() + 2` 原地 `pass` 再回填 retry；报告 `.codex/tmp/reset-fast/screen-pwait-*.json`，逐趟探针 `.codex/tmp/reset-fast/pstrip1.json` |
-| 南瓜前一次备 600 胡萝卜 | 会话均 2036.922841（1/6 快） | 提前扫田补料把解锁推后，收益为负 | 在 `step1` 买二级 Pumpkins 前插 `basic({Items.Carrot: 600})`；报告 `.codex/tmp/fr-session-c2.json` |
-| 供电后五项前置改混种供货 | 会话均 2031.426880（4/6 快） | 落在噪声内；`boost_stock` 版直接报 `error_missing_x_unlock[Polyculture]` | 把 `step1` 的 `buy` 换 `opening_stock` 供货；报告 `.codex/tmp/fr-session-s2a.json` |
-| 解锁向日葵前多备整田葵花籽 | 会话均 2041.820307（慢 8.48 秒） | 推后解锁的代价大于省下的无电两轮 | 胡萝卜目标改 `get_cost + size*size + 36`；未保留源 |
-| 首条 D2 蛇提前断（门槛＋2000） | 会话均 2074.613913（慢 41.28 秒） | 每条蛇都从 1 节重开，代价随长度上凸，把骨头推给第二条蛇不划算 | 把 `early_companion_upgrade` 的 `target = max(target, 60000 - maximum*maximum*factor)` 改为 `target + 2000`；报告 `.codex/tmp/fr-session-s2b.json` |
-| 首条 D2 蛇只吃门槛 | 会话均 2068.663646（慢 35.33 秒） | 同上；长度 71 并不能弥补第二条蛇要长到 142 节 | 同行改为 `target = target`；报告 `.codex/tmp/fr-session-s2b2.json` |
-| 3×3 缺木改种树 | 会话均 2037.03（3/6 快，配对 SE 7.46） | 树的长熟期抵消木材收益，整轮落在噪声内 | `opening_stock` 的 size==3 分支在缺木时把灌木换树；报告 `.codex/tmp/fr-session-o1.json` |
-| 1×3 只留一格灌木 | 会话均 2038.86（3/6 快，慢 5.53 秒） | 干草翻倍但木材减半，Expand 2 等更久 | 把 `step1` 的灌木条件改成只判 `get_pos_y() == 1`；报告 `.codex/tmp/fr-session-o2.json` |
-| 1×3 两格草＋木材门槛降到 17 | 无效：6 轮只有 1 轮达标，其余在约 100 秒提前结束 | 筹资未达 Expand 2 的 20 Wood 门槛，`unlock` 失败即退出；不能作为回访路线的负例 | 同行再加 `Wood < 17`；报告 `.codex/tmp/fr-session-o2b.json`（`valid=false`，不能当成绩） |
-| 3×3 只缺木时走灌木四格 | 会话均 2058.54（1/6 快，慢 25.20 秒） | 少走五格换来木材，但草与胡萝卜没跟上，后面几笔升级整体推后 | 在 `opening_stock` 每轮按缺项选 `[(2,0),(1,2),(2,1),(0,2)]` 作路径；报告 `.codex/tmp/fr-session-o3.json` |
-| 6×6 只走缺项作物格（不跳草格） | 无效：6 轮全部跑到 7000 秒上限未达标 | 跳过树格导致木料不足，付不起当级胡萝卜补种费（`Native/Execution.cs:1781` 按 Carrots 等级翻倍），`opening_cell` 静默返回，无法补种胡萝卜形成死等（树本身种植不耗料） | 在 `opening_stock` 每轮按缺项过滤 `cells`；报告 `.codex/tmp/fr-session-o4b.json`（`valid=false`） |
-| 6×6 只走缺项作物格（计入种子成本） | 会话均 2048.314（6/6 完成，2/6 快，慢 14.98 秒） | 跑通但更慢：少走格让混产缓冲变薄，后几笔升级一起推后 | 跳过条件改用 `need`＝本次成本＋树／胡萝卜种子成本；报告 `.codex/tmp/fr-session-o4c.json` |
-| Trees 3 前移＋首机早于南瓜块 | 仅单轮筛选：seed83 完整 2105.94（比现版慢 65.17 秒） | 首机由 16:10 提前到 15:09，但 Polyculture 1 由 14:54 推迟到 17:16；未做六轮会话对照，不作正式结论 | 新增 `weird_supply` 并把 Mazes 1／Megafarm 1 提到南瓜块之前；报告 `.codex/tmp/o5-s83.json` |
-| 只把 Trees 3 提前到 Fertilizer 1 之后 | 会话均 2054.85（0/6 快，慢 21.51 秒，SE 6.38） | 1200 Hay 与南瓜段抢资源，Pumpkins 1 由 11:37 推到 12:16；改动仅 1 行、无函数偏移，结论干净 | 把 `Unlocks.Trees` 从 `first_megafarm` 后的列表移到前面的循环；报告 `.codex/tmp/fr-session-o6.json` |
-| 开局购买顺序整体对齐榜前 | seed83 筛选 2559.30（慢 518.53 秒），未做六轮会话 | 该实现把 Grass 3 拖到 966 秒，重排后拿不到更多格子 | 把 `step1` 的科技列表按榜前顺序重排；报告 `.codex/tmp/o7-s83.json` |
-| 上一条＋3×3 缺木改种树 | seed83 筛选 2205.78（慢 165.01 秒），未做六轮会话 | 换树确实缩短了 Grass 3 的筹资（966→586），但 Sunflowers 1 仍晚 175 秒，该实现整体更慢 | 同上再在 `opening_stock` 的 3×3 分支按缺木选树；报告 `.codex/tmp/o8-s83.json` |
-| 只把 Watering 1 提到 Trees 1 之后 | seed83 筛选 2091.94（慢 51.17 秒），未做六轮会话 | 50 木的提前支付把后面每一笔都推后，该实现更慢 | 仅调 `step1` 列表里两项的位置；报告 `.codex/tmp/o9-s83.json` |
-| 先拿四机（M2）再买伴生1 | 会话均 2056.998（6/6 达标，0/6 更快，慢 69.28 秒） | 伴生1 之前小迷宫筹 Weird 走不了伴生倍率，8000 Gold 那一趟慢一倍以上；伴生1 的 10 倍采收必须优先 | `lb_fastest_reset` 把 `four_drones()` 插到 `Pumpkins, Pumpkins, Polyculture` 之前；报告 `.codex/tmp/reset-fast/screen-m2-poly-*.json` |
-| 上一条＋四机后立即买 Carrots 4 | 会话均 2098.127（慢 110.41 秒） | 6250 木的提前支付把南瓜链整段推后；Carrots 4 单独提前也是负收益（2024.713，慢 36.99 秒） | 同上并在 `four_drones` 的 Expand 5 后买 `Unlocks.Carrots`；报告 `.codex/tmp/reset-fast/screen-m2-poly-c4-*.json`、`screen-c4-early-*.json` |
-| Speed 5 提到伴生1 之前 | 会话均 2008.705（6/6 达标，1/6 更快，慢 20.99 秒） | 500 胡萝卜与南瓜链抢料，Polyculture 1 被推后；省下的 1.5 倍动作速度抵不上伴生倍率晚到 | 把 `while num_unlocked(Unlocks.Speed) < 5` 循环移到 `next_megafarm(6)` 之后；报告 `.codex/tmp/reset-fast/screen-speed5-early-*.json` |
-| 开局就把 Pumpkins 1/2 与伴生1 买齐 | seed83 筛选 2129.313（慢 120.76 秒）；跳过 Pumpkins 2 为 2158.971 | 单机 6×6、Speed 3 时 3000 南瓜的七轮种植比后续所有筹资都贵；伴生倍率早到不能弥补 | 把 `Pumpkins, Pumpkins, Polyculture` 循环移到 `step1()` 之后；报告 `.codex/tmp/reset-fast/screen-poly1-early-*.json` |
-| 只买伴生2、跳过第二条蛇与伴生3 | seed83 筛选 2028.976（慢 20.42 秒） | 与 2026-11-18 的六轮结果（慢 15.87 秒）方向一致；伴生3 的 40 倍采收能收回那条蛇 | 把 `early_companion_upgrade` 的 `companion_bones(3)` 删掉；报告 `.codex/tmp/reset-fast/screen-no-p3-83.json` |
-| 末段筹金改 6×6／8×8 小宫 | 无效：`maze_capacity` 直接返回，未完成 | 16 机、16×16 时只有 4×4 宫能摆下 4×4＝16 座，换大宫机数不够 | `finish_gold` 改 `small_maze_gold(1000000, 6)`／`8`；报告 `.codex/tmp/reset-fast/screen-gold-n6-*.json` |
-| 末段筹金改 2×2 小宫 | seed83 筛选 2195.671（慢 187.11 秒） | 每次迁移金币从 128 降到 32，迁移次数四倍于走路节省 | `finish_gold` 改 `small_maze_gold(1000000, 2)`；报告 `.codex/tmp/reset-fast/screen-gold-n2-83.json` |
-| Megafarm 4 那次筹金改 5×5 宫 | 无效：`maze_capacity 8 2` | 那时地图还是 12×12，`12//5=2` 只摆得下 4 座，不够 8 机 | `staged_supply` 的 `small_maze_gold(..., 4)` 改 5；报告 `.codex/tmp/reset-fast/screen-maze-n5-*.json` |
-| 先买 Cactus 4 再磨末段仙人掌 | seed83 筛选 2078.363（慢 69.80 秒） | 720000 南瓜约 15 轮，抵不上仙人掌轮数减半省下的 6 轮 | `staged_supply` 的 Cactus 上限改 4；报告 `.codex/tmp/reset-fast/screen-cactus4-83.json` |
-| 翻转中心由 4 个加到 5／6 个 | seed83 筛选 2017.878／2022.318（慢 9.32／13.76 秒） | 新增中心主要翻转草格，树覆盖没增加，每轮多付 Weird | `weird_flip` 的 `centers` 改成 5／6 项；报告 `.codex/tmp/reset-fast/screen-flip{5,6}-83.json` |
-| 开局供料改成按缺口分配种植比例 | seed83 筛选 2411.278（纯比例）／2220.522（树≥半个田、草≥六分之一） | 两版都慢 400／215 秒。纯比例版把自己锁死：胡萝卜种子要草或木，配方把整田都算成胡萝卜后种子买不起，胡萝卜停在 300 左右；留料格后不再锁死但更慢。当前 6×6 板是 18 树＋18 胡萝卜＋0 草（C≥3），草料靠 `opening_stock` 末尾那 4 秒双列草场单独供，换格子比省下的多 | `opening_stock`／`tick_cell` 的固定棋盘换成 `opening_mix` 按 `missing()` 算格数；报告 `.codex/tmp/reset-fast/screen-mix{,-half,-pure,2,3}-83.json`，生成物已移入 `.codex/trash/20261119-reset-fast-mix/` |
-| 开局购买改成三笔一批备料 | seed83 筛选 2237.637（慢 231.70 秒） | 按批备料会把早到的科技压在手里：Speed 1、Carrots 1 这些每早一秒就多产一秒，逐笔“够就买”优于少走几趟田 | `opening_technologies` 改成每批三笔取逐项最大值后一次 `opening_stock`，再循环买入；报告 `.codex/tmp/reset-fast/screen-batch3-83.json` |
-| 3×3 缺木整田种树、缺草整田种草 | 会话均 2075.511（6/6 达标，0/6 更快，慢 109 秒） | 整田换作物后每次换挡要等一轮成熟（树 7 秒、草 3 秒），换挡代价大于单产收益；胡萝卜仍只能占三格，9 格全土会把水抽干（纯胡萝卜版直接停在 30 胡萝卜） | 改 `opening_stock` 的 `size == 3` 分支按 `missing()` 选作物；报告 `.codex/tmp/reset-fast/screen-whole3{,b}-*.json` |
-| 3×3 灌木改树 | 12 轮配对只快 4.75 秒（配对 SE 6.90，5/12 更快） | 单看机制（灌木 1 木、Trees 2 就有 10 木）应该更好，但实测被噪声吃掉，不到 1×SE 记未定不采用 | 同上分支里 `Entities.Bush` 改成按 `num_unlocked(Trees)` 选树；报告 `.codex/tmp/reset-fast/screen-head-tree3x3-{1..12}.json` 与 `screen-head-{1..12}.json` |
-| 队列按 24:49 表重排 | 会话均 2018.332（6/6 达标，慢 52 秒）；seed83 单轮曾显示快 50 秒 | seed83 单点不可信；重排把 Trees 3（1200 草）挤到 Sunflowers 1 前时直接崩到 3236 秒，可见早期草料上限比购买顺序更硬 | `opening_technologies` 按 24:49 顺序重写并加入 Speed 4／Watering 3／Fertilizer 1／Trees 3／Expand 4；报告 `.codex/tmp/reset-fast/screen-{reforder,order2,order3}-*.json` |
-| Trees 1 提到 Grass 2 之前（按 24:49 表） | 会话均 2018.369（慢 52 秒）；再把 Watering 1 也提前为 2175.934（慢 209 秒） | 树要在 Grass 2 之后才有足够草料长起来；提前买树把草料预算抽走，后面每一笔都推后 | 只调 `opening_technologies` 列表前三项顺序；报告 `.codex/tmp/reset-fast/screen-swap{1,2}-*.json` |
-| 两格草场改成每趟都走 | 4 秒窗 2051.843（慢 85 秒）；12 趟 2319.185（慢 352 秒） | 草场本身没问题：实测 Grass 2 两格 4.68 秒出 44～52 草（约 10 草/秒），但这是拿几乎全部动作预算换的；整田 36 格走一趟约 6.5 秒，已经等于树成熟（约 7 秒），插草场就是直接推迟木料。现状只在当前订单缺草时跑，平均约 1.6 草/秒 | 把 `opening_stock` 末尾的草场循环移到整田遍历之前并去掉 `missing(Hay) > 0` 门控；报告 `.codex/tmp/reset-fast/screen-grassfarm{,4}-*.json` |
-| 草场备到 800 草就停 | 会话均 2021.632（慢 55 秒） | 先把草垫起来再专心种木，账算不平：垫草那几十秒把 Trees 1/2 整体推后，后面每一笔都跟着推 | 同上，但草场条件改成 `num_items(Hay) < 800`；报告 `.codex/tmp/reset-fast/screen-hayreserve-*.json` |
-| 6×6 非树格拆一半草（对应视频“棋盘式树草混合”） | 会话均 1978.797（慢 12 秒） | 接近但不划算：6×6 阶段胡萝卜比草更紧，9 个胡萝卜格换成草后 Carrots 2/3 与 Sunflowers 1 都推后 | `size == 6` 分支改成 `x % 2 == 0` 种草地；报告 `.codex/tmp/reset-fast/screen-board-grass-*.json` |
-| 草场去掉缺草门控但保持原位（遍历后再跑 4 秒） | 会话均 2031.015（慢 64 秒） | 与把草场提到遍历前（慢 85 秒）同一结论：草场多跑的时间就是木料少产的时间，与它在遍历前后无关 | 把 `if missing(cost, Items.Hay) > 0:` 改成 `if True:`；报告 `.codex/tmp/reset-fast/screen-hayalways-*.json` |
-| 3×3 加两格常驻草（2 树＋3 胡萝卜＋4 草） | 会话均 1982.128（慢 15 秒） | 顺路免费收草的思路本身成立（差距从 6×6 拆草的 12 秒缩到 15 秒量级），但 3×3 只剩两格种木，Trees 1/2 的 50＋50 木反而变慢 | 3×3 分支把 `(2,0)`、`(2,1)` 也从灌木改成草；报告 `.codex/tmp/reset-fast/screen-board3g-*.json` |
-2026-11-15这批比较均为原版重置初始条件和目标，每例15墙钟秒、最多两进程；原版Parser、正常终态、实际目标、依赖与程序集/资源指纹逐项核对。最终源仅剩主机，报告索引`.codex/gemini-reset-maze-20261115/results.json`（原始材料已于 2026-11-17 清理）。ty与冻结父版同为14处既有类型错误及15条提示，新增代码无诊断；没有将LSP写成零错。
-2026-11-19 这批为原版重置初始条件与目标、原版 Parser、无输入覆盖；除标注 seed83 单轮筛选者外均为同 seed1..6 会话对照，每轮正常终态并实际解锁 Leaderboard。脚本改动只在 `leaderboard/scripts/lb_fastest_reset.py` 的 `early_companion_upgrade`／`eight_drones`／`four_drones`／`lb_fastest_reset` 入口处，`--syntax-only` 通过；未实机。
+All 2026-11-15 comparisons used vanilla reset starting conditions and targets, 15s wall-clock per case, up to 2 workers; native Parser, clean termination, real goals, dependencies, and assembly/asset fingerprints were verified item by item. The final source ended with only the main drone; index at `.codex/gemini-reset-maze-20261115/results.json` (cleaned up 2026-11-17). `ty` matched the frozen parent with 14 pre-existing type errors and 15 advisories (zero in added code), without reporting LSP as zero-error.
+All 2026-11-19 runs used vanilla reset starting conditions and goals, native Parser, no input overrides; except items labeled seed-83 single-run screens, all were paired seed 1..6 sessions completing cleanly and unlocking `Leaderboard`. Script edits touched only `early_companion_upgrade` / `eight_drones` / `four_drones` / `lb_fastest_reset` in `leaderboard/scripts/lb_fastest_reset.py`, passed `--syntax-only`, and were not live-tested.
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+Ordered by initial commit date; archives preserve source code at each revision. Full-run comments retain original methodology; early entries carrying only a filename timestamp without a category are labeled "Version Note" and are not treated as official local scores.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (In-Game / Simulated / Version Note) | Core Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-04-18 | 未记录 | 导入 TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
-| 2026-04-22 | 未记录 | 初步更新部分打榜脚本 | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
-| 2026-04-24 | 未记录 | 补齐最快重置候选路线 | [20260424_v03_24db7f57.py](history/20260424_v03_24db7f57.py) |
-| 2026-04-25 | 未记录 | 跑通最快重置阶段路线 | [20260425_v04_d6dc2b6e.py](history/20260425_v04_d6dc2b6e.py) |
-| 2026-04-25 | 未记录 | 拦截最快重置误判与非法语法 | [20260425_v05_071c0e74.py](history/20260425_v05_071c0e74.py) |
-| 2026-04-25 | 未记录 | 推进快速重置榜单策略 | [20260425_v06_1fbc7898.py](history/20260425_v06_1fbc7898.py) |
-| 2026-04-25 | 未记录 | 改进快速重置伴生产线 | [20260425_v07_55c10ac1.py](history/20260425_v07_55c10ac1.py) |
-| 2026-04-26 | 未记录 | 迁入并验证外部最快重置候选 | [20260426_v08_1f586600.py](history/20260426_v08_1f586600.py) |
-| 2026-04-26 | 未记录 | 提前快速重置多机南瓜节奏 | [20260426_v09_c5cbe7b3.py](history/20260426_v09_c5cbe7b3.py) |
-| 2026-04-26 | 未记录 | 提前快速重置二级巨大农场 | [20260426_v10_6d9e7f57.py](history/20260426_v10_6d9e7f57.py) |
-| 2026-04-26 | 未记录 | 扩大快速重置金币批次 | [20260426_v11_da25aa36.py](history/20260426_v11_da25aa36.py) |
-| 2026-04-26 | 未记录 | 调整快速重置顺手补电地板 | [20260426_v12_b45afab6.py](history/20260426_v12_b45afab6.py) |
-| 2026-04-26 | 未记录 | 提高快速重置顺手补电阈值 | [20260426_v13_b0c7432f.py](history/20260426_v13_b0c7432f.py) |
-| 2026-04-26 | 未记录 | 提高快速重置补电稳定阈值 | [20260426_v14_56a1c015.py](history/20260426_v14_56a1c015.py) |
-| 2026-04-26 | 未记录 | 跳过快速重置金币空批次迷宫 | [20260426_v15_9a8cecf8.py](history/20260426_v15_9a8cecf8.py) |
-| 2026-04-26 | 未记录 | 修正快速重置金币收益估算 | [20260426_v16_e7b80a9f.py](history/20260426_v16_e7b80a9f.py) |
-| 2026-04-26 | 未记录 | 减少快速重置金币墙刷新 | [20260426_v17_61702cc1.py](history/20260426_v17_61702cc1.py) |
-| 2026-04-26 | 未记录 | 快速重置骨头阶段追苹果 | [20260426_v18_58c31f70.py](history/20260426_v18_58c31f70.py) |
-| 2026-04-26 | 未记录 | 采用快速重置肥料上限 | [20260426_v19_7f6fc675.py](history/20260426_v19_7f6fc675.py) |
-| 2026-05-31 | 版本注记 168m48.299s | 调整：收敛 leaderboard 脚本真源 | [20260531_v20_168m48.299s_0224fb21.py](history/20260531_v20_168m48.299s_0224fb21.py) |
-| 2026-10-27 | 53:43.604（2026-10-26，官方完整3轮，request 94）。 | 迁入七项实机上榜策略并记录完整统计 | [20261027_v21_53m43.604s_9d2d3c31.py](history/20261027_v21_53m43.604s_9d2d3c31.py) |
-| 2026-10-27 | 52:15.911（2026-10-26，官方完整3轮，request 98）。 | 南瓜修补队列将快速重置缩短至52分15秒 | [20261027_v22_52m15.911s_ffe7fc79.py](history/20261027_v22_52m15.911s_ffe7fc79.py) |
-| 2026-10-29 | 51:46.851（2026-10-28，官方完整3轮，request 182）。 | 快速重置骨头阶段迁入边界绕行 | [20261029_v23_51m46.851s_4ebac87d.py](history/20261029_v23_51m46.851s_4ebac87d.py) |
-| 2026-10-29 | 50:24.677（2026-10-28，官方完整3轮，request 185）。 | 快速重置提前补电覆盖南瓜与扩田供料 | [20261029_v24_50m24.677s_9bbe4daf.py](history/20261029_v24_50m24.677s_9bbe4daf.py) |
-| 2026-10-29 | 50:00.960（2026-10-28，官方完整3轮，request 188）。 | 快速重置仙人掌排序覆盖成熟等待 | [20261029_v25_50m00.960s_20f73959.py](history/20261029_v25_50m00.960s_20f73959.py) |
-| 2026-11-11 | 未取得；C#原目标3seed均值2790.992秒（2026-11-11，当前策略未实机）。 | 调整双重置迷宫筹资与矿物投资路线 | [20261111_v26_46m30.992s_8ec59b43.py](history/20261111_v26_46m30.992s_8ec59b43.py) |
-| 2026-11-12 | 未取得；C#原目标3seed均值2751.646秒（2026-11-12，当前策略未实机）。 | 重置榜按原料订单保留伴生产区 | [20261112_v27_45m51.646s_425a5024.py](history/20261112_v27_45m51.646s_425a5024.py) |
-| 2026-11-12 | 未取得；C#原目标3seed均值2744.219秒（2026-11-12，当前策略未实机）。 | 迁入重置榜常驻采集与分区复用 | [20261112_v28_45m44.219s_5f25fe9a.py](history/20261112_v28_45m44.219s_5f25fe9a.py) |
-| 2026-11-12 | 2703.337666667秒（2026-11-12，实机完整3轮）；C#原目标3seed均值2682.885秒。 | 迁入恐龙递归追果并完成快速重置实机 | [20261112_v29_44m42.885s_56b4d84d.py](history/20261112_v29_44m42.885s_56b4d84d.py) |
-| 2026-11-16 | 改前7200秒会话4轮均2484.598921秒，非新实机 | 冻结8机/P1/C2/D4正式源，供本轮同条件比较 | [本轮改前正式源](history/20261116_v30_sim_41m24.599s_3973de2.py) |
-| 2026-11-18 | 未取得；7200秒会话6轮均2014.337074秒（2026-11-18，当前版未实机）。 | 棋盘位树常驻，混种布局不再因木料够了被翻掉 | `cae6ad5` 的 `tick_cell`：`(x+y)%2==0` 且 Trees 已解锁时恒种树 |
-| 2026-11-18 | 模拟 33:07.719，未实机 | 前置感染翻转配 6×6 首宫，伴生1前两台机分区供料；组合比此前的 33:32.023 省 24.304 秒 | [双机供料正式版 636b9e0](history/20261118_v31_sim_33m07.719s_636b9e0.py) |
-| 2026-11-19 | 模拟 33:04.360，六个完整轮次，未实机 | 在此前双机分区上合并 D1/D2 与 Mazes2 的仙人掌订单；用于隔离本轮果园的收益 | [仙人掌合单正式版 43c4409](history/20261119_v32_sim_33m04.360s_43c4409.py) |
-| 2026-11-19 | 模拟 32:46.794，六轮 | 混采首宫材料，D1/D2/Mazes2 一次供料 | [旧执行版 6148bf3](history/20261119_v33_sim_32m46.794s_6148bf3.py) |
-| 2026-11-19 | 模拟 30:10.131，六轮 | 实付 24:49 的全部 60 笔，整田仙人掌与异物联产 | [整田版本](history/20261119_v34_sim_30m10.131s_ee4caa0.py) |
-| 2026-11-19 | 模拟 29:11.154，六轮 | 十六机种 153 株阶梯仙人掌，同时筹终盘异物，按批备电 | [阶梯仙人掌版本](history/20261119_v35_sim_29m11.154s_77a7fbf.py) |
-| 2026-11-19 | 模拟 28:48.801，六轮 | 四、八机用额外仙人掌筹金，跨区共用伴生植物 | [执行版 1ce7270](history/20261119_v36_sim_28m48.801s_1ce7270.py) |
-| 2026-11-19 | 模拟 28:24.835，六轮 | 两行混采，十六机趁仙人掌成熟排序，按终盘剩余行动备电 | [执行版 2bb2d3f](history/20261119_v37_sim_28m24.835s_2bb2d3f.py) |
-| 2026-11-19 | 模拟 28:05.245，六轮 | 南瓜工人连续补苗，八机先播阶梯仙人掌再排序，余量同时筹下一笔迷宫材料 | [执行版 68e912f](history/20261119_v38_sim_28m05.245s_68e912f.py) |
-| 2026-11-19 | 模拟 27:38.469，六轮 | 播种时顺路安置伴生；十六机按仙人掌实际收获补齐订单 | [执行版 f3ed162](history/20261119_v39_sim_27m38.469s_f3ed162.py) |
-| 2026-11-19 | 模拟 27:30.744，六轮 | 16×16 田由七台买机筹金，一台同步补电 | [执行版 5b261f6](history/20261119_v40_sim_27m30.744s_5b261f6.py) |
-| 2026-11-19 | 模拟 27:27.237，六轮 | 首笔一万骨由 10×10 与 4×4 分别结算，第二场结束恢复正常田宽 | [执行版 5017c62](history/20261119_v41_sim_27m27.237s_5017c62.py) |
-| 2026-11-19 | 模拟 27:18.765，六轮 | 按用户顺序完成全部 60 笔科技，详见对应提交 | [执行版 a6ca00c](history/20261119_v42_sim_27m18.765s_a6ca00c.py) |
-| 2026-11-20 | 模拟 27:37.302（游戏随机 30 轮；seed1..6 均 27:13.206）；实机 28:13.498（#10） | 沿原有胡萝卜田筹首批葵花籽，全 60 笔路线 | [执行版 5346631](history/20261120_v43_sim_27m37.302s_5346631.py) |
-| 2026-11-25 | 实机 27:05.106（#7，5 轮，请求 578），随机模拟 27:26.759（12 轮） | 伴生前布局、恐龙早段短切和共享水库存守卫 | [执行版 5b9ac6d](history/20261125_v44_real_27m05.106s_5b9ac6d.py) |
-| 2026-11-30 | 本地随机 27:02.921（12/12） | 65 万异物联产，以 16 机流水重建筹百万金 | [20261130_v45_sim_27m02.921s_11cf02d.py](history/20261130_v45_sim_27m02.921s_11cf02d.py) |
-| 2026-12-02 | 本地随机 26:51.031（12/12） | 小图恐龙方向表、分带追果与分区伴生供料 | [20261204_v46_sim_26m51.031s_f278b2b.py](history/20261204_v46_sim_26m51.031s_f278b2b.py) |
-| 2026-12-04 | 本地随机 18:55.832（12/12，seed 1–12 均 18:49.217） | 首次适配 `u9g/run_reset.py@43efcca`，引入地表跨阶段接力、树篱下土壤位图和终盘仙人掌／恐龙链 | [执行版 a514ae4](history/20261204_v47_sim_18m55.832s_a514ae4.py) |
-| 2026-12-04 | 本地随机 **18:52.179**（12/12，seed 1–12 均 18:48.714） | `fa01a2a` 缺料回退、浇水与批次更新，加入恐龙自围恢复 | [当前执行脚本](../../scripts/lb_fastest_reset.py) |
-| 2026-12-13 | 实机 18:40.072（#5，7 轮，请求 630） | `fa01a2a` 地表路线适配版完成实机验证 | [当前执行脚本](../../scripts/lb_fastest_reset.py) |
+| 2026-04-18 | Unrecorded | Initial import of TFWR_Simulator | [20260418_v01_5bf0cea6.py](history/20260418_v01_5bf0cea6.py) |
+| 2026-04-22 | Unrecorded | Initial update of leaderboard scripts | [20260422_v02_aa7209f3.py](history/20260422_v02_aa7209f3.py) |
+| 2026-04-24 | Unrecorded | Completed fastest-reset candidate route | [20260424_v03_24db7f57.py](history/20260424_v03_24db7f57.py) |
+| 2026-04-25 | Unrecorded | Verified end-to-end staged reset route | [20260425_v04_d6dc2b6e.py](history/20260425_v04_d6dc2b6e.py) |
+| 2026-04-25 | Unrecorded | Caught misjudgments and invalid syntax in fastest reset | [20260425_v05_071c0e74.py](history/20260425_v05_071c0e74.py) |
+| 2026-04-25 | Unrecorded | Advanced fastest-reset leaderboard strategy | [20260425_v06_1fbc7898.py](history/20260425_v06_1fbc7898.py) |
+| 2026-04-25 | Unrecorded | Improved fastest-reset polyculture pipeline | [20260425_v07_55c10ac1.py](history/20260425_v07_55c10ac1.py) |
+| 2026-04-26 | Unrecorded | Ported and verified external fastest-reset candidate | [20260426_v08_1f586600.py](history/20260426_v08_1f586600.py) |
+| 2026-04-26 | Unrecorded | Advanced multi-drone pumpkin pacing | [20260426_v09_c5cbe7b3.py](history/20260426_v09_c5cbe7b3.py) |
+| 2026-04-26 | Unrecorded | Advanced Megafarm 2 unlock | [20260426_v10_6d9e7f57.py](history/20260426_v10_6d9e7f57.py) |
+| 2026-04-26 | Unrecorded | Enlarged gold batches | [20260426_v11_da25aa36.py](history/20260426_v11_da25aa36.py) |
+| 2026-04-26 | Unrecorded | Tuned opportunistic power floor | [20260426_v12_b45afab6.py](history/20260426_v12_b45afab6.py) |
+| 2026-04-26 | Unrecorded | Raised opportunistic power refill threshold | [20260426_v13_b0c7432f.py](history/20260426_v13_b0c7432f.py) |
+| 2026-04-26 | Unrecorded | Raised power refill stability threshold | [20260426_v14_56a1c015.py](history/20260426_v14_56a1c015.py) |
+| 2026-04-26 | Unrecorded | Skipped empty-batch gold mazes | [20260426_v15_9a8cecf8.py](history/20260426_v15_9a8cecf8.py) |
+| 2026-04-26 | Unrecorded | Fixed gold yield estimation | [20260426_v16_e7b80a9f.py](history/20260426_v16_e7b80a9f.py) |
+| 2026-04-26 | Unrecorded | Reduced maze wall refreshes during gold farming | [20260426_v17_61702cc1.py](history/20260426_v17_61702cc1.py) |
+| 2026-04-26 | Unrecorded | Added apple chasing in bone phase | [20260426_v18_58c31f70.py](history/20260426_v18_58c31f70.py) |
+| 2026-04-26 | Unrecorded | Adopted fertilizer cap | [20260426_v19_7f6fc675.py](history/20260426_v19_7f6fc675.py) |
+| 2026-05-31 | Version Note 168m48.299s | Consolidated canonical leaderboard script source | [20260531_v20_168m48.299s_0224fb21.py](history/20260531_v20_168m48.299s_0224fb21.py) |
+| 2026-10-27 | 53:43.604 (2026-10-26, official full 3 runs, request 94) | Ported seven live-ranked strategies with full statistics | [20261027_v21_53m43.604s_9d2d3c31.py](history/20261027_v21_53m43.604s_9d2d3c31.py) |
+| 2026-10-27 | 52:15.911 (2026-10-26, official full 3 runs, request 98) | Pumpkin repair queue shortened fastest reset to 52:15 | [20261027_v22_52m15.911s_ffe7fc79.py](history/20261027_v22_52m15.911s_ffe7fc79.py) |
+| 2026-10-29 | 51:46.851 (2026-10-28, official full 3 runs, request 182) | Ported boundary detouring into bone phase | [20261029_v23_51m46.851s_4ebac87d.py](history/20261029_v23_51m46.851s_4ebac87d.py) |
+| 2026-10-29 | 50:24.677 (2026-10-28, official full 3 runs, request 185) | Moved power refill earlier to cover pumpkin & expand supply | [20261029_v24_50m24.677s_9bbe4daf.py](history/20261029_v24_50m24.677s_9bbe4daf.py) |
+| 2026-10-29 | 50:00.960 (2026-10-28, official full 3 runs, request 188) | Overlapped cactus sorting with maturity wait | [20261029_v25_50m00.960s_20f73959.py](history/20261029_v25_50m00.960s_20f73959.py) |
+| 2026-11-11 | Unavailable; C# vanilla-goal 3-seed mean 2790.992s (2026-11-11, not live-tested) | Adjusted dual-reset maze funding and ore investment path | [20261111_v26_46m30.992s_8ec59b43.py](history/20261111_v26_46m30.992s_8ec59b43.py) |
+| 2026-11-12 | Unavailable; C# vanilla-goal 3-seed mean 2751.646s (2026-11-12, not live-tested) | Preserved polyculture zones across raw-material orders | [20261112_v27_45m51.646s_425a5024.py](history/20261112_v27_45m51.646s_425a5024.py) |
+| 2026-11-12 | Unavailable; C# vanilla-goal 3-seed mean 2744.219s (2026-11-12, not live-tested) | Ported persistent harvesting and zone reuse | [20261112_v28_45m44.219s_5f25fe9a.py](history/20261112_v28_45m44.219s_5f25fe9a.py) |
+| 2026-11-12 | 2703.337666667s (2026-11-12, in-game full 3 runs); C# vanilla-goal 3-seed mean 2682.885s | Ported recursive dinosaur apple chasing and completed live run | [20261112_v29_44m42.885s_56b4d84d.py](history/20261112_v29_44m42.885s_56b4d84d.py) |
+| 2026-11-16 | Pre-edit 7,200s session 4-run mean 2484.598921s, no new live run | Frozen 8-drone / P1 / C2 / D4 source for matched comparison | [Pre-Edit Official Source](history/20261116_v30_sim_41m24.599s_3973de2.py) |
+| 2026-11-18 | Unavailable; 7,200s session 6-run mean 2014.337074s (2026-11-18, not live-tested) | Persistent checkerboard trees; mixed layout no longer plowed over once Wood met | `cae6ad5` `tick_cell`: always plant tree at `(x+y)%2==0` once Trees unlocked |
+| 2026-11-18 | Simulated 33:07.719, not live-tested | Front-loaded infection flip with 6×6 first maze, pre-Poly1 two-drone zoned supply; saved 24.304s vs. prior 33:32.023 | [Dual-Drone Supply Official 636b9e0](history/20261118_v31_sim_33m07.719s_636b9e0.py) |
+| 2026-11-19 | Simulated 33:04.360, 6 full runs, not live-tested | Merged D1/D2 and Mazes 2 cactus orders on top of dual-drone zones; isolates orchard gain | [Merged-Cactus Official 43c4409](history/20261119_v32_sim_33m04.360s_43c4409.py) |
+| 2026-11-19 | Simulated 32:46.794, 6 runs | Mixed farming for first maze materials, single supply for D1/D2/Mazes 2 | [Legacy Executable 6148bf3](history/20261119_v33_sim_32m46.794s_6148bf3.py) |
+| 2026-11-19 | Simulated 30:10.131, 6 runs | Paid all 60 items of the 24:49 list, full-field cactus + Weird co-production | [Full-Field Build](history/20261119_v34_sim_30m10.131s_ee4caa0.py) |
+| 2026-11-19 | Simulated 29:11.154, 6 runs | 16 drones planting 153-tile stepped cactus + endgame Weird co-production, per-batch power | [Stepped-Cactus Build](history/20261119_v35_sim_29m11.154s_77a7fbf.py) |
+| 2026-11-19 | Simulated 28:48.801, 6 runs | 4/8 drones farm gold via extra cactus, cross-zone shared companions | [Executable 1ce7270](history/20261119_v36_sim_28m48.801s_1ce7270.py) |
+| 2026-11-19 | Simulated 28:24.835, 6 runs | Two-row mixed farming, 16 drones sort cactus during maturity, endgame power sized to remaining actions | [Executable 2bb2d3f](history/20261119_v37_sim_28m24.835s_2bb2d3f.py) |
+| 2026-11-19 | Simulated 28:05.245, 6 runs | Continuous pumpkin replanting, 8 drones plant stepped cactus then sort while surplus funds next maze | [Executable 68e912f](history/20261119_v38_sim_28m05.245s_68e912f.py) |
+| 2026-11-19 | Simulated 27:38.469, 6 runs | Inline companion placement while planting; 16 drones complete cactus orders by actual harvest | [Executable f3ed162](history/20261119_v39_sim_27m38.469s_f3ed162.py) |
+| 2026-11-19 | Simulated 27:30.744, 6 runs | On 16×16 field, 7 drones farm gold for Megafarm while 1 refills power concurrently | [Executable 5b261f6](history/20261119_v40_sim_27m30.744s_5b261f6.py) |
+| 2026-11-19 | Simulated 27:27.237, 6 runs | First 10k bones settled on 10×10 + 4×4, restoring normal field size after snake 2 | [Executable 5017c62](history/20261119_v41_sim_27m27.237s_5017c62.py) |
+| 2026-11-19 | Simulated 27:18.765, 6 runs | Completed all 60 techs in user-specified order; see commit | [Executable a6ca00c](history/20261119_v42_sim_27m18.765s_a6ca00c.py) |
+| 2026-11-20 | Simulated 27:37.302 (30 game-random runs; seeds 1..6 mean 27:13.206); In-Game 28:13.498 (#10) | Funded initial sunflower seeds from existing carrot field, full 60-purchase route | [Executable 5346631](history/20261120_v43_sim_27m37.302s_5346631.py) |
+| 2026-11-25 | In-Game 27:05.106 (#7, 5 runs, request 578), random sim 27:26.759 (12 runs) | Pre-poly layouts, early dinosaur short-cut, and shared water stock guard | [Executable 5b9ac6d](history/20261125_v44_real_27m05.106s_5b9ac6d.py) |
+| 2026-11-30 | Local random 27:02.921 (12/12) | 650k Weird co-production with 16-drone pipelined rebuild for 1M gold | [20261130_v45_sim_27m02.921s_11cf02d.py](history/20261130_v45_sim_27m02.921s_11cf02d.py) |
+| 2026-12-02 | Local random 26:51.031 (12/12) | Small-board dinosaur direction table, banded apple chase, and zoned companion supply | [20261204_v46_sim_26m51.031s_f278b2b.py](history/20261204_v46_sim_26m51.031s_f278b2b.py) |
+| 2026-12-04 | Local random 18:55.832 (12/12, seeds 1–12 mean 18:49.217) | First adaptation of `u9g/run_reset.py@43efcca`, introducing cross-phase relays, under-hedge soil bitmap, and endgame cactus/dinosaur chains | [Executable a514ae4](history/20261204_v47_sim_18m55.832s_a514ae4.py) |
+| 2026-12-04 | Local random **18:52.179** (12/12, seeds 1–12 mean 18:48.714) | `fa01a2a` shortage fallback, watering, and batch updates plus dinosaur self-enclosure recovery | [Current Executable Script](../../scripts/lb_fastest_reset.py) |
+| 2026-12-13 | In-Game 18:40.072 (#5, 7 runs, request 630) | Live verification of `fa01a2a` surface-route adaptation | [Current Executable Script](../../scripts/lb_fastest_reset.py) |
 
-### 2026-11-25 新增淘汰与验证记录
+### 2026-11-25 Additional Elimination and Verification Records
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 重建依据 |
+| Attempted Approach | Live / Simulated Performance | Reason & Scope | Reconstruction Basis |
 | --- | --- | --- | --- |
-| 终盘 `Expand 8 (22×22) + D5` 单蛇 354 节 + 16×(5×5) 迷宫 | 独立 22×22 354 节单蛇 seed1 用时 **185.060s**（21,586 步），已慢于 16×16 双蛇（~170s） | 22×22 早期单果距增大 1.375× 且补环周长 484 格，叠加 `Expand 8` 512k 南瓜约 45s 投资无法被 5×5 迷宫省 ~27s 抵消 | `.codex/tests/reset/probe_dino.py` |
-| 提前 `Polyculture 1` 到 `Watering 4 / Grass 4 / Carrots 4 / Megafarm 2` 之前 | seed1..6 均 `27:57.564`（慢 +44.4s） | 推后 `Grass 4` 导致胡萝卜种子缺草（#22 Speed 5 单笔 98s），且树棋盘囤积 15,963 无效木材 | `.codex/tests/reset/make_fr_p1a.py` |
-| 去掉 `starter` 在 `#3/#4` 纯木单的 1.5s 驻草 | seed1..6 均 `27:23.554`（慢 +10.3s） | 1×3 驻草与灌木 4s 生长重叠；取消后少衔接 69 草，在 `#8/#9 Grass 2` 反慢 +9.8s | `.codex/tests/reset/make_fr_exp1.py`（`fr_exp1a`） |
-| 3×3 阶段 7..13 减至 `2 胡萝卜 + 3 灌木` + 木单停收胡萝卜 | seed1..6 均 `27:44.951`（慢 +31.7s） | 2 格胡萝卜在 `#8 Speed 3` 慢 +22.3s；木单树生长等待期间停收胡萝卜使 `#24 Speed 5` 缺衔接胡萝卜慢 +29.5s | `.codex/tests/reset/make_fr_exp1.py`（`fr_exp1b`） |
-| 16×16 全局哈密顿环按行对/逐格捷径恐龙 | 逐格捷径 183.8s（1.27M 节点）；行对捷径 3 seed 158～168s（14,446～15,621 步） | 早期大跨步捷径将蛇尾拉长覆盖环上 240 格，锁死中后期捷径；原分区递归 + `turn_point=100` 仅 7,593 步（89.38s） | `.codex/tests/reset/probe_dino2.py` |
-| `small_maze_gold` 取消/降频 `scan_departure` 或将 M3 改为 5×5 / 4×4 宫 | 取消扫墙 1M 金 88.79s→105.41s；M3 6×6 40.39s 优于 5×5 (41.34s) 与 4×4 (45.96s) | 实时发现新开墙对路径缩短收益极大，保留原 `small_maze_gold` | `.codex/tests/reset/probe_maze.py` |
-| 跳过肥料 4，并少预筹 54,000 木 | seed 1～9 都达标，两版均值 1630.198→1639.576 秒；候选 4/9 较快，配对平均慢 9.38 秒、SE 7.64 秒 | 候选跳过第 58 项，仍执行第 59 项的 1740 电预备。这个对照测的是删肥料及预筹材料的合计变化 | `.codex/tests/tfwr20-reset/build.py`，`skip-fertilizer4` |
-| 供电后再买肥料 1、速度 4、浇水 3、树 3；或只后移速度 4、浇水 3 | seed 1～6 分别 5/6 与 1/6 达标，批次用时 15.27／35.96 现实秒。前者 seed 3 在 1263.536 游戏秒退出 | 第一版把树 3 移出了 3×3 育苗路线；失败轮退出时库存为 1,101 草，付不起 1,200 草。第二版原筹资流程未通过筛选。下次改首次供电时同时设计后续田形和库存 | 同构建器，`power-first`、`power-first-tier2` |
-| 16 机单座 16×16 流水重建筹足终盘百万金，或先取 40 万再切回小宫 | seed 1～9 均达标。全流水配对快 8.81 秒（SE 10.33），混合快 7.42 秒（SE 10.10）；全流水默认随机均 27:12.728，现版重测 27:17.418 | 流水线单段较快，异物增产、补电及切换吃掉收益，整轮差小于估计误差，暂不替换 | 同构建器，`pipeline-reset`、`pipeline-hybrid-reset`；报告 `.codex/tmp/tfwr20-reset/` |
-| 首次供电后先买迷宫和双机，再补浇水 4、草 4、速度 5 | 保留原筹料策略的三轮整轮均值 1645.331 秒，按科技选筹料 1630.755 秒，原版 1631.870 秒。再加胡萝卜封顶后 1641.945 秒 | 首机较早仍须付供料欠账。按科技选筹料版 seed 1 双机早 27.10 秒，四机晚 12.22 秒，伴生 1 晚 13.49 秒。供电前后同时记录库存与里程碑 | `.codex/tests/reset-procurement/build.py`；`early-indexed`、`early-two`、`early-two-gate` |
-| 优先买四机、首批两行向日葵保留果园、十字感染专筹首单 | 优先买四机 1687.726 秒，两行首电 1665.547 秒、再叠加早双机 1680.808 秒，十字感染 1637.059 秒；各 seed 1～3，均达标 | 同组三轮的现行基线 1631.870 秒。优先拿机器仍需用整轮后续支出判断；这四个代表未缩短整轮 | 同构建器 `early4-indexed`、`part-solar`、`part-solar-early`、`early-weird-orchard` |
+| Endgame `Expand 8 (22×22) + D5` single 354-tile snake + 16×(5×5) mazes | Standalone 22×22 354-tile snake took **185.060s** (21,586 steps) on seed 1—already slower than 16×16 dual snakes (~170s) | Early apple distance scales 1.375× and closing loop perimeter is 484 tiles; combined with `Expand 8`'s 512k Pumpkins (~45s), cannot be offset by ~27s saved on 5×5 mazes | `.codex/tests/reset/probe_dino.py` |
+| Pull `Polyculture 1` ahead of `Watering 4 / Grass 4 / Carrots 4 / Megafarm 2` | Seeds 1..6 mean `27:57.564` (+44.4s slower) | Delaying `Grass 4` starved carrot seeds of Hay (`#22 Speed 5` alone took 98s), while checkerboard trees hoarded 15,963 unused Wood | `.codex/tests/reset/make_fr_p1a.py` |
+| Remove `starter` 1.5s grass dwell on `#3/#4` wood-only orders | Seeds 1..6 mean `27:23.554` (+10.3s slower) | 1×3 grass dwell overlaps 4s bush growth; removing it lost 69 bridge Hay and slowed `#8/#9 Grass 2` by +9.8s | `.codex/tests/reset/make_fr_exp1.py` (`fr_exp1a`) |
+| Shrink 3×3 stages 7..13 to `2 carrots + 3 bushes` + skip harvesting carrots on Wood orders | Seeds 1..6 mean `27:44.951` (+31.7s slower) | 2 carrot tiles slowed `#8 Speed 3` by +22.3s; skipping carrots during tree growth waits starved bridge carrots at `#24 Speed 5` (+29.5s) | `.codex/tests/reset/make_fr_exp1.py` (`fr_exp1b`) |
+| 16×16 global Hamiltonian loop with row-pair / per-tile shortcuts for dinosaurs | Per-tile shortcuts 183.8s (1.27M nodes); row-pair shortcuts 158–168s across 3 seeds (14,446–15,621 steps) | Big early shortcuts stretched the tail across 240 loop tiles, locking out mid/late shortcuts; original zoned recursion + `turn_point=100` needed only 7,593 steps (89.38s) | `.codex/tests/reset/probe_dino2.py` |
+| Disable / throttle `scan_departure` in `small_maze_gold` or use 5×5 / 4×4 mazes for M3 | Dropping wall scans slowed 1M gold 88.79s → 105.41s; M3 6×6 (40.39s) beat 5×5 (41.34s) and 4×4 (45.96s) | Real-time detection of newly opened walls delivers huge path savings; kept original `small_maze_gold` | `.codex/tests/reset/probe_maze.py` |
+| Skip Fertilizer 4 and pre-farm 54,000 fewer Wood | Seeds 1–9 all passed; mean 1630.198 → 1639.576s; candidate 4/9 faster, paired mean +9.38s slower (SE 7.64s) | Candidate skipped item 58 while keeping item 59's 1,740 Power prep; tests combined effect of dropping Fertilizer 4 and its wood prep | `.codex/tests/tfwr20-reset/build.py`, `skip-fertilizer4` |
+| Defer Fertilizer 1, Speed 4, Watering 3, Trees 3 until after power; or defer Speed 4, Watering 3 only | Seeds 1–6 passed 5/6 and 1/6 (wall-clock 15.27 / 35.96s); former exited at 1263.536 game-s on seed 3 | First variant pulled Trees 3 out of the 3×3 nursery path; failed run exited with 1,101 Hay vs. 1,200 needed. Second variant failed screening under original funding. Next power-first attempt must co-design post-power layout and stock | Same builder: `power-first`, `power-first-tier2` |
+| 16-drone single 16×16 pipelined rebuild for all 1M endgame gold, or 400k then small mazes | Seeds 1–9 all passed; full pipeline paired −8.81s faster (SE 10.33), hybrid −7.42s faster (SE 10.10); full pipeline default-random mean 27:12.728 vs. retested baseline 27:17.418 | Pipeline segment was faster, but extra Weird production, power refill, and transition ate the gain; full-run difference was within SE, held off replacing | Same builder: `pipeline-reset`, `pipeline-hybrid-reset`; reports `.codex/tmp/tfwr20-reset/` |
+| After first power, buy Mazes + 2 drones before Watering 4, Grass 4, Speed 5 | 3-run full mean: original supply 1645.331s, tech-aware supply 1630.755s, baseline 1631.870s; adding carrot cap gave 1641.945s | Earlier first child drone still faced deferred supply debt. On seed 1, tech-aware supply reached 2 drones 27.10s earlier, 4 drones 12.22s later, Poly 1 13.49s later. Track both stock and milestones around power | `.codex/tests/reset-procurement/build.py`; `early-indexed`, `early-two`, `early-two-gate` |
+| Rush 4 drones, two-row sunflowers preserving orchard, cross-infection dedicated for first order | Rush 4 drones 1687.726s, two-row first power 1665.547s, plus early 2 drones 1680.808s, cross-infection 1637.059s (seeds 1–3 each, all passed) | Same 3-seed baseline was 1631.870s. Rushing drones must still be judged by downstream costs; none of the four shortened the full run | Same builder: `early4-indexed`, `part-solar`, `part-solar-early`, `early-weird-orchard` |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-1. **继续缩短供电和终盘长尾。** 核对 87 条短路径提示中哪些会晚一圈兑现收获，并按真实种料和额外解释器费用筛选少量守卫。用上游的库存影子价格测 `Polyculture` 后续电、16×16 迷宫和双蛇，记录缺电恢复、实际付款及原生 AST。
-2. **核对实机偏差。** 当前本地均值 `18:52.179`，自适应 95% CI 上界 `19:02.537`。公开快照中的账号时间为 `27:05.106`，榜首为 `19:37.135`。
+1. **Continue trimming power refills and endgame tails.** Audit which of the 87 short-path advisories delay a harvest by one full cycle, and screen a minimal set of guards against real seed costs and extra interpreter ticks. Evaluate post-`Polyculture` power refills, the 16×16 maze, and dual snakes using upstream inventory shadow pricing, logging power-shortage recovery, actual payments, and native AST count.
+2. **Audit simulation-to-live variance.** Local mean is `18:52.179` (adaptive 95% CI upper bound `19:02.537`), while public snapshot previously showed `27:05.106` and `#1` at `19:37.135` (superseded in-game by 2026-12-13 request `630` at `18:40.072`).
 
-*(以下保留旧版 `26:51` 分段对账供历史参考：)* 按 19:41.71 的拆解账，当前样本差距最大的三桶为伴生前农耕（+161.9 秒）、南瓜（+84.1 秒）和迷宫（+52.3 秒）。果园扩区及提前买 Expand3 已回退。伴生前优先比较不同初始作物结构，让 `Trees 1` 的木与胡萝卜、`Grass 3` 与 `Carrots 3` 的木材来源可以分开计价。极简路线的 6×6 P1 产能不足，缺少 P2 时多出的南瓜批次吃掉了早开伴生的收益。南瓜下一步先测真实的每田补苗与种籽成本，再决定是否改变田幅或付款组合。共享大宫的建图时间随图幅增长，从四笔购机的逐箱实收和异物成本重新筛选小宫尺寸与驻点，避免只比较宝箱面额。
+*(Legacy `26:51` split audit preserved below for historical reference:)* Against the 19:41.71 breakdown, the three largest gaps were Pre-Poly Farming (+161.9s), Pumpkins (+84.1s), and Mazes (+52.3s). Expanding the orchard and buying Expand 3 early were rolled back. For Pre-Poly, compare alternative initial crop layouts so Wood/Carrots for `Trees 1` and Wood sources for `Grass 3` / `Carrots 3` can be priced separately. The minimal route's 6×6 P1 throughput was insufficient—extra pumpkin batches without P2 erased early-Poly gains. For Pumpkins, measure actual per-field replant and seed costs before altering field size or payment grouping. Shared large-maze mapping scales with board size, so re-screen small-maze size and staging from per-chest real yields and Weird costs across all four drone-unlock purchases rather than comparing chest face values alone.
 
-此前用“两机早 62.78 秒、到四机只留 2.97 秒”解释差距，把采购时刻当成了生产效率，也沿用了另一套采购顺序。提前存货能让后面的升级连买。现在按整份采购表重写，逐笔留存本机付费和余额，用最终解锁时间判断复刻进度。
+Earlier explanations citing "2 drones 62.78s earlier, shrinking to 2.97s by 4 drones" mistook purchase timestamps for production efficiency and mixed different purchase orders—pre-stocking enables rapid consecutive unlocks. Rewriting to the full purchase table preserved per-item payments and balances, judging replication strictly by final unlock time.
 
-| 生产区间 | 参考用时 | 本机六轮平均用时 | 本段差 |
+| Production Interval | Reference Time | Local 6-Run Mean | Segment Delta |
 | --- | ---: | ---: | ---: |
-| 开局 → Sunflowers 1 | 539 秒 | 577.67 秒 | +38.67 秒 |
-| Sunflowers 1 → Megafarm 2 | 229 秒 | 251.11 秒 | +22.11 秒 |
-| Megafarm 2 → Polyculture 2 | 154 秒 | 171.10 秒 | +17.10 秒 |
-| Polyculture 2 → Megafarm 4 | 181 秒 | 203.55 秒 | +22.55 秒 |
-| Megafarm 4 → Dinosaurs 5 | 144 秒 | 152.19 秒 | +8.19 秒 |
-| Dinosaurs 5 → Leaderboard 1 | 242 秒 | 277.60 秒 | +35.60 秒 |
+| Start → Sunflowers 1 | 539s | 577.67s | +38.67s |
+| Sunflowers 1 → Megafarm 2 | 229s | 251.11s | +22.11s |
+| Megafarm 2 → Polyculture 2 | 154s | 171.10s | +17.10s |
+| Polyculture 2 → Megafarm 4 | 181s | 203.55s | +22.55s |
+| Megafarm 4 → Dinosaurs 5 | 144s | 152.19s | +8.19s |
+| Dinosaurs 5 → Leaderboard 1 | 242s | 277.60s | +35.60s |
 
-第一轮购买恐龙 5 后剩 92943 仙人掌、254933 异物、84486 木。最后一笔肥料从库存支付。终点剩 45.85 电、104 金和 826 骨。
+After buying Dinosaurs 5 in run 1, leftovers were 92,943 Cactus, 254,933 Weird Substance, and 84,486 Wood; the last Fertilizer upgrade paid directly from stock. Terminal leftovers were 45.85 Power, 104 Gold, and 826 Bone.
 
-### 热点账单：时间花在哪
+### Hot-Spot Ledger: Where the Time Goes
 
-两条终盘恐龙在同科技、同种子的独立组件中实收 2,000,800 骨。种子 1 的旧追果路线用 175.607 秒，解释器扣费 133,934 tick，游戏 API 扣费 932,874 tick。主区域判断、坐标转回路编号及横纵直行合并以后，同起点用 170.23 秒。六个种子均实收同样骨量。十六机末段还比较了两条各 250 节与一条 16 格田加两条 14 格田。后者的六次用时在 214.81～234.68 秒，现版保留 16 格田的 255 节和 245 节。
+Both endgame dinosaurs yielded 2,000,800 Bone in a same-tech, same-seed standalone component. On seed 1, the old apple-chasing path took 175.607s (133,934 interpreter ticks, 932,874 API ticks). After merging main-zone checks, coordinate-to-loop-index mapping, and straight horizontal/vertical runs, the same start took 170.23s across six seeds yielding identical bones. We also compared two 250-tile snakes vs. one 16×16 plus two 14×14 snakes on 16 drones; the latter took 214.81–234.68s across six runs, so the 16×16 255+245 pair was kept.
 
-2026-11-19 对 2bb2d3f 版 seed1 跑一次 `--hot-spots`（game 1713.319 秒、api_ticks 33,141,395、16 机），按调用链聚合实际动作开销：
+2026-11-19 `--hot-spots` run on `2bb2d3f` seed 1 (1713.319 game-s, 33,141,395 `api_ticks`, 16 drones), aggregated by call chain:
 
-| 调用链 | 占全部动作 tick |
-| --- | --- |
-| 迷宫取金 `worker → solve_one`（含 `pay_materials` 路径） | 34.6% |
-| 仙人掌链 `chain_group → sp_pass` | 18.2% |
-| 南瓜 `pumpkin_strip` | 14.2% |
-| 混采 `stock_worker` | 8.0% |
-| 向日葵 `solar_wave` | 3.3% |
-| 仙人掌排序 `sort_cactus_line` | 1.8% |
-| 恐龙追苹果 `run_dinosaur_chase_loop` | 1.3% |
+| Call Chain | Share of All Action Ticks |
+| --- | ---: |
+| Maze gold `worker → solve_one` (including `pay_materials` path) | 34.6% |
+| Cactus chain `chain_group → sp_pass` | 18.2% |
+| Pumpkins `pumpkin_strip` | 14.2% |
+| Mixed farming `stock_worker` | 8.0% |
+| Sunflowers `solar_wave` | 3.3% |
+| Cactus sorting `sort_cactus_line` | 1.8% |
+| Dinosaur apple chase `run_dinosaur_chase_loop` | 1.3% |
 
-单行看：恐龙/迷宫追路 `move(direction)`（行 1492）27.8%，`go` 里四个方向的 `move` 合计 26.9%，异物使用（行 1499）6.5%，仙人掌插种与交换约 10.6%。**全部动作里约 63% 是纯走路**，每次 `move` 200 tick 已经是地板，没有“多余的 API 调用”可删。
+By single line: dinosaur/maze pursuit `move(direction)` (line 1492) took 27.8%, the four directional `move` calls in `go` totaled 26.9%, Weird Substance usage (line 1499) 6.5%, and cactus planting/swapping ~10.6%. **Roughly 63% of all actions were pure walking**, and 200 ticks per `move` is already the floor—no "redundant API calls" remained to delete.
 
-终盘在 16×16 田设 16 座 4×4 宫。八机筹 128,000 金时，同一块田还可以种花。只改用八座 5×5 宫，前三轮购买十六机平均早 3.49 秒，整轮平均早 0.12 秒。采用七座 5×5 宫、留一机种花后，两组六轮的整轮均值分别提前 7.72、9.66 秒。
+Endgame placed sixteen 4×4 mazes on the 16×16 field. While 8 drones farmed 128,000 Gold, the same field could also grow sunflowers. Switching solely to eight 5×5 mazes bought 16 drones 3.49s earlier on the first three runs, but only 0.12s earlier full-run; using seven 5×5 mazes with one drone growing sunflowers advanced two 6-run blocks by 7.72s and 9.66s respectively.
 
-单座 16×16 宫也做了驻点对照。工人先站到各自区内，再生成迷宫，每箱由所属区的工人移动到位后收取。终盘组件三轮在 215 游戏秒内各收 100,352、100,352、22,528 金。相同库存与科技下，独立小宫分别用 87.93、91.52、87.05 秒筹足一百万金。
+A single 16×16 maze with stationed drones was also tested: workers moved to their zones before spawning the maze, and the owning zone's worker moved to collect each chest. In three standalone endgame runs, 215 game-seconds yielded only 100,352, 100,352, and 22,528 Gold, whereas independent small mazes farmed 1M Gold in 87.93, 91.52, and 87.05s at identical stock and tech.
 
-流水重建与驻点移动是两种策略。把现行多机迷宫榜的重建分工搬到 16×16，迷宫 4 级，从 0 金筹到至少 100 万，固定地图、供电、起始异物和 seed 1～3。每座新宫耗 128 异物，实收一箱 2048 金，整段至少需要 489 座命中的迷宫。组件预置的 800,000 异物只用来测出吞吐与消耗。
+Pipelined rebuild and stationed traversal are distinct strategies. Porting the multi-drone maze leaderboard's rebuild division onto 16×16 at Mazes 4 (0 to ≥1,000,000 Gold, fixed map, power, starting Weird, seeds 1–3): each new maze costs 128 Weird and pays 2,048 Gold per chest, requiring at least 489 chest hits. Pre-loading 800,000 Weird in the component measured pure throughput and consumption:
 
-| 已有机数与取金方式 | 游戏时间 | 实耗异物 | 现实计算时间 |
+| Drone Count & Gold Method | Game Time | Weird Consumed | Wall-Clock Compute |
 | --- | ---: | ---: | ---: |
-| 16 机、16×16 流水重建（4 种植＋4 生成＋4 清场＋4 驻点） | 49.657～53.568 秒 | 635,792～690,576 | 4.54～5.03 秒／轮 |
-| 32 机、16×16 流水重建（各 8 机） | 22.164～23.251 秒 | 390,816～421,536 | 3.72～4.15 秒／轮 |
-| 16 机、16×16 流水重建（3 种植＋3 生成＋3 清场＋7 驻点，seed 1～2） | 58.071～58.657 秒 | 573,328～578,192 | 3.44 秒／轮 |
-| 16 机、6×6／8×8／12×12 流水重建（各 seed 1） | 101.178／75.458／56.723 秒 | 285,184／357,840／495,088 | 4.94／3.75／3.83 秒 |
+| 16 drones, 16×16 pipelined rebuild (4 plant + 4 spawn + 4 clear + 4 station) | 49.657–53.568s | 635,792–690,576 | 4.54–5.03s / run |
+| 32 drones, 16×16 pipelined rebuild (8 each) | 22.164–23.251s | 390,816–421,536 | 3.72–4.15s / run |
+| 16 drones, 16×16 pipelined rebuild (3 plant + 3 spawn + 3 clear + 7 station, seeds 1–2) | 58.071–58.657s | 573,328–578,192 | 3.44s / run |
+| 16 drones, 6×6 / 8×8 / 12×12 pipelined rebuild (seed 1 each) | 101.178 / 75.458 / 56.723s | 285,184 / 357,840 / 495,088 | 4.94 / 3.75 / 3.83s |
 
-16 机方案在重置整轮中把异物目标从 254,128 提到 760,000，由仙人掌联产与缺口补料实际支付。seed 1 的 D5 仙人掌链从 29 批变成 33 批，59.10→64.98 秒；流水重建本身耗 49.99 秒、603,152 异物。采用默认游戏随机的两版各 12/12 完成，累计 19,649.013／19,592.732 游戏秒，均值分别 1637.418／1632.728 秒（SD 33.337／20.948，95% 自适应区间半宽 34.649／21.772）。首次满 7200 游戏秒分别用 49.780／43.056 现实秒，全部命令分别用 49.58／44.68 秒。
+In full reset runs, the 16-drone pipeline raised the Weird target from 254,128 to 760,000, paid genuinely via cactus co-production and deficit top-ups. On seed 1, the D5 cactus chain grew from 29 to 33 batches (59.10 → 64.98s), while pipelined rebuild took 49.99s and 603,152 Weird. Under default game randomness, both versions completed 12/12 runs (19,649.013 / 19,592.732 cumulative game-s), averaging 1637.418 / 1632.728s (SD 33.337 / 20.948, 95% adaptive half-width 34.649 / 21.772); first 7,200 game-s took 49.780 / 43.056s wall-clock, full commands 49.58 / 44.68s.
 
-从 16 台升到 32 台须先筹 512,000 金。按上表 16 机的效率粗算，这笔资金约需 26 秒及 34 万异物。尾单再用 32 机只比直接用 16 机少约 29 秒，单靠尾单几乎抵完购机时间，还要为两单合计多准备异物。现有仙人掌分工至多使用 16 台；下一次若比较 32 机路线，先给出第 17～32 台在南瓜、仙人掌或供电阶段的独立工作和净产量，再把 512,000 金加回同一张账。24:49 采购表是复现基准；它的参考时间不构成按该顺序运行的下界。
+Upgrading from 16 to 32 drones costs 512,000 Gold (~26s and 340k Weird at the 16-drone rate above). Running the final 1M Gold with 32 drones saves only ~29s over 16 drones—barely breaking even on gold time alone while adding Weird costs for both orders. The legacy cactus split used at most 16 drones; any future 32-drone route must first specify independent productive work for drones 17–32 during pumpkins, cactus, or power before adding 512,000 Gold back onto the same ledger. The 24:49 purchase table is a replication benchmark, not a lower bound for that order.
 
-后续比较异物目标 580,000／650,000 时沿用同一流水线，seed 1～9 分别平均快 12.725／18.063 秒。650,000 版在另九个 seed 平均快 41.431 秒，独立随机 12/12，均 26:58.772（95% 自适应半宽 33.413 秒，现实用时 56.64 秒）。仓库迁入版将终盘动作绑定到科技、加上到位等待超时，按本页开头数据重新验证。源 SHA256 `91a5ef68dd11b38859a6479c4d10bb8b3901388c296b629f85ee5586802425e0` 的 seed 1 复现 1614.158 秒，流水段 49.99 秒、消耗 603,280 异物，墙钟 19.46 秒。
+Testing Weird targets of 580,000 / 650,000 on the same pipeline averaged 12.725 / 18.063s faster on seeds 1–9. The 650,000 build averaged 41.431s faster on another 9 seeds and 26:58.772 on 12/12 independent random runs (95% adaptive half-width 33.413s, wall-clock 56.64s). The ported repo version bound endgame actions to tech and added arrival wait timeouts, re-verified at the top of this page. Source SHA256 `91a5ef68dd11b38859a6479c4d10bb8b3901388c296b629f85ee5586802425e0` reproduced 1614.158s on seed 1 (pipeline 49.99s, 603,280 Weird, wall-clock 19.46s).
 
-6×6 单机筹双机时，迷宫 1 要 1,000 异物，现行小宫入口按 2,000 金另要约 384 异物。旧对照表里 953 异物只差 47 达到解锁价，仍差约 431 才够双机的两笔需求。移动首机时点同时跟踪第一次付清供料后的草、木、胡萝卜和电；尤其要验证首轮向日葵后筹料是否必需清场、能否利用已有成熟树。
+When a single 6×6 drone funds 2 drones, `Mazes 1` costs 1,000 Weird and the small-maze entry needs ~384 more Weird for 2,000 Gold. The old table's 953 Weird was only 47 short of unlock, yet ~431 short of both needs. Shifting first-drone timing must track Hay, Wood, Carrots, and Power after the first post-power purchase—specifically testing whether clearing after the first sunflower wave is required or mature trees can be kept.
 
-恐龙阶段混采草要确保其他无人机的实际收获目标不会在调度间变成活蛇。原版 `Execution.Harvest` 安排收获副作用，源码层的实体查询和收获是两次调用。`Dinosaur.OnFree` 会使活蛇解除恐龙帽。只有证实收获区域与活蛇隔离且终盘仍能付清骨头时，才比较混产收益。
+Mixed grass harvesting during dinosaur phases must ensure no other drone's harvest target becomes a live snake mid-schedule: vanilla `Execution.Harvest` schedules harvest side effects, entity lookup and harvest are separate calls in script, and `Dinosaur.OnFree` strips the Dinosaur Hat from a live snake. Only evaluate co-production gains after proving harvest zones are isolated from the live snake and final bones still settle.
 
-### 仙人掌链：为什么已经是地板
+### Cactus Chain: Why It Is Already at the Floor
 
-2026-11-19 按 28:05 版 seed1 的热点拆 `sp_pass`（5,764,512 tick，占全部 17.3%）：
+2026-11-19 breakdown of `sp_pass` on `28:05` seed 1 (5,764,512 ticks, 17.3% of total):
 
-| 项 | tick | 调用 | 占本阶段 |
-| --- | --- | --- | --- |
+| Item | Ticks | Calls | Share of Phase |
+| --- | ---: | ---: | ---: |
 | `plant(Entities.Cactus)` | 1,346,400 | 6,732 | 40.4% |
-| 插种趟走位（行 2077） | 1,210,400 | 6,052 | 21.0% |
-| 排序趟走位（行 2092） | 1,210,400 | 6,052 | 21.0% |
+| Planting-pass movement (line 2077) | 1,210,400 | 6,052 | 21.0% |
+| Sorting-pass movement (line 2092) | 1,210,400 | 6,052 | 21.0% |
 | `swap(d)` | 653,600 | 3,268 | 11.3% |
-| 交换后跟走（行 2114/2117） | 521,600 | 2,608 | 9.0% |
+| Post-swap follow-up movement (lines 2114/2117) | 521,600 | 2,608 | 9.0% |
 
-153 株链、44 轮，折下来每轮 153 次插种、275 步往返、74 次交换。**275 ≈ 2×137.5，正好是出去一趟、回来一趟，没有冗余遍历可删。** 之前把它看成“两趟遍历”是读错了：回来那一趟同时就是冒泡排序，省不掉。插种 40% 是收完必须重播的硬成本。
+Across 44 rounds of a 153-cactus chain, each round averages 153 plants, 275 round-trip steps, and 74 swaps. **275 ≈ 2×137.5—literally one pass out and one pass back, with zero redundant traversal to trim.** Calling it "two traversals" earlier was a misread: the return pass *is* the bubble sort and cannot be eliminated, while the 40% planting cost is unavoidable post-harvest replanting.
 
-唯一能动的乘数是链长：按源码 `GetDrops` 里 `n = numPopped × (YieldFactor × numPopped)`，产量对链内株数是**平方**，而成本只随株数线性。153 → 256（16×16 全填）理论上能提 1.67 倍效率，占 17% 的阶段就是约 100 秒。
+The only movable multiplier is chain length: per `GetDrops` (`n = numPopped × (YieldFactor × numPopped)`), yield is **quadratic** in chain count while cost is linear. Growing 153 → 256 (full 16×16) theoretically yields 1.67× efficiency, worth ~100s on a 17% phase.
 
-但 153 已经接近可达上限，原因是 `Cactus.IsSorted` 要求每对四邻格的数值在 **+x 和 +y 两个方向都单调**；而链式插入排序只能给出一维有序。把整行填满时相邻两行方向相反，水平单调性立刻被破坏，所以只能留空隙。把 `chain_directions` 复原成坐标看，正是一张 60% 密度的斜织网：
+Yet 153 is already near the reachable ceiling because `Cactus.IsSorted` requires monotonicity along **both +x and +y** for every 4-neighbor pair, whereas chained insertion sort produces only 1D order. Filling full rows reverses horizontal direction between adjacent rows and immediately breaks horizontal monotonicity, forcing gaps. Plotting `chain_directions` back to coordinates reveals a 60%-density diagonal weave:
 
 ```
  0 ##.###...###....
@@ -564,35 +566,32 @@ A1 以冻结对照 1,618.148 秒为比较基准，`maze_fixed` 与次外圈流�
 15 .....###...###..
 ```
 
-要靠链式排序再提密度，就得同时满足两维单调，不是改个数字能做到的；即使能提到 180 株，也只是 (180/153)² 产量对 1.18 倍成本，折算约 1.17 倍，在这 17% 的阶段上只值约 40 秒。结论：这条方向暂时封死，不值得投入。
+Raising density under chain sorting requires satisfying 2D monotonicity simultaneously—not a parameter tweak; even reaching 180 tiles would give `(180/153)²` yield against 1.18× cost (~1.17× net), worth only ~40s on that 17% phase. Verdict: closed for now, not worth pursuing.
 
-### 开局段：单机吞吐已经是地板
+### Opening Phase: Single-Drone Throughput Is Already at the Floor
 
-2026-11-19 用 `--seconds 600 --hot-spots` 单独取开局（seed1，612,063 tick）：
+2026-11-19 `--seconds 600 --hot-spots` profile of the opening alone (seed 1, 612,063 ticks):
 
-| 阶段 | 占比 |
-| --- | --- |
-| `orchard_lane`（4/6 格田只跑 2 行 12 格轮作） | 44.6% |
-| `nursery`（3×3 环面九步闭环） | 41.0% |
+| Stage | Share |
+| --- | ---: |
+| `orchard_lane` (2-row 12-tile rotation on 4×4 / 6×6) | 44.6% |
+| `nursery` (3×3 toroidal 9-step closed loop) | 41.0% |
 | `starter` | 6.7% |
 
-按动作分：`tend` 内 `harvest` 24.0% + `plant` 20.5% + 各处走位 32%。**600 秒只做 1,900 个动作**，单机阶段全被 200 tick 的单次代价锁死。
+By action: `harvest` inside `tend` 24.0% + `plant` 20.5% + movement across routines 32%. **Only 1,900 actions occur in 600s**—the entire single-drone phase is locked by the 200-tick per-action floor.
 
-开局的 49 秒不是某个瓶颈，是整串 22 个解锁上均匀的约 9% 吞吐差（同样 22 个科技：本版 588 秒、参照 539 秒）。
+The 49s opening gap is not a single bottleneck, but a uniform ~9% throughput spread across all 22 unlocks (same 22 techs: 588s local vs. 539s reference).
 
-两个曾经像突破口的地方都试完了：
+Both seemingly promising levers were tested to exhaustion:
 
-1. `orchard_lane` 用当级胡萝卜种子所需的干草决定驻留。资源表中种一株的基础费用为 1 木加 1 草，`Execution.cs` 的 `GetCost` 按胡萝卜等级翻倍。付款后库存决定每次是否进入驻留。改为按整笔订单的干草缺口判断后，六轮均 1712.002 秒，比对应版本慢 26.76 秒。原判断下驻留上限取 2、3、5 秒的记录相同。
-2. `nursery` 阶段 7–12 的草格驻留（`span` 3 秒、带草订单 6 秒、阶段 11 给 1.5 秒）是三向调好的极值点：
+1. `orchard_lane` triggers dwell based on the Hay needed for current-level carrot seeds (base cost 1 Wood + 1 Hay in asset tables, doubled with Carrots level by `Execution.cs`'s `GetCost`), checked against post-payment stock. Switching to full-order Hay deficit averaged 1712.002s over 6 runs (+26.76s slower than its baseline). Under the original trigger, dwell caps of 2, 3, and 5s produced identical runs.
+2. `nursery` stages 7–12 grass-tile dwell (`span` 3s, Hay-bearing orders 6s, stage 11 at 1.5s) is a three-way tuned optimum:
 
-| 变体 | 均值 | 相对 |
-| --- | --- | --- |
-| 当前 3 / 6 / 1.5 | 1685.245 | — |
-| 阶段 11 也给 6 秒 | 1712.876 | +27.63 |
-| 7–12 非草订单降到 2 秒 | 1686.259 | +1.01（噪声内） |
-| 7–12 整段取消驻留 | 2118.412 | +433.40 |
+| Variant | Mean | Delta |
+| --- | ---: | ---: |
+| Current 3 / 6 / 1.5 | 1685.245 | — |
+| Stage 11 also 6s | 1712.876 | +27.63 |
+| Stages 7–12 non-Hay orders lowered to 2s | 1686.259 | +1.01 (within noise) |
+| Remove dwell across stages 7–12 | 2118.412 | +433.40 |
 
-取消驻留慢 433 秒，说明 7–12 阶段（浇水1 到 树3）的瓶颈就是草料，而这段驻留是全流程最大的单一旋钮，已经拉满；再加时间会饿死木料与胡萝卜。3×3 加第二格草也无用：两格之间走一趟 200 tick ≈ 草再生 0.4 秒，换不到额外产量（`board3g` 已试，+15 秒）。
-
-
-
+Removing dwell loses 433s, proving Hay is the bottleneck across stages 7–12 (`Watering 1` through `Trees 3`) and this dwell knob—the single largest lever in the run—is already maxed out; pushing it further starves Wood and Carrots. Adding a second grass tile on 3×3 also fails: walking between the two tiles costs 200 ticks ≈ 0.4s of grass regrowth, yielding no extra Hay (`board3g` tested, +15s).

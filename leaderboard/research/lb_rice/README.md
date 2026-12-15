@@ -1,89 +1,91 @@
-# 稻米·多机（`lb_rice`）
+# Rice · Multi-Drone (`lb_rice`)
 
-## 当前策略与成绩
+English | [简体中文](README.zh-CN.md)
 
-[当前脚本](../../scripts/lb_rice.py) 的本地原版随机 100 轮均值为 **1:44.107**，其中 29 轮低于 1:44.000。与[上版](history/20261214_v06_1m44.390s_6e1f964.py) 按固定种子 1–200 配对，195 轮更快，平均省 **0.309 秒**。
+## Current Strategy and Results
 
-官方实机最高纪录为 **1:44.107（Steam #1）**，来自 2026-12-14 请求 `645` 的 70 轮完整统计（范围 `1:43.653–1:44.904`，墙钟 `356s`，日志零错误；此前首场请求 `644` 亦以 `1:44.111` 刷新原榜首 `1:44.397`，累计较上版实机纪录 `1:44.479` 再提速 **0.372 秒**）。
+The [current script](../../scripts/lb_rice.py) achieves a local vanilla random 100-run mean of **1:44.107**, with 29 runs below 1:44.000. Paired against the [previous version](history/20261214_v06_1m44.390s_6e1f964.py) on fixed seeds 1–200, it is faster on 195 runs, saving **0.309 seconds** on average.
 
-每四台无人机先在四列中的第二列合挖一口井，再分回各列。首带每机至多挖四次，深度达到 13 层后停止共挖。换带时，四台机在下一带起始深度前 0–3 层陆续退出共挖，随后各自找到黏土再播种。稻米成熟时地面已变成干梯田，所以 B0–B6 收获首茬成功后直接下挖。各带都要确认露出黏土才复种。末带另查干梯田和剩余产量。
+The official live-game record is **1:44.107 (Steam #1)**, from the 70-run full-statistics run of request `645` on 2026-12-14 (range `1:43.653–1:44.904`, wall clock `356s`, zero log errors; the preceding first session request `644` also surpassed the previous #1 `1:44.397` with `1:44.111`, for a cumulative speedup of **0.372 seconds** over the previous live-game record `1:44.479`).
 
-前 3 次换带分别在收完第二茬的前 16、18、20 行后绕回井口，提前播下一带最多 10、10、8 行。头两次越接近旧稻，提前开挖的深度限制越严。遇到深层黏土时记下停挖行，收完旧带再补种。B3 起收完两茬再换带。
+Each group of four drones first digs a shared shaft in the second column of its four-column group, then fans out back to its respective columns. In the first band, each drone digs at most four times, stopping shared digging once depth reaches 13 layers. During band transitions, the four drones exit shared digging sequentially 0–3 layers before the next band's starting depth, then each individually locates Clay before planting. When rice matures, the ground has already turned into dry terrace, so in B0–B6 drones dig down directly after successfully harvesting the first crop. Every band confirms exposed Clay before replanting. The final band additionally checks dry terrace and remaining yield.
 
-末带各列先收割并复种前三行，再读全场米数。按首茬还剩 29 行、每行 4,096 米估算缺口，加上 60 株的余量后向下取整，得到本列复种的总行数，最少 7 行，最多 32 行。快列较早读到的库存少，通常会多种几行。慢列读到的库存里已有快列的收成，七行下限能减少因低估缺口而再开一带的风险。全场达到 2,000,000 米后退出。
+On the first 3 band transitions, drones loop back to the shaft after harvesting the first 16, 18, and 20 rows of the second crop respectively, pre-planting up to 10, 10, and 8 rows of the next band. On the first two transitions, the closer a drone gets to the old rice, the stricter the pre-digging depth limit becomes. When deep Clay is encountered, the drone records the stop-dig row and fills in the remaining rows after finishing the old band. Starting from B3, drones finish both crops before transitioning to the next band.
 
-每列从第 0 行向北走。收割首茬时还要挖地和复种，所以后几行的第二茬留给生长的时间最短。下表列出播种后主动补水的水位门槛，低于门槛才查库存。
+In the final band, each column first harvests and replants the first three rows, then reads the global rice count. Estimating the deficit from 29 remaining first-crop rows at 4,096 rice per row, it adds a 60-plant margin and floors the result to determine the total number of rows to replant in that column, clamped to a minimum of 7 rows and a maximum of 32 rows. Faster columns read a lower inventory earlier and typically plant a few extra rows. Slower columns read an inventory that already includes harvests from faster columns; the 7-row floor reduces the risk of underestimating the deficit and having to open another band. The script exits once global rice reaches 2,000,000.
 
-| 带 | 首茬 | 复种 |
+Each column moves northward from row 0. Because harvesting the first crop also involves digging and replanting, the second crop in later rows has the shortest growth window. The table below lists the water-level thresholds for proactive post-planting watering; inventory is checked only when water is below the threshold.
+
+| Band | First Crop | Replant |
 | --- | --- | --- |
-| B0 | 只在等熟时浇水 | 只在等熟时浇水 |
-| B1–B2 | 0.15，B1 从第 20 秒开始 | 同首茬 |
-| B3 | 0.15 | 第 23 行起为 0.30，此前为 0.15 |
-| B4–B6 | 前 6 行为 0.30，其余为 0.15 | 第 0–21 行为 0.15，第 22–25 行为 0.30，第 26、27、28 行依次为 0.31、0.33、0.36，第 29–31 行为 0.46 |
-| B7 起 | 仅前 10 行为 0.30 | 第 0–3 行为 0.29，第 4–6 行为 0.35，第 7 行起为 0.42 |
+| B0 | Water only while waiting for maturity | Water only while waiting for maturity |
+| B1–B2 | 0.15; B1 starts at 20 seconds | Same as first crop |
+| B3 | 0.15 | 0.30 from row 23 onward; 0.15 before that |
+| B4–B6 | 0.30 for the first 6 rows; 0.15 for the rest | 0.15 for rows 0–21; 0.30 for rows 22–25; 0.31, 0.33, and 0.36 for rows 26, 27, and 28 respectively; 0.46 for rows 29–31 |
+| B7+ | 0.30 for the first 10 rows only | 0.29 for rows 0–3; 0.35 for rows 4–6; 0.42 from row 7 onward |
 
-取水次序按 `(列号 + 行号) % 32 // 4` 分成八档，每档另留三桶缓冲。等熟时前 18 行低于 0.40 才补水，后 14 行放宽到 0.65。末带复种时库存达到 64 桶可一次用两桶，否则在取一桶前重读库存，并把缓冲增至四桶。
+Water-drawing priority is divided into eight tiers via `(col + row) % 32 // 4`, with an extra three-tank buffer reserved per tier. While waiting for maturity, the first 18 rows water only below 0.40, while the last 14 rows relax the threshold to 0.65. During final-band replanting, drones use two tanks at once if inventory reaches 64 tanks; otherwise they re-read inventory before drawing one tank and raise the buffer to four tanks.
 
-原版构建 `26732695` 的语法检查通过。下表各组均完成目标，零失败、零警告、零丢输出。压测包含固定配对用的种子 1–24。
+Vanilla build `26732695` syntax validation passed. All groups in the table below completed the target with zero failures, zero warnings, and zero dropped output. The stress test includes seeds 1–24 used for fixed pairing.
 
-| 样本 | 均值（秒） | 配对差或分布（秒） | 墙钟（秒） |
+| Sample | Mean (s) | Paired Diff or Distribution (s) | Wall Clock (s) |
 | --- | ---: | --- | ---: |
-| [固定种子 1–24](../../../.codex/tmp/l1-rice-multi/r3/pairs24.json) | `104.396 → 104.061` | `24/24` 更快，均差 `−0.335`，95% t 区间 `[−0.392, −0.278]` | `17.96 → 18.76` |
-| [固定种子 1–100](../../../.codex/tmp/l1-rice-multi/r3/pairs100.json) | `104.430 → 104.116` | `98/100` 更快，均差 `−0.314`，95% t 区间 `[−0.348, −0.279]` | `70.36 → 72.12` |
-| [留出种子 101–150](../../../.codex/tmp/l1-rice-multi/r3/pairs50.json) | `104.412 → 104.106` | `49/50` 更快，均差 `−0.306`，95% t 区间 `[−0.358, −0.254]` | `36.71 → 38.61` |
-| [修正后首次使用的种子 151–200](../../../.codex/tmp/l1-rice-multi/r3/pairsfresh.json) | `104.410 → 104.109` | `48/50` 更快，均差 `−0.301`，95% t 区间 `[−0.348, −0.254]` | `35.43 → 42.27` |
-| [游戏随机 30 轮](../../../.codex/tmp/l1-rice-multi/r3/random30.json) | `104.179` | SD `0.154`，SE `0.028`，95% t 区间 `[104.121, 104.236]`，范围 `103.827–104.535` | `22.33` |
-| [独立游戏随机 100 轮](../../../.codex/tmp/l1-rice-multi/r3/random100.json) | `104.107` | SD `0.220`，SE `0.022`，95% t 区间 `[104.063, 104.150]`，范围 `103.575–104.649` | `77.84` |
+| [Fixed seeds 1–24](../../../.codex/tmp/l1-rice-multi/r3/pairs24.json) | `104.396 → 104.061` | `24/24` faster, mean diff `−0.335`, 95% t-CI `[−0.392, −0.278]` | `17.96 → 18.76` |
+| [Fixed seeds 1–100](../../../.codex/tmp/l1-rice-multi/r3/pairs100.json) | `104.430 → 104.116` | `98/100` faster, mean diff `−0.314`, 95% t-CI `[−0.348, −0.279]` | `70.36 → 72.12` |
+| [Holdout seeds 101–150](../../../.codex/tmp/l1-rice-multi/r3/pairs50.json) | `104.412 → 104.106` | `49/50` faster, mean diff `−0.306`, 95% t-CI `[−0.358, −0.254]` | `36.71 → 38.61` |
+| [Fresh seeds 151–200 (first use after fix)](../../../.codex/tmp/l1-rice-multi/r3/pairsfresh.json) | `104.410 → 104.109` | `48/50` faster, mean diff `−0.301`, 95% t-CI `[−0.348, −0.254]` | `35.43 → 42.27` |
+| [Game random 30 runs](../../../.codex/tmp/l1-rice-multi/r3/random30.json) | `104.179` | SD `0.154`, SE `0.028`, 95% t-CI `[104.121, 104.236]`, range `103.827–104.535` | `22.33` |
+| [Independent game random 100 runs](../../../.codex/tmp/l1-rice-multi/r3/random100.json) | `104.107` | SD `0.220`, SE `0.022`, 95% t-CI `[104.063, 104.150]`, range `103.575–104.649` | `77.84` |
 
-两组随机抽样均使用 `game_leaderboard_random`。30 轮均值高于固定配对结果，因此另取固定 100 轮，按这组的均值更新总表。[200 个固定种子去重汇总](../../../.codex/tmp/l1-rice-multi/r3/summary.json) 的均值为 `104.112` 秒，配对差的 95% t 区间为 `[−0.333, −0.284]` 秒。种子 44、69、132、184、189 比上版慢，最大回退 `0.241` 秒。
+Both random samples used `game_leaderboard_random`. Because the 30-run mean was higher than the fixed-seed paired results, an additional 100-run sample was run, and its mean was used to update the summary table. The [deduplicated 200-fixed-seed summary](../../../.codex/tmp/l1-rice-multi/r3/summary.json) has a mean of `104.112` seconds, with a 95% t-CI on the paired difference of `[−0.333, −0.284]` seconds. Seeds 44, 69, 132, 184, and 189 were slower than the previous version, with a maximum regression of `0.241` seconds.
 
-[逐项配对](../../../.codex/tmp/l1-rice-multi/r3/steps24.json) 使用同一组种子 1–24。末带降低复种补水门槛并延后估算缺口，平均省 `0.183` 秒。B4–B6 首茬缩短高门槛浇水区再省 `0.056` 秒，第 26–28 行复种分档补水并简化缺口计算再省 `0.104` 秒。加上七行下限后平均多用 `0.009` 秒。各项差值按上述顺序测得。
+[Step-by-step pairing](../../../.codex/tmp/l1-rice-multi/r3/steps24.json) uses the same seeds 1–24. Lowering the final-band replant watering threshold and deferring the deficit estimate saved `0.183` seconds on average. Shortening the high-threshold watering zone on B4–B6 first crops saved another `0.056` seconds, and tiered replant watering on rows 26–28 plus simplifying the deficit calculation saved another `0.104` seconds. Adding the 7-row floor added `0.009` seconds on average. Each delta was measured in the order above.
 
-[生成器](lb_rice.py) · [配方](lb_rice.codegen.json) · [原版语法](../../../.codex/tmp/l1-rice-multi/r3/syntax.json) · [两阶段筛选](../../../.codex/tmp/l1-rice-multi/r3/floor/fast_screen_summary.json) · [100 种子明细](../../../.codex/tmp/l1-rice-multi/r3/stress100.json) · [进度总表](../../leaderboard_progress.md)
+[Generator](lb_rice.py) · [Recipe](lb_rice.codegen.json) · [Vanilla Syntax](../../../.codex/tmp/l1-rice-multi/r3/syntax.json) · [Two-Stage Screening](../../../.codex/tmp/l1-rice-multi/r3/floor/fast_screen_summary.json) · [100-Seed Details](../../../.codex/tmp/l1-rice-multi/r3/stress100.json) · [Progress Summary](../../leaderboard_progress.md)
 
-在仓库根目录运行 `python leaderboard/research/generate.py leaderboard/research/lb_rice/lb_rice.codegen.json` 生成脚本。同一命令加 `--check` 可核对源码、生成器与配方指纹。
+Run `python leaderboard/research/generate.py leaderboard/research/lb_rice/lb_rice.codegen.json` from the repository root to generate the script. Passing `--check` to the same command verifies the source, generator, and recipe fingerprints.
 
-## 淘汰与未采用方案
+## Eliminated and Unused Approaches
 
-| 尝试方案 | 实测／模拟表现 | 原因与适用范围 | 参考代码 |
+| Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
-| 末带只保底三行，或在首茬收割前直接留两行 | 三行版在种子 69 收到 `1,999,360` 米，差 5 株而多开一带，用时 `108.717` 秒。七行版同种子 `104.386` 秒。两行余量版在种子 3 用时 `108.439` 秒 | 各列到达时差大时，慢列会低估复种量。七行下限限制了这种偏差 | [三行版压测](../../../.codex/tmp/l1-rice-multi/r3/first/stress100.json) · [七行版复测](../../../.codex/tmp/l1-rice-multi/r3/fixed69.json) · [两行余量](../../../.codex/tmp/l1-rice-multi/r3/quota/fast_screen_summary.json) |
-| B0 首播先浇前两行，或在复种时先浇第 5–14 行 | 相对 `6e1f964` 两种子分别慢 `0.219`、`0.588` 秒，前两行限制重复浇水仍慢 `0.193` 秒 | 按整轮计时，首播时水量不足以覆盖 32 列 | [首带与轮询](../../../.codex/tmp/l1-rice-multi/r3/early/fast_screen_summary.json) |
-| B2 首播第 24 行起升到 0.30，或 B3 复种第 19 行起升到 0.30、末三行升到 0.46 | 相对 `6e1f964` 两种子分别慢 `0.501`、`5.623` 秒 | 上版种子 1 在 B2 首播末四行平均只余约 11 桶，B2 结束时的 207 桶包含后来才发的水 | [供水筛选](../../../.codex/tmp/l1-rice-multi/r3/water/fast_screen_summary.json) · [逐行账本](../../../.codex/tmp/l1-rice-multi/r2/formal_ledger.json) |
-| 缩短轮询、首带错层退井、第三次换带保序折返 | 两种子轮询 `range(4)`、`range(6)` 分别慢 `0.401`、`0.207` 秒，错层退井慢 `0.365` 秒，保序折返最快组合慢 `0.145` 秒 | 保留植株检查、原井深和三次整圈交错。邻列深挖造成坍塌后，原地只查成熟度会一直等下去 | [轮询与退井](../../../.codex/tmp/l1-rice-multi/r3/early/fast_screen_summary.json) · [折返和护栏](../../../.codex/tmp/l1-rice-multi/r3/fold/fast_screen_summary.json) |
-| 双列 16+16 错层 | 两种子单列均值 `104.219` 秒。B4、B5、B6 切入分别用时 `122.390`、`118.055`、`114.058` 秒，全部止于两种子 | 同对两机错开 16 行，按 A1、A2、B1、A3、B2、B3 走，B5、B6 切入前优先浇 A 列。后列最后一株复种后约 `1.054` 秒就回访，满水慢株需 `1.440` 秒。末带回到分列补种 | [双列配对](../../../.codex/tmp/l1-rice-multi/r2/dual_pairs.json) · [窗口估算](../../../.codex/tmp/l1-rice-multi/r2/pair_l1.json) |
-| B0 复种第 14–15 行或第 13–15 行时主动浇水，B1 优先浇前半列 | B0 两种子慢 `0.209`、`0.436` 秒。B1 调整叠加后六种子慢 `0.148` 秒 | B0 结束时的剩水包含复种后新发的水。提前集中用水挤占后续干田供水 | [首带快筛](../../../.codex/tmp/l1-rice-multi/r2/water/fast_screen_summary.json) · [组合复核](../../../.codex/tmp/l1-rice-multi/r2/turn/fast_screen_summary.json) |
-| 取消 B2 交错并给最后四行补水，或改为反向短折返 | 六种子比同配水的常规交错分别慢 `0.322`、`0.147` 秒 | 反走先遇到最后复种的稻米。B0、B1 的短折返也未超过同配水的整圈版 | [取消交错](../../../.codex/tmp/l1-rice-multi/r2/cut/fast_screen_summary.json) · [折返](../../../.codex/tmp/l1-rice-multi/r2/route/fast_screen_summary.json) |
-| 远井优先生成、减少轮询中的植株检查、按全场米数逐株停止复种 | 远井优先在六种子慢 `0.019` 秒，减少检查在两种子慢 `0.298` 秒。动态复种留 48 株余量在六种子慢 `0.013` 秒 | 均与各自改动前的候选比较。邻列深挖会清掉未收稻米，保留等熟时的植株检查。提前一秒启动 B1 部分浇水的组合在种子 3 触发末带缺水警告 | [生成树](../../../.codex/tmp/l1-rice-multi/r2/turn/fast_screen_summary.json) · [轮询](../../../.codex/tmp/l1-rice-multi/r2/tail/fast_screen_summary.json) · [缺水](../../../.codex/tmp/l1-rice-multi/r2/trim/fast_screen_summary.json) |
-| B0 只复种 10 行，或把少种的行分给 B0、B1 | 两种子分别慢 `7.065`、`6.653` 秒 | 首带收完就地开井，省下的折返未能抵消后续等待和末带复种 | [首带转移](../../../.codex/tmp/l1-rice-multi/astra_s1/fast_screen_summary.json) |
-| 八机共井、相邻一层坡差翻土、晚期 24+8 错层 | 两种子分别慢 `0.590`、`0.409`、`7.328` 秒 | 八机分列路程更长。邻坡配合增加查询和等待。错层每带实际走 97 步，涉及相邻机组交接 | [共井与翻土](../../../.codex/tmp/l1-rice-multi/astra_tech/fast_screen_summary.json) · [错层](../../../.codex/tmp/l1-rice-multi/astra_tiles/fast_screen_summary.json) |
-| 提前集中浇 B0、B2 尾行加水、固定末带复种量 | 两种子均未提速。B2 尾行加水慢 `0.977` 秒 | B2 交错在六种子中省 `0.135` 秒，继续延伸到 B3 在两种子中慢 `0.286` 秒 | [按带快筛](../../../.codex/tmp/l1-rice-multi/astra_bands/fast_screen_summary.json) · [B3 复核](../../../.codex/tmp/l1-rice-multi/astra_last/fast_screen_summary.json) |
-| 统一取水门槛、强制等慢列、尾行施肥 | 统一门槛在种子 2 出现两次库存不足。等慢列慢 `0.485–1.723` 秒，施肥慢 `0.142–0.182` 秒 | 保留八档取水，收割前核查成熟度和植株状态 | [浇水](../../../.codex/tmp/l1-rice-multi/astra_rank/fast_screen_summary.json) · [等慢列](../../../.codex/tmp/l1-rice-multi/astra_sync/fast_screen_summary.json) · [施肥](../../../.codex/tmp/l1-rice-multi/astra_coverage/fast_screen_summary.json) |
-| 逐列环形回访旧代表 | 首seed177.702092秒，对当时172.585519秒 | 该代表仍只利用首带，频繁回访打断同带两层成长重叠；不能据此否定更深Clay带 | [20261107_rejected_efficiency_ring.py](history/20261107_rejected_efficiency_ring.py) |
-| 全员每带只收一茬，另测隔格多挖一层 | 两版在 seed 1 都触发 150 游戏秒上限，Stage 1 提前终止 | 每带得跨过约 16 层开新田，失去一整茬的产出后，很难靠少挖干梯田补回时间 | [单茬筛选](../../../.codex/tmp/rice-v2/screen-ladder/fast_screen_summary.json) |
-| 按带抬高水位上限，按列分配补水额度 | 阶梯版 Stage 1 慢 `7.062–14.594` 秒。独立额度版最接近基线的结果仍慢 `1.110` 秒 | 32×32 全田每格浇一桶就要 1,024 桶，开局水源很难覆盖整田。及时给未熟干田留水更有效 | [阶梯补水](../../../.codex/tmp/rice-v2/screen-ladder/fast_screen_summary.json) · [按列额度](../../../.codex/tmp/rice-v2/screen-quota-block/fast_screen_summary.json) |
-| 顺坡翻干梯田，等邻格挖掘触发坍塌 | 翻土快筛慢 `0.724–1.495` 秒 | 翻土能把梯田变成易坍塌的土，但要等原定邻格挖掘恰好发生。候选中的查坡、等待和回退抵过了少挖的收益 | [邻坡初筛](../../../.codex/tmp/rice-v2/screen-water-cave/fast_screen_summary.json) · [邻坡复测](../../../.codex/tmp/rice-v2/screen-stage-water/fast_screen_summary.json) |
-| 移除或缩短前两带交错 | 去掉交错慢 `1.812` 秒，只留第一带慢 `1.251` 秒，改变列起点或折返也未过快筛 | 清完本带再播下带延长了开局等熟，收完一格就深挖的流水让坍塌追上近旁植株 | [交错筛选](../../../.codex/tmp/rice-v2/screen-guard/fast_screen_summary.json) · [移位筛选](../../../.codex/tmp/rice-v2/screen-motion/fast_screen_summary.json) · [流水筛选](../../../.codex/tmp/rice-v2/screen-rolling/fast_screen_summary.json) |
-| 1t忙轮询成熟 | 旧代表触语句预算 | 无效查询密度过高，使用有界等待仍保留实际成熟确认 | [20261106_rejected_first_wait.py](history/20261106_rejected_first_wait.py) |
+| Final-band floor of only 3 rows, or reserving 2 rows directly before first-crop harvest | The 3-row variant harvested `1,999,360` rice on seed 69, falling 5 plants short and opening an extra band at `108.717`s. The 7-row variant finished the same seed in `104.386`s. The 2-row-margin variant took `108.439`s on seed 3 | When column arrival spread is large, slow columns underestimate replant needs. The 7-row floor bounds this bias | [3-row stress test](../../../.codex/tmp/l1-rice-multi/r3/first/stress100.json) · [7-row retest](../../../.codex/tmp/l1-rice-multi/r3/fixed69.json) · [2-row margin](../../../.codex/tmp/l1-rice-multi/r3/quota/fast_screen_summary.json) |
+| Watering the first two rows during B0 first planting, or watering rows 5–14 first during replanting | Slower than `6e1f964` by `0.219`s and `0.588`s on 2 seeds respectively; restricting repeat watering on the first two rows was still `0.193`s slower | On full-run timing, water available at first planting is insufficient to cover all 32 columns | [First band & polling](../../../.codex/tmp/l1-rice-multi/r3/early/fast_screen_summary.json) |
+| Raising B2 first-planting threshold to 0.30 from row 24 onward, or raising B3 replant to 0.30 from row 19 onward and the last three rows to 0.46 | Slower than `6e1f964` by `0.501`s and `5.623`s on 2 seeds respectively | On seed 1 of the previous version, the last four rows of B2 first planting had only ~11 tanks left on average; the 207 tanks at the end of B2 include water generated later | [Watering screen](../../../.codex/tmp/l1-rice-multi/r3/water/fast_screen_summary.json) · [Per-row ledger](../../../.codex/tmp/l1-rice-multi/r2/formal_ledger.json) |
+| Shortening polling, staggered shaft exit in the first band, or order-preserving foldback on the third transition | On 2 seeds, `range(4)` and `range(6)` polling were `0.401`s and `0.207`s slower, staggered shaft exit was `0.365`s slower, and the fastest order-preserving foldback combo was `0.145`s slower | Kept plant-presence checks, original shaft depths, and three full-loop interleaves. After an adjacent column's deep dig causes a cave-in, polling maturity alone in place waits forever | [Polling & shaft exit](../../../.codex/tmp/l1-rice-multi/r3/early/fast_screen_summary.json) · [Foldback & guardrails](../../../.codex/tmp/l1-rice-multi/r3/fold/fast_screen_summary.json) |
+| Dual-column 16+16 staggered layering | 2-seed single-column mean `104.219`s. Cutting in at B4, B5, and B6 took `122.390`s, `118.055`s, and `114.058`s respectively, all stopped at 2 seeds | Paired drones offset by 16 rows following A1, A2, B1, A3, B2, B3, prioritizing column A watering before B5/B6 cut-in. The last replanted plant in the trailing column is revisited in ~`1.054`s, whereas a slow fully watered plant needs `1.440`s. The final band reverts to per-column replanting | [Dual-column pairing](../../../.codex/tmp/l1-rice-multi/r2/dual_pairs.json) · [Window estimate](../../../.codex/tmp/l1-rice-multi/r2/pair_l1.json) |
+| Proactive watering on rows 14–15 or 13–15 during B0 replanting; prioritizing the first half of the column in B1 | B0 variants were `0.209`s and `0.436`s slower on 2 seeds. Stacking the B1 adjustment was `0.148`s slower on 6 seeds | Water remaining at the end of B0 includes water generated after replanting. Concentrated early water use crowds out subsequent dry tiles | [First-band fast screen](../../../.codex/tmp/l1-rice-multi/r2/water/fast_screen_summary.json) · [Combined recheck](../../../.codex/tmp/l1-rice-multi/r2/turn/fast_screen_summary.json) |
+| Removing B2 interleaving and watering the last four rows, or switching to reverse short foldback | On 6 seeds, `0.322`s and `0.147`s slower respectively than standard interleaving with the same watering | Walking backward hits the most recently replanted rice first. Short foldbacks on B0 and B1 also failed to beat full-loop versions with the same watering | [Cut interleaving](../../../.codex/tmp/l1-rice-multi/r2/cut/fast_screen_summary.json) · [Foldback](../../../.codex/tmp/l1-rice-multi/r2/route/fast_screen_summary.json) |
+| Far-shaft-first spawning, reducing plant checks in polling, or stopping replanting plant-by-plant by global rice count | Far-shaft-first was `0.019`s slower on 6 seeds; reducing checks was `0.298`s slower on 2 seeds. Dynamic replanting with a 48-plant margin was `0.013`s slower on 6 seeds | Each compared against its respective pre-change candidate. Adjacent deep digs clear unharvested rice, so plant-presence checks while waiting for maturity must be kept. Starting partial B1 watering 1 second earlier triggered final-band water-shortage warnings on seed 3 | [Spawn tree](../../../.codex/tmp/l1-rice-multi/r2/turn/fast_screen_summary.json) · [Polling](../../../.codex/tmp/l1-rice-multi/r2/tail/fast_screen_summary.json) · [Water shortage](../../../.codex/tmp/l1-rice-multi/r2/trim/fast_screen_summary.json) |
+| Replanting only 10 rows in B0, or splitting skipped rows across B0 and B1 | `7.065`s and `6.653`s slower on 2 seeds respectively | Opening shafts in place after finishing the first band did not save enough turnaround time to offset subsequent waiting and final-band replanting | [First-band shift](../../../.codex/tmp/l1-rice-multi/astra_s1/fast_screen_summary.json) |
+| 8-drone shared shaft, adjacent 1-layer slope tilling, or late-game 24+8 staggered layering | `0.590`s, `0.409`s, and `7.328`s slower on 2 seeds respectively | 8-drone fan-out has longer travel distance. Adjacent-slope coordination adds queries and waiting. Staggered layering actually walks 97 steps per band and involves cross-group handoffs | [Shared shaft & tilling](../../../.codex/tmp/l1-rice-multi/astra_tech/fast_screen_summary.json) · [Staggered layering](../../../.codex/tmp/l1-rice-multi/astra_tiles/fast_screen_summary.json) |
+| Early concentrated watering in B0, watering B2 tail rows, or fixed final-band replant quota | None sped up on 2 seeds. Watering B2 tail rows was `0.977`s slower | B2 interleaving saved `0.135`s on 6 seeds, whereas extending it to B3 was `0.286`s slower on 2 seeds | [Per-band fast screen](../../../.codex/tmp/l1-rice-multi/astra_bands/fast_screen_summary.json) · [B3 recheck](../../../.codex/tmp/l1-rice-multi/astra_last/fast_screen_summary.json) |
+| Unified water-drawing threshold, forced waiting for slow columns, or fertilizing tail rows | Unified threshold hit two inventory shortages on seed 2. Waiting for slow columns was `0.485–1.723`s slower; fertilizing was `0.142–0.182`s slower | Kept 8-tier water drawing and verifying both maturity and plant presence before harvesting | [Watering](../../../.codex/tmp/l1-rice-multi/astra_rank/fast_screen_summary.json) · [Wait for slow columns](../../../.codex/tmp/l1-rice-multi/astra_sync/fast_screen_summary.json) · [Fertilizing](../../../.codex/tmp/l1-rice-multi/astra_coverage/fast_screen_summary.json) |
+| Legacy per-column ring-revisit representative | First seed 177.702092s vs. 172.585519s at the time | This representative only used the first band, and frequent revisits broke same-band two-layer growth overlap; does not rule out deeper Clay bands | [20261107_rejected_efficiency_ring.py](history/20261107_rejected_efficiency_ring.py) |
+| Single crop per band for all drones, plus testing digging one extra layer every other tile | Both variants hit the 150 game-second cap on seed 1 and aborted early in Stage 1 | Each band requires crossing ~16 layers to open a new field; after losing an entire crop's yield, digging fewer dry terraces cannot make up the time | [Single-crop screen](../../../.codex/tmp/rice-v2/screen-ladder/fast_screen_summary.json) |
+| Raising water cap by band, or allocating per-column watering quotas | Tiered-cap variant was `7.062–14.594`s slower in Stage 1. Closest independent-quota result was still `1.110`s slower than baseline | One tank per tile across 32×32 already takes 1,024 tanks; early water supply cannot cover the whole field. Reserving water promptly for immature dry tiles is more effective | [Tiered watering](../../../.codex/tmp/rice-v2/screen-ladder/fast_screen_summary.json) · [Per-column quota](../../../.codex/tmp/rice-v2/screen-quota-block/fast_screen_summary.json) |
+| Tilling dry terrace down-slope and waiting for adjacent dig to trigger cave-in | Tilling fast screen was `0.724–1.495`s slower | Tilling turns terrace into cave-in-prone soil, but requires waiting for the scheduled adjacent dig to occur. Slope checks, waiting, and backtracking in candidates outweighed the dig savings | [Adjacent-slope initial screen](../../../.codex/tmp/rice-v2/screen-water-cave/fast_screen_summary.json) · [Adjacent-slope retest](../../../.codex/tmp/rice-v2/screen-stage-water/fast_screen_summary.json) |
+| Removing or shortening interleaving on the first two bands | Removing interleaving was `1.812`s slower; keeping only the first band was `1.251`s slower; changing column start positions or foldbacks also failed fast screening | Clearing the current band before planting the next lengthens early maturity waits; streaming deep digs immediately after each tile harvest lets cave-ins catch nearby plants | [Interleaving screen](../../../.codex/tmp/rice-v2/screen-guard/fast_screen_summary.json) · [Offset screen](../../../.codex/tmp/rice-v2/screen-motion/fast_screen_summary.json) · [Streaming screen](../../../.codex/tmp/rice-v2/screen-rolling/fast_screen_summary.json) |
+| 1t busy-polling for maturity | Old representative hit statement budget | Excessive wasted query density; bounded waits still retain actual maturity confirmation | [20261106_rejected_first_wait.py](history/20261106_rejected_first_wait.py) |
 
-## 历史正式版本演进
+## Historical Official Versions
 
-下表按首次提交日期排列，归档包含当时源码。完整轮注释保留原口径；仅有文件名时间而未注明类别的早期记录写为“版本注记”，不当作本机正式成绩。
+The table below is ordered by first commit date, and archives include the source code from that time. Full-run comments preserve their original reporting basis; early records with only a filename timestamp and no category specified are labeled "version note" and are not treated as formal local results.
 
-| 日期 | 成绩（实机／模拟／版本注记） | 核心改动 | 归档代码 |
+| Date | Result (Live / Sim / Version Note) | Key Changes | Archived Code |
 | --- | --- | --- | --- |
-| 2026-11-06 | 未取得（地下稻米首版，尚无官方完整统计）。 | 新增稻米单双机分列采集策略与验证记录 | [20261106_v01_c3db5616.py](history/20261106_v01_c3db5616.py) |
-| 2026-11-06 | 172.606秒（构建26462009，42轮官方完整统计；请求344）。 | 稻米上下层流水并记录完整实机改善 | [20261106_v02_2m52.606s_325dced2.py](history/20261106_v02_2m52.606s_325dced2.py) |
-| 2026-11-16 | 实机 `1:49.951`（66 轮，请求 `534`），120 轮历史模拟均值 `1:49.998`。 | `5f34716` 沿同片田下探、交错头两带并按缺口补种。版本的历史三种子对照从 `111.758` 降到 `109.905` 秒。`b4a0f91` 只更新了生成来源路径。 | [20261116_v03_1m49.951s_5f34716.py](history/20261116_v03_1m49.951s_5f34716.py) |
-| 2026-12-13 | 本地随机 30 轮 `1:49.930`，固定 24 轮 `1:49.920`。 | `c7783cb` 以整行库存为浇水门槛，前两带先收 18 行再提前播 6 行。 | [20261213_v04_1m49.930s_c7783cb.py](history/20261213_v04_1m49.930s_c7783cb.py) |
-| 2026-12-14 | 本地随机 30 轮 `1:46.013`，固定 24 轮 `1:46.041`。 | `f466c30` 采用四机共井、八档取水、前三次交错换带和提前开挖深度限制。 | [20261214_v05_1m46.013s_f466c30.py](history/20261214_v05_1m46.013s_f466c30.py) |
-| 2026-12-14 | 实机 `1:44.479`（69 轮，请求 `642`，Steam #2），本地随机 30 轮 `1:44.390`，固定 24 轮 `1:44.396`。 | `6e1f964` 按回访时间分段补水，末带首播只浇前十行，首割前估算复种量并留三行。 | [20261214_v06_1m44.390s_6e1f964.py](history/20261214_v06_1m44.390s_6e1f964.py) |
+| 2026-11-06 | Not obtained (first underground rice version, no official full statistics yet). | Added single- and multi-drone per-column rice harvesting strategies and validation records | [20261106_v01_c3db5616.py](history/20261106_v01_c3db5616.py) |
+| 2026-11-06 | 172.606s (build 26462009, 42-run official full statistics; request 344). | Upper/lower-layer rice pipelining with recorded full live-game improvement | [20261106_v02_2m52.606s_325dced2.py](history/20261106_v02_2m52.606s_325dced2.py) |
+| 2026-11-16 | Live `1:49.951` (66 runs, request `534`), historical 120-run sim mean `1:49.998`. | `5f34716` probed deeper along the same field, interleaved the first two bands, and replanted by deficit. Historical 3-seed comparison dropped from `111.758` to `109.905` seconds. `b4a0f91` only updated the generation source path. | [20261116_v03_1m49.951s_5f34716.py](history/20261116_v03_1m49.951s_5f34716.py) |
+| 2026-12-13 | Local random 30 runs `1:49.930`, fixed 24 runs `1:49.920`. | `c7783cb` used full-row inventory as the watering threshold, harvesting 18 rows then pre-planting 6 rows on the first two bands. | [20261213_v04_1m49.930s_c7783cb.py](history/20261213_v04_1m49.930s_c7783cb.py) |
+| 2026-12-14 | Local random 30 runs `1:46.013`, fixed 24 runs `1:46.041`. | `f466c30` introduced 4-drone shared shafts, 8-tier water drawing, first three interleaved band transitions, and pre-digging depth caps. | [20261214_v05_1m46.013s_f466c30.py](history/20261214_v05_1m46.013s_f466c30.py) |
+| 2026-12-14 | Live `1:44.479` (69 runs, request `642`, Steam #2), local random 30 runs `1:44.390`, fixed 24 runs `1:44.396`. | `6e1f964` segmented watering by revisit time, watered only the first 10 rows on final-band first planting, and estimated replant count before first harvest with a 3-row reserve. | [20261214_v06_1m44.390s_6e1f964.py](history/20261214_v06_1m44.390s_6e1f964.py) |
 
-## 下一步优化方向
+## Next Optimization Directions
 
-[正式版种子 1](../../../.codex/tmp/l1-rice-multi/r3/formal_ledger.json) 用时 `103.821` 秒，带热点和动作轨迹的模拟墙钟为 `6.05` 秒。下表的结束时刻取全场该带最后一次收获，末带取终点。交错时各带时间重叠，所以按 32 台机均摊每带工时。等熟从首次判定未熟算到收获，扣除期间的浇水动作。
+[Official release seed 1](../../../.codex/tmp/l1-rice-multi/r3/formal_ledger.json) took `103.821` seconds, with a simulation wall clock of `6.05` seconds including hot-spots and action tracing. End times in the table below reflect the last harvest of each band across the entire field, and the finish time for the final band. Because bands overlap during interleaving, per-band work time is amortized across 32 drones. Maturity wait is measured from the first immature check until harvest, excluding watering actions in between.
 
-| 带 | 结束时刻（秒） | 均摊工时（秒） | 首茬等熟（秒） | 第二茬等熟（秒） | 挖掘次数 | 收获株数 | 末余水（桶） |
+| Band | End Time (s) | Amortized Work Time (s) | First-Crop Maturity Wait (s) | Second-Crop Maturity Wait (s) | Dig Count | Harvested Plants | Ending Water (tanks) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | B0 | 19.738 | 17.981 | 2.727 | 2.213 | 2,208 | 2,048 | 87 |
 | B1 | 36.892 | 16.497 | 1.775 | 1.590 | 2,096 | 2,043 | 26 |
@@ -94,6 +96,6 @@
 | B6 | 96.797 | 11.834 | 0.008 | 0.083 | 2,117 | 2,048 | 77 |
 | B7 | 103.821 | 7.767 | 0.010 | 0.035 | 1,343 | 1,295 | 62 |
 
-与[上版同种子](../../../.codex/tmp/l1-rice-multi/r2/formal_ledger.json) 相比，B6 第二茬第 26–28 行合计等待从 `0.121` 降到 `0.027` 秒。末带多播的株数从 42 降到 28，最终实收 2,000,000 米。B0、B1 合计等熟 `8.305` 秒，占总等待 `10.009` 秒的 83%。下一步可按各列进入 B2 的时间分组，核对首带交错时的失株和干田分布，优先缩小慢列到达末带的时差。
+Compared with the [previous version on the same seed](../../../.codex/tmp/l1-rice-multi/r2/formal_ledger.json), total second-crop wait on rows 26–28 of B6 dropped from `0.121` to `0.027` seconds. Excess plants planted in the final band dropped from 42 to 28, yielding exactly 2,000,000 rice. B0 and B1 combined account for `8.305` seconds of maturity wait—83% of the `10.009` seconds total wait. Next steps can group columns by their B2 entry time, inspect lost plants and dry-tile distribution during first-band interleaving, and prioritize narrowing the arrival time spread of slow columns reaching the final band.
 
-按单列版各格最后一次水位读数、补水量和预期蒸发重建，[偶数列在 B4、B5 末的平均水位](../../../.codex/tmp/l1-rice-multi/r2/levels.json) 约为 `0.333`、`0.365`。按 16 行错层逐行回访窗口估算，仅让偶数列首茬覆盖慢株就要额外补 `806`、`734` 桶水。新路线须延长后列第二茬的回访窗口，并降低前列集中用水量。
+Reconstructed from each tile's last water-level reading, added water, and expected evaporation in the single-column version, the [mean water levels of even columns at the end of B4 and B5](../../../.codex/tmp/l1-rice-multi/r2/levels.json) are approximately `0.333` and `0.365`. Based on per-row revisit windows for 16-row staggered layering, merely covering slow plants in the first crop of even columns would require an extra `806` and `734` tanks of water. Any new routing must lengthen the second-crop revisit window of trailing columns while reducing concentrated water usage in leading columns.

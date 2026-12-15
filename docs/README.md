@@ -1,18 +1,20 @@
-# 项目文档
+# Project Documentation
 
-`docs/`根目录仅保留以下六份核心文档。新增结论先更新所属文档，不新增日期、阶段或单次验证报告。
+English | [简体中文](README.zh-CN.md)
 
-| 文档 | 内容 |
+Only the six core documents below live in the `docs/` root directory. Record new findings in the appropriate document rather than creating dated, milestone, or single-run verification reports.
+
+| Document | Contents |
 | --- | --- |
-| [README.md](README.md) | 阅读入口与文档归属 |
-| [architecture.md](architecture.md) | 模块职责、脚本分类、数据流和目录边界 |
-| [script-validation.md](script-validation.md) | 游戏语法、本地正确性与效率、存档替换要求 |
-| [script-rate-validation.md](script-rate-validation.md) | 功能算法、速率口径、已采用／未采用结论及成就条件 |
-| [block-mining.md](block-mining.md) | 深钻、爆破掉落、建材窗口和铁／石英勘探机制 |
-| [wsl-file-read.md](wsl-file-read.md) | Windows挂载盘短读、64KB边界和整文件完整性检查 |
+| [README.md](README.md) | Reading entry point and document ownership |
+| [architecture.md](architecture.md) | Module responsibilities, script classification, data flow, and directory boundaries |
+| [script-validation.md](script-validation.md) | Game syntax, local correctness and efficiency checks, and save-replacement requirements |
+| [script-rate-validation.md](script-rate-validation.md) | Resource-farming algorithms, rate methodology, adopted/rejected findings, and achievement conditions |
+| [block-mining.md](block-mining.md) | Deep drilling, explosive drops, block-mining windows, and Iron/Quartz prospecting mechanics |
+| [wsl-file-read.md](wsl-file-read.md) | Short reads on Windows-mounted drives, 64KB boundaries, and full-file integrity checks |
 
-[leaderboard/](../leaderboard/README.md)保存30份单榜四节文档、解释器费用、GitHub／B站来源研究，以及进度MD／研究JSON。状态统一为六列：排行榜、实机、模拟、#1、#3、#10；各公开名次时间后附实机与模拟较快值相对该名次的差距百分比，具体策略与下一步归各单榜文档。当前总表见[排行榜进度](../leaderboard/leaderboard_progress.md)，来源日期及账号查询状态见[公开快照](../leaderboard/status_snapshot.md)。
+[leaderboard/](../leaderboard/README.md) holds the 30 four-section per-board documents, interpreter cost notes, GitHub/Bilibili source research, progress Markdown, and research JSON. Status tables uniformly use six columns: Leaderboard, Live, Sim, `#1`, `#3`, and `#10`. Each public rank time is followed by the percentage gap of the faster of Live vs. Sim relative to that rank; concrete strategies and next steps belong in each individual board document. See [Leaderboard Progress](../leaderboard/leaderboard_progress.md) for the current summary table and [Public Snapshot](../leaderboard/status_snapshot.md) for source dates and account lookup status.
 
-当前实现归[leaderboard/scripts](../leaderboard/scripts/README.md)，历史和淘汰代码归[按榜研究与历史](../leaderboard/research/)，每榜文档记录原因并链接源码；`history_manifest.json`提供原实验路径及Git提交映射。公开缓存和快照位于 `leaderboard/`。
+Active implementations live in [leaderboard/scripts](../leaderboard/scripts/README.md), while historical and retired code lives in [per-board research and history](../leaderboard/research/). Each board document explains rejection reasons and links to source code; `history_manifest.json` maps original experiment paths and Git commits. Public caches and snapshots live under `leaderboard/`.
 
-运行说明就近归[功能脚本](../resource_farming/README.md)、[成就脚本](../achievement/README.md)、[模拟器](../local_simulator/README.md)、[游戏控制](../game_mcp/README.md)和[模组](../game_mcp/mod/README.md)。原始日志、冻结报告与进行中草稿留`.codex/`；正式文档保留可复用结论和核心数值，不依赖临时文件才能理解。
+Usage instructions live alongside their modules in [resource farming scripts](../resource_farming/README.md), [achievement scripts](../achievement/README.md), [simulator](../local_simulator/README.md), [game control](../game_mcp/README.md), and [mod](../game_mcp/mod/README.md). Raw logs, frozen reports, and in-progress drafts stay in `.codex/`; formal docs retain reusable conclusions and core numbers so they can be understood without relying on temporary files.
