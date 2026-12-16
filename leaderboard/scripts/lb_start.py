@@ -86,8 +86,8 @@ from __builtins__ import *
 # 榜单：#1 5:37.567（+0.0%） | #3 6:24.764（-12.3%） | #10 11:16.908（-50.1%）
 
 # leaderboard_run(Leaderboards.Ores, "lb_ores", 10000)
-# 目标：num_items(Items.Quartz) >= 20_000 | 我方：实机 1:16.711（#3） / 模拟 1:16.588
-# 榜单：#1 1:13.784（+3.8%） | #3 1:16.711（-0.2%） | #10 2:40.858（-52.4%）
+# 目标：num_items(Items.Quartz) >= 20_000 | 我方：实机 1:16.711（#3） / 模拟 1:08.855
+# 榜单：#1 1:13.784（-6.7%） | #3 1:16.711（-10.2%） | #10 2:40.858（-57.2%）
 
 # leaderboard_run(Leaderboards.Mushrooms_Single, "lb_mushrooms_single", 10000)
 # 目标：num_items(Items.Mushroom) >= 30_000 | 我方：实机 4:53.783（#3） / 模拟 4:12.943
