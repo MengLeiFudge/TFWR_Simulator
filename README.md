@@ -66,7 +66,7 @@ To focus compute and effort on genuine structural speedups, optimization follows
    ```
 
 4. **L3 Formal local acceptance + codegen verification**:
-   - Use paired fixed seeds (plus independent holdout seed blocks for high-variance boards) as the primary speedup criterion, accompanied by fixed-run / wall-capped `game_leaderboard_random` sampling via `session.py` (30–100 runs for fast boards, 12–20 for slow boards, wall cap 60–120s, 0 failures / 0 warnings) for an unbiased mean. Add large-sample stress tests when removing safety checks.
+   - Use paired fixed seeds (plus independent holdout seed blocks for high-variance boards) as the primary speedup criterion, accompanied by fixed-run / wall-capped `game_leaderboard_random` sampling via `session.py` (30–100 runs for fast boards, 12–20 for slow boards, wall cap 60–120s, 0 failures) for an unbiased mean. Harmless intentional action-refusal warnings (e.g. `while not plant(Rice): dig()`) are not errors and do not block acceptance as long as runs have 0 failures, 0 dropped output, and no unexpected warnings. Add large-sample stress tests when removing safety checks.
    - For code-generated scripts (such as `lb_hay_single`), regenerate from the template/recipe and verify fingerprints before committing:
 
    ```bash
