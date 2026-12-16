@@ -1,498 +1,448 @@
 from __builtins__ import *
-# 完整轮时间：本生成版本尚无完整实机成绩（原版 C# 游戏随机 60 轮均值 2:17.513）。
+# 完整轮时间：本生成版本尚无完整实机成绩（原版 C# 游戏随机 60 轮均值 2:17.389）。
 # 生成自：leaderboard/research/lb_rice_single/rice_single_gen.py
 # 生成配置：leaderboard/research/lb_rice_single/lb_rice_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
 
 
 def lb_rice_single():
-    Clay = Grounds.Clay
     Rice = Entities.Rice
     Water = Items.Water
-    while get_ground_type() != Clay:
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(West)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(West)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 4)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
@@ -746,488 +696,439 @@ def lb_rice_single():
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
-    _band_plain(Clay, Rice)
-    _band_plain(Clay, Rice)
+    _band_plain(Rice)
+    _band_plain(Rice)
     clear()
-    while get_ground_type() != Clay:
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(West)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(West)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
@@ -1481,474 +1382,425 @@ def lb_rice_single():
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
-    _band_plain(Clay, Rice)
+    _band_plain(Rice)
     clear()
-    while get_ground_type() != Clay:
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(West)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(West)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
@@ -2190,622 +2042,568 @@ def lb_rice_single():
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     clear()
-    while get_ground_type() != Clay:
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     use_item(Water, 3)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
 
 
-def _band_plain(Clay, Rice):
+def _band_plain(Rice):
     clear()
-    while get_ground_type() != Clay:
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(West)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(West)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(North)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(East)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
-    while get_ground_type() != Clay:
+    while not plant(Rice):
         dig()
-    plant(Rice)
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
     while not can_harvest():
-        pass
+        continue
     harvest()
     dig()
     plant(Rice)
@@ -3059,51 +2857,51 @@ def _band_plain(Clay, Rice):
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(East)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
     move(South)
     while not can_harvest():
-        pass
+        continue
     harvest()
 
 

@@ -80,9 +80,12 @@ def _emit_band(lines, indent, water_b0=False, a_retop_count=0, skip_b2_tail=0,
         if idx > 0:
             _emit_moves(lines, indent, cur, pt)
             cur = pt
-        lines.append(f"{indent}while get_ground_type() != Clay:")
+        else:
+            # First Clay chunk begins at z <= -16, so 15 blind digs at (0,0) never overshoot.
+            for _ in range(15):
+                lines.append(f"{indent}dig()")
+        lines.append(f"{indent}while not plant(Rice):")
         lines.append(f"{indent}    dig()")
-        lines.append(f"{indent}plant(Rice)")
         if water_b0:
             lines.append(f"{indent}use_item(Water, 4)")
         elif idx < a_retop_count:
@@ -96,7 +99,7 @@ def _emit_band(lines, indent, water_b0=False, a_retop_count=0, skip_b2_tail=0,
             cur = pt
         if check_all_a2 or idx < 16:
             lines.append(f"{indent}while not can_harvest():")
-            lines.append(f"{indent}    pass")
+            lines.append(f"{indent}    continue")
         lines.append(f"{indent}harvest()")
         lines.append(f"{indent}dig()")
         lines.append(f"{indent}plant(Rice)")
@@ -107,9 +110,8 @@ def _emit_band(lines, indent, water_b0=False, a_retop_count=0, skip_b2_tail=0,
         if idx > 0:
             _emit_moves(lines, indent, cur, pt)
             cur = pt
-        lines.append(f"{indent}while get_ground_type() != Clay:")
+        lines.append(f"{indent}while not plant(Rice):")
         lines.append(f"{indent}    dig()")
-        lines.append(f"{indent}plant(Rice)")
         if water_b0:
             lines.append(f"{indent}use_item(Water, 4)")
     # B2: harvest L1 + dig + plant L2 (Band 5 skips last skip_b2_tail tiles)
@@ -122,7 +124,7 @@ def _emit_band(lines, indent, water_b0=False, a_retop_count=0, skip_b2_tail=0,
             cur = pt
         if idx < b2_check_head:
             lines.append(f"{indent}while not can_harvest():")
-            lines.append(f"{indent}    pass")
+            lines.append(f"{indent}    continue")
         lines.append(f"{indent}harvest()")
         if idx < b2_limit:
             lines.append(f"{indent}dig()")
@@ -145,7 +147,7 @@ def _emit_band(lines, indent, water_b0=False, a_retop_count=0, skip_b2_tail=0,
             cur = pt
         if idx >= b3_check_from:
             lines.append(f"{indent}while not can_harvest():")
-            lines.append(f"{indent}    pass")
+            lines.append(f"{indent}    continue")
         lines.append(f"{indent}harvest()")
 
 
@@ -165,7 +167,6 @@ def generate(params, template=None):
         "",
         "",
         "def lb_rice_single():",
-        "    Clay = Grounds.Clay",
         "    Rice = Entities.Rice",
         "    Water = Items.Water",
     ]
@@ -173,14 +174,14 @@ def generate(params, template=None):
     _emit_band(lines, "    ", water_b0=True, check_all_a2=check_all_a2,
                b2_check_head=b2_check_head, b3_check_from=b3_check_from)
     # Bands 1 & 2: identical clean bands after clear().
-    lines.append("    _band_plain(Clay, Rice)")
-    lines.append("    _band_plain(Clay, Rice)")
+    lines.append("    _band_plain(Rice)")
+    lines.append("    _band_plain(Rice)")
     # Band 3: re-top A[0..rt_b3_count-1] to keep A1->A2 zero-wait through Band 5 & Band 6.
     lines.append("    clear()")
     _emit_band(lines, "    ", a_retop_count=rt_b3_count, check_all_a2=check_all_a2,
                b2_check_head=b2_check_head, b3_check_from=b3_check_from)
     # Band 4: identical clean band after clear().
-    lines.append("    _band_plain(Clay, Rice)")
+    lines.append("    _band_plain(Rice)")
     # Band 5: skip last 6 tiles of B2/B3 (122 crops) -> Band 6 runs exact 20-tile A20 (782 total).
     lines.append("    clear()")
     _emit_band(lines, "    ", skip_b2_tail=6, check_all_a2=check_all_a2,
@@ -192,9 +193,11 @@ def generate(params, template=None):
         if idx > 0:
             _emit_moves(lines, "    ", cur, pt)
             cur = pt
-        lines.append("    while get_ground_type() != Clay:")
+        else:
+            for _ in range(15):
+                lines.append("    dig()")
+        lines.append("    while not plant(Rice):")
         lines.append("        dig()")
-        lines.append("    plant(Rice)")
         if idx >= b6_water_from:
             lines.append("    use_item(Water, 3)")
     _emit_moves(lines, "    ", cur, A20[0])
@@ -204,14 +207,14 @@ def generate(params, template=None):
             _emit_moves(lines, "    ", cur, pt)
             cur = pt
         lines.append("    while not can_harvest():")
-        lines.append("        pass")
+        lines.append("        continue")
         lines.append("    harvest()")
 
     # Shared helper for Bands 1, 2, 4 (saves ~1,400 lines with <1ms total call cost).
     lines.extend([
         "",
         "",
-        "def _band_plain(Clay, Rice):",
+        "def _band_plain(Rice):",
         "    clear()",
     ])
     _emit_band(lines, "    ", check_all_a2=check_all_a2,

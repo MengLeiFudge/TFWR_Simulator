@@ -171,8 +171,8 @@
     },
     "lb_rice_single": {
       "label": "稻米·单机",
-      "simulation_seconds": 137.513097966,
-      "simulation_basis": "2026-12-14 游戏随机固定抽样 60 轮，累计 8250.8 游戏秒，60/60 达标、0 警告。均值 137.513098，SD 0.354974，SE 0.045827，95% 区间半宽 0.091699 游戏秒（范围 136.887–138.253），墙钟 1.51 秒，并行 20。报告 .codex/tmp/l1-rice-single/l3_cand_rand60.json。24 固定 seed（1..24）配对均差 -11.0353s（24/24 更快，95% t-CI [-11.4772, -10.5933]）；100-seed 零掉产压测 100/100 严格产出 100,096 Rice（均值 137.560s）。核心改动：Torus-20 环面零跨越错层双环（A20 第二层开挖免费清 B44 覆土）+ 每带 clear() 保留水位零 Rock + 末带 20 格闭环复用。",
+      "simulation_seconds": 137.38877900699998,
+      "simulation_basis": "2026-12-16 游戏随机固定抽样 60 轮，累计 8243.3 游戏秒，60/60 达标、0 失败、0 丢输出（仅含预期 warning_cant_plant_on_ground 试种探测提示）。均值 137.388961，SD 0.337451，SE 0.043565，95% 区间半宽 0.087173 游戏秒（范围 136.686–138.199），墙钟 1.52 秒，并行 20。报告 .codex/tmp/rice_single_micro/l3_rand60.json。24 固定 seed（1..24）配对均差 -0.2764s（21/24 更快，95% t-CI [-0.3691, -0.1838]）；100-seed 零掉产压测 100/100 严格产出 100,096 Rice（均值 137.319s）。核心改动：将 276 处挖土循环改为 while not plant(Rice): dig()、174 处等待改零费 continue、首格 clear() 后连挖 15 次。",
       "evidence": "lb_rice_single.md"
     },
     "lb_fastest_underground_reset": {

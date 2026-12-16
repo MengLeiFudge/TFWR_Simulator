@@ -7,7 +7,7 @@
     "check_all_a2": true,
     "b2_check_head": 8,
     "b3_check_from": 32,
-    "time": "本生成版本尚无完整实机成绩（原版 C# 游戏随机 60 轮均值 2:17.513）。"
+    "time": "本生成版本尚无完整实机成绩（原版 C# 游戏随机 60 轮均值 2:17.389）。"
   },
   "command": [
     "python3",
@@ -15,9 +15,9 @@
     "leaderboard/research/lb_rice_single/lb_rice_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "36559951a94fb77e9a972e21570ae5f228d7e0bb4400a077f603f4516fdf137a",
-    "params_sha256": "5913a8e62effc0673e23d3d621adde15080cbf8e6b0944739216ed68f7b9de13",
+    "generator_sha256": "09f5ece508201c73344e59222f04504708500a1f2124178ea0cc1139b9a87fa2",
+    "params_sha256": "b5a6da2e0ccb82f5a54756212cc2a5ee8e70e25c0c7bf75b0cc2e17cf0ebb76a",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "6fa110f4d25abbf5210c3f4da2a9ccdc7fdd025b2977827f6bf5e7c55c1c7dbc"
+    "output_sha256": "95a58e0498aea0cd7ad48f6ab438c402913c5f0f7f08c8d7bce673152f960354"
   }
 }
