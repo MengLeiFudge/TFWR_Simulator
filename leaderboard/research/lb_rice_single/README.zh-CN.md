@@ -4,7 +4,7 @@
 
 ## 当前策略与成绩
 
-当前脚本：[lb_rice_single.py](../../scripts/lb_rice_single.py)，由独立生成器 [rice_single_gen.py](rice_single_gen.py) 与配方 [lb_rice_single.codegen.json](lb_rice_single.codegen.json) 生成（入库前已通过 `generate.py --check` 与原版 `--syntax-only` 校验）。公开账号实机最高 **2:17.602（Steam #1）**，来自 2026-12-14 请求 `638` 的 53 轮完整统计均值（范围 `2:16.751–2:18.556`，墙钟 `5.9s`，刷新原榜首 `2:18.416` 达 `-0.814s`）。
+当前脚本：[lb_rice_single.py](../../scripts/lb_rice_single.py)，由独立生成器 [rice_single_gen.py](rice_single_gen.py) 与配方 [lb_rice_single.codegen.json](lb_rice_single.codegen.json) 生成（入库前已通过 `generate.py --check` 与原版 `--syntax-only` 校验）。公开账号实机最高 **2:17.441（Steam #1）**，来自 2026-12-16 请求 `647` 的 53 轮完整统计均值（范围 `2:16.854–2:18.424`，墙钟 `9.7s`，刷新前纪录 `2:17.602` 达 `-0.161s`，领先 `#2 = 2:18.416` 达 `-0.975s`）。
 
 新版原版 C# 游戏随机 60 轮完整抽样均值 **2:17.389（137.389s）**（累计 `8,243.34` 游戏秒，墙钟 `1.52s`，60/60 达标、0 失败、0 丢输出，仅含预期的 `warning_cant_plant_on_ground` 试种探测提示；`SD = 0.337s`，`SE = 0.0436s`，95% 区间 `137.389 ± 0.087s`，范围 `136.686–138.199s`）。榜单公开数据与 `#1/#3/#10` 差距见[进度总表](../../leaderboard_progress.md)。
 

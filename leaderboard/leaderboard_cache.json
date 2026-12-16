@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "app_id": 2060160,
-  "last_attempt_at": "2026-12-16T01:37:28.655952+00:00",
+  "last_attempt_at": "2026-12-16T07:32:04.828278+00:00",
   "boards": [
     {
       "script": "lb_cactus",
@@ -7591,28 +7591,28 @@
     {
       "script": "lb_rice_single",
       "source": "https://steamcommunity.com/stats/2060160/leaderboards/21444639/",
-      "retrieved_at": "2026-12-16T01:38:18.353242+00:00",
+      "retrieved_at": "2026-12-16T07:32:06.672442+00:00",
       "total_entries": 44,
       "entries": [
         {
           "rank": 1,
-          "time_ms": 137602
+          "time_ms": 137441
         },
         {
           "rank": 2,
-          "time_ms": 138416
+          "time_ms": 137639
         },
         {
           "rank": 3,
-          "time_ms": 139274
+          "time_ms": 138416
         },
         {
           "rank": 4,
-          "time_ms": 139829
+          "time_ms": 139274
         },
         {
           "rank": 5,
-          "time_ms": 141088
+          "time_ms": 139829
         },
         {
           "rank": 6,
@@ -7774,14 +7774,14 @@
       "limit": 100,
       "account": {
         "status": "listed",
-        "retrieved_at": "2026-12-16T01:38:18.353242+00:00",
+        "retrieved_at": "2026-12-16T07:32:06.672466+00:00",
         "rank": 1,
-        "time_ms": 137602,
+        "time_ms": 137441,
         "identity": "d800321ca8f75334de6e2b0a422deefdb4d5e6b6d78fcf48006ea192a2c7d33b",
         "refresh_error": null
       },
       "refresh_error": null,
-      "transport": "steamworks"
+      "transport": "steam_xml"
     },
     {
       "script": "lb_ores",

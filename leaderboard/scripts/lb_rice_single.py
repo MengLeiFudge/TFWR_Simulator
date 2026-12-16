@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：本生成版本尚无完整实机成绩（原版 C# 游戏随机 60 轮均值 2:17.389）。
+# 完整轮时间：2:17.441（Steam #1，2026-12-16 请求 647，53 轮完整统计均值，墙钟 9.7s；原版 C# 游戏随机 60 轮均值 2:17.389）。
 # 生成自：leaderboard/research/lb_rice_single/rice_single_gen.py
 # 生成配置：leaderboard/research/lb_rice_single/lb_rice_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
