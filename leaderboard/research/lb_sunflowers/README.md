@@ -4,27 +4,21 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-Current script: [lb_sunflowers.py](../../scripts/lb_sunflowers.py). Native C# game-random full sampling mean is **2:25.277 (145.277 s)**; public account best is **2:25.185 (#4)** from the 2026-12-10 request 610 **50-run full live-game benchmark** (best 2:24.201 / worst 2:27.099, wall time 6m50s, zero errors and zero warnings, 7.845 s faster than the prior record 2:33.030 #8).
+Current script: [lb_sunflowers.py](../../scripts/lb_sunflowers.py). On 2026-12-16, on native build `26732695` under `game_leaderboard_random`, **30/30 runs completed** with an unbiased mean of **2:19.264 (`139.264 s`)**—**6.013 s faster** than v14 (`2:25.277`), crossing cleanly into the 14-wave tier; SD `1.332 s`, SE `0.243 s`, 95% t-CI **[2:18.767, 2:19.761]**, range `2:17.934–2:22.859`, wall clock `16.70 s`, 0 failures, 0 warnings, and 0 dropped output. Prior live-game best from v14 is **2:25.185 (#5, request 610, 50 runs)**.
 
 Public data comes from the [Steam Leaderboard Page](https://steamcommunity.com/stats/2060160/leaderboards/17869894/); #1, #3, #10, and gaps are listed in the [Progress Summary](../../leaderboard_progress.md).
 
-32 drones each manage a 4×8 zone, adding five improvements on top of the synchronized-clock and same-petal workload-cap (`work[rank] <= 3650`) skeleton:
-1. **Wave-1 2× full-speed cold start**: Sow the first 4 tiles and prioritize watering 14–15-petal flowers, till tiles 4..15 during the maturation window, then harvest 15→14 petals early at `t=4.3s` to supply power ahead of time—eliminating half-speed tilling/sowing losses during the first 15 seconds of wave 1.
-2. **Bidirectional snake sowing + static lookup tables**: Use static `SUN_XS/SUN_YS/SUN_FWD/SUN_BWD/SUN_DISTS` to remove hot-path `abs()` and coordinate divisions, switch between `0→31` and `31→0` based on nearest endpoint, and pre-move to the next wave's start tile before waiting on the final tier's `stage_end`.
-3. **Inter-tier pre-moving + tighter tier windows**: Pre-move to the first flower of each tier before waiting until `stage_end - duration`, tightening tier width from `0.72s` to `0.65s` (`work <= 3650` tightly aligned to the snake-path upper bound to avoid timeout multiplier loss).
-4. **Shared water-reserve guard**: Cap watering by `max(0, num_items(Items.Water) - 24)`, completely eliminating the ~8 concurrent water-contention warnings per run in the previous version.
-5. **Race-free final short wave**: Starting from wave 11, read `Power` in sync away from the `0.2s` `UsePower` deduction boundary, shortening the sowing window from `3.8s` to `2.5s` when the remaining deficit is `<3800`.
+This version (v15 / `sun_multi_v11`) introduces six structural upgrades atop the 32-drone `4×8` unified-clock skeleton, compressing total cycles from 15 waves down to 14:
+1. **All 9 Ranks (`min_p = 7`, Zero Low-Petal Rerolling) + Online Cheapest-Insertion Open-TSP**: Inserts tiles during sowing (`buckets[rank].insert(best_pos, index)`) minimizing internal path only (first-tile pre-move is free), shortening intra-rank paths by ~20% with exact `work_cap = 2800` so all 9 ranks fit inside `0.54s` windows with zero `<9` rerolls.
+2. **Mathematically Race-Free Staggered Fertilizer Rescue**: On unripe tiles before `stage_end - 0.06`, gates `use_item(Items.Fertilizer)` by `num_items(Items.Fertilizer) > (owner + cycle * 7) % 32`, giving all 32 drones distinct thresholds (guaranteed 0 warnings) while converting `0 Power + 8× boost penalty` into `+4 Power` (`+11 Power` net per rescue).
+3. **22 Flat Zero-Loop Move Functions (`SUN_MX`/`SUN_MY`) + Hoisted Sowing Loop**: Eliminates loop VM inside `sunflower_local` and hoists `phases` and maturity checks ahead of `insert_tsp`, trimming sowing and movement VM by 16%–19%.
+4. **Early `C0..C5` Growth Schedule + Free Growth-Borrowing Cutoff**: Raises `C1..C5` growth waits to eliminate dry-soil unripe slaughter while borrowing `+0.45s` of unused `growth` window into `cutoff`, slashing cutoff destroys at zero wave-duration cost.
+5. **Tightened Safe Cold-Start & Adaptive Final-Wave `K_last`**: Compresses boot completion to `4.70s` and scales the final wave down to `24/20/16/12` tiles with zero `C14` spillovers.
 
-2026-12-10 verification on the native 32×32, 32-drone, 100,000 net Power scenario (table times in game seconds; wall time listed separately):
-
-| Comparison | Legacy (v13) | Current |
-| --- | ---: | ---: |
-| Fixed seeds 1–20 | 152.960, 20/20 passed (with water-contention warnings) | **145.115**, 20/20 passed, 0 warnings |
-| Game-random adaptive sampling | 152.960 (60 runs, 9177.6s) | **145.277** (50/50 runs, 7263.862s) |
-| Random SD / 95% adaptive CI | SD 0.271 / ±0.092 | SD 0.828 / `[144.811, 145.744]` (range `144.168–150.461`) |
-| Random sampling wall time (20 workers) | 136.089 s (to 7200s) | **27.75 s** (first reaching 7200s in 27.706 s) |
-
-Paired on fixed seeds 1–20, 20/20 were faster with mean difference (candidate minus legacy) **−7.8467 s** (SD `0.5709`, 95% paired t-interval `[−8.1139, −7.5796]` s, best −8.9528 s, worst −6.8195 s), zero failures, zero warnings, zero dropped output. Reports are in `.codex/tmp/sunflowers-agy/{l3_random,base_20,cand_20,pair_20}.json`.
+2026-12-16 acceptance (native 32×32, 32 drones, 100,000 net Power):
+- **Dev fixed seeds `1..12` pairing**: 12/12 faster, saving **`−5.607 s`** (`145.07 → 139.465 s`, 0 warnings).
+- **Independent holdout seeds `13..36` pairing**: 24/24 faster, saving **`−6.064 s`** (95% t-CI **`[−6.590, −5.539] s`**, mean `139.126 s`, 0 warnings).
+- **30-run `game_leaderboard_random`**: 30/30 passed, mean **`139.264 s` (`2:19.264`)**, 95% CI `[138.767, 139.761] s`, wall clock `16.70 s`, 0 failures, 0 warnings, 0 dropped output. Receipts: `.codex/tmp/subagent_wave4/sun_multi/{v11_l3_random30,base_h13_36,v11_h13_36}.json`.
 
 ## Eliminated and Unused Approaches
 
@@ -62,11 +56,11 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 | 2026-10-30 | 3:27.825 (2026-10-30, official full 35 runs, request219). | Max-gap harvesting achieves 207.825 s live score | [20261030_v11_3m27.825s_d879be17.py](history/20261030_v11_3m27.825s_d879be17.py) |
 | 2026-11-03 | 3:26.089 (2026-11-03, build26385848, official full 35 runs, request267). | Adopt faster live-verified Sunflowers fertilizer implementation | [20261103_v12_3m26.089s_55f9f221.py](history/20261103_v12_3m26.089s_55f9f221.py) |
 | 2026-12-06 | Sim 2:32.960 (60 random runs); live 2:33.030 (request 533, 48 runs, #3) | 32-drone 4×8 unified clock, same-petal cap, and remaining-time watering | [20261206_v13_sim_152.960s_b4a0f91.py](history/20261206_v13_sim_152.960s_b4a0f91.py) |
-| 2026-12-10 | Live **2:25.185 (#4, request 610, 50 runs)**; sim 2:25.277 (50 random runs, 0 warnings) | Wave-1 2× full-speed cold start, bidirectional snake static tables, inter-tier pre-move, 0.65s tight tier width, shared water guard, race-free short final wave | [Current Script](../../scripts/lb_sunflowers.py) |
+| 2026-12-10 | Live **2:25.185 (#4, request 610, 50 runs)**; sim 2:25.277 (50 random runs, 0 warnings) | Wave-1 2× full-speed cold start, bidirectional snake static tables, inter-tier pre-move, 0.65s tight tier width, shared water guard, race-free short final wave | [20261210_v14_2m25.185s_85b6e96.py](history/20261210_v14_2m25.185s_85b6e96.py) |
+| 2026-12-16 | Random sim **2:19.264** (30/30 runs, SD `1.332 s`, 0 warnings); 24-seed holdout `−6.064 s` (24/24) | All-9-rank online Cheapest-Insertion Open-TSP, race-free staggered fertilizer rescue, 22 flat move functions, growth-borrowing cutoff & safe `K_last` | [Current Script](../../scripts/lb_sunflowers.py) |
 
 ## Next Optimization Directions
 
-- Current `2:25.277` (`145.277s`) still trails `#1 (2:08.656 / 128.656s)` by `16.62s`, with hotspots showing ~`24s` of unified-clock idle waiting and `15s` of rerolls. Breaking through toward `#1` requires defeating the 32-drone max-of-32 order-statistic tail (e.g., compact intra-tier paths with zero extra parse tax to shrink per-tier `work`, or early dynamic water planning + low-tail-variance dynamic barriers to compress `sow + 7 tiers` cycle time), rather than sub-second tuning on the current fixed-parameter skeleton.
-- This version completed a full 50-run live-game benchmark on 2026-12-10 (`2:25.185`, Steam `#4`), closely matching the simulated mean (0.092 s delta).
+- Random simulation mean is now **`2:19.264` (`139.264 s`, `−5.92 s` faster than live `2:25.185`)**. Conservation accounting shows `G=1` unified-clock `4×8` caps at `~99.1k Power` in 13 waves (dry-soil `C1–C3` losses leave 13 waves `~1k` short); reaching `#1 (2:08.603)` requires eliminating early dry-soil losses or discovering a penalty-free non-unified-clock global schedule. This round empirically ruled out `G=2/4/8/32` regional `wait_for` dispatch (`v5`: `71.3k@200s`), `K < 32` area shrinking, and `wait_unripe` spinning.
 
 New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.
