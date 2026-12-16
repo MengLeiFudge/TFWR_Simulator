@@ -4,21 +4,19 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-The current script averages **0:36.538** in local random simulation. On 2026-12-13, request `634` completed 197 rounds in 11,951.834 s wall-clock with a live mean of **0:36.658 (Steam #6)**, beating the previous account record of **0:38.713** by 2.055 s. [Current Script](../../scripts/lb_maze.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+The current script uses a new **41t common-periodic-calendar zero-shared-memory protocol (`P10/G10/H10/F2`)**, averaging **0:29.432** across 30 vanilla C# `game_leaderboard_random` rounds (**-7.106 s / -19.4%** faster than the prior `0:36.538` build and already faster than public `#3 = 0:29.536`). The prior live record is **0:36.658 (Steam #6)** from request `634` on 2026-12-13; live refresh pending. [Current Script](../../scripts/lb_maze.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-**32×32 Pipelined Rebuilding and Stationary Treasure Collection**
+**41t Common-Periodic-Calendar Protocol (`P10/G10/H10/F2`)**
 
-- `HedgePlant.Harvest()` removes the entire maze immediately. Planters plant bushes on cleared grass, and spawners build a maze using 1,024 Weird Substance. Fresh treasures can be harvested immediately, and each maze is collected at most once.
-- 9 planter/spawner pairs and 9 miss-clearers harvest treasures in place. The pairs occupy the four `sym(1,1)` tiles and five second-outer-ring tiles; the clearers occupy nine other second-outer-ring tiles. Groups synchronize their turn rotation via decrement steps of the global Weird Substance inventory.
-- 5 snipers guard the four corners and `(5,1)`. They harvest immediately if treasure spawns underfoot, and move to collect an adjacent tile only when the passage is open. Their five geometric coverage footprints are mutually disjoint, and the farthest station is 8 wrap-around steps from `(0,0)`.
-- While idle, snipers provide staggered backup clearing keyed by Weird Substance inventory generations. A fixed clearer serves as a timeout fallback, and snipers perform only movement while returning to post. Planting and spawning remain on single-slot rotation.
+- Eliminates single-slot Weird-Substance rotation rings that stalled whenever a planter stepped off post. All 32 drones lock onto a shared **41-tick periodic schedule** via exact static `delay`/`pass` padding (±0t drift).
+- **Roles & Geometry**: 10 planter/spawner pairs (`P10/G10`), 10 clearers (`H10`), and 2 dedicated treasure chasers (`F2`, covering high closed-wall-cost sectors); perimeter stations sit 5 and 8 tiles from the corners with parallel `keep`-set setup and cached enum constants.
+- **Stall-Free Handoff & Open-Window Return**: When any planter leaves to collect an adjacent treasure, the next planter on the 41t calendar plants normally with zero stall; spawners fire 3t after same-tile planting; returning chasers step back only during exact empty-ground windows between scheduled spawns (`if not measure(): move(back)`) and realign modulo 41t.
 
-**Full Random Acceptance, 2026-12-01**
+**L3 Formal Local Acceptance, 2026-12-16**
 
-- Vanilla leaderboard initial conditions, default `game_leaderboard_random`, 20 parallel workers. 198/198 rounds completed, totaling 7,234.440775 game seconds; 0 failures, 0 warnings, 0 dropped outputs. Mean **36.537580 s**, sample SD **1.750824 s**, standard 95% t-interval **[36.292202, 36.782957] s**, stopping-adjusted 95% CI **[35.983366, 37.091793] s**.
-- Wall-clock time to first exceed 7,200 game seconds was 850.865 s; cumulative worker timer 850.70 s.
-- Faster than the `a9965b0` 195-round random mean of 37.017211 s by 0.479631 s (1.30%). Old receipt: `.codex/tmp/maze/track-c-accept-outer-corner1.json`.
-- Passed C# `--syntax-only` with 2,393 Python AST nodes. Accepted script SHA256: `f7ecd452f1fe7de3afe44cab3d414899caae3d0e3511867fdf9cc20d790a73ad`. Receipt: `.codex/tmp/maze/track-c-accept-handoff-a-watch2.json`.
+- **Fixed 8-seed (`1..8`) matched pairing (`pair_report.py`)**: prior `37.595 s` → new **`30.039 s`** (**8/8 faster**, mean diff **`-7.5565 s`**, `95% t-CI: [-8.9695 s, -6.1435 s]`, best `-10.6664 s`, worst `-5.1775 s`, 0 failures, 0 warnings).
+- **Default `game_leaderboard_random` 30-run sampling (`session.py`)**: 30/30 completed, `882.958 s` total, mean **`29.432 s` (`0:29.432`)**, `SD = 1.236 s`, `SE = 0.226 s`, 95% CI **`29.432 ± 0.462 s`** (range `27.326–32.300 s`), wall clock `94.53 s` (20 workers), 0 failures, 0 warnings, 0 dropped outputs.
+- Passed C# `--syntax-only` with `28,186` Python AST nodes. Receipts: `.codex/tmp/astra_maze_paradigm/{v3_final_s1_8,l3_rand30}.json`.
 
 ## Eliminated and Unused Approaches
 
@@ -119,8 +117,8 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 | 2026-11-09 | 1:26.965 (previous live 83 rounds); this build seed 1 sim 1:24.744 (3-seed mean 1:26.387, seeds 1..6 mean 1:26.661). | 32 independent small mazes with symmetric table build + global Gold threshold finish | [20261109_v12_1m24.744s_45bb434.py](history/20261109_v12_1m24.744s_45bb434.py) |
 | 2026-11-25 | Live 0:38.713 (186 rounds, request 580), Sim 0:38.823 | 32×32 pipelined rebuilding and stationary treasure collection | [Archived Script](history/20261125_v13_sim_38.823s_f718ae0.py) |
 | 2026-12-01 | Sim 0:37.017 (195 rounds) | Migrated stations to second-outer ring, retained corner adjacent sniping | [Archived Script](history/20261201_v14_sim_37.017s_a9965b0.py) |
-| 2026-12-01 | Sim 0:36.538 (198 rounds) | Added staggered clearing and fixed fallback; return-to-post moves only | [Current Script](../../scripts/lb_maze.py) |
-| 2026-12-13 | Live 0:36.658 (#6, 197 rounds, request 634) | Live verification completed for staggered-clearing & fixed-fallback build | [Current Script](../../scripts/lb_maze.py) |
+| 2026-12-01 | Sim 0:36.538 (198 rounds), Live 0:36.658 (#6, 197 rounds, request 634) | Added staggered clearing and fixed fallback; return-to-post moves only | [Archived Script](history/20261204_v15_sim_36.538s_e343922c.py) |
+| 2026-12-16 | Sim 0:29.432 (30 random rounds, 8-seed paired -7.56 s) | 41t common-periodic-calendar protocol (`P10/G10/H10/F2`), eliminating ring stalls | [Current Script](../../scripts/lb_maze.py) |
 
 ## Next Optimization Directions
 

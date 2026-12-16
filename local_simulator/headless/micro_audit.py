@@ -121,15 +121,21 @@ class MicroAuditor(ast.NodeVisitor):
                                 "-(k+2)t/tile",
                                 "while get_ground_type() != ...: dig() 若后续紧接 plant(...) 可合并为 while not plant(...): dig()（省 k+2 ticks/格）",
                             )
-            # Detect: while get_entity_type() != ... / while not can_harvest(): pass
+            # Detect: while ...: pass
             if isinstance(stmt, ast.While):
                 if len(stmt.body) == 1 and isinstance(stmt.body[0], ast.Pass):
+                    uses_zero_tick_cond = any(
+                        isinstance(sub, ast.Call)
+                        and isinstance(sub.func, ast.Name)
+                        and sub.func.id in {"get_time", "get_tick_count"}
+                        for sub in ast.walk(stmt.test)
+                    )
                     self._add(
                         stmt.body[0],
                         "pass_in_loop",
-                        "high",
+                        "medium" if uses_zero_tick_cond else "high",
                         "-1t/iter",
-                        "while 循环内 pass 收费 1t/轮（PassNode），改用零费 continue（ContinueNode=0t）或 _ = None",
+                        "while 循环内 pass 收费 1t/轮（PassNode），改用零费 continue（ContinueNode=0t）或 _ = None（注：纯 get_time() 条件依赖比较算子 1t 推进时间，勿用于 0t 死循环）",
                     )
             if isinstance(stmt, ast.For):
                 if len(stmt.body) == 1 and isinstance(stmt.body[0], ast.Pass):
