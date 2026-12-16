@@ -90,8 +90,8 @@ from __builtins__ import *
 # 榜单：#1 1:13.784（+3.8%） | #3 1:16.711（-0.2%） | #10 2:40.858（-52.4%）
 
 # leaderboard_run(Leaderboards.Mushrooms_Single, "lb_mushrooms_single", 10000)
-# 目标：num_items(Items.Mushroom) >= 30_000 | 我方：实机 4:53.783（#3） / 模拟 4:54.329
-# 榜单：#1 3:47.961（+28.9%） | #3 4:53.783（+0.0%） | #10 13:55.027（-64.8%）
+# 目标：num_items(Items.Mushroom) >= 30_000 | 我方：实机 4:53.783（#3） / 模拟 4:12.943
+# 榜单：#1 3:47.961（+11.0%） | #3 4:53.783（-13.9%） | #10 13:55.027（-69.7%）
 
 # leaderboard_run(Leaderboards.Mushrooms, "lb_mushrooms", 10000)
 # 目标：num_items(Items.Mushroom) >= 240_000 | 我方：实机 1:47.207（#4） / 模拟 1:46.739

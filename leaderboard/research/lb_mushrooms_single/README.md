@@ -4,27 +4,32 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-On 2026-12-12, the local native simulation mean reached **4:54.329**, 19.277 seconds lower than the previous version's random sampling mean; on 2026-12-13, a live-game full official run achieved **4:53.783** (Steam **#3**, request `625`, 25 runs, wall-clock 31.766 s; previous live record 5:15.231, request `620`), leaving a 65.822-second (+28.9%) gap to the public snapshot #1 of **3:47.961**. [Current Script](../../scripts/lb_mushrooms_single.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+On 2026-12-16, switching to a **1-based static inlined execution engine (`db_a`) + pure 0t module-level globals (`c0..c63` / `z0..z63`) + deterministic 25-dig `S25_64` spine** lowered the local native game-random mean to **4:12.943** (`252.943s`, **−41.386s** faster than the prior **4:54.329**). The latest official live full run remains **4:53.783** from 2026-12-13 (Steam **#3**, request `625`, 25 runs, awaiting authorization to refresh), shrinking the local simulation gap to public snapshot `#1` (**3:47.961**) down to 24.982 seconds (+11.0%). [Current Script](../../scripts/lb_mushrooms_single.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-- Measures top and bottom heights of the mushroom stratum at `(0,0)`, accepting only 5-layer and 6-layer fields. Uncovers column by column along a 28-cell spine passing through four bridge cells, using digs to propagate collapse across adjacent rock layers, then reads top mushroom colors at actual cell heights.
-- Pairing prioritizes in-place direct push, adjacent reverse push, two-step bridge push, and convergence before popping pairs from a ready-edge stack. Ready edges encode source cell and direction as an integer and verify current colors and heights upon popping. Color staging pushes toward the lowest adjacent column. The field switches when remaining blocks drop to 96, or when ready edges are exhausted after 6 consecutive staging pushes.
-- Routes, distances, per-cell probing, and staging direction selection are expanded by the generator. After modifying the strategy, regenerate with `python leaderboard/research/generate.py leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json` and pass `--check` to verify output. [Template](lb_mushrooms_single.py) · [Generator](mushroom_single_gen.py)
+- **Minimal 25-dig 64/64 deterministic `S25_64` spine and 5-layer anti-cave-in**: Probes `(0,0)` with `d_rock >= 10` early abort, accepting only 5/6-layer fields; digs 1 extra bottom rock at `(0,0)` on 5-layer fields to prevent neighbor cave-in cascade. Uncovers along the 26-move, 25-mushroom-dig `S25_64` spine (wrapping `(6,7)→(6,0)` on the final step); all 64 relative heights (`Z_H5/Z_H6`) are 100% deterministic, eliminating all `get_pos_z()` calls and seeding `ready` from only the 53 deterministic cut edges.
+- **Pure 0t scalar-global engine and static inlined execution**: Exploiting 0t module-global scalar access and 0t static calls in the vanilla interpreter, replaces `c_arr/z_arr` indexing with 128 0t scalars `c0..c63` / `z0..z63` (relative height `bottom==0` + `-2` sentinel). Collapses Steps 1+2 into a single 1-based `db_a(ready)` static executor for direct/reverse/bridge/fusion pushes, converts all static tables to `TupleNode` (1t startup), and embeds pre-bound callable handles in 0t-unpacked tuples `E_k / B_k`.
+- **Zero-`buf` in-place 10-peek and free Ring-1 fusion harvest**: Scans the ready stack in place with `O(1)` swap-tail stale removal (with 0t validators `v_0..255()` and `DIST_M1`); after stack exhaustion, harvests `r1_fus` at zero extra probe cost during Ring-1 bridge checks. Regenerate with `python leaderboard/research/generate.py leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json` and pass `--check` to verify output. [Template](lb_mushrooms_single.py) · [Generator](mushroom_single_gen.py)
 
 Native simulation used game build `26732695`, 8×8 vanilla leaderboard initial conditions, and the 30,000-mushroom target.
 
 | Validation | Result |
 | --- | --- |
-| Fixed seeds 1–24 | Baseline 317.998s, new 293.554s, 24/24 runs faster. Paired mean difference −24.444s (−7.69%), 95% CI [−26.304, −22.584]s. Wall-clock times 2.25s and 2.59s respectively. |
-| Vanilla game random | 30/30 runs, totaling 8,829.863 game seconds. Mean 294.329s, SD 8.461s, SE 1.545s, standard 95% CI [291.170, 297.488]s, range 276.803–315.385s. Wall-clock 3.54s. |
-| Correctness and syntax | Zero failures, zero warnings, and zero dropped outputs in both paired and random suites. Passed vanilla syntax and `generate.py --check`; vanilla AST 78,206 / 100,000 nodes. |
-| Seed 1 hot spots | Full run 308.155 → 281.075s. Moves 3,257 → 3,118, pushes 2,871 → 2,772, digs 985 → 872, interpreter 299,540 → 247,371 ticks. Spine re-entry rock digs fell from 149 to 7. |
+| Dev fixed seeds 1–12 | Baseline 291.706s, new 255.902s, 12/12 faster, mean diff −35.803s (best −41.96s, range 247.189–269.759s, wall 1.74s). |
+| Holdout fixed seeds 13–36 | Baseline 294.598s, new 256.564s, 24/24 faster, paired mean diff −38.035s (SD 5.486s, SE 1.120s, 95% t-CI [−40.351, −35.718]s, best −46.063s, worst −22.911s). |
+| Vanilla game random | 40/40 runs, totaling 10,117.708 game seconds. Mean 252.943s (4:12.943), SD 5.530s, SE 0.874s, standard 95% t-CI [251.174, 254.711]s (±1.769s), range 244.403–268.586s, wall 5.76s. |
+| Correctness and syntax | Zero failures, zero warnings, and zero dropped outputs across paired, holdout, and random suites. `micro_audit.py` clean; vanilla syntax and `generate.py --check` passed; vanilla AST ~89,981 / 100,000 nodes. |
+| Seed 1 hot spots | Full run 281.075 → 254.862s (−26.21s). API 240.36 → 230.34s (moves 3,118 → 3,007, pushes 2,772 → 2,720, digs 872 → 776, zero `get_pos_z`); interpreter VM 40.72 → 24.52s (−16.20s, `uncover_field` 0.00s, `init_ready` 0.28s, startup 0.28s). |
 
-Per-run receipts, vanilla AST counts, and hot-spot reports are saved in `.codex/tmp/mush-single-v2/`. After random sampling completed, only the header score comment of the generated script was updated, followed by rerunning fixed pairing, vanilla syntax check, and hot spots.
+Per-run receipts, vanilla AST counts, and hot-spot reports are saved in `.codex/tmp/subagent_wave2/mush_single/`.
 
 ## Eliminated and Unused Approaches
 
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
+| Zero-Spine wavefront / 1-Row / Cross15 / 5×5–7×7 worlds | 30-seed API 234.34–270.85s (vs. `S25_64` 228.12s) | Low stability-dig coverage inflated travel; smaller worlds suffered `(0,0)` probe amortization | `.codex/tmp/subagent_wave2/mush_single/design.md` |
+| Zero-`clear()` vertical dive / hybrid dive at `bottom%16==0` | 10.5 inter-chunk rocks worse than `clear()` 6.25 rocks; hybrid return to `(0,0)` averaged 4 moves (800t) | Net slower across all seeds; rejected | `.codex/tmp/subagent_wave2/mush_single/design.md` |
+| Q4 quadrant stacks / stackless scan / `re_arr` cache / `buf`-refill 8-peek | C# 12-seed 286.90s (`v3`), 286.29s (`v4`), 274.45s (`v6`); stackless VM 70–112s | Quadrant walls split d=1 neighbors and cache maintenance cost too much VM; beaten by in-place 10-peek + 0t scalar engine (255.90s) | `.codex/tmp/subagent_wave2/mush_single/design.md` |
+| Cave-in-free en-route side-push / unbounded 2-ply scan | 30-seed API 231.02s (+3.24s); unbounded 2-ply oracle API floor 226.89s (−0.89s) | Side-pushes break chains and deterministic heights; 2-ply API ceiling cannot offset VM cost | `.codex/tmp/subagent_wave2/mush_single/design.md` |
 | Accepting 4-layer fields; alternative spines | 2-seed mean diffs +3.146s, and +1.820s to +11.755s respectively | Under the connected spine, accepting thinner fields or relocating uncover positions did not improve local speed | `.codex/tmp/mush-single-v2/v2-screen/` |
 | Nearest-first ready edges; precompiled color-first staging | Best 2-seed diffs −0.293s and −1.463s respectively; failed larger-sample check | Retained integer ready-edge stack and lowest-column staging in this pairing round | `.codex/tmp/mush-single-v2/v2-screen/`, `v3-screen/`, `v6-screen/` |
 | Unrolling full push and state updates onto every adjacent edge | Vanilla parser rejected output exceeding 100,000 nodes; push-only unrolling had 2-seed mean diffs of +0.030s to +0.111s | Kept per-cell probing and shared column-state updates | `.codex/tmp/mush-single-v2/v6-screen/`, `v7b-screen/` |
@@ -56,10 +61,11 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-11-16 | 12:37.850 (#7, request540 10 official full runs); simulated 12:34.068 (30 runs). | Fixed snake route, candidate selection before pairing, layer-by-layer scanning | [20261116_v04_12m37.850s_c84ec62.py](history/20261116_v04_12m37.850s_c84ec62.py) |
 | 2026-11-25 | Live 5:24.838 (#3, 23 runs); simulated 5:22.248 (23 runs, adaptive 95% CI ±5.366 s). | Domino uncovering, buried-stack cache, cross-color staging, and bridge convergence | [20261125_v05_5m24.838s_06899954.py](history/20261125_v05_5m24.838s_06899954.py) |
 | 2026-12-05 | Simulated 5:13.606 (23 runs); 2026-12-10 live 5:15.231 (#3, 23 runs). | 24-cell uncovering, en-route pairing, and static lookup tables | [20261205_v06_5m13.606s_b4a0f91.py](history/20261205_v06_5m13.606s_b4a0f91.py) |
-| 2026-12-12 | Simulated 4:54.329 (30 runs). | Connected spine, integer ready edges, and precompiled movement and neighbor probing | [Current Version](../../scripts/lb_mushrooms_single.py) |
+| 2026-12-12 | Live 4:53.783 (#3, 25 runs, request 625); simulated 4:54.329 (30 runs). | Connected spine, integer ready edges, and precompiled movement and neighbor probing | [20261212_v07_4m53.783s_a5bd9a5.py](history/20261212_v07_4m53.783s_a5bd9a5.py) |
+| 2026-12-16 | Simulated 4:12.943 (40 runs, 95% CI ±1.769s); holdout 24-seed paired −38.035s (24/24 faster). | 1-based static inlined engine + pure 0t scalar globals + deterministic 25-dig `S25_64` spine + zero-`buf` 10-peek | [Current Version](../../scripts/lb_mushrooms_single.py) |
 
 ## Next Optimization Directions
 
-- Using actual movement and cross-color push costs as the baseline, continue evaluating schedulers that reduce cross-field travel while keeping interpreter overhead controlled. Movement on seed 1 still consumes 102.650 seconds, making it the single largest cost component.
+- Within the full-64-cell spine paradigm, current API (228.12s) sits within 0.9s of the unbounded 2-ply oracle ceiling (226.89s) and VM is down to 24.52s; further major gains require a genuinely new low-prep legal mechanism beyond 25-dig spine uncovering. Ready for authorized live benchmark submission to replace the 4:53.783 record.
 
 Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.
