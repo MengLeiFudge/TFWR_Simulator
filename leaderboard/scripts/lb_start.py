@@ -106,8 +106,8 @@ from __builtins__ import *
 # 榜单：#1 5:09.156（-2.5%） | #3 8:39.688（-42.0%） | #10 16:15.415（-69.1%）
 
 # leaderboard_run(Leaderboards.Treasure_Map, "lb_treasure_map", 10000)
-# 目标：num_items(Items.Gold) >= 115_000 | 我方：实机 0:22.882（#4） / 模拟 0:22.807
-# 榜单：#1 0:19.434（+17.4%） | #3 0:21.014（+8.5%） | #10 0:24.422（-6.6%）
+# 目标：num_items(Items.Gold) >= 115_000 | 我方：实机 0:22.882（#4） / 模拟 0:21.924
+# 榜单：#1 0:19.434（+12.8%） | #3 0:21.014（+4.3%） | #10 0:24.422（-10.2%）
 
 # leaderboard_run(Leaderboards.Pyramids_Single, "lb_pyramids_single", 10000)
 # 目标：num_items(Items.Power) >= 30_000 | 我方：实机 12:02.773（#4） / 模拟 11:25.549

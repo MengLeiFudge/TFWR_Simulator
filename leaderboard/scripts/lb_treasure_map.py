@@ -1,16 +1,359 @@
 from __builtins__ import *
-# 完整轮时间：原版游戏随机模拟 22.807 秒（2026-12-10，316/316 轮，累计 7207.053 游戏秒，95% 自适应 CI [22.189, 23.425] 秒；较上版固定 60 种子均省 1.536 秒，58/60 更快）。
+# 完整轮时间：原版游戏随机模拟 21.924 秒（2026-12-16，100/100 轮，均值 21.924 秒，SD 2.306 秒，SE 0.231 秒，95% CI [21.467, 22.382] 秒；较上版 72f4472 固定 200 种子配对均省 0.509 秒，122/200 更快，p < 0.004）。
 # 生成自：leaderboard/research/lb_treasure_map/treasure_map_gen.py
 # 生成配置：leaderboard/research/lb_treasure_map/lb_treasure_map.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
 
 
 def lb_treasure_map():
-    starts = build_nodes()
+    fresh_info = build_nodes()
+    BASALT = Grounds.Basalt
+    TMAP = Grounds.Treasure_Map
+    GOLD = Items.Gold
+    PE = (East, "W")
+    PW = (West, "E")
+    PN = (North, "S")
+    PS = (South, "N")
     mark = 0
-    cycle = 0
+    move(East)
+    move(North)
+    move(East)
+    move(North)
+    move(East)
+    move(North)
+    is_fresh = True
+    base_z = 0
     while True:
-        if cycle == 0 or (-get_pos_z()) % 16 < 14 or abs(get_pos_x() - 3) + abs(get_pos_y() - 3) > 3:
+        while get_ground_type() != BASALT:
+            dig()
+        pos = measure()
+        node, fnd, fwalk = fresh_info[pos]
+        if is_fresh:
+            if fnd > 1 and -get_pos_z() > fnd:
+                left = fnd
+                for d in fwalk:
+                    move(d)
+                    left -= 1
+                    if left:
+                        dig()
+            else:
+                for d in fwalk:
+                    move(d)
+        else:
+            tx, ty = pos
+            tunnel_reuse(tx, ty, base_z)
+        while get_ground_type() != TMAP:
+            dig()
+        path = measure()
+        pl = len(path)
+        rem = 115000 - num_items(GOLD)
+        if (pl + 1) * 16 < rem:
+            do_skip = False
+            if rem <= 13000:
+                do_skip = True
+            elif rem <= 19000:
+                if pl < 380:
+                    do_skip = True
+            elif rem <= 23000:
+                if pl < 500:
+                    do_skip = True
+            elif pl < 530:
+                do_skip = True
+            if do_skip:
+                clear()
+                move(East)
+                move(North)
+                move(East)
+                move(North)
+                move(East)
+                move(North)
+                is_fresh = True
+                base_z = 0
+                continue
+        mark += 1
+        cur = node["D"]
+        for letter in path:
+            node = node[letter]
+            node[0] = mark
+        goal = node
+        dig()
+        for step in range(7):
+            below = cur["D"]
+            if below[0] == mark:
+                dig()
+                cur = below
+                continue
+            cur[0] = None
+            q = cur["E"]
+            if q[0] == mark:
+                qd = q["D"]
+                if qd[0] == mark:
+                    if step == 6 or qd["D"][0] == mark:
+                        move(East)
+                        dig()
+                        cur = qd
+                        continue
+                    hit_mv = East
+                    hit_qd = qd
+                    queue = []
+                else:
+                    hit_mv = None
+                    hit_qd = None
+                    q[0] = PE
+                    queue = [q]
+            else:
+                hit_mv = None
+                hit_qd = None
+                queue = []
+            q = cur["W"]
+            if q[0] == mark:
+                qd = q["D"]
+                if qd[0] == mark:
+                    if step == 6 or qd["D"][0] == mark:
+                        move(West)
+                        dig()
+                        cur = qd
+                        continue
+                    if hit_mv == None:
+                        hit_mv = West
+                        hit_qd = qd
+                elif hit_mv == None:
+                    q[0] = PW
+                    queue.append(q)
+            q = cur["N"]
+            if q[0] == mark:
+                qd = q["D"]
+                if qd[0] == mark:
+                    if step == 6 or qd["D"][0] == mark:
+                        move(North)
+                        dig()
+                        cur = qd
+                        continue
+                    if hit_mv == None:
+                        hit_mv = North
+                        hit_qd = qd
+                elif hit_mv == None:
+                    q[0] = PN
+                    queue.append(q)
+            q = cur["S"]
+            if q[0] == mark:
+                qd = q["D"]
+                if qd[0] == mark:
+                    if step == 6 or qd["D"][0] == mark:
+                        move(South)
+                        dig()
+                        cur = qd
+                        continue
+                    if hit_mv == None:
+                        hit_mv = South
+                        hit_qd = qd
+                elif hit_mv == None:
+                    q[0] = PS
+                    queue.append(q)
+            if hit_mv != None:
+                move(hit_mv)
+                dig()
+                cur = hit_qd
+                continue
+            found = None
+            last_p = None
+            last_mv = None
+            for p in queue:
+                q = p["E"]
+                if q[0] == mark:
+                    qd = q["D"]
+                    if qd[0] == mark:
+                        found = qd
+                        last_p = p
+                        last_mv = East
+                        break
+                    q[0] = PE
+                    queue.append(q)
+                q = p["W"]
+                if q[0] == mark:
+                    qd = q["D"]
+                    if qd[0] == mark:
+                        found = qd
+                        last_p = p
+                        last_mv = West
+                        break
+                    q[0] = PW
+                    queue.append(q)
+                q = p["N"]
+                if q[0] == mark:
+                    qd = q["D"]
+                    if qd[0] == mark:
+                        found = qd
+                        last_p = p
+                        last_mv = North
+                        break
+                    q[0] = PN
+                    queue.append(q)
+                q = p["S"]
+                if q[0] == mark:
+                    qd = q["D"]
+                    if qd[0] == mark:
+                        found = qd
+                        last_p = p
+                        last_mv = South
+                        break
+                    q[0] = PS
+                    queue.append(q)
+            mv1, b1 = last_p[0]
+            c = last_p[b1]
+            c0 = c[0]
+            if c0 == None:
+                move(mv1)
+                move(last_mv)
+            else:
+                mv2, b2 = c0
+                c = c[b2]
+                c0 = c[0]
+                if c0 == None:
+                    move(mv2)
+                    move(mv1)
+                    move(last_mv)
+                else:
+                    route = [last_mv, mv1, mv2]
+                    while c0 != None:
+                        mv, b = c0
+                        route.append(mv)
+                        c = c[b]
+                        c0 = c[0]
+                    while route:
+                        move(route.pop())
+            dig()
+            cur = found
+        gmark = -mark
+        goal[0] = gmark
+        if cur[0] != gmark:
+            cur[0] = None
+            done8 = False
+            q = cur["E"]
+            q0 = q[0]
+            if q0 == gmark:
+                move(East)
+                done8 = True
+            else:
+                if q0 == mark:
+                    q[0] = PE
+                    queue = [q]
+                else:
+                    queue = []
+                q = cur["W"]
+                q0 = q[0]
+                if q0 == gmark:
+                    move(West)
+                    done8 = True
+                else:
+                    if q0 == mark:
+                        q[0] = PW
+                        queue.append(q)
+                    q = cur["N"]
+                    q0 = q[0]
+                    if q0 == gmark:
+                        move(North)
+                        done8 = True
+                    else:
+                        if q0 == mark:
+                            q[0] = PN
+                            queue.append(q)
+                        q = cur["S"]
+                        q0 = q[0]
+                        if q0 == gmark:
+                            move(South)
+                            done8 = True
+                        elif q0 == mark:
+                            q[0] = PS
+                            queue.append(q)
+            if not done8:
+                last_p = None
+                last_mv = None
+                for p in queue:
+                    q = p["E"]
+                    q0 = q[0]
+                    if q0 == mark:
+                        q[0] = PE
+                        queue.append(q)
+                    elif q0 == gmark:
+                        last_p = p
+                        last_mv = East
+                        break
+                    q = p["W"]
+                    q0 = q[0]
+                    if q0 == mark:
+                        q[0] = PW
+                        queue.append(q)
+                    elif q0 == gmark:
+                        last_p = p
+                        last_mv = West
+                        break
+                    q = p["N"]
+                    q0 = q[0]
+                    if q0 == mark:
+                        q[0] = PN
+                        queue.append(q)
+                    elif q0 == gmark:
+                        last_p = p
+                        last_mv = North
+                        break
+                    q = p["S"]
+                    q0 = q[0]
+                    if q0 == mark:
+                        q[0] = PS
+                        queue.append(q)
+                    elif q0 == gmark:
+                        last_p = p
+                        last_mv = South
+                        break
+                mv1, b1 = last_p[0]
+                c = last_p[b1]
+                c0 = c[0]
+                if c0 == None:
+                    move(mv1)
+                    move(last_mv)
+                else:
+                    mv2, b2 = c0
+                    c = c[b2]
+                    c0 = c[0]
+                    if c0 == None:
+                        move(mv2)
+                        move(mv1)
+                        move(last_mv)
+                    else:
+                        route = [last_mv, mv1, mv2]
+                        while c0 != None:
+                            mv, b = c0
+                            route.append(mv)
+                            c = c[b]
+                            c0 = c[0]
+                        while route:
+                            move(route.pop())
+        dig()
+        harvest()
+        if num_items(GOLD) >= 115000:
+            return
+        z_abs = -get_pos_z()
+        z_rel = z_abs % 16
+        do_clear = True
+        if z_rel >= 14:
+            cx = get_pos_x()
+            cy = get_pos_y()
+            if cx < 3:
+                db = 3 - cx
+            elif cx > 4:
+                db = cx - 4
+            else:
+                db = 0
+            if cy < 3:
+                db += 3 - cy
+            elif cy > 4:
+                db += cy - 4
+            if z_rel == 15 and db <= 2:
+                do_clear = False
+            elif z_rel == 14 and db <= 1:
+                do_clear = False
+        if do_clear:
             clear()
             move(East)
             move(North)
@@ -18,493 +361,457 @@ def lb_treasure_map():
             move(North)
             move(East)
             move(North)
-        cycle += 1
-        while get_ground_type() != Grounds.Basalt:
-            dig()
-        tx, ty = measure()
-        tunnel_smart(tx, ty)
-        while get_ground_type() != Grounds.Treasure_Map:
-            dig()
-        path = measure()
-        if len(path) < 480 and num_items(Items.Gold) + (len(path) + 1) * 16 < 115000:
-            continue
-        mark += 1
-        node = starts[(ty - 2) * 4 + (tx - 2)]
-        cur = node["D"]
-        for letter in path:
-            node = node[letter]
-            node[0] = mark
-        dig()
-        for _ in range(8):
-            below = cur["D"]
-            if below[0] != mark:
-                cur[0] = 0
-                cur[2] = None
-                queue = [cur]
-                head = 0
-                found = None
-                while True:
-                    p = queue[head]
-                    head += 1
-                    q = p["E"]
-                    if q[0] == mark:
-                        q[0] = 0
-                        q[1] = p
-                        q[2] = East
-                        if q["D"][0] == mark:
-                            found = q
-                            break
-                        queue.append(q)
-                    q = p["W"]
-                    if q[0] == mark:
-                        q[0] = 0
-                        q[1] = p
-                        q[2] = West
-                        if q["D"][0] == mark:
-                            found = q
-                            break
-                        queue.append(q)
-                    q = p["N"]
-                    if q[0] == mark:
-                        q[0] = 0
-                        q[1] = p
-                        q[2] = North
-                        if q["D"][0] == mark:
-                            found = q
-                            break
-                        queue.append(q)
-                    q = p["S"]
-                    if q[0] == mark:
-                        q[0] = 0
-                        q[1] = p
-                        q[2] = South
-                        if q["D"][0] == mark:
-                            found = q
-                            break
-                        queue.append(q)
-                route = []
-                c = found
-                while c[2] != None:
-                    route.append(c[2])
-                    c = c[1]
-                while route:
-                    move(route.pop())
-                cur = found
-                below = cur["D"]
-            dig()
-            cur = below
-        harvest()
-        if num_items(Items.Gold) >= 115000:
-            return
+            is_fresh = True
+            base_z = 0
+        else:
+            is_fresh = False
+            base_z = z_abs - 3
 
 
-def tunnel_smart(tx, ty):
-    # 仅当当前层深超过剩余水平步数时在中间柱挖一格触发塌方，避免浅层（z<=left）触顶空挖。
-    bz = (-get_pos_z()) % 16
-    dx = tx - get_pos_x()
-    dy = ty - get_pos_y()
-    h = East
-    if dx < 0:
-        dx = -dx
-        h = West
-    v = North
-    if dy < 0:
-        dy = -dy
-        v = South
-    left = dx + dy
-    for _ in range(dx):
-        move(h)
-        left -= 1
-        if left and bz > left:
-            dig()
-    for _ in range(dy):
-        move(v)
-        left -= 1
-        if left and bz > left:
-            dig()
+def tunnel_reuse(tx, ty, base_z):
+    # 仅在 Chunk 1+ 续井时调用：以 base_z = z_end - offset 估算未揭示格层深差 dz，比较塌方隧道与环绕直行。
+    x = get_pos_x()
+    y = get_pos_y()
+    dx = tx - x
+    dy = ty - y
+    if dx >= 0:
+        adx = dx
+        hx = East
+    else:
+        adx = -dx
+        hx = West
+    if dy >= 0:
+        ady = dy
+        hy = North
+    else:
+        ady = -dy
+        hy = South
+    nd = adx + ady
+    if not nd:
+        return
+    if nd == 1:
+        if adx:
+            move(hx)
+        else:
+            move(hy)
+        return
+    dz = -get_pos_z() - base_z
+    if adx > 4:
+        tdx = 8 - adx
+        thx = West
+        if hx == West:
+            thx = East
+    else:
+        tdx = adx
+        thx = hx
+    if ady > 4:
+        tdy = 8 - ady
+        thy = South
+        if hy == South:
+            thy = North
+    else:
+        tdy = ady
+        thy = hy
+    if nd * 675 < (tdx + tdy) * 200 + dz * 475:
+        left = nd
+        for _ in range(adx):
+            move(hx)
+            left -= 1
+            if left:
+                dig()
+        for _ in range(ady):
+            move(hy)
+            left -= 1
+            if left:
+                dig()
+    else:
+        for _ in range(tdx):
+            move(thx)
+        for _ in range(tdy):
+            move(thy)
 
 
 def build_nodes():
-    m9_0 = {0: 0}
-    m9_1 = {0: 0}
-    m9_2 = {0: 0}
-    m9_3 = {0: 0}
-    m9_4 = {0: 0}
-    m9_5 = {0: 0}
-    m9_6 = {0: 0}
-    m9_7 = {0: 0}
-    m9_8 = {0: 0}
-    m9_9 = {0: 0}
-    m9_10 = {0: 0}
-    m9_11 = {0: 0}
-    m9_12 = {0: 0}
-    m9_13 = {0: 0}
-    m9_14 = {0: 0}
-    m9_15 = {0: 0}
-    m9_16 = {0: 0}
-    m9_17 = {0: 0}
-    m9_18 = {0: 0}
-    m9_19 = {0: 0}
-    m9_20 = {0: 0}
-    m9_21 = {0: 0}
-    m9_22 = {0: 0}
-    m9_23 = {0: 0}
-    m9_24 = {0: 0}
-    m9_25 = {0: 0}
-    m9_26 = {0: 0}
-    m9_27 = {0: 0}
-    m9_28 = {0: 0}
-    m9_29 = {0: 0}
-    m9_30 = {0: 0}
-    m9_31 = {0: 0}
-    m9_32 = {0: 0}
-    m9_33 = {0: 0}
-    m9_34 = {0: 0}
-    m9_35 = {0: 0}
-    m9_36 = {0: 0}
-    m9_37 = {0: 0}
-    m9_38 = {0: 0}
-    m9_39 = {0: 0}
-    m9_40 = {0: 0}
-    m9_41 = {0: 0}
-    m9_42 = {0: 0}
-    m9_43 = {0: 0}
-    m9_44 = {0: 0}
-    m9_45 = {0: 0}
-    m9_46 = {0: 0}
-    m9_47 = {0: 0}
-    m9_48 = {0: 0}
-    m9_49 = {0: 0}
-    m9_50 = {0: 0}
-    m9_51 = {0: 0}
-    m9_52 = {0: 0}
-    m9_53 = {0: 0}
-    m9_54 = {0: 0}
-    m9_55 = {0: 0}
-    m9_56 = {0: 0}
-    m9_57 = {0: 0}
-    m9_58 = {0: 0}
-    m9_59 = {0: 0}
-    m9_60 = {0: 0}
-    m9_61 = {0: 0}
-    m9_62 = {0: 0}
-    m9_63 = {0: 0}
-    m8_0 = {0: 0, "D": m9_0}
-    m8_1 = {0: 0, "D": m9_1}
-    m8_2 = {0: 0, "D": m9_2}
-    m8_3 = {0: 0, "D": m9_3}
-    m8_4 = {0: 0, "D": m9_4}
-    m8_5 = {0: 0, "D": m9_5}
-    m8_6 = {0: 0, "D": m9_6}
-    m8_7 = {0: 0, "D": m9_7}
-    m8_8 = {0: 0, "D": m9_8}
-    m8_9 = {0: 0, "D": m9_9}
-    m8_10 = {0: 0, "D": m9_10}
-    m8_11 = {0: 0, "D": m9_11}
-    m8_12 = {0: 0, "D": m9_12}
-    m8_13 = {0: 0, "D": m9_13}
-    m8_14 = {0: 0, "D": m9_14}
-    m8_15 = {0: 0, "D": m9_15}
-    m8_16 = {0: 0, "D": m9_16}
-    m8_17 = {0: 0, "D": m9_17}
-    m8_18 = {0: 0, "D": m9_18}
-    m8_19 = {0: 0, "D": m9_19}
-    m8_20 = {0: 0, "D": m9_20}
-    m8_21 = {0: 0, "D": m9_21}
-    m8_22 = {0: 0, "D": m9_22}
-    m8_23 = {0: 0, "D": m9_23}
-    m8_24 = {0: 0, "D": m9_24}
-    m8_25 = {0: 0, "D": m9_25}
-    m8_26 = {0: 0, "D": m9_26}
-    m8_27 = {0: 0, "D": m9_27}
-    m8_28 = {0: 0, "D": m9_28}
-    m8_29 = {0: 0, "D": m9_29}
-    m8_30 = {0: 0, "D": m9_30}
-    m8_31 = {0: 0, "D": m9_31}
-    m8_32 = {0: 0, "D": m9_32}
-    m8_33 = {0: 0, "D": m9_33}
-    m8_34 = {0: 0, "D": m9_34}
-    m8_35 = {0: 0, "D": m9_35}
-    m8_36 = {0: 0, "D": m9_36}
-    m8_37 = {0: 0, "D": m9_37}
-    m8_38 = {0: 0, "D": m9_38}
-    m8_39 = {0: 0, "D": m9_39}
-    m8_40 = {0: 0, "D": m9_40}
-    m8_41 = {0: 0, "D": m9_41}
-    m8_42 = {0: 0, "D": m9_42}
-    m8_43 = {0: 0, "D": m9_43}
-    m8_44 = {0: 0, "D": m9_44}
-    m8_45 = {0: 0, "D": m9_45}
-    m8_46 = {0: 0, "D": m9_46}
-    m8_47 = {0: 0, "D": m9_47}
-    m8_48 = {0: 0, "D": m9_48}
-    m8_49 = {0: 0, "D": m9_49}
-    m8_50 = {0: 0, "D": m9_50}
-    m8_51 = {0: 0, "D": m9_51}
-    m8_52 = {0: 0, "D": m9_52}
-    m8_53 = {0: 0, "D": m9_53}
-    m8_54 = {0: 0, "D": m9_54}
-    m8_55 = {0: 0, "D": m9_55}
-    m8_56 = {0: 0, "D": m9_56}
-    m8_57 = {0: 0, "D": m9_57}
-    m8_58 = {0: 0, "D": m9_58}
-    m8_59 = {0: 0, "D": m9_59}
-    m8_60 = {0: 0, "D": m9_60}
-    m8_61 = {0: 0, "D": m9_61}
-    m8_62 = {0: 0, "D": m9_62}
-    m8_63 = {0: 0, "D": m9_63}
+    m8_0 = {0: 0}
+    m8_1 = {0: 0}
+    m8_2 = {0: 0}
+    m8_3 = {0: 0}
+    m8_4 = {0: 0}
+    m8_5 = {0: 0}
+    m8_6 = {0: 0}
+    m8_7 = {0: 0}
+    m8_8 = {0: 0}
+    m8_9 = {0: 0}
+    m8_10 = {0: 0}
+    m8_11 = {0: 0}
+    m8_12 = {0: 0}
+    m8_13 = {0: 0}
+    m8_14 = {0: 0}
+    m8_15 = {0: 0}
+    m8_16 = {0: 0}
+    m8_17 = {0: 0}
+    m8_18 = {0: 0}
+    m8_19 = {0: 0}
+    m8_20 = {0: 0}
+    m8_21 = {0: 0}
+    m8_22 = {0: 0}
+    m8_23 = {0: 0}
+    m8_24 = {0: 0}
+    m8_25 = {0: 0}
+    m8_26 = {0: 0}
+    m8_27 = {0: 0}
+    m8_28 = {0: 0}
+    m8_29 = {0: 0}
+    m8_30 = {0: 0}
+    m8_31 = {0: 0}
+    m8_32 = {0: 0}
+    m8_33 = {0: 0}
+    m8_34 = {0: 0}
+    m8_35 = {0: 0}
+    m8_36 = {0: 0}
+    m8_37 = {0: 0}
+    m8_38 = {0: 0}
+    m8_39 = {0: 0}
+    m8_40 = {0: 0}
+    m8_41 = {0: 0}
+    m8_42 = {0: 0}
+    m8_43 = {0: 0}
+    m8_44 = {0: 0}
+    m8_45 = {0: 0}
+    m8_46 = {0: 0}
+    m8_47 = {0: 0}
+    m8_48 = {0: 0}
+    m8_49 = {0: 0}
+    m8_50 = {0: 0}
+    m8_51 = {0: 0}
+    m8_52 = {0: 0}
+    m8_53 = {0: 0}
+    m8_54 = {0: 0}
+    m8_55 = {0: 0}
+    m8_56 = {0: 0}
+    m8_57 = {0: 0}
+    m8_58 = {0: 0}
+    m8_59 = {0: 0}
+    m8_60 = {0: 0}
+    m8_61 = {0: 0}
+    m8_62 = {0: 0}
+    m8_63 = {0: 0}
+    m8_0["D"] = m8_0
     m8_0["E"] = m8_1
     m8_0["W"] = m8_7
     m8_0["N"] = m8_8
     m8_0["S"] = m8_56
+    m8_1["D"] = m8_1
     m8_1["E"] = m8_2
     m8_1["W"] = m8_0
     m8_1["N"] = m8_9
     m8_1["S"] = m8_57
+    m8_2["D"] = m8_2
     m8_2["E"] = m8_3
     m8_2["W"] = m8_1
     m8_2["N"] = m8_10
     m8_2["S"] = m8_58
+    m8_3["D"] = m8_3
     m8_3["E"] = m8_4
     m8_3["W"] = m8_2
     m8_3["N"] = m8_11
     m8_3["S"] = m8_59
+    m8_4["D"] = m8_4
     m8_4["E"] = m8_5
     m8_4["W"] = m8_3
     m8_4["N"] = m8_12
     m8_4["S"] = m8_60
+    m8_5["D"] = m8_5
     m8_5["E"] = m8_6
     m8_5["W"] = m8_4
     m8_5["N"] = m8_13
     m8_5["S"] = m8_61
+    m8_6["D"] = m8_6
     m8_6["E"] = m8_7
     m8_6["W"] = m8_5
     m8_6["N"] = m8_14
     m8_6["S"] = m8_62
+    m8_7["D"] = m8_7
     m8_7["E"] = m8_0
     m8_7["W"] = m8_6
     m8_7["N"] = m8_15
     m8_7["S"] = m8_63
+    m8_8["D"] = m8_8
     m8_8["E"] = m8_9
     m8_8["W"] = m8_15
     m8_8["N"] = m8_16
     m8_8["S"] = m8_0
+    m8_9["D"] = m8_9
     m8_9["E"] = m8_10
     m8_9["W"] = m8_8
     m8_9["N"] = m8_17
     m8_9["S"] = m8_1
+    m8_10["D"] = m8_10
     m8_10["E"] = m8_11
     m8_10["W"] = m8_9
     m8_10["N"] = m8_18
     m8_10["S"] = m8_2
+    m8_11["D"] = m8_11
     m8_11["E"] = m8_12
     m8_11["W"] = m8_10
     m8_11["N"] = m8_19
     m8_11["S"] = m8_3
+    m8_12["D"] = m8_12
     m8_12["E"] = m8_13
     m8_12["W"] = m8_11
     m8_12["N"] = m8_20
     m8_12["S"] = m8_4
+    m8_13["D"] = m8_13
     m8_13["E"] = m8_14
     m8_13["W"] = m8_12
     m8_13["N"] = m8_21
     m8_13["S"] = m8_5
+    m8_14["D"] = m8_14
     m8_14["E"] = m8_15
     m8_14["W"] = m8_13
     m8_14["N"] = m8_22
     m8_14["S"] = m8_6
+    m8_15["D"] = m8_15
     m8_15["E"] = m8_8
     m8_15["W"] = m8_14
     m8_15["N"] = m8_23
     m8_15["S"] = m8_7
+    m8_16["D"] = m8_16
     m8_16["E"] = m8_17
     m8_16["W"] = m8_23
     m8_16["N"] = m8_24
     m8_16["S"] = m8_8
+    m8_17["D"] = m8_17
     m8_17["E"] = m8_18
     m8_17["W"] = m8_16
     m8_17["N"] = m8_25
     m8_17["S"] = m8_9
+    m8_18["D"] = m8_18
     m8_18["E"] = m8_19
     m8_18["W"] = m8_17
     m8_18["N"] = m8_26
     m8_18["S"] = m8_10
+    m8_19["D"] = m8_19
     m8_19["E"] = m8_20
     m8_19["W"] = m8_18
     m8_19["N"] = m8_27
     m8_19["S"] = m8_11
+    m8_20["D"] = m8_20
     m8_20["E"] = m8_21
     m8_20["W"] = m8_19
     m8_20["N"] = m8_28
     m8_20["S"] = m8_12
+    m8_21["D"] = m8_21
     m8_21["E"] = m8_22
     m8_21["W"] = m8_20
     m8_21["N"] = m8_29
     m8_21["S"] = m8_13
+    m8_22["D"] = m8_22
     m8_22["E"] = m8_23
     m8_22["W"] = m8_21
     m8_22["N"] = m8_30
     m8_22["S"] = m8_14
+    m8_23["D"] = m8_23
     m8_23["E"] = m8_16
     m8_23["W"] = m8_22
     m8_23["N"] = m8_31
     m8_23["S"] = m8_15
+    m8_24["D"] = m8_24
     m8_24["E"] = m8_25
     m8_24["W"] = m8_31
     m8_24["N"] = m8_32
     m8_24["S"] = m8_16
+    m8_25["D"] = m8_25
     m8_25["E"] = m8_26
     m8_25["W"] = m8_24
     m8_25["N"] = m8_33
     m8_25["S"] = m8_17
+    m8_26["D"] = m8_26
     m8_26["E"] = m8_27
     m8_26["W"] = m8_25
     m8_26["N"] = m8_34
     m8_26["S"] = m8_18
+    m8_27["D"] = m8_27
     m8_27["E"] = m8_28
     m8_27["W"] = m8_26
     m8_27["N"] = m8_35
     m8_27["S"] = m8_19
+    m8_28["D"] = m8_28
     m8_28["E"] = m8_29
     m8_28["W"] = m8_27
     m8_28["N"] = m8_36
     m8_28["S"] = m8_20
+    m8_29["D"] = m8_29
     m8_29["E"] = m8_30
     m8_29["W"] = m8_28
     m8_29["N"] = m8_37
     m8_29["S"] = m8_21
+    m8_30["D"] = m8_30
     m8_30["E"] = m8_31
     m8_30["W"] = m8_29
     m8_30["N"] = m8_38
     m8_30["S"] = m8_22
+    m8_31["D"] = m8_31
     m8_31["E"] = m8_24
     m8_31["W"] = m8_30
     m8_31["N"] = m8_39
     m8_31["S"] = m8_23
+    m8_32["D"] = m8_32
     m8_32["E"] = m8_33
     m8_32["W"] = m8_39
     m8_32["N"] = m8_40
     m8_32["S"] = m8_24
+    m8_33["D"] = m8_33
     m8_33["E"] = m8_34
     m8_33["W"] = m8_32
     m8_33["N"] = m8_41
     m8_33["S"] = m8_25
+    m8_34["D"] = m8_34
     m8_34["E"] = m8_35
     m8_34["W"] = m8_33
     m8_34["N"] = m8_42
     m8_34["S"] = m8_26
+    m8_35["D"] = m8_35
     m8_35["E"] = m8_36
     m8_35["W"] = m8_34
     m8_35["N"] = m8_43
     m8_35["S"] = m8_27
+    m8_36["D"] = m8_36
     m8_36["E"] = m8_37
     m8_36["W"] = m8_35
     m8_36["N"] = m8_44
     m8_36["S"] = m8_28
+    m8_37["D"] = m8_37
     m8_37["E"] = m8_38
     m8_37["W"] = m8_36
     m8_37["N"] = m8_45
     m8_37["S"] = m8_29
+    m8_38["D"] = m8_38
     m8_38["E"] = m8_39
     m8_38["W"] = m8_37
     m8_38["N"] = m8_46
     m8_38["S"] = m8_30
+    m8_39["D"] = m8_39
     m8_39["E"] = m8_32
     m8_39["W"] = m8_38
     m8_39["N"] = m8_47
     m8_39["S"] = m8_31
+    m8_40["D"] = m8_40
     m8_40["E"] = m8_41
     m8_40["W"] = m8_47
     m8_40["N"] = m8_48
     m8_40["S"] = m8_32
+    m8_41["D"] = m8_41
     m8_41["E"] = m8_42
     m8_41["W"] = m8_40
     m8_41["N"] = m8_49
     m8_41["S"] = m8_33
+    m8_42["D"] = m8_42
     m8_42["E"] = m8_43
     m8_42["W"] = m8_41
     m8_42["N"] = m8_50
     m8_42["S"] = m8_34
+    m8_43["D"] = m8_43
     m8_43["E"] = m8_44
     m8_43["W"] = m8_42
     m8_43["N"] = m8_51
     m8_43["S"] = m8_35
+    m8_44["D"] = m8_44
     m8_44["E"] = m8_45
     m8_44["W"] = m8_43
     m8_44["N"] = m8_52
     m8_44["S"] = m8_36
+    m8_45["D"] = m8_45
     m8_45["E"] = m8_46
     m8_45["W"] = m8_44
     m8_45["N"] = m8_53
     m8_45["S"] = m8_37
+    m8_46["D"] = m8_46
     m8_46["E"] = m8_47
     m8_46["W"] = m8_45
     m8_46["N"] = m8_54
     m8_46["S"] = m8_38
+    m8_47["D"] = m8_47
     m8_47["E"] = m8_40
     m8_47["W"] = m8_46
     m8_47["N"] = m8_55
     m8_47["S"] = m8_39
+    m8_48["D"] = m8_48
     m8_48["E"] = m8_49
     m8_48["W"] = m8_55
     m8_48["N"] = m8_56
     m8_48["S"] = m8_40
+    m8_49["D"] = m8_49
     m8_49["E"] = m8_50
     m8_49["W"] = m8_48
     m8_49["N"] = m8_57
     m8_49["S"] = m8_41
+    m8_50["D"] = m8_50
     m8_50["E"] = m8_51
     m8_50["W"] = m8_49
     m8_50["N"] = m8_58
     m8_50["S"] = m8_42
+    m8_51["D"] = m8_51
     m8_51["E"] = m8_52
     m8_51["W"] = m8_50
     m8_51["N"] = m8_59
     m8_51["S"] = m8_43
+    m8_52["D"] = m8_52
     m8_52["E"] = m8_53
     m8_52["W"] = m8_51
     m8_52["N"] = m8_60
     m8_52["S"] = m8_44
+    m8_53["D"] = m8_53
     m8_53["E"] = m8_54
     m8_53["W"] = m8_52
     m8_53["N"] = m8_61
     m8_53["S"] = m8_45
+    m8_54["D"] = m8_54
     m8_54["E"] = m8_55
     m8_54["W"] = m8_53
     m8_54["N"] = m8_62
     m8_54["S"] = m8_46
+    m8_55["D"] = m8_55
     m8_55["E"] = m8_48
     m8_55["W"] = m8_54
     m8_55["N"] = m8_63
     m8_55["S"] = m8_47
+    m8_56["D"] = m8_56
     m8_56["E"] = m8_57
     m8_56["W"] = m8_63
     m8_56["N"] = m8_0
     m8_56["S"] = m8_48
+    m8_57["D"] = m8_57
     m8_57["E"] = m8_58
     m8_57["W"] = m8_56
     m8_57["N"] = m8_1
     m8_57["S"] = m8_49
+    m8_58["D"] = m8_58
     m8_58["E"] = m8_59
     m8_58["W"] = m8_57
     m8_58["N"] = m8_2
     m8_58["S"] = m8_50
+    m8_59["D"] = m8_59
     m8_59["E"] = m8_60
     m8_59["W"] = m8_58
     m8_59["N"] = m8_3
     m8_59["S"] = m8_51
+    m8_60["D"] = m8_60
     m8_60["E"] = m8_61
     m8_60["W"] = m8_59
     m8_60["N"] = m8_4
     m8_60["S"] = m8_52
+    m8_61["D"] = m8_61
     m8_61["E"] = m8_62
     m8_61["W"] = m8_60
     m8_61["N"] = m8_5
     m8_61["S"] = m8_53
+    m8_62["D"] = m8_62
     m8_62["E"] = m8_63
     m8_62["W"] = m8_61
     m8_62["N"] = m8_6
     m8_62["S"] = m8_54
+    m8_63["D"] = m8_63
     m8_63["E"] = m8_56
     m8_63["W"] = m8_62
     m8_63["N"] = m8_7
@@ -2765,7 +3072,24 @@ def build_nodes():
     s_3_5 = {"D": m1_43}
     s_4_5 = {"D": m1_44}
     s_5_5 = {"D": m1_45}
-    return (s_2_2, s_3_2, s_4_2, s_5_2, s_2_3, s_3_3, s_4_3, s_5_3, s_2_4, s_3_4, s_4_4, s_5_4, s_2_5, s_3_5, s_4_5, s_5_5)
+    return {
+        (2, 2): (s_2_2, 2, (West, South)),
+        (3, 2): (s_3_2, 1, (South,)),
+        (4, 2): (s_4_2, 2, (East, South)),
+        (5, 2): (s_5_2, 3, (East, East, South)),
+        (2, 3): (s_2_3, 1, (West,)),
+        (3, 3): (s_3_3, 0, ()),
+        (4, 3): (s_4_3, 1, (East,)),
+        (5, 3): (s_5_3, 2, (East, East)),
+        (2, 4): (s_2_4, 2, (West, North)),
+        (3, 4): (s_3_4, 1, (North,)),
+        (4, 4): (s_4_4, 2, (East, North)),
+        (5, 4): (s_5_4, 3, (East, East, North)),
+        (2, 5): (s_2_5, 3, (West, North, North)),
+        (3, 5): (s_3_5, 2, (North, North)),
+        (4, 5): (s_4_5, 3, (East, North, North)),
+        (5, 5): (s_5_5, 4, (East, East, North, North))
+    }
 
 
 if __name__ == "__main__":
