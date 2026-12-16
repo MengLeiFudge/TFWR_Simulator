@@ -4,21 +4,21 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-On 2026-12-16, on native build `26732695` under `game_leaderboard_random`, **30/30 runs completed** with an unbiased mean of **1:08.855 (`68.855 s`)**—**7.733 seconds faster** than v06 (`1:16.588`) and **crushing Steam public `#1` (`1:13.784 / 73.784 s`) by `−4.929` seconds** (30-run range `1:06.069–1:10.689`, **30/30 runs at least 3.1 s faster than `#1`**, 0 failures, 0 warnings, 0 dropped output)! The prior live record from v06 is **1:16.711 (Steam #3, request 632, 94 runs)**; this build is ready to claim World `#1` upon user authorization. [Current Script](../../scripts/lb_ores.py) · [Steam Leaderboard](https://steamcommunity.com/stats/2060160/leaderboards/21444636/) · [Public Snapshot](../../status_snapshot.md)
+On 2026-12-16, on native build `26732695` under `game_leaderboard_random`, **30/30 runs completed** with an unbiased mean of **1:07.964 (`67.964 s`)**—**8.624 seconds faster** than v06 (`1:16.588`) and **crushing Steam public `#1` (`1:13.784 / 73.784 s`) by `−5.820` seconds** (30-run range `1:05.323–1:13.524`, **30/30 runs faster than `#1`**, 0 failures, 0 warnings, 0 dropped output)! Independent 24-seed holdout averaged **1:07.449 (`67.449 s`)**. The prior live record from v06 is **1:16.711 (Steam #3, request 632, 94 runs)**; this build is ready to claim World `#1` upon user authorization. [Current Script](../../scripts/lb_ores.py) · [Steam Leaderboard](https://steamcommunity.com/stats/2060160/leaderboards/21444636/) · [Public Snapshot](../../status_snapshot.md)
 
-This version (v07 / `ores_v2`) introduces four cooperative paradigm breakthroughs removing solo anchor-digging and map-reset synchronization barriers:
-- **`Pair16` Cooperative 2-Drone Domino Jackhammer (`−7.7 s`)**: Exploiting `SideEffect.Dig`'s immediate depth update, 32 drones form 16 pairs sharing `z=-31` anchor shafts (`~12.1 s → ~5.3 s`), then diverge in opposite directions with low variance (SD `1.091 s`, tighter than `Quad8`'s `2.348 s`).
-- **Crater-Exposed Surface Iron Sweep (0 Coal, 0 Overburden)**: Because `Rock`/`Dirt` have `autodestroyWhenDugBeside=True` while `Iron` has `False`, 16 paired craters expose `28.4` naked Iron columns per board on average (`0.117 s` per 16 Iron), eliminating coal-prospecting interruptions.
-- **Non-Blocking Zero-Barrier Adaptive `clear()` (Idle `4.79 s → ~0.4 s`)**: Non-blocking binary tree launch with no `wait_for()` tail; main drone resets immediately on `t_clear` or `num_drones() <= min_active`, and any drone hitting `20,000 Quartz` calls `clear(); return`.
-- **Exact Single-Dig C1/C2 Chasm-Stepping Bulldoze + No-Backtrack Shift**: On the final approach step when `-47 <= z_here <= -32` and `z_here >= tz` (0 Quartz lost), a single `dig()` collapses up to 7 layers of hardness 8–10 Chunk-2 overburden (`−1.5 s` pure digging).
+This version (v08 / `ores_v3`) refines the v07 `Pair16` cooperative paradigm across the entire hot path:
+- **`Pair16` Stay-at-Shaft Cooperative Domino Jackhammer (`−7.7 s`)**: 16 pairs share `z=-31` anchor shafts; Partner 0 launches Vein #1 from `z=-31` with 0 split moves and immediate C1 chasm-stepping while Partner 1 expands oppositely.
+- **Crater-Exposed Surface Iron Sweep + Lean Dynamic Iron Cap**: 16 craters expose `28.4` naked Iron columns per board (0 Coal, 0 overburden), dynamically capped by remaining Quartz deficit to trim leftover Iron.
+- **Non-Blocking Zero-Barrier Adaptive `clear(t_clear=9.8s)`**: Tightens round horizon from `10.4 s` to `9.8 s` (`t_min_adapt=6.5 s`, `min_active=24`), cutting sparse late-round chases and keeping idle wait at `~0.4 s`.
+- **Expanded C1/C2 Single-Dig Bulldoze + Full Hot-Path VM Diet**: Lowers C1 floor to `z_here <= -20` and C2 threshold to `z_next - 3*z_here >= 66`, inlines frequent probes/removes hot checks/hoists enums/uses `dx*dx` over `** 2`, saving another `−1.29 s` over v07.
 
 | Validation | Completed Runs | Mean and 95% CI | Game s / Wall-Clock s |
 | --- | --- | --- | --- |
-| Dev fixed seeds `1–12` | 12/12 each | `76.952 → 68.784` s, paired diff `−8.168` s (12/12 faster) | Wall `4.70` s (`ores_v1 Quad8`: `68.910 s`) |
-| Holdout seeds `13–36` | 24/24 each | `76.684 → 68.740` s, paired diff `−7.944` s, 95% CI `[−8.400, −7.487]` s (24/24 faster) | `1,649.762 / 13.36` |
-| Vanilla random sampling | 30/30 | **`68.855` s (`1:08.855`)**, SD `1.091` s, SE `0.199` s, 95% CI `[68.447, 69.262]` s, range `66.069–70.689` s | `2,065.642 / 13.26` |
+| Dev fixed seeds `1–12` (vs v07) | 12/12 each | `68.784 → 67.636` s, paired diff `−1.148` s (10/12 faster) | Wall `4.71` s |
+| Holdout seeds `13–36` (vs v07) | 24/24 each | `68.740 → 67.449` s, paired diff `−1.291` s, 95% CI `[−1.676, −0.906]` s (22/24 faster; `−9.235 s` vs v06) | `1,618.776 / 10.38` |
+| Vanilla random sampling | 30/30 | **`67.964` s (`1:07.964`)**, SD `2.037` s, SE `0.372` s, 95% CI `[67.204, 68.725]` s, range `65.323–73.524` s | `2,038.920 / 11.77` |
 
-All three validation suites used vanilla build `26732695`, all reached `20,000 Quartz` with 0 failures, 0 warnings, and 0 dropped output; native `--syntax-only` passed with 0 errors (843 lines, ~6,929 AST nodes), `micro_audit.py` reported **0 findings**. Receipts: `.codex/tmp/subagent_wave4/ores_multi/{screen_v12/fast_screen_summary,base_h13_36,v2_h13_36,v2_l3_random30}.json`.
+All three validation suites used vanilla build `26732695`, all reached `20,000 Quartz` with 0 failures, 0 warnings, and 0 dropped output; native `--syntax-only` passed with 0 errors (887 lines), `micro_audit.py` reported **0 findings**. Receipts: `.codex/tmp/subagent_wave4/ores_multi/{screen_v3/fast_screen_summary,v3_h13_36,v3_l3_random30}.json`.
 
 ## Eliminated and Unused Approaches
 
@@ -50,7 +50,8 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-11-25 | 90.326 s (build 26732695, 80 random runs totaling 7,226.053 game seconds). Live request 568 full official mean 1:30.487 (#4). | Rotated lattice, serial spawning, shallow-anchor prospecting, and needle offset tracking | [20261125_v04_90.326s_5d1768a.py](history/20261125_v04_90.326s_5d1768a.py) |
 | 2026-12-06 | Simulated `85.321` s (build 26732695, 85 random runs). Live request `621` full official mean `1:24.874` (#3). | Tree-based spawning, `z=-31` pre-collapse, and integer-root localization across differing column depths | [20261206_v05_85.321s_31df59f6.py](history/20261206_v05_85.321s_31df59f6.py) |
 | 2026-12-13 | Live 1:16.711 (#3, 94 runs, request 632), simulated 1:16.588 (30 runs) | Endgame digging cutoff by remaining target deficit with pre-dig completion rechecks | [20261213_v06_1m16.711s_c64f64d.py](history/20261213_v06_1m16.711s_c64f64d.py) |
-| 2026-12-16 | Random sim **1:08.855** (30/30 runs, SD `1.091 s`, 0 warnings, **`−4.929 s` faster than public `#1 1:13.784`**); 24-seed holdout `−7.944 s` (24/24) | `Pair16` cooperative 2-drone domino jackhammer, crater-exposed iron sweep, zero-barrier adaptive `clear()`, and exact single-dig C1/C2 chasm-stepping bulldoze | [Current Script](../../scripts/lb_ores.py) |
+| 2026-12-16 | Random sim **1:08.855** (30/30 runs, SD `1.091 s`, 0 warnings); 24-seed holdout `−7.944 s` (24/24) | `Pair16` cooperative 2-drone domino jackhammer, crater-exposed iron sweep, zero-barrier adaptive `clear()`, and exact single-dig C1/C2 chasm-stepping bulldoze | [20261216_v07_1m08.855s_8a4daef.py](history/20261216_v07_1m08.855s_8a4daef.py) |
+| 2026-12-16 | Random sim **1:07.964** (30/30 runs, 0 warnings, **`−5.820 s` faster than public `#1 1:13.784`**); 24-seed holdout **1:07.449** (`−1.291 s`, 22/24) | Tightened `t_clear=9.8s`, expanded C1/C2 bulldoze thresholds, lean dynamic iron cap, and full hot-path VM diet | [Current Script](../../scripts/lb_ores.py) |
 
 ## Next Optimization Directions
 

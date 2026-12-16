@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：1:08.855（原版 C# 游戏随机 30 轮均值，SD 1.091 秒，95% 区间 1:08.447–1:09.262，范围 1:06.069–1:10.689，0 警告，2026-12-16；较上版 1:16.588 提速 7.733 秒，超越公开 #1 1:13.784 共 4.929 秒）。
+# 完整轮时间：1:07.964（原版 C# 游戏随机 30 轮均值，SD 2.037 秒，95% 区间 1:07.204–1:08.725，范围 1:05.323–1:13.524，0 警告，2026-12-16；留出 24 种子均值 1:07.449，较 v07 再省 1.291 秒，较原版 1:16.588 提速 8.624 秒，超越公开 #1 1:13.784 共 5.820 秒）。
 
 
 def lb_ores():
@@ -7,9 +7,10 @@ def lb_ores():
     workers = min(size, max_drones())
     deadline = get_time() + 7200
     goal = 20000
-    # 16 Pair shafts on 4x4 grid: x in {4,12,20,28}, y in {4,12,20,28} (pid = r*4 + c, wid = pid*2 + slot).
-    # Partner 0 stays at (sx, sy) (0 split moves); Partner 1 splits (+4, 0) or (0, +4) (4 split moves).
-    # Ordered by torus distance from (0,0) descending so farthest pairs launch first; main drone is last (wid 0 at (4,4)).
+    iq = Items.Quartz
+    ii = Items.Iron
+    # 16 Pair shafts on 4x4 grid (x,y in {4,12,20,28}); Partner 0 stays at -31, Partner 1 splits (+4,0)/(0,+4).
+    # Ordered by torus distance from (0,0) descending so farthest pairs launch first; main drone is wid 0 at (4,4).
     order = (
         10, 11, 12, 13, 18, 19, 20, 21,
         2, 3, 4, 5, 8, 9, 14, 15,
@@ -17,15 +18,18 @@ def lb_ores():
         6, 7, 24, 25, 30, 31, 1, 0
     )
     for cycle in range(128):
-        cur_q = num_items(Items.Quartz)
+        cur_q = num_items(iq)
         if cur_q >= goal:
             quick_print("ores_done", True, get_time(), cur_q)
             return
-        if cycle > 0:
+        if cycle:
             clear()
         rem_q = goal - cur_q
-        cur_iron = num_items(Items.Iron)
-        is_final = rem_q <= 3400 and cur_iron >= 450
+        cur_iron = num_items(ii)
+        is_final = rem_q <= 3500 and cur_iron >= 450
+        stop_goal = 0
+        if rem_q <= 4200:
+            stop_goal = goal
         if is_final:
             iron_cap = 0
             if rem_q <= 1200:
@@ -35,110 +39,105 @@ def lb_ores():
         else:
             anc_d = -31
             if not cycle:
-                iron_cap = 1800
+                iron_cap = 1450
             else:
-                iron_cap = 1500
+                iron_cap = 1150
+            if rem_q <= 6500:
+                dyn_cap = rem_q // 5 + 120
+                if dyn_cap < 450:
+                    dyn_cap = 450
+                if dyn_cap < iron_cap:
+                    iron_cap = dyn_cap
         cycle_start = get_time()
         if is_final:
             t_clear = cycle_start + 35.0
             t_min_adapt = cycle_start + 35.0
         else:
-            t_clear = cycle_start + 10.4
-            t_min_adapt = cycle_start + 6.8
-        ok = ore_launch(0, workers, order, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, 24, deadline, True)
+            t_clear = cycle_start + 9.8
+            t_min_adapt = cycle_start + 6.5
+        ok = ore_launch(0, workers, order, size, goal, stop_goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, 24, deadline, True)
         if not ok:
             quick_print("ores_failed", "cycle", cycle)
             return
-    quick_print("ores_failed", "cycle_limit", get_time(), num_items(Items.Quartz))
+    quick_print("ores_failed", "cycle_limit", get_time(), num_items(iq))
 
 
-def ore_launch(lo, hi, order, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main):
+def ore_launch(lo, hi, order, size, goal, stop_goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main):
     if hi - lo == 1:
-        return ore_worker(order[lo], size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main)
+        return ore_worker(order[lo], size, goal, stop_goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main)
     mid = (lo + hi) // 2
-    handle = spawn_drone(ore_launch, lo, mid, order, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, False)
+    handle = spawn_drone(ore_launch, lo, mid, order, size, goal, stop_goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, False)
     if handle == None:
         return False
-    return ore_launch(mid, hi, order, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main)
+    return ore_launch(mid, hi, order, size, goal, stop_goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main)
 
 
 def ore_pair_xy(wid, size):
     pid = wid // 2
-    slot = wid % 2
     r = pid // 4
     c = pid % 4
     sx = c * 8 + 4
     sy = r * 8 + 4
-    if slot == 0:
+    if not (wid % 2):
         return (sx, sy, sx, sy)
-    if (r + c) % 2 == 0:
+    if not ((r + c) % 2):
         return (sx, sy, (sx + 4) % size, sy)
     return (sx, sy, sx, (sy + 4) % size)
 
 
-def ore_finish_now(goal):
-    if num_items(Items.Quartz) >= goal:
-        clear()
-        return True
-    return False
-
-
-def ore_main_should_clear(t_clear, t_min_adapt, min_active, is_final, deadline):
-    now = get_time()
-    if now > deadline:
-        return True
-    if not is_final:
-        if now >= t_clear:
+def ore_harvest_iron_here_and_adj(size, cap_iron, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii):
+    while get_ground_type() == gi and num_items(ii) < cap_iron:
+        if stop_goal and num_items(iq) >= stop_goal:
+            clear()
             return True
-        if now >= t_min_adapt and num_drones() <= min_active:
-            return True
-    return False
-
-
-def ore_harvest_iron_here_and_adj(size, cap_iron, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
-    while get_ground_type() == Grounds.Iron and num_items(Items.Iron) < cap_iron:
-        if ore_finish_now(goal):
-            return True
-        if is_main and ore_main_should_clear(t_clear, t_min_adapt, min_active, is_final, deadline):
-            return True
+        if t_chk:
+            now = get_time()
+            if now >= t_chk or (now >= t_min_adapt and num_drones() <= min_active):
+                return True
         if not dig():
             return False
     ox = get_pos_x()
     oy = get_pos_y()
-    for d_dir, rev_dir, dx, dy in [(East, West, 1, 0), (West, East, -1, 0), (North, South, 0, 1), (South, North, 0, -1)]:
-        if num_items(Items.Iron) >= cap_iron:
+    for d_dir, rev_dir, dx, dy in ((East, West, 1, 0), (West, East, -1, 0), (North, South, 0, 1), (South, North, 0, -1)):
+        if num_items(ii) >= cap_iron:
             break
         nx = ox + dx
         ny = oy + dy
         if nx < 0 or nx >= size or ny < 0 or ny >= size:
             continue
-        if get_ground_type(d_dir) == Grounds.Iron:
+        if get_ground_type(d_dir) == gi:
             if not move(d_dir):
                 return False
-            while get_ground_type() == Grounds.Iron and num_items(Items.Iron) < cap_iron:
-                if ore_finish_now(goal):
+            while get_ground_type() == gi and num_items(ii) < cap_iron:
+                if stop_goal and num_items(iq) >= stop_goal:
+                    clear()
                     return True
-                if is_main and ore_main_should_clear(t_clear, t_min_adapt, min_active, is_final, deadline):
-                    return True
+                if t_chk:
+                    now = get_time()
+                    if now >= t_chk or (now >= t_min_adapt and num_drones() <= min_active):
+                        return True
                 if not dig():
                     return False
             hx = get_pos_x()
             hy = get_pos_y()
-            for d2, r2, dx2, dy2 in [(East, West, 1, 0), (West, East, -1, 0), (North, South, 0, 1), (South, North, 0, -1)]:
-                if num_items(Items.Iron) >= cap_iron:
+            for d2, r2, dx2, dy2 in ((East, West, 1, 0), (West, East, -1, 0), (North, South, 0, 1), (South, North, 0, -1)):
+                if num_items(ii) >= cap_iron:
                     break
                 nx2 = hx + dx2
                 ny2 = hy + dy2
                 if nx2 < 0 or nx2 >= size or ny2 < 0 or ny2 >= size:
                     continue
-                if get_ground_type(d2) == Grounds.Iron:
+                if get_ground_type(d2) == gi:
                     if not move(d2):
                         return False
-                    while get_ground_type() == Grounds.Iron and num_items(Items.Iron) < cap_iron:
-                        if ore_finish_now(goal):
+                    while get_ground_type() == gi and num_items(ii) < cap_iron:
+                        if stop_goal and num_items(iq) >= stop_goal:
+                            clear()
                             return True
-                        if is_main and ore_main_should_clear(t_clear, t_min_adapt, min_active, is_final, deadline):
-                            return True
+                        if t_chk:
+                            now = get_time()
+                            if now >= t_chk or (now >= t_min_adapt and num_drones() <= min_active):
+                                return True
                         if not dig():
                             return False
                     if not move(r2):
@@ -148,44 +147,53 @@ def ore_harvest_iron_here_and_adj(size, cap_iron, goal, is_main, is_final, t_cle
     return False
 
 
-def ore_sweep_crater_iron(size, cap_iron, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
-    if num_items(Items.Iron) >= cap_iron:
+def ore_sweep_crater_iron(size, cap_iron, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii):
+    if num_items(ii) >= cap_iron:
         return False
-    if get_ground_type() == Grounds.Iron:
-        return ore_harvest_iron_here_and_adj(size, cap_iron, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline)
+    if get_ground_type() == gi:
+        return ore_harvest_iron_here_and_adj(size, cap_iron, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii)
     x = get_pos_x()
+    if x + 1 < size and get_ground_type(East) == gi:
+        return ore_harvest_iron_here_and_adj(size, cap_iron, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii)
+    if x > 0 and get_ground_type(West) == gi:
+        return ore_harvest_iron_here_and_adj(size, cap_iron, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii)
     y = get_pos_y()
-    if x + 1 < size and get_ground_type(East) == Grounds.Iron:
-        return ore_harvest_iron_here_and_adj(size, cap_iron, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline)
-    if x > 0 and get_ground_type(West) == Grounds.Iron:
-        return ore_harvest_iron_here_and_adj(size, cap_iron, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline)
-    if y + 1 < size and get_ground_type(North) == Grounds.Iron:
-        return ore_harvest_iron_here_and_adj(size, cap_iron, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline)
-    if y > 0 and get_ground_type(South) == Grounds.Iron:
-        return ore_harvest_iron_here_and_adj(size, cap_iron, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline)
+    if y + 1 < size and get_ground_type(North) == gi:
+        return ore_harvest_iron_here_and_adj(size, cap_iron, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii)
+    if y > 0 and get_ground_type(South) == gi:
+        return ore_harvest_iron_here_and_adj(size, cap_iron, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii)
     return False
 
 
-def ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline):
-    if num_items(Items.Quartz) >= goal:
+def ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq):
+    if num_items(iq) >= goal:
         return True
     if not is_main:
         return True
     if is_final:
-        while num_items(Items.Quartz) < goal and num_drones() > 1 and get_time() < deadline:
+        while num_items(iq) < goal and num_drones() > 1 and get_time() < deadline:
             continue
-        if num_items(Items.Quartz) >= goal:
+        if num_items(iq) >= goal:
             clear()
         return True
-    while num_items(Items.Quartz) < goal and get_time() < t_clear and get_time() < deadline:
+    while num_items(iq) < goal and get_time() < t_clear and get_time() < deadline:
         if get_time() >= t_min_adapt and num_drones() <= min_active:
             break
-    if num_items(Items.Quartz) >= goal:
+    if num_items(iq) >= goal:
         clear()
     return True
 
 
-def ore_worker(wid, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main):
+def ore_worker(wid, size, goal, stop_goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main):
+    gq = Grounds.Quartz
+    gi = Grounds.Iron
+    gc = Grounds.Coal
+    iq = Items.Quartz
+    ii = Items.Iron
+    t_chk = 0
+    if is_main and not is_final:
+        t_chk = t_clear
+
     sx, sy, spx, spy = ore_pair_xy(wid, size)
     if not ore_move_to(sx, sy, size):
         return False
@@ -195,61 +203,66 @@ def ore_worker(wid, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt,
     for _ in range(34):
         if get_pos_z() <= anc_d:
             break
-        if ore_finish_now(goal):
+        if stop_goal and num_items(iq) >= stop_goal:
+            clear()
             return True
         g = get_ground_type()
-        if g == Grounds.Coal:
+        if g == gc:
             my_coal += 2
         if get_pos_z() <= anc_d:
             break
         if not dig():
             return False
-        if g == Grounds.Iron and iron_cap > 0 and num_items(Items.Iron) < iron_cap:
-            if ore_harvest_iron_here_and_adj(size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
-                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+        if g == gi and iron_cap and num_items(ii) < iron_cap:
+            if ore_harvest_iron_here_and_adj(size, iron_cap, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii):
+                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
 
-    if get_pos_x() != spx or get_pos_y() != spy:
-        dx = (spx - get_pos_x()) % size
+    # Split partner walks 4 steps out of crater while sweeping exposed Iron.
+    cx0 = get_pos_x()
+    cy0 = get_pos_y()
+    if cx0 != spx or cy0 != spy:
+        dx = (spx - cx0) % size
         xdir = East
         if dx > size // 2:
             xdir = West
             dx = size - dx
         for _ in range(dx):
-            if iron_cap > 0 and num_items(Items.Iron) < iron_cap:
-                if ore_sweep_crater_iron(size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
-                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+            if iron_cap and num_items(ii) < iron_cap:
+                if ore_sweep_crater_iron(size, iron_cap, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii):
+                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
             if not move(xdir):
                 return False
-        dy = (spy - get_pos_y()) % size
+        dy = (spy - cy0) % size
         ydir = North
         if dy > size // 2:
             ydir = South
             dy = size - dy
         for _ in range(dy):
-            if iron_cap > 0 and num_items(Items.Iron) < iron_cap:
-                if ore_sweep_crater_iron(size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
-                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+            if iron_cap and num_items(ii) < iron_cap:
+                if ore_sweep_crater_iron(size, iron_cap, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii):
+                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
             if not move(ydir):
                 return False
 
-    if iron_cap > 0 and num_items(Items.Iron) < iron_cap:
-        if ore_sweep_crater_iron(size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
-            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+    if iron_cap and num_items(ii) < iron_cap:
+        if ore_sweep_crater_iron(size, iron_cap, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii):
+            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
 
-    if iron_cap > 0 and num_items(Items.Iron) < 280:
+    # Low-iron crater rim sweep (triggers only when Iron < 220).
+    if iron_cap and num_items(ii) < 220:
         pdir = East
-        if wid % 2 == 1:
+        if wid % 2:
             pdir = West
         for _ in range(4):
-            if num_items(Items.Iron) >= 500:
+            if num_items(ii) >= 420:
                 break
             if not move(pdir):
                 return False
-            if ore_sweep_crater_iron(size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
-                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
-        if num_items(Items.Iron) < 160 and my_coal >= 2:
+            if ore_sweep_crater_iron(size, iron_cap, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii):
+                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
+        if num_items(ii) < 150 and my_coal >= 2:
             reached = False
-            while my_coal > 0 and num_items(Items.Iron) < iron_cap:
+            while my_coal > 0 and num_items(ii) < iron_cap:
                 d = prospect_iron()
                 my_coal -= 1
                 if d == None:
@@ -260,16 +273,17 @@ def ore_worker(wid, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt,
             if reached:
                 found_i = False
                 for _ in range(34):
-                    if num_items(Items.Iron) >= iron_cap:
+                    if num_items(ii) >= iron_cap:
                         break
                     g = get_ground_type()
-                    if g == Grounds.Iron:
-                        if ore_finish_now(goal):
+                    if g == gi:
+                        if stop_goal and num_items(iq) >= stop_goal:
+                            clear()
                             return True
                         if not dig():
                             return False
                         found_i = True
-                        ore_harvest_iron_here_and_adj(size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline)
+                        ore_harvest_iron_here_and_adj(size, iron_cap, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii)
                     elif found_i or get_pos_z() <= -32:
                         break
                     else:
@@ -282,37 +296,51 @@ def ore_worker(wid, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt,
     skips = 0
     veins = 0
     for step in range(44):
-        if ore_finish_now(goal):
+        if stop_goal and num_items(iq) >= stop_goal:
+            clear()
             return True
-        if is_main and ore_main_should_clear(t_clear, t_min_adapt, min_active, is_final, deadline):
-            return True
-        if get_time() > deadline:
-            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
-        if num_items(Items.Iron) < 32:
+        if t_chk:
+            now = get_time()
+            if now >= t_chk or (now >= t_min_adapt and num_drones() <= min_active) or now > deadline:
+                return True
+        if num_items(ii) < 32:
             if not is_final and get_time() < t_clear - 1.5:
                 pdir = East
-                if wid % 2 == 1:
+                if wid % 2:
                     pdir = West
                 for _ in range(4):
                     if not move(pdir):
                         return False
-                    ore_sweep_crater_iron(size, max(iron_cap, 600), goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline)
-                    if num_items(Items.Iron) >= 64:
+                    ore_sweep_crater_iron(size, max(iron_cap, 550), stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii)
+                    if num_items(ii) >= 64:
                         break
-                if num_items(Items.Iron) >= 32:
+                if num_items(ii) >= 32:
                     continue
-            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
 
-        direction = ore_adjacent_quartz(size)
+        x0 = get_pos_x()
+        y0 = get_pos_y()
+        direction = None
+        if x0 + 1 < size and get_ground_type(East) == gq:
+            direction = East
+        elif x0 > 0 and get_ground_type(West) == gq:
+            direction = West
+        elif y0 + 1 < size and get_ground_type(North) == gq:
+            direction = North
+        elif y0 > 0 and get_ground_type(South) == gq:
+            direction = South
         if direction != None:
             if not move(direction):
                 return False
             for _ in range(20):
-                if get_ground_type() == Grounds.Quartz:
-                    if ore_finish_now(goal):
+                if get_ground_type() == gq:
+                    if stop_goal and num_items(iq) >= stop_goal:
+                        clear()
                         return True
-                    if is_main and ore_main_should_clear(t_clear, t_min_adapt, min_active, is_final, deadline):
-                        return True
+                    if t_chk:
+                        now = get_time()
+                        if now >= t_chk or (now >= t_min_adapt and num_drones() <= min_active):
+                            return True
                     if not dig():
                         return False
                 else:
@@ -323,44 +351,46 @@ def ore_worker(wid, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt,
             skips = 0
             continue
 
-        x0 = get_pos_x()
-        y0 = get_pos_y()
         z0 = get_pos_z()
-        d0 = ore_probe_quartz()
+        if num_items(ii) < 32:
+            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
+        d0 = prospect_quartz()
         if d0 == None:
             if z0 > -11:
-                if not ore_dig_to(-11, goal):
+                if not ore_dig_to(-11, stop_goal, iq):
                     return False
                 continue
-            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
         r0 = (d0 * d0 + 0.5) // 1
-        if not is_final and veins >= 1 and z0 <= -32 and r0 > 225:
-            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+        if not is_final and veins and z0 <= -32 and r0 > 225:
+            return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
 
         target = None
         if just_mined and r0 <= 2:
-            target = ore_track_shift(x0, y0, z0, r0, size)
+            target = ore_track_shift(x0, y0, z0, r0, size, gq, ii)
             just_mined = False
             if target == None:
                 x0 = get_pos_x()
                 y0 = get_pos_y()
                 z0 = get_pos_z()
-                d0 = ore_probe_quartz()
+                if num_items(ii) < 32:
+                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
+                d0 = prospect_quartz()
                 if d0 == None:
-                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
                 r0 = (d0 * d0 + 0.5) // 1
         if target == None:
-            res = ore_triangulate(x0, y0, z0, r0, size, tried)
+            res = ore_triangulate(x0, y0, z0, r0, size, tried, gq, ii)
             if res == None:
                 if z0 > -11:
-                    if not ore_move_to(x0, y0, size) or not ore_dig_to(-11, goal):
+                    if not ore_move_to(x0, y0, size) or not ore_dig_to(-11, stop_goal, iq):
                         return False
                     continue
-                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
             if res[0] == -1:
                 fails += 1
                 if fails >= 6:
-                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
                 if not ore_move_to(res[1], res[2], size):
                     return False
                 just_mined = False
@@ -369,18 +399,18 @@ def ore_worker(wid, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt,
 
         fails = 0
         tx, ty, tz = target
-        status = ore_approach_target(tx, ty, tz, size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline)
+        status = ore_approach_target(tx, ty, tz, size, stop_goal, t_chk, t_min_adapt, min_active, gq, gi, gc, iq)
         if status == 1:
             return True
         if not status:
             return False
 
-        if get_pos_z() < tz and get_ground_type() != Grounds.Quartz:
+        if get_pos_z() < tz and get_ground_type() != gq:
             tried[(tx, ty)] = get_pos_z()
             skips += 1
             just_mined = False
             if skips >= 5:
-                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
             jx = tx
             jy = ty
             if not ((wid + skips) % 2):
@@ -394,26 +424,32 @@ def ore_worker(wid, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt,
         found = False
         for _ in range(52):
             g = get_ground_type()
-            if g == Grounds.Quartz:
-                if ore_finish_now(goal):
+            if g == gq:
+                if stop_goal and num_items(iq) >= stop_goal:
+                    clear()
                     return True
-                if is_main and ore_main_should_clear(t_clear, t_min_adapt, min_active, is_final, deadline):
-                    return True
+                if t_chk:
+                    now = get_time()
+                    if now >= t_chk or (now >= t_min_adapt and num_drones() <= min_active):
+                        return True
                 if not dig():
                     return False
                 found = True
                 continue
             if found or get_pos_z() < tz:
                 break
-            if ore_finish_now(goal):
+            if stop_goal and num_items(iq) >= stop_goal:
+                clear()
                 return True
-            if is_main and ore_main_should_clear(t_clear, t_min_adapt, min_active, is_final, deadline):
-                return True
+            if t_chk:
+                now = get_time()
+                if now >= t_chk or (now >= t_min_adapt and num_drones() <= min_active):
+                    return True
             if not dig():
                 return False
-            if g == Grounds.Iron and iron_cap > 0 and num_items(Items.Iron) < iron_cap - 200:
-                if ore_harvest_iron_here_and_adj(size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
-                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+            if g == gi and iron_cap and num_items(ii) < iron_cap - 150:
+                if ore_harvest_iron_here_and_adj(size, iron_cap, stop_goal, t_chk, t_min_adapt, min_active, gi, iq, ii):
+                    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
         if found:
             just_mined = True
             veins += 1
@@ -423,7 +459,7 @@ def ore_worker(wid, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt,
             skips += 1
             just_mined = False
             if skips >= 5:
-                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+                return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
             jx = tx
             jy = ty
             if not ((wid + skips) % 2):
@@ -432,46 +468,32 @@ def ore_worker(wid, size, goal, is_final, iron_cap, anc_d, t_clear, t_min_adapt,
                 jy = (ty + 3 * (1 - 2 * ((wid // 4) % 2))) % size
             if not ore_move_to(jx, jy, size):
                 return False
-    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline)
+    return ore_main_hold(is_main, is_final, goal, t_clear, t_min_adapt, min_active, deadline, iq)
 
 
-def ore_probe_quartz():
-    if num_items(Items.Iron) < 32:
-        return None
-    return prospect_quartz()
-
-
-def ore_adjacent_quartz(size):
-    x = get_pos_x()
-    if x + 1 < size and get_ground_type(East) == Grounds.Quartz:
-        return East
-    if x > 0 and get_ground_type(West) == Grounds.Quartz:
-        return West
-    y = get_pos_y()
-    if y + 1 < size and get_ground_type(North) == Grounds.Quartz:
-        return North
-    if y > 0 and get_ground_type(South) == Grounds.Quartz:
-        return South
-    return None
-
-
-def ore_approach_target(tx, ty, tz, size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
+def ore_approach_target(tx, ty, tz, size, stop_goal, t_chk, t_min_adapt, min_active, gq, gi, gc, iq):
     cx = get_pos_x()
     cy = get_pos_y()
-    dist_nw = abs(tx - cx) + abs(ty - cy)
-    if dist_nw == 0:
+    dx_nw = abs(tx - cx)
+    dy_nw = abs(ty - cy)
+    dist_nw = dx_nw + dy_nw
+    if not dist_nw:
         return 2
-    if dist_nw > 14:
+    dx_w = dx_nw
+    if dx_w > size - dx_w:
+        dx_w = size - dx_w
+    dy_w = dy_nw
+    if dy_w > size - dy_w:
+        dy_w = size - dy_w
+    if dist_nw > 14 or dist_nw > dx_w + dy_w + 2:
         if ore_move_to(tx, ty, size):
             return 2
         return 0
     while cx != tx or cy != ty:
-        if is_main and ore_main_should_clear(t_clear, t_min_adapt, min_active, is_final, deadline):
-            return 1
-        if iron_cap > 0 and num_items(Items.Iron) < iron_cap - 300:
-            if get_ground_type() == Grounds.Iron:
-                if ore_harvest_iron_here_and_adj(size, iron_cap, goal, is_main, is_final, t_clear, t_min_adapt, min_active, deadline):
-                    return 1
+        if t_chk:
+            now = get_time()
+            if now >= t_chk or (now >= t_min_adapt and num_drones() <= min_active):
+                return 1
         if cx != tx and cy != ty:
             if cx < tx:
                 dx_d = East
@@ -519,21 +541,24 @@ def ore_approach_target(tx, ty, tz, size, iron_cap, goal, is_main, is_final, t_c
             z_next = get_pos_z(d)
 
         z_here = get_pos_z()
-        if z_next > -31 and z_here >= -31 and z_here <= -24 and z_next - z_here >= 2:
+        if z_here <= -32:
+            if nx == tx and ny == ty and z_here >= tz:
+                if (z_next <= -32 and z_next - z_here >= 2) or (z_next > -32 and z_next - 3 * z_here >= 66):
+                    gn = get_ground_type(d)
+                    if gn != gi and gn != gq and gn != gc:
+                        if stop_goal and num_items(iq) >= stop_goal:
+                            clear()
+                            return 1
+                        if not dig():
+                            return 0
+        elif z_here <= -20 and z_next > -31 and z_next - z_here >= 2:
             gn = get_ground_type(d)
-            if gn != Grounds.Iron and gn != Grounds.Coal and gn != Grounds.Quartz:
-                if ore_finish_now(goal):
+            if gn != gi and gn != gq and gn != gc:
+                if stop_goal and num_items(iq) >= stop_goal:
+                    clear()
                     return 1
                 if not dig():
                     return 0
-        elif nx == tx and ny == ty and z_here <= -32 and z_here >= tz:
-            if (z_next <= -32 and z_next - z_here >= 2) or (z_next > -32 and z_next - 3 * z_here >= 70):
-                gn = get_ground_type(d)
-                if gn != Grounds.Iron and gn != Grounds.Quartz and gn != Grounds.Coal:
-                    if ore_finish_now(goal):
-                        return 1
-                    if not dig():
-                        return 0
         if not move(d):
             return 0
         cx = nx
@@ -541,7 +566,7 @@ def ore_approach_target(tx, ty, tz, size, iron_cap, goal, is_main, is_final, t_c
     return 2
 
 
-def ore_track_shift(x0, y0, z0, r0, size):
+def ore_track_shift(x0, y0, z0, r0, size, gq, ii):
     if r0 == 1:
         if x0 + 1 < size:
             dx_dir = East
@@ -553,10 +578,12 @@ def ore_track_shift(x0, y0, z0, r0, size):
             ox = x0 + 1
         if not move(dx_dir):
             return None
-        if get_ground_type() == Grounds.Quartz:
+        if get_ground_type() == gq:
             return (nx, y0, get_pos_z())
         z1 = get_pos_z()
-        d1 = ore_probe_quartz()
+        if num_items(ii) < 32:
+            return None
+        d1 = prospect_quartz()
         if d1 == None:
             return None
         r1 = (d1 * d1 + 0.5) // 1
@@ -576,7 +603,9 @@ def ore_track_shift(x0, y0, z0, r0, size):
         if not move(dy_dir):
             return None
         z2 = get_pos_z()
-        d2 = ore_probe_quartz()
+        if num_items(ii) < 32:
+            return None
+        d2 = prospect_quartz()
         if d2 == None:
             return None
         r2 = (d2 * d2 + 0.5) // 1
@@ -598,7 +627,9 @@ def ore_track_shift(x0, y0, z0, r0, size):
         if not move(dx_dir):
             return None
         z1 = get_pos_z()
-        d1 = ore_probe_quartz()
+        if num_items(ii) < 32:
+            return None
+        d1 = prospect_quartz()
         if d1 == None:
             return None
         r1 = (d1 * d1 + 0.5) // 1
@@ -619,16 +650,18 @@ def ore_track_shift(x0, y0, z0, r0, size):
             oy = y0 + 1
         if not move(dy_dir):
             return None
-        if get_ground_type() == Grounds.Quartz:
+        if get_ground_type() == gq:
             return (nx, ny, get_pos_z())
         z2 = get_pos_z()
-        d2 = ore_probe_quartz()
+        if num_items(ii) < 32:
+            return None
+        d2 = prospect_quartz()
         if d2 == None:
             return None
         r2 = (d2 * d2 + 0.5) // 1
         dz2 = z0 - z2
         if tx == nx:
-            if r2 == 0 or r2 == dz2 * dz2:
+            if not r2 or r2 == dz2 * dz2:
                 return (tx, ny, z0)
             if oy >= 0 and oy < size and (r2 == 4 or r2 == 4 + dz2 * dz2):
                 return (tx, oy, z0)
@@ -641,7 +674,7 @@ def ore_track_shift(x0, y0, z0, r0, size):
     return None
 
 
-def ore_triangulate(x0, y0, z0, r0, size, tried):
+def ore_triangulate(x0, y0, z0, r0, size, tried, gq, ii):
     if x0 + 1 < size:
         nx1 = x0 + 1
         dx_dir = East
@@ -659,10 +692,12 @@ def ore_triangulate(x0, y0, z0, r0, size, tried):
 
     if not move(dx_dir):
         return None
-    if get_ground_type() == Grounds.Quartz:
+    if get_ground_type() == gq:
         return (nx1, y0, get_pos_z())
     z1 = get_pos_z()
-    d1 = ore_probe_quartz()
+    if num_items(ii) < 32:
+        return None
+    d1 = prospect_quartz()
     if d1 == None:
         return None
     r1 = (d1 * d1 + 0.5) // 1
@@ -670,9 +705,11 @@ def ore_triangulate(x0, y0, z0, r0, size, tried):
     if not move(dy_dir):
         return None
     z2 = get_pos_z()
-    if get_ground_type() == Grounds.Quartz:
+    if get_ground_type() == gq:
         return (nx1, ny2, z2)
-    d2 = ore_probe_quartz()
+    if num_items(ii) < 32:
+        return None
+    d2 = prospect_quartz()
     if d2 == None:
         return None
     r2 = (d2 * d2 + 0.5) // 1
@@ -682,7 +719,9 @@ def ore_triangulate(x0, y0, z0, r0, size, tried):
     if not move(back_x):
         return None
     z3 = get_pos_z()
-    d3 = ore_probe_quartz()
+    if num_items(ii) < 32:
+        return None
+    d3 = prospect_quartz()
     if d3 == None:
         return None
     r3 = (d3 * d3 + 0.5) // 1
@@ -743,23 +782,25 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
 
     if z0 <= -32 and z1 <= -32 and z2 <= -32:
         nx2 = sx_sum + dx1 * drx
-        if nx2 % 2 == 0:
+        if not (nx2 % 2):
             x = nx2 // 2
             if x >= 0 and x < size:
                 ny2 = sy_sum + dy2 * dry
-                if ny2 % 2 == 0:
+                if not (ny2 % 2):
                     y = ny2 // 2
                     if y >= 0 and y < size:
-                        if (x - x0) ** 2 + (y - y0) ** 2 == r0:
+                        dx = x - x0
+                        dy = y - y0
+                        if dx * dx + dy * dy == r0:
                             if not ((x, y) in tried and z0 >= tried[(x, y)]):
                                 return (x, y, z0)
 
     z0_sq = z0 * z0
     bx2 = sx_sum + dx1 * (drx - z0_sq + z1 * z1)
-    if bx2 % 2 != 0:
+    if bx2 % 2:
         return None
     by2 = sy_sum + dy2 * (dry - z0_sq + z2 * z2)
-    if by2 % 2 != 0:
+    if by2 % 2:
         return None
     bx = bx2 // 2
     by = by2 // 2
@@ -769,16 +810,18 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
         z_end = -40
     else:
         z_end = -48
-    if mx == 0 and my == 0:
+    if not mx and not my:
         if bx < 0 or bx >= size or by < 0 or by >= size:
             return None
-        sq = r0 - (bx - x0) ** 2 - (by - y0) ** 2
+        dx = bx - x0
+        dy = by - y0
+        sq = r0 - dx * dx - dy * dy
         if sq < 0:
             return None
         dz = (sq ** 0.5 + 0.5) // 1
         if dz * dz != sq:
             return None
-        for z in [z0 - dz, z0 + dz]:
+        for z in (z0 - dz, z0 + dz):
             if z <= -32 and z >= -47:
                 if not ((bx, by) in tried and z >= tried[(bx, by)]):
                     return (bx, by, z)
@@ -808,11 +851,12 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
     return None
 
 
-def ore_dig_to(depth, goal):
+def ore_dig_to(depth, stop_goal, iq):
     for _ in range(52):
         if get_pos_z() <= depth:
             return True
-        if ore_finish_now(goal):
+        if stop_goal and num_items(iq) >= stop_goal:
+            clear()
             return True
         if not dig():
             return False
