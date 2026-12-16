@@ -94,8 +94,8 @@ from __builtins__ import *
 # 榜单：#1 3:47.961（+11.0%） | #3 4:53.783（-13.9%） | #10 13:55.027（-69.7%）
 
 # leaderboard_run(Leaderboards.Mushrooms, "lb_mushrooms", 10000)
-# 目标：num_items(Items.Mushroom) >= 240_000 | 我方：实机 1:47.207（#4） / 模拟 1:46.739
-# 榜单：#1 1:20.684（+32.3%） | #3 1:25.186（+25.3%） | #10 2:33.246（-30.3%）
+# 目标：num_items(Items.Mushroom) >= 240_000 | 我方：实机 1:47.207（#4） / 模拟 1:17.782
+# 榜单：#1 1:20.684（-3.6%） | #3 1:25.186（-8.7%） | #10 2:33.246（-49.2%）
 
 # leaderboard_run(Leaderboards.Dynamite_Single, "lb_dynamite_single", 10000)
 # 目标：num_items(Items.Dynamite) >= 100_000 | 我方：实机 3:12.735（#6） / 模拟 2:30.852

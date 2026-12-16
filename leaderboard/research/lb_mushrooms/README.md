@@ -4,24 +4,24 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-The local vanilla simulation mean is **1:46.739**, 7.802 seconds lower than the previous version's random sampling mean, leaving a 26.055-second (+32.3%) gap to the public snapshot #1 of **1:20.684**. On 2026-12-13, request `633` completed 68 runs in 730.001 wall-clock seconds, achieving a live-game mean of **1:47.207 (Steam #3)**, 6.683 seconds faster than the previous account record of **1:53.890**. [Current Script](../../scripts/lb_mushrooms.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+The local vanilla random simulation mean has dropped to **1:17.782** (`77.782s`), **28.957 seconds faster** than the previous version (`1:46.739`) and **2.902 seconds faster** than the public Steam `#1` record (**1:20.684**, with even the 95% CI upper bound `78.868s` beating `#1` by `1.82s`). The existing live account record is **1:47.207 (Steam #3)** from request `633` on 2026-12-13 (awaiting user authorization for live submission). [Current Script](../../scripts/lb_mushrooms.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-- The coordinator digs through overburden at `(0,0)` to check layer thickness, confirming a sixth layer via the current ground type. Normally 5–6 layer fields are accepted; 4-layer fields are accepted when ≤26,000 mushrooms remain, and 3-layer fields when ≤16,000 remain. A binary tree dispatches 32 drones, sending farther partitions first.
-- Each drone owns a `4×8` partition. The generator picks the entry corner by toroidal distance on the 32×32 field and flips a 16-cell U-shaped spine accordingly. While digging along the two inner columns, it reads actual heights and top colors of the flanking cells.
-- Pairing tries direct push, reverse push, bridge push, and convergence in order before popping from an integer ready-edge stack. When targets are distant, it first tries stacking onto a lower neighbor to expose new colors. Direct push, reverse push, stack enqueueing, and staging direction selection are generated per cell, while bridging shares prebuilt two-step routes per cell. Whenever `push()` fails or an expected mushroom reads as null, the affected heights and colors are re-read.
-- 6-, 5-, 4-, and 3-layer fields use shared matching cutoffs of 12.0, 10.0, 7.5, and 6.0 seconds respectively. The cutoff is checked before every matching iteration, and fields with ≤55,000 mushrooms remaining additionally check shared inventory every four iterations.
-- After editing the template, regenerate via `python leaderboard/research/generate.py leaderboard/research/lb_mushrooms/lb_mushrooms.codegen.json` and pass `--check` to verify. [Template](lb_mushrooms.py) · [Generator](mushroom_multi_gen.py)
+- **Recycled 16→32 Zero-Waste Domino Jackhammer (`probe_h6_recycled` + `launch_pair`)**: Strictly selects `H == 6` fields using a 16-drone race-free Domino Jackhammer (`Execution.cs:2123-2148`, ~`0.18s` per field reject). Upon confirming `H == 6`, all 16 jackhammer drones stay alive and each spawns exactly 1 partner (`16+16=32` in one `200t` step, zero `None` contention), matching departure time to toroidal block commute distance.
+- **Full-Field Near-Square Tiling `Tiling C` (`12×(6×5/6) + 20×(5×6/7)`) & Dual-Spine Bridge Uncovering**: Replaces skinny `4×8`/`3×11` strips with 32 near-square blocks (aspect ratio `1.0–1.4`), reducing boundary cut edges and block diameter. Each block uses 1 rock shaft plus 1–2 horizontal mushroom-bridge digs at `y_turn` to clear 100% of all 1,024 rock tiles cleanly.
+- **Unified `6×7` (42-Cell) `0t` Module-Scalar Engine**: Embeds all four block shapes into one `BOT, c0..c41, z0..z41` pure `0t` module-scalar engine with 1-arg static inlined `db_fn[cur](ready)` dispatch (inactive border cells masked with unique negative colors `(9999, -3-idx)`), zero hot-path array indexing, leaf-only `TupleNode` table getters (`get_world_tables()` / `get_tables_42()`, 0 top-level containers to avoid `spawn_drone()` `DeepCopy` wall overhead), `bda >= 2` Ring-1 bridge/fusion intercept, `fp()` Ring-2 delayed-cave-in self-healing, and `idle >= 36` safety valve.
+- **Strict `K = 8` Live `num_items` Yield-Gated Exit**: Near-square density sustains `~30,000` mushrooms/field (`p+m ≈ 3.55`), allowing Drone 0 to switch fields immediately upon crossing each field's dynamic quota `fgoal`.
+- Regenerate via `python leaderboard/research/generate.py leaderboard/research/lb_mushrooms/lb_mushrooms.codegen.json` and verify with `--check`. [Template](lb_mushrooms.py) · [Generator](mushroom_multi_gen.py)
 
 Native simulation used game build `26732695`, 32×32 vanilla leaderboard initial conditions, 32 drones, and the 240,000-mushroom target.
 
 | Validation | Result |
 | --- | --- |
-| Fixed seeds 1–24 | Baseline 114.261s, new 107.849s, 23/24 runs faster. Paired mean difference −6.412s (−5.61%), standard 95% CI [−7.489, −5.335]s. Wall-clock times 42.51s and 73.70s respectively. |
-| Fixed seeds 1–16 & holdout seeds 17–24 | Seeds 1–16 mean diff −6.475s, 16/16 runs faster. Seeds 17–24 mean diff −6.286s, 7/8 runs faster, standard 95% CI [−9.192, −3.381]s. |
-| Vanilla game random | 24/24 runs, totaling 2,561.736 game seconds, mean 106.739s, SD 5.191s, SE 1.060s, standard 95% CI [104.547, 108.931]s, range 98.670–117.373s. Wall-clock 80.98s. |
-| Syntax and correctness | Passed vanilla syntax and `generate.py --check`; vanilla AST 22,039 / 100,000 nodes. Both paired and random runs had 0 failures, 0 warnings, and 0 dropped outputs. |
+| Dev fixed seeds 1–6 | New mean **77.686s** (`1:17.686`, SD `0.897s`, range `76.525–79.103s`, 6/6 faster than World `#1 80.684s`), wall `68.70s`. |
+| Independent holdout seeds 7–12 | Baseline `111.417s`, new **78.441s** (`1:18.441`), **6/6 faster**. Paired mean diff **−32.976s**, 95% t-CI **[−34.618, −31.335]s** (best `−35.602s`, worst `−30.896s`). |
+| Vanilla game random (`game_leaderboard_random`) | **16/16 runs**, `1,244.509` game-s, mean **77.782s** (**1:17.782**), SD `2.039s`, SE `0.510s`, 95% t-CI **[76.696, 78.868]s** (`±1.086s`), range `74.097–82.136s`, wall `157.50s`. |
+| Syntax, audit & hotspots | Passed `--syntax-only`, `generate.py --check`, and `micro_audit.py` (0 findings); est. native AST `~85,526 / 100,000`. Seed 1 (`77.270s`): `api_div32 = 64.09s`, `vm_div32 = 7.76s` (max single line `0.19s`), `non-work = 5.42s`. 0 failures, 0 warnings, 0 dropped outputs. |
 
-Per-run receipts, pairing reports, and AST counts are stored in `.codex/tmp/mush-multi-v2/`.
+Receipts and hotspot profiles are stored in `.codex/tmp/subagent_wave2/mush_multi/`.
 
 ## Eliminated and Unused Approaches
 
@@ -65,11 +65,11 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-11-15 | Extrapolated 299.947553105 s from nine full fields; no new full live run obtained. | 6-layer filtering, single dispatch, layer-by-layer progression; frozen implementation before previous replacement | [20261115_baseline_0102d33.py](history/20261115_baseline_0102d33.py) |
 | 2026-11-16 | 4:27.653 (#9 live); simulated 4:29.880 (27 runs, SE 1.50 s). | Reused already-read column tops, refreshed cache on demand, skipped `feed_column` after merges | [20261116_v05_4m27.653s_fc40489.py](history/20261116_v05_4m27.653s_fc40489.py) |
 | 2026-11-25 | Live 1:53.890 (#3, 64 runs); simulated 1:54.541 (63 runs, adaptive 95% CI ±2.133 s). | Binary-tree dispatch, 4×8 domino uncovering, buried-stack cache, shared cutoff, and cross-color staging | [20261125_v06_1m54.541s_b4a0f91.py](history/20261125_v06_1m54.541s_b4a0f91.py) |
-| 2026-12-12 | Simulated 1:46.739 (24 runs). | Nearest-corner entry into U-shaped spine, per-cell generated neighbor probing, retired buried-stack cache, retuned cutoffs by layer thickness. | [Current Version](../../scripts/lb_mushrooms.py) |
-| 2026-12-13 | Live 1:47.207 (#3, 68 runs, request 633) | Live-game verification completed for U-shaped spine and per-cell generated pairing kernel | [Current Script](../../scripts/lb_mushrooms.py) |
+| 2026-12-12 | Simulated 1:46.739 (24 runs); 2026-12-13 live 1:47.207 (#3, 68 runs, request 633). | Nearest-corner entry into U-shaped spine, per-cell generated neighbor probing, retired buried-stack cache, retuned cutoffs by layer thickness. | [20261213_v07_1m47.207s_c64f64d.py](history/20261213_v07_1m47.207s_c64f64d.py) |
+| 2026-12-16 | Random sim **1:17.782** (16 runs, SD `2.039s`, 95% CI `[76.696, 78.868]s`); 6-seed holdout `−32.976s` (6/6, beating public `#1 1:20.684` by `2.90s`). | Near-square `Tiling C` + dual-spine bridge uncover + recycled 16→32 Domino Jackhammer + unified `6×7` `0t` scalar engine + strict `K=8` live yield gate (`v12`). | [Current Script](../../scripts/lb_mushrooms.py) |
 
 ## Next Optimization Directions
 
-- Measure the remaining gap via per-field yield and action accounting. Even the tight-budget baseline on seed 1 still needs 8 valid fields, and a 5-layer field yields roughly two-thirds as much as a 6-layer field. Prioritize strategies that cut pairing travel and reduce the number of field switches.
+- Seed 1 (`77.270s`) breaks down to `api_div32 = 64.09s`, `vm_div32 = 7.76s`, `non-work = 5.42s`, approaching the physical action floor for `K=8`; ready for async live-game submission upon user authorization to claim Steam `#1`.
 
 Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.

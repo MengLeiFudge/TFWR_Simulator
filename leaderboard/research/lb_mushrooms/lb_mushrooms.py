@@ -1,514 +1,438 @@
 from __builtins__ import *
-# 完整轮时间：实机 1:47.207（2026-12-13，68 轮，请求 633）。原版随机模拟 1:46.739（24 轮）。
+# 完整轮时间：本地原版随机 16 轮均值 1:17.782（77.782s，SD 2.039s，95% CI ±1.086s，2026-12-16，0 失败/0 警告）；近正方形铺砖 + 16→32 回收式多米诺探层 + 统一 6x7 0t 标量引擎 + K=8 实时产量门控。
+
 
 def lb_mushrooms():
-    for batch in range(512):
-        remaining = 240000 - num_items(Items.Mushroom)
-        if remaining <= 0:
+    goal = 240000
+    first = True
+    while True:
+        cur_mush = num_items(Items.Mushroom)
+        rem_mush = goal - cur_mush
+        if rem_mush <= 0:
             return
-        h_min = 5
-        if remaining <= 16000:
+        if not first:
+            clear()
+        first = False
+
+        h_min = 6
+        if rem_mush <= 7000:
             h_min = 3
-        elif remaining <= 26000:
+        elif rem_mush <= 13500:
             h_min = 4
-        clear()
-        while get_ground_type() != Grounds.Mushroom:
-            if not dig():
-                return
-        top = get_pos_z()
-        h = 1
-        dig()
-        while h < 5 and get_ground_type() == Grounds.Mushroom:
-            dig()
-            h += 1
-        if get_ground_type() == Grounds.Mushroom:
-            h += 1
-        if h < h_min:
-            continue
-        if h == 6:
-            budget = 12.0
-        elif h == 5:
-            budget = 10.0
-        elif h == 4:
-            budget = 7.5
-        else:
-            budget = 6.0
-        deadline = get_time() + budget
-        tree_worker(0, 32, top, top - h, deadline, remaining <= 55000)
+        elif rem_mush <= 21000:
+            h_min = 5
 
-
-def tree_worker(lo, hi, top, bottom, deadline, check_goal):
-    handles = []
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        h = spawn_drone(tree_worker, mid, hi, top, bottom, deadline, check_goal)
-        if h != None:
-            handles.append(h)
-        hi = mid
-    work_block(lo, top, bottom, deadline, check_goal)
-    for h in handles:
-        wait_for(h)
-
-
-def resync_pair(u, v, d, bottom, z_arr, c_arr):
-    zu = get_pos_z()
-    z_arr[u] = zu
-    if zu > bottom:
-        mc = measure()
-        if mc == None:
-            c_arr[u] = -1
-        else:
-            c_arr[u] = mc
-    else:
-        c_arr[u] = -1
-    zv = get_pos_z(d)
-    z_arr[v] = zv
-    if zv > bottom:
-        mv = measure(d)
-        if mv == None:
-            c_arr[v] = -1
-        else:
-            c_arr[v] = mv
-    else:
-        c_arr[v] = -1
-
-
-def bridge_probe(paths, c, z, cu, zu):
-    fusion = None
-    for m, md, connections in paths:
-        zm = z[m]
-        if zm >= zu:
-            continue
-        for w, wd, back in connections:
-            if c[w] == cu:
-                zw = z[w]
-                if zw <= zm:
-                    return (False, m, w, md, wd)
-                if fusion == None and zw >= zm + 2:
-                    fusion = (True, m, w, md, back)
-    return fusion
-
-
-def work_block(block, top, bottom, deadline, check_goal):
-    MOVE_WORLD[block]()
-    # 两个轴分别按环绕距离选择脊线入口。
-    orientation = U_ORIENTATION[block]
-    spine = U_CELLS[orientation]
-    spine_dirs = U_DIRS[orientation]
-    wing_dirs = U_SIDES[orientation]
-    wing_offset = 1
-    if wing_dirs[0] == West:
-        wing_offset = -1
-
-    z_arr = []
-    c_arr = []
-    for _ in range(32):
-        z_arr.append(bottom)
-        c_arr.append(-1)
-    # 哨兵槽 32：颜色 -2 永不匹配，高度 9999 永不更低，消除热循环越界分支。
-    z_arr.append(9999)
-    c_arr.append(-2)
-
-    rem_blocks = 0
-    for idx in range(16):
-        if idx > 0:
-            move(spine_dirs[idx - 1])
-        sc = spine[idx]
-        zc = get_pos_z()
-        if zc > top:
-            while get_pos_z() > top:
-                dig()
-            dig()
-            zc = get_pos_z()
-        elif zc == top:
-            dig()
-            zc = get_pos_z()
-        if idx < 8:
-            side_nb = sc + wing_offset
-            side_d = wing_dirs[0]
-        else:
-            side_nb = sc - wing_offset
-            side_d = wing_dirs[1]
-        zn = get_pos_z(side_d)
-        if zn > top:
-            dig()
-            zc = get_pos_z()
-            zn = get_pos_z(side_d)
-        z_arr[sc] = zc
-        if zc > bottom:
-            mc = measure()
-            if mc != None:
-                c_arr[sc] = mc
-                rem_blocks += zc - bottom
-        z_arr[side_nb] = zn
-        if zn <= top and zn > bottom:
-            mn = measure(side_d)
-            if mn != None:
-                c_arr[side_nb] = mn
-                rem_blocks += zn - bottom
-
-    cur = spine[15]
-    min_stack_z = bottom + 2
-    max_idle = 10
-    n0, n1, n2, n3 = N0, N1, N2, N3
-    direct, stack, add_edges = DIRECT, LOW, ADD_EDGES
-    routes, dist = MOVE_ROUTE, DIST
-    edge_src, edge_dst, edge_dir = EDGE_SRC, EDGE_DST, EDGE_DIR
-
-    ready = []
-    for a in range(32):
-        ca = c_arr[a]
-        if ca < 0:
-            continue
-        za = z_arr[a]
-        nb = n0[a]
-        if c_arr[nb] == ca:
-            zn = z_arr[nb]
-            if za > zn:
-                ready.append(a * 4)
-            elif zn > za:
-                ready.append(nb * 4 + 2)
-        nb = n1[a]
-        if c_arr[nb] == ca:
-            zn = z_arr[nb]
-            if za > zn:
-                ready.append(a * 4 + 1)
-            elif zn > za:
-                ready.append(nb * 4 + 3)
-
-    idle = 0
-    scan_cur = 0
-    # 每次配对消耗两块，按 14 块的换场阈值计算本场配额。
-    field_quota = (rem_blocks - 14 + 1) // 2
-    quota = field_quota
-    # 只有临近终点的场次需要在工作循环中检查共享库存。
-    until_check = 0
-    if not check_goal:
-        until_check = 9999
-    while quota > 0 and get_time() < deadline:
-        if until_check == 0:
-            if num_items(Items.Mushroom) >= 240000:
-                return
-            until_check = 4
-        until_check -= 1
-        cu = c_arr[cur]
-        zu = z_arr[cur]
-
-        # 单格预编译探测按直推、反推的顺序返回就绪边。
-        if cu >= 0:
-            e = direct[cur](c_arr, z_arr, cu, zu)
-            if e >= 0:
-                v = edge_dst[e]
-                d = edge_dir[e]
-                if not push(d):
-                    resync_pair(cur, v, d, bottom, z_arr, c_arr)
-                    continue
-                zu -= 1
-                z_arr[cur] = zu
-                zv = z_arr[v] - 1
-                z_arr[v] = zv
-                if zu > bottom:
-                    nc = measure()
-                    if nc == None:
-                        nc = -1
-                        z_arr[cur] = get_pos_z()
-                else:
-                    nc = -1
-                c_arr[cur] = nc
-                if zv > bottom:
-                    nv = measure(d)
-                    if nv == None:
-                        nv = -1
-                        z_arr[v] = get_pos_z(d)
-                else:
-                    nv = -1
-                c_arr[v] = nv
-                quota -= 1
-                idle = 0
-                if nv >= 0:
-                    add_edges[v](c_arr, z_arr, nv, zv, ready)
-                continue
-
-            if e < -1:
-                e = -e - 2
-                rv = edge_src[e]
-                rd = OPPOSITE[e % 4]
-                rbd = edge_dir[e]
-                old = cur
-                move(rd)
-                cur = rv
-                if not push(rbd):
-                    resync_pair(cur, old, rbd, bottom, z_arr, c_arr)
-                    continue
-                zc = z_arr[cur] - 1
-                z_arr[cur] = zc
-                zu -= 1
-                z_arr[old] = zu
-                if zc > bottom:
-                    nc = measure()
-                    if nc == None:
-                        nc = -1
-                        z_arr[cur] = get_pos_z()
-                else:
-                    nc = -1
-                c_arr[cur] = nc
-                if zu > bottom:
-                    nv = measure(rbd)
-                    if nv == None:
-                        nv = -1
-                        z_arr[old] = get_pos_z(rbd)
-                else:
-                    nv = -1
-                c_arr[old] = nv
-                quota -= 1
-                idle = 0
-                if nv >= 0:
-                    add_edges[old](c_arr, z_arr, nv, zu, ready)
-                continue
-
-        # 两步过桥优先，只有没有正推路线时才用反向汇合。
-        pattern = None
-        if cu >= 0:
-            pattern = bridge_probe(BRIDGE_PATHS[cur], c_arr, z_arr, cu, zu)
-        if pattern != None and not pattern[0]:
-            _, bm, bw, md1, pd2 = pattern
-            if not push(md1):
-                resync_pair(cur, bm, md1, bottom, z_arr, c_arr)
-                continue
-            zu -= 1
-            z_arr[cur] = zu
-            if zu > bottom:
-                nc = measure()
-                if nc == None:
-                    nc = -1
-                    z_arr[cur] = get_pos_z()
+        if h_min == 6:
+            # Near-square K=8 Live Yield-Gated Pacing (~30,000/field, 100% self-calibrating!)
+            if rem_mush <= 31800:
+                fgoal = goal
+                check_goal = True
+                base_bud = 14.5
             else:
-                nc = -1
-            c_arr[cur] = nc
-            old = cur
-            move(md1)
-            cur = bm
-            if not push(pd2):
-                resync_pair(cur, bw, pd2, bottom, z_arr, c_arr)
-                continue
-            zw = z_arr[bw] - 1
-            z_arr[bw] = zw
-            if zw > bottom:
-                nv = measure(pd2)
-                if nv == None:
-                    nv = -1
-                    z_arr[bw] = get_pos_z(pd2)
-            else:
-                nv = -1
-            c_arr[bw] = nv
-            quota -= 1
-            idle = 0
-            if nc >= 0:
-                add_edges[old](c_arr, z_arr, nc, zu, ready)
-            if nv >= 0:
-                add_edges[bw](c_arr, z_arr, nv, zw, ready)
-            continue
+                k_left = (rem_mush + 30599) // 30600
+                need = (rem_mush + k_left - 1) // k_left
+                fgoal = cur_mush + need
+                check_goal = False
+                base_bud = 10.50
 
-        if pattern != None:
-            _, fm, fw, fmd1, fpd2 = pattern
-            if not push(fmd1):
-                resync_pair(cur, fm, fmd1, bottom, z_arr, c_arr)
-                continue
-            zu -= 1
-            z_arr[cur] = zu
-            if zu > bottom:
-                nc = measure()
-                if nc == None:
-                    nc = -1
-                    z_arr[cur] = get_pos_z()
-            else:
-                nc = -1
-            c_arr[cur] = nc
-            old = cur
-            routes[cur][fw]()
-            cur = fw
-            if not push(fpd2):
-                resync_pair(cur, fm, fpd2, bottom, z_arr, c_arr)
-                continue
-            zw = z_arr[fw] - 1
-            z_arr[fw] = zw
-            if zw > bottom:
-                nv = measure()
-                if nv == None:
-                    nv = -1
-                    z_arr[fw] = get_pos_z()
-            else:
-                nv = -1
-            c_arr[fw] = nv
-            quota -= 1
-            idle = 0
-            if nc >= 0:
-                add_edges[old](c_arr, z_arr, nc, zu, ready)
-            continue
+            top = probe_h6_recycled(check_goal, fgoal)
+            deadline = get_time() + base_bud + (-top) * 0.080
+            launch_pair(0, top, deadline, check_goal, fgoal, True)
 
-        # 栈按源格和方向存边号。目标较远时，先尝试原地堆叠以露出新颜色。
-        fa = -1
-        while ready:
-            e = ready.pop()
-            a = edge_src[e]
-            b = edge_dst[e]
-            if c_arr[a] < 0 or c_arr[a] != c_arr[b]:
-                continue
-            if z_arr[a] <= z_arr[b]:
-                continue
-            if idle < 3 and cu >= 0 and zu >= min_stack_z:
-                da = dist[cur][a]
-                if da >= 3:
-                    sd_edge = stack[cur](z_arr, zu)
-                    if sd_edge >= 0:
-                        sv = edge_dst[sd_edge]
-                        sd = edge_dir[sd_edge]
-                        ready.append(e)
-                        if not push(sd):
-                            resync_pair(cur, sv, sd, bottom, z_arr, c_arr)
-                            fa = -2
-                            break
-                        zu -= 1
-                        z_arr[cur] = zu
-                        zv = z_arr[sv] + 1
-                        z_arr[sv] = zv
-                        c_arr[sv] = cu
-                        if zu > bottom:
-                            nc = measure()
-                            if nc == None:
-                                nc = -1
-                                z_arr[cur] = get_pos_z()
-                        else:
-                            nc = -1
-                        c_arr[cur] = nc
-                        idle += 1
-                        add_edges[sv](c_arr, z_arr, cu, zv, ready)
-                        fa = -2
+            if check_goal:
+                while num_items(Items.Mushroom) < goal:
+                    if get_time() >= deadline:
                         break
-            fa = a
-            fb = b
-            fd = edge_dir[e]
-            break
-
-        if fa == -2:
-            continue
-        if fa >= 0:
-            routes[cur][fa]()
-            cur = fa
-            if not push(fd):
-                resync_pair(fa, fb, fd, bottom, z_arr, c_arr)
-                continue
-            za = z_arr[fa] - 1
-            z_arr[fa] = za
-            zb = z_arr[fb] - 1
-            z_arr[fb] = zb
-            if za > bottom:
-                nc = measure()
-                if nc == None:
-                    nc = -1
-                    z_arr[fa] = get_pos_z()
+                    if num_drones() <= 1:
+                        break
+                if num_items(Items.Mushroom) >= goal:
+                    return
             else:
-                nc = -1
-            c_arr[fa] = nc
-            if zb > bottom:
-                nv = measure(fd)
-                if nv == None:
-                    nv = -1
-                    z_arr[fb] = get_pos_z(fd)
-            else:
-                nv = -1
-            c_arr[fb] = nv
-            quota -= 1
-            idle = 0
-            if nv >= 0:
-                add_edges[fb](c_arr, z_arr, nv, zb, ready)
+                while num_items(Items.Mushroom) < fgoal:
+                    if get_time() >= deadline:
+                        break
             continue
 
-        # 就绪栈为空时，继续用原地异色堆叠露出新颜色。
-        if idle >= max_idle:
-            break
-        if cu >= 0 and zu >= min_stack_z:
-            sd_edge = stack[cur](z_arr, zu)
-            if sd_edge >= 0:
-                sv = edge_dst[sd_edge]
-                sd = edge_dir[sd_edge]
-                if not push(sd):
-                    resync_pair(cur, sv, sd, bottom, z_arr, c_arr)
-                    continue
-                zu -= 1
-                z_arr[cur] = zu
-                zv = z_arr[sv] + 1
-                z_arr[sv] = zv
-                c_arr[sv] = cu
-                if zu > bottom:
-                    nc = measure()
-                    if nc == None:
-                        nc = -1
-                        z_arr[cur] = get_pos_z()
-                else:
-                    nc = -1
-                c_arr[cur] = nc
-                idle += 1
-                add_edges[sv](c_arr, z_arr, cu, zv, ready)
-                continue
+        # Rare fallback path when rem_mush <= 21,000 (accepts H < 6!)
+        top, bottom, h = probe_jackhammer_std(h_min)
+        if not h:
+            return
+        deadline = get_time() + 12.0 + (-top) * 0.080
+        spawn_workers_std(0, 32, top, bottom, deadline, True, goal)
+        while num_items(Items.Mushroom) < goal:
+            if get_time() >= deadline:
+                break
+            if num_drones() <= 1:
+                break
+        if num_items(Items.Mushroom) >= goal:
+            return
 
-        # 从上次扫描位置继续找一根可以向低邻堆叠的柱。
-        sa = -1
-        tries = 32
-        while tries:
-            tries -= 1
-            a = scan_cur
-            scan_cur = (scan_cur + 1) % 32
-            za = z_arr[a]
-            if za < min_stack_z or c_arr[a] < 0:
-                continue
-            nb = n0[a]
-            if z_arr[nb] < za:
-                sa = a
-                sv = nb
-                sd = North
+
+def launch_pair(slot, top, deadline, check_goal, fgoal, is_d0):
+    sb1, sb2 = get_slot_blocks()
+    b_self = sb1[slot]
+    b_part = sb2[slot]
+    bottom = top - 6
+    def partner():
+        work_block(b_part, top, bottom, deadline, check_goal, fgoal, False)
+    spawn_drone(partner)
+    work_block(b_self, top, bottom, deadline, check_goal, fgoal, is_d0)
+
+
+def jh_rock_r(slot, target_z, check_goal, fgoal):
+    if target_z == 0:
+        a = get_pos_z()
+        a = get_pos_z()
+        a = get_pos_z()
+        a = get_pos_z()
+        a = get_pos_z()
+        a = get_pos_z()
+    while get_pos_z() > target_z:
+        if get_ground_type() == Grounds.Mushroom:
+            top = get_pos_z()
+            stop_z = top - 5
+            while get_ground_type() == Grounds.Mushroom:
+                if get_pos_z() <= stop_z:
+                    break
+            if get_ground_type() != Grounds.Mushroom:
+                return
+            launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
+            return
+    if get_ground_type() == Grounds.Mushroom:
+        top = get_pos_z()
+        stop_z = top - 5
+        while get_ground_type() == Grounds.Mushroom:
+            if get_pos_z() <= stop_z:
                 break
-            nb = n1[a]
-            if z_arr[nb] < za:
-                sa = a
-                sv = nb
-                sd = East
+        if get_ground_type() != Grounds.Mushroom:
+            return
+        launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
+        return
+    dig()
+    if get_ground_type() != Grounds.Mushroom:
+        return
+    top = get_pos_z() + 5
+    launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
+
+
+def jh_mush_r(slot, offset, check_goal, fgoal):
+    while get_ground_type() != Grounds.Mushroom:
+        continue
+    top = get_pos_z()
+    target = top - offset
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    while get_pos_z() > target:
+        if get_ground_type() != Grounds.Mushroom:
+            return
+    if get_ground_type() == Grounds.Mushroom:
+        dig()
+        if get_ground_type() != Grounds.Mushroom:
+            return
+        launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
+
+
+def jh_spawn_recycled(slot, span, check_goal, fgoal):
+    while span > 1:
+        half = span // 2
+        right_slot = slot + half
+        right_span = span - half
+        def child():
+            jh_spawn_recycled(right_slot, right_span, check_goal, fgoal)
+        spawn_drone(child)
+        span = half
+    if slot == 0:
+        return
+    if slot <= 10:
+        jh_rock_r(slot, -(slot - 1), check_goal, fgoal)
+    else:
+        jh_mush_r(slot, slot - 11, check_goal, fgoal)
+
+
+def probe_h6_recycled(check_goal, fgoal):
+    while True:
+        jh_spawn_recycled(0, 16, check_goal, fgoal)
+        while get_ground_type() != Grounds.Mushroom:
+            if get_pos_z() <= -10:
                 break
-            nb = n2[a]
-            if z_arr[nb] < za:
-                sa = a
-                sv = nb
-                sd = South
-                break
-            nb = n3[a]
-            if z_arr[nb] < za:
-                sa = a
-                sv = nb
-                sd = West
-                break
-        if sa < 0:
-            break
-        routes[cur][sa]()
-        cur = sa
-        ca = c_arr[sa]
-        if not push(sd):
-            resync_pair(sa, sv, sd, bottom, z_arr, c_arr)
+        if get_ground_type() != Grounds.Mushroom:
+            clear()
             continue
-        za = z_arr[sa] - 1
-        z_arr[sa] = za
-        zv = z_arr[sv] + 1
-        z_arr[sv] = zv
-        c_arr[sv] = ca
-        if za > bottom:
-            nc = measure()
-            if nc == None:
-                nc = -1
-                z_arr[sa] = get_pos_z()
+        top = get_pos_z()
+        stop_z = top - 5
+        while get_ground_type() == Grounds.Mushroom:
+            if get_pos_z() <= stop_z:
+                break
+        if get_ground_type() == Grounds.Mushroom:
+            return top
+        clear()
+
+
+def jh_rock_std(target_z):
+    if target_z == 0:
+        a = get_pos_z()
+        a = get_pos_z()
+        a = get_pos_z()
+        a = get_pos_z()
+        a = get_pos_z()
+        a = get_pos_z()
+    while get_pos_z() > target_z:
+        if get_ground_type() == Grounds.Mushroom:
+            return
+    if get_ground_type() != Grounds.Mushroom:
+        dig()
+
+
+def jh_mush_std(offset):
+    while get_ground_type() != Grounds.Mushroom:
+        continue
+    top = get_pos_z()
+    target = top - offset
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    a = get_pos_z()
+    while get_pos_z() > target:
+        if get_ground_type() != Grounds.Mushroom:
+            return
+    if get_ground_type() == Grounds.Mushroom:
+        dig()
+
+
+def jh_spawn_std(slot, span):
+    while span > 1:
+        half = span // 2
+        right_slot = slot + half
+        right_span = span - half
+        def child():
+            jh_spawn_std(right_slot, right_span)
+        spawn_drone(child)
+        span = half
+    if slot == 0:
+        return
+    if slot <= 10:
+        jh_rock_std(-(slot - 1))
+    else:
+        jh_mush_std(slot - 11)
+
+
+def probe_jackhammer_std(h_min):
+    while True:
+        jh_spawn_std(0, 16)
+        while get_ground_type() != Grounds.Mushroom:
+            if get_pos_z() <= -10:
+                break
+        if get_ground_type() != Grounds.Mushroom:
+            clear()
+            continue
+        top = get_pos_z()
+        stop_z = top - 5
+        while get_ground_type() == Grounds.Mushroom:
+            if get_pos_z() <= stop_z:
+                break
+        if get_ground_type() == Grounds.Mushroom:
+            h = 6
+            bottom = top - 6
         else:
-            nc = -1
-        c_arr[sa] = nc
-        idle += 1
-        add_edges[sv](c_arr, z_arr, ca, zv, ready)
+            bottom = get_pos_z()
+            h = top - bottom
+        if h >= h_min:
+            return (top, bottom, h)
+        clear()
+
+
+def spawn_workers_std(lo, span, top, bottom, deadline, check_goal, fgoal):
+    while span > 1:
+        half = span // 2
+        right_lo = lo + half
+        right_span = span - half
+        def child():
+            spawn_workers_std(right_lo, right_span, top, bottom, deadline, check_goal, fgoal)
+        while spawn_drone(child) == None:
+            continue
+        span = half
+    work_block(lo, top, bottom, deadline, check_goal, fgoal, lo == 0)
+
+
+def pair_loop_v12(cur, ready, deadline, check_goal, d0_fgoal,
+                  routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+    idle = 0
+    scan_cur = 1
+    pk_init = ((((((None, 0), 0), 0), 0), 0), 0)
+    if check_goal:
+        if d0_fgoal:
+            u_init = ((None, 0), 0)
+        else:
+            u_init = ((((None, 0), 0), 0), 0)
+    elif d0_fgoal:
+        u_init = ((((None, 0), 0), 0), 0)
+    else:
+        u_init = ((((((((((((((((((((((((None, 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0)
+    u = u_init
+
+    while True:
+        if u:
+            u, _ = u
+        else:
+            if get_time() >= deadline:
+                break
+            if d0_fgoal:
+                if num_items(Items.Mushroom) >= d0_fgoal:
+                    break
+            u = u_init
+
+        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
+        nxt = db_fn[cur](ready)
+        if nxt:
+            cur = nxt
+            idle = 0
+            continue
+
+        # 3. Zero-buf in-place reverse scan 6-peek nearest-ready!
+        be = None
+        if ready:
+            drow = dist_m1[cur]
+            bda = 99
+            pk = pk_init
+            bi = -1
+            i = len(ready)
+            n = i
+            while i:
+                i -= 1
+                e = ready[i]
+                a1, b1, fd, vfn, dcf, daf, _ = e
+                if vfn():
+                    da = drow[a1]
+                    if da < bda:
+                        be = e
+                        bi = i
+                        ba1 = a1
+                        bb1 = b1
+                        bfd = fd
+                        bdcf = dcf
+                        bdaf = daf
+                        bda = da
+                        if not da:
+                            break
+                    pk, _ = pk
+                    if not pk:
+                        break
+                    continue
+                n -= 1
+                last = ready.pop()
+                if i < n:
+                    ready[i] = last
+                    if bi == n:
+                        bi = i
+
+        if be:
+            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> gamble stack (without popping `be`!)
+            if bda >= 2:
+                r1 = r1bf_fn[cur]()
+                if r1:
+                    nxt = exec_r1bf(r1, ready)
+                    if nxt:
+                        cur = nxt
+                        idle = 0
+                        continue
+                if not idle:
+                    se = stk_fn[cur]()
+                    if se:
+                        sa1, sb1, sd, _, sdcf, _, siaf = se
+                        if push(sd):
+                            siaf(sdcf(), ready)
+                            idle = 1
+                        else:
+                            fp(sa1, sb1, sd)
+                        continue
+            n -= 1
+            last = ready.pop()
+            if bi < n:
+                ready[bi] = last
+            routes[cur][ba1]()
+            cur = ba1
+            if push(bfd):
+                bdcf()
+                bdaf(bfd, ready)
+                idle = 0
+            else:
+                fp(ba1, bb1, bfd)
+            continue
+
+        # 4. Static 0t Ring-1 bridge & fusion recovery!
+        r1 = r1bf_fn[cur]()
+        if r1:
+            nxt = exec_r1bf(r1, ready)
+            if nxt:
+                cur = nxt
+                idle = 0
+                continue
+
+        # 5. Idle stack: cur -> Ring-1 stk -> scan_cur (42-cell unified; masked cells return None!)
+        if idle >= 36:
+            break
+        se = stk_fn[cur]()
+        if se:
+            sa1, sb1, sd, _, sdcf, _, siaf = se
+            if push(sd):
+                siaf(sdcf(), ready)
+                idle += 1
+            else:
+                fp(sa1, sb1, sd)
+            continue
+
+        for nb1 in adj_nb[cur]:
+            se = stk_fn[nb1]()
+            if se:
+                break
+        if not se:
+            tries = 42
+            while tries:
+                tries -= 1
+                a1 = scan_cur
+                scan_cur += 1
+                if scan_cur > 42:
+                    scan_cur = 1
+                se = stk_fn[a1]()
+                if se:
+                    break
+        if not se:
+            break
+        sa1, sb1, sd, _, sdcf, _, siaf = se
+        routes[cur][sa1]()
+        cur = sa1
+        if push(sd):
+            siaf(sdcf(), ready)
+            idle += 1
+        else:
+            fp(sa1, sb1, sd)
+
+
+def work_block(block, top, bottom, deadline, check_goal, fgoal, is_d0):
+    global BOT
+    BOT = bottom
+    d0_fgoal = 0
+    if is_d0:
+        d0_fgoal = fgoal
+    elif check_goal:
+        d0_fgoal = fgoal
+    move_world, unc_fns = get_world_tables()
+    move_world[block]()
+    ready = []
+    cur = unc_fns[block](top, bottom, ready)
+    routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn = get_tables_42()
+    pair_loop_v12(cur, ready, deadline, check_goal, d0_fgoal,
+                  routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
 
 
 #@mushroom_tables
