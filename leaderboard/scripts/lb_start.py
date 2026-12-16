@@ -102,8 +102,8 @@ from __builtins__ import *
 # 榜单：#1 2:10.815（+15.3%） | #3 2:21.633（+6.5%） | #10 4:08.406（-39.3%）
 
 # leaderboard_run(Leaderboards.Dynamite, "lb_dynamite", 10000)
-# 目标：num_items(Items.Dynamite) >= 10_000_000 | 我方：实机 6:48.832（#2） / 模拟 6:43.011
-# 榜单：#1 5:09.156（+30.4%） | #3 8:39.688（-22.5%） | #10 16:15.415（-58.7%）
+# 目标：num_items(Items.Dynamite) >= 10_000_000 | 我方：实机 6:48.832（#2） / 模拟 5:01.363
+# 榜单：#1 5:09.156（-2.5%） | #3 8:39.688（-42.0%） | #10 16:15.415（-69.1%）
 
 # leaderboard_run(Leaderboards.Treasure_Map, "lb_treasure_map", 10000)
 # 目标：num_items(Items.Gold) >= 115_000 | 我方：实机 0:22.882（#4） / 模拟 0:22.807
