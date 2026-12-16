@@ -67,7 +67,7 @@
 
 1. **实机准入（仅限用户明确授权）**：**一律须由用户明确授权才启动实机或发起游戏内打榜任务，取消一切自动实机路径**；即使本地模拟显著快于账号公开记录，也只入库并汇报结果，等用户指令再执行实机。
 2. **启动与退出**：R2 方式先核对游戏启动 INI 的 `target_assembly` 指向所选 profile 的 `BepInEx/core/BepInEx.Preloader.dll`，再经 Steam 启动并检查加载，不裸启 EXE。任务结束且近期不再验证时调用模组 `quit` 正常退出；异常先停止请求诊断，不自动强杀、不代选云存档冲突。
-3. **执行与提交口径**：游戏内准备统一用模组 `prepare`，不用截图或坐标点击。**只有完整统计（`--max-leaderboard-runs 0`，累计约 7200 游戏秒且末轮成功）才提交成绩**；短样本仅作筛选，任一失败轮令整场作废。异步 `submit` 后按 ID 监控，连续 30 秒无新增 `LogOutput.log` 则停机诊断；运行中不高频读 `output.txt`，结束后再读并核对 `LogOutput.log` 与 `Player.log`；收口确认无残留高 CPU 进程。
+3. **执行与提交口径**：游戏内准备统一用模组 `prepare`，不用截图或坐标点击。**排行榜验证必须使用异步 `--action submit`（底层 `real_game_runner.py` 已硬封禁同步 `--action run` 与同步文本模式），投递后按 `request_id` 用 `--action status` / `--action wait`（完整统计必带 `--max-leaderboard-runs 0`） / `--action result` 监控与回收**，确保客户端等待超时或断开绝不会误发停止。**只有完整统计（`--max-leaderboard-runs 0`，累计约 7200 游戏秒且末轮成功）才提交成绩**；短样本仅作筛选，任一失败轮令整场作废。监控中连续 30 秒无新增 `LogOutput.log` 则停机诊断；运行中不高频读 `output.txt`，结束后再读并核对 `LogOutput.log` 与 `Player.log`；收口确认无残留高 CPU 进程。
 4. **运行环境约束**：后台模拟、验证与批处理禁止弹出终端窗口或对话框（Windows 须无窗口创建并重定向输出）；Windows/WSL 构建 C# 使用 Windows `dotnet.exe`。
 
 ## Git 与发布

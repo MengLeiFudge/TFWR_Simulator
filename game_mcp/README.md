@@ -88,10 +88,11 @@ python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --all
 
 ### `run_real_game_script.py`
 
-Launches or reuses the live game and requests the mod to execute the target script through the state machine. Mod-side execution has no inherent time limit and is asynchronous on the game side: `--action submit` submits the request and returns an ID immediately; `submit` does not accept a wait timeout, so expiry stops and cancellations are handled by the caller (`wait`/`cancel`). For synchronous waiting, explicitly use `--action run` or text mode and provide `--total-timeout` (wall-clock seconds the client is willing to wait, which must be a finite value > 0); on timeout, the client writes `stop_requested` and collects the terminal state. Control actions default to 300 seconds if `--total-timeout` is omitted. `--max-leaderboard-runs` (auto-stop after a short screen) only applies to waiting entrypoints—pure `submit` has no active monitor and will not auto-stop. Run requests require a protocol 4 mod (0.3.1); save timeouts use [SaveTimeoutSeconds](mod/README.md#configuration), and the mod-side safety cap is [MaxRunSeconds](mod/README.md#configuration).
+Launches or reuses the live game and requests the mod to execute the target script through the state machine. Mod-side execution has no inherent time limit and is asynchronous on the game side: **leaderboard validation (`test`, `lb_start`, `lb_*`, any script calling `leaderboard_run(...)`, or `--max-leaderboard-runs 0`) is hard-enforced asynchronous at the CLI/runner layer — synchronous `--action run` and legacy sync text mode are rejected**. Always submit with `--action submit` to get a `request_id`, then monitor and collect with `--action status` / `--action wait` (timeouts or interruptions never stop the in-game run) / `--action result`. Synchronous `--action run` is restricted to short non-leaderboard scripts and requires `--total-timeout` (on timeout or interruption, the client writes `stop_requested`). Control actions default to 300 seconds if `--total-timeout` is omitted. `--max-leaderboard-runs` (auto-stop after a short screen) only applies to waiting entrypoints—pure `submit` has no active monitor and will not auto-stop. Run requests require a protocol 4 mod (0.3.1); save timeouts use [SaveTimeoutSeconds](mod/README.md#configuration), and the mod-side safety cap is [MaxRunSeconds](mod/README.md#configuration).
 
 ```bash
-python3 game_mcp/tools/run_real_game_script.py --action run --target-script test --total-timeout 600
+python3 game_mcp/tools/run_real_game_script.py --action submit --target-script test
+python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --max-leaderboard-runs 0 --total-timeout 600
 ```
 
 Default workflow:
@@ -135,7 +136,7 @@ Replace `123` with the `request_id` returned by `submit`, calling actions as nee
 | `wait` | Monitors by ID, collects terminal state, and returns to `idle`; timeout or interruption only ends the wait and can be resumed with the same ID |
 | `cancel` | Stops only the matching ID; follow up with `wait`/`result` to collect the terminal state |
 | `result` | On terminal state, reads all three outputs, archives the result first, and then returns to `idle`; archived results can be read repeatedly |
-| `run` | Submits and waits; on client wait timeout or interruption, stops its own request and performs a bounded wait for cleanup |
+| `run` | Submits and waits for short non-leaderboard scripts only (hard-blocked for leaderboard validation); on client wait timeout or interruption, stops its own request and performs a bounded wait for cleanup |
 | `health` | Queries process, state, paths, and mod version from bounded logs; `workspace_ready=null` (never treats file presence as workspace readiness) |
 | `prepare` | Stops current game execution, dismisses any result screen, and enters the workspace; waits for completion and cleanup, returning `workspace_ready` |
 | `quit` | Stops execution, saves, and exits the game cleanly; waits for completion and cleanup, then verifies process exit and returns `game_exited` |

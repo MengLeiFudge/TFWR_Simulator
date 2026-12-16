@@ -88,10 +88,11 @@ python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --all
 
 ### `run_real_game_script.py`
 
-启动或复用真实游戏，通过状态机请求模组执行目标脚本。模组侧运行没有时限，游戏侧按异步处理：`--action submit` 投递后立即返回ID，`submit` 不接受等待时限，到期停止与取消都由调用者自行执行（`wait`/`cancel`）。需要同步等待时显式用 `--action run` 或文本模式，并给出 `--total-timeout`（客户端愿意等待的现实秒，须为大于0的有限值），到期客户端写 `stop_requested` 并收终态。控制类操作省略该参数时按300秒。`--max-leaderboard-runs`（短筛后自动停止）只在等待型入口生效：纯 `submit` 投递后没人监控，就不会自动停。运行请求需要协议4的模组（0.3.1）；保存时限使用 [SaveTimeoutSeconds](mod/README.zh-CN.md#配置)，模组侧兜底上限见 [MaxRunSeconds](mod/README.zh-CN.md#配置)。
+启动或复用真实游戏，通过状态机请求模组执行目标脚本。模组侧运行没有时限，游戏侧按异步处理：**排行榜验证（`test`、`lb_start`、`lb_*`、任意调用 `leaderboard_run(...)` 的脚本，或携带 `--max-leaderboard-runs 0`）在底层 CLI 硬性强制异步，禁止 `--action run` 与文本同步等待模式**，必须先 `--action submit` 投递拿到 `request_id`，再按需用 `--action status` / `--action wait`（中断或超时绝不停止游戏内任务） / `--action result` 监控与收取。`--action run` 仅限非榜单短脚本的同步等待，并须给出 `--total-timeout`（到期客户端写 `stop_requested` 并收终态）。控制类操作省略 `--total-timeout` 时按300秒。`--max-leaderboard-runs`（短筛后自动停止）只在等待型入口生效：纯 `submit` 投递后没人监控，就不会自动停。运行请求需要协议4的模组（0.3.1）；保存时限使用 [SaveTimeoutSeconds](mod/README.zh-CN.md#配置)，模组侧兜底上限见 [MaxRunSeconds](mod/README.zh-CN.md#配置)。
 
 ```bash
-python3 game_mcp/tools/run_real_game_script.py --action run --target-script test --total-timeout 600
+python3 game_mcp/tools/run_real_game_script.py --action submit --target-script test
+python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --max-leaderboard-runs 0 --total-timeout 600
 ```
 
 默认流程：
@@ -135,7 +136,7 @@ python3 game_mcp/tools/run_real_game_script.py --action quit
 | `wait` | 按ID监控、收取终态并回到idle；等待超时或中断只结束等待，可用相同ID继续 |
 | `cancel` | 仅停止匹配ID；随后用wait/result收取终态 |
 | `result` | 终态时读取三份输出，先留存结果再回到idle；已留存结果可重复读取 |
-| `run` | 提交并等待；客户端等待超时或中断会停止自己的请求并有限等待回收 |
+| `run` | 仅限非榜单短脚本的提交并等待（排行榜验证底层已硬封禁）；客户端等待超时或中断会停止自己的请求并有限等待回收 |
 | `health` | 查询进程、状态、路径和有限日志中的模组版本；`workspace_ready=null`，不将文件存在当作工作区已就绪 |
 | `prepare` | 停止当前游戏执行、确认结果页并进入工作区；等待完成并回收，返回 `workspace_ready` |
 | `quit` | 停止、保存并正常退出游戏；等待完成并回收，再确认原进程退出，返回 `game_exited` |

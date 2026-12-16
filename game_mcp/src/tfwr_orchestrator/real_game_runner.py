@@ -26,6 +26,7 @@ from .config import (
     resolve_request_record_path,
     resolve_request_result_path,
     resolve_request_key_path,
+    resolve_save_root,
     resolve_unity_log_path,
     to_windows_path,
 )
@@ -81,6 +82,7 @@ RESOURCE_TARGETS_BY_SCRIPT = {
 }
 ITEM_SNAPSHOT_RE = re.compile(r"\bitem_snapshot\b(?P<body>.*)$")
 LEADERBOARD_SCRIPT_RE = re.compile(r"\[([^\]\r\n]+?)(?:\.py)?\](?=\s+(?:start\b|run=|finished=))")
+LEADERBOARD_RUN_CALL_RE = re.compile(r"^\s*(?!#).*\bleaderboard_run\s*\(", re.MULTILINE)
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LEGACY_REPO_ROOT = REPO_ROOT.with_name("tfwr_simulator")
 SUSPICIOUS_PYTHON_CPU_SECONDS = 300.0
@@ -113,9 +115,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         )
     )
     parser.add_argument('--action', choices=('run', 'submit', 'status', 'wait', 'cancel', 'result', 'health') + CONTROL_ACTIONS,
-                        help='AI任务操作；指定后stdout只输出一个JSON对象')
+                        help='AI任务操作；指定后stdout只输出一个JSON对象。排行榜验证强制 --action submit（底层禁止同步 run）')
     parser.add_argument('--json', action='store_true',
-                        help='使用JSON任务接口；默认提交（submit）后立即返回，要同步等待请加 --action run')
+                        help='使用JSON任务接口；默认提交（submit）后立即返回；非榜单短脚本同步等待可加 --action run')
     parser.add_argument('--request-id', type=int, help='查询、等待、取消或收取的请求ID')
     parser.add_argument('--idempotency-key', help='提交重试键；相同键和参数复用原请求，不重复启动')
     parser.add_argument('--replace', action='store_true', help='明确允许新请求停止并替换当前活动请求')
@@ -211,7 +213,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     if args.total_timeout is not None and (not math.isfinite(args.total_timeout) or args.total_timeout <= 0):
         parser.error('--total-timeout 须为大于0的有限现实秒数')
     if args.effective_action == 'submit' and args.total_timeout is not None:
-        parser.error('submit只投递不等待，不接受--total-timeout；到期停止请用--action run，或提交后用--action wait')
+        parser.error('submit只投递不等待，不接受--total-timeout；按ID监控请提交后用--action wait')
     if args.effective_action in ('run', 'wait') and args.total_timeout is None:
         parser.error(f'{args.effective_action}是同步等待入口，必须显式提供--total-timeout（客户端愿意等待的现实秒）')
     if args.total_timeout is None:
@@ -242,6 +244,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error('replace只能用于提交脚本或控制命令')
     if args.target_script is None and args.action not in WINDOW_ACTIONS:
         args.target_script = 'stand' if args.action == 'arrange' else 'lb_start'
+    if args.effective_action == 'run':
+        violation = find_sync_leaderboard_violation(
+            args.target_script,
+            max_leaderboard_runs=args.max_leaderboard_runs,
+            save_root=args.save_root,
+            check_file_content=True,
+        )
+        if violation is not None:
+            parser.error(violation)
     return args
 
 
@@ -254,6 +265,60 @@ def normalize_target_script_name(target_script: str | None) -> str | None:
     if value.endswith(".py"):
         value = value[:-3]
     return value or None
+
+
+def is_leaderboard_script_name(target_script: str | None) -> bool:
+    name = normalize_target_script_name(target_script)
+    if not name:
+        return False
+    lower = name.lower()
+    return lower in ("test", "lb_start") or lower.startswith("lb_")
+
+
+def script_contains_leaderboard_run(
+    target_script: str | None,
+    *,
+    save_root: str | Path | None = None,
+) -> bool:
+    name = normalize_target_script_name(target_script)
+    if not name:
+        return False
+    root = resolve_save_root(save_root, required=False)
+    if root is None:
+        return False
+    script_path = root / f"{name}.py"
+    try:
+        text = script_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+    return bool(LEADERBOARD_RUN_CALL_RE.search(text))
+
+
+def find_sync_leaderboard_violation(
+    target_script: str | None,
+    *,
+    max_leaderboard_runs: int = 2,
+    save_root: str | Path | None = None,
+    check_file_content: bool = True,
+) -> str | None:
+    target = normalize_target_script_name(target_script)
+    if is_leaderboard_script_name(target):
+        return (
+            f"排行榜验证脚本（{target}）禁止使用同步 run 模式；"
+            "必须使用 --action submit 异步投递，再按返回的 request_id 使用 "
+            "--action status / --action wait（完整统计加 --max-leaderboard-runs 0） / --action result 监控与收取。"
+        )
+    if max_leaderboard_runs == 0:
+        return (
+            "排行榜完整统计（--max-leaderboard-runs 0）禁止使用同步 run 模式；"
+            "必须使用 --action submit 异步投递，再用 --action wait --request-id <id> --max-leaderboard-runs 0 --total-timeout <秒> 监控。"
+        )
+    if check_file_content and script_contains_leaderboard_run(target, save_root=save_root):
+        return (
+            f"目标脚本 {target}.py 包含 leaderboard_run(...) 调用，属于排行榜验证，禁止使用同步 run 模式；"
+            "必须使用 --action submit 异步投递，再按 request_id 监控与收取。"
+        )
+    return None
 
 
 CONTROL_PROTOCOLS = {
@@ -1122,6 +1187,15 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
+    violation = find_sync_leaderboard_violation(
+        args.target_script,
+        max_leaderboard_runs=args.max_leaderboard_runs,
+        save_root=args.save_root,
+        check_file_content=True,
+    )
+    if violation is not None:
+        raise SystemExit(violation)
+
     if not args.replace:
         wait_for_ready_state(
             state_path=state_path,
@@ -1247,6 +1321,15 @@ def submit_task(args: argparse.Namespace, state_path: Path) -> int:
     target = normalize_target_script_name(args.target_script) if command in ('run', 'arrange', *WINDOW_ACTIONS) else None
     if command in ('run', *WINDOW_ACTIONS) and not target:
         raise TaskError('invalid_target', f'{command}需要--target-script')
+    if getattr(args, 'effective_action', args.action) == 'run':
+        violation = find_sync_leaderboard_violation(
+            target,
+            max_leaderboard_runs=getattr(args, 'max_leaderboard_runs', 2),
+            save_root=args.save_root,
+            check_file_content=True,
+        )
+        if violation is not None:
+            raise TaskError('sync_leaderboard_forbidden', violation, target_script=target)
     second = normalize_target_script_name(args.second_script)
     if command == 'dock' and not second:
         raise TaskError('invalid_target', 'dock需要--second-script')
