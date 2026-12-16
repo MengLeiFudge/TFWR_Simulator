@@ -15,6 +15,8 @@
 | 操作 | 当前规则 | 写法选择与边界 |
 | --- | --- | --- |
 | 普通变量读取、赋值、解包 | 0t | 解包已经存在的元组免费；新建元组仍计1t |
+| `pass` vs `continue` / `_ = None` | `pass` 1t；`continue` 与 `_ = None` 均为 **0t** | `Language.cs:2088`（`PassNode` 收费 `operationOps`）与 `Language.cs:1179`（`ContinueNode` 传 `0.0`）；等待循环 `while not can_harvest(): continue` 轮询精度 1t，优于 `pass`（2t） |
+| 试做判返回值（如 `while not plant(Rice): dig()`） | 每次失败 `plant()` 1t + `not` 0t | 替代 `while get_ground_type() != Clay: dig(); plant(Rice)`（每格多 `get_ground_type` 1t + `!=` 1t + 末次判断），每格稳省 `k + 2` ticks；触发的 `warning_cant_plant_on_ground` 属无害提示，不阻断验收。同类还有 `move(d)` / `push(d)` 省 `can_move` / `can_push` |
 | 一元`not`、正负号 | 运算本身0t | 操作数求值另计；仅在语义等价时用`not count`代替`count == 0` |
 | `if not count` / `if count == 0` | 对普通数值分别1t / 2t | 1t来自分支；`None`、空容器等不能一律按数值零处理 |
 | 函数定义 | 每次执行定义1t | 生成很多静态函数仍有初始化费用 |

@@ -27,7 +27,7 @@
    - 仅通过 Stage 2 小样本确认后，再用 `--hot-spots` 与完整配对（`pair_report.py`）复核；探针放 `.codex/tests/<主题>/`，预计超 60s 须有进度、连续 30s 无有效输出即停并缩规模。
 4. **L3 正式本地验收与入库**：
    - 以**同条件固定 seed 配对（`pair_report.py`）证实严格提速**为主判据（高方差榜加独立留出 seed 块防过拟合），并配合**固定轮数／墙钟封顶的默认游戏随机抽样**（`session.py`，快榜 30–100 轮、慢榜 12–20 轮、单次墙钟 ≤ 60–120s，0 失败）报告无偏均值、标准误与普通 95% 区间，不再要求硬凑 `≥ 7200` 游戏秒或将 CI 压进固定区间；**不设“0 警告”硬门禁**——游戏警告仅表示某次 API 操作未执行（如 `while not plant(Rice): dig()` 触发的 `warning_cant_plant_on_ground`），不代表逻辑错误，验收时只需确认 0 失败、0 丢产且无非预期的异常警告；去掉安全检查（如 `can_harvest`/`num_items`）时仍须追加大样本逐轮压测确认零掉产。
-   - 确认严格快于当前实现后，归档旧版至 `history/`，更新分榜研究文档与 `leaderboard_progress.json` 并离线重建总表和 `lb_start.py`。
+   - 确认严格快于当前实现后，在大范式已接近或超越 `#1`、准备最终入库收口前，运行 `python local_simulator/headless/micro_audit.py <script>` 静态扫除低级省 tick 遗漏（如循环内 `pass` 改 `continue`、可合并的试做判返回值、`== 0` 改 `not x` 等），并核对 1-seed `--hot-spots` 纯解释器 Top-15（单行占比 `≥ 0.1%` 须清账）；完成后归档旧版至 `history/`，更新分榜研究文档与 `leaderboard_progress.json` 并离线重建总表和 `lb_start.py`。
 5. **L4 实机验证与正式提交**：**仅在用户明确授权时执行**（已取消全部自动实机路径）；完整打榜结束后刷新该榜公开缓存、重建进度表与 `lb_start.py`，并在游戏 `idle` 时用 `cur2save --sync-lb-start` 同步 `lb_start.py` 到存档。
 
 ## 主控协调与多模型监工职责（严禁空转烧额度）
