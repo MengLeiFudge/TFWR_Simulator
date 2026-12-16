@@ -1,16 +1,15 @@
 from __builtins__ import *
-# 完整轮时间：20:04.596（原版 C# 游戏随机 12 轮均值，SD 29.009 秒，95% 区间 19:46.165–20:23.027，2026-12-16；固定种子 1–4 均值 19:50.413，相对旧版 30:26.103 均省 10:35.690）。
+# 完整轮时间：19:33.443（原版 C# 游戏随机 12 轮均值，SD 27.845 秒，95% 区间 19:15.751–19:51.136，2026-12-16；固定种子 1–4 均值 19:10.265，相对上版 v24 19:50.413 4/4 全胜均省 40.148 秒）。
 def lb_fastest_underground_reset():
 	run_plan(UNLOCK_PLAN)
 	if get_world_size() != 12 or max_drones() != 16 or num_drones() != 1:
 		quick_print("underground_reset_failed", "surface_handoff", get_time(), get_world_size(), max_drones(), num_drones())
 		return
 	if UR_TRACE:
-		quick_print("underground_reset_prefix", get_time(), max_drones(), get_world_size(), num_items(Items.Power), num_items(Items.Weird_Substance))
+		quick_print("underground_reset_prefix", get_time(), max_drones(), get_world_size(), num_items(Items.Power), num_items(Items.Weird_Substance), num_items(Items.Gold))
 
 	clear()
 
-	# Exact v3b/v4b/v5 proven stage order + proven cross-stage batching!
 	stages = [
 		(Unlocks.Mining, 2), (Unlocks.Coal, 1), (Unlocks.Rice, 1),
 		(Unlocks.Mining, 3), (Unlocks.Rice, 3), (Unlocks.Coal, 2),
@@ -44,7 +43,6 @@ def lb_fastest_underground_reset():
 					if key not in ordered:
 						ordered.append(key)
 				for item in ordered:
-					# Raised pw_floor (180 / 220) so 12x12 power_round ALWAYS runs at full 2x speed (~5.1s vs 10.5s)!
 					pw_floor = 180
 					power_goal = 560
 					if tech == Unlocks.Underground_Leaderboard:
@@ -58,9 +56,14 @@ def lb_fastest_underground_reset():
 					if item == Items.Rice and tech == Unlocks.Coal and num_unlocked(Unlocks.Coal) == 1:
 						target_amt = max(target_amt, 240)
 					elif item == Items.Coal and tech == Unlocks.Iron and num_unlocked(Unlocks.Iron) == 2:
-						target_amt = max(target_amt, 190)
+						target_amt = max(target_amt, 170)
 					elif item == Items.Coal and tech == Unlocks.Iron and num_unlocked(Unlocks.Iron) == 3:
-						target_amt = max(target_amt, 670)
+						target_amt = max(target_amt, 660)
+					# Pre-stock Iron in ONE 7s/11s parallel sweep so Quartz NEVER stops for Iron 52 refuels!
+					elif item == Items.Iron and tech == Unlocks.Quartz and num_unlocked(Unlocks.Quartz) == 1:
+						target_amt = max(target_amt, 360)
+					elif item == Items.Iron and tech == Unlocks.Quartz and num_unlocked(Unlocks.Quartz) == 2:
+						target_amt = max(target_amt, 620)
 					elif item == Items.Rice and tech == Unlocks.Bamboo and num_unlocked(Unlocks.Bamboo) == 1:
 						target_amt = max(target_amt, 1200)
 					elif item == Items.Quartz and tech == Unlocks.Mining and num_unlocked(Unlocks.Mining) == 6:
@@ -4001,11 +4004,11 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 			if pi >= len_pp or get_world_size() != n:
 				return (nk, COMPANION_REQUESTS)
 			it0 = lacking(ACTIVE_UNLOCK_PLAN[pi][0])
-			if it0 == ITEM_PUMPKIN and (num_unlocked(UNLOCK_PUMPKINS) == 1 or (num_unlocked(UNLOCK_PUMPKINS) == 4 or num_unlocked(UNLOCK_PUMPKINS) == 2) or (num_unlocked(UNLOCK_PUMPKINS) == 5 and m == 3)):
+			if it0 == ITEM_PUMPKIN and (num_unlocked(UNLOCK_PUMPKINS) == 1 or (num_unlocked(UNLOCK_PUMPKINS) == 4 or num_unlocked(UNLOCK_PUMPKINS) == 2) or (num_unlocked(UNLOCK_PUMPKINS) >= 4 and n == 12)):
 				u_pk = ACTIVE_UNLOCK_PLAN[pi][0]
 				pk_amt = get_cost(u_pk)[ITEM_PUMPKIN]
-				if not num_unlocked(UNLOCK_CACTUS) and num_unlocked(UNLOCK_PUMPKINS) >= 5:
-					pk_amt += 20000
+				if not num_unlocked(UNLOCK_CACTUS) and n == 12 and num_unlocked(UNLOCK_PUMPKINS) >= 4:
+					pk_amt += 22400
 				pk_need = pk_amt - num_items(ITEM_PUMPKIN)
 				per_pk = n * n * min(n, 6) * UNLOCK_LEVEL_MULTIPLIERS[num_unlocked(UNLOCK_PUMPKINS)]
 				r_pk = (pk_need + per_pk - 1) // per_pk
@@ -4013,8 +4016,8 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 					pf_c = (r_pk * n * n * get_cost(ENTITY_PUMPKIN)[ITEM_CARROT] * PUMPKIN_CARROT_MULTIPLIER) // 1 + 16
 					if n == 8 and num_unlocked(UNLOCK_PUMPKINS) == 2:
 						pf_c -= 120
-					elif n == 12 and num_unlocked(UNLOCK_PUMPKINS) == 5:
-						pf_c = 4400
+					elif n == 12 and num_unlocked(UNLOCK_PUMPKINS) == 4:
+						pf_c = 7200
 				else:
 					pf_c = n * n * 2 * UNLOCK_LEVEL_MULTIPLIERS[num_unlocked(UNLOCK_PUMPKINS)]
 				if num_items(ITEM_CARROT) < pf_c:
@@ -7954,9 +7957,6 @@ def power_check():
 				power_threshold = 180
 			global PUMPKIN_CARROT_MULTIPLIER
 			PUMPKIN_CARROT_MULTIPLIER = 1.26
-			if pumpkin_level >= 4:
-				if num_unlocked(Unlocks.Fertilizer) == 2:
-					unlock(Unlocks.Fertilizer)
 		elif farm_size == 12:
 			power_threshold = 120
 			global PUMPKIN_CARROT_MULTIPLIER
@@ -12240,6 +12240,8 @@ def carrots_for(carrot_goal):
 		carrot_overshoot_mult = 2
 		if num_unlocked(UNLOCK_CARROTS) >= 6:
 			carrot_overshoot_mult = 1.4
+		elif get_world_size() >= 12:
+			carrot_overshoot_mult = 1.15
 			if get_world_size() >= 16:
 				carrot_overshoot_mult = 1.0
 		crop_goals = with_seeds({ITEM_CARROT: carrot_goal * carrot_overshoot_mult})
@@ -12382,8 +12384,8 @@ def farm(target_item, target_amount):
 		goal_or_size = with_seeds({target_item: target_amount})
 		mixed_round((goal_or_size, goal_or_size))
 	elif target_item == ITEM_PUMPKIN:
-		if num_unlocked(UNLOCK_CACTUS) == 0 and num_unlocked(UNLOCK_PUMPKINS) >= 5:
-			target_amount += 20000
+		if num_unlocked(UNLOCK_CACTUS) == 0 and get_world_size() == 12 and num_unlocked(UNLOCK_PUMPKINS) >= 4:
+			target_amount += 22400
 		if num_unlocked(UNLOCK_EXPAND) == 6 and num_unlocked(UNLOCK_MEGAFARM) >= 4:
 			target_amount += 10000
 		unlock_multiplier = UNLOCK_LEVEL_MULTIPLIERS[num_unlocked(UNLOCK_PUMPKINS)]
@@ -12411,8 +12413,8 @@ def farm(target_item, target_amount):
 		elif get_world_size() == 8 and drones() == 4 and num_unlocked(UNLOCK_PUMPKINS) == 2:
 			carrots_for(carrot_goal)
 			PUMPKIN_EXTRA_CARROT_CREDIT = 220
-		elif get_world_size() == 12 and drones() == 4 and num_unlocked(UNLOCK_PUMPKINS) == 5:
-			carrots_for(4400)
+		elif get_world_size() == 12 and drones() == 4 and num_unlocked(UNLOCK_PUMPKINS) == 4:
+			carrots_for(7200)
 			PUMPKIN_EXTRA_CARROT_CREDIT = 5000
 			if num_unlocked(UNLOCK_CACTUS) == 0 and num_items(ITEM_WEIRD_SUBSTANCE) >= 10:
 				b3_init()
@@ -12621,11 +12623,17 @@ def run_plan(unlock_plan):
 					MAZE_TILE_VISIT_ORDER = None
 					global MAZE_PATHS_NEED_REBUILD
 					MAZE_PATHS_NEED_REBUILD = False
-					extra_gold = 0
-					ws_avail = num_items(ITEM_WEIRD_SUBSTANCE)
-					if ws_avail > 14000:
-						extra_gold = min(7600, ((ws_avail - 13700) // 48) * 576)
-					farm(target_item, missing_amount * 5 + extra_gold)
+					cur_g = num_items(ITEM_GOLD)
+					max_tr = (num_items(ITEM_WEIRD_SUBSTANCE) // 48) - 1
+					max_g_t = cur_g + max_tr * 576
+					base_g = missing_amount * 5
+					want_g = base_g + 7600
+					if max_g_t < want_g:
+						if max_g_t > base_g:
+							want_g = max_g_t
+						else:
+							want_g = base_g
+					farm(target_item, want_g)
 					MAZE_MIDRUN_BUY_GOLD = 0
 					MAZE_MIDRUN_SPENT_GOLD = 0
 				else:
@@ -12673,10 +12681,7 @@ UNLOCK_PLAN = (
  (Unlocks.Watering, 6),
  (Unlocks.Pumpkins, 3),
  (Unlocks.Pumpkins, 4),
- (Unlocks.Fertilizer, 3),
  (Unlocks.Expand, 6),
- (Unlocks.Carrots, 6),
- (Unlocks.Pumpkins, 5),
  (Unlocks.Cactus, 1),
  (Unlocks.Cactus, 2),
  (Unlocks.Mazes, 2),
@@ -12744,7 +12749,7 @@ def ur_gold_16(goal):
         if cur >= goal:
             return True
         count = min(300, (goal - cur + treasure - 1) // treasure)
-        weird = (count + 8) * size * mult
+        weird = (count + 2) * size * mult
         if num_items(Items.Weird_Substance) < weird:
             weird_round(weird)
         if num_items(Items.Power) < 160:
@@ -12773,9 +12778,9 @@ def ur_need(item, goal):
         mixed_round(({item: goal}, {item: goal}, {item: goal}, 0))
         return num_items(item) >= goal
     if item == Items.Quartz:
-        return ur_quartz_stock_jh(goal)
+        return ur_quartz_parallel_v7(goal)
     if item == Items.Iron and num_unlocked(Unlocks.Prospecting) > 0:
-        return ur_iron_stock_jh(goal)
+        return ur_iron_parallel_v6(goal)
     if item == Items.Coal:
         return ur_c_hour_coal(goal)
     if item == Items.Block or item == Items.Iron:
@@ -12848,13 +12853,13 @@ def ur_jh_shaft_worker(w, workers, tx, ty, target_z, stop_ground, allow_blast, d
                 if (off_r >= 45 and off_r < 64) or (off_r >= 77 and off_r < 96):
                     use_ring = True
             elif stop_ground == Grounds.Mushroom:
-                if z <= -26:
+                if z <= -30:
                     use_ring = True
             if use_ring:
                 if (-z) % workers != w:
                     if z == last_z:
                         stall += 1
-                        if stall < 600:
+                        if stall < 240:
                             continue
                     else:
                         last_z = z
@@ -12867,17 +12872,14 @@ def ur_jh_shaft_worker(w, workers, tx, ty, target_z, stop_ground, allow_blast, d
             if dyn > 500 and h >= 3:
                 d_pos = -z
                 off = d_pos % 112
-                # At z<=-500 (h>=12), 1 blast depth <= 3 layers:
-                # - off>=96: 16 drones blast safely (max jump <= 32, 16+ layers above 48!)
-                # - off<40 or 64<=off<74: ONLY drone w==0 blasts (40+3=43<48, 73+3=76<80 -> 4..5 layer solid rock margin!)
-                if off >= 96 or (w == 0 and (off < 40 or (off >= 64 and off < 74))):
+                if w == 0 and (off >= 96 or off < 38 or (off >= 64 and off < 74)):
                     if use_item(Items.Dynamite):
                         fired += 1
                         continue
         if not dig():
             return False
 def ur_blast_express(tx, ty, target_z, deadline):
-    workers = max_drones()
+    workers = min(4, max_drones())
     return ur_blast_tree(0, workers, tx, ty, target_z, deadline)
 def ur_blast_tree(lo, hi, tx, ty, target_z, deadline):
     handles = []
@@ -12967,8 +12969,6 @@ def ur_rice_stock_fast(goal):
                 quick_print("rice_done", True, batch, get_time(), num_items(Items.Rice))
             return
         clear()
-        if not ur_jh_shaft(size // 2, size // 2, -15, None, False, deadline):
-            return
         need_cells = (goal - num_items(Items.Rice) + rice_yield - 1) // rice_yield
         per_drone = (need_cells + workers - 1) // workers + 1
         if not ur_rice_tree(0, workers, workers, size, goal, per_drone, deadline):
@@ -12988,6 +12988,21 @@ def ur_rice_tree(lo, hi, workers, size, goal, per_drone, deadline):
             ok = False
     return ok
 def ur_r_clay_worker(first, stride, size, goal, per_drone, deadline):
+    if stride >= 12:
+        well_x = (first // 4) * 4 + 1
+    else:
+        well_x = (first // 4) * 6 + 3
+    well_y = 3
+    if (first % 4) >= 2:
+        well_y = 8
+    if not ur_d_move_to(well_x, well_y, size):
+        return False
+    for _ in range(9):
+        if get_pos_z() <= -15 or get_ground_type() == Grounds.Clay:
+            break
+        if get_time() > deadline or not dig():
+            return False
+
     planted = []
     planted_total = 0
     layer1_cap = min(size, per_drone)
@@ -13056,9 +13071,9 @@ def ur_c_hour_coal(goal):
     workers = max_drones()
     deadline = get_time() + 1200
     sheets = num_unlocked(Unlocks.Coal)
-    per_cycle_gain = sheets * 17
-    if per_cycle_gain < 16:
-        per_cycle_gain = 16
+    per_cycle_gain = sheets * 28
+    if per_cycle_gain < 24:
+        per_cycle_gain = 24
     for cycle in range(128):
         cur = num_items(Items.Coal)
         if cur >= goal:
@@ -13094,8 +13109,8 @@ def ur_c_hour_coal_worker(worker, workers, goal, deadline):
         y_end = y_start + (size // 2)
     cursor = 0
     max_rows = y_end - y_start
-    if max_rows > 3:
-        max_rows = 3
+    if max_rows > 4:
+        max_rows = 4
     ur_d_move_to(col, y_start, size)
     for action in range(size * size * 16):
         if num_items(Items.Coal) >= goal:
@@ -13134,390 +13149,710 @@ def ur_c_hour_coal_worker(worker, workers, goal, deadline):
                 break
         if not found:
             return False
-    return False
-def ur_iron_stock_jh(goal):
-    ur_set_size(8)
-    deadline = min(6900, get_time() + 1800)
-    size = get_world_size()
+def ur_iron_harvest_adj2(size, goal, deadline):
+    gi = Grounds.Iron
+    ii = Items.Iron
+    while get_ground_type() == gi and num_items(ii) < goal:
+        if get_time() >= deadline:
+            return False
+        if not dig():
+            return False
+    if num_items(ii) >= goal:
+        return True
+    ox = get_pos_x()
+    oy = get_pos_y()
+    for d_dir, rev_dir, dx, dy in ((East, West, 1, 0), (West, East, -1, 0), (North, South, 0, 1), (South, North, 0, -1)):
+        if num_items(ii) >= goal or get_time() >= deadline:
+            break
+        nx = ox + dx
+        ny = oy + dy
+        if nx < 0 or nx >= size or ny < 0 or ny >= size:
+            continue
+        if get_ground_type(d_dir) == gi:
+            if not move(d_dir):
+                return False
+            while get_ground_type() == gi and num_items(ii) < goal and get_time() < deadline:
+                if not dig():
+                    return False
+            hx = get_pos_x()
+            hy = get_pos_y()
+            for d2, r2, dx2, dy2 in ((East, West, 1, 0), (West, East, -1, 0), (North, South, 0, 1), (South, North, 0, -1)):
+                if num_items(ii) >= goal or get_time() >= deadline:
+                    break
+                nx2 = hx + dx2
+                ny2 = hy + dy2
+                if nx2 < 0 or nx2 >= size or ny2 < 0 or ny2 >= size:
+                    continue
+                if get_ground_type(d2) == gi:
+                    if not move(d2):
+                        return False
+                    while get_ground_type() == gi and num_items(ii) < goal and get_time() < deadline:
+                        if not dig():
+                            return False
+                    if not move(r2):
+                        return False
+            if not move(rev_dir):
+                return False
+    return True
+def ur_iron_sweep_here(size, goal, deadline):
+    if num_items(Items.Iron) >= goal:
+        return True
+    gi = Grounds.Iron
+    if get_ground_type() == gi:
+        return ur_iron_harvest_adj2(size, goal, deadline)
+    x = get_pos_x()
+    y = get_pos_y()
+    if x + 1 < size and get_ground_type(East) == gi:
+        return ur_iron_harvest_adj2(size, goal, deadline)
+    if x > 0 and get_ground_type(West) == gi:
+        return ur_iron_harvest_adj2(size, goal, deadline)
+    if y + 1 < size and get_ground_type(North) == gi:
+        return ur_iron_harvest_adj2(size, goal, deadline)
+    if y > 0 and get_ground_type(South) == gi:
+        return ur_iron_harvest_adj2(size, goal, deadline)
+    return True
+def ur_iron_parallel_v6(goal):
     workers = max_drones()
+    ur_set_size(12)
+    size = get_world_size()
+    deadline = min(6900, get_time() + 1800)
     iron_yield = 2 ** (num_unlocked(Unlocks.Iron) - 1)
-    for cycle in range(128):
+    for cycle in range(64):
         cur = num_items(Items.Iron)
         if cur >= goal:
             return True
         if get_time() >= deadline:
             return False
         rem_blocks = (goal - cur + iron_yield - 1) // iron_yield
-        fuel_need = min(56, max(36, rem_blocks * 2 + 12))
-        if num_items(Items.Coal) < 12:
+        if (cycle > 0 or rem_blocks > 14) and num_items(Items.Coal) < 16:
+            fuel_need = min(48, max(28, rem_blocks + 16))
             if not ur_need(Items.Coal, fuel_need):
                 return False
-            ur_set_size(8)
+            ur_set_size(12)
         clear()
-        if not ur_jh_shaft(size // 2, size // 2, -24, Grounds.Iron, False, deadline):
+        cycle_end = min(deadline, get_time() + 9.5)
+        if not ur_iron_v6_tree(0, workers, workers, size, goal, cycle_end):
             return False
-        dry_veins = 0
-        for vein in range(18):
-            if num_items(Items.Iron) >= goal:
-                return True
-            if get_time() >= deadline:
-                return False
-            if num_items(Items.Coal) < 2 and get_ground_type() != Grounds.Iron:
-                break
-            tx = get_pos_x()
-            ty = get_pos_y()
-            if get_ground_type() != Grounds.Iron:
-                found_adj = False
-                for d_dir, dx, dy in ((North, 0, 1), (East, 1, 0), (South, 0, -1), (West, -1, 0)):
-                    nx = tx + dx
-                    ny = ty + dy
-                    if 0 <= nx < size and 0 <= ny < size and get_ground_type(d_dir) == Grounds.Iron:
-                        if not move(d_dir):
-                            return False
-                        tx = nx
-                        ty = ny
-                        found_adj = True
-                        break
-                if not found_adj:
-                    steps = 0
-                    while steps < 16 and num_items(Items.Coal) >= 1:
-                        if get_ground_type() == Grounds.Iron:
-                            break
-                        d_dir = prospect_iron()
-                        if d_dir == None:
-                            break
-                        if not move(d_dir):
-                            return False
-                        steps += 1
-                    tx = get_pos_x()
-                    ty = get_pos_y()
-            if get_pos_z() <= -64 and get_ground_type() != Grounds.Iron:
-                break
-            start_iron = num_items(Items.Iron)
-            if not ur_iron_vein_tree(0, workers, tx, ty, size, start_iron, goal, -64, deadline):
-                return False
-            if num_items(Items.Iron) >= goal:
-                return True
-            if num_items(Items.Iron) == start_iron:
-                dry_veins += 1
-                if dry_veins >= 1:
-                    break
-            else:
-                dry_veins = 0
     return num_items(Items.Iron) >= goal
-def ur_iron_vein_tree(lo, hi, tx, ty, size, start_iron, goal, z_limit, deadline):
+def ur_iron_v6_tree(lo, hi, workers, size, goal, cycle_end):
     handles = []
     while hi - lo > 1:
         mid = (lo + hi) // 2
-        h = spawn_drone(ur_iron_vein_tree, mid, hi, tx, ty, size, start_iron, goal, z_limit, deadline)
+        h = spawn_drone(ur_iron_v6_tree, mid, hi, workers, size, goal, cycle_end)
         if h == None:
             break
         handles.append(h)
         hi = mid
-    ok = ur_jh_iron_vein_worker(lo, tx, ty, size, start_iron, goal, z_limit, deadline)
+    ok = ur_iron_v6_worker(lo, workers, size, goal, cycle_end)
     for h in handles:
         if not wait_for(h):
             ok = False
     return ok
-def ur_jh_iron_vein_worker(w, tx, ty, size, start_iron, goal, z_limit, deadline):
-    if not ur_d_move_to(tx, ty, size):
+def ur_iron_v6_worker(w, workers, size, goal, cycle_end):
+    gi = Grounds.Iron
+    ii = Items.Iron
+    ic = Items.Coal
+    shafts = ((2, 2), (6, 2), (10, 2), (2, 6), (6, 6), (10, 6), (2, 10), (10, 10))
+    pid = (w // 2) % len(shafts)
+    sx, sy = shafts[pid]
+    if not ur_d_move_to(sx, sy, size):
         return False
-    while True:
-        if num_items(Items.Iron) >= goal:
+
+    for _ in range(46):
+        if num_items(ii) >= goal or get_time() >= cycle_end:
             return True
-        if get_time() >= deadline:
-            return False
-        g = get_ground_type()
-        if g == Grounds.Iron:
-            if not dig():
+        if get_pos_z() <= -44 or get_hardness() >= 10000000:
+            break
+        if get_ground_type() == gi:
+            if not ur_iron_harvest_adj2(size, goal, cycle_end):
                 return False
             continue
-        if num_items(Items.Iron) > start_iron:
-            break
-        if get_pos_z() <= z_limit or get_hardness() >= 10000000:
-            return True
         if not dig():
             return False
-    if num_items(Items.Iron) >= goal:
-        return True
-    hit_z = get_pos_z()
-    target_z = hit_z - 2
-    if target_z < z_limit:
-        target_z = z_limit
-    offsets = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1))
-    idx = w % 8
-    nx = tx + offsets[idx][0]
-    ny = ty + offsets[idx][1]
-    if nx < 0 or nx >= size or ny < 0 or ny >= size:
-        return True
-    if not ur_d_move_to(nx, ny, size):
+
+    if not ur_iron_sweep_here(size, goal, cycle_end):
         return False
-    found_local = False
-    while True:
-        if num_items(Items.Iron) >= goal:
+    pdir = East
+    vdir = North
+    if w % 2:
+        pdir = West
+        vdir = South
+    for _ in range(3):
+        if num_items(ii) >= goal or get_time() >= cycle_end:
             return True
-        if get_time() >= deadline:
+        if not move(pdir):
             return False
-        if get_ground_type() == Grounds.Iron:
-            if not dig():
-                return False
-            found_local = True
-            ur_jh_iron_hop(size, goal, deadline)
-            continue
-        if found_local:
-            break
-        if get_pos_z() <= target_z or get_hardness() >= 10000000:
-            break
-        if not dig():
+        if not ur_iron_sweep_here(size, goal, cycle_end):
             return False
-    return True
-def ur_jh_iron_hop(size, goal, deadline):
-    cx = get_pos_x()
-    cy = get_pos_y()
-    for d_dir, r_dir, dx, dy in ((East, West, 1, 0), (West, East, -1, 0), (North, South, 0, 1), (South, North, 0, -1)):
-        if num_items(Items.Iron) >= goal or get_time() >= deadline:
-            return
-        nx = cx + dx
-        ny = cy + dy
-        if nx < 0 or nx >= size or ny < 0 or ny >= size:
-            continue
-        if get_ground_type(d_dir) == Grounds.Iron:
-            if not move(d_dir):
-                return
-            while get_ground_type() == Grounds.Iron and num_items(Items.Iron) < goal and get_time() < deadline:
+    for _ in range(2):
+        if num_items(ii) >= goal or get_time() >= cycle_end:
+            return True
+        if not move(vdir):
+            return False
+        if not ur_iron_sweep_here(size, goal, cycle_end):
+            return False
+
+    coal_floor = workers + 2
+    if w % 2 == 1:
+        coal_floor = workers * 2 + 4
+    dry = 0
+    for vein in range(6):
+        if num_items(ii) >= goal or get_time() >= cycle_end:
+            return True
+        if num_items(ic) < coal_floor:
+            return True
+        if get_pos_z() > -32:
+            for _ in range(34):
+                if get_pos_z() <= -32 or num_items(ii) >= goal or get_time() >= cycle_end:
+                    break
+                if get_ground_type() == gi:
+                    ur_iron_harvest_adj2(size, goal, cycle_end)
+                    break
                 if not dig():
-                    return
-            move(r_dir)
-def ur_q_locate(samples, size):
-    x0, y0, z0, d0 = samples[0]
-    best = None
-    for x in range(size):
-        for y in range(size):
-            square = d0 * d0 - (x - x0) ** 2 - (y - y0) ** 2
-            if square < -0.1:
-                continue
-            if square < 0:
-                square = 0
-            dz = (square ** 0.5 + 0.5) // 1
-            for z in (z0 - dz, z0 + dz):
-                if z > -48 or z < -128:
-                    continue
-                valid = True
-                for sx, sy, sz, distance in samples:
-                    residual = (x - sx) ** 2 + (y - sy) ** 2 + (z - sz) ** 2 - distance * distance
-                    if abs(residual) > 0.05:
-                        valid = False
-                        break
-                    if x == sx and y == sy and z > sz:
-                        valid = False
-                        break
-                if valid and (best == None or z < best[2]):
-                    best = (x, y, z)
-    return best
-def ur_q_prep_station(bx, by, size, deadline):
-    workers = max_drones()
-    return ur_q_prep_tree(0, workers, bx, by, size, deadline)
-def ur_q_prep_tree(lo, hi, bx, by, size, deadline):
-    handles = []
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        h = spawn_drone(ur_q_prep_tree, mid, hi, bx, by, size, deadline)
-        if h == None:
-            break
-        handles.append(h)
-        hi = mid
-    ok = ur_q_prep_worker(lo, bx, by, size, deadline)
-    for h in handles:
-        if not wait_for(h):
-            ok = False
-    return ok
-def ur_q_prep_worker(w, bx, by, size, deadline):
-    pts = ((bx, by), (bx + 1, by), (bx + 1, by + 1), (bx, by + 1))
-    tx, ty = pts[w % 4]
-    if not ur_d_move_to(tx, ty, size):
-        return False
-    # Phase 1: all 16 drones (4/corner) fast-dig unordered to -44 (~0.18s)
-    while get_pos_z() > -44:
-        if get_time() >= deadline or get_hardness() >= 10000000:
-            return False
-        if not dig():
-            return False
-    # Phase 2: 1 drone per corner lands EXACT horizontal z=-48 (Chunk 3 -> 100% 2048/2048 coverage of Chunks 3 & 4 <= 32.0!)
-    if w >= 4:
-        return True
-    while get_pos_z() > -48:
-        if get_time() >= deadline or get_hardness() >= 10000000:
-            return False
-        if not dig():
-            return False
-    return True
-def ur_quartz_stock_jh(goal):
-    ur_set_size(8)
-    deadline = min(6900, get_time() + 1800)
-    size = get_world_size()
-    workers = max_drones()
-    for cycle in range(128):
-        if num_items(Items.Quartz) >= goal:
+                    return False
+        if num_items(ii) >= goal or get_time() >= cycle_end:
             return True
-        if get_time() >= deadline:
-            return False
-        if num_items(Items.Iron) < 10:
-            if not ur_need(Items.Iron, 32):
-                return False
-            ur_set_size(8)
-        clear()
-        bx = 3
-        by = 3
-        shifted = False
-        if not ur_q_prep_station(bx, by, size, deadline):
-            return False
-        misses = 0
-        for needle in range(24):
-            if num_items(Items.Quartz) >= goal:
+        steps = 0
+        while steps < 10 and num_items(ic) >= coal_floor:
+            if num_items(ii) >= goal or get_time() >= cycle_end:
                 return True
-            if get_time() >= deadline:
-                return False
-            if num_items(Items.Iron) < 4:
+            if get_ground_type() == gi:
                 break
-            target = None
-            cx = get_pos_x()
-            cy = get_pos_y()
-            if get_ground_type() == Grounds.Quartz:
-                target = (cx, cy, get_pos_z())
-            else:
-                for d_dir, dx, dy in ((East, 1, 0), (West, -1, 0), (North, 0, 1), (South, 0, -1)):
-                    nx = cx + dx
-                    ny = cy + dy
-                    if 0 <= nx < size and 0 <= ny < size and get_ground_type(d_dir) == Grounds.Quartz:
-                        target = (nx, ny, get_pos_z(d_dir))
-                        break
-            if target == None:
-                if not ur_d_move_to(bx, by, size):
-                    return False
-                if get_pos_z() <= -52:
-                    if shifted:
-                        break
-                    shifted = True
-                    bx = 1
-                    by = 1
-                    if not ur_q_prep_station(bx, by, size, deadline):
-                        return False
-                    if not ur_d_move_to(bx, by, size):
-                        return False
-                d0 = prospect_quartz()
-                if d0 == None:
-                    break
-                if d0 == 0:
-                    target = (bx, by, get_pos_z())
-                else:
-                    s0 = (bx, by, get_pos_z(), d0)
-                    if not move(East):
-                        return False
-                    if get_pos_z() <= -52:
-                        if shifted:
-                            break
-                        shifted = True
-                        bx = 1
-                        by = 1
-                        if not ur_q_prep_station(bx, by, size, deadline):
-                            return False
-                        continue
-                    d1 = prospect_quartz()
-                    if d1 == None:
-                        break
-                    s1 = (bx + 1, by, get_pos_z(), d1)
-                    if not move(North):
-                        return False
-                    if get_pos_z() <= -52:
-                        if shifted:
-                            break
-                        shifted = True
-                        bx = 1
-                        by = 1
-                        if not ur_q_prep_station(bx, by, size, deadline):
-                            return False
-                        continue
-                    d2 = prospect_quartz()
-                    if d2 == None:
-                        break
-                    s2 = (bx + 1, by + 1, get_pos_z(), d2)
-                    target = ur_q_locate([s0, s1, s2], size)
-                    if target == None and num_items(Items.Iron) >= 2:
-                        if not move(West):
-                            return False
-                        if get_pos_z() > -52:
-                            d3 = prospect_quartz()
-                            if d3 != None:
-                                s3 = (bx, by + 1, get_pos_z(), d3)
-                                target = ur_q_locate([s0, s1, s3], size)
-                                if target == None:
-                                    target = ur_q_locate([s0, s2, s3], size)
-                                if target == None:
-                                    target = ur_q_locate([s1, s2, s3], size)
-            if target == None:
-                misses += 1
-                if misses >= 2:
-                    break
-                if shifted:
-                    break
-                shifted = True
-                bx = 1
-                by = 1
-                if not ur_q_prep_station(bx, by, size, deadline):
-                    return False
-                continue
-            tx, ty, tz = target
-            start_q = num_items(Items.Quartz)
-            if not ur_quartz_tree(0, workers, tx, ty, tz, size, start_q, goal, deadline):
+            d_dir = prospect_iron()
+            if d_dir == None:
+                break
+            if not move(d_dir):
                 return False
-            if num_items(Items.Quartz) >= goal:
+            steps += 1
+        found = False
+        hit_z = get_pos_z()
+        for _ in range(44):
+            if num_items(ii) >= goal or get_time() >= cycle_end:
                 return True
-            if num_items(Items.Quartz) == start_q:
-                misses += 1
-                if misses >= 2:
-                    break
-            else:
-                misses = 0
-    return num_items(Items.Quartz) >= goal
-def ur_quartz_tree(lo, hi, tx, ty, tz, size, start_q, goal, deadline):
-    handles = []
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        h = spawn_drone(ur_quartz_tree, mid, hi, tx, ty, tz, size, start_q, goal, deadline)
-        if h == None:
-            break
-        handles.append(h)
-        hi = mid
-    ok = ur_jh_quartz_worker(lo, tx, ty, tz, size, start_q, goal, deadline)
-    for h in handles:
-        if not wait_for(h):
-            ok = False
-    return ok
-def ur_jh_quartz_worker(w, tx, ty, tz, size, start_q, goal, deadline):
-    if not ur_d_move_to(tx, ty, size):
-        return False
-    while True:
+            if get_ground_type() == gi:
+                if not ur_iron_harvest_adj2(size, goal, cycle_end):
+                    return False
+                found = True
+                hit_z = get_pos_z()
+                break
+            if get_pos_z() <= -63 or get_hardness() >= 10000000:
+                break
+            if not dig():
+                return False
+        if not found:
+            dry += 1
+            if dry >= 2:
+                return True
+        else:
+            dry = 0
+            bx = get_pos_x()
+            by = get_pos_y()
+            t_z = hit_z - 2
+            if t_z < -63:
+                t_z = -63
+            for d_dir, r_dir, dx, dy in ((East, West, 1, 0), (West, East, -1, 0), (North, South, 0, 1), (South, North, 0, -1)):
+                if num_items(ii) >= goal or get_time() >= cycle_end:
+                    return True
+                nx = bx + dx
+                ny = by + dy
+                if nx < 0 or nx >= size or ny < 0 or ny >= size:
+                    continue
+                if not move(d_dir):
+                    return False
+                for _ in range(36):
+                    if num_items(ii) >= goal or get_time() >= cycle_end:
+                        return True
+                    if get_ground_type() == gi:
+                        ur_iron_harvest_adj2(size, goal, cycle_end)
+                        break
+                    if get_pos_z() <= t_z or get_hardness() >= 10000000:
+                        break
+                    if not dig():
+                        return False
+                if not move(r_dir):
+                    return False
+    return True
+def ur_ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
+    dx1 = x1 - x0
+    dy2 = y2 - y0
+    sx_sum = x0 + x1
+    sy_sum = y0 + y2
+    drx = r0 - r1
+    dry = r0 - r2
+    z0_sq = z0 * z0
+    bx2 = sx_sum + dx1 * (drx - z0_sq + z1 * z1)
+    if bx2 % 2:
+        return None
+    by2 = sy_sum + dy2 * (dry - z0_sq + z2 * z2)
+    if by2 % 2:
+        return None
+    bx = bx2 // 2
+    by = by2 // 2
+    mx = dx1 * (z0 - z1)
+    my = dy2 * (z0 - z2)
+    if not mx and not my:
+        if bx < 0 or bx >= size or by < 0 or by >= size:
+            return None
+        dx = bx - x0
+        dy = by - y0
+        sq = r0 - dx * dx - dy * dy
+        if sq < 0:
+            return None
+        dz = (sq ** 0.5 + 0.5) // 1
+        if dz * dz != sq:
+            return None
+        for z in (z0 - dz, z0 + dz):
+            if z <= -48 and z >= -80:
+                if not ((bx, by) in tried and z >= tried[(bx, by)]):
+                    return (bx, by, z)
+        return None
+    ux = bx + mx * z0 - x0
+    uy = by + my * z0 - y0
+    a = mx * mx + my * my + 1
+    b = ux * mx + uy * my
+    c = ux * ux + uy * uy - r0
+    disc = b * b - a * c
+    if disc < 0:
+        return None
+    root = (disc ** 0.5 + 0.5) // 1
+    if root * root != disc:
+        return None
+    for num in (root - b, -root - b):
+        if num % a:
+            continue
+        z = z0 + num // a
+        if z > -48 or z < -80:
+            continue
+        x = bx + mx * z
+        y = by + my * z
+        if 0 <= x and x < size and 0 <= y and y < size:
+            if not ((x, y) in tried and z >= tried[(x, y)]):
+                return (x, y, z)
+    return None
+def ur_ore_voronoi_escape(x0, y0, r0, x1, y1, r1, x2, y2, r2, x3, y3, r3, size):
+    bx = x0
+    by = y0
+    br = r0
+    if r1 < br:
+        bx = x1
+        by = y1
+        br = r1
+    if r2 < br:
+        bx = x2
+        by = y2
+        br = r2
+    if r3 < br:
+        bx = x3
+        by = y3
+        br = r3
+    if bx == x0:
+        tx = bx + 2 * (x0 - x1)
+    else:
+        tx = bx + 2 * (x1 - x0)
+    if by == y0:
+        ty = by + 2 * (y0 - y2)
+    else:
+        ty = by + 2 * (y2 - y0)
+    if tx < 0:
+        tx = 0
+    if tx >= size:
+        tx = size - 1
+    if ty < 0:
+        ty = 0
+    if ty >= size:
+        ty = size - 1
+    return (-1, tx, ty)
+def ur_ore_track_shift(x0, y0, z0, r0, size, iron_floor):
+    gq = Grounds.Quartz
+    ii = Items.Iron
+    if r0 == 1:
+        if x0 + 1 < size:
+            dx_dir = East
+            nx = x0 + 1
+            ox = x0 - 1
+        else:
+            dx_dir = West
+            nx = x0 - 1
+            ox = x0 + 1
+        if not move(dx_dir):
+            return None
+        if get_ground_type() == gq:
+            return (nx, y0, get_pos_z())
+        z1 = get_pos_z()
+        if num_items(ii) < iron_floor:
+            return None
+        d1 = prospect_quartz()
+        if d1 == None:
+            return None
+        r1 = (d1 * d1 + 0.5) // 1
+        dz1 = z0 - z1
+        if r1 <= dz1 * dz1:
+            return (nx, y0, z0)
+        if ox >= 0 and ox < size and (r1 == 4 + dz1 * dz1 or r1 == 4):
+            return (ox, y0, z0)
+        if y0 + 1 < size:
+            dy_dir = North
+            ny = y0 + 1
+            oy = y0 - 1
+        else:
+            dy_dir = South
+            ny = y0 - 1
+            oy = y0 + 1
+        if not move(dy_dir):
+            return None
+        z2 = get_pos_z()
+        if num_items(ii) < iron_floor:
+            return None
+        d2 = prospect_quartz()
+        if d2 == None:
+            return None
+        r2 = (d2 * d2 + 0.5) // 1
+        dz2 = z0 - z2
+        if r2 == 1 or r2 == 1 + dz2 * dz2:
+            return (x0, ny, z0)
+        if oy >= 0 and oy < size and (r2 == 5 or r2 == 5 + dz2 * dz2):
+            return (x0, oy, z0)
+        return None
+    if r0 == 2:
+        if x0 + 1 < size:
+            dx_dir = East
+            nx = x0 + 1
+            ox = x0 - 1
+        else:
+            dx_dir = West
+            nx = x0 - 1
+            ox = x0 + 1
+        if not move(dx_dir):
+            return None
+        z1 = get_pos_z()
+        if num_items(ii) < iron_floor:
+            return None
+        d1 = prospect_quartz()
+        if d1 == None:
+            return None
+        r1 = (d1 * d1 + 0.5) // 1
+        dz1 = z0 - z1
+        if r1 == 1 or r1 == 1 + dz1 * dz1:
+            tx = nx
+        elif ox >= 0 and ox < size and (r1 == 5 or r1 == 5 + dz1 * dz1):
+            tx = ox
+        else:
+            return None
+        if y0 + 1 < size:
+            dy_dir = North
+            ny = y0 + 1
+            oy = y0 - 1
+        else:
+            dy_dir = South
+            ny = y0 - 1
+            oy = y0 + 1
+        if not move(dy_dir):
+            return None
+        if get_ground_type() == gq:
+            return (nx, ny, get_pos_z())
+        z2 = get_pos_z()
+        if num_items(ii) < iron_floor:
+            return None
+        d2 = prospect_quartz()
+        if d2 == None:
+            return None
+        r2 = (d2 * d2 + 0.5) // 1
+        dz2 = z0 - z2
+        if tx == nx:
+            if not r2 or r2 == dz2 * dz2:
+                return (tx, ny, z0)
+            if oy >= 0 and oy < size and (r2 == 4 or r2 == 4 + dz2 * dz2):
+                return (tx, oy, z0)
+            return None
+        if r2 == 4 or r2 == 4 + dz2 * dz2:
+            return (tx, ny, z0)
+        if oy >= 0 and oy < size and (r2 == 8 or r2 == 8 + dz2 * dz2):
+            return (tx, oy, z0)
+        return None
+    return None
+def ur_ore_triangulate(x0, y0, z0, r0, size, tried, iron_floor):
+    gq = Grounds.Quartz
+    ii = Items.Iron
+    if x0 + 1 < size:
+        nx1 = x0 + 1
+        dx_dir = East
+        back_x = West
+    else:
+        nx1 = x0 - 1
+        dx_dir = West
+        back_x = East
+    if y0 + 1 < size:
+        ny2 = y0 + 1
+        dy_dir = North
+    else:
+        ny2 = y0 - 1
+        dy_dir = South
+
+    if not move(dx_dir):
+        return None
+    if get_ground_type() == gq:
+        return (nx1, y0, get_pos_z())
+    z1 = get_pos_z()
+    if num_items(ii) < iron_floor:
+        return None
+    d1 = prospect_quartz()
+    if d1 == None:
+        return None
+    r1 = (d1 * d1 + 0.5) // 1
+
+    if not move(dy_dir):
+        return None
+    z2 = get_pos_z()
+    if get_ground_type() == gq:
+        return (nx1, ny2, z2)
+    if num_items(ii) < iron_floor:
+        return None
+    d2 = prospect_quartz()
+    if d2 == None:
+        return None
+    r2 = (d2 * d2 + 0.5) // 1
+    p = ur_ore_solve_l_shape(nx1, y0, z1, r1, x0, z0, r0, ny2, z2, r2, size, tried)
+    if p != None:
+        return p
+    if not move(back_x):
+        return None
+    z3 = get_pos_z()
+    if get_ground_type() == gq:
+        return (x0, ny2, z3)
+    if num_items(ii) < iron_floor:
+        return None
+    d3 = prospect_quartz()
+    if d3 == None:
+        return None
+    r3 = (d3 * d3 + 0.5) // 1
+    p = ur_ore_solve_l_shape(x0, y0, z0, r0, nx1, z1, r1, ny2, z3, r3, size, tried)
+    if p != None:
+        return p
+    p = ur_ore_solve_l_shape(x0, ny2, z3, r3, nx1, z2, r2, y0, z0, r0, size, tried)
+    if p != None:
+        return p
+    p = ur_ore_solve_l_shape(nx1, ny2, z2, r2, x0, z3, r3, y0, z1, r1, size, tried)
+    if p != None:
+        return p
+    return ur_ore_voronoi_escape(x0, y0, r0, nx1, y0, r1, x0, ny2, r3, nx1, ny2, r2, size)
+def ur_quartz_parallel_v7(goal):
+    ur_set_size(12)
+    size = get_world_size()
+    deadline = min(6900, get_time() + 1800)
+    for cycle in range(64):
         cur_q = num_items(Items.Quartz)
         if cur_q >= goal:
             return True
         if get_time() >= deadline:
             return False
-        g = get_ground_type()
-        if g == Grounds.Quartz:
-            rem_q = goal - cur_q
-            if rem_q <= 16 and w >= 1:
-                return True
-            if rem_q <= 64 and w >= 4:
-                return True
-            if not dig():
+        rem_q = goal - cur_q
+        # Right-sized concurrency: NEVER launch 16 drones for Quartz 20 (which burns 64 Iron in 0.3s)!
+        if rem_q <= 32:
+            active_w = 4
+        elif rem_q <= 80:
+            active_w = 8
+        else:
+            active_w = 12
+        if active_w > max_drones():
+            active_w = max_drones()
+        iron_floor = active_w + 2
+        # Always ensure >= active_w * 5 usable Iron above floor so drones NEVER abort mid-triangulation!
+        min_iron_start = iron_floor + active_w * 5
+        if num_items(Items.Iron) < min_iron_start:
+            need_iron = max(140, min_iron_start + 80)
+            if not ur_need(Items.Iron, need_iron):
                 return False
-            continue
-        if cur_q > start_q:
+            ur_set_size(12)
+        clear()
+        cycle_end = min(deadline, get_time() + 9.0)
+        if not ur_q_v6_tree(0, active_w, active_w, size, goal, iron_floor, cycle_end):
+            return False
+    return num_items(Items.Quartz) >= goal
+def ur_q_v6_tree(lo, hi, workers, size, goal, iron_floor, cycle_end):
+    handles = []
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        h = spawn_drone(ur_q_v6_tree, mid, hi, workers, size, goal, iron_floor, cycle_end)
+        if h == None:
+            break
+        handles.append(h)
+        hi = mid
+    ok = ur_q_v6_worker(lo, workers, size, goal, iron_floor, cycle_end)
+    for h in handles:
+        if not wait_for(h):
+            ok = False
+    return ok
+def ur_q_v6_worker(w, workers, size, goal, iron_floor, cycle_end):
+    gq = Grounds.Quartz
+    gi = Grounds.Iron
+    iq = Items.Quartz
+    ii = Items.Iron
+    shafts = ((2, 2), (10, 2), (2, 10), (10, 10), (6, 2), (6, 10), (2, 6), (10, 6))
+    pid = (w // 2) % len(shafts)
+    sx, sy = shafts[pid]
+    if not ur_d_move_to(sx, sy, size):
+        return False
+
+    # Cooperative 2-drone Domino shaft down to z=-48 (Chunk 3 -> sees ALL Chunks 3 & 4 <= 32.0!)
+    iron_cap = iron_floor + 80
+    for _ in range(52):
+        if num_items(iq) >= goal or get_time() >= cycle_end:
             return True
-        if get_pos_z() < tz - 2 or get_hardness() >= 10000000:
-            return True
+        if get_pos_z() <= -48 or get_hardness() >= 10000000:
+            break
+        g = get_ground_type()
         if not dig():
             return False
+        if g == gi and num_items(ii) < iron_cap:
+            ur_iron_harvest_adj2(size, iron_cap, cycle_end)
+
+    if w % 2:
+        for _ in range(2):
+            if num_items(iq) >= goal or get_time() >= cycle_end:
+                return True
+            if not move(East):
+                return False
+            if get_ground_type() == gi and num_items(ii) < iron_cap:
+                ur_iron_harvest_adj2(size, iron_cap, cycle_end)
+        for _ in range(24):
+            if get_pos_z() <= -48 or num_items(iq) >= goal or get_time() >= cycle_end:
+                break
+            if not dig():
+                return False
+
+    tried = {}
+    just_mined = False
+    fails = 0
+    skips = 0
+    for step in range(24):
+        if num_items(iq) >= goal or get_time() >= cycle_end:
+            return True
+        if num_items(ii) < iron_floor:
+            return True
+        x0 = get_pos_x()
+        y0 = get_pos_y()
+        direction = None
+        if x0 + 1 < size and get_ground_type(East) == gq:
+            direction = East
+        elif x0 > 0 and get_ground_type(West) == gq:
+            direction = West
+        elif y0 + 1 < size and get_ground_type(North) == gq:
+            direction = North
+        elif y0 > 0 and get_ground_type(South) == gq:
+            direction = South
+        if direction != None:
+            if not move(direction):
+                return False
+            for _ in range(20):
+                if get_ground_type() == gq:
+                    if num_items(iq) >= goal or get_time() >= cycle_end:
+                        return True
+                    if not dig():
+                        return False
+                else:
+                    break
+            just_mined = True
+            fails = 0
+            skips = 0
+            continue
+
+        z0 = get_pos_z()
+        if z0 > -44:
+            for _ in range(36):
+                if get_pos_z() <= -48 or num_items(iq) >= goal or get_time() >= cycle_end:
+                    break
+                if get_ground_type() == gq:
+                    break
+                if not dig():
+                    return False
+            z0 = get_pos_z()
+            if get_ground_type() == gq:
+                for _ in range(20):
+                    if get_ground_type() == gq and num_items(iq) < goal:
+                        if not dig():
+                            return False
+                    else:
+                        break
+                just_mined = True
+                continue
+        if num_items(ii) < iron_floor:
+            return True
+        d0 = prospect_quartz()
+        if d0 == None:
+            return True
+        r0 = (d0 * d0 + 0.5) // 1
+        target = None
+        if just_mined and r0 <= 2:
+            target = ur_ore_track_shift(x0, y0, z0, r0, size, iron_floor)
+            just_mined = False
+            if target == None:
+                x0 = get_pos_x()
+                y0 = get_pos_y()
+                z0 = get_pos_z()
+                if num_items(ii) < iron_floor:
+                    return True
+                d0 = prospect_quartz()
+                if d0 == None:
+                    return True
+                r0 = (d0 * d0 + 0.5) // 1
+        if target == None:
+            res = ur_ore_triangulate(x0, y0, z0, r0, size, tried, iron_floor)
+            if res == None:
+                return True
+            if res[0] == -1:
+                fails += 1
+                if fails >= 4:
+                    return True
+                if not ur_d_move_to(res[1], res[2], size):
+                    return False
+                just_mined = False
+                continue
+            target = res
+        fails = 0
+        tx, ty, tz = target
+        if not ur_d_move_to(tx, ty, size):
+            return False
+        if get_pos_z() < tz and get_ground_type() != gq:
+            tried[(tx, ty)] = get_pos_z()
+            skips += 1
+            just_mined = False
+            if skips >= 4:
+                return True
+            jx = (tx + 3) % size
+            jy = (ty + 3) % size
+            if not ur_d_move_to(jx, jy, size):
+                return False
+            continue
+        found = False
+        for _ in range(64):
+            if num_items(iq) >= goal or get_time() >= cycle_end:
+                return True
+            g = get_ground_type()
+            if g == gq:
+                if not dig():
+                    return False
+                found = True
+                continue
+            if found or get_pos_z() < tz - 1 or get_hardness() >= 10000000:
+                break
+            if not dig():
+                return False
+            if g == gi and num_items(ii) < iron_cap:
+                ur_iron_harvest_adj2(size, iron_cap, cycle_end)
+        if found:
+            just_mined = True
+            skips = 0
+        else:
+            tried[(tx, ty)] = get_pos_z()
+            skips += 1
+            just_mined = False
+            if skips >= 4:
+                return True
+            jx = (tx + 3) % size
+            jy = (ty + 3) % size
+            if not ur_d_move_to(jx, jy, size):
+                return False
+    return True
 def ur_mushroom_stock_jh(goal):
     ur_set_size(12)
     deadline = min(6900, get_time() + 1800)
@@ -13530,7 +13865,7 @@ def ur_mushroom_stock_jh(goal):
         if get_time() > deadline:
             return
         clear()
-        if not ur_jh_shaft(0, 0, -47, Grounds.Mushroom, False, deadline):
+        if not ur_jh_shaft(0, 0, -45, Grounds.Mushroom, False, deadline):
             continue
         if get_ground_type() != Grounds.Mushroom:
             continue
@@ -13545,48 +13880,12 @@ def ur_mushroom_stock_jh(goal):
             height += 1
         if height < 3 or height > 6:
             continue
-        if not ur_m_dig_layer(top):
-            continue
         blocks = ur_m_make_blocks()
         result = ur_m_run_patch(blocks, top, height, goal)
         if result == None:
             continue
         if UR_TRACE:
             quick_print("mushrooms_batch", batch, top, height, result[0], get_time(), num_items(Items.Mushroom))
-def ur_m_dig_layer(target):
-    size = get_world_size()
-    workers = min(size, max_drones())
-    return ur_m_dig_tree(0, workers, workers, size, target)
-def ur_m_dig_tree(lo, hi, workers, size, target):
-    handles = []
-    while hi - lo > 1:
-        mid = (lo + hi) // 2
-        h = spawn_drone(ur_m_dig_tree, mid, hi, workers, size, target)
-        if h == None:
-            break
-        handles.append(h)
-        hi = mid
-    ok = ur_m_dig_columns(lo, workers, size, target)
-    for h in handles:
-        if not wait_for(h):
-            ok = False
-    return ok
-def ur_m_dig_columns(first_x, stride, size, target):
-    for x in range(first_x, size, stride):
-        if not ur_d_move_to(x, 0, size):
-            return False
-        for y in range(size):
-            if x == 0 and y == 0:
-                if not move(North):
-                    return False
-                continue
-            while get_pos_z() > target:
-                if not dig():
-                    return False
-            if y + 1 < size:
-                if not move(North):
-                    return False
-    return True
 def ur_m_make_blocks():
     size = get_world_size()
     capacity = max_drones()
@@ -13623,6 +13922,22 @@ def ur_m_patch_tree(lo, hi, blocks, ceiling, levels, goal):
         return None
     return pairs, digs
 def ur_m_work_patch(block, ceiling, levels, goal):
+    x0, x1, y0, y1 = block
+    size = get_world_size()
+    for y in range(y0, y1):
+        for offset in range(x1 - x0):
+            if num_items(Items.Mushroom) >= goal:
+                return 0, 0
+            x = x0 + offset
+            if (y - y0) % 2 != 0:
+                x = x1 - 1 - offset
+            if x == 0 and y == 0:
+                continue
+            if not ur_d_move_to(x, y, size):
+                return None
+            while get_pos_z() > ceiling:
+                if not dig():
+                    return None
     pairs = 0
     digs = 0
     for layer in range(levels):
@@ -14448,17 +14763,20 @@ def ur_dynamite_stock_fast(goal):
                 need_clear = True
                 continue
         else:
-            if rem_dyn > 2800 and get_pos_z() > -512:
-                if not ur_blast_express(cx, cy, -512, deadline):
+            if rem_dyn > 2800 and get_pos_z() > -224:
+                if not ur_blast_express(cx, cy, -224, deadline):
                     need_clear = True
                     continue
             cur_z = get_pos_z()
-            span = 224
-            if not ur_jh_shaft(cx, cy, cur_z - span, Grounds.Dynamite, True, deadline):
+            allow_b = cur_z <= -200
+            target_z = cur_z - 160
+            if target_z < -460:
+                target_z = -460
+            if not ur_jh_shaft(cx, cy, target_z, Grounds.Dynamite, allow_b, deadline):
                 need_clear = True
                 continue
             if get_ground_type() != Grounds.Dynamite:
-                if get_pos_z() < -1050 or get_hardness() >= 10000000:
+                if get_pos_z() <= -448 or get_hardness() >= 10000000:
                     need_clear = True
                 continue
         depth = get_pos_z()
@@ -14476,22 +14794,23 @@ def ur_dynamite_stock_fast(goal):
             if UR_TRACE:
                 quick_print("dynamite_done", True, get_time(), num_items(Items.Dynamite))
             return
-        # Fast post-board chunk-exit blast: each 16-layer chunk has at most 1 Dynamite stratum!
-        # Immediately blast past the exhausted remainder of this chunk safely (4+ layers above next band).
-        if num_items(Items.Dynamite) >= 1500 and get_pos_z() <= -512 and get_pos_z() > -1050:
+        if num_items(Items.Dynamite) >= 1500 and get_pos_z() <= -224 and get_pos_z() > -448:
             ur_d_move_to(cx, cy, size)
             d_off = (-depth) % 112
             if d_off >= 48 and d_off < 64:
-                # Exhausted Chunk 3 -> single-drone blast safely down to off=74 (6 layers above Chunk 5 at 80!)
                 target_skip = -(((-depth) // 112) * 112 + 74)
                 while get_pos_z() > target_skip and num_items(Items.Dynamite) > 500 and get_hardness() < 10000000:
                     if not use_item(Items.Dynamite):
                         break
             elif d_off >= 80 and d_off < 96:
-                # Exhausted Chunk 5 -> 16-drone blast to next loop off=0 (max overshoot <= off=36, 12+ layers ABOVE 48!)
                 target_skip = -((((-depth) // 112) + 1) * 112)
-                ur_blast_express(cx, cy, target_skip, deadline)
-        if get_pos_z() < -1050 or get_hardness() >= 10000000:
+                if target_skip < -448:
+                    need_clear = True
+                else:
+                    while get_pos_z() > target_skip and num_items(Items.Dynamite) > 500 and get_hardness() < 10000000:
+                        if not use_item(Items.Dynamite):
+                            break
+        if get_pos_z() <= -448 or get_hardness() >= 10000000:
             need_clear = True
 def ur_bamboo_small(goal):
     ur_set_size(12)
