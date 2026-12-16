@@ -4,11 +4,11 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-The current version uses in-place adjacent-tile handoff, achieving a local random simulation mean of **7:31.260**. On 2026-12-10, a live-game full official run achieved **7:32.660**, Steam **#2**, over 16 runs in 870.769 wall-clock seconds (request `619`). The previous account record was **7:55.942** (request `579`). [Current Script](../../scripts/lb_dynamite.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)
+The current version switches to a **24-zone persistent relay & peer-subscription architecture**, achieving a local random simulation mean of **6:43.011** (`403.011s`, **−48.25s** faster than the previous **7:31.260**). The last live-game record (from `v07`) is **7:32.660**, Steam **#2**, over 16 runs in 870.769 wall-clock seconds (request `619`). [Current Script](../../scripts/lb_dynamite.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)
 
-- **In-place adjacent-tile dispatch.** The coordinator divides the 32×32 board into 64 tiles of 4×4 and reserves one adjacent tile for selected safe tasks. After finishing its first tile, if a worker obtains usable safe cells or clues for the neighboring tile, it spawns a child drone from its current position and returns both the first tile's results and the child handle to the coordinator. When drone slots are full, the original worker continues scanning the neighbor. Reservation flags persist until the corresponding task is collected, guaranteeing at most one worker digs in any tile at a time.
-- **Asynchronous clue merging.** The coordinator collects finished workers with `has_finished()`, merges facts monotonically, and wakes neighboring tiles separately via safe-cell and soot-clue queues. Workers prioritize opening known safe cells in their tile, scanning the 2-cell-wide border and running set-difference deduction only when out of direct targets.
-- **Diving and settlement.** Based on depth spacing between adjacent dynamite layers, the coordinator blasts continuously through rock layers and calls `clear()` once every 12 boards. Workers check height before every dig and skip known safe cells buried under more than 30 layers of overburden. Once safe-cell gains on a board reach 13,840 dynamite, the coordinator stops new dispatches, collects in-flight workers, and digs soot to settle. When the board stalls, it settles according to remaining margin or advances via global set-difference and lowest-mine-probability guessing.
+- **24 persistent zone workers with peer-to-peer handoff.** Instead of centralized coordinator dispatch across 64 `4×4` tiles, the 32×32 board is partitioned into 24 persistent zones spawned once at board start. Each zone runs a local Minesweeper solver (`live` clues + subset deduction) and, whenever it finishes a burst or needs fresh neighbor facts, spawns its own successor in-place and returns `(delta, successor_handle, skipped)`.
+- **Direct neighbor-handle subscription.** Each zone holds handles of adjacent zones (`links[g]`) and polls `has_finished()`/`wait_for()` directly to ingest neighbor border deltas and chain onto their successor handles — eliminating centralized round-trip dispatch overhead and dramatically reducing flight steps.
+- **Continuous blasting descent and pocket cleanup.** Keeps continuous rock blasting between dynamite layers with `clear()` every 12 boards, spawns targeted repair drones only for dirty zones when needed, runs `finish_pockets` for residual stalls, and settles soot as soon as the board clears.
 
 ### First-Board Diagnostics
 
@@ -20,12 +20,11 @@ Both the old and new versions settled 301,312 dynamite on board 1. In-place hand
 
 | Item | Result |
 | --- | --- |
-| Fixed seeds 1–6 | Previous `473.476s`, current `449.425s`, winning all 6 runs. Mean difference (candidate minus baseline) `−24.050s`, 95% paired t-interval `[−30.382, −17.719]s`. Wall-clock times `146.85s` and `177.11s` respectively. |
-| Full game random | `game_leaderboard_random`, 17/17 runs, totaling `7,671.414s`, `valid: true`, 0 failures, 0 warnings, 0 dropped outputs. Sampled in three serial batches and accumulated in seed-draw order to threshold; total simulation wall-clock `366.00s`. |
-| Random time distribution | Mean `451.260s`, SD `30.251s`, range `412.721–537.548s`. Standard 95% t-interval `[435.706, 466.813]s`; stopping-rule-adjusted 95% interval `[424.253, 478.267]s`. |
-| Native parsing | `--syntax-only` passed; 5,861 AST nodes under leaderboard counting rules. |
+| Fixed seeds 1–4 | Previous `453.414s`, current `407.115s`, winning 4/4 runs. Mean difference (candidate minus baseline) `−46.299s`, 95% paired t-interval `[−86.904, −5.693]s` (best `−77.45s`, worst `−17.60s`). |
+| Game random (12 runs) | `game_leaderboard_random`, 12/12 runs, totaling `4,836.133s`, `valid: true`, 0 failures, 0 warnings, 0 dropped outputs, wall-clock `80.48s` (12 parallel). |
+| Random time distribution | Mean `403.011s` (`6:43.011`), SD `10.810s`, SE `3.121s`, 95% t-interval `[396.143, 409.879]s`, range `381.997–428.411s`. |
 
-Pairing results are in `.codex/tmp/s-dynamite/pair-child-delta.json`, and random acceptance results are in `.codex/tmp/s-dynamite/random-acceptance.json`.
+Pairing results are in `.codex/tmp/astra_dyn_paradigm/{base_s1_4,v3_s1_4}.json`, and random acceptance results are in `.codex/tmp/astra_dyn_paradigm/v3_rand12.json`.
 
 ## Eliminated and Unused Approaches
 
@@ -53,7 +52,8 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-11-09 | Not obtained (monotonic fact merge; validated locally in fixed window). | Compressed dynamite proof merging and logged non-reset architecture screening | [20261109_v04_d48ef4a7.py](history/20261109_v04_d48ef4a7.py) |
 | 2026-11-09 | 14:21.783 (#6, 2026-11-16 request543 9 official full runs; local simulation extrapolation 13:41.035). | 32-zone synchronous batch monotonic merge with single soot settlement after full collection | [20261109_v05_14m21.783s_bb379e4.py](history/20261109_v05_14m21.783s_bb379e4.py) |
 | 2026-11-25 | Live 7:55.942 (#2, 16 runs, wall-clock ~15m 54s, request 579, 6:25.841 faster than previous account record), random sim 7:45.424 (16 runs) | Continuous blasting descent and 4×4 partition asynchronous wakeups | [20261125_v06_7m55.942s_f5b8efcd.py](history/20261125_v06_7m55.942s_f5b8efcd.py) |
-| 2026-12-05 | Random sim 7:31.260 (17 runs) | Workers dispatch adjacent tiles in place; coordinator asynchronously adopts child drones | Current [lb_dynamite.py](../../scripts/lb_dynamite.py) |
+| 2026-12-05 | Live 7:32.660 (#2, 16 runs, request 619), random sim 7:31.260 (17 runs) | Workers dispatch adjacent tiles in place; coordinator asynchronously adopts child drones | [20261205_v07_sim_7m31.260s_dbe1a755.py](history/20261205_v07_sim_7m31.260s_dbe1a755.py) |
+| 2026-12-16 | Random sim 6:43.011 (12 runs, SD 10.810s); 4-seed paired −46.299s (4/4 faster) | 24-zone persistent relay & peer-handle subscription architecture (`v3`) | Current [lb_dynamite.py](../../scripts/lb_dynamite.py) |
 
 ## Next Optimization Directions
 
