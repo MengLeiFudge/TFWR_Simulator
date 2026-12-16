@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-Current script: [lb_ores_single.py](../../scripts/lb_ores_single.py). Public account best is **5:42.752 (#1)**, **0.684 seconds** faster than the prior public record and **3:11.316** faster than the account's previous 8:54.068. Full local random sampling under vanilla leaderboard conditions averages **5:40.530**.
+Current script: [lb_ores_single.py](../../scripts/lb_ores_single.py). Public account best is **5:37.567 (#1)** (2026-12-16, request `650`, 22 official full runs, wall-clock 7.7s), **4.690 seconds** faster than the prior Steam #1 (`5:42.257`) and **5.185 seconds** faster than the account's previous 5:42.752. Full local random sampling under vanilla leaderboard conditions averages **5:40.530**.
 
 Public leaderboard data is sourced from the [Steam leaderboard page](https://steamcommunity.com/stats/2060160/leaderboards/21444637/); latest fetch timestamps, #1/#3/#10 times, and gaps are listed in the [Progress Overview](../../leaderboard_progress.md) and [Public Snapshot](../../status_snapshot.md).
 
@@ -18,7 +18,7 @@ Public leaderboard data is sourced from the [Steam leaderboard page](https://ste
 **Simulation and Live-Game Records**:
 - Full random game sampling under official conditions (C# build `26732695`, `game_leaderboard_random`, `leaderboard_has_overrides=false`, `jobs=2`): **22/22 runs completed (0 failures, 0 warnings, 0 truncations), totaling `7,491.654` game seconds, mean `340.530s` (`5:40.530`), SD `12.304s`, SE `2.623s`, standard 95% CI `±5.455s`, adaptive-stopping 95% CI `±9.827s`, range `314.792s ~ 358.863s`**.
 - Paired seeds 1..6 comparison (same build `26732695`): previous official version `542.903s` → new version **`335.750s`** (SD `9.07s`, `-207.153s` / `-38.2%`).
-- On 2026-11-25, live-game request `565` completed 22 official full runs with a mean of **5:42.752**, totaling ~7,540.535 game seconds, confirmed #1 on Steam upon submission. The live mean is 2.222 seconds slower than local simulation. See the historical versions table for previous official live references.
+- On 2026-12-16, live-game request `650` completed 22 official full runs with a mean of **5:37.567** (`337.567s`, range `5:14.951–5:57.876`, wall-clock 7.7s), retaking Steam **#1** by `-4.690s` (previous live run request `565` averaged `5:42.752`). See the historical versions table for earlier official live references.
 
 ## Eliminated and Unused Approaches
 

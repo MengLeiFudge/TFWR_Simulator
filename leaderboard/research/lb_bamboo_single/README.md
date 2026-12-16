@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-Current script: [lb_bamboo_single.py](../../scripts/lb_bamboo_single.py). 2026-12-16 vanilla random simulation mean **2:47.553 (167.553 s)**, faster than the previous version (`b4a0f91`) by **1.730 s** on 48 fixed seeds including holdout `25..48` (47/48 wins); account public best **2:50.908 (#7)** (2026-11-25 live request `570`, 43-round full statistics), faster than the earlier account record of 3:16.698 by 25.790 s.
+Current script: [lb_bamboo_single.py](../../scripts/lb_bamboo_single.py). 2026-12-16 vanilla random simulation mean **2:47.553 (167.553 s)**, faster than the previous version (`b4a0f91`) by **1.730 s** on 48 fixed seeds including holdout `25..48` (47/48 wins); account public best **2:43.745 (#3)** (2026-12-16 live request `651`, 44 official full runs, wall-clock 9.5 s), faster than the earlier account record of 2:50.908 (#7) by 7.163 s.
 
 Public data sourced from [the Steam leaderboard page](https://steamcommunity.com/stats/2060160/leaderboards/21444624/); see [Progress Summary](../../leaderboard_progress.md) and [Public Snapshot](../../status_snapshot.md) for the latest refresh timestamps, #1, #3, #10, and gaps.
 

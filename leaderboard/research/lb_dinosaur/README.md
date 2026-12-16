@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-The 2026-12-16 C# game-random acceptance averaged **7:54.767** (20 rounds, unbiased mean **474.767 s**), faster than v18's **8:37.672** by **42.905 s**. Fixed-seed 1–20 paired validation averaged **7:56.464** (**476.464 s**), beating v18 (525.480 s) by **49.016 s** (**20/20** wins, 95% paired t-CI **[−58.692, −39.340] s**). The account's live record remains v18's 2026-12-10 full-statistics run of **8:44.019** (Steam **#10**, 14 rounds, 373.289 s wall-clock, request `615`); v19 has not yet been submitted live. [Current Script](../../scripts/lb_dinosaur.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+The 2026-12-16 C# game-random acceptance averaged **7:54.767** (20 rounds, unbiased mean **474.767 s**), faster than v18's **8:37.672** by **42.905 s**. Fixed-seed 1–20 paired validation averaged **7:56.464** (**476.464 s**), beating v18 (525.480 s) by **49.016 s** (**20/20** wins, 95% paired t-CI **[−58.692, −39.340] s**). On 2026-12-16, live-game full official statistics (request `654`, 16 runs, wall-clock 12m 54s) achieved **7:56.578** (Steam **#8**, range `7:38.413–8:21.622`), improving on v18's **8:44.019** (#11, request `615`) by **47.441 s**. [Current Script](../../scripts/lb_dinosaur.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
 Version v19 restructures early/mid routing, interpreter hot loops, loop merge, and late-game dual-half topology together: [Generator](dinosaur_gen.py) · [Template](lb_dinosaur.py) · [Recipe](lb_dinosaur.codegen.json)
 

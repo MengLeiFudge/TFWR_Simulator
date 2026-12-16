@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-The current version switches to a **24-zone persistent relay & peer-subscription architecture**, achieving a local random simulation mean of **6:43.011** (`403.011s`, **−48.25s** faster than the previous **7:31.260**). The last live-game record (from `v07`) is **7:32.660**, Steam **#2**, over 16 runs in 870.769 wall-clock seconds (request `619`). [Current Script](../../scripts/lb_dynamite.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)
+The current version switches to a **24-zone persistent relay & peer-subscription architecture**, achieving a local random simulation mean of **6:43.011** (`403.011s`, **−48.25s** faster than the previous **7:31.260**). On 2026-12-16, a live-game full official run achieved **6:48.832**, Steam **#2**, over 18 runs in 18m 54s wall-clock (request `655`, range `6:29.566–7:14.602`, **−43.828s** faster than the prior `v07` record of **7:32.660**). [Current Script](../../scripts/lb_dynamite.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)
 
 - **24 persistent zone workers with peer-to-peer handoff.** Instead of centralized coordinator dispatch across 64 `4×4` tiles, the 32×32 board is partitioned into 24 persistent zones spawned once at board start. Each zone runs a local Minesweeper solver (`live` clues + subset deduction) and, whenever it finishes a burst or needs fresh neighbor facts, spawns its own successor in-place and returns `(delta, successor_handle, skipped)`.
 - **Direct neighbor-handle subscription.** Each zone holds handles of adjacent zones (`links[g]`) and polls `has_finished()`/`wait_for()` directly to ingest neighbor border deltas and chain onto their successor handles — eliminating centralized round-trip dispatch overhead and dramatically reducing flight steps.
@@ -53,7 +53,7 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-11-09 | 14:21.783 (#6, 2026-11-16 request543 9 official full runs; local simulation extrapolation 13:41.035). | 32-zone synchronous batch monotonic merge with single soot settlement after full collection | [20261109_v05_14m21.783s_bb379e4.py](history/20261109_v05_14m21.783s_bb379e4.py) |
 | 2026-11-25 | Live 7:55.942 (#2, 16 runs, wall-clock ~15m 54s, request 579, 6:25.841 faster than previous account record), random sim 7:45.424 (16 runs) | Continuous blasting descent and 4×4 partition asynchronous wakeups | [20261125_v06_7m55.942s_f5b8efcd.py](history/20261125_v06_7m55.942s_f5b8efcd.py) |
 | 2026-12-05 | Live 7:32.660 (#2, 16 runs, request 619), random sim 7:31.260 (17 runs) | Workers dispatch adjacent tiles in place; coordinator asynchronously adopts child drones | [20261205_v07_sim_7m31.260s_dbe1a755.py](history/20261205_v07_sim_7m31.260s_dbe1a755.py) |
-| 2026-12-16 | Random sim 6:43.011 (12 runs, SD 10.810s); 4-seed paired −46.299s (4/4 faster) | 24-zone persistent relay & peer-handle subscription architecture (`v3`) | Current [lb_dynamite.py](../../scripts/lb_dynamite.py) |
+| 2026-12-16 | Live 6:48.832 (#2, 18 runs, wall-clock 18m 54s, request 655); random sim 6:43.011 (12 runs, SD 10.810s); 4-seed paired −46.299s (4/4 faster) | 24-zone persistent relay & peer-handle subscription architecture (`v3`) | Current [lb_dynamite.py](../../scripts/lb_dynamite.py) |
 
 ## Next Optimization Directions
 
