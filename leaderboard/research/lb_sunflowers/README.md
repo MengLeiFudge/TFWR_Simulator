@@ -4,7 +4,9 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-Current script: [lb_sunflowers.py](../../scripts/lb_sunflowers.py). On 2026-12-16, on native build `26732695` under `game_leaderboard_random`, **30/30 runs completed** with an unbiased mean of **2:19.264 (`139.264 s`)**—**6.013 s faster** than v14 (`2:25.277`), crossing cleanly into the 14-wave tier; SD `1.332 s`, SE `0.243 s`, 95% t-CI **[2:18.767, 2:19.761]**, range `2:17.934–2:22.859`, wall clock `16.70 s`, 0 failures, 0 warnings, and 0 dropped output. Prior live-game best from v14 is **2:25.185 (#5, request 610, 50 runs)**.
+On 2026-12-17, upgraded to **v16 (`sun_multi_v12a`)**: native C# game-random **30/30 runs** mean **2:17.589 (`137.589 s`)** (SD `0.264 s`, SE `0.048 s`, 95% CI `[2:17.491, 2:17.688]`, 0 warnings, `micro_audit` 0 findings); paired fixed seeds 1–16 beat v15 (`2:19.269`) **16/16 wins, mean −1.744 s** (95% paired CI `[−2.493, −0.995]` s, slashing SD from `1.378 s` to `0.199 s`). Upgrades: (1) boot carry-over retaining initial 7–13 petal plants into C0; (2) C0 sow trimmed to `4.60 s` and C4–C12 sow trimmed `-0.12 s`; (3) physical 2-condition safe cutoff abandon preventing untracked flower leaks. Archived v15 to `history/20261216_v15_2m19.264s_c634177b.py`.
+
+Prior version: [lb_sunflowers.py](../../scripts/lb_sunflowers.py). On 2026-12-16, on native build `26732695` under `game_leaderboard_random`, **30/30 runs completed** with an unbiased mean of **2:19.264 (`139.264 s`)**—**6.013 s faster** than v14 (`2:25.277`), crossing cleanly into the 14-wave tier; SD `1.332 s`, SE `0.243 s`, 95% t-CI **[2:18.767, 2:19.761]**, range `2:17.934–2:22.859`, wall clock `16.70 s`, 0 failures, 0 warnings, and 0 dropped output. Prior live-game best from v14 is **2:25.185 (#5, request 610, 50 runs)**.
 
 Public data comes from the [Steam Leaderboard Page](https://steamcommunity.com/stats/2060160/leaderboards/17869894/); #1, #3, #10, and gaps are listed in the [Progress Summary](../../leaderboard_progress.md).
 

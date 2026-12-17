@@ -1,10 +1,9 @@
 from __builtins__ import *
-# 完整轮时间：2:19.264（原版 C# 游戏随机 30 轮均值，SD 1.332 秒，95% 区间 2:18.767–2:19.761，0 警告，2026-12-16；较上版 2:25.277 提速 6.013 秒，留出 24 种子 24/24 全胜均省 6.064 秒）。
-# 1. Fixes v9's tight sow=3.30 (which caused 812 cutoff destroys and 4/6 C14 spills) via sow=3.45 + 0.45s growth-borrowing cutoff + 0.078 step -> cuts cutoff destroys 5x and locks 10/10 seeds into C13!
-# 2. Zero-race Fertilizer allocation: num_items(Items.Fertilizer) > (owner + cycle * 7) % 32 (mathematically 0 warnings!)
-# 3. Clean zero-late m7: rd=0.54 / wc=2800 (480t margin > v4's 443t!), sow_c0=4.85, safe boot 4.20 + 2*0.25 = 4.70s
-# 4. Early-cycle unripe killer growth_tbl + zero-loop SUN_MX/SUN_MY + hoisted sowing loop
-# 5. Safe K_last final-wave shrink (only when rem_p < 5200 with generous +640..+890 Power buffer -> 0/10 C14 spills!)
+# 完整轮时间：2:17.589（原版 C# 游戏随机，30 轮，SD 0.264s，16 种子配对 -1.744s 16/16 胜，2026-12-17）。
+# 1. Boot carry-over: record 4 boot plants' petals; in C0 retain still-present 7..13 plants (skip harvest+replant, inherit growth, run capacity checks); leftover 14/15 follow original path.
+# 2. C0 sow deadline trimmed 4.85s -> 4.60s; C4-C12 sow window trimmed -0.12s (3.45s -> 3.33s), keeping rd=0.54 / wc=2800.
+# 3. Safe cutoff abandon: pull invalid/late plant only when get_time() < harvest_start - need (harvest + rem tiles + move to first b15 target + VM margin); otherwise keep tracked in buckets (0 leaked plants).
+# 4. Micro-audit clean: 0 findings (not cycle / not n_pts / _ = None wait / bare boot harvest).
 
 
 def lb_sunflowers():
@@ -26,6 +25,7 @@ def sunflower_worker(owner, began):
     sunflower_move(x0, y0)
     current = 0
     boot_b = [[], []]
+    boot_v = [0, 0, 0, 0]
     for i in range(4):
         if i:
             move(SUN_FWD[i - 1])
@@ -37,8 +37,10 @@ def sunflower_worker(owner, began):
             boot_b[v - 14].append(i)
             pool = max(0, num_items(Items.Water) - 16) // 1
             amt = min(2, pool)
-            if amt > 0:
+            if amt:
                 use_item(Items.Water, amt)
+        else:
+            boot_v[i] = v
     for i in range(4, 16):
         move(SUN_FWD[i - 1])
         current = i
@@ -51,8 +53,7 @@ def sunflower_worker(owner, began):
             sunflower_wait(t_boot)
             for p in pts:
                 current = sunflower_local(p, current)
-                if can_harvest():
-                    harvest()
+                harvest()
         t_boot += 0.25
     current = sunflower_local(0, current)
     sunflower_wait(t_boot)
@@ -64,12 +65,15 @@ def sunflower_worker(owner, began):
         rd = 0.54
         wc = 2800
         extra = 0.0
-        if cycle == 0:
-            sowing = 4.85
+        if not cycle:
+            sowing = 4.60
             growth = growth_tbl[0]
             extra = 0.40
         else:
-            sowing = 3.45
+            if cycle >= 4 and cycle < 13:
+                sowing = 3.33
+            else:
+                sowing = 3.45
             if cycle < 14:
                 growth = growth_tbl[cycle]
             else:
@@ -131,6 +135,7 @@ def sunflower_worker(owner, began):
             steps = SUN_BWD
             if k_tiles < 32:
                 steps = SUN_BWD[32 - k_tiles:]
+        last_row = d_mat[first + (k_tiles - 1) * stride]
         current = sunflower_local(first, current)
         cutoff = eff_cut_end - (k_tiles - 1) * 0.078
         for offset in range(k_tiles):
@@ -138,13 +143,16 @@ def sunflower_worker(owner, began):
             if offset:
                 move(steps[offset - 1])
             current = index
-            if cycle == 0 and index >= 16:
+            if not cycle and index >= 16:
                 till()
-            if get_entity_type() != None:
-                harvest()
             row_idx = d_mat[index]
-            plant(Entities.Sunflower)
-            value = measure()
+            if not cycle and index < 4 and boot_v[index] and get_entity_type() != None:
+                value = boot_v[index]
+            else:
+                if get_entity_type() != None:
+                    harvest()
+                plant(Entities.Sunflower)
+                value = measure()
             phase = harvest_start
             best_pos = 0
             best_added = 215
@@ -153,10 +161,11 @@ def sunflower_worker(owner, began):
                 phase = phases[rank]
                 if phase - get_time() < maturity:
                     invalid = True
+                    best_pos = -1
                 else:
                     pts = buckets[rank]
                     n_pts = len(pts)
-                    if n_pts == 0:
+                    if not n_pts:
                         best_pos = 0
                         best_added = 215
                     elif n_pts == 1:
@@ -177,13 +186,30 @@ def sunflower_worker(owner, began):
                                 best_d = cand_d
                                 best_pos = j + 1
                         best_added = best_d * 200 + 215
-                    invalid = n_pts >= 9 or (n_pts > 0 and work[rank] + best_added > wc)
+                    invalid = n_pts >= 9 or (n_pts and work[rank] + best_added > wc)
                 if not invalid:
                     break
                 if get_time() >= cutoff:
-                    if get_time() < harvest_start - 0.25:
+                    lim = harvest_start - 0.055
+                    b15 = buckets[8]
+                    if b15:
+                        d15 = last_row[b15[0]]
+                        d15b = last_row[b15[-1]]
+                        if d15b < d15:
+                            d15 = d15b
+                        b15_lim = harvest_start + rd + extra - 0.06 - d15 * 0.033 - work[8] * 0.000165
+                        if b15_lim < lim:
+                            lim = b15_lim
+                    if get_time() < lim:
                         harvest()
                         value = 0
+                    elif best_pos < 0:
+                        pts = buckets[rank]
+                        best_pos = len(pts)
+                        if best_pos:
+                            best_added = row_idx[pts[best_pos - 1]] * 200 + 215
+                        else:
+                            best_added = 215
                     break
                 harvest()
                 plant(Entities.Sunflower)
@@ -205,7 +231,7 @@ def sunflower_worker(owner, began):
                         if max_w < cap_w:
                             max_w += 1
                         amt = min(4, amt, max_w, max(0, num_items(Items.Water) - 24) // 1)
-                        if amt > 0:
+                        if amt:
                             use_item(Items.Water, amt)
             cutoff += 0.078
 
@@ -402,14 +428,7 @@ def sunflower_wait(target):
     while get_time() + 1 < target:
         do_a_flip()
     while get_time() < target:
-        pass
-        pass
-        pass
-        pass
-        pass
-        pass
-        pass
-        pass
+        _ = None
 
 
 SUN_XS = [0, 1, 2, 3, 3, 2, 1, 0, 0, 1, 2, 3, 3, 2, 1, 0, 0, 1, 2, 3, 3, 2, 1, 0, 0, 1, 2, 3, 3, 2, 1, 0]
