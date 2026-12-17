@@ -144,7 +144,7 @@ Replace `123` with the `request_id` returned by `submit`, calling actions as nee
 | `play/stop/ok/list` | Enters the workspace, stops execution, dismisses the result screen, or lists windows; `list` output is returned in `result_text` |
 | `open/close/minimize/unminimize` | Targets a window with `--target-script`; `open` also accepts `--code-file` for source code and `--second-script` for docking |
 | `dock` | Docks the `--target-script` window to the tail of the `--second-script` window chain |
-| `arrange` | Arranges all windows alphabetically, using `--target-script` as the anchor window (default `stand`) |
+| `arrange` | Rearranges **only** the explicitly specified scripts (`--scripts a b ...` or comma-separated `--target-script a,b`, optional `--second-script` dock anchor) in order and folds (minimizes) all of them in one click without touching any other window |
 
 Control actions do not execute save scripts. If an active external request exists, `--replace` is required; terminal states do not block new requests, provided the previous result has been archived (via `result`, or explicitly discarded with `--replace`). When a script is running manually with no external request ID, `prepare`/`quit` stop it directly. Failures to save or blocking confirmation dialogs return an error; unknown dialogs are never auto-dismissed. Call `quit` after verification finishes if the game will not be used again soon.
 
@@ -154,7 +154,26 @@ Receipts are stored alongside the state file in `config/mlj.tfwr.oracle-runner.s
 
 Receipts provide `outcome`, `reason_code`, `completed_runs`, `average_game_seconds`, and `full_statistics`. Only genuine `run=` log lines count toward completed runs; `progress.prediction=true` marks in-run estimates. By default, the client stops early once at least two runs have completed and the last two runs differ by no more than 10%, setting `reason_code=sample_limit`—this does not represent official full statistics. To wait for full statistics, set `--max-leaderboard-runs 0` and provide sufficient request and wait timeouts. Completed runs and summaries support normal existing save script names (such as `test`), matched by log format and request ID ownership.
 
-In the JSON task interface, `--status-lines` defaults to showing the last 80 lines of each output. Active tasks read newly appended complete log lines from the saved byte cursor while preserving any partial trailing line, completed runs, and first/last inventory samples; repeated queries do not re-read the entire log from the request start. Continuous `wait` and `status` queries share incremental statistics without accumulating the full log history in memory; progress uses first/last inventory samples, means and stability use real completed runs, and the official success summary is preserved separately. Terminal summaries retain an 80-line tail so routine JSON queries return directly from the summary; the full archive is loaded only when explicitly requesting more lines and the output exceeds 80 lines. Legacy text `--status-only` retains its original log-counting behavior.
+In the JSON task interface, stdout is **compact by default** (keeping control fields, last 10 `game_output_lines`, and last 5 non-`item_snapshot` `mod_output_lines` so routine queries stay `< 1 KB` without truncation); pass `--full-logs` to expand full log tails (up to `--status-lines`, default 80). Complete terminal outputs are always archived at `result_path`. Active tasks read newly appended complete log lines from the saved byte cursor while preserving any partial trailing line, completed runs, and first/last inventory samples; repeated queries do not re-read the entire log from the request start. Legacy text `--status-only` retains its original log-counting behavior.
+
+### `run_leaderboard_batch.py`
+
+Unified AI entrypoint for live leaderboard execution and progress checks—just pass one or more board names (with or without `lb_` prefix) or `--all-improved`:
+
+```bash
+# View fastest-first schedule, historical real-game wall times, and retry rules (read-only)
+python3 game_mcp/tools/run_leaderboard_batch.py --all-improved --plan-only
+
+# 1-second concise JSON progress check of the currently running live leaderboard request
+python3 game_mcp/tools/run_leaderboard_batch.py --live-progress
+
+# Run one or more boards live (auto-sorted fastest first, strictly async submit+wait --max-leaderboard-runs 0)
+python3 game_mcp/tools/run_leaderboard_batch.py pyramids_single maze_single mushrooms_single
+```
+
+- **Fastest-first scheduling**: Default `--sort fastest` orders boards by historical full-statistics real-game wall time ascending (`--sort input` preserves caller order).
+- **10-minute retry budget for fast boards**: If a board's first full run finishes in `< 10 min` (`--retry-threshold-seconds 600`) and its live average is slower than `simulation_seconds` in `leaderboard_progress.json`, it automatically retries within a 10-minute per-board budget (`--retry-budget-seconds 600`) until the simulation target is met; boards taking `>= 10 min` run strictly once.
+- **Safe automation**: Refuses to interrupt any active game run, syncs scripts strictly while `idle`, refreshes Steam leaderboard cache after each completed board, and syncs `lb_start.py` at the end.
 
 `output_lines` and `outputs_truncated` indicate display truncation, while the complete terminal report lives at `result_path` (newer archives store the report object directly; legacy paths point to receipts containing a `result` field). Both BepInEx and Unity logs are preserved in results. Exit code 0 means the CLI action completed normally (still inspect `outcome`/`full_statistics`); busy is 3, execution or interface error is 5, and argument parsing error is 2. `submit` does not monitor continuously—callers must follow up with `wait` or implement bounded monitoring, cancellation, and result collection.
 

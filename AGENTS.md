@@ -67,7 +67,7 @@
 
 1. **实机准入（明显突破自动实机）**：**只要本地模拟相对账号当前公开实机纪录取得明显突破（通过 L3 验收），即可自动启动实机并走异步流程完成完整打榜，无需再次征询用户**；小幅微调或未达明显突破时仍只入库本地模拟。
 2. **启动与退出**：R2 方式先核对游戏启动 INI 的 `target_assembly` 指向所选 profile 的 `BepInEx/core/BepInEx.Preloader.dll`，再经 Steam 启动并检查加载，不裸启 EXE。任务结束且近期不再验证时调用模组 `quit` 正常退出；异常先停止请求诊断，不自动强杀、不代选云存档冲突。
-3. **执行与提交口径**：游戏内准备统一用模组 `prepare`，不用截图或坐标点击。**排行榜验证必须使用异步 `--action submit`（底层 `real_game_runner.py` 已硬封禁同步 `--action run` 与同步文本模式），投递后按 `request_id` 用 `--action status` / `--action wait`（完整统计必带 `--max-leaderboard-runs 0`） / `--action result` 监控与回收**，确保客户端等待超时或断开绝不会误发停止。**只有完整统计（`--max-leaderboard-runs 0`，累计约 7200 游戏秒且末轮成功）才提交成绩**；短样本仅作筛选，任一失败轮令整场作废。监控中连续 30 秒无新增 `LogOutput.log` 则停机诊断；运行中不高频读 `output.txt`，结束后再读并核对 `LogOutput.log` 与 `Player.log`；收口确认无残留高 CPU 进程。
+3. **执行与提交口径**：游戏内准备统一用模组 `prepare`，不用截图或坐标点击。**多榜/单榜实机优先直接使用统一入口 `python game_mcp/tools/run_leaderboard_batch.py <榜单名...>`**（支持 `--all-improved` 自动筛突破榜、`--plan-only` 预看排期、`--live-progress` 1 秒查当前进度）：默认按历史实机墙钟**从快到慢排序**，单场 `< 10 分钟` 且未达本地模拟均值时在 **10 分钟单榜预算内自动重跑**，单场 `≥ 10 分钟` 仅跑 1 次，每榜完赛自动刷公开榜缓存、整批结束自动同步 `lb_start.py`。底层单步调用仍须使用异步 `--action submit`（`real_game_runner.py` 已硬封禁同步 `--action run` 与同步文本模式），投递后按 `request_id` 用 `--action status` / `--action wait --max-leaderboard-runs 0` / `--action result` 监控与回收（stdout 默认精简去噪，完整日志在 `result_path`，按需加 `--full-logs`）；窗口重排 `--action arrange` 仅允许显式指定 `--scripts <脚本...>` 按序叠放并一键折叠，禁止重排全部窗口。**只有完整统计（`--max-leaderboard-runs 0`，累计约 7200 游戏秒且末轮成功）才提交成绩**；短样本仅作筛选，任一失败轮令整场作废。监控中连续 30 秒无新增 `LogOutput.log` 则停机诊断；运行中不高频读 `output.txt`，结束后再读并核对 `LogOutput.log` 与 `Player.log`；收口确认无残留高 CPU 进程。
 4. **运行环境约束**：后台模拟、验证与批处理禁止弹出终端窗口或对话框（Windows 须无窗口创建并重定向输出）；Windows/WSL 构建 C# 使用 Windows `dotnet.exe`。
 
 ## Git 与发布

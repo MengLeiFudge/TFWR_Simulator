@@ -57,6 +57,11 @@ internal sealed class OracleRunnerConfig
             "RequestStopGracePeriodSeconds",
             3f,
             "停止后等待 StopMainExecution() 生效的观察窗口（秒），一般不用改。");
+        AutoImportNewScripts = config.Bind(
+            "General",
+            "AutoImportNewScripts",
+            true,
+            "自动发现直接复制到当前存档目录的新增 .py 文件（启动时与运行中空闲期均生效），在不改动已有窗口布局的前提下于初始位置按序叠放并默认折叠。");
     }
 
     public ConfigEntry<bool> Enabled { get; }
@@ -76,4 +81,6 @@ internal sealed class OracleRunnerConfig
     public ConfigEntry<float> RequestStopGracePeriodSeconds { get; }
 
     public ConfigEntry<bool> AutoOkLeaderboardResult { get; }
+
+    public ConfigEntry<bool> AutoImportNewScripts { get; }
 }

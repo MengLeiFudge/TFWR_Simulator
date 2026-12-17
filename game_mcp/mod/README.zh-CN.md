@@ -104,6 +104,7 @@ python3 game_mcp/tools/run_real_game_script.py --target-script my_script --total
 | General | `Enabled` | `true` | 启用执行器 |
 | General | `AutoPlayMainMenu` | `false` | 没有外部请求时是否自动进入工作区；请求准备不受此项限制 |
 | General | `AutoOkLeaderboardResult` | `false` | 排行榜结果页一出现就按 OK，供等"运行结束"的外部队列使用 |
+| General | `AutoImportNewScripts` | `true` | 自动发现直接复制到当前存档目录的新增 `.py` 文件（启动读档与运行空闲期均生效），在不改动原有窗口布局的前提下于初始位置按字母序叠放并默认折叠 |
 | Advanced | `DefaultTargetScript` | `lb_start` | 请求未给 `target_script` 时使用的脚本窗口 |
 | Advanced | `StartupPollIntervalMs` | `250` | 状态文件同步间隔，最小生效值 50ms |
 | Advanced | `ScriptReadyTimeoutSeconds` | `0` | 等待工作区、空闲执行器或停止生效的现实秒上限，范围0～3600；0表示不限时，请求保持 `requested` |
@@ -129,10 +130,10 @@ python3 game_mcp/tools/run_real_game_script.py --target-script my_script --total
 - `request_id` 为递增的非负 32 位整数；分配新 ID 和提交必须在同一次锁内完成。
 - `run` 没有时间参数：模组启动脚本后一直观察到它自然结束，再写 `done`；客户端要停止就写同请求的 `stop_requested`。防止客户端掉线后无限运行只用配置 `Advanced.MaxRunSeconds`，默认0表示不限。
 - `command` 缺省或为 `run` 时执行脚本。控制命令：`prepare`（停在空闲工作区）、`save`（只存档，游戏继续）、`quit`（存档确认后退出，等于 `save` 加退出）、`play`、`stop`、`ok`、`open`、`close`、`minimize`、`unminimize`、`dock`、`arrange`、`list`。模组写回 `protocol_version=4`。
-- `minimize`/`unminimize` 收放单个窗口；`dock` 只把 `target_script` 挂到 `second_script` 链尾；`arrange` 把所有窗口按名字排序挂成一列，锚点取 `target_script`（缺省 `stand`）。
+- `minimize`/`unminimize` 收放单个窗口；`dock` 只把 `target_script` 挂到 `second_script` 链尾；`arrange` **仅重排显式指定的脚本**（`target_script` 逗号分隔，可选 `second_script` 作停靠锚点）并将其一键全部折叠，不触碰其余窗口布局。
 - 即时命令 `play`、`stop`、`ok`、`list`、`minimize`、`unminimize` 不等待空闲，收到请求的当帧完成并写回终态；其中 `stop` 主动停止当前程序。
 - `save`、`quit` 与 `open`、`close`、`dock`、`arrange` 共用异步保存流程，等保存确认后才写终态；保存等待只使用 `Advanced.SaveTimeoutSeconds`。超时、保存未确认或警告弹窗未关闭时记为失败并保留现场；后台保存可能继续完成。取消或被新请求替换后不再退出游戏，不回滚已经开始的磁盘保存。保存期间状态文件丢失会记录警告并撤销退出；状态读取失败时保留等待句柄并定期警告，待恢复读取后继续处理。
-- `open` 读取 `code_file` 指定的源码（超过 1 MB 拒绝），按 `second_script`（缺省 `stand`）停靠；`open/close/minimize/unminimize/dock` 必须指定 `target_script`，`dock` 另需 `second_script`。`arrange` 用 `target_script`（缺省 `stand`）作首窗口，先解除其停靠再排列；`list` 把窗口清单写进 `result_text`。
+- `open` 读取 `code_file` 指定的源码（超过 1 MB 拒绝），按 `second_script`（缺省 `stand`）停靠；`open/close/minimize/unminimize/dock/arrange` 必须指定 `target_script`，`dock` 另需 `second_script`。`arrange` 至少需显式指定一个脚本名（逗号分隔），仅按序叠放这些窗口（可选将首窗口停靠到 `second_script`）并全部折叠；`list` 把窗口清单写进 `result_text`。
 - `protocol_version` 只由模组发布，客户端只读；请求里带不带都不影响执行。模组收到不认识的 `command` 时写 `failed`，旧DLL遇到新命令同样报未知命令，所以不需要客户端先声明版本。
 - 重复或落后的 `request_id` 不再静默丢弃：模组写 `failed`，`last_error` 说明当前已处理到哪个编号，客户端应改用更大的ID。
 - 工作区已就绪却没有目标窗口时立即 `failed`；其余等待（未进工作区、别的脚本在跑、确认弹窗未关闭）持续保持 `requested`，要兜底就把 `ScriptReadyTimeoutSeconds` 设为正数。

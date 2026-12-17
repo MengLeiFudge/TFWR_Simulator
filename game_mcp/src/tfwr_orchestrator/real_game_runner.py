@@ -131,12 +131,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--target-script",
         default=None,
-        help="目标窗口名，可带或不带 .py；run 缺省 lb_start，arrange 缺省 stand。",
+        help="目标窗口名，可带或不带 .py；run 缺省 lb_start；arrange 须显式传入逗号分隔脚本名或使用 --scripts。",
+    )
+    parser.add_argument(
+        "--scripts",
+        nargs="+",
+        default=None,
+        help="arrange 专用：显式指定要按序重排并一键折叠的一个或多个脚本名（不触碰其余窗口）。",
     )
     parser.add_argument(
         "--second-script",
         default=None,
-        help="dock 的锚点窗口；open 的停靠窗口，缺省 stand。",
+        help="dock/arrange 的锚点窗口；open 的停靠窗口，缺省 stand。",
     )
     parser.add_argument(
         "--code-file",
@@ -200,6 +206,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="--status-only 即使 state=running 也读取游戏 output.txt；仅在确认游戏不在写日志时使用。",
     )
+    parser.add_argument(
+        "--full-logs",
+        action="store_true",
+        help="在 JSON stdout 中输出完整日志尾部数组（含 item_snapshot 与 unity_log_lines）；默认精简输出以防截断，完整日志仍留存在 result_path。",
+    )
     args = parser.parse_args(argv)
     args.effective_action = resolve_effective_action(args)
     if args.action is not None and args.request_only:
@@ -242,8 +253,27 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error('idempotency-key不能用于status-only')
     if args.replace and (args.status_only or args.action not in (None, *SUBMIT_ACTIONS)):
         parser.error('replace只能用于提交脚本或控制命令')
+    if args.scripts is not None and args.action != 'arrange':
+        parser.error('--scripts 仅用于 --action arrange')
+    if args.action == 'arrange':
+        raw_items: list[str] = []
+        if args.scripts:
+            raw_items.extend(args.scripts)
+        if args.target_script:
+            raw_items.append(args.target_script)
+        names: list[str] = []
+        seen_names: set[str] = set()
+        for item in raw_items:
+            for part in re.split(r'[,;\r\n]+', item):
+                norm = normalize_target_script_name(part)
+                if norm and norm not in seen_names:
+                    seen_names.add(norm)
+                    names.append(norm)
+        if not names:
+            parser.error('arrange 必须显式指定至少一个脚本（使用 --scripts a b ... 或 --target-script a,b），禁止重排全部窗口')
+        args.target_script = ','.join(names)
     if args.target_script is None and args.action not in WINDOW_ACTIONS:
-        args.target_script = 'stand' if args.action == 'arrange' else 'lb_start'
+        args.target_script = 'lb_start'
     if args.effective_action == 'run':
         violation = find_sync_leaderboard_violation(
             args.target_script,
@@ -330,7 +360,7 @@ CONTROL_PROTOCOLS = {
 CONTROL_ACTIONS = tuple(CONTROL_PROTOCOLS)
 SUBMIT_ACTIONS = ('run', 'submit', *CONTROL_ACTIONS)
 TERMINAL_STATUSES = ('done', 'failed', 'superseded')
-WINDOW_ACTIONS = ('open', 'close', 'minimize', 'unminimize', 'dock')
+WINDOW_ACTIONS = ('open', 'close', 'minimize', 'unminimize', 'dock', 'arrange')
 
 
 def required_protocol_version(command: str) -> int:
@@ -1318,9 +1348,17 @@ def submit_task(args: argparse.Namespace, state_path: Path) -> int:
     """幂等回执先于投递落盘；重试只读取原ID，模糊投递不会自动再次启动。"""
     command = args.action if args.action in CONTROL_ACTIONS else 'run'
     required_protocol = required_protocol_version(command)
-    target = normalize_target_script_name(args.target_script) if command in ('run', 'arrange', *WINDOW_ACTIONS) else None
+    if command == 'arrange':
+        raw_parts = [normalize_target_script_name(p) for p in re.split(r'[,;\r\n]+', args.target_script or '')]
+        dedup: list[str] = []
+        for p in raw_parts:
+            if p and p not in dedup:
+                dedup.append(p)
+        target = ','.join(dedup) if dedup else None
+    else:
+        target = normalize_target_script_name(args.target_script) if command in ('run', *WINDOW_ACTIONS) else None
     if command in ('run', *WINDOW_ACTIONS) and not target:
-        raise TaskError('invalid_target', f'{command}需要--target-script')
+        raise TaskError('invalid_target', f'{command}需要--target-script' + (' 或 --scripts' if command == 'arrange' else ''))
     if getattr(args, 'effective_action', args.action) == 'run':
         violation = find_sync_leaderboard_violation(
             target,
@@ -1333,8 +1371,8 @@ def submit_task(args: argparse.Namespace, state_path: Path) -> int:
     second = normalize_target_script_name(args.second_script)
     if command == 'dock' and not second:
         raise TaskError('invalid_target', 'dock需要--second-script')
-    if second and command not in ('open', 'dock'):
-        raise TaskError('invalid_argument', 'second-script只能用于open/dock')
+    if second and command not in ('open', 'dock', 'arrange'):
+        raise TaskError('invalid_argument', 'second-script只能用于open/dock/arrange')
     if args.code_file and command != 'open':
         raise TaskError('invalid_argument', 'code-file只能用于open')
     code_file = to_windows_path(normalize_config_path(args.code_file).resolve()) if args.code_file else None
@@ -1631,6 +1669,29 @@ def task_health(args: argparse.Namespace, state_path: Path) -> dict[str, Any]:
             'workspace_ready': None, 'note': '工作区就绪由模组接收请求后判断；版本来自有限日志尾部，缺失时为null'}
 
 
+def compact_task_payload(result: dict[str, Any]) -> dict[str, Any]:
+    """精简 stdout JSON，剔除 item_snapshot / Unity 冗长日志刷屏，完整内容仍在 result_path。"""
+    if result.get('kind') != 'real_game' or 'outputs' not in result:
+        return result
+    compact = dict(result)
+    outputs = result.get('outputs') or {}
+    game_lines = list(outputs.get('game_output_lines') or [])[-10:]
+    mod_all = list(outputs.get('mod_output_lines') or [])
+    mod_filtered = [line for line in mod_all if 'item_snapshot' not in line][-5:]
+    trimmed = (
+        len(game_lines) < len(outputs.get('game_output_lines') or [])
+        or len(mod_filtered) < len(mod_all)
+        or bool(outputs.get('unity_log_lines'))
+    )
+    compact['outputs'] = {
+        'game_output_lines': game_lines,
+        'mod_output_lines': mod_filtered,
+    }
+    if trimmed:
+        compact['outputs_truncated'] = True
+    return compact
+
+
 def task_main(args: argparse.Namespace) -> int:
     """stdout为一个JSON回执，监控文本走stderr；退出码与outcome一起解释。"""
     action = args.effective_action
@@ -1681,5 +1742,6 @@ def task_main(args: argparse.Namespace) -> int:
                   'error': {'code': type(exc).__name__, 'message': str(exc), 'request_id': request_id}}
         print(json.dumps(result, ensure_ascii=False))
         return 5
-    print(json.dumps(result, ensure_ascii=False))
+    output_payload = result if getattr(args, 'full_logs', False) else compact_task_payload(result)
+    print(json.dumps(output_payload, ensure_ascii=False))
     return 5 if result.get('outcome') in ('failed', 'missing_leaderboard_summary', 'submission_unknown', 'superseded') else 0

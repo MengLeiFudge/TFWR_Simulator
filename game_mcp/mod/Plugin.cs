@@ -129,6 +129,7 @@ public sealed partial class Plugin : BaseUnityPlugin
 
         ObserveLeaderboardTiming(mainSim);
         PollState(mainSim);
+        ObserveNewSaveScripts(mainSim);
 
         MonitorExecution(mainSim);
     }
@@ -343,6 +344,9 @@ public sealed partial class Plugin : BaseUnityPlugin
             return;
         }
         bool control = command != "run";
+        // 先关闭已结束的排行榜结果页并恢复主模拟，避免 StopMainExecution 在已完赛榜单 sim 上误置 leaderboardCancelled=true 残留到下一场。
+        CloseLeaderboardResultScreen(mainSim, "request_start");
+        leaderboardResultAutoCloseGate.Clear();
         if (control && mainSim.IsExecuting() && !preparationStopInvoked)
         {
             mainSim.StopMainExecution();
@@ -360,9 +364,6 @@ public sealed partial class Plugin : BaseUnityPlugin
             playInvoked = true;
             Log.LogInfo($"已调用 Menu.Play() 进入游戏工作区 request_id={requestedState.RequestId}");
         }
-        // 外部请求接管前确认已有结果页；手动游玩期间不主动确认。
-        CloseLeaderboardResultScreen(mainSim, "request_start");
-        leaderboardResultAutoCloseGate.Clear();
         string targetScriptName = RunnerStateProtocol.NormalizeTargetScriptName(
             requestedState.TargetScript ?? runnerConfig.TargetScriptName.Value
         );

@@ -270,32 +270,61 @@ public sealed partial class Plugin
 
     private void ArrangeWindows(MainSim mainSim, OracleRunnerStateFile request)
     {
-        Workspace workspace = mainSim.workspace
-                              ?? throw new InvalidOperationException("workspace not ready");
-        Window head = RequireWindow(mainSim, string.IsNullOrEmpty(request.TargetScript) ? "stand" : request.TargetScript, "arrange");
-        head.Undock();
-        var others = new List<Window>();
-        foreach (var item in workspace.codeWindows)
+        if (mainSim.workspace == null)
         {
-            if (item.Value == null)
+            throw new InvalidOperationException("workspace not ready");
+        }
+        string raw = request.TargetScript ?? string.Empty;
+        string[] parts = raw.Split(new[] { ',', ';', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+        var names = new List<string>();
+        var windows = new List<Window>();
+        var seen = new HashSet<Window>();
+        foreach (string part in parts)
+        {
+            string normalized = NormalizeWindowName(part);
+            if (string.IsNullOrEmpty(normalized))
             {
                 continue;
             }
-            Window? window = item.Value.GetComponent<Window>();
-            if (window != null && window != head)
+            Window window = RequireWindow(mainSim, normalized, "arrange");
+            if (seen.Add(window))
             {
-                others.Add(window);
+                names.Add(normalized);
+                windows.Add(window);
             }
         }
-        others.Sort((left, right) => string.CompareOrdinal(left.windowName, right.windowName));
-        foreach (Window window in others)
+        if (windows.Count == 0)
+        {
+            throw new InvalidOperationException("arrange requires at least one explicit script name (comma-separated in target_script)");
+        }
+        Window? anchor = null;
+        if (!string.IsNullOrWhiteSpace(request.SecondScript))
+        {
+            anchor = RequireWindow(mainSim, request.SecondScript, "arrange");
+            if (seen.Contains(anchor))
+            {
+                anchor = null;
+            }
+        }
+        // 仅解绑并重排显式指定的窗口，不触碰工作区内其余窗口布局；最后一键全部折叠。
+        foreach (Window window in windows)
         {
             window.Undock();
         }
-        foreach (Window window in others)
+        Window head = windows[0];
+        if (anchor != null)
         {
-            window.DockOnto(head.LeastDockedChild ?? head);
+            head.DockOnto(anchor.LeastDockedChild ?? anchor);
         }
+        for (int i = 1; i < windows.Count; i++)
+        {
+            windows[i].DockOnto(head.LeastDockedChild ?? head);
+        }
+        foreach (Window window in windows)
+        {
+            window.SetMinmized(true);
+        }
+        request.ResultText = $"arranged_and_minimized {windows.Count}: {string.Join(", ", names)}";
     }
 
     private Window RequireWindow(MainSim mainSim, string? name, string command)

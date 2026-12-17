@@ -344,6 +344,8 @@ def main():
     parser.add_argument('--dotnet', default='dotnet')
     parser.add_argument('--output', type=Path, help='报告路径，默认写 .codex/tmp/sessions/<榜单或脚本>-sample.json')
     parser.add_argument('--no-output', action='store_true', help='只在标准输出打印结论，不写报告文件')
+    parser.add_argument('--show-env', action='store_true',
+                        help='在 stdout 中包含完整的 environment 与 dependencies 元数据（默认仅写入 --output 文件以保持 stdout 精简）')
     args = parser.parse_args()
     cpu_count = getattr(os, 'process_cpu_count', os.cpu_count)
     args.jobs = min(cpu_count() or 1, int(os.environ.get('PI_HEAVY_WORKERS', '64')), 64)
@@ -507,11 +509,34 @@ def main():
         margin = student_t_critical(1 - confidence, len(times) - 1) * se
         margin95 = margin
     sample_target = args.sample_runs or DEFAULT_SAMPLE_RUNS
+    effective_jobs = min(args.jobs, 64, sample_target)
+    est_real_runs = est_real_wall = est_real_clock = None
+    if mean is not None and mean > 0:
+        est_real_runs = math.ceil(7200.0 / mean)
+        exec_samples = [
+            float(run['wall_phases']['execute'])
+            for run in runs
+            if run.get('goal_reached') and isinstance(run.get('wall_phases'), dict)
+            and isinstance(run['wall_phases'].get('execute'), (int, float))
+        ]
+        if exec_samples:
+            mean_exec_s = statistics.fmean(exec_samples)
+        elif runs:
+            mean_exec_s = wall * min(effective_jobs, len(runs)) / len(runs)
+        else:
+            mean_exec_s = 0.0
+        # 依据本机 30 榜真实完整实机回执拟合的参考换算（非实测实机成绩）：
+        # 0.85 × 单轮纯执行墙钟 × 预计7200s轮数 + 0.36s/轮 切场重置开销
+        est_real_wall = round(0.85 * mean_exec_s * est_real_runs + 0.36 * est_real_runs, 1)
+        sec_int = int(round(est_real_wall))
+        h, rem = divmod(sec_int, 3600)
+        m, s_rem = divmod(rem, 60)
+        est_real_clock = f'{h}h{m:02d}m{s_rem:02d}s' if h else (f'{m}m{s_rem:02d}s' if m else f'{s_rem}s')
     summary = {
         'script': str(script), 'leaderboard': board, 'random_mode': mode,
         'mode': 'sample', 'sample_runs': sample_target,
         'sampling_policy': 'fixed',
-        'jobs': min(args.jobs, 64, sample_target),
+        'jobs': effective_jobs,
         'confidence_level': confidence if margin is not None else None,
         'runs': len(runs), 'runs_reached': len(times), 'total_game_seconds': round(total, 6),
         'valid': valid, 'invalid_reason': reason,
@@ -525,6 +550,9 @@ def main():
         'mean_ci95_half_width_game_seconds': margin95,
         'min_game_seconds': min(times) if times else None, 'max_game_seconds': max(times) if times else None,
         'mean_clock': clocktext(mean) if valid and not counterfactual and mean is not None else None,
+        'estimated_real_game_runs': est_real_runs,
+        'estimated_real_game_wall_seconds': est_real_wall,
+        'estimated_real_game_wall_clock': est_real_clock,
         'counterfactual': counterfactual,
         'wall_seconds': round(wall, 2), 'environment_error': environment_error, 'detail': runs,
         **(provenance or {})}
@@ -532,7 +560,8 @@ def main():
         path = args.output if args.output.is_absolute() else root / args.output
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps({key: value for key, value in summary.items() if key != 'detail'}, ensure_ascii=False, indent=2))
+    omit_stdout = {'detail'} if args.show_env else {'detail', 'environment', 'dependencies'}
+    print(json.dumps({key: value for key, value in summary.items() if key not in omit_stdout}, ensure_ascii=False, indent=2))
     return 0 if valid else 1
 
 

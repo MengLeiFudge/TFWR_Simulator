@@ -144,7 +144,7 @@ python3 game_mcp/tools/run_real_game_script.py --action quit
 | `play/stop/ok/list` | 进入工作区、停止程序、关闭结果页或读取窗口清单；`list` 的结果在 `result_text` |
 | `open/close/minimize/unminimize` | 用 `--target-script` 指定窗口；`open` 可用 `--code-file` 指定源码和 `--second-script` 指定停靠窗口 |
 | `dock` | 将 `--target-script` 窗口停靠到 `--second-script` 窗口链尾 |
-| `arrange` | 按名称排列全部窗口，`--target-script` 为首窗口，缺省 `stand` |
+| `arrange` | **仅重排显式指定的脚本**（`--scripts a b ...` 或逗号分隔 `--target-script a,b`，可选 `--second-script` 停靠锚点）并将其一键全部折叠，不触碰工作区内其余窗口布局 |
 
 控制操作不运行存档脚本。已有活动外部请求时须显式加 `--replace`；终态不阻塞新请求，但要求旧结果已归档（先 `result`，或 `--replace` 明确丢弃）。手动执行没有外部请求ID时，prepare/quit直接停止它。保存失败或游戏确认窗口阻塞时返回失败；不默认选择未知弹窗。验收结束且近期不再使用游戏时调用quit。
 幂等键在同一状态目录内持久有效。相同键、命令、目标窗口、第二窗口、源码文件路径与输出路径复用原ID；参数不同返回 `idempotency_conflict`。所有提交类操作均可用 `--idempotency-key` 和 `--replace`，查询操作不接受它们。更换脚本内容或发起新一轮应使用新键。中断发生在回执写入与状态投递之间时返回 `submission_unknown`，不会自动重复启动。未提供键时，每次提交都是新请求。
@@ -153,7 +153,26 @@ python3 game_mcp/tools/run_real_game_script.py --action quit
 
 回执分别提供 `outcome`、`reason_code`、`completed_runs`、`average_game_seconds` 与 `full_statistics`。只将真实 `run=` 日志计入完成轮；`progress.prediction=true` 表示轮内估算。默认达到至少两轮且最近两轮差异不超过10%时主动停止，`reason_code=sample_limit`，不等于官方完整统计。要等待完整统计，设 `--max-leaderboard-runs 0`，并给足请求和等待超时。完成轮和汇总支持已有存档脚本的普通名称（如 `test`），按日志格式及请求 ID 归属识别。
 
-JSON任务接口的 `--status-lines` 默认每份输出显示最后80行。活动任务按保存的字节游标读取新增完整日志行，并保留未完成行、完成轮和首末库存样本；重复查询不从请求起点重读全部日志。持续等待与状态查询共用增量统计，等待期间不累积完整日志历史；进度展示使用首末库存样本，均值和稳定性使用真实完成轮，官方成功摘要单独保留。终态摘要保留80行尾部，常规JSON查询直接返回摘要；显式要求更多行且输出超过80行时才加载完整归档。旧版文本 `--status-only` 保留原来的日志统计方式。
+JSON任务接口的 stdout **默认精简输出**（保留控制面字段、末尾 10 行 `game_output_lines` 和末尾 5 行非 `item_snapshot` 的 `mod_output_lines`，单次响应 `< 1 KB` 避免截断）；需要展开完整尾部日志时显式传 `--full-logs`（条数由 `--status-lines` 控制，默认 80）。完整三份日志始终归档于 `result_path`。活动任务按保存的字节游标读取新增完整日志行，重复查询不从起点重读全日志；旧版文本 `--status-only` 保留原有行为。
+
+### `run_leaderboard_batch.py`
+
+面向 AI 的统一实机打榜与进度查询入口——只需传入一个或多个榜单名（支持省略 `lb_` 前缀），或使用 `--all-improved` / `--live-progress`：
+
+```bash
+# 只读查看按历史实机墙钟从快到慢排序的执行计划与重试策略
+python3 game_mcp/tools/run_leaderboard_batch.py --all-improved --plan-only
+
+# 1 秒查看当前运行中实机请求的精简 JSON 进度（已完成轮数、实时均速、已跑墙钟与预计剩余时间）
+python3 game_mcp/tools/run_leaderboard_batch.py --live-progress
+
+# 按最快优先顺序自动执行一个或多个榜单的异步实机完整统计
+python3 game_mcp/tools/run_leaderboard_batch.py pyramids_single maze_single mushrooms_single
+```
+
+- **最快实机优先**：默认 `--sort fastest` 按历史完整实机墙钟升序执行（`--sort input` 保持原序）。
+- **10 分钟快榜重跑预算**：单场 `< 10 分钟`（`--retry-threshold-seconds 600`）且实机均速未达 `leaderboard_progress.json` 模拟均值时，在 **10 分钟单榜预算**（`--retry-budget-seconds 600`）内自动重跑直至达标；单场 `≥ 10 分钟` 的榜严格仅跑 1 次。
+- **全流程安全封装**：检测到游戏正在运行会拒绝打断；仅在 `idle` 状态同步脚本；每榜完赛自动刷新 Steam 公开榜缓存，整批结束后自动同步 `lb_start.py` 到存档。
 
 `output_lines`、`outputs_truncated`标明展示截断，完整终态报告在 `result_path`；新版归档直接保存报告对象，旧版路径仍指向含 `result` 字段的回执。结果同时保留BepInEx与Unity日志。退出码0表示该操作正常结束，仍须检查 `outcome/full_statistics`；忙为3，执行或接口错误为5，参数解析错误为2。`submit`没有持续监控：调用者应及时wait，或自行有界监看并取消、回收。
 
