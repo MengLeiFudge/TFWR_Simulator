@@ -1,15 +1,7 @@
-"""Code generator for lb_mushrooms_single v9 (STATIC-EXEC PURE-0t-GLOBAL ENGINE!):
-Builds on v8's 256.998s (-34.71s vs baseline, 25.60s VM!) breakthrough by pushing static 0t execution to the physical floor:
-1. 1-based `cur` (1..64; 0 = MISS!) so `db_fn[cur](ready)` executes ALL FOUR actions (direct, reverse, bridge, fusion)
-   DIRECTLY inside `db_a(ready)` using 0t static calls (`dcur_a()`, `dae_b()`, `dcur_ae_a()`, embedded `rt_fn()`!) and
-   returns `1..64` (new 1-based `cur`) or `0` on miss!
-   -> Collapses Steps 1 & 2 of `lb_mushrooms_single` into 5 lines (`nxt = db_fn[cur](ready); if nxt: cur = nxt; ...`),
-      eliminating ALL `if not kind:`, `if kind == 1:`, `if kind == 2:`, `dcur_fn[cur]`, `dae_fn[v]`, `dcur_ae_fn[old]`,
-      `routes[old][bw]`, AND deleting all 256 `R_0..255` tuples! (~ -8,500t / -1.40s VM!)
-2. Pre-built `E_k = (a1, b1, d, v_k, dcur_a, dae_b, inc_ae_b)` embeds direct callable handles (`0t` unpack, `1t` call vs `2t` table lookup!)
-   -> Saves -1,400t (-0.23s) across Step 3 (`ready`) & Step 5 (`stk`)!
-3. Pre-built `B_{16+c}` embeds exact 2-step `rt_dx_dy` function (`1t` vs `3t` `routes[old][bw]()`) for both Step 2 & Step 4 (`r1_fus`)!
-4. `r1bf_a()` returns `(r1u1, r1md, r1b, gc_u, dcur_u, dcur_ae_u)` eliminating table index lookups on Step 4 hits!
+"""Code generator for lb_mushrooms_single wave5 prototypes:
+- ms_single_v4a.py: World-#1 R1-intercept on `bda >= 2` + `pk=8` + 0t nested tuple counters (`pk`, `quota`) +
+                    zero pop-reappend on `be` + static 0t `exec_r1bf(r1, ready)`.
+- ms_single_v4b.py: v4a + Ring-2 bridge/fusion fallback when ready empty & r1 misses (`r2e=2`, cuts stk 264 -> 95!).
 """
 import os
 
@@ -94,11 +86,16 @@ def gen_globals_and_inits():
         for i in range(64):
             body.append(f"    z{i} = {zlist[i]}")
         lines.append("\n".join(body))
+
+    # 0t nested tuple counter table Q_TUP[0..134] (135t startup total -> saves 1,875t of `quota -= 1`!)
+    lines.append("Q_0 = None")
+    for k in range(1, 135):
+        lines.append(f"Q_{k} = (Q_{k - 1}, 0)")
+    lines.append("Q_TUP = (" + ", ".join(f"Q_{k}" for k in range(135)) + ")")
     return "\n\n".join(lines)
 
 
-def gen_routes_and_dist():
-    """1-based (index 0 dummy, 1..64 = cell + 1) MOVE_ROUTE & DIST_M1 as PyTuple!"""
+def gen_routes_and_dist(include_ring2=False):
     funcs = []
     lengths = {}
     for dx in range(SIZE):
@@ -109,23 +106,30 @@ def gen_routes_and_dist():
             funcs.append("\n".join([f"def rt_{dx}_{dy}():", *body]))
     r_rows = ["MOVE_ROUTE = (", "    None,"]
     d_rows = ["DIST_M1 = (", "    None,"]
+    r2_rows = ["RING2 = (", "    None,"]
     for a in CELLS:
         ax, ay = a % SIZE, a // SIZE
         deltas = [((b % SIZE - ax) % SIZE, (b // SIZE - ay) % SIZE) for b in CELLS]
         r_rows.append("    (None, " + ", ".join(f"rt_{dx}_{dy}" for dx, dy in deltas) + "),")
         d_rows.append("    (0, " + ", ".join(str(max(0, lengths[delta] - 1)) for delta in deltas) + "),")
+        if include_ring2:
+            # Prefer 4 diagonals first (higher hit prob), then 4 straight-2
+            r2_cells = [b for b, delta in zip(CELLS, deltas) if lengths[delta] == 2]
+            r2_rows.append("    (" + ", ".join(str(b) for b in r2_cells) + "),")
     r_rows.append(")")
     d_rows.append(")")
-    return "\n\n".join([*funcs, "\n".join(r_rows), "\n".join(d_rows)])
+    out = [*funcs, "\n".join(r_rows), "\n".join(d_rows)]
+    if include_ring2:
+        r2_rows.append(")")
+        out.append("\n".join(r2_rows))
+    return "\n\n".join(out)
 
 
-def gen_cell_ops_and_tuples():
-    """Define N0..N3 (0-based), v_0..255, cell_ops (ae/dae/dcur/dcur_ae/inc_ae/gc), AND pre-built E_k & B_k tuples!"""
+def gen_cell_ops_and_tuples(include_r2=False):
     lines = []
     for i in range(4):
         lines.append(f"N{i} = (" + ", ".join(str(ADJ[c][i]) for c in CELLS) + ")")
 
-    # 256 0t-global edge validators
     for a in CELLS:
         for i, b in enumerate(ADJ[a]):
             k = eid(a, i)
@@ -136,8 +140,6 @@ def gen_cell_ops_and_tuples():
                 f"    return False"
             )
 
-    # Cell ops: ae, dae, dcur, dcur_ae, inc_ae, gc
-    # Note: ae_a references E_k (which is defined right below, before lb_mushrooms_single() runs!).
     for a in CELLS:
         ae_b = [f"def ae_{a}(ready):"]
         for i, b in enumerate(ADJ[a]):
@@ -196,15 +198,16 @@ def gen_cell_ops_and_tuples():
         )
 
         lines.append(f"def gc_{a}():\n    return c{a}")
+        if include_r2:
+            lines.append(f"def gz_{a}():\n    return z{a}")
 
-    # 0-based DAE, DCUR, GC tables (used inside db_a/r1bf when indexing bm/bw in 0..63!)
     lines.append("DAE = (" + ", ".join(f"dae_{a}" for a in CELLS) + ")")
     lines.append("DCUR = (" + ", ".join(f"dcur_{a}" for a in CELLS) + ")")
     lines.append("DCUR_AE = (" + ", ".join(f"dcur_ae_{a}" for a in CELLS) + ")")
     lines.append("GC = (" + ", ".join(f"gc_{a}" for a in CELLS) + ")")
+    if include_r2:
+        lines.append("GZ = (" + ", ".join(f"gz_{a}" for a in CELLS) + ")")
 
-    # 256 pre-built 6-tuples E_k = (a1, d, v_k, dcur_a, dae_b, inc_ae_b)
-    # 256 pre-built 4-tuples R_k = (d_move, d_push, dcur_b, b1) for 1t reverse exec inside db_a!
     for a in CELLS:
         for i, b in enumerate(ADJ[a]):
             k = eid(a, i)
@@ -213,8 +216,6 @@ def gen_cell_ops_and_tuples():
             lines.append(f"E_{k} = ({a + 1}, {d}, v_{k}, dcur_{a}, dae_{b}, inc_ae_{b})")
             lines.append(f"R_{k} = ({d}, {opp}, dcur_{b}, {b + 1})")
 
-    # 32 pre-built 6-tuples B_0..31 = (kind, N_d1, N_d2, d1_dir, d2_dir, rt_fn)
-    # kind=2 bridge (rt_fn=None), kind=3 fusion (rt_fn=rt_dx_dy for exact 2-step delta!)
     for c in range(16):
         d1 = c // 4
         d2 = c % 4
@@ -270,8 +271,7 @@ def gen_init_ready():
     return "\n".join(body)
 
 
-def gen_bf_db_r1bf():
-    """w-first bf_a() + static-executing db_a(ready) returning 1..64 (0=miss!) + r1bf_a()."""
+def gen_bf_db_r1bf(include_r2=False):
     funcs = []
     for a in CELLS:
         by_w = {}
@@ -297,7 +297,9 @@ def gen_bf_db_r1bf():
         body.append("    return fus")
         funcs.append("\n".join(body))
 
-    # Static 0t helper for bridge/fusion execution (saves ~5,500 AST vs repeating 64x in db_a!)
+    if include_r2:
+        funcs.append("BF = (" + ", ".join(f"bf_{a}" for a in CELLS) + ")")
+
     funcs.append(
         "def exec_bf(a, r, dcaef, ready):\n"
         "    kind, n1a, n2a, d1_dir, d2_dir, rtf = r\n"
@@ -316,8 +318,80 @@ def gen_bf_db_r1bf():
         "    return bw + 1"
     )
 
-    # db_a(ready): executes direct, reverse, bridge, AND fusion directly with 0t static calls!
-    # Returns 1-based new cur (1..64) on hit, or 0 on miss!
+    funcs.append(
+        "def exec_r1bf(r1, ready):\n"
+        "    r1u, r1md, r1b = r1\n"
+        "    kind, n1a, n2a, d1_dir, d2_dir, rtf = r1b\n"
+        "    bm = n1a[r1u]\n"
+        "    if GC[bm]() != GC[r1u]():\n"
+        "        move(r1md)\n"
+        "        bw = n2a[bm]\n"
+        "        push(d1_dir)\n"
+        "        DCUR_AE[r1u](ready)\n"
+        "        if kind == 2:\n"
+        "            move(d1_dir)\n"
+        "            push(d2_dir)\n"
+        "            DAE[bw](d2_dir, ready)\n"
+        "            return bm + 1\n"
+        "        rtf()\n"
+        "        push(d2_dir)\n"
+        "        DCUR[bw]()\n"
+        "        return bw + 1\n"
+        "    if kind == 2:\n"
+        "        move(r1md)\n"
+        "        push(d1_dir)\n"
+        "        DCUR[r1u]()\n"
+        "        DAE[bm](d1_dir, ready)\n"
+        "        return r1u + 1\n"
+        "    return 0"
+    )
+
+    if include_r2:
+        funcs.append(
+            "def try_r2bf(cur, ready):\n"
+            "    r2u = -1\n"
+            "    rf_u = -1\n"
+            "    for v in RING2[cur]:\n"
+            "        if GZ[v]() > 1:\n"
+            "            r = BF[v]()\n"
+            "            if r:\n"
+            "                if r[0] == 2:\n"
+            "                    r2u = v\n"
+            "                    r2b = r\n"
+            "                    break\n"
+            "                if rf_u < 0:\n"
+            "                    rf_u = v\n"
+            "                    rf_b = r\n"
+            "    if r2u < 0:\n"
+            "        if rf_u < 0:\n"
+            "            return 0\n"
+            "        r2u = rf_u\n"
+            "        r2b = rf_b\n"
+            "    kind, n1a, n2a, d1_dir, d2_dir, rtf = r2b\n"
+            "    bm = n1a[r2u]\n"
+            "    if GC[bm]() != GC[r2u]():\n"
+            "        MOVE_ROUTE[cur][r2u + 1]()\n"
+            "        bw = n2a[bm]\n"
+            "        push(d1_dir)\n"
+            "        DCUR_AE[r2u](ready)\n"
+            "        if kind == 2:\n"
+            "            move(d1_dir)\n"
+            "            push(d2_dir)\n"
+            "            DAE[bw](d2_dir, ready)\n"
+            "            return bm + 1\n"
+            "        rtf()\n"
+            "        push(d2_dir)\n"
+            "        DCUR[bw]()\n"
+            "        return bw + 1\n"
+            "    if kind == 2:\n"
+            "        MOVE_ROUTE[cur][r2u + 1]()\n"
+            "        push(d1_dir)\n"
+            "        DCUR[r2u]()\n"
+            "        DAE[bm](d1_dir, ready)\n"
+            "        return r2u + 1\n"
+            "    return 0"
+        )
+
     for a in CELLS:
         body = [f"def db_{a}(ready):", "    rev = None"]
         for i, b in enumerate(ADJ[a]):
@@ -345,7 +419,6 @@ def gen_bf_db_r1bf():
         body.append("    return 0")
         funcs.append("\n".join(body))
 
-    # r1bf_a(): 0t static calls to bf_nb(), returns (nb, dname, r) or None!
     for a in CELLS:
         body = [f"def r1bf_{a}():", "    rf = None"]
         for i, nb in enumerate(ADJ[a]):
@@ -360,14 +433,12 @@ def gen_bf_db_r1bf():
         body.append("    return rf")
         funcs.append("\n".join(body))
 
-    # 1-based DB & R1BF tuples (index 0 dummy, 1..64 = cell + 1!)
     funcs.append("DB = (None, " + ", ".join(f"db_{a}" for a in CELLS) + ")")
     funcs.append("R1BF = (None, " + ", ".join(f"r1bf_{a}" for a in CELLS) + ")")
     return "\n\n".join(funcs)
 
 
 def gen_stk_and_r1stk():
-    """Zero-arg 0t-global stk_a() & r1stk_a() + 1-based STK & R1STK tuples!"""
     funcs = []
     for a in CELLS:
         body = [f"def stk_{a}():", f"    if z{a} < 2:", "        return None", f"    bz = z{a}", "    be = None"]
@@ -396,6 +467,8 @@ def gen_stk_and_r1stk():
     funcs.append("R1STK = (None, " + ", ".join(f"r1stk_{a}" for a in CELLS) + ")")
     return "\n\n".join(funcs)
 
+
+
 MARKER = '#@mushroom_tables'
 
 
@@ -404,11 +477,11 @@ def generate(params, source):
         raise ValueError('蘑菇单机母版须有唯一的生成标记，配方参数须为空')
     blocks = [
         gen_globals_and_inits(),
-        gen_routes_and_dist(),
-        gen_cell_ops_and_tuples(),
+        gen_routes_and_dist(include_ring2=False),
+        gen_cell_ops_and_tuples(include_r2=False),
         gen_uncover_field(),
         gen_init_ready(),
-        gen_bf_db_r1bf(),
+        gen_bf_db_r1bf(include_r2=False),
         gen_stk_and_r1stk(),
     ]
     return source.replace(MARKER, '\n\n'.join(blocks))

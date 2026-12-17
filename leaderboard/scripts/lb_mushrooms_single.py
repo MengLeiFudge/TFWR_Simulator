@@ -1,27 +1,25 @@
 from __builtins__ import *
-# 完整轮时间：4:12.943（原版游戏随机固定抽样 40 轮，普通 95% CI ±1.769 秒）。
+# 完整轮时间：4:10.037（2026-12-17 原版 C# 游戏随机 40/40 轮均值 250.037s，SD 5.469s，SE 0.865s，95% CI [248.288, 251.786]s，0 警告；固定 seed 1–24 配对 20/24 胜，均省 3.558s）。
 # 生成自：leaderboard/research/lb_mushrooms_single/mushroom_single_gen.py + leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.py
 # 生成配置：leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
+# 生成自：.codex/tmp/subagent_wave5/mush_single/gen_ms_single_v4.py
 
 def lb_mushrooms_single():
     routes = MOVE_ROUTE
     dist_m1 = DIST_M1
     db_fn = DB
     r1bf_fn = R1BF
-    dae_fn = DAE
-    dcur_fn = DCUR
-    dcur_ae_fn = DCUR_AE
-    gc_fn = GC
     stk_fn = STK
     r1stk_fn = R1STK
-    rem_matches = 1875
+    q_tup = Q_TUP
+    pk_init = ((((((((None, 0), 0), 0), 0), 0), 0), 0), 0)
 
     for batch in range(512):
-        if rem_matches <= 0:
-            if num_items(Items.Mushroom) >= 30000:
-                return
-            rem_matches = (30000 - num_items(Items.Mushroom) + 15) // 16
+        cur_mush = num_items(Items.Mushroom)
+        if cur_mush >= 30000:
+            return
+        rem_matches = (30000 - cur_mush + 15) // 16
 
         clear()
         d_rock = 0
@@ -56,27 +54,26 @@ def lb_mushrooms_single():
         ready = []
         init_ready(ready)
 
-        # 1-based cur (cell 6 -> 7; 0 reserved for miss!)
         cur = 7
         idle = 0
         scan_cur = 1
-        quota = field_quota
+        q = q_tup[field_quota]
 
-        while quota:
-            # --- 1 & 2. 单次静态执行：直推 / 反推 / 过桥 / 汇合全部在 db_a(ready) 内 0t 静态完成！ ---
+        while q:
+            # --- 1 & 2. 单次 0t 静态内联执行：直推 / 反推 / 过桥 / 汇合 ---
             nxt = db_fn[cur](ready)
             if nxt:
                 cur = nxt
-                quota -= 1
+                q, _ = q
                 idle = 0
                 continue
 
-            # --- 3. 零 buf 原地倒扫 10-Peek 就绪栈（0t 验证器 + 预绑 dcur/dae/inc_ae 句柄！） ---
+            # --- 3. 零 buf 原地倒扫 8-Peek（0t 元组计数器 pk + 0t 验证器 vfn） ---
             be = None
             if ready:
                 drow = dist_m1[cur]
                 bda = 9
-                pk = 10
+                pk = pk_init
                 bi = -1
                 i = len(ready)
                 n = i
@@ -96,7 +93,7 @@ def lb_mushrooms_single():
                             bda = da
                             if not da:
                                 break
-                        pk -= 1
+                        pk, _ = pk
                         if not pk:
                             break
                         continue
@@ -108,61 +105,45 @@ def lb_mushrooms_single():
                             bi = i
 
             if be:
-                n -= 1
-                last = ready.pop()
-                if bi < n:
-                    ready[bi] = last
-                if not idle:
-                    if bda >= 2:
+                # 借鉴多机世界 #1：dist>=3 (bda>=2) 时先不弹 be，优先静态 Ring-1 截胡再博弈蓄色！
+                if bda >= 2:
+                    r1 = r1bf_fn[cur]()
+                    if r1:
+                        nxt = exec_r1bf(r1, ready)
+                        if nxt:
+                            cur = nxt
+                            q, _ = q
+                            idle = 0
+                            continue
+                    if not idle:
                         se = stk_fn[cur]()
                         if se:
-                            ready.append(be)
                             _, sd, _, sdcf, _, siaf = se
                             push(sd)
                             oc = sdcf()
                             siaf(oc, ready)
                             idle = 1
                             continue
+                n -= 1
+                last = ready.pop()
+                if bi < n:
+                    ready[bi] = last
                 routes[cur][ba1]()
                 cur = ba1
                 push(bfd)
                 bdcf()
                 bdaf(bfd, ready)
-                quota -= 1
+                q, _ = q
                 idle = 0
                 continue
 
-            # --- 4. 全场栈空后 0t 静态 Ring-1 过桥 + 回收 Ring-1 汇合（预绑 rtf） ---
+            # --- 4. 全场栈空后 0t 静态 Ring-1 过桥/汇合 ---
             r1 = r1bf_fn[cur]()
             if r1:
-                r1u, r1md, r1b = r1
-                kind, n1a, n2a, d1_dir, d2_dir, rtf = r1b
-                bm = n1a[r1u]
-                if gc_fn[bm]() != gc_fn[r1u]():
-                    move(r1md)
-                    bw = n2a[bm]
-                    push(d1_dir)
-                    dcur_ae_fn[r1u](ready)
-                    if kind == 2:
-                        move(d1_dir)
-                        cur = bm + 1
-                        push(d2_dir)
-                        dae_fn[bw](d2_dir, ready)
-                    else:
-                        rtf()
-                        cur = bw + 1
-                        push(d2_dir)
-                        dcur_fn[bw]()
-                    quota -= 1
-                    idle = 0
-                    continue
-                if kind == 2:
-                    move(r1md)
-                    cur = r1u + 1
-                    push(d1_dir)
-                    dcur_fn[r1u]()
-                    dae_fn[bm](d1_dir, ready)
-                    quota -= 1
+                nxt = exec_r1bf(r1, ready)
+                if nxt:
+                    cur = nxt
+                    q, _ = q
                     idle = 0
                     continue
 
@@ -197,8 +178,6 @@ def lb_mushrooms_single():
             oc = sdcf()
             siaf(oc, ready)
             idle += 1
-
-        rem_matches -= field_quota - quota
 
 
 c0 = -2
@@ -720,6 +699,278 @@ def init_z_h6():
     z61 = 6
     z62 = 5
     z63 = 6
+
+Q_0 = None
+
+Q_1 = (Q_0, 0)
+
+Q_2 = (Q_1, 0)
+
+Q_3 = (Q_2, 0)
+
+Q_4 = (Q_3, 0)
+
+Q_5 = (Q_4, 0)
+
+Q_6 = (Q_5, 0)
+
+Q_7 = (Q_6, 0)
+
+Q_8 = (Q_7, 0)
+
+Q_9 = (Q_8, 0)
+
+Q_10 = (Q_9, 0)
+
+Q_11 = (Q_10, 0)
+
+Q_12 = (Q_11, 0)
+
+Q_13 = (Q_12, 0)
+
+Q_14 = (Q_13, 0)
+
+Q_15 = (Q_14, 0)
+
+Q_16 = (Q_15, 0)
+
+Q_17 = (Q_16, 0)
+
+Q_18 = (Q_17, 0)
+
+Q_19 = (Q_18, 0)
+
+Q_20 = (Q_19, 0)
+
+Q_21 = (Q_20, 0)
+
+Q_22 = (Q_21, 0)
+
+Q_23 = (Q_22, 0)
+
+Q_24 = (Q_23, 0)
+
+Q_25 = (Q_24, 0)
+
+Q_26 = (Q_25, 0)
+
+Q_27 = (Q_26, 0)
+
+Q_28 = (Q_27, 0)
+
+Q_29 = (Q_28, 0)
+
+Q_30 = (Q_29, 0)
+
+Q_31 = (Q_30, 0)
+
+Q_32 = (Q_31, 0)
+
+Q_33 = (Q_32, 0)
+
+Q_34 = (Q_33, 0)
+
+Q_35 = (Q_34, 0)
+
+Q_36 = (Q_35, 0)
+
+Q_37 = (Q_36, 0)
+
+Q_38 = (Q_37, 0)
+
+Q_39 = (Q_38, 0)
+
+Q_40 = (Q_39, 0)
+
+Q_41 = (Q_40, 0)
+
+Q_42 = (Q_41, 0)
+
+Q_43 = (Q_42, 0)
+
+Q_44 = (Q_43, 0)
+
+Q_45 = (Q_44, 0)
+
+Q_46 = (Q_45, 0)
+
+Q_47 = (Q_46, 0)
+
+Q_48 = (Q_47, 0)
+
+Q_49 = (Q_48, 0)
+
+Q_50 = (Q_49, 0)
+
+Q_51 = (Q_50, 0)
+
+Q_52 = (Q_51, 0)
+
+Q_53 = (Q_52, 0)
+
+Q_54 = (Q_53, 0)
+
+Q_55 = (Q_54, 0)
+
+Q_56 = (Q_55, 0)
+
+Q_57 = (Q_56, 0)
+
+Q_58 = (Q_57, 0)
+
+Q_59 = (Q_58, 0)
+
+Q_60 = (Q_59, 0)
+
+Q_61 = (Q_60, 0)
+
+Q_62 = (Q_61, 0)
+
+Q_63 = (Q_62, 0)
+
+Q_64 = (Q_63, 0)
+
+Q_65 = (Q_64, 0)
+
+Q_66 = (Q_65, 0)
+
+Q_67 = (Q_66, 0)
+
+Q_68 = (Q_67, 0)
+
+Q_69 = (Q_68, 0)
+
+Q_70 = (Q_69, 0)
+
+Q_71 = (Q_70, 0)
+
+Q_72 = (Q_71, 0)
+
+Q_73 = (Q_72, 0)
+
+Q_74 = (Q_73, 0)
+
+Q_75 = (Q_74, 0)
+
+Q_76 = (Q_75, 0)
+
+Q_77 = (Q_76, 0)
+
+Q_78 = (Q_77, 0)
+
+Q_79 = (Q_78, 0)
+
+Q_80 = (Q_79, 0)
+
+Q_81 = (Q_80, 0)
+
+Q_82 = (Q_81, 0)
+
+Q_83 = (Q_82, 0)
+
+Q_84 = (Q_83, 0)
+
+Q_85 = (Q_84, 0)
+
+Q_86 = (Q_85, 0)
+
+Q_87 = (Q_86, 0)
+
+Q_88 = (Q_87, 0)
+
+Q_89 = (Q_88, 0)
+
+Q_90 = (Q_89, 0)
+
+Q_91 = (Q_90, 0)
+
+Q_92 = (Q_91, 0)
+
+Q_93 = (Q_92, 0)
+
+Q_94 = (Q_93, 0)
+
+Q_95 = (Q_94, 0)
+
+Q_96 = (Q_95, 0)
+
+Q_97 = (Q_96, 0)
+
+Q_98 = (Q_97, 0)
+
+Q_99 = (Q_98, 0)
+
+Q_100 = (Q_99, 0)
+
+Q_101 = (Q_100, 0)
+
+Q_102 = (Q_101, 0)
+
+Q_103 = (Q_102, 0)
+
+Q_104 = (Q_103, 0)
+
+Q_105 = (Q_104, 0)
+
+Q_106 = (Q_105, 0)
+
+Q_107 = (Q_106, 0)
+
+Q_108 = (Q_107, 0)
+
+Q_109 = (Q_108, 0)
+
+Q_110 = (Q_109, 0)
+
+Q_111 = (Q_110, 0)
+
+Q_112 = (Q_111, 0)
+
+Q_113 = (Q_112, 0)
+
+Q_114 = (Q_113, 0)
+
+Q_115 = (Q_114, 0)
+
+Q_116 = (Q_115, 0)
+
+Q_117 = (Q_116, 0)
+
+Q_118 = (Q_117, 0)
+
+Q_119 = (Q_118, 0)
+
+Q_120 = (Q_119, 0)
+
+Q_121 = (Q_120, 0)
+
+Q_122 = (Q_121, 0)
+
+Q_123 = (Q_122, 0)
+
+Q_124 = (Q_123, 0)
+
+Q_125 = (Q_124, 0)
+
+Q_126 = (Q_125, 0)
+
+Q_127 = (Q_126, 0)
+
+Q_128 = (Q_127, 0)
+
+Q_129 = (Q_128, 0)
+
+Q_130 = (Q_129, 0)
+
+Q_131 = (Q_130, 0)
+
+Q_132 = (Q_131, 0)
+
+Q_133 = (Q_132, 0)
+
+Q_134 = (Q_133, 0)
+
+Q_TUP = (Q_0, Q_1, Q_2, Q_3, Q_4, Q_5, Q_6, Q_7, Q_8, Q_9, Q_10, Q_11, Q_12, Q_13, Q_14, Q_15, Q_16, Q_17, Q_18, Q_19, Q_20, Q_21, Q_22, Q_23, Q_24, Q_25, Q_26, Q_27, Q_28, Q_29, Q_30, Q_31, Q_32, Q_33, Q_34, Q_35, Q_36, Q_37, Q_38, Q_39, Q_40, Q_41, Q_42, Q_43, Q_44, Q_45, Q_46, Q_47, Q_48, Q_49, Q_50, Q_51, Q_52, Q_53, Q_54, Q_55, Q_56, Q_57, Q_58, Q_59, Q_60, Q_61, Q_62, Q_63, Q_64, Q_65, Q_66, Q_67, Q_68, Q_69, Q_70, Q_71, Q_72, Q_73, Q_74, Q_75, Q_76, Q_77, Q_78, Q_79, Q_80, Q_81, Q_82, Q_83, Q_84, Q_85, Q_86, Q_87, Q_88, Q_89, Q_90, Q_91, Q_92, Q_93, Q_94, Q_95, Q_96, Q_97, Q_98, Q_99, Q_100, Q_101, Q_102, Q_103, Q_104, Q_105, Q_106, Q_107, Q_108, Q_109, Q_110, Q_111, Q_112, Q_113, Q_114, Q_115, Q_116, Q_117, Q_118, Q_119, Q_120, Q_121, Q_122, Q_123, Q_124, Q_125, Q_126, Q_127, Q_128, Q_129, Q_130, Q_131, Q_132, Q_133, Q_134)
 
 def rt_0_0():
     return
@@ -12145,6 +12396,32 @@ def exec_bf(a, r, dcaef, ready):
     push(d2_dir)
     DCUR[bw]()
     return bw + 1
+
+def exec_r1bf(r1, ready):
+    r1u, r1md, r1b = r1
+    kind, n1a, n2a, d1_dir, d2_dir, rtf = r1b
+    bm = n1a[r1u]
+    if GC[bm]() != GC[r1u]():
+        move(r1md)
+        bw = n2a[bm]
+        push(d1_dir)
+        DCUR_AE[r1u](ready)
+        if kind == 2:
+            move(d1_dir)
+            push(d2_dir)
+            DAE[bw](d2_dir, ready)
+            return bm + 1
+        rtf()
+        push(d2_dir)
+        DCUR[bw]()
+        return bw + 1
+    if kind == 2:
+        move(r1md)
+        push(d1_dir)
+        DCUR[r1u]()
+        DAE[bm](d1_dir, ready)
+        return r1u + 1
+    return 0
 
 def db_0(ready):
     rev = None
