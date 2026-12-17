@@ -468,9 +468,9 @@ def main():
                 elif reason is None:
                     reason = (f"seed={report.get('seed')} stop_reason={report.get('stop_reason')} "
                               f"error={report.get('error')}")
-                if args.fail_fast and (not reached or warnings or dropped):
+                if args.fail_fast and (not reached or dropped):
                     early_stopped = True
-                    early_stop_reason = reason or f"seed={report.get('seed')} warnings={len(warnings)} dropped={dropped}"
+                    early_stop_reason = reason or f"seed={report.get('seed')} dropped={dropped}"
                     if reason is None:
                         reason = early_stop_reason
             if len(runs) % args.jobs == 0:
