@@ -4,6 +4,8 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+On 2026-12-17, merged the continuous-production and post-harvest support paths (skipping guaranteed `soil`/`hard` checks and replacing `pass` with 0-tick `continue`): fixed seeds 1–24 paired improved **−0.687 s** over `3:51.710` (23/24 wins, 95% paired CI `[−0.836, −0.537]` s), native C# game-random **40/40** runs mean **3:51.061** (SE 0.268 s, 95% CI `[230.519, 231.604]` s, 0 warnings, `micro_audit` 0 findings). Previous version archived to `history/20261208_v08_3m51.036s_3e7acf64.py`.
+
 The current script's official full live-game run scored **3:51.257 (#5 / 354, 2026-12-08, 32/32 runs, request 593, wall time 15.21s, 0 errors)**, with a local native random mean of **3:51.036** (**1.855 s** faster than `04f5d37` at **3:52.892**). The live run updated the account's best record (previously **4:10.642 #24**, a net speedup of **19.385 s**). [Current Script](../../scripts/lb_carrots_single.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Summary](../../leaderboard_progress.md)
 
 Shrinks the native 8×8 Grass field to 5×5 and patrols a 25-step torus route repeating `North, North, East, North, East` five times. Companion requests dispatch to fixed-tile functions, merging same-type requests and rerolling conflicting types. Between any two visits to a production tile, its companion tile is visited exactly once.

@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:51.036（本地原版随机 32 轮均值）。
+# 完整轮时间：3:51.061（原版 C# 游戏随机，40 轮，SE 0.268s，24 种子配对 -0.687s 23/24 胜，2026-12-17）。
 # 生成自：leaderboard/research/lb_carrots_single/carrots_single_gen.py + leaderboard/research/lb_carrots_single/lb_carrots_single.py
 # 生成配置：leaderboard/research/lb_carrots_single/lb_carrots_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -76,15 +76,37 @@ def visit_0():
     global growing_0
     global hard_0
     global soil_0
-    e = entity_0
+    c = wish_0
     if growing_0:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_0 = False
-    c = wish_0
+        if c:
+            wish_0 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_0 = c
+            hard_0 = c != GRASS
+            growing_0 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_0/hard_0 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_0 = None
+        e = entity_0
         if e != c:
             woody = c != GRASS
             if woody:
@@ -135,15 +157,37 @@ def visit_1():
     global growing_1
     global hard_1
     global soil_1
-    e = entity_1
+    c = wish_1
     if growing_1:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_1 = False
-    c = wish_1
+        if c:
+            wish_1 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_1 = c
+            hard_1 = c != GRASS
+            growing_1 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_1/hard_1 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_1 = None
+        e = entity_1
         if e != c:
             woody = c != GRASS
             if woody:
@@ -194,15 +238,37 @@ def visit_2():
     global growing_2
     global hard_2
     global soil_2
-    e = entity_2
+    c = wish_2
     if growing_2:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_2 = False
-    c = wish_2
+        if c:
+            wish_2 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_2 = c
+            hard_2 = c != GRASS
+            growing_2 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_2/hard_2 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_2 = None
+        e = entity_2
         if e != c:
             woody = c != GRASS
             if woody:
@@ -253,15 +319,37 @@ def visit_3():
     global growing_3
     global hard_3
     global soil_3
-    e = entity_3
+    c = wish_3
     if growing_3:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_3 = False
-    c = wish_3
+        if c:
+            wish_3 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_3 = c
+            hard_3 = c != GRASS
+            growing_3 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_3/hard_3 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_3 = None
+        e = entity_3
         if e != c:
             woody = c != GRASS
             if woody:
@@ -312,15 +400,37 @@ def visit_4():
     global growing_4
     global hard_4
     global soil_4
-    e = entity_4
+    c = wish_4
     if growing_4:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_4 = False
-    c = wish_4
+        if c:
+            wish_4 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_4 = c
+            hard_4 = c != GRASS
+            growing_4 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_4/hard_4 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_4 = None
+        e = entity_4
         if e != c:
             woody = c != GRASS
             if woody:
@@ -371,15 +481,37 @@ def visit_5():
     global growing_5
     global hard_5
     global soil_5
-    e = entity_5
+    c = wish_5
     if growing_5:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_5 = False
-    c = wish_5
+        if c:
+            wish_5 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_5 = c
+            hard_5 = c != GRASS
+            growing_5 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_5/hard_5 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_5 = None
+        e = entity_5
         if e != c:
             woody = c != GRASS
             if woody:
@@ -430,15 +562,37 @@ def visit_6():
     global growing_6
     global hard_6
     global soil_6
-    e = entity_6
+    c = wish_6
     if growing_6:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_6 = False
-    c = wish_6
+        if c:
+            wish_6 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_6 = c
+            hard_6 = c != GRASS
+            growing_6 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_6/hard_6 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_6 = None
+        e = entity_6
         if e != c:
             woody = c != GRASS
             if woody:
@@ -489,15 +643,37 @@ def visit_7():
     global growing_7
     global hard_7
     global soil_7
-    e = entity_7
+    c = wish_7
     if growing_7:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_7 = False
-    c = wish_7
+        if c:
+            wish_7 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_7 = c
+            hard_7 = c != GRASS
+            growing_7 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_7/hard_7 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_7 = None
+        e = entity_7
         if e != c:
             woody = c != GRASS
             if woody:
@@ -548,15 +724,37 @@ def visit_8():
     global growing_8
     global hard_8
     global soil_8
-    e = entity_8
+    c = wish_8
     if growing_8:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_8 = False
-    c = wish_8
+        if c:
+            wish_8 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_8 = c
+            hard_8 = c != GRASS
+            growing_8 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_8/hard_8 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_8 = None
+        e = entity_8
         if e != c:
             woody = c != GRASS
             if woody:
@@ -607,15 +805,37 @@ def visit_9():
     global growing_9
     global hard_9
     global soil_9
-    e = entity_9
+    c = wish_9
     if growing_9:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_9 = False
-    c = wish_9
+        if c:
+            wish_9 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_9 = c
+            hard_9 = c != GRASS
+            growing_9 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_9/hard_9 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_9 = None
+        e = entity_9
         if e != c:
             woody = c != GRASS
             if woody:
@@ -666,15 +886,37 @@ def visit_10():
     global growing_10
     global hard_10
     global soil_10
-    e = entity_10
+    c = wish_10
     if growing_10:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_10 = False
-    c = wish_10
+        if c:
+            wish_10 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_10 = c
+            hard_10 = c != GRASS
+            growing_10 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_10/hard_10 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_10 = None
+        e = entity_10
         if e != c:
             woody = c != GRASS
             if woody:
@@ -725,15 +967,37 @@ def visit_11():
     global growing_11
     global hard_11
     global soil_11
-    e = entity_11
+    c = wish_11
     if growing_11:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_11 = False
-    c = wish_11
+        if c:
+            wish_11 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_11 = c
+            hard_11 = c != GRASS
+            growing_11 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_11/hard_11 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_11 = None
+        e = entity_11
         if e != c:
             woody = c != GRASS
             if woody:
@@ -784,15 +1048,37 @@ def visit_12():
     global growing_12
     global hard_12
     global soil_12
-    e = entity_12
+    c = wish_12
     if growing_12:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_12 = False
-    c = wish_12
+        if c:
+            wish_12 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_12 = c
+            hard_12 = c != GRASS
+            growing_12 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_12/hard_12 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_12 = None
+        e = entity_12
         if e != c:
             woody = c != GRASS
             if woody:
@@ -843,15 +1129,37 @@ def visit_13():
     global growing_13
     global hard_13
     global soil_13
-    e = entity_13
+    c = wish_13
     if growing_13:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_13 = False
-    c = wish_13
+        if c:
+            wish_13 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_13 = c
+            hard_13 = c != GRASS
+            growing_13 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_13/hard_13 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_13 = None
+        e = entity_13
         if e != c:
             woody = c != GRASS
             if woody:
@@ -902,15 +1210,37 @@ def visit_14():
     global growing_14
     global hard_14
     global soil_14
-    e = entity_14
+    c = wish_14
     if growing_14:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_14 = False
-    c = wish_14
+        if c:
+            wish_14 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_14 = c
+            hard_14 = c != GRASS
+            growing_14 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_14/hard_14 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_14 = None
+        e = entity_14
         if e != c:
             woody = c != GRASS
             if woody:
@@ -961,15 +1291,37 @@ def visit_15():
     global growing_15
     global hard_15
     global soil_15
-    e = entity_15
+    c = wish_15
     if growing_15:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_15 = False
-    c = wish_15
+        if c:
+            wish_15 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_15 = c
+            hard_15 = c != GRASS
+            growing_15 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_15/hard_15 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_15 = None
+        e = entity_15
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1020,15 +1372,37 @@ def visit_16():
     global growing_16
     global hard_16
     global soil_16
-    e = entity_16
+    c = wish_16
     if growing_16:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_16 = False
-    c = wish_16
+        if c:
+            wish_16 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_16 = c
+            hard_16 = c != GRASS
+            growing_16 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_16/hard_16 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_16 = None
+        e = entity_16
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1079,15 +1453,37 @@ def visit_17():
     global growing_17
     global hard_17
     global soil_17
-    e = entity_17
+    c = wish_17
     if growing_17:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_17 = False
-    c = wish_17
+        if c:
+            wish_17 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_17 = c
+            hard_17 = c != GRASS
+            growing_17 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_17/hard_17 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_17 = None
+        e = entity_17
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1138,15 +1534,37 @@ def visit_18():
     global growing_18
     global hard_18
     global soil_18
-    e = entity_18
+    c = wish_18
     if growing_18:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_18 = False
-    c = wish_18
+        if c:
+            wish_18 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_18 = c
+            hard_18 = c != GRASS
+            growing_18 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_18/hard_18 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_18 = None
+        e = entity_18
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1197,15 +1615,37 @@ def visit_19():
     global growing_19
     global hard_19
     global soil_19
-    e = entity_19
+    c = wish_19
     if growing_19:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_19 = False
-    c = wish_19
+        if c:
+            wish_19 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_19 = c
+            hard_19 = c != GRASS
+            growing_19 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_19/hard_19 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_19 = None
+        e = entity_19
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1256,15 +1696,37 @@ def visit_20():
     global growing_20
     global hard_20
     global soil_20
-    e = entity_20
+    c = wish_20
     if growing_20:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_20 = False
-    c = wish_20
+        if c:
+            wish_20 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_20 = c
+            hard_20 = c != GRASS
+            growing_20 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_20/hard_20 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_20 = None
+        e = entity_20
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1315,15 +1777,37 @@ def visit_21():
     global growing_21
     global hard_21
     global soil_21
-    e = entity_21
+    c = wish_21
     if growing_21:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_21 = False
-    c = wish_21
+        if c:
+            wish_21 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_21 = c
+            hard_21 = c != GRASS
+            growing_21 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_21/hard_21 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_21 = None
+        e = entity_21
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1374,15 +1858,37 @@ def visit_22():
     global growing_22
     global hard_22
     global soil_22
-    e = entity_22
+    c = wish_22
     if growing_22:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_22 = False
-    c = wish_22
+        if c:
+            wish_22 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_22 = c
+            hard_22 = c != GRASS
+            growing_22 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_22/hard_22 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_22 = None
+        e = entity_22
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1433,15 +1939,37 @@ def visit_23():
     global growing_23
     global hard_23
     global soil_23
-    e = entity_23
+    c = wish_23
     if growing_23:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_23 = False
-    c = wish_23
+        if c:
+            wish_23 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_23 = c
+            hard_23 = c != GRASS
+            growing_23 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_23/hard_23 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_23 = None
+        e = entity_23
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1492,15 +2020,37 @@ def visit_24():
     global growing_24
     global hard_24
     global soil_24
-    e = entity_24
+    c = wish_24
     if growing_24:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_24 = False
-    c = wish_24
+        if c:
+            wish_24 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_24 = c
+            hard_24 = c != GRASS
+            growing_24 = False
+            return
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_24/hard_24 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        return
     if c:
         wish_24 = None
+        e = entity_24
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1631,17 +2181,44 @@ def visit_0_tail():
     global growing_0
     global hard_0
     global soil_0
-    e = entity_0
+    c = wish_0
     if growing_0:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_0 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_0
+        if c:
+            wish_0 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_0 = c
+            hard_0 = c != GRASS
+            growing_0 = False
+            return False
+        if not remaining:
+            growing_0 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_0/hard_0 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_0 = None
+        e = entity_0
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1697,17 +2274,44 @@ def visit_1_tail():
     global growing_1
     global hard_1
     global soil_1
-    e = entity_1
+    c = wish_1
     if growing_1:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_1 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_1
+        if c:
+            wish_1 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_1 = c
+            hard_1 = c != GRASS
+            growing_1 = False
+            return False
+        if not remaining:
+            growing_1 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_1/hard_1 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_1 = None
+        e = entity_1
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1763,17 +2367,44 @@ def visit_2_tail():
     global growing_2
     global hard_2
     global soil_2
-    e = entity_2
+    c = wish_2
     if growing_2:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_2 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_2
+        if c:
+            wish_2 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_2 = c
+            hard_2 = c != GRASS
+            growing_2 = False
+            return False
+        if not remaining:
+            growing_2 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_2/hard_2 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_2 = None
+        e = entity_2
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1829,17 +2460,44 @@ def visit_3_tail():
     global growing_3
     global hard_3
     global soil_3
-    e = entity_3
+    c = wish_3
     if growing_3:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_3 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_3
+        if c:
+            wish_3 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_3 = c
+            hard_3 = c != GRASS
+            growing_3 = False
+            return False
+        if not remaining:
+            growing_3 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_3/hard_3 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_3 = None
+        e = entity_3
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1895,17 +2553,44 @@ def visit_4_tail():
     global growing_4
     global hard_4
     global soil_4
-    e = entity_4
+    c = wish_4
     if growing_4:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_4 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_4
+        if c:
+            wish_4 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_4 = c
+            hard_4 = c != GRASS
+            growing_4 = False
+            return False
+        if not remaining:
+            growing_4 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_4/hard_4 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_4 = None
+        e = entity_4
         if e != c:
             woody = c != GRASS
             if woody:
@@ -1961,17 +2646,44 @@ def visit_5_tail():
     global growing_5
     global hard_5
     global soil_5
-    e = entity_5
+    c = wish_5
     if growing_5:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_5 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_5
+        if c:
+            wish_5 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_5 = c
+            hard_5 = c != GRASS
+            growing_5 = False
+            return False
+        if not remaining:
+            growing_5 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_5/hard_5 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_5 = None
+        e = entity_5
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2027,17 +2739,44 @@ def visit_6_tail():
     global growing_6
     global hard_6
     global soil_6
-    e = entity_6
+    c = wish_6
     if growing_6:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_6 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_6
+        if c:
+            wish_6 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_6 = c
+            hard_6 = c != GRASS
+            growing_6 = False
+            return False
+        if not remaining:
+            growing_6 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_6/hard_6 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_6 = None
+        e = entity_6
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2093,17 +2832,44 @@ def visit_7_tail():
     global growing_7
     global hard_7
     global soil_7
-    e = entity_7
+    c = wish_7
     if growing_7:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_7 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_7
+        if c:
+            wish_7 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_7 = c
+            hard_7 = c != GRASS
+            growing_7 = False
+            return False
+        if not remaining:
+            growing_7 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_7/hard_7 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_7 = None
+        e = entity_7
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2159,17 +2925,44 @@ def visit_8_tail():
     global growing_8
     global hard_8
     global soil_8
-    e = entity_8
+    c = wish_8
     if growing_8:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_8 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_8
+        if c:
+            wish_8 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_8 = c
+            hard_8 = c != GRASS
+            growing_8 = False
+            return False
+        if not remaining:
+            growing_8 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_8/hard_8 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_8 = None
+        e = entity_8
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2225,17 +3018,44 @@ def visit_9_tail():
     global growing_9
     global hard_9
     global soil_9
-    e = entity_9
+    c = wish_9
     if growing_9:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_9 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_9
+        if c:
+            wish_9 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_9 = c
+            hard_9 = c != GRASS
+            growing_9 = False
+            return False
+        if not remaining:
+            growing_9 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_9/hard_9 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_9 = None
+        e = entity_9
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2291,17 +3111,44 @@ def visit_10_tail():
     global growing_10
     global hard_10
     global soil_10
-    e = entity_10
+    c = wish_10
     if growing_10:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_10 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_10
+        if c:
+            wish_10 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_10 = c
+            hard_10 = c != GRASS
+            growing_10 = False
+            return False
+        if not remaining:
+            growing_10 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_10/hard_10 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_10 = None
+        e = entity_10
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2357,17 +3204,44 @@ def visit_11_tail():
     global growing_11
     global hard_11
     global soil_11
-    e = entity_11
+    c = wish_11
     if growing_11:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_11 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_11
+        if c:
+            wish_11 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_11 = c
+            hard_11 = c != GRASS
+            growing_11 = False
+            return False
+        if not remaining:
+            growing_11 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_11/hard_11 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_11 = None
+        e = entity_11
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2423,17 +3297,44 @@ def visit_12_tail():
     global growing_12
     global hard_12
     global soil_12
-    e = entity_12
+    c = wish_12
     if growing_12:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_12 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_12
+        if c:
+            wish_12 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_12 = c
+            hard_12 = c != GRASS
+            growing_12 = False
+            return False
+        if not remaining:
+            growing_12 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_12/hard_12 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_12 = None
+        e = entity_12
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2489,17 +3390,44 @@ def visit_13_tail():
     global growing_13
     global hard_13
     global soil_13
-    e = entity_13
+    c = wish_13
     if growing_13:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_13 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_13
+        if c:
+            wish_13 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_13 = c
+            hard_13 = c != GRASS
+            growing_13 = False
+            return False
+        if not remaining:
+            growing_13 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_13/hard_13 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_13 = None
+        e = entity_13
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2555,17 +3483,44 @@ def visit_14_tail():
     global growing_14
     global hard_14
     global soil_14
-    e = entity_14
+    c = wish_14
     if growing_14:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_14 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_14
+        if c:
+            wish_14 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_14 = c
+            hard_14 = c != GRASS
+            growing_14 = False
+            return False
+        if not remaining:
+            growing_14 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_14/hard_14 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_14 = None
+        e = entity_14
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2621,17 +3576,44 @@ def visit_15_tail():
     global growing_15
     global hard_15
     global soil_15
-    e = entity_15
+    c = wish_15
     if growing_15:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_15 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_15
+        if c:
+            wish_15 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_15 = c
+            hard_15 = c != GRASS
+            growing_15 = False
+            return False
+        if not remaining:
+            growing_15 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_15/hard_15 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_15 = None
+        e = entity_15
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2687,17 +3669,44 @@ def visit_16_tail():
     global growing_16
     global hard_16
     global soil_16
-    e = entity_16
+    c = wish_16
     if growing_16:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_16 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_16
+        if c:
+            wish_16 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_16 = c
+            hard_16 = c != GRASS
+            growing_16 = False
+            return False
+        if not remaining:
+            growing_16 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_16/hard_16 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_16 = None
+        e = entity_16
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2753,17 +3762,44 @@ def visit_17_tail():
     global growing_17
     global hard_17
     global soil_17
-    e = entity_17
+    c = wish_17
     if growing_17:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_17 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_17
+        if c:
+            wish_17 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_17 = c
+            hard_17 = c != GRASS
+            growing_17 = False
+            return False
+        if not remaining:
+            growing_17 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_17/hard_17 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_17 = None
+        e = entity_17
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2819,17 +3855,44 @@ def visit_18_tail():
     global growing_18
     global hard_18
     global soil_18
-    e = entity_18
+    c = wish_18
     if growing_18:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_18 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_18
+        if c:
+            wish_18 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_18 = c
+            hard_18 = c != GRASS
+            growing_18 = False
+            return False
+        if not remaining:
+            growing_18 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_18/hard_18 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_18 = None
+        e = entity_18
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2885,17 +3948,44 @@ def visit_19_tail():
     global growing_19
     global hard_19
     global soil_19
-    e = entity_19
+    c = wish_19
     if growing_19:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_19 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_19
+        if c:
+            wish_19 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_19 = c
+            hard_19 = c != GRASS
+            growing_19 = False
+            return False
+        if not remaining:
+            growing_19 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_19/hard_19 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_19 = None
+        e = entity_19
         if e != c:
             woody = c != GRASS
             if woody:
@@ -2951,17 +4041,44 @@ def visit_20_tail():
     global growing_20
     global hard_20
     global soil_20
-    e = entity_20
+    c = wish_20
     if growing_20:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_20 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_20
+        if c:
+            wish_20 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_20 = c
+            hard_20 = c != GRASS
+            growing_20 = False
+            return False
+        if not remaining:
+            growing_20 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_20/hard_20 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_20 = None
+        e = entity_20
         if e != c:
             woody = c != GRASS
             if woody:
@@ -3017,17 +4134,44 @@ def visit_21_tail():
     global growing_21
     global hard_21
     global soil_21
-    e = entity_21
+    c = wish_21
     if growing_21:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_21 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_21
+        if c:
+            wish_21 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_21 = c
+            hard_21 = c != GRASS
+            growing_21 = False
+            return False
+        if not remaining:
+            growing_21 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_21/hard_21 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_21 = None
+        e = entity_21
         if e != c:
             woody = c != GRASS
             if woody:
@@ -3083,17 +4227,44 @@ def visit_22_tail():
     global growing_22
     global hard_22
     global soil_22
-    e = entity_22
+    c = wish_22
     if growing_22:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_22 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_22
+        if c:
+            wish_22 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_22 = c
+            hard_22 = c != GRASS
+            growing_22 = False
+            return False
+        if not remaining:
+            growing_22 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_22/hard_22 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_22 = None
+        e = entity_22
         if e != c:
             woody = c != GRASS
             if woody:
@@ -3149,17 +4320,44 @@ def visit_23_tail():
     global growing_23
     global hard_23
     global soil_23
-    e = entity_23
+    c = wish_23
     if growing_23:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_23 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_23
+        if c:
+            wish_23 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_23 = c
+            hard_23 = c != GRASS
+            growing_23 = False
+            return False
+        if not remaining:
+            growing_23 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_23/hard_23 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_23 = None
+        e = entity_23
         if e != c:
             woody = c != GRASS
             if woody:
@@ -3215,17 +4413,44 @@ def visit_24_tail():
     global growing_24
     global hard_24
     global soil_24
-    e = entity_24
+    c = wish_24
     if growing_24:
         while not can_harvest():
-            pass
+            continue
         harvest()  # 生产收割
-        growing_24 = False
         if not remaining and num_items(Items.Carrot) >= 100000000:
             return True
-    c = wish_24
+        if c:
+            wish_24 = None
+            plant(c)  # 产后直种支撑（已知土且无硬支撑）
+            entity_24 = c
+            hard_24 = c != GRASS
+            growing_24 = False
+            return False
+        if not remaining:
+            growing_24 = False
+            return False
+        water = get_water()
+        if water < 0.52:
+            stock = num_items(Items.Water)
+            if stock >= 4 and water < 0.25:
+                use_item(Items.Water, 4)
+            elif stock >= 3 and water < 0.5:
+                use_item(Items.Water, 3)
+            elif stock >= 2:
+                use_item(Items.Water, 2)
+            elif stock:
+                use_item(Items.Water, 1)
+        plant(Entities.Carrot)  # 连续生产（跳过已知 soil_24/hard_24 检查）
+        while REJECT_WISH[get_companion()]():
+            harvest()  # 重抽
+            plant(Entities.Carrot)  # 重抽
+        if remaining > 0:
+            remaining -= 1
+        return False
     if c:
         wish_24 = None
+        e = entity_24
         if e != c:
             woody = c != GRASS
             if woody:

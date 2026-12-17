@@ -43,6 +43,8 @@ def visit_sources(cells, template, tail):
     fields = ['entity', 'wish']
     replacements = {
         '        #@check_goal\n': '',
+        '        #@check_remaining_cont\n': '',
+        '        #@count_plant_cont\n': '',
         '    #@check_remaining\n': '',
         '    #@count_plant\n': '',
         '#@return': 'return',
@@ -52,6 +54,8 @@ def visit_sources(cells, template, tail):
         fields.append('remaining')
         replacements.update({
             '        #@check_goal\n': '        if not remaining and num_items(Items.Carrot) >= 100000000:\n            return True\n',
+            '        #@check_remaining_cont\n': '        if not remaining:\n            growing = False\n            return False\n',
+            '        #@count_plant_cont\n': '        if remaining > 0:\n            remaining -= 1\n',
             '    #@check_remaining\n': '    if not remaining:\n        return False\n',
             '    #@count_plant\n': '    if remaining > 0:\n        remaining -= 1\n',
             '#@return': 'return False',
