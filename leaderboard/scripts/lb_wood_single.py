@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：4:04.049（2026-12-07 实机官方完整 30 轮均值 #5，请求 589；本地原版游戏随机 30/30 轮 4:04.632，自适应 95% CI ±1.539 秒）。
+# 完整轮时间：4:03.578（原版 C# 游戏随机，40 轮，SE 0.350s，24 种子配对 -1.080s 23/24 胜，2026-12-17）。
 # 生成自：leaderboard/research/lb_wood_single/wood_single_gen.py + leaderboard/research/lb_wood_single/lb_wood_single.py
 # 生成配置：leaderboard/research/lb_wood_single/lb_wood_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -208,8 +208,475 @@ def lb_wood_single():
     c_wood = cost[Items.Wood]
     lap = 0
     finish_sweep = False
+    while num_items(Items.Wood) < 481649920:
+        if not (lap % 9):
+            wet_due_0 = True
+            wet_due_8 = True
+            wet_due_17 = True
+            wet_due_25 = True
+            wet_due_34 = True
+            wet_due_42 = True
+            wet_due_51 = True
+            wet_due_59 = True
+            wet_due_2 = True
+            wet_due_10 = True
+            wet_due_19 = True
+            wet_due_27 = True
+            wet_due_36 = True
+            wet_due_44 = True
+            wet_due_53 = True
+            wet_due_61 = True
+            wet_due_4 = True
+            wet_due_12 = True
+            wet_due_21 = True
+            wet_due_29 = True
+            wet_due_38 = True
+            wet_due_46 = True
+            wet_due_55 = True
+            wet_due_63 = True
+            wet_due_6 = True
+            wet_due_14 = True
+            wet_due_23 = True
+            wet_due_31 = True
+            wet_due_32 = True
+            wet_due_40 = True
+            wet_due_49 = True
+            wet_due_57 = True
+        lap += 1
+        visit_fast_0()
+        move(East)
+        visit_fast_8()
+        if dirty_9:
+            move(North)
+            visit_9()
+            if dirty_16:
+                move(South)
+                move(East)
+                visit_16()
+                move(North)
+            else:
+                wish_16 = 0
+                blocked_16_1 = False
+                blocked_16_2 = False
+                blocked_16_3 = False
+                dirty_16 = False
+                move(East)
+        else:
+            wish_9 = 0
+            blocked_9_1 = False
+            blocked_9_2 = False
+            blocked_9_3 = False
+            dirty_9 = False
+            move(East)
+            visit_16()
+            move(North)
+        visit_fast_17()
+        move(East)
+        visit_fast_25()
+        if dirty_26:
+            move(North)
+            visit_26()
+            if dirty_33:
+                move(South)
+                move(East)
+                visit_33()
+                move(North)
+            else:
+                wish_33 = 0
+                blocked_33_1 = False
+                blocked_33_2 = False
+                blocked_33_3 = False
+                dirty_33 = False
+                move(East)
+        else:
+            wish_26 = 0
+            blocked_26_1 = False
+            blocked_26_2 = False
+            blocked_26_3 = False
+            dirty_26 = False
+            move(East)
+            visit_33()
+            move(North)
+        visit_fast_34()
+        move(East)
+        visit_fast_42()
+        if dirty_43:
+            move(North)
+            visit_43()
+            if dirty_50:
+                move(South)
+                move(East)
+                visit_50()
+                move(North)
+            else:
+                wish_50 = 0
+                blocked_50_1 = False
+                blocked_50_2 = False
+                blocked_50_3 = False
+                dirty_50 = False
+                move(East)
+        else:
+            wish_43 = 0
+            blocked_43_1 = False
+            blocked_43_2 = False
+            blocked_43_3 = False
+            dirty_43 = False
+            move(East)
+            visit_50()
+            move(North)
+        visit_fast_51()
+        move(East)
+        visit_fast_59()
+        if dirty_3:
+            move(East)
+            visit_3()
+            if dirty_58:
+                move(West)
+                move(South)
+                visit_58()
+                move(East)
+            else:
+                wish_58 = 0
+                blocked_58_1 = False
+                blocked_58_2 = False
+                blocked_58_3 = False
+                dirty_58 = False
+                move(South)
+        else:
+            wish_3 = 0
+            blocked_3_1 = False
+            blocked_3_2 = False
+            blocked_3_3 = False
+            dirty_3 = False
+            move(South)
+            visit_58()
+            move(East)
+        visit_fast_2()
+        move(East)
+        visit_fast_10()
+        if dirty_11:
+            move(North)
+            visit_11()
+            if dirty_18:
+                move(South)
+                move(East)
+                visit_18()
+                move(North)
+            else:
+                wish_18 = 0
+                blocked_18_1 = False
+                blocked_18_2 = False
+                blocked_18_3 = False
+                dirty_18 = False
+                move(East)
+        else:
+            wish_11 = 0
+            blocked_11_1 = False
+            blocked_11_2 = False
+            blocked_11_3 = False
+            dirty_11 = False
+            move(East)
+            visit_18()
+            move(North)
+        visit_fast_19()
+        move(East)
+        visit_fast_27()
+        if dirty_28:
+            move(North)
+            visit_28()
+            if dirty_35:
+                move(South)
+                move(East)
+                visit_35()
+                move(North)
+            else:
+                wish_35 = 0
+                blocked_35_1 = False
+                blocked_35_2 = False
+                blocked_35_3 = False
+                dirty_35 = False
+                move(East)
+        else:
+            wish_28 = 0
+            blocked_28_1 = False
+            blocked_28_2 = False
+            blocked_28_3 = False
+            dirty_28 = False
+            move(East)
+            visit_35()
+            move(North)
+        visit_fast_36()
+        move(East)
+        visit_fast_44()
+        if dirty_45:
+            move(North)
+            visit_45()
+            if dirty_52:
+                move(South)
+                move(East)
+                visit_52()
+                move(North)
+            else:
+                wish_52 = 0
+                blocked_52_1 = False
+                blocked_52_2 = False
+                blocked_52_3 = False
+                dirty_52 = False
+                move(East)
+        else:
+            wish_45 = 0
+            blocked_45_1 = False
+            blocked_45_2 = False
+            blocked_45_3 = False
+            dirty_45 = False
+            move(East)
+            visit_52()
+            move(North)
+        visit_fast_53()
+        move(East)
+        visit_fast_61()
+        if dirty_5:
+            move(East)
+            visit_5()
+            if dirty_60:
+                move(West)
+                move(South)
+                visit_60()
+                move(East)
+            else:
+                wish_60 = 0
+                blocked_60_1 = False
+                blocked_60_2 = False
+                blocked_60_3 = False
+                dirty_60 = False
+                move(South)
+        else:
+            wish_5 = 0
+            blocked_5_1 = False
+            blocked_5_2 = False
+            blocked_5_3 = False
+            dirty_5 = False
+            move(South)
+            visit_60()
+            move(East)
+        visit_fast_4()
+        move(East)
+        visit_fast_12()
+        if dirty_13:
+            move(North)
+            visit_13()
+            if dirty_20:
+                move(South)
+                move(East)
+                visit_20()
+                move(North)
+            else:
+                wish_20 = 0
+                blocked_20_1 = False
+                blocked_20_2 = False
+                blocked_20_3 = False
+                dirty_20 = False
+                move(East)
+        else:
+            wish_13 = 0
+            blocked_13_1 = False
+            blocked_13_2 = False
+            blocked_13_3 = False
+            dirty_13 = False
+            move(East)
+            visit_20()
+            move(North)
+        visit_fast_21()
+        move(East)
+        visit_fast_29()
+        if dirty_30:
+            move(North)
+            visit_30()
+            if dirty_37:
+                move(South)
+                move(East)
+                visit_37()
+                move(North)
+            else:
+                wish_37 = 0
+                blocked_37_1 = False
+                blocked_37_2 = False
+                blocked_37_3 = False
+                dirty_37 = False
+                move(East)
+        else:
+            wish_30 = 0
+            blocked_30_1 = False
+            blocked_30_2 = False
+            blocked_30_3 = False
+            dirty_30 = False
+            move(East)
+            visit_37()
+            move(North)
+        visit_fast_38()
+        move(East)
+        visit_fast_46()
+        if dirty_47:
+            move(North)
+            visit_47()
+            if dirty_54:
+                move(South)
+                move(East)
+                visit_54()
+                move(North)
+            else:
+                wish_54 = 0
+                blocked_54_1 = False
+                blocked_54_2 = False
+                blocked_54_3 = False
+                dirty_54 = False
+                move(East)
+        else:
+            wish_47 = 0
+            blocked_47_1 = False
+            blocked_47_2 = False
+            blocked_47_3 = False
+            dirty_47 = False
+            move(East)
+            visit_54()
+            move(North)
+        visit_fast_55()
+        move(East)
+        visit_fast_63()
+        if dirty_7:
+            move(East)
+            visit_7()
+            if dirty_62:
+                move(West)
+                move(South)
+                visit_62()
+                move(East)
+            else:
+                wish_62 = 0
+                blocked_62_1 = False
+                blocked_62_2 = False
+                blocked_62_3 = False
+                dirty_62 = False
+                move(South)
+        else:
+            wish_7 = 0
+            blocked_7_1 = False
+            blocked_7_2 = False
+            blocked_7_3 = False
+            dirty_7 = False
+            move(South)
+            visit_62()
+            move(East)
+        visit_fast_6()
+        move(East)
+        visit_fast_14()
+        if dirty_15:
+            move(North)
+            visit_15()
+            if dirty_22:
+                move(South)
+                move(East)
+                visit_22()
+                move(North)
+            else:
+                wish_22 = 0
+                blocked_22_1 = False
+                blocked_22_2 = False
+                blocked_22_3 = False
+                dirty_22 = False
+                move(East)
+        else:
+            wish_15 = 0
+            blocked_15_1 = False
+            blocked_15_2 = False
+            blocked_15_3 = False
+            dirty_15 = False
+            move(East)
+            visit_22()
+            move(North)
+        visit_fast_23()
+        move(East)
+        visit_fast_31()
+        if dirty_24:
+            move(North)
+            visit_24()
+            if dirty_39:
+                move(South)
+                move(East)
+                visit_39()
+                move(North)
+            else:
+                wish_39 = 0
+                blocked_39_1 = False
+                blocked_39_2 = False
+                blocked_39_3 = False
+                dirty_39 = False
+                move(East)
+        else:
+            wish_24 = 0
+            blocked_24_1 = False
+            blocked_24_2 = False
+            blocked_24_3 = False
+            dirty_24 = False
+            move(East)
+            visit_39()
+            move(North)
+        visit_fast_32()
+        move(East)
+        visit_fast_40()
+        if dirty_41:
+            move(North)
+            visit_41()
+            if dirty_48:
+                move(South)
+                move(East)
+                visit_48()
+                move(North)
+            else:
+                wish_48 = 0
+                blocked_48_1 = False
+                blocked_48_2 = False
+                blocked_48_3 = False
+                dirty_48 = False
+                move(East)
+        else:
+            wish_41 = 0
+            blocked_41_1 = False
+            blocked_41_2 = False
+            blocked_41_3 = False
+            dirty_41 = False
+            move(East)
+            visit_48()
+            move(North)
+        visit_fast_49()
+        move(East)
+        visit_fast_57()
+        if dirty_1:
+            move(East)
+            visit_1()
+            if dirty_56:
+                move(West)
+                move(South)
+                visit_56()
+                move(East)
+            else:
+                wish_56 = 0
+                blocked_56_1 = False
+                blocked_56_2 = False
+                blocked_56_3 = False
+                dirty_56 = False
+                move(South)
+        else:
+            wish_1 = 0
+            blocked_1_1 = False
+            blocked_1_2 = False
+            blocked_1_3 = False
+            dirty_1 = False
+            move(South)
+            visit_56()
+            move(East)
     while True:
-        if lap % 9 == 0:
+        if not (lap % 9):
             wet_due_0 = True
             wet_due_8 = True
             wet_due_17 = True
@@ -789,8 +1256,55 @@ def plan_finish():
 
 def soak():
     while num_items(Items.Water) < 4:
-        pass
+        continue
     use_item(Items.Water, 4)
+
+
+def visit_fast_0():
+    global entity_0
+    global wish_0
+    global blocked_0_1
+    global blocked_0_2
+    global growing_0
+    global wet_due_0
+    c = wish_0
+    e = entity_0
+    if growing_0:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_0 = 0
+        blocked_0_1 = False
+        blocked_0_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_0 = c
+        growing_0 = False
+        return
+    if wet_due_0:
+        soak()
+        wet_due_0 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_0 = 1
+    growing_0 = True
 
 
 def visit_0():
@@ -807,7 +1321,7 @@ def visit_0():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -888,6 +1402,53 @@ def visit_1():
         entity_1 = c
 
 
+def visit_fast_2():
+    global entity_2
+    global wish_2
+    global blocked_2_1
+    global blocked_2_2
+    global growing_2
+    global wet_due_2
+    c = wish_2
+    e = entity_2
+    if growing_2:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_2 = 0
+        blocked_2_1 = False
+        blocked_2_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_2 = c
+        growing_2 = False
+        return
+    if wet_due_2:
+        soak()
+        wet_due_2 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_2 = 1
+    growing_2 = True
+
+
 def visit_2():
     global entity_2
     global wish_2
@@ -902,7 +1463,7 @@ def visit_2():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -983,6 +1544,53 @@ def visit_3():
         entity_3 = c
 
 
+def visit_fast_4():
+    global entity_4
+    global wish_4
+    global blocked_4_1
+    global blocked_4_2
+    global growing_4
+    global wet_due_4
+    c = wish_4
+    e = entity_4
+    if growing_4:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_4 = 0
+        blocked_4_1 = False
+        blocked_4_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_4 = c
+        growing_4 = False
+        return
+    if wet_due_4:
+        soak()
+        wet_due_4 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_4 = 1
+    growing_4 = True
+
+
 def visit_4():
     global entity_4
     global wish_4
@@ -997,7 +1605,7 @@ def visit_4():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1078,6 +1686,53 @@ def visit_5():
         entity_5 = c
 
 
+def visit_fast_6():
+    global entity_6
+    global wish_6
+    global blocked_6_1
+    global blocked_6_2
+    global growing_6
+    global wet_due_6
+    c = wish_6
+    e = entity_6
+    if growing_6:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_6 = 0
+        blocked_6_1 = False
+        blocked_6_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_6 = c
+        growing_6 = False
+        return
+    if wet_due_6:
+        soak()
+        wet_due_6 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_6 = 1
+    growing_6 = True
+
+
 def visit_6():
     global entity_6
     global wish_6
@@ -1092,7 +1747,7 @@ def visit_6():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1173,6 +1828,53 @@ def visit_7():
         entity_7 = c
 
 
+def visit_fast_8():
+    global entity_8
+    global wish_8
+    global blocked_8_1
+    global blocked_8_2
+    global growing_8
+    global wet_due_8
+    c = wish_8
+    e = entity_8
+    if growing_8:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_8 = 0
+        blocked_8_1 = False
+        blocked_8_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_8 = c
+        growing_8 = False
+        return
+    if wet_due_8:
+        soak()
+        wet_due_8 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_8 = 1
+    growing_8 = True
+
+
 def visit_8():
     global entity_8
     global wish_8
@@ -1187,7 +1889,7 @@ def visit_8():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1268,6 +1970,53 @@ def visit_9():
         entity_9 = c
 
 
+def visit_fast_10():
+    global entity_10
+    global wish_10
+    global blocked_10_1
+    global blocked_10_2
+    global growing_10
+    global wet_due_10
+    c = wish_10
+    e = entity_10
+    if growing_10:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_10 = 0
+        blocked_10_1 = False
+        blocked_10_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_10 = c
+        growing_10 = False
+        return
+    if wet_due_10:
+        soak()
+        wet_due_10 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_10 = 1
+    growing_10 = True
+
+
 def visit_10():
     global entity_10
     global wish_10
@@ -1282,7 +2031,7 @@ def visit_10():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1363,6 +2112,53 @@ def visit_11():
         entity_11 = c
 
 
+def visit_fast_12():
+    global entity_12
+    global wish_12
+    global blocked_12_1
+    global blocked_12_2
+    global growing_12
+    global wet_due_12
+    c = wish_12
+    e = entity_12
+    if growing_12:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_12 = 0
+        blocked_12_1 = False
+        blocked_12_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_12 = c
+        growing_12 = False
+        return
+    if wet_due_12:
+        soak()
+        wet_due_12 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_12 = 1
+    growing_12 = True
+
+
 def visit_12():
     global entity_12
     global wish_12
@@ -1377,7 +2173,7 @@ def visit_12():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1458,6 +2254,53 @@ def visit_13():
         entity_13 = c
 
 
+def visit_fast_14():
+    global entity_14
+    global wish_14
+    global blocked_14_1
+    global blocked_14_2
+    global growing_14
+    global wet_due_14
+    c = wish_14
+    e = entity_14
+    if growing_14:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_14 = 0
+        blocked_14_1 = False
+        blocked_14_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_14 = c
+        growing_14 = False
+        return
+    if wet_due_14:
+        soak()
+        wet_due_14 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_14 = 1
+    growing_14 = True
+
+
 def visit_14():
     global entity_14
     global wish_14
@@ -1472,7 +2315,7 @@ def visit_14():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1594,6 +2437,53 @@ def visit_16():
         entity_16 = c
 
 
+def visit_fast_17():
+    global entity_17
+    global wish_17
+    global blocked_17_1
+    global blocked_17_2
+    global growing_17
+    global wet_due_17
+    c = wish_17
+    e = entity_17
+    if growing_17:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_17 = 0
+        blocked_17_1 = False
+        blocked_17_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_17 = c
+        growing_17 = False
+        return
+    if wet_due_17:
+        soak()
+        wet_due_17 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_17 = 1
+    growing_17 = True
+
+
 def visit_17():
     global entity_17
     global wish_17
@@ -1608,7 +2498,7 @@ def visit_17():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1689,6 +2579,53 @@ def visit_18():
         entity_18 = c
 
 
+def visit_fast_19():
+    global entity_19
+    global wish_19
+    global blocked_19_1
+    global blocked_19_2
+    global growing_19
+    global wet_due_19
+    c = wish_19
+    e = entity_19
+    if growing_19:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_19 = 0
+        blocked_19_1 = False
+        blocked_19_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_19 = c
+        growing_19 = False
+        return
+    if wet_due_19:
+        soak()
+        wet_due_19 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_19 = 1
+    growing_19 = True
+
+
 def visit_19():
     global entity_19
     global wish_19
@@ -1703,7 +2640,7 @@ def visit_19():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1784,6 +2721,53 @@ def visit_20():
         entity_20 = c
 
 
+def visit_fast_21():
+    global entity_21
+    global wish_21
+    global blocked_21_1
+    global blocked_21_2
+    global growing_21
+    global wet_due_21
+    c = wish_21
+    e = entity_21
+    if growing_21:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_21 = 0
+        blocked_21_1 = False
+        blocked_21_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_21 = c
+        growing_21 = False
+        return
+    if wet_due_21:
+        soak()
+        wet_due_21 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_21 = 1
+    growing_21 = True
+
+
 def visit_21():
     global entity_21
     global wish_21
@@ -1798,7 +2782,7 @@ def visit_21():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1879,6 +2863,53 @@ def visit_22():
         entity_22 = c
 
 
+def visit_fast_23():
+    global entity_23
+    global wish_23
+    global blocked_23_1
+    global blocked_23_2
+    global growing_23
+    global wet_due_23
+    c = wish_23
+    e = entity_23
+    if growing_23:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_23 = 0
+        blocked_23_1 = False
+        blocked_23_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_23 = c
+        growing_23 = False
+        return
+    if wet_due_23:
+        soak()
+        wet_due_23 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_23 = 1
+    growing_23 = True
+
+
 def visit_23():
     global entity_23
     global wish_23
@@ -1893,7 +2924,7 @@ def visit_23():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -1974,6 +3005,53 @@ def visit_24():
         entity_24 = c
 
 
+def visit_fast_25():
+    global entity_25
+    global wish_25
+    global blocked_25_1
+    global blocked_25_2
+    global growing_25
+    global wet_due_25
+    c = wish_25
+    e = entity_25
+    if growing_25:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_25 = 0
+        blocked_25_1 = False
+        blocked_25_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_25 = c
+        growing_25 = False
+        return
+    if wet_due_25:
+        soak()
+        wet_due_25 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_25 = 1
+    growing_25 = True
+
+
 def visit_25():
     global entity_25
     global wish_25
@@ -1988,7 +3066,7 @@ def visit_25():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2069,6 +3147,53 @@ def visit_26():
         entity_26 = c
 
 
+def visit_fast_27():
+    global entity_27
+    global wish_27
+    global blocked_27_1
+    global blocked_27_2
+    global growing_27
+    global wet_due_27
+    c = wish_27
+    e = entity_27
+    if growing_27:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_27 = 0
+        blocked_27_1 = False
+        blocked_27_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_27 = c
+        growing_27 = False
+        return
+    if wet_due_27:
+        soak()
+        wet_due_27 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_27 = 1
+    growing_27 = True
+
+
 def visit_27():
     global entity_27
     global wish_27
@@ -2083,7 +3208,7 @@ def visit_27():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2164,6 +3289,53 @@ def visit_28():
         entity_28 = c
 
 
+def visit_fast_29():
+    global entity_29
+    global wish_29
+    global blocked_29_1
+    global blocked_29_2
+    global growing_29
+    global wet_due_29
+    c = wish_29
+    e = entity_29
+    if growing_29:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_29 = 0
+        blocked_29_1 = False
+        blocked_29_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_29 = c
+        growing_29 = False
+        return
+    if wet_due_29:
+        soak()
+        wet_due_29 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_29 = 1
+    growing_29 = True
+
+
 def visit_29():
     global entity_29
     global wish_29
@@ -2178,7 +3350,7 @@ def visit_29():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2259,6 +3431,53 @@ def visit_30():
         entity_30 = c
 
 
+def visit_fast_31():
+    global entity_31
+    global wish_31
+    global blocked_31_1
+    global blocked_31_2
+    global growing_31
+    global wet_due_31
+    c = wish_31
+    e = entity_31
+    if growing_31:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_31 = 0
+        blocked_31_1 = False
+        blocked_31_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_31 = c
+        growing_31 = False
+        return
+    if wet_due_31:
+        soak()
+        wet_due_31 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_31 = 1
+    growing_31 = True
+
+
 def visit_31():
     global entity_31
     global wish_31
@@ -2273,7 +3492,7 @@ def visit_31():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2313,6 +3532,53 @@ def visit_31():
     return False
 
 
+def visit_fast_32():
+    global entity_32
+    global wish_32
+    global blocked_32_1
+    global blocked_32_2
+    global growing_32
+    global wet_due_32
+    c = wish_32
+    e = entity_32
+    if growing_32:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_32 = 0
+        blocked_32_1 = False
+        blocked_32_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_32 = c
+        growing_32 = False
+        return
+    if wet_due_32:
+        soak()
+        wet_due_32 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_32 = 1
+    growing_32 = True
+
+
 def visit_32():
     global entity_32
     global wish_32
@@ -2327,7 +3593,7 @@ def visit_32():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2408,6 +3674,53 @@ def visit_33():
         entity_33 = c
 
 
+def visit_fast_34():
+    global entity_34
+    global wish_34
+    global blocked_34_1
+    global blocked_34_2
+    global growing_34
+    global wet_due_34
+    c = wish_34
+    e = entity_34
+    if growing_34:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_34 = 0
+        blocked_34_1 = False
+        blocked_34_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_34 = c
+        growing_34 = False
+        return
+    if wet_due_34:
+        soak()
+        wet_due_34 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_34 = 1
+    growing_34 = True
+
+
 def visit_34():
     global entity_34
     global wish_34
@@ -2422,7 +3735,7 @@ def visit_34():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2503,6 +3816,53 @@ def visit_35():
         entity_35 = c
 
 
+def visit_fast_36():
+    global entity_36
+    global wish_36
+    global blocked_36_1
+    global blocked_36_2
+    global growing_36
+    global wet_due_36
+    c = wish_36
+    e = entity_36
+    if growing_36:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_36 = 0
+        blocked_36_1 = False
+        blocked_36_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_36 = c
+        growing_36 = False
+        return
+    if wet_due_36:
+        soak()
+        wet_due_36 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_36 = 1
+    growing_36 = True
+
+
 def visit_36():
     global entity_36
     global wish_36
@@ -2517,7 +3877,7 @@ def visit_36():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2598,6 +3958,53 @@ def visit_37():
         entity_37 = c
 
 
+def visit_fast_38():
+    global entity_38
+    global wish_38
+    global blocked_38_1
+    global blocked_38_2
+    global growing_38
+    global wet_due_38
+    c = wish_38
+    e = entity_38
+    if growing_38:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_38 = 0
+        blocked_38_1 = False
+        blocked_38_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_38 = c
+        growing_38 = False
+        return
+    if wet_due_38:
+        soak()
+        wet_due_38 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_38 = 1
+    growing_38 = True
+
+
 def visit_38():
     global entity_38
     global wish_38
@@ -2612,7 +4019,7 @@ def visit_38():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2693,6 +4100,53 @@ def visit_39():
         entity_39 = c
 
 
+def visit_fast_40():
+    global entity_40
+    global wish_40
+    global blocked_40_1
+    global blocked_40_2
+    global growing_40
+    global wet_due_40
+    c = wish_40
+    e = entity_40
+    if growing_40:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_40 = 0
+        blocked_40_1 = False
+        blocked_40_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_40 = c
+        growing_40 = False
+        return
+    if wet_due_40:
+        soak()
+        wet_due_40 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_40 = 1
+    growing_40 = True
+
+
 def visit_40():
     global entity_40
     global wish_40
@@ -2707,7 +4161,7 @@ def visit_40():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2788,6 +4242,53 @@ def visit_41():
         entity_41 = c
 
 
+def visit_fast_42():
+    global entity_42
+    global wish_42
+    global blocked_42_1
+    global blocked_42_2
+    global growing_42
+    global wet_due_42
+    c = wish_42
+    e = entity_42
+    if growing_42:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_42 = 0
+        blocked_42_1 = False
+        blocked_42_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_42 = c
+        growing_42 = False
+        return
+    if wet_due_42:
+        soak()
+        wet_due_42 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_42 = 1
+    growing_42 = True
+
+
 def visit_42():
     global entity_42
     global wish_42
@@ -2802,7 +4303,7 @@ def visit_42():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2883,6 +4384,53 @@ def visit_43():
         entity_43 = c
 
 
+def visit_fast_44():
+    global entity_44
+    global wish_44
+    global blocked_44_1
+    global blocked_44_2
+    global growing_44
+    global wet_due_44
+    c = wish_44
+    e = entity_44
+    if growing_44:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_44 = 0
+        blocked_44_1 = False
+        blocked_44_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_44 = c
+        growing_44 = False
+        return
+    if wet_due_44:
+        soak()
+        wet_due_44 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_44 = 1
+    growing_44 = True
+
+
 def visit_44():
     global entity_44
     global wish_44
@@ -2897,7 +4445,7 @@ def visit_44():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -2978,6 +4526,53 @@ def visit_45():
         entity_45 = c
 
 
+def visit_fast_46():
+    global entity_46
+    global wish_46
+    global blocked_46_1
+    global blocked_46_2
+    global growing_46
+    global wet_due_46
+    c = wish_46
+    e = entity_46
+    if growing_46:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_46 = 0
+        blocked_46_1 = False
+        blocked_46_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_46 = c
+        growing_46 = False
+        return
+    if wet_due_46:
+        soak()
+        wet_due_46 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_46 = 1
+    growing_46 = True
+
+
 def visit_46():
     global entity_46
     global wish_46
@@ -2992,7 +4587,7 @@ def visit_46():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -3114,6 +4709,53 @@ def visit_48():
         entity_48 = c
 
 
+def visit_fast_49():
+    global entity_49
+    global wish_49
+    global blocked_49_1
+    global blocked_49_2
+    global growing_49
+    global wet_due_49
+    c = wish_49
+    e = entity_49
+    if growing_49:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_49 = 0
+        blocked_49_1 = False
+        blocked_49_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_49 = c
+        growing_49 = False
+        return
+    if wet_due_49:
+        soak()
+        wet_due_49 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_49 = 1
+    growing_49 = True
+
+
 def visit_49():
     global entity_49
     global wish_49
@@ -3128,7 +4770,7 @@ def visit_49():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -3209,6 +4851,53 @@ def visit_50():
         entity_50 = c
 
 
+def visit_fast_51():
+    global entity_51
+    global wish_51
+    global blocked_51_1
+    global blocked_51_2
+    global growing_51
+    global wet_due_51
+    c = wish_51
+    e = entity_51
+    if growing_51:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_51 = 0
+        blocked_51_1 = False
+        blocked_51_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_51 = c
+        growing_51 = False
+        return
+    if wet_due_51:
+        soak()
+        wet_due_51 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_51 = 1
+    growing_51 = True
+
+
 def visit_51():
     global entity_51
     global wish_51
@@ -3223,7 +4912,7 @@ def visit_51():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -3304,6 +4993,53 @@ def visit_52():
         entity_52 = c
 
 
+def visit_fast_53():
+    global entity_53
+    global wish_53
+    global blocked_53_1
+    global blocked_53_2
+    global growing_53
+    global wet_due_53
+    c = wish_53
+    e = entity_53
+    if growing_53:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_53 = 0
+        blocked_53_1 = False
+        blocked_53_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_53 = c
+        growing_53 = False
+        return
+    if wet_due_53:
+        soak()
+        wet_due_53 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_53 = 1
+    growing_53 = True
+
+
 def visit_53():
     global entity_53
     global wish_53
@@ -3318,7 +5054,7 @@ def visit_53():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -3399,6 +5135,53 @@ def visit_54():
         entity_54 = c
 
 
+def visit_fast_55():
+    global entity_55
+    global wish_55
+    global blocked_55_1
+    global blocked_55_2
+    global growing_55
+    global wet_due_55
+    c = wish_55
+    e = entity_55
+    if growing_55:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_55 = 0
+        blocked_55_1 = False
+        blocked_55_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_55 = c
+        growing_55 = False
+        return
+    if wet_due_55:
+        soak()
+        wet_due_55 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_55 = 1
+    growing_55 = True
+
+
 def visit_55():
     global entity_55
     global wish_55
@@ -3413,7 +5196,7 @@ def visit_55():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -3494,6 +5277,53 @@ def visit_56():
         entity_56 = c
 
 
+def visit_fast_57():
+    global entity_57
+    global wish_57
+    global blocked_57_1
+    global blocked_57_2
+    global growing_57
+    global wet_due_57
+    c = wish_57
+    e = entity_57
+    if growing_57:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_57 = 0
+        blocked_57_1 = False
+        blocked_57_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_57 = c
+        growing_57 = False
+        return
+    if wet_due_57:
+        soak()
+        wet_due_57 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_57 = 1
+    growing_57 = True
+
+
 def visit_57():
     global entity_57
     global wish_57
@@ -3508,7 +5338,7 @@ def visit_57():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -3589,6 +5419,53 @@ def visit_58():
         entity_58 = c
 
 
+def visit_fast_59():
+    global entity_59
+    global wish_59
+    global blocked_59_1
+    global blocked_59_2
+    global growing_59
+    global wet_due_59
+    c = wish_59
+    e = entity_59
+    if growing_59:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_59 = 0
+        blocked_59_1 = False
+        blocked_59_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_59 = c
+        growing_59 = False
+        return
+    if wet_due_59:
+        soak()
+        wet_due_59 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_59 = 1
+    growing_59 = True
+
+
 def visit_59():
     global entity_59
     global wish_59
@@ -3603,7 +5480,7 @@ def visit_59():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -3684,6 +5561,53 @@ def visit_60():
         entity_60 = c
 
 
+def visit_fast_61():
+    global entity_61
+    global wish_61
+    global blocked_61_1
+    global blocked_61_2
+    global growing_61
+    global wet_due_61
+    c = wish_61
+    e = entity_61
+    if growing_61:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_61 = 0
+        blocked_61_1 = False
+        blocked_61_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_61 = c
+        growing_61 = False
+        return
+    if wet_due_61:
+        soak()
+        wet_due_61 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_61 = 1
+    growing_61 = True
+
+
 def visit_61():
     global entity_61
     global wish_61
@@ -3698,7 +5622,7 @@ def visit_61():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True
@@ -3779,6 +5703,53 @@ def visit_62():
         entity_62 = c
 
 
+def visit_fast_63():
+    global entity_63
+    global wish_63
+    global blocked_63_1
+    global blocked_63_2
+    global growing_63
+    global wet_due_63
+    c = wish_63
+    e = entity_63
+    if growing_63:
+        if not can_harvest():
+            if num_items(Items.Water) >= 4:
+                use_item(Items.Water, 4)
+            while not can_harvest():
+                continue
+        harvest()
+        e = 1
+    elif not c:
+        if e == 1:
+            if num_items(Items.Hay) < 4096 and can_harvest():
+                harvest()
+        elif e == 2:
+            harvest()
+            e = 1
+    if c:
+        wish_63 = 0
+        blocked_63_1 = False
+        blocked_63_2 = False
+        if c == 2:
+            if e != 2:
+                plant(Entities.Bush)
+        elif e == 2:
+            harvest()
+        entity_63 = c
+        growing_63 = False
+        return
+    if wet_due_63:
+        soak()
+        wet_due_63 = False
+    plant(Entities.Tree)
+    while REJECT_WISH[get_companion()]():
+        harvest()
+        plant(Entities.Tree)
+    entity_63 = 1
+    growing_63 = True
+
+
 def visit_63():
     global entity_63
     global wish_63
@@ -3793,7 +5764,7 @@ def visit_63():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
             while not can_harvest():
-                pass
+                continue
         harvest()
         if num_items(Items.Wood) >= 500000000:
             return True

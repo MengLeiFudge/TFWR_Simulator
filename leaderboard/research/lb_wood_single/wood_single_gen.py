@@ -58,18 +58,24 @@ def visit_core(cell):
     yield '    return'
 
 
-def route_sources(stations, east_first, refill_period, tail_start, tail_every):
-    yield f'if lap % {refill_period} == 0:'
+def route_sources(stations, east_first, refill_period, tail_start, tail_every, fast=False):
+    yield f'if not (lap % {refill_period}):'
     yield from (f'    wet_due_{cell} = True' for a, b, _, _, _ in stations for cell in (a, b))
     yield 'lap += 1'
-    yield 'plan_finish()'
+    if not fast:
+        yield 'plan_finish()'
     for i, (a, b, u, v, next_a) in enumerate(stations):
-        if i and i % tail_every == 0:
+        if not fast and i and i % tail_every == 0:
             yield f'if num_items(Items.Wood) >= {tail_start}:'
             yield '    plan_finish()'
-        yield from visit_core(a)
-        yield 'move(East)'
-        yield from visit_core(b)
+        if fast:
+            yield f'visit_fast_{a}()'
+            yield 'move(East)'
+            yield f'visit_fast_{b}()'
+        else:
+            yield from visit_core(a)
+            yield 'move(East)'
+            yield from visit_core(b)
         first, second = (v, u) if i in east_first else (u, v)
         # 同一过道的两个支撑都需改种时，返回右树再走另一侧。
         yield f'if dirty_{first}:'
@@ -104,14 +110,19 @@ def finish_sources(tail_start, reserve):
     yield f'    finish_sweep = wood + live * 409600 >= {500000000 + reserve}'
 
 
-def visit_source(cell, template):
+def visit_source(cell, template, fast=False):
     support = is_support(cell)
     names = [f'entity_{cell}', f'wish_{cell}', *restrictions(cell)]
     if support:
         names.extend([f'soil_{cell}', f'dirty_{cell}'])
     else:
         names.extend([f'growing_{cell}', f'wet_due_{cell}'])
-    body = template.replace(f'visit_{"support" if support else "core"}', f'visit_{cell}')
+    if support:
+        body = template.replace('visit_support', f'visit_{cell}')
+    elif fast:
+        body = template.replace('visit_core_fast', f'visit_fast_{cell}')
+    else:
+        body = template.replace('visit_core', f'visit_{cell}')
     body = CELL_FIELDS.sub(lambda match: f'{match[0]}_{cell}', body)
     body = body.replace('    #@visit_globals', '\n'.join(f'    global {name}' for name in names))
     indent = '    ' if support else '        '
@@ -176,8 +187,9 @@ def generate(params, template):
     if params['refill_period'] < 1 or params['tail_every_stations'] < 1:
         raise ValueError('轮灌周期和收尾检查间隔须为正整数')
     entry, sections = template.split('\n#@common\n')
-    shared, visits = sections.split('\n#@core\n')
-    core, support = visits.split('\n#@support\n')
+    shared, visits = sections.split('\n#@core_fast\n')
+    core_fast, rest = visits.split('\n#@core\n')
+    core, support = rest.split('\n#@support\n')
     declarations = []
     for cell in TILES:
         if is_support(cell):
@@ -186,10 +198,16 @@ def generate(params, template):
             declarations.append(f'wet_due_{cell}')
     entry = entry.replace('    #@entry_globals', '\n'.join(f'    global {name}' for name in declarations))
     tail_start = params['tail_start']
-    walk = route_sources(stations, east_first, params['refill_period'], tail_start, params['tail_every_stations'])
+    walk_fast = route_sources(stations, east_first, params['refill_period'], tail_start, params['tail_every_stations'], fast=True)
+    walk = route_sources(stations, east_first, params['refill_period'], tail_start, params['tail_every_stations'], fast=False)
+    entry = entry.replace('        pass  #@walk_fast', '\n'.join('        ' + line for line in walk_fast))
     entry = entry.replace('        pass  #@walk', '\n'.join('        ' + line for line in walk))
     lines = [entry.rstrip(), '', '', *finish_sources(tail_start, params['tail_reserve']), '', '', shared.rstrip(), '', '']
     for cell in TILES:
-        lines.extend((visit_source(cell, support if is_support(cell) else core).rstrip(), '', ''))
+        if is_support(cell):
+            lines.extend((visit_source(cell, support).rstrip(), '', ''))
+        else:
+            lines.extend((visit_source(cell, core_fast, fast=True).rstrip(), '', ''))
+            lines.extend((visit_source(cell, core, fast=False).rstrip(), '', ''))
     lines.extend((*wish_sources(stations), '', '', *state_sources(), '', '', 'if __name__ == "__main__":', '    lb_wood_single()', ''))
     return '\n'.join(lines)
