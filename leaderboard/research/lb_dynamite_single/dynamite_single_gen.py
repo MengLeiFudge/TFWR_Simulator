@@ -1004,7 +1004,7 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
                 lines.append(f"        md = {dname}")
                 lines.append(f"        nf = step_{nb}")
             elif is_very_last:
-                lines.append(f"        if not nf:")
+                lines.append(f"        if nf == None:")
                 lines.append(f"            move({dname})")
                 lines.append(f"            step_{nb}()")
                 lines.append(f"            return")
@@ -1028,7 +1028,7 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
             lines.append(f"    if sf{wnb}:")
             lines.append(f"        if ex{wnb}:")
             if is_last_w:
-                lines.append(f"            if not nf:")
+                lines.append(f"            if nf == None:")
                 lines.append(f"                move({wdname})")
                 lines.append(f"                step_{wnb}()")
                 lines.append(f"                return")
@@ -1042,7 +1042,7 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
                 lines.append(f"                bd = d")
                 lines.append(f"                md = {wdname}")
                 lines.append(f"                nf = step_{wnb}")
-        lines.append(f"    if nf:")
+        lines.append(f"    if nf != None:")
         lines.append(f"        move(md)")
         lines.append(f"        nf()")
         lines.append(f"        return")

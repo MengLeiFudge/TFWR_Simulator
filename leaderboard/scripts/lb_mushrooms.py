@@ -1451,6 +1451,13 @@ def sc_41(rz, mc):
 def get_sc_table():
     return (None, sc_0, sc_1, sc_2, sc_3, sc_4, sc_5, sc_6, sc_7, sc_8, sc_9, sc_10, sc_11, sc_12, sc_13, sc_14, sc_15, sc_16, sc_17, sc_18, sc_19, sc_20, sc_21, sc_22, sc_23, sc_24, sc_25, sc_26, sc_27, sc_28, sc_29, sc_30, sc_31, sc_32, sc_33, sc_34, sc_35, sc_36, sc_37, sc_38, sc_39, sc_40, sc_41)
 
+def fix_nc(a1, rz):
+    sc_t = get_sc_table()
+    if rz > 0:
+        sc_t[a1](9999, -3 - a1)
+    else:
+        sc_t[a1](0, -1)
+
 def fp(a1, b1, d):
     sc_t = get_sc_table()
     rz = get_pos_z() - BOT
@@ -10695,8 +10702,8 @@ def r1bf42_4():
                 return t
             if not fus:
                 fus = t
-    if c5 >= 0:
-        if z5 > 1:
+    if z5 > 1:
+        if z5 < 99:
             r = bf42_5()
             if r:
                 t = (6, East, r, gc_5, dcur_5, dcur_ae42_5)
@@ -10716,8 +10723,8 @@ def r1bf42_4():
 
 def r1bf42_5():
     fus = None
-    if c11 >= 0:
-        if z11 > 1:
+    if z11 > 1:
+        if z11 < 99:
             r = bf42_11()
             if r:
                 t = (12, North, r, gc_11, dcur_11, dcur_ae42_11)
@@ -10881,8 +10888,8 @@ def r1bf42_10():
                 return t
             if not fus:
                 fus = t
-    if c11 >= 0:
-        if z11 > 1:
+    if z11 > 1:
+        if z11 < 99:
             r = bf42_11()
             if r:
                 t = (12, East, r, gc_11, dcur_11, dcur_ae42_11)
@@ -10910,8 +10917,8 @@ def r1bf42_10():
 
 def r1bf42_11():
     fus = None
-    if c17 >= 0:
-        if z17 > 1:
+    if z17 > 1:
+        if z17 < 99:
             r = bf42_17()
             if r:
                 t = (18, North, r, gc_17, dcur_17, dcur_ae42_17)
@@ -10919,8 +10926,8 @@ def r1bf42_11():
                     return t
                 if not fus:
                     fus = t
-    if c5 >= 0:
-        if z5 > 1:
+    if z5 > 1:
+        if z5 < 99:
             r = bf42_5()
             if r:
                 t = (6, South, r, gc_5, dcur_5, dcur_ae42_5)
@@ -11084,8 +11091,8 @@ def r1bf42_16():
                 return t
             if not fus:
                 fus = t
-    if c17 >= 0:
-        if z17 > 1:
+    if z17 > 1:
+        if z17 < 99:
             r = bf42_17()
             if r:
                 t = (18, East, r, gc_17, dcur_17, dcur_ae42_17)
@@ -11113,8 +11120,8 @@ def r1bf42_16():
 
 def r1bf42_17():
     fus = None
-    if c23 >= 0:
-        if z23 > 1:
+    if z23 > 1:
+        if z23 < 99:
             r = bf42_23()
             if r:
                 t = (24, North, r, gc_23, dcur_23, dcur_ae42_23)
@@ -11122,8 +11129,8 @@ def r1bf42_17():
                     return t
                 if not fus:
                     fus = t
-    if c11 >= 0:
-        if z11 > 1:
+    if z11 > 1:
+        if z11 < 99:
             r = bf42_11()
             if r:
                 t = (12, South, r, gc_11, dcur_11, dcur_ae42_11)
@@ -11287,8 +11294,8 @@ def r1bf42_22():
                 return t
             if not fus:
                 fus = t
-    if c23 >= 0:
-        if z23 > 1:
+    if z23 > 1:
+        if z23 < 99:
             r = bf42_23()
             if r:
                 t = (24, East, r, gc_23, dcur_23, dcur_ae42_23)
@@ -11316,8 +11323,8 @@ def r1bf42_22():
 
 def r1bf42_23():
     fus = None
-    if c29 >= 0:
-        if z29 > 1:
+    if z29 > 1:
+        if z29 < 99:
             r = bf42_29()
             if r:
                 t = (30, North, r, gc_29, dcur_29, dcur_ae42_29)
@@ -11325,8 +11332,8 @@ def r1bf42_23():
                     return t
                 if not fus:
                     fus = t
-    if c17 >= 0:
-        if z17 > 1:
+    if z17 > 1:
+        if z17 < 99:
             r = bf42_17()
             if r:
                 t = (18, South, r, gc_17, dcur_17, dcur_ae42_17)
@@ -11346,8 +11353,8 @@ def r1bf42_23():
 
 def r1bf42_24():
     fus = None
-    if c30 >= 0:
-        if z30 > 1:
+    if z30 > 1:
+        if z30 < 99:
             r = bf42_30()
             if r:
                 t = (31, North, r, gc_30, dcur_30, dcur_ae42_30)
@@ -11375,8 +11382,8 @@ def r1bf42_24():
 
 def r1bf42_25():
     fus = None
-    if c31 >= 0:
-        if z31 > 1:
+    if z31 > 1:
+        if z31 < 99:
             r = bf42_31()
             if r:
                 t = (32, North, r, gc_31, dcur_31, dcur_ae42_31)
@@ -11412,8 +11419,8 @@ def r1bf42_25():
 
 def r1bf42_26():
     fus = None
-    if c32 >= 0:
-        if z32 > 1:
+    if z32 > 1:
+        if z32 < 99:
             r = bf42_32()
             if r:
                 t = (33, North, r, gc_32, dcur_32, dcur_ae42_32)
@@ -11449,8 +11456,8 @@ def r1bf42_26():
 
 def r1bf42_27():
     fus = None
-    if c33 >= 0:
-        if z33 > 1:
+    if z33 > 1:
+        if z33 < 99:
             r = bf42_33()
             if r:
                 t = (34, North, r, gc_33, dcur_33, dcur_ae42_33)
@@ -11486,8 +11493,8 @@ def r1bf42_27():
 
 def r1bf42_28():
     fus = None
-    if c34 >= 0:
-        if z34 > 1:
+    if z34 > 1:
+        if z34 < 99:
             r = bf42_34()
             if r:
                 t = (35, North, r, gc_34, dcur_34, dcur_ae42_34)
@@ -11495,8 +11502,8 @@ def r1bf42_28():
                     return t
                 if not fus:
                     fus = t
-    if c29 >= 0:
-        if z29 > 1:
+    if z29 > 1:
+        if z29 < 99:
             r = bf42_29()
             if r:
                 t = (30, East, r, gc_29, dcur_29, dcur_ae42_29)
@@ -11524,8 +11531,8 @@ def r1bf42_28():
 
 def r1bf42_29():
     fus = None
-    if c35 >= 0:
-        if z35 > 1:
+    if z35 > 1:
+        if z35 < 99:
             r = bf42_35()
             if r:
                 t = (36, North, r, gc_35, dcur_35, dcur_ae42_35)
@@ -11533,8 +11540,8 @@ def r1bf42_29():
                     return t
                 if not fus:
                     fus = t
-    if c23 >= 0:
-        if z23 > 1:
+    if z23 > 1:
+        if z23 < 99:
             r = bf42_23()
             if r:
                 t = (24, South, r, gc_23, dcur_23, dcur_ae42_23)
@@ -11554,8 +11561,8 @@ def r1bf42_29():
 
 def r1bf42_30():
     fus = None
-    if c36 >= 0:
-        if z36 > 1:
+    if z36 > 1:
+        if z36 < 99:
             r = bf42_36()
             if r:
                 t = (37, North, r, gc_36, dcur_36, dcur_ae42_36)
@@ -11563,8 +11570,8 @@ def r1bf42_30():
                     return t
                 if not fus:
                     fus = t
-    if c31 >= 0:
-        if z31 > 1:
+    if z31 > 1:
+        if z31 < 99:
             r = bf42_31()
             if r:
                 t = (32, East, r, gc_31, dcur_31, dcur_ae42_31)
@@ -11584,8 +11591,8 @@ def r1bf42_30():
 
 def r1bf42_31():
     fus = None
-    if c37 >= 0:
-        if z37 > 1:
+    if z37 > 1:
+        if z37 < 99:
             r = bf42_37()
             if r:
                 t = (38, North, r, gc_37, dcur_37, dcur_ae42_37)
@@ -11593,8 +11600,8 @@ def r1bf42_31():
                     return t
                 if not fus:
                     fus = t
-    if c32 >= 0:
-        if z32 > 1:
+    if z32 > 1:
+        if z32 < 99:
             r = bf42_32()
             if r:
                 t = (33, East, r, gc_32, dcur_32, dcur_ae42_32)
@@ -11610,8 +11617,8 @@ def r1bf42_31():
                 return t
             if not fus:
                 fus = t
-    if c30 >= 0:
-        if z30 > 1:
+    if z30 > 1:
+        if z30 < 99:
             r = bf42_30()
             if r:
                 t = (31, West, r, gc_30, dcur_30, dcur_ae42_30)
@@ -11623,8 +11630,8 @@ def r1bf42_31():
 
 def r1bf42_32():
     fus = None
-    if c38 >= 0:
-        if z38 > 1:
+    if z38 > 1:
+        if z38 < 99:
             r = bf42_38()
             if r:
                 t = (39, North, r, gc_38, dcur_38, dcur_ae42_38)
@@ -11632,8 +11639,8 @@ def r1bf42_32():
                     return t
                 if not fus:
                     fus = t
-    if c33 >= 0:
-        if z33 > 1:
+    if z33 > 1:
+        if z33 < 99:
             r = bf42_33()
             if r:
                 t = (34, East, r, gc_33, dcur_33, dcur_ae42_33)
@@ -11649,8 +11656,8 @@ def r1bf42_32():
                 return t
             if not fus:
                 fus = t
-    if c31 >= 0:
-        if z31 > 1:
+    if z31 > 1:
+        if z31 < 99:
             r = bf42_31()
             if r:
                 t = (32, West, r, gc_31, dcur_31, dcur_ae42_31)
@@ -11662,8 +11669,8 @@ def r1bf42_32():
 
 def r1bf42_33():
     fus = None
-    if c39 >= 0:
-        if z39 > 1:
+    if z39 > 1:
+        if z39 < 99:
             r = bf42_39()
             if r:
                 t = (40, North, r, gc_39, dcur_39, dcur_ae42_39)
@@ -11671,8 +11678,8 @@ def r1bf42_33():
                     return t
                 if not fus:
                     fus = t
-    if c34 >= 0:
-        if z34 > 1:
+    if z34 > 1:
+        if z34 < 99:
             r = bf42_34()
             if r:
                 t = (35, East, r, gc_34, dcur_34, dcur_ae42_34)
@@ -11688,8 +11695,8 @@ def r1bf42_33():
                 return t
             if not fus:
                 fus = t
-    if c32 >= 0:
-        if z32 > 1:
+    if z32 > 1:
+        if z32 < 99:
             r = bf42_32()
             if r:
                 t = (33, West, r, gc_32, dcur_32, dcur_ae42_32)
@@ -11701,8 +11708,8 @@ def r1bf42_33():
 
 def r1bf42_34():
     fus = None
-    if c40 >= 0:
-        if z40 > 1:
+    if z40 > 1:
+        if z40 < 99:
             r = bf42_40()
             if r:
                 t = (41, North, r, gc_40, dcur_40, dcur_ae42_40)
@@ -11710,8 +11717,8 @@ def r1bf42_34():
                     return t
                 if not fus:
                     fus = t
-    if c35 >= 0:
-        if z35 > 1:
+    if z35 > 1:
+        if z35 < 99:
             r = bf42_35()
             if r:
                 t = (36, East, r, gc_35, dcur_35, dcur_ae42_35)
@@ -11727,8 +11734,8 @@ def r1bf42_34():
                 return t
             if not fus:
                 fus = t
-    if c33 >= 0:
-        if z33 > 1:
+    if z33 > 1:
+        if z33 < 99:
             r = bf42_33()
             if r:
                 t = (34, West, r, gc_33, dcur_33, dcur_ae42_33)
@@ -11740,8 +11747,8 @@ def r1bf42_34():
 
 def r1bf42_35():
     fus = None
-    if c41 >= 0:
-        if z41 > 1:
+    if z41 > 1:
+        if z41 < 99:
             r = bf42_41()
             if r:
                 t = (42, North, r, gc_41, dcur_41, dcur_ae42_41)
@@ -11749,8 +11756,8 @@ def r1bf42_35():
                     return t
                 if not fus:
                     fus = t
-    if c29 >= 0:
-        if z29 > 1:
+    if z29 > 1:
+        if z29 < 99:
             r = bf42_29()
             if r:
                 t = (30, South, r, gc_29, dcur_29, dcur_ae42_29)
@@ -11758,8 +11765,8 @@ def r1bf42_35():
                     return t
                 if not fus:
                     fus = t
-    if c34 >= 0:
-        if z34 > 1:
+    if z34 > 1:
+        if z34 < 99:
             r = bf42_34()
             if r:
                 t = (35, West, r, gc_34, dcur_34, dcur_ae42_34)
@@ -11771,8 +11778,8 @@ def r1bf42_35():
 
 def r1bf42_36():
     fus = None
-    if c37 >= 0:
-        if z37 > 1:
+    if z37 > 1:
+        if z37 < 99:
             r = bf42_37()
             if r:
                 t = (38, East, r, gc_37, dcur_37, dcur_ae42_37)
@@ -11780,8 +11787,8 @@ def r1bf42_36():
                     return t
                 if not fus:
                     fus = t
-    if c30 >= 0:
-        if z30 > 1:
+    if z30 > 1:
+        if z30 < 99:
             r = bf42_30()
             if r:
                 t = (31, South, r, gc_30, dcur_30, dcur_ae42_30)
@@ -11793,8 +11800,8 @@ def r1bf42_36():
 
 def r1bf42_37():
     fus = None
-    if c38 >= 0:
-        if z38 > 1:
+    if z38 > 1:
+        if z38 < 99:
             r = bf42_38()
             if r:
                 t = (39, East, r, gc_38, dcur_38, dcur_ae42_38)
@@ -11802,8 +11809,8 @@ def r1bf42_37():
                     return t
                 if not fus:
                     fus = t
-    if c31 >= 0:
-        if z31 > 1:
+    if z31 > 1:
+        if z31 < 99:
             r = bf42_31()
             if r:
                 t = (32, South, r, gc_31, dcur_31, dcur_ae42_31)
@@ -11811,8 +11818,8 @@ def r1bf42_37():
                     return t
                 if not fus:
                     fus = t
-    if c36 >= 0:
-        if z36 > 1:
+    if z36 > 1:
+        if z36 < 99:
             r = bf42_36()
             if r:
                 t = (37, West, r, gc_36, dcur_36, dcur_ae42_36)
@@ -11824,8 +11831,8 @@ def r1bf42_37():
 
 def r1bf42_38():
     fus = None
-    if c39 >= 0:
-        if z39 > 1:
+    if z39 > 1:
+        if z39 < 99:
             r = bf42_39()
             if r:
                 t = (40, East, r, gc_39, dcur_39, dcur_ae42_39)
@@ -11833,8 +11840,8 @@ def r1bf42_38():
                     return t
                 if not fus:
                     fus = t
-    if c32 >= 0:
-        if z32 > 1:
+    if z32 > 1:
+        if z32 < 99:
             r = bf42_32()
             if r:
                 t = (33, South, r, gc_32, dcur_32, dcur_ae42_32)
@@ -11842,8 +11849,8 @@ def r1bf42_38():
                     return t
                 if not fus:
                     fus = t
-    if c37 >= 0:
-        if z37 > 1:
+    if z37 > 1:
+        if z37 < 99:
             r = bf42_37()
             if r:
                 t = (38, West, r, gc_37, dcur_37, dcur_ae42_37)
@@ -11855,8 +11862,8 @@ def r1bf42_38():
 
 def r1bf42_39():
     fus = None
-    if c40 >= 0:
-        if z40 > 1:
+    if z40 > 1:
+        if z40 < 99:
             r = bf42_40()
             if r:
                 t = (41, East, r, gc_40, dcur_40, dcur_ae42_40)
@@ -11864,8 +11871,8 @@ def r1bf42_39():
                     return t
                 if not fus:
                     fus = t
-    if c33 >= 0:
-        if z33 > 1:
+    if z33 > 1:
+        if z33 < 99:
             r = bf42_33()
             if r:
                 t = (34, South, r, gc_33, dcur_33, dcur_ae42_33)
@@ -11873,8 +11880,8 @@ def r1bf42_39():
                     return t
                 if not fus:
                     fus = t
-    if c38 >= 0:
-        if z38 > 1:
+    if z38 > 1:
+        if z38 < 99:
             r = bf42_38()
             if r:
                 t = (39, West, r, gc_38, dcur_38, dcur_ae42_38)
@@ -11886,8 +11893,8 @@ def r1bf42_39():
 
 def r1bf42_40():
     fus = None
-    if c41 >= 0:
-        if z41 > 1:
+    if z41 > 1:
+        if z41 < 99:
             r = bf42_41()
             if r:
                 t = (42, East, r, gc_41, dcur_41, dcur_ae42_41)
@@ -11895,8 +11902,8 @@ def r1bf42_40():
                     return t
                 if not fus:
                     fus = t
-    if c34 >= 0:
-        if z34 > 1:
+    if z34 > 1:
+        if z34 < 99:
             r = bf42_34()
             if r:
                 t = (35, South, r, gc_34, dcur_34, dcur_ae42_34)
@@ -11904,8 +11911,8 @@ def r1bf42_40():
                     return t
                 if not fus:
                     fus = t
-    if c39 >= 0:
-        if z39 > 1:
+    if z39 > 1:
+        if z39 < 99:
             r = bf42_39()
             if r:
                 t = (40, West, r, gc_39, dcur_39, dcur_ae42_39)
@@ -11917,8 +11924,8 @@ def r1bf42_40():
 
 def r1bf42_41():
     fus = None
-    if c35 >= 0:
-        if z35 > 1:
+    if z35 > 1:
+        if z35 < 99:
             r = bf42_35()
             if r:
                 t = (36, South, r, gc_35, dcur_35, dcur_ae42_35)
@@ -11926,8 +11933,8 @@ def r1bf42_41():
                     return t
                 if not fus:
                     fus = t
-    if c40 >= 0:
-        if z40 > 1:
+    if z40 > 1:
+        if z40 < 99:
             r = bf42_40()
             if r:
                 t = (41, West, r, gc_40, dcur_40, dcur_ae42_40)
@@ -13214,27 +13221,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z1 = rz
-        c1 = measure()
-    else:
-        z1 = 0
-        c1 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z0 = rz
-        c0 = measure(West)
-    else:
-        z0 = 0
-        c0 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z2 = rz
-        c2 = measure(East)
-    else:
-        z2 = 0
-        c2 = -1
+    z1 = get_pos_z() - bottom
+    c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
+    z0 = get_pos_z(West) - bottom
+    c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
+    z2 = get_pos_z(East) - bottom
+    c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13242,27 +13240,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z7 = rz
-        c7 = measure()
-    else:
-        z7 = 0
-        c7 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z6 = rz
-        c6 = measure(West)
-    else:
-        z6 = 0
-        c6 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z8 = rz
-        c8 = measure(East)
-    else:
-        z8 = 0
-        c8 = -1
+    z7 = get_pos_z() - bottom
+    c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
+    z6 = get_pos_z(West) - bottom
+    c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
+    z8 = get_pos_z(East) - bottom
+    c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13270,27 +13259,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z13 = rz
-        c13 = measure()
-    else:
-        z13 = 0
-        c13 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z12 = rz
-        c12 = measure(West)
-    else:
-        z12 = 0
-        c12 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z14 = rz
-        c14 = measure(East)
-    else:
-        z14 = 0
-        c14 = -1
+    z13 = get_pos_z() - bottom
+    c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
+    z12 = get_pos_z(West) - bottom
+    c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
+    z14 = get_pos_z(East) - bottom
+    c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13298,27 +13278,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z19 = rz
-        c19 = measure()
-    else:
-        z19 = 0
-        c19 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z18 = rz
-        c18 = measure(West)
-    else:
-        z18 = 0
-        c18 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z20 = rz
-        c20 = measure(East)
-    else:
-        z20 = 0
-        c20 = -1
+    z19 = get_pos_z() - bottom
+    c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
+    z18 = get_pos_z(West) - bottom
+    c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
+    z20 = get_pos_z(East) - bottom
+    c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13326,27 +13297,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z25 = rz
-        c25 = measure()
-    else:
-        z25 = 0
-        c25 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z24 = rz
-        c24 = measure(West)
-    else:
-        z24 = 0
-        c24 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z26 = rz
-        c26 = measure(East)
-    else:
-        z26 = 0
-        c26 = -1
+    z25 = get_pos_z() - bottom
+    c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
+    z24 = get_pos_z(West) - bottom
+    c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
+    z26 = get_pos_z(East) - bottom
+    c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13354,37 +13316,25 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z31 = rz
-        c31 = measure()
-    else:
-        z31 = 0
-        c31 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z30 = rz
-        c30 = measure(West)
-    else:
-        z30 = 0
-        c30 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z32 = rz
-        c32 = measure(East)
-    else:
-        z32 = 0
-        c32 = -1
+    z31 = get_pos_z() - bottom
+    c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
+    z30 = get_pos_z(West) - bottom
+    c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
+    z32 = get_pos_z(East) - bottom
+    c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(East)
     while get_pos_z() >= top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z32 = rz
-        c32 = measure()
-    else:
-        z32 = 0
-        c32 = -1
+    z32 = get_pos_z() - bottom
+    c32 = measure()
+    if c32 == None:
+        fix_nc(33, z32)
     move(East)
     while get_pos_z() >= top:
         dig()
@@ -13392,27 +13342,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z33 = rz
-        c33 = measure()
-    else:
-        z33 = 0
-        c33 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z32 = rz
-        c32 = measure(West)
-    else:
-        z32 = 0
-        c32 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z34 = rz
-        c34 = measure(East)
-    else:
-        z34 = 0
-        c34 = -1
+    z33 = get_pos_z() - bottom
+    c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
+    z32 = get_pos_z(West) - bottom
+    c32 = measure(West)
+    if c32 == None:
+        fix_nc(33, z32)
+    z34 = get_pos_z(East) - bottom
+    c34 = measure(East)
+    if c34 == None:
+        fix_nc(35, z34)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13420,27 +13361,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z27 = rz
-        c27 = measure()
-    else:
-        z27 = 0
-        c27 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z26 = rz
-        c26 = measure(West)
-    else:
-        z26 = 0
-        c26 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z28 = rz
-        c28 = measure(East)
-    else:
-        z28 = 0
-        c28 = -1
+    z27 = get_pos_z() - bottom
+    c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
+    z26 = get_pos_z(West) - bottom
+    c26 = measure(West)
+    if c26 == None:
+        fix_nc(27, z26)
+    z28 = get_pos_z(East) - bottom
+    c28 = measure(East)
+    if c28 == None:
+        fix_nc(29, z28)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13448,27 +13380,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z21 = rz
-        c21 = measure()
-    else:
-        z21 = 0
-        c21 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z20 = rz
-        c20 = measure(West)
-    else:
-        z20 = 0
-        c20 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z22 = rz
-        c22 = measure(East)
-    else:
-        z22 = 0
-        c22 = -1
+    z21 = get_pos_z() - bottom
+    c21 = measure()
+    if c21 == None:
+        fix_nc(22, z21)
+    z20 = get_pos_z(West) - bottom
+    c20 = measure(West)
+    if c20 == None:
+        fix_nc(21, z20)
+    z22 = get_pos_z(East) - bottom
+    c22 = measure(East)
+    if c22 == None:
+        fix_nc(23, z22)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13476,27 +13399,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z15 = rz
-        c15 = measure()
-    else:
-        z15 = 0
-        c15 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z14 = rz
-        c14 = measure(West)
-    else:
-        z14 = 0
-        c14 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z16 = rz
-        c16 = measure(East)
-    else:
-        z16 = 0
-        c16 = -1
+    z15 = get_pos_z() - bottom
+    c15 = measure()
+    if c15 == None:
+        fix_nc(16, z15)
+    z14 = get_pos_z(West) - bottom
+    c14 = measure(West)
+    if c14 == None:
+        fix_nc(15, z14)
+    z16 = get_pos_z(East) - bottom
+    c16 = measure(East)
+    if c16 == None:
+        fix_nc(17, z16)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13504,27 +13418,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z9 = rz
-        c9 = measure()
-    else:
-        z9 = 0
-        c9 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z8 = rz
-        c8 = measure(West)
-    else:
-        z8 = 0
-        c8 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z10 = rz
-        c10 = measure(East)
-    else:
-        z10 = 0
-        c10 = -1
+    z9 = get_pos_z() - bottom
+    c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
+    z8 = get_pos_z(West) - bottom
+    c8 = measure(West)
+    if c8 == None:
+        fix_nc(9, z8)
+    z10 = get_pos_z(East) - bottom
+    c10 = measure(East)
+    if c10 == None:
+        fix_nc(11, z10)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13532,27 +13437,18 @@ def uncover_block0(top, bottom, ready):
         dig()
     elif get_pos_z(East) > top:
         dig()
-    rz = get_pos_z() - bottom
-    if rz > 0:
-        z3 = rz
-        c3 = measure()
-    else:
-        z3 = 0
-        c3 = -1
-    rz = get_pos_z(West) - bottom
-    if rz > 0:
-        z2 = rz
-        c2 = measure(West)
-    else:
-        z2 = 0
-        c2 = -1
-    rz = get_pos_z(East) - bottom
-    if rz > 0:
-        z4 = rz
-        c4 = measure(East)
-    else:
-        z4 = 0
-        c4 = -1
+    z3 = get_pos_z() - bottom
+    c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
+    z2 = get_pos_z(West) - bottom
+    c2 = measure(West)
+    if c2 == None:
+        fix_nc(3, z2)
+    z4 = get_pos_z(East) - bottom
+    c4 = measure(East)
+    if c4 == None:
+        fix_nc(5, z4)
     init_ready_42(ready)
     return 4
 
@@ -13673,10 +13569,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13686,10 +13588,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13699,10 +13607,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13712,10 +13626,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13725,10 +13645,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -13738,15 +13664,23 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(East)
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
     c2 = measure()
+    if c2 == None:
+        fix_nc(3, z2)
     move(East)
     while get_pos_z() >= top:
         dig()
@@ -13756,10 +13690,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     z2 = get_pos_z(West) - bottom
     c2 = measure(West)
+    if c2 == None:
+        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
+    if c4 == None:
+        fix_nc(5, z4)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13769,10 +13709,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
     z8 = get_pos_z(West) - bottom
     c8 = measure(West)
+    if c8 == None:
+        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
+    if c10 == None:
+        fix_nc(11, z10)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13782,10 +13728,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
+    if c15 == None:
+        fix_nc(16, z15)
     z14 = get_pos_z(West) - bottom
     c14 = measure(West)
+    if c14 == None:
+        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
+    if c16 == None:
+        fix_nc(17, z16)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13795,10 +13747,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
+    if c21 == None:
+        fix_nc(22, z21)
     z20 = get_pos_z(West) - bottom
     c20 = measure(West)
+    if c20 == None:
+        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
+    if c22 == None:
+        fix_nc(23, z22)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13808,10 +13766,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     z26 = get_pos_z(West) - bottom
     c26 = measure(West)
+    if c26 == None:
+        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
+    if c28 == None:
+        fix_nc(29, z28)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13821,10 +13785,16 @@ def unc_5x6_1_3_1(top, bottom, ready):
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     z32 = get_pos_z(West) - bottom
     c32 = measure(West)
+    if c32 == None:
+        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
+    if c34 == None:
+        fix_nc(35, z34)
     init_ready_42(ready)
     return 34
 
@@ -13945,10 +13915,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     z2 = get_pos_z(West) - bottom
     c2 = measure(West)
+    if c2 == None:
+        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
+    if c4 == None:
+        fix_nc(5, z4)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13958,10 +13934,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
     z8 = get_pos_z(West) - bottom
     c8 = measure(West)
+    if c8 == None:
+        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
+    if c10 == None:
+        fix_nc(11, z10)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13971,10 +13953,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
+    if c15 == None:
+        fix_nc(16, z15)
     z14 = get_pos_z(West) - bottom
     c14 = measure(West)
+    if c14 == None:
+        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
+    if c16 == None:
+        fix_nc(17, z16)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13984,10 +13972,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
+    if c21 == None:
+        fix_nc(22, z21)
     z20 = get_pos_z(West) - bottom
     c20 = measure(West)
+    if c20 == None:
+        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
+    if c22 == None:
+        fix_nc(23, z22)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -13997,10 +13991,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     z26 = get_pos_z(West) - bottom
     c26 = measure(West)
+    if c26 == None:
+        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
+    if c28 == None:
+        fix_nc(29, z28)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14010,15 +14010,23 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     z32 = get_pos_z(West) - bottom
     c32 = measure(West)
+    if c32 == None:
+        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
+    if c34 == None:
+        fix_nc(35, z34)
     move(West)
     while get_pos_z() >= top:
         dig()
     z32 = get_pos_z() - bottom
     c32 = measure()
+    if c32 == None:
+        fix_nc(33, z32)
     move(West)
     while get_pos_z() >= top:
         dig()
@@ -14028,10 +14036,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14041,10 +14055,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14054,10 +14074,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14067,10 +14093,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14080,10 +14112,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14093,10 +14131,16 @@ def unc_5x6_3_1_0(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     init_ready_42(ready)
     return 2
 
@@ -14217,10 +14261,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     z32 = get_pos_z(West) - bottom
     c32 = measure(West)
+    if c32 == None:
+        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
+    if c34 == None:
+        fix_nc(35, z34)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14230,10 +14280,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     z26 = get_pos_z(West) - bottom
     c26 = measure(West)
+    if c26 == None:
+        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
+    if c28 == None:
+        fix_nc(29, z28)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14243,10 +14299,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
+    if c21 == None:
+        fix_nc(22, z21)
     z20 = get_pos_z(West) - bottom
     c20 = measure(West)
+    if c20 == None:
+        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
+    if c22 == None:
+        fix_nc(23, z22)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14256,10 +14318,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
+    if c15 == None:
+        fix_nc(16, z15)
     z14 = get_pos_z(West) - bottom
     c14 = measure(West)
+    if c14 == None:
+        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
+    if c16 == None:
+        fix_nc(17, z16)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14269,10 +14337,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
     z8 = get_pos_z(West) - bottom
     c8 = measure(West)
+    if c8 == None:
+        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
+    if c10 == None:
+        fix_nc(11, z10)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14282,15 +14356,23 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     z2 = get_pos_z(West) - bottom
     c2 = measure(West)
+    if c2 == None:
+        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
+    if c4 == None:
+        fix_nc(5, z4)
     move(West)
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
     c2 = measure()
+    if c2 == None:
+        fix_nc(3, z2)
     move(West)
     while get_pos_z() >= top:
         dig()
@@ -14300,10 +14382,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14313,10 +14401,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14326,10 +14420,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14339,10 +14439,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14352,10 +14458,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14365,10 +14477,16 @@ def unc_5x6_3_1_1(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     init_ready_42(ready)
     return 32
 
@@ -14489,10 +14607,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14502,10 +14626,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14515,10 +14645,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14528,10 +14664,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14541,10 +14683,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14554,15 +14702,23 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(East)
     while get_pos_z() >= top:
         dig()
     z32 = get_pos_z() - bottom
     c32 = measure()
+    if c32 == None:
+        fix_nc(33, z32)
     move(East)
     while get_pos_z() >= top:
         dig()
@@ -14572,10 +14728,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     z32 = get_pos_z(West) - bottom
     c32 = measure(West)
+    if c32 == None:
+        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
+    if c34 == None:
+        fix_nc(35, z34)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14585,10 +14747,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     z26 = get_pos_z(West) - bottom
     c26 = measure(West)
+    if c26 == None:
+        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
+    if c28 == None:
+        fix_nc(29, z28)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14598,10 +14766,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
+    if c21 == None:
+        fix_nc(22, z21)
     z20 = get_pos_z(West) - bottom
     c20 = measure(West)
+    if c20 == None:
+        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
+    if c22 == None:
+        fix_nc(23, z22)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14611,10 +14785,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
+    if c15 == None:
+        fix_nc(16, z15)
     z14 = get_pos_z(West) - bottom
     c14 = measure(West)
+    if c14 == None:
+        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
+    if c16 == None:
+        fix_nc(17, z16)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14624,10 +14804,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
     z8 = get_pos_z(West) - bottom
     c8 = measure(West)
+    if c8 == None:
+        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
+    if c10 == None:
+        fix_nc(11, z10)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14637,10 +14823,16 @@ def unc_5x6_1_3_0(top, bottom, ready):
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     z2 = get_pos_z(West) - bottom
     c2 = measure(West)
+    if c2 == None:
+        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
+    if c4 == None:
+        fix_nc(5, z4)
     init_ready_42(ready)
     return 4
 
@@ -14751,10 +14943,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z37 = get_pos_z() - bottom
     c37 = measure()
+    if c37 == None:
+        fix_nc(38, z37)
     z36 = get_pos_z(West) - bottom
     c36 = measure(West)
+    if c36 == None:
+        fix_nc(37, z36)
     z38 = get_pos_z(East) - bottom
     c38 = measure(East)
+    if c38 == None:
+        fix_nc(39, z38)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14764,10 +14962,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14777,10 +14981,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14790,10 +15000,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14803,10 +15019,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14816,10 +15038,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -14829,15 +15057,23 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(East)
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
     c2 = measure()
+    if c2 == None:
+        fix_nc(3, z2)
     move(East)
     while get_pos_z() >= top:
         dig()
@@ -14847,10 +15083,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     z2 = get_pos_z(West) - bottom
     c2 = measure(West)
+    if c2 == None:
+        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
+    if c4 == None:
+        fix_nc(5, z4)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14860,10 +15102,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
     z8 = get_pos_z(West) - bottom
     c8 = measure(West)
+    if c8 == None:
+        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
+    if c10 == None:
+        fix_nc(11, z10)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14873,10 +15121,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
+    if c15 == None:
+        fix_nc(16, z15)
     z14 = get_pos_z(West) - bottom
     c14 = measure(West)
+    if c14 == None:
+        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
+    if c16 == None:
+        fix_nc(17, z16)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14886,10 +15140,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
+    if c21 == None:
+        fix_nc(22, z21)
     z20 = get_pos_z(West) - bottom
     c20 = measure(West)
+    if c20 == None:
+        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
+    if c22 == None:
+        fix_nc(23, z22)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14899,10 +15159,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     z26 = get_pos_z(West) - bottom
     c26 = measure(West)
+    if c26 == None:
+        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
+    if c28 == None:
+        fix_nc(29, z28)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14912,10 +15178,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     z32 = get_pos_z(West) - bottom
     c32 = measure(West)
+    if c32 == None:
+        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
+    if c34 == None:
+        fix_nc(35, z34)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -14925,10 +15197,16 @@ def unc_5x7_1_3_1(top, bottom, ready):
         dig()
     z39 = get_pos_z() - bottom
     c39 = measure()
+    if c39 == None:
+        fix_nc(40, z39)
     z38 = get_pos_z(West) - bottom
     c38 = measure(West)
+    if c38 == None:
+        fix_nc(39, z38)
     z40 = get_pos_z(East) - bottom
     c40 = measure(East)
+    if c40 == None:
+        fix_nc(41, z40)
     init_ready_42(ready)
     return 40
 
@@ -15039,10 +15317,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z39 = get_pos_z() - bottom
     c39 = measure()
+    if c39 == None:
+        fix_nc(40, z39)
     z38 = get_pos_z(West) - bottom
     c38 = measure(West)
+    if c38 == None:
+        fix_nc(39, z38)
     z40 = get_pos_z(East) - bottom
     c40 = measure(East)
+    if c40 == None:
+        fix_nc(41, z40)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15052,10 +15336,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     z32 = get_pos_z(West) - bottom
     c32 = measure(West)
+    if c32 == None:
+        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
+    if c34 == None:
+        fix_nc(35, z34)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15065,10 +15355,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     z26 = get_pos_z(West) - bottom
     c26 = measure(West)
+    if c26 == None:
+        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
+    if c28 == None:
+        fix_nc(29, z28)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15078,10 +15374,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
+    if c21 == None:
+        fix_nc(22, z21)
     z20 = get_pos_z(West) - bottom
     c20 = measure(West)
+    if c20 == None:
+        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
+    if c22 == None:
+        fix_nc(23, z22)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15091,10 +15393,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
+    if c15 == None:
+        fix_nc(16, z15)
     z14 = get_pos_z(West) - bottom
     c14 = measure(West)
+    if c14 == None:
+        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
+    if c16 == None:
+        fix_nc(17, z16)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15104,10 +15412,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
     z8 = get_pos_z(West) - bottom
     c8 = measure(West)
+    if c8 == None:
+        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
+    if c10 == None:
+        fix_nc(11, z10)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15117,15 +15431,23 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     z2 = get_pos_z(West) - bottom
     c2 = measure(West)
+    if c2 == None:
+        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
+    if c4 == None:
+        fix_nc(5, z4)
     move(West)
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
     c2 = measure()
+    if c2 == None:
+        fix_nc(3, z2)
     move(West)
     while get_pos_z() >= top:
         dig()
@@ -15135,10 +15457,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15148,10 +15476,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15161,10 +15495,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15174,10 +15514,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15187,10 +15533,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15200,10 +15552,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15213,10 +15571,16 @@ def unc_5x7_3_1_1(top, bottom, ready):
         dig()
     z37 = get_pos_z() - bottom
     c37 = measure()
+    if c37 == None:
+        fix_nc(38, z37)
     z36 = get_pos_z(West) - bottom
     c36 = measure(West)
+    if c36 == None:
+        fix_nc(37, z36)
     z38 = get_pos_z(East) - bottom
     c38 = measure(East)
+    if c38 == None:
+        fix_nc(39, z38)
     init_ready_42(ready)
     return 38
 
@@ -15337,10 +15701,16 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15350,10 +15720,16 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15363,10 +15739,16 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15376,10 +15758,16 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15389,20 +15777,30 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(East)
     while get_pos_z() >= top:
         dig()
     z26 = get_pos_z() - bottom
     c26 = measure()
+    if c26 == None:
+        fix_nc(27, z26)
     move(East)
     while get_pos_z() >= top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     move(East)
     while get_pos_z() >= top:
         dig()
@@ -15412,10 +15810,16 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
     z27 = get_pos_z(West) - bottom
     c27 = measure(West)
+    if c27 == None:
+        fix_nc(28, z27)
     z29 = get_pos_z(East) - bottom
     c29 = measure(East)
+    if c29 == None:
+        fix_nc(30, z29)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15425,10 +15829,16 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
+    if c22 == None:
+        fix_nc(23, z22)
     z21 = get_pos_z(West) - bottom
     c21 = measure(West)
+    if c21 == None:
+        fix_nc(22, z21)
     z23 = get_pos_z(East) - bottom
     c23 = measure(East)
+    if c23 == None:
+        fix_nc(24, z23)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15438,10 +15848,16 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
     z15 = get_pos_z(West) - bottom
     c15 = measure(West)
+    if c15 == None:
+        fix_nc(16, z15)
     z17 = get_pos_z(East) - bottom
     c17 = measure(East)
+    if c17 == None:
+        fix_nc(18, z17)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15451,10 +15867,16 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
     z9 = get_pos_z(West) - bottom
     c9 = measure(West)
+    if c9 == None:
+        fix_nc(10, z9)
     z11 = get_pos_z(East) - bottom
     c11 = measure(East)
+    if c11 == None:
+        fix_nc(12, z11)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15464,10 +15886,16 @@ def unc_6x5_1_4_0(top, bottom, ready):
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
+    if c4 == None:
+        fix_nc(5, z4)
     z3 = get_pos_z(West) - bottom
     c3 = measure(West)
+    if c3 == None:
+        fix_nc(4, z3)
     z5 = get_pos_z(East) - bottom
     c5 = measure(East)
+    if c5 == None:
+        fix_nc(6, z5)
     init_ready_42(ready)
     return 5
 
@@ -15588,10 +16016,16 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15601,10 +16035,16 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15614,10 +16054,16 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15627,10 +16073,16 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15640,20 +16092,30 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(East)
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
     c2 = measure()
+    if c2 == None:
+        fix_nc(3, z2)
     move(East)
     while get_pos_z() >= top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     move(East)
     while get_pos_z() >= top:
         dig()
@@ -15663,10 +16125,16 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
+    if c4 == None:
+        fix_nc(5, z4)
     z3 = get_pos_z(West) - bottom
     c3 = measure(West)
+    if c3 == None:
+        fix_nc(4, z3)
     z5 = get_pos_z(East) - bottom
     c5 = measure(East)
+    if c5 == None:
+        fix_nc(6, z5)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15676,10 +16144,16 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
     z9 = get_pos_z(West) - bottom
     c9 = measure(West)
+    if c9 == None:
+        fix_nc(10, z9)
     z11 = get_pos_z(East) - bottom
     c11 = measure(East)
+    if c11 == None:
+        fix_nc(12, z11)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15689,10 +16163,16 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
     z15 = get_pos_z(West) - bottom
     c15 = measure(West)
+    if c15 == None:
+        fix_nc(16, z15)
     z17 = get_pos_z(East) - bottom
     c17 = measure(East)
+    if c17 == None:
+        fix_nc(18, z17)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15702,10 +16182,16 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
+    if c22 == None:
+        fix_nc(23, z22)
     z21 = get_pos_z(West) - bottom
     c21 = measure(West)
+    if c21 == None:
+        fix_nc(22, z21)
     z23 = get_pos_z(East) - bottom
     c23 = measure(East)
+    if c23 == None:
+        fix_nc(24, z23)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15715,10 +16201,16 @@ def unc_6x5_1_4_1(top, bottom, ready):
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
     z27 = get_pos_z(West) - bottom
     c27 = measure(West)
+    if c27 == None:
+        fix_nc(28, z27)
     z29 = get_pos_z(East) - bottom
     c29 = measure(East)
+    if c29 == None:
+        fix_nc(30, z29)
     init_ready_42(ready)
     return 29
 
@@ -15839,10 +16331,16 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
+    if c4 == None:
+        fix_nc(5, z4)
     z3 = get_pos_z(West) - bottom
     c3 = measure(West)
+    if c3 == None:
+        fix_nc(4, z3)
     z5 = get_pos_z(East) - bottom
     c5 = measure(East)
+    if c5 == None:
+        fix_nc(6, z5)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15852,10 +16350,16 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
     z9 = get_pos_z(West) - bottom
     c9 = measure(West)
+    if c9 == None:
+        fix_nc(10, z9)
     z11 = get_pos_z(East) - bottom
     c11 = measure(East)
+    if c11 == None:
+        fix_nc(12, z11)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15865,10 +16369,16 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
     z15 = get_pos_z(West) - bottom
     c15 = measure(West)
+    if c15 == None:
+        fix_nc(16, z15)
     z17 = get_pos_z(East) - bottom
     c17 = measure(East)
+    if c17 == None:
+        fix_nc(18, z17)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15878,10 +16388,16 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
+    if c22 == None:
+        fix_nc(23, z22)
     z21 = get_pos_z(West) - bottom
     c21 = measure(West)
+    if c21 == None:
+        fix_nc(22, z21)
     z23 = get_pos_z(East) - bottom
     c23 = measure(East)
+    if c23 == None:
+        fix_nc(24, z23)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -15891,20 +16407,30 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
     z27 = get_pos_z(West) - bottom
     c27 = measure(West)
+    if c27 == None:
+        fix_nc(28, z27)
     z29 = get_pos_z(East) - bottom
     c29 = measure(East)
+    if c29 == None:
+        fix_nc(30, z29)
     move(West)
     while get_pos_z() >= top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     move(West)
     while get_pos_z() >= top:
         dig()
     z26 = get_pos_z() - bottom
     c26 = measure()
+    if c26 == None:
+        fix_nc(27, z26)
     move(West)
     while get_pos_z() >= top:
         dig()
@@ -15914,10 +16440,16 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15927,10 +16459,16 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15940,10 +16478,16 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15953,10 +16497,16 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -15966,10 +16516,16 @@ def unc_6x5_4_1_0(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     init_ready_42(ready)
     return 2
 
@@ -16080,10 +16636,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16093,10 +16655,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16106,10 +16674,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16119,10 +16693,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16132,10 +16712,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16145,10 +16731,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16158,15 +16750,23 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z37 = get_pos_z() - bottom
     c37 = measure()
+    if c37 == None:
+        fix_nc(38, z37)
     z36 = get_pos_z(West) - bottom
     c36 = measure(West)
+    if c36 == None:
+        fix_nc(37, z36)
     z38 = get_pos_z(East) - bottom
     c38 = measure(East)
+    if c38 == None:
+        fix_nc(39, z38)
     move(East)
     while get_pos_z() >= top:
         dig()
     z38 = get_pos_z() - bottom
     c38 = measure()
+    if c38 == None:
+        fix_nc(39, z38)
     move(East)
     while get_pos_z() >= top:
         dig()
@@ -16176,10 +16776,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z39 = get_pos_z() - bottom
     c39 = measure()
+    if c39 == None:
+        fix_nc(40, z39)
     z38 = get_pos_z(West) - bottom
     c38 = measure(West)
+    if c38 == None:
+        fix_nc(39, z38)
     z40 = get_pos_z(East) - bottom
     c40 = measure(East)
+    if c40 == None:
+        fix_nc(41, z40)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16189,10 +16795,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     z32 = get_pos_z(West) - bottom
     c32 = measure(West)
+    if c32 == None:
+        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
+    if c34 == None:
+        fix_nc(35, z34)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16202,10 +16814,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     z26 = get_pos_z(West) - bottom
     c26 = measure(West)
+    if c26 == None:
+        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
+    if c28 == None:
+        fix_nc(29, z28)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16215,10 +16833,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
+    if c21 == None:
+        fix_nc(22, z21)
     z20 = get_pos_z(West) - bottom
     c20 = measure(West)
+    if c20 == None:
+        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
+    if c22 == None:
+        fix_nc(23, z22)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16228,10 +16852,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
+    if c15 == None:
+        fix_nc(16, z15)
     z14 = get_pos_z(West) - bottom
     c14 = measure(West)
+    if c14 == None:
+        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
+    if c16 == None:
+        fix_nc(17, z16)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16241,10 +16871,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
     z8 = get_pos_z(West) - bottom
     c8 = measure(West)
+    if c8 == None:
+        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
+    if c10 == None:
+        fix_nc(11, z10)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16254,10 +16890,16 @@ def unc_5x7_1_3_0(top, bottom, ready):
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     z2 = get_pos_z(West) - bottom
     c2 = measure(West)
+    if c2 == None:
+        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
+    if c4 == None:
+        fix_nc(5, z4)
     init_ready_42(ready)
     return 4
 
@@ -16378,10 +17020,16 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
     z27 = get_pos_z(West) - bottom
     c27 = measure(West)
+    if c27 == None:
+        fix_nc(28, z27)
     z29 = get_pos_z(East) - bottom
     c29 = measure(East)
+    if c29 == None:
+        fix_nc(30, z29)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16391,10 +17039,16 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
+    if c22 == None:
+        fix_nc(23, z22)
     z21 = get_pos_z(West) - bottom
     c21 = measure(West)
+    if c21 == None:
+        fix_nc(22, z21)
     z23 = get_pos_z(East) - bottom
     c23 = measure(East)
+    if c23 == None:
+        fix_nc(24, z23)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16404,10 +17058,16 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
     z15 = get_pos_z(West) - bottom
     c15 = measure(West)
+    if c15 == None:
+        fix_nc(16, z15)
     z17 = get_pos_z(East) - bottom
     c17 = measure(East)
+    if c17 == None:
+        fix_nc(18, z17)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16417,10 +17077,16 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
     z9 = get_pos_z(West) - bottom
     c9 = measure(West)
+    if c9 == None:
+        fix_nc(10, z9)
     z11 = get_pos_z(East) - bottom
     c11 = measure(East)
+    if c11 == None:
+        fix_nc(12, z11)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16430,20 +17096,30 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
+    if c4 == None:
+        fix_nc(5, z4)
     z3 = get_pos_z(West) - bottom
     c3 = measure(West)
+    if c3 == None:
+        fix_nc(4, z3)
     z5 = get_pos_z(East) - bottom
     c5 = measure(East)
+    if c5 == None:
+        fix_nc(6, z5)
     move(West)
     while get_pos_z() >= top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     move(West)
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
     c2 = measure()
+    if c2 == None:
+        fix_nc(3, z2)
     move(West)
     while get_pos_z() >= top:
         dig()
@@ -16453,10 +17129,16 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16466,10 +17148,16 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16479,10 +17167,16 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16492,10 +17186,16 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16505,10 +17205,16 @@ def unc_6x5_4_1_1(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     init_ready_42(ready)
     return 26
 
@@ -16619,10 +17325,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     z2 = get_pos_z(West) - bottom
     c2 = measure(West)
+    if c2 == None:
+        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
+    if c4 == None:
+        fix_nc(5, z4)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16632,10 +17344,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
     z8 = get_pos_z(West) - bottom
     c8 = measure(West)
+    if c8 == None:
+        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
+    if c10 == None:
+        fix_nc(11, z10)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16645,10 +17363,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
+    if c15 == None:
+        fix_nc(16, z15)
     z14 = get_pos_z(West) - bottom
     c14 = measure(West)
+    if c14 == None:
+        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
+    if c16 == None:
+        fix_nc(17, z16)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16658,10 +17382,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
+    if c21 == None:
+        fix_nc(22, z21)
     z20 = get_pos_z(West) - bottom
     c20 = measure(West)
+    if c20 == None:
+        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
+    if c22 == None:
+        fix_nc(23, z22)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16671,10 +17401,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
     z26 = get_pos_z(West) - bottom
     c26 = measure(West)
+    if c26 == None:
+        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
+    if c28 == None:
+        fix_nc(29, z28)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16684,10 +17420,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     z32 = get_pos_z(West) - bottom
     c32 = measure(West)
+    if c32 == None:
+        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
+    if c34 == None:
+        fix_nc(35, z34)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16697,15 +17439,23 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z39 = get_pos_z() - bottom
     c39 = measure()
+    if c39 == None:
+        fix_nc(40, z39)
     z38 = get_pos_z(West) - bottom
     c38 = measure(West)
+    if c38 == None:
+        fix_nc(39, z38)
     z40 = get_pos_z(East) - bottom
     c40 = measure(East)
+    if c40 == None:
+        fix_nc(41, z40)
     move(West)
     while get_pos_z() >= top:
         dig()
     z38 = get_pos_z() - bottom
     c38 = measure()
+    if c38 == None:
+        fix_nc(39, z38)
     move(West)
     while get_pos_z() >= top:
         dig()
@@ -16715,10 +17465,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z37 = get_pos_z() - bottom
     c37 = measure()
+    if c37 == None:
+        fix_nc(38, z37)
     z36 = get_pos_z(West) - bottom
     c36 = measure(West)
+    if c36 == None:
+        fix_nc(37, z36)
     z38 = get_pos_z(East) - bottom
     c38 = measure(East)
+    if c38 == None:
+        fix_nc(39, z38)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16728,10 +17484,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16741,10 +17503,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16754,10 +17522,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16767,10 +17541,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16780,10 +17560,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -16793,10 +17579,16 @@ def unc_5x7_3_1_0(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     init_ready_42(ready)
     return 2
 
@@ -16905,10 +17697,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16918,10 +17716,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16931,10 +17735,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16944,10 +17754,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16957,10 +17773,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -16970,20 +17792,30 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(East)
     while get_pos_z() >= top:
         dig()
     z32 = get_pos_z() - bottom
     c32 = measure()
+    if c32 == None:
+        fix_nc(33, z32)
     move(East)
     while get_pos_z() >= top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     move(East)
     while get_pos_z() >= top:
         dig()
@@ -16993,10 +17825,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z34 = get_pos_z() - bottom
     c34 = measure()
+    if c34 == None:
+        fix_nc(35, z34)
     z33 = get_pos_z(West) - bottom
     c33 = measure(West)
+    if c33 == None:
+        fix_nc(34, z33)
     z35 = get_pos_z(East) - bottom
     c35 = measure(East)
+    if c35 == None:
+        fix_nc(36, z35)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17006,10 +17844,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
     z27 = get_pos_z(West) - bottom
     c27 = measure(West)
+    if c27 == None:
+        fix_nc(28, z27)
     z29 = get_pos_z(East) - bottom
     c29 = measure(East)
+    if c29 == None:
+        fix_nc(30, z29)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17019,10 +17863,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
+    if c22 == None:
+        fix_nc(23, z22)
     z21 = get_pos_z(West) - bottom
     c21 = measure(West)
+    if c21 == None:
+        fix_nc(22, z21)
     z23 = get_pos_z(East) - bottom
     c23 = measure(East)
+    if c23 == None:
+        fix_nc(24, z23)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17032,10 +17882,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
     z15 = get_pos_z(West) - bottom
     c15 = measure(West)
+    if c15 == None:
+        fix_nc(16, z15)
     z17 = get_pos_z(East) - bottom
     c17 = measure(East)
+    if c17 == None:
+        fix_nc(18, z17)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17045,10 +17901,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
     z9 = get_pos_z(West) - bottom
     c9 = measure(West)
+    if c9 == None:
+        fix_nc(10, z9)
     z11 = get_pos_z(East) - bottom
     c11 = measure(East)
+    if c11 == None:
+        fix_nc(12, z11)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17058,10 +17920,16 @@ def unc_6x6_1_4_0(top, bottom, ready):
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
+    if c4 == None:
+        fix_nc(5, z4)
     z3 = get_pos_z(West) - bottom
     c3 = measure(West)
+    if c3 == None:
+        fix_nc(4, z3)
     z5 = get_pos_z(East) - bottom
     c5 = measure(East)
+    if c5 == None:
+        fix_nc(6, z5)
     init_ready_42(ready)
     return 5
 
@@ -17170,10 +18038,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17183,10 +18057,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17196,10 +18076,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17209,10 +18095,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17222,10 +18114,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17235,20 +18133,30 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(East)
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
     c2 = measure()
+    if c2 == None:
+        fix_nc(3, z2)
     move(East)
     while get_pos_z() >= top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     move(East)
     while get_pos_z() >= top:
         dig()
@@ -17258,10 +18166,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
+    if c4 == None:
+        fix_nc(5, z4)
     z3 = get_pos_z(West) - bottom
     c3 = measure(West)
+    if c3 == None:
+        fix_nc(4, z3)
     z5 = get_pos_z(East) - bottom
     c5 = measure(East)
+    if c5 == None:
+        fix_nc(6, z5)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17271,10 +18185,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
     z9 = get_pos_z(West) - bottom
     c9 = measure(West)
+    if c9 == None:
+        fix_nc(10, z9)
     z11 = get_pos_z(East) - bottom
     c11 = measure(East)
+    if c11 == None:
+        fix_nc(12, z11)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17284,10 +18204,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
     z15 = get_pos_z(West) - bottom
     c15 = measure(West)
+    if c15 == None:
+        fix_nc(16, z15)
     z17 = get_pos_z(East) - bottom
     c17 = measure(East)
+    if c17 == None:
+        fix_nc(18, z17)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17297,10 +18223,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
+    if c22 == None:
+        fix_nc(23, z22)
     z21 = get_pos_z(West) - bottom
     c21 = measure(West)
+    if c21 == None:
+        fix_nc(22, z21)
     z23 = get_pos_z(East) - bottom
     c23 = measure(East)
+    if c23 == None:
+        fix_nc(24, z23)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17310,10 +18242,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
     z27 = get_pos_z(West) - bottom
     c27 = measure(West)
+    if c27 == None:
+        fix_nc(28, z27)
     z29 = get_pos_z(East) - bottom
     c29 = measure(East)
+    if c29 == None:
+        fix_nc(30, z29)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17323,10 +18261,16 @@ def unc_6x6_1_4_1(top, bottom, ready):
         dig()
     z34 = get_pos_z() - bottom
     c34 = measure()
+    if c34 == None:
+        fix_nc(35, z34)
     z33 = get_pos_z(West) - bottom
     c33 = measure(West)
+    if c33 == None:
+        fix_nc(34, z33)
     z35 = get_pos_z(East) - bottom
     c35 = measure(East)
+    if c35 == None:
+        fix_nc(36, z35)
     init_ready_42(ready)
     return 35
 
@@ -17435,10 +18379,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
+    if c4 == None:
+        fix_nc(5, z4)
     z3 = get_pos_z(West) - bottom
     c3 = measure(West)
+    if c3 == None:
+        fix_nc(4, z3)
     z5 = get_pos_z(East) - bottom
     c5 = measure(East)
+    if c5 == None:
+        fix_nc(6, z5)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17448,10 +18398,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
     z9 = get_pos_z(West) - bottom
     c9 = measure(West)
+    if c9 == None:
+        fix_nc(10, z9)
     z11 = get_pos_z(East) - bottom
     c11 = measure(East)
+    if c11 == None:
+        fix_nc(12, z11)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17461,10 +18417,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
     z15 = get_pos_z(West) - bottom
     c15 = measure(West)
+    if c15 == None:
+        fix_nc(16, z15)
     z17 = get_pos_z(East) - bottom
     c17 = measure(East)
+    if c17 == None:
+        fix_nc(18, z17)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17474,10 +18436,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
+    if c22 == None:
+        fix_nc(23, z22)
     z21 = get_pos_z(West) - bottom
     c21 = measure(West)
+    if c21 == None:
+        fix_nc(22, z21)
     z23 = get_pos_z(East) - bottom
     c23 = measure(East)
+    if c23 == None:
+        fix_nc(24, z23)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17487,10 +18455,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
     z27 = get_pos_z(West) - bottom
     c27 = measure(West)
+    if c27 == None:
+        fix_nc(28, z27)
     z29 = get_pos_z(East) - bottom
     c29 = measure(East)
+    if c29 == None:
+        fix_nc(30, z29)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17500,20 +18474,30 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z34 = get_pos_z() - bottom
     c34 = measure()
+    if c34 == None:
+        fix_nc(35, z34)
     z33 = get_pos_z(West) - bottom
     c33 = measure(West)
+    if c33 == None:
+        fix_nc(34, z33)
     z35 = get_pos_z(East) - bottom
     c35 = measure(East)
+    if c35 == None:
+        fix_nc(36, z35)
     move(West)
     while get_pos_z() >= top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
+    if c33 == None:
+        fix_nc(34, z33)
     move(West)
     while get_pos_z() >= top:
         dig()
     z32 = get_pos_z() - bottom
     c32 = measure()
+    if c32 == None:
+        fix_nc(33, z32)
     move(West)
     while get_pos_z() >= top:
         dig()
@@ -17523,10 +18507,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17536,10 +18526,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17549,10 +18545,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17562,10 +18564,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17575,10 +18583,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17588,10 +18602,16 @@ def unc_6x6_4_1_0(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     init_ready_42(ready)
     return 2
 
@@ -17700,10 +18720,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z34 = get_pos_z() - bottom
     c34 = measure()
+    if c34 == None:
+        fix_nc(35, z34)
     z33 = get_pos_z(West) - bottom
     c33 = measure(West)
+    if c33 == None:
+        fix_nc(34, z33)
     z35 = get_pos_z(East) - bottom
     c35 = measure(East)
+    if c35 == None:
+        fix_nc(36, z35)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17713,10 +18739,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
     z27 = get_pos_z(West) - bottom
     c27 = measure(West)
+    if c27 == None:
+        fix_nc(28, z27)
     z29 = get_pos_z(East) - bottom
     c29 = measure(East)
+    if c29 == None:
+        fix_nc(30, z29)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17726,10 +18758,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
+    if c22 == None:
+        fix_nc(23, z22)
     z21 = get_pos_z(West) - bottom
     c21 = measure(West)
+    if c21 == None:
+        fix_nc(22, z21)
     z23 = get_pos_z(East) - bottom
     c23 = measure(East)
+    if c23 == None:
+        fix_nc(24, z23)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17739,10 +18777,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
     z15 = get_pos_z(West) - bottom
     c15 = measure(West)
+    if c15 == None:
+        fix_nc(16, z15)
     z17 = get_pos_z(East) - bottom
     c17 = measure(East)
+    if c17 == None:
+        fix_nc(18, z17)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17752,10 +18796,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
     z9 = get_pos_z(West) - bottom
     c9 = measure(West)
+    if c9 == None:
+        fix_nc(10, z9)
     z11 = get_pos_z(East) - bottom
     c11 = measure(East)
+    if c11 == None:
+        fix_nc(12, z11)
     move(South)
     while get_pos_z() >= top:
         dig()
@@ -17765,20 +18815,30 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
+    if c4 == None:
+        fix_nc(5, z4)
     z3 = get_pos_z(West) - bottom
     c3 = measure(West)
+    if c3 == None:
+        fix_nc(4, z3)
     z5 = get_pos_z(East) - bottom
     c5 = measure(East)
+    if c5 == None:
+        fix_nc(6, z5)
     move(West)
     while get_pos_z() >= top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
+    if c3 == None:
+        fix_nc(4, z3)
     move(West)
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
     c2 = measure()
+    if c2 == None:
+        fix_nc(3, z2)
     move(West)
     while get_pos_z() >= top:
         dig()
@@ -17788,10 +18848,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
+    if c1 == None:
+        fix_nc(2, z1)
     z0 = get_pos_z(West) - bottom
     c0 = measure(West)
+    if c0 == None:
+        fix_nc(1, z0)
     z2 = get_pos_z(East) - bottom
     c2 = measure(East)
+    if c2 == None:
+        fix_nc(3, z2)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17801,10 +18867,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
     z6 = get_pos_z(West) - bottom
     c6 = measure(West)
+    if c6 == None:
+        fix_nc(7, z6)
     z8 = get_pos_z(East) - bottom
     c8 = measure(East)
+    if c8 == None:
+        fix_nc(9, z8)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17814,10 +18886,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
+    if c13 == None:
+        fix_nc(14, z13)
     z12 = get_pos_z(West) - bottom
     c12 = measure(West)
+    if c12 == None:
+        fix_nc(13, z12)
     z14 = get_pos_z(East) - bottom
     c14 = measure(East)
+    if c14 == None:
+        fix_nc(15, z14)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17827,10 +18905,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
+    if c19 == None:
+        fix_nc(20, z19)
     z18 = get_pos_z(West) - bottom
     c18 = measure(West)
+    if c18 == None:
+        fix_nc(19, z18)
     z20 = get_pos_z(East) - bottom
     c20 = measure(East)
+    if c20 == None:
+        fix_nc(21, z20)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17840,10 +18924,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
     z24 = get_pos_z(West) - bottom
     c24 = measure(West)
+    if c24 == None:
+        fix_nc(25, z24)
     z26 = get_pos_z(East) - bottom
     c26 = measure(East)
+    if c26 == None:
+        fix_nc(27, z26)
     move(North)
     while get_pos_z() >= top:
         dig()
@@ -17853,10 +18943,16 @@ def unc_6x6_4_1_1(top, bottom, ready):
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
+    if c31 == None:
+        fix_nc(32, z31)
     z30 = get_pos_z(West) - bottom
     c30 = measure(West)
+    if c30 == None:
+        fix_nc(31, z30)
     z32 = get_pos_z(East) - bottom
     c32 = measure(East)
+    if c32 == None:
+        fix_nc(33, z32)
     init_ready_42(ready)
     return 32
 

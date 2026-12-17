@@ -190,6 +190,14 @@ def gen_globals_and_shared_ops():
         f"    return {fmt_tuple_1d_expr(['None'] + [f'sc_{i}' for i in range(NCELLS)])}"
     )
     lines.append(
+        "def fix_nc(a1, rz):\n"
+        "    sc_t = get_sc_table()\n"
+        "    if rz > 0:\n"
+        "        sc_t[a1](9999, -3 - a1)\n"
+        "    else:\n"
+        "        sc_t[a1](0, -1)"
+    )
+    lines.append(
         "def fp(a1, b1, d):\n"
         "    sc_t = get_sc_table()\n"
         "    rz = get_pos_z() - BOT\n"
@@ -405,13 +413,13 @@ def gen_engine_42():
         body.append("    return 0")
         funcs.append("\n".join(body))
 
-    # 5. Static 0t r1bf42_{a}() (guards maskable col-5 / row-5..6 cells with `if c{nb} >= 0:`)
+    # 5. Static 0t r1bf42_{a}() (guards maskable col-5 / row-5..6 cells with pure-int `z < 99`, NEVER `c >= 0`!)
     for a in range(NCELLS):
         body = [f"def r1bf42_{a}():", "    fus = None"]
         for d, nb in ADJ42[a]:
             if is_maskable(nb):
-                body.append(f"    if c{nb} >= 0:")
-                body.append(f"        if z{nb} > 1:")
+                body.append(f"    if z{nb} > 1:")
+                body.append(f"        if z{nb} < 99:")
                 body.append(f"            r = bf42_{nb}()")
                 body.append("            if r:")
                 body.append(f"                t = ({nb + 1}, {DIRECTIONS[d]}, r, gc_{nb}, dcur_{nb}, dcur_ae42_{nb})")
@@ -460,17 +468,10 @@ def emit_2col_uncover(fn_name, gw, gh, c0, c1, st, is_block0=False):
             body.append(f"    c{idx} = {-3 - (idx + 1)}")
 
     def emit_read_cell(cell_idx, d_str):
-        if is_block0:
-            body.append(f"    rz = get_pos_z({d_str}) - bottom" if d_str else "    rz = get_pos_z() - bottom")
-            body.append("    if rz > 0:")
-            body.append(f"        z{cell_idx} = rz")
-            body.append(f"        c{cell_idx} = measure({d_str})" if d_str else f"        c{cell_idx} = measure()")
-            body.append("    else:")
-            body.append(f"        z{cell_idx} = 0")
-            body.append(f"        c{cell_idx} = -1")
-        else:
-            body.append(f"    z{cell_idx} = get_pos_z({d_str}) - bottom" if d_str else f"    z{cell_idx} = get_pos_z() - bottom")
-            body.append(f"    c{cell_idx} = measure({d_str})" if d_str else f"    c{cell_idx} = measure()")
+        body.append(f"    z{cell_idx} = get_pos_z({d_str}) - bottom" if d_str else f"    z{cell_idx} = get_pos_z() - bottom")
+        body.append(f"    c{cell_idx} = measure({d_str})" if d_str else f"    c{cell_idx} = measure()")
+        body.append(f"    if c{cell_idx} == None:")
+        body.append(f"        fix_nc({cell_idx + 1}, z{cell_idx})")
 
     ys = list(range(gh - 1, -1, -1)) if st else list(range(gh))
     vdir1 = "South" if st else "North"
