@@ -135,7 +135,7 @@ def print_live_progress() -> int:
         snap_re = re.compile(
             rf"item_snapshot\s+request_id={rid}\b.*?"
             r"real_elapsed=([0-9.]+)\s+game_time=([0-9.]+).*?"
-            r"leaderboard_runs=(\d+)\s+leaderboard_total_time=([0-9.]+)\s+leaderboard_script=(\S+)"
+            r"leaderboard_runs=(\d+)\s+leaderboard_total_time=([0-9.]+).*?leaderboard_script=(\S+)"
         )
         for m in run_re.finditer(text):
             board = m.group(1)
@@ -290,6 +290,15 @@ def query_game_status() -> dict[str, Any]:
 
 def ensure_game_ready_for_sync() -> None:
     st = query_game_status()
+    # 若仅因排行榜结果页停留导致 executing=True（leaderboard_running=False 且 leaderboard_screen=True），先用 ok 安全关闭结果页。
+    if st.get("leaderboard_screen") and not st.get("leaderboard_running"):
+        print("[batch] 检测到已结束的排行榜结果页，执行 ok 关闭...", flush=True)
+        _run_json_command(
+            [sys.executable, str(RUN_REAL_GAME_TOOL), "--action", "ok"],
+            allow_nonzero=True,
+        )
+        time.sleep(0.5)
+        st = query_game_status()
     if st.get("executing") or st.get("leaderboard_running"):
         raise RuntimeError(
             f"游戏当前正在执行中（request_id={st.get('request_id')}, status={st.get('status')}），"
@@ -317,8 +326,12 @@ def sync_board_to_save(board: str) -> None:
     if proc.returncode != 0:
         raise RuntimeError(f"同步 {board} 到存档失败: {proc.stderr or proc.stdout}")
     # 等待游戏原生 FileSystemWatcher（fileChangeSettleTime=250ms）把新写入的脚本与 test.py
-    # 完整应用到 CodeWindow，避免刚启动就被 ApplyExternalCode -> StopMainExecution 误停。
-    time.sleep(1.2)
+    # 完整应用到 CodeWindow，避免刚启动就被 ApplyExternalCode -> StopMainExecution 误停；
+    # 超大脚本（如 480 KB+ 的 lb_mushrooms / lb_fastest_reset）重载 UI 需更久，按文件大小动态放宽。
+    script_path = LEADERBOARD_SCRIPT_ROOT / f"{board}.py"
+    file_bytes = script_path.stat().st_size if script_path.is_file() else 0
+    settle_seconds = max(1.5, min(6.0, 1.2 + file_bytes / 120_000.0))
+    time.sleep(settle_seconds)
 
 
 def sync_lb_start_to_save() -> None:
