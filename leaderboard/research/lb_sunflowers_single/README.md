@@ -4,9 +4,9 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-This version achieves a native C# game-random 30-run mean of **4:07.113**. The 2026-12-13 official full live-game run scored **4:06.793**, Steam **#7**, 30 runs, wall time 15.144 s (request `624`; prior live record 4:23.402, #15, request `616`). [Execution Script](../../scripts/lb_sunflowers_single.py) · [Template](lb_sunflowers_single.py) · [Generator](sunflower_single_gen.py) · [Recipe](lb_sunflowers_single.codegen.json) · [Public Snapshot](../../status_snapshot.md)
+This version achieves a native C# game-random 40-run mean of **4:02.289** (SE 0.333 s, 95% CI `[241.615, 242.963]` s, 40/40 zero warnings; paired fixed seeds 1–24 improved **−4.922 s** over v12's `4:07.061`, 23/24 wins, 95% paired CI `[−6.187, −3.656]` s). Live run pending (previous live record 2026-12-13 `4:06.793`, Steam `#8`). [Execution Script](../../scripts/lb_sunflowers_single.py) · [Template](lb_sunflowers_single.py) · [Generator](sunflower_single_gen.py) · [Recipe](lb_sunflowers_single.codegen.json) · [Public Snapshot](../../status_snapshot.md)
 
-In wave 1, after sowing 10 flowers, auto-supplied fertilizer is used to obtain the first Power. Once powered, flowers are harvested in descending petal order, waiting for regular flowers to mature to collect the full 8 Power. Rolling replanting activates when the highest remaining petal tier is 13–15, and at tier 12 requires fertilizer in stock. Compliant rerolls may use fertilizer to harvest 4 Power immediately while preserving eligibility for the next full bonus. Replanting resumes from the last harvested tile, skipping occupied tiles, and finally scales down the sowing count based on the remaining net Power deficit.
+Key upgrades over v12: (1) `set()` O(1) petal buckets eliminating `PyList.remove` overhead; (2) distance-sorted radius-<=3 `near[current]` neighbor table; (3) 64-entry cyclic successor table `next_pos[pos]` replacing the 64×64 `sweeps` list (saving 4,096t native list-literal init); (4) fast boot skipping `clear()` and pre-power watering with in-place replant; (5) two-zone water thresholds, fert-on-long-wait (`>0.20s`), and 0-tick `continue` polling; (6) hoisted rolling fast-path and `finish` checks.
 
 Verified on 2026-12-12 using the native 8×8, single-drone, 10,000 net Power scenario (times in seconds).
 
@@ -53,6 +53,7 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 | 2026-10-29 | 5:06.334 (official full 24 runs, request168); local 3-seed 306.495105 s, short 11-run 306.156 s. | Per-petal watering and corrected bucketed harvest patrol | [20261029_v09_5m06.334s_ed91277c.py](history/20261029_v09_5m06.334s_ed91277c.py) |
 | 2026-11-15 | Live 4:32.418 (2026-11-16, 27 runs, range 4:26.553–4:35.381, request 539), native 3-seed sim mean 4:32.152 | Lower-petal rolling replant, per-petal maturity selection, and fixed wrap-around table | [20261115_v10_4m32.418s_f589e139.py](history/20261115_v10_4m32.418s_f589e139.py) |
 | 2026-12-05 | Live 4:23.402 (#15, 28 runs, request 616); native random 28-run sim mean 4:24.175 | Late-sprout filtering, low-petal low-water threshold, and 16-stride wrap-around table | [20261205_v11_4m24.175s_b4a0f91.py](history/20261205_v11_4m24.175s_b4a0f91.py) |
+| 2026-12-12 | Live 4:06.793 (#8, 30 runs, request 624); native random 30-run sim mean 4:07.113 | Tiered rolling replant, per-petal water thresholds, and 64×64 sweep table | [20261212_v12_4m07.113s_c4eb6a0e.py](history/20261212_v12_4m07.113s_c4eb6a0e.py) |
 
 In the 2026-11-15 seed 0/1/123 full comparison, v10 improved from `fa567eb`'s 294.318081 s down to 272.152114 s. After pre-generating wrap-around tables from the same template, the three seeds saved a further 5.749, 2.184, and 2.411 s respectively. [Historical Source](../../github_strategy_research.md#gemini交接的公开机制) · [Archive Index](../history_manifest.json)
 
