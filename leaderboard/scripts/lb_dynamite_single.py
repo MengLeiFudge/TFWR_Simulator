@@ -18848,7 +18848,7 @@ def step_0():
                 nf = step_56
     if sf7:
         if ex7:
-            if nf == None:
+            if bd > 8:
                 move(West)
                 step_7()
                 return
@@ -18856,7 +18856,7 @@ def step_0():
                 move(West)
                 step_7()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -18976,7 +18976,7 @@ def step_1():
             nf = step_9
     if sf57:
         if ex57:
-            if nf == None:
+            if bd > 8:
                 move(South)
                 step_57()
                 return
@@ -18984,7 +18984,7 @@ def step_1():
                 move(South)
                 step_57()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -19104,7 +19104,7 @@ def step_2():
             nf = step_10
     if sf58:
         if ex58:
-            if nf == None:
+            if bd > 8:
                 move(South)
                 step_58()
                 return
@@ -19112,7 +19112,7 @@ def step_2():
                 move(South)
                 step_58()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -19232,7 +19232,7 @@ def step_3():
             nf = step_11
     if sf59:
         if ex59:
-            if nf == None:
+            if bd > 8:
                 move(South)
                 step_59()
                 return
@@ -19240,7 +19240,7 @@ def step_3():
                 move(South)
                 step_59()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -19360,7 +19360,7 @@ def step_4():
             nf = step_12
     if sf60:
         if ex60:
-            if nf == None:
+            if bd > 8:
                 move(South)
                 step_60()
                 return
@@ -19368,7 +19368,7 @@ def step_4():
                 move(South)
                 step_60()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -19488,7 +19488,7 @@ def step_5():
             nf = step_4
     if sf61:
         if ex61:
-            if nf == None:
+            if bd > 8:
                 move(South)
                 step_61()
                 return
@@ -19496,7 +19496,7 @@ def step_5():
                 move(South)
                 step_61()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -19616,7 +19616,7 @@ def step_6():
             nf = step_5
     if sf62:
         if ex62:
-            if nf == None:
+            if bd > 8:
                 move(South)
                 step_62()
                 return
@@ -19624,7 +19624,7 @@ def step_6():
                 move(South)
                 step_62()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -19737,7 +19737,7 @@ def step_7():
                 nf = step_63
     if sf0:
         if ex0:
-            if nf == None:
+            if bd > 8:
                 move(East)
                 step_0()
                 return
@@ -19745,7 +19745,7 @@ def step_7():
                 move(East)
                 step_0()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -19865,7 +19865,7 @@ def step_8():
             nf = step_16
     if sf15:
         if ex15:
-            if nf == None:
+            if bd > 8:
                 move(West)
                 step_15()
                 return
@@ -19873,7 +19873,7 @@ def step_8():
                 move(West)
                 step_15()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -19998,7 +19998,7 @@ def step_9():
             md = East
             nf = step_10
     if sf17:
-        if nf == None:
+        if bd > 8:
             move(North)
             step_17()
             return
@@ -20006,7 +20006,7 @@ def step_9():
             move(North)
             step_17()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -20131,7 +20131,7 @@ def step_10():
             md = East
             nf = step_11
     if sf18:
-        if nf == None:
+        if bd > 8:
             move(North)
             step_18()
             return
@@ -20139,7 +20139,7 @@ def step_10():
             move(North)
             step_18()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -20264,7 +20264,7 @@ def step_11():
             md = East
             nf = step_12
     if sf19:
-        if nf == None:
+        if bd > 8:
             move(North)
             step_19()
             return
@@ -20272,7 +20272,7 @@ def step_11():
             move(North)
             step_19()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -20397,7 +20397,7 @@ def step_12():
             md = West
             nf = step_11
     if sf20:
-        if nf == None:
+        if bd > 8:
             move(North)
             step_20()
             return
@@ -20405,7 +20405,7 @@ def step_12():
             move(North)
             step_20()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -20530,7 +20530,7 @@ def step_13():
             md = North
             nf = step_21
     if sf12:
-        if nf == None:
+        if bd > 8:
             move(West)
             step_12()
             return
@@ -20538,7 +20538,7 @@ def step_13():
             move(West)
             step_12()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -20663,7 +20663,7 @@ def step_14():
             md = North
             nf = step_22
     if sf13:
-        if nf == None:
+        if bd > 8:
             move(West)
             step_13()
             return
@@ -20671,7 +20671,7 @@ def step_14():
             move(West)
             step_13()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -20791,7 +20791,7 @@ def step_15():
             nf = step_14
     if sf8:
         if ex8:
-            if nf == None:
+            if bd > 8:
                 move(East)
                 step_8()
                 return
@@ -20799,7 +20799,7 @@ def step_15():
                 move(East)
                 step_8()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -20919,7 +20919,7 @@ def step_16():
             nf = step_24
     if sf23:
         if ex23:
-            if nf == None:
+            if bd > 8:
                 move(West)
                 step_23()
                 return
@@ -20927,7 +20927,7 @@ def step_16():
                 move(West)
                 step_23()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -21052,7 +21052,7 @@ def step_17():
             md = East
             nf = step_18
     if sf25:
-        if nf == None:
+        if bd > 8:
             move(North)
             step_25()
             return
@@ -21060,7 +21060,7 @@ def step_17():
             move(North)
             step_25()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -21185,7 +21185,7 @@ def step_18():
             md = East
             nf = step_19
     if sf26:
-        if nf == None:
+        if bd > 8:
             move(North)
             step_26()
             return
@@ -21193,7 +21193,7 @@ def step_18():
             move(North)
             step_26()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -21318,7 +21318,7 @@ def step_19():
             md = East
             nf = step_20
     if sf27:
-        if nf == None:
+        if bd > 8:
             move(North)
             step_27()
             return
@@ -21326,7 +21326,7 @@ def step_19():
             move(North)
             step_27()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -21451,7 +21451,7 @@ def step_20():
             md = West
             nf = step_19
     if sf28:
-        if nf == None:
+        if bd > 8:
             move(North)
             step_28()
             return
@@ -21459,7 +21459,7 @@ def step_20():
             move(North)
             step_28()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -21584,7 +21584,7 @@ def step_21():
             md = North
             nf = step_29
     if sf20:
-        if nf == None:
+        if bd > 8:
             move(West)
             step_20()
             return
@@ -21592,7 +21592,7 @@ def step_21():
             move(West)
             step_20()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -21717,7 +21717,7 @@ def step_22():
             md = North
             nf = step_30
     if sf21:
-        if nf == None:
+        if bd > 8:
             move(West)
             step_21()
             return
@@ -21725,7 +21725,7 @@ def step_22():
             move(West)
             step_21()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -21845,7 +21845,7 @@ def step_23():
             nf = step_22
     if sf16:
         if ex16:
-            if nf == None:
+            if bd > 8:
                 move(East)
                 step_16()
                 return
@@ -21853,7 +21853,7 @@ def step_23():
                 move(East)
                 step_16()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -21973,7 +21973,7 @@ def step_24():
             nf = step_25
     if sf31:
         if ex31:
-            if nf == None:
+            if bd > 8:
                 move(West)
                 step_31()
                 return
@@ -21981,7 +21981,7 @@ def step_24():
                 move(West)
                 step_31()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -22106,7 +22106,7 @@ def step_25():
             md = North
             nf = step_33
     if sf26:
-        if nf == None:
+        if bd > 8:
             move(East)
             step_26()
             return
@@ -22114,7 +22114,7 @@ def step_25():
             move(East)
             step_26()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -22239,7 +22239,7 @@ def step_26():
             md = North
             nf = step_34
     if sf27:
-        if nf == None:
+        if bd > 8:
             move(East)
             step_27()
             return
@@ -22247,7 +22247,7 @@ def step_26():
             move(East)
             step_27()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -22372,7 +22372,7 @@ def step_27():
             md = North
             nf = step_35
     if sf28:
-        if nf == None:
+        if bd > 8:
             move(East)
             step_28()
             return
@@ -22380,7 +22380,7 @@ def step_27():
             move(East)
             step_28()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -22505,7 +22505,7 @@ def step_28():
             md = North
             nf = step_36
     if sf27:
-        if nf == None:
+        if bd > 8:
             move(West)
             step_27()
             return
@@ -22513,7 +22513,7 @@ def step_28():
             move(West)
             step_27()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -22638,7 +22638,7 @@ def step_29():
             md = North
             nf = step_37
     if sf28:
-        if nf == None:
+        if bd > 8:
             move(West)
             step_28()
             return
@@ -22646,7 +22646,7 @@ def step_29():
             move(West)
             step_28()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -22771,7 +22771,7 @@ def step_30():
             md = North
             nf = step_38
     if sf29:
-        if nf == None:
+        if bd > 8:
             move(West)
             step_29()
             return
@@ -22779,7 +22779,7 @@ def step_30():
             move(West)
             step_29()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -22899,7 +22899,7 @@ def step_31():
             nf = step_30
     if sf24:
         if ex24:
-            if nf == None:
+            if bd > 8:
                 move(East)
                 step_24()
                 return
@@ -22907,7 +22907,7 @@ def step_31():
                 move(East)
                 step_24()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -23027,7 +23027,7 @@ def step_32():
             nf = step_33
     if sf39:
         if ex39:
-            if nf == None:
+            if bd > 8:
                 move(West)
                 step_39()
                 return
@@ -23035,7 +23035,7 @@ def step_32():
                 move(West)
                 step_39()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -23160,7 +23160,7 @@ def step_33():
             md = South
             nf = step_25
     if sf34:
-        if nf == None:
+        if bd > 8:
             move(East)
             step_34()
             return
@@ -23168,7 +23168,7 @@ def step_33():
             move(East)
             step_34()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -23293,7 +23293,7 @@ def step_34():
             md = South
             nf = step_26
     if sf35:
-        if nf == None:
+        if bd > 8:
             move(East)
             step_35()
             return
@@ -23301,7 +23301,7 @@ def step_34():
             move(East)
             step_35()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -23426,7 +23426,7 @@ def step_35():
             md = East
             nf = step_36
     if sf27:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_27()
             return
@@ -23434,7 +23434,7 @@ def step_35():
             move(South)
             step_27()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -23559,7 +23559,7 @@ def step_36():
             md = West
             nf = step_35
     if sf28:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_28()
             return
@@ -23567,7 +23567,7 @@ def step_36():
             move(South)
             step_28()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -23692,7 +23692,7 @@ def step_37():
             md = South
             nf = step_29
     if sf36:
-        if nf == None:
+        if bd > 8:
             move(West)
             step_36()
             return
@@ -23700,7 +23700,7 @@ def step_37():
             move(West)
             step_36()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -23825,7 +23825,7 @@ def step_38():
             md = South
             nf = step_30
     if sf37:
-        if nf == None:
+        if bd > 8:
             move(West)
             step_37()
             return
@@ -23833,7 +23833,7 @@ def step_38():
             move(West)
             step_37()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -23953,7 +23953,7 @@ def step_39():
             nf = step_38
     if sf32:
         if ex32:
-            if nf == None:
+            if bd > 8:
                 move(East)
                 step_32()
                 return
@@ -23961,7 +23961,7 @@ def step_39():
                 move(East)
                 step_32()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -24081,7 +24081,7 @@ def step_40():
             nf = step_41
     if sf47:
         if ex47:
-            if nf == None:
+            if bd > 8:
                 move(West)
                 step_47()
                 return
@@ -24089,7 +24089,7 @@ def step_40():
                 move(West)
                 step_47()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -24214,7 +24214,7 @@ def step_41():
             md = South
             nf = step_33
     if sf42:
-        if nf == None:
+        if bd > 8:
             move(East)
             step_42()
             return
@@ -24222,7 +24222,7 @@ def step_41():
             move(East)
             step_42()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -24347,7 +24347,7 @@ def step_42():
             md = South
             nf = step_34
     if sf43:
-        if nf == None:
+        if bd > 8:
             move(East)
             step_43()
             return
@@ -24355,7 +24355,7 @@ def step_42():
             move(East)
             step_43()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -24480,7 +24480,7 @@ def step_43():
             md = East
             nf = step_44
     if sf35:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_35()
             return
@@ -24488,7 +24488,7 @@ def step_43():
             move(South)
             step_35()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -24613,7 +24613,7 @@ def step_44():
             md = West
             nf = step_43
     if sf36:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_36()
             return
@@ -24621,7 +24621,7 @@ def step_44():
             move(South)
             step_36()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -24746,7 +24746,7 @@ def step_45():
             md = West
             nf = step_44
     if sf37:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_37()
             return
@@ -24754,7 +24754,7 @@ def step_45():
             move(South)
             step_37()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -24879,7 +24879,7 @@ def step_46():
             md = West
             nf = step_45
     if sf38:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_38()
             return
@@ -24887,7 +24887,7 @@ def step_46():
             move(South)
             step_38()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -25007,7 +25007,7 @@ def step_47():
             nf = step_39
     if sf40:
         if ex40:
-            if nf == None:
+            if bd > 8:
                 move(East)
                 step_40()
                 return
@@ -25015,7 +25015,7 @@ def step_47():
                 move(East)
                 step_40()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -25135,7 +25135,7 @@ def step_48():
             nf = step_49
     if sf55:
         if ex55:
-            if nf == None:
+            if bd > 8:
                 move(West)
                 step_55()
                 return
@@ -25143,7 +25143,7 @@ def step_48():
                 move(West)
                 step_55()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -25268,7 +25268,7 @@ def step_49():
             md = South
             nf = step_41
     if sf50:
-        if nf == None:
+        if bd > 8:
             move(East)
             step_50()
             return
@@ -25276,7 +25276,7 @@ def step_49():
             move(East)
             step_50()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -25401,7 +25401,7 @@ def step_50():
             md = South
             nf = step_42
     if sf51:
-        if nf == None:
+        if bd > 8:
             move(East)
             step_51()
             return
@@ -25409,7 +25409,7 @@ def step_50():
             move(East)
             step_51()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -25534,7 +25534,7 @@ def step_51():
             md = East
             nf = step_52
     if sf43:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_43()
             return
@@ -25542,7 +25542,7 @@ def step_51():
             move(South)
             step_43()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -25667,7 +25667,7 @@ def step_52():
             md = West
             nf = step_51
     if sf44:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_44()
             return
@@ -25675,7 +25675,7 @@ def step_52():
             move(South)
             step_44()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -25800,7 +25800,7 @@ def step_53():
             md = West
             nf = step_52
     if sf45:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_45()
             return
@@ -25808,7 +25808,7 @@ def step_53():
             move(South)
             step_45()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -25933,7 +25933,7 @@ def step_54():
             md = West
             nf = step_53
     if sf46:
-        if nf == None:
+        if bd > 8:
             move(South)
             step_46()
             return
@@ -25941,7 +25941,7 @@ def step_54():
             move(South)
             step_46()
             return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -26061,7 +26061,7 @@ def step_55():
             nf = step_47
     if sf48:
         if ex48:
-            if nf == None:
+            if bd > 8:
                 move(East)
                 step_48()
                 return
@@ -26069,7 +26069,7 @@ def step_55():
                 move(East)
                 step_48()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -26182,7 +26182,7 @@ def step_56():
                 nf = step_63
     if sf0:
         if ex0:
-            if nf == None:
+            if bd > 8:
                 move(North)
                 step_0()
                 return
@@ -26190,7 +26190,7 @@ def step_56():
                 move(North)
                 step_0()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -26310,7 +26310,7 @@ def step_57():
             nf = step_58
     if sf1:
         if ex1:
-            if nf == None:
+            if bd > 8:
                 move(North)
                 step_1()
                 return
@@ -26318,7 +26318,7 @@ def step_57():
                 move(North)
                 step_1()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -26438,7 +26438,7 @@ def step_58():
             nf = step_59
     if sf2:
         if ex2:
-            if nf == None:
+            if bd > 8:
                 move(North)
                 step_2()
                 return
@@ -26446,7 +26446,7 @@ def step_58():
                 move(North)
                 step_2()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -26566,7 +26566,7 @@ def step_59():
             nf = step_51
     if sf3:
         if ex3:
-            if nf == None:
+            if bd > 8:
                 move(North)
                 step_3()
                 return
@@ -26574,7 +26574,7 @@ def step_59():
                 move(North)
                 step_3()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -26694,7 +26694,7 @@ def step_60():
             nf = step_52
     if sf4:
         if ex4:
-            if nf == None:
+            if bd > 8:
                 move(North)
                 step_4()
                 return
@@ -26702,7 +26702,7 @@ def step_60():
                 move(North)
                 step_4()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -26822,7 +26822,7 @@ def step_61():
             nf = step_53
     if sf5:
         if ex5:
-            if nf == None:
+            if bd > 8:
                 move(North)
                 step_5()
                 return
@@ -26830,7 +26830,7 @@ def step_61():
                 move(North)
                 step_5()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -26950,7 +26950,7 @@ def step_62():
             nf = step_54
     if sf6:
         if ex6:
-            if nf == None:
+            if bd > 8:
                 move(North)
                 step_6()
                 return
@@ -26958,7 +26958,7 @@ def step_62():
                 move(North)
                 step_6()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
@@ -27071,7 +27071,7 @@ def step_63():
                 nf = step_56
     if sf7:
         if ex7:
-            if nf == None:
+            if bd > 8:
                 move(North)
                 step_7()
                 return
@@ -27079,7 +27079,7 @@ def step_63():
                 move(North)
                 step_7()
                 return
-    if nf != None:
+    if bd < 9:
         move(md)
         nf()
         return
