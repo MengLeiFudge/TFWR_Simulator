@@ -17,6 +17,8 @@ import tempfile
 from threading import Lock
 import time
 
+from command_job import MAX_SECONDS, own_process_tree
+
 
 FIXED_CONFIDENCE_LEVEL = 0.95
 DEFAULT_SAMPLE_RUNS = 30
@@ -186,8 +188,8 @@ def ensure_game_version_current(root, assembly):
 
 
 def sample_reports(root, assemblies, script, args, temp_root, deadline=None):
-    remaining = args.sample_runs or DEFAULT_SAMPLE_RUNS
-    seed = args.seed_start if args.seed_start is not None else (None if args.board else 1)
+    remaining = (args.sample_runs or DEFAULT_SAMPLE_RUNS) - args.completed
+    seed = args.seed_start + args.completed if args.seed_start is not None else (None if args.board else 1)
     explicit = args.explicit_seeds
     random_mode = 'game' if args.board and seed is None and explicit is None else 'seeded'
     command = [args.dotnet, str(assemblies), str(script), '--worker-batch', '--recycle-slow-worker',
@@ -210,11 +212,12 @@ def sample_reports(root, assemblies, script, args, temp_root, deadline=None):
             seeds = ','.join(str(value) for _, value in chunk[next_run:])
             with tempfile.TemporaryFile(dir=temp_root) as errors:
                 with lock:
-                    if stopped:
+                    if stopped or (deadline is not None and time.monotonic() >= deadline):
                         return
                     with_args = [*command, '--seeds', seeds, *args.extra]
                     process = subprocess.Popen(with_args, cwd=root, stdout=subprocess.PIPE, stderr=errors,
                                                text=True, encoding='utf-8-sig', creationflags=BACKGROUND_WORKER_FLAGS)
+                    assert process.stdout is not None  # stdout=PIPE
                     status = [time.monotonic() + args.wall_seconds + 1, False]
                     active[process] = status
                 failure = None
@@ -240,7 +243,7 @@ def sample_reports(root, assemblies, script, args, temp_root, deadline=None):
                             status[0] = time.monotonic() + args.wall_seconds + 1
                         recycle = data.pop('worker_recycle', False)
                         packets.put((index, data))
-                        if recycle:
+                        if recycle or next_run == len(chunk):
                             break
                 finally:
                     with lock:
@@ -328,8 +331,9 @@ def main():
                         help='给定起始种子时按其重放随机（配对筛选）；默认不给，由模拟器按游戏方式随机取种子')
     parser.add_argument('--run-seconds', type=float, default=7200.0, help='单轮游戏时间上限，默认7200秒')
     parser.add_argument('--wall-seconds', type=float, default=300.0, help='单轮墙钟上限，默认300秒')
-    parser.add_argument('--total-wall-seconds', type=float, default=None,
-                        help='整批抽样的硬墙钟上限（秒），超时立即终止剩余工作进程')
+    parser.add_argument('--total-wall-seconds', type=float, default=MAX_SECONDS,
+                        help=f'整批抽样的硬墙钟上限，默认及最大 {MAX_SECONDS} 秒')
+    parser.add_argument('--resume-from', type=Path, help='从整批超时的固定连续种子报告继续，沿用原起始种子和总轮数')
     parser.add_argument('--fail-fast', action='store_true',
                         help='固定样本遇到首轮失败、警告或丢输出时立即终止剩余轮次')
     parser.add_argument('--stop-if-slower-than', type=Path, default=None,
@@ -348,11 +352,12 @@ def main():
                         help='在 stdout 中包含完整的 environment 与 dependencies 元数据（默认仅写入 --output 文件以保持 stdout 精简）')
     args = parser.parse_args()
     cpu_count = getattr(os, 'process_cpu_count', os.cpu_count)
-    args.jobs = min(cpu_count() or 1, int(os.environ.get('PI_HEAVY_WORKERS', '64')), 64)
+    available = cpu_count() or 1
+    args.jobs = max(1, min(available, int(os.environ.get('PI_HEAVY_WORKERS', available - 1)), 64))
     if args.sample_runs is not None and args.sample_runs < 1:
         parser.error('--sample-runs 须为正整数')
-    if args.total_wall_seconds is not None and args.total_wall_seconds <= 0:
-        parser.error('--total-wall-seconds 须为正数')
+    if not 0 < args.total_wall_seconds <= MAX_SECONDS or not 0 < args.wall_seconds <= MAX_SECONDS:
+        parser.error(f'单轮和整批墙钟上限须大于 0 且不超过 {MAX_SECONDS} 秒')
     if args.min_screen_runs < 1:
         parser.error('--min-screen-runs 须为正整数')
     root = Path(__file__).resolve().parents[2]
@@ -414,20 +419,44 @@ def main():
                 baseline_by_seed[row['seed']] = float(row['game_seconds'])
         if not baseline_by_seed:
             parser.error(f'基线报告 {base_path} 中未找到有效逐轮 seed 数据')
-    deadline = started + args.total_wall_seconds if args.total_wall_seconds is not None else None
-    stream = sample_reports(root, assemblies, script, args, temp_root, deadline=deadline)
     confidence = FIXED_CONFIDENCE_LEVEL
     runs = []
-    times = []
+    provenance = None
+    previous_wall = 0.0
+    sample_target = args.sample_runs or DEFAULT_SAMPLE_RUNS
+    if args.resume_from:
+        if args.seed_start is None or baseline_by_seed or counterfactual:
+            parser.error('--resume-from 仅支持 --seed-start 连续种子抽样，不支持配对早停或反事实')
+        try:
+            saved = json.loads((root / args.resume_from).read_text(encoding='utf-8-sig'))
+        except (OSError, ValueError) as error:
+            parser.error(f'无法读取续跑报告：{error}')
+        if not isinstance(saved, dict) or not isinstance(saved.get('detail'), list):
+            parser.error('续跑需要 session.py 输出的抽样报告')
+        runs = saved['detail']
+        if (saved.get('script') != str(script) or saved.get('leaderboard') != board
+                or saved.get('sample_runs') != sample_target or saved.get('counterfactual')
+                or saved.get('seed_start') != args.seed_start or saved.get('sample_args') != args.extra
+                or not saved.get('batch_timed_out') or saved.get('environment_error')
+                or not 0 < len(runs) < sample_target
+                or any(row['seed'] != args.seed_start + i or not row['goal_reached']
+                       or row['warnings'] or row['output_dropped'] for i, row in enumerate(runs))):
+            parser.error('续跑要求同一脚本、榜单、种子范围和总轮数，且超时前各轮均正常完赛')
+        provenance = {key: saved[key] for key in ('environment', 'script_sha256', 'dependencies',
+                                                 'diagnostics', 'counterfactual', 'counterfactual_rules')}
+        previous_wall = saved['wall_seconds']
+    args.completed = len(runs)
+    deadline = started + args.total_wall_seconds
+    stream = sample_reports(root, assemblies, script, args, temp_root, deadline=deadline)
+    times = [row['game_seconds'] for row in runs]
     paired_diffs = []
     early_stopped = False
     early_stop_reason = None
-    total = 0.0
-    wall = 0.0
+    total = sum(times)
+    wall = previous_wall
 
     reason = None
-    modes = set()
-    provenance = None
+    modes = {row['random_mode'] for row in runs if row['random_mode'] is not None}
     environment_error = None
     with closing(stream) as reports_stream:
         for reports, elapsed in reports_stream:
@@ -445,6 +474,8 @@ def main():
                     if provenance is None:
                         provenance = context
                     elif context != provenance:
+                        if args.completed:
+                            parser.error('续跑时脚本、依赖或模拟环境发生变化，已停止，保留原报告')
                         environment_error = f"seed={report['seed']} 的脚本或运行环境在抽样期间变化"
                         reason = environment_error
                 reached = report.get('goal_reached') is True and report.get('stop_reason') == 'finished'
@@ -486,20 +517,21 @@ def main():
                                          f'阈值 {args.slower_margin:+.3f}s，提前淘汰')
                     print(f'早停触发：{early_stop_reason}', file=sys.stderr)
                     break
-            if deadline is not None and time.monotonic() >= deadline:
+            if time.monotonic() >= deadline:
                 early_stopped = True
                 early_stop_reason = f'达到整批墙钟上限 {args.total_wall_seconds:g}s'
                 if reason is None:
                     reason = early_stop_reason
                 print(f'早停触发：{early_stop_reason}', file=sys.stderr)
                 break
-    if deadline is not None and time.monotonic() >= deadline and not early_stopped:
+    batch_timed_out = time.monotonic() >= deadline and len(runs) < sample_target
+    if batch_timed_out and not early_stopped:
         early_stopped = True
         early_stop_reason = f'达到整批墙钟上限 {args.total_wall_seconds:g}s'
         if reason is None:
             reason = early_stop_reason
-    wall = time.monotonic() - started
-    valid = reason is None and not early_stopped
+    wall = previous_wall + time.monotonic() - started
+    valid = reason is None and not early_stopped and len(runs) == sample_target
     mean = statistics.fmean(times) if times else None
     sd = statistics.stdev(times) if len(times) > 1 else None
     se = sd / math.sqrt(len(times)) if sd is not None else None
@@ -508,7 +540,6 @@ def main():
     if valid and not counterfactual and se is not None and mode == 'game_leaderboard_random':
         margin = student_t_critical(1 - confidence, len(times) - 1) * se
         margin95 = margin
-    sample_target = args.sample_runs or DEFAULT_SAMPLE_RUNS
     effective_jobs = min(args.jobs, 64, sample_target)
     est_real_runs = est_real_wall = est_real_clock = None
     if mean is not None and mean > 0:
@@ -541,6 +572,8 @@ def main():
         'runs': len(runs), 'runs_reached': len(times), 'total_game_seconds': round(total, 6),
         'valid': valid, 'invalid_reason': reason,
         'early_stopped': early_stopped, 'early_stop_reason': early_stop_reason,
+        'batch_timed_out': batch_timed_out,
+        'seed_start': args.seed_start, 'sample_args': args.extra,
         'runs_with_warnings': sum(bool(run['warnings']) for run in runs),
         'output_dropped': sum(run['output_dropped'] for run in runs),
         'mean_game_seconds': mean if valid and not counterfactual else None,
@@ -559,11 +592,14 @@ def main():
     if args.output:
         path = args.output if args.output.is_absolute() else root / args.output
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        pending = path.with_suffix(f'.{os.getpid()}.tmp')
+        pending.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        pending.replace(path)
     omit_stdout = {'detail'} if args.show_env else {'detail', 'environment', 'dependencies'}
     print(json.dumps({key: value for key, value in summary.items() if key not in omit_stdout}, ensure_ascii=False, indent=2))
     return 0 if valid else 1
 
 
 if __name__ == '__main__':
+    own_process_tree('session')
     sys.exit(main())

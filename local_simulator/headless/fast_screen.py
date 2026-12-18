@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 
+from command_job import MAX_SECONDS, own_process_tree
 from pair_report import failure as pair_failure, stats as pair_stats
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,12 +17,15 @@ ASSEMBLY = HEADLESS / 'bin/Release/net10.0/TFWRSimulator.dll'
 SESSION = HEADLESS / 'session.py'
 
 
-def run_syntax_check(dotnet, script):
+def run_syntax_check(dotnet, script, remaining):
     started = time.monotonic()
-    proc = subprocess.run(
-        [dotnet, str(ASSEMBLY.relative_to(ROOT)), str(script), '--syntax-only'],
-        cwd=ROOT, capture_output=True, text=True, encoding='utf-8-sig'
-    )
+    try:
+        proc = subprocess.run(
+            [dotnet, str(ASSEMBLY.relative_to(ROOT)), str(script), '--syntax-only'],
+            cwd=ROOT, capture_output=True, text=True, encoding='utf-8-sig',
+            timeout=remaining, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    except subprocess.TimeoutExpired:
+        return False, round(time.monotonic() - started, 2), '语法检查超过剩余批次时间'
     elapsed = round(time.monotonic() - started, 2)
     if proc.returncode != 0:
         return False, elapsed, (proc.stderr or proc.stdout).strip()[:400]
@@ -36,6 +40,7 @@ def run_syntax_check(dotnet, script):
 def run_session(script, board, sample_runs, seed_start, run_seconds, wall_seconds,
                 total_wall_seconds, output_path, dotnet, extra, fail_fast=False,
                 stop_if_slower_than=None, min_screen_runs=2, slower_margin=0.0):
+    pending = output_path.with_suffix(f'.{time.time_ns()}.pending.json')
     cmd = [
         sys.executable, '-X', 'utf8', str(SESSION), str(script),
         '--leaderboard', board,
@@ -45,7 +50,7 @@ def run_session(script, board, sample_runs, seed_start, run_seconds, wall_second
         '--wall-seconds', f'{wall_seconds:g}',
         '--total-wall-seconds', f'{total_wall_seconds:g}',
         '--dotnet', dotnet,
-        '--output', str(output_path),
+        '--output', str(pending),
     ]
     if fail_fast:
         cmd.append('--fail-fast')
@@ -58,11 +63,20 @@ def run_session(script, board, sample_runs, seed_start, run_seconds, wall_second
     for item in extra:
         cmd.extend(['--extra', item])
     started = time.monotonic()
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding='utf-8-sig')
+    if total_wall_seconds <= 0:
+        return None, 0.0, '整批时间已用完'
+    try:
+        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding='utf-8-sig',
+                              timeout=total_wall_seconds, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    except subprocess.TimeoutExpired:
+        pending.unlink(missing_ok=True)
+        return None, round(time.monotonic() - started, 2), '模拟超过剩余时间'
     elapsed = round(time.monotonic() - started, 2)
-    if not output_path.is_file():
+    if not pending.is_file():
         return None, elapsed, (proc.stderr or proc.stdout).strip()[:500]
-    return json.loads(output_path.read_text(encoding='utf-8-sig')), elapsed, proc.stderr.strip()[:500]
+    report = json.loads(pending.read_text(encoding='utf-8-sig'))
+    pending.replace(output_path)
+    return report, elapsed, proc.stderr.strip()[:500]
 
 
 def extract_rows(report):
@@ -108,6 +122,8 @@ def main():
     parser.add_argument('--dotnet', default='dotnet')
     args = parser.parse_args()
 
+    if not all(0 < value <= MAX_SECONDS for value in (args.batch_wall, args.stage1_wall, args.stage2_wall)):
+        parser.error(f'各阶段和整批墙钟上限须大于 0 且不超过 {MAX_SECONDS} 秒')
     if args.stage1_runs < 1:
         parser.error('--stage1-runs 须 ≥ 1')
     if args.stage2_runs < 0 or (args.stage2_runs > 0 and args.stage2_runs < args.stage1_runs):
@@ -167,14 +183,14 @@ def main():
         tag = f'c{idx}_{cand_abs.stem}'
 
         # Stage 0: 原版语法检查
-        syn_ok, syn_wall, syn_msg = run_syntax_check(args.dotnet, cand_rel)
+        syn_ok, syn_wall, syn_msg = run_syntax_check(args.dotnet, cand_rel, rem)
         if not syn_ok:
             results.append({'candidate': str(cand_rel), 'verdict': 'REJECT_SYNTAX', 'wall': syn_wall, 'reason': syn_msg})
             print(f'[REJECT_SYNTAX] {cand_rel} ({syn_wall}s): {syn_msg}')
             continue
 
         # Stage 1: 2 种子硬门禁快筛
-        s1_budget = min(args.stage1_wall, max(5.0, batch_deadline - time.monotonic()))
+        s1_budget = min(args.stage1_wall, batch_deadline - time.monotonic())
         s1_path = out_dir / f'{tag}_s1.json'
         s1_rep, s1_wall, s1_err = run_session(
             cand_rel, args.leaderboard, args.stage1_runs, args.seed_start,
@@ -200,7 +216,7 @@ def main():
             continue
 
         # Stage 2: 小样本确认（依然带早停与硬墙钟上限）
-        s2_budget = min(args.stage2_wall, max(5.0, batch_deadline - time.monotonic()))
+        s2_budget = min(args.stage2_wall, batch_deadline - time.monotonic())
         s2_path = out_dir / f'{tag}_s2.json'
         s2_rep, s2_wall, s2_err = run_session(
             cand_rel, args.leaderboard, args.stage2_runs, args.seed_start,
@@ -236,4 +252,5 @@ def main():
 
 
 if __name__ == '__main__':
+    own_process_tree('fast-screen')
     sys.exit(main())

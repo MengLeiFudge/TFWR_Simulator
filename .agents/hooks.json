@@ -1,0 +1,12 @@
+{
+  "tfwr-command-lifetime": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {"type": "command", "command": "python -I ../local_simulator/headless/command_job.py", "timeout": 10}
+        ]
+      }
+    ]
+  }
+}

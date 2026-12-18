@@ -33,11 +33,15 @@ dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboar
 
 ## 估计单轮期望时间
 
-用 `--leaderboard` 选择排行榜场景。默认使用原版排行榜随机流（`game_leaderboard_random`），每轮重新初始化并完整运行至目标，**默认固定抽样 30 轮**；可用 `--sample-runs` 按单轮耗时调整样本量（快榜建议 30–100 轮，慢榜建议 12–20 轮，搭配 `--total-wall-seconds 60..120` 封顶墙钟），不再强制累计 7200 游戏秒或要求将置信区间压进固定比例。抽样器按可用逻辑核数并行，Windows 后台模拟进程使用低于正常的 CPU 优先级。搭配 `--seed-start` 可按固定种子序列做同条件配对对照（判断新版是否真正提速的主判据）。
+用 `--leaderboard` 选择排行榜场景。默认使用原版排行榜随机流（`game_leaderboard_random`），每轮重新初始化并完整运行至目标，**默认固定抽样 30 轮**；可用 `--sample-runs` 按单轮耗时调整样本量（快榜建议 30–100 轮，慢榜建议 12–20 轮，搭配 `--total-wall-seconds 60..120` 封顶墙钟），不再强制累计 7200 游戏秒或要求将置信区间压进固定比例。抽样器默认留出一个逻辑核，至少启动一个工作进程。队列指定 `PI_HEAVY_WORKERS` 时采用队列预算。Windows 下同一登录会话一次只运行一批抽样，控制进程退出时系统会回收它的子进程。搭配 `--seed-start` 可按固定种子序列做同条件配对对照（判断新版是否真正提速的主判据）。
 
 ```bash
 python3 local_simulator/headless/session.py leaderboard/scripts/lb_maze.py --leaderboard maze --sample-runs 20 --total-wall-seconds 120
 ```
+
+`--total-wall-seconds` 默认和上限均为 300 秒。要分批跑固定种子，首次指定 `--seed-start 1 --sample-runs 20 --total-wall-seconds 120`。若整批超时且已完成的轮次均无警告、无丢输出，重复原命令并追加 `--resume-from .codex/tmp/sessions/maze-sample.json`，将 `maze` 换成实际榜单。续跑会核对脚本、依赖和模拟环境。请给外层命令留出写报告的时间，强制中断时只能恢复到最近一次写完的报告。
+
+Windows 上，Antigravity 加载项目的 `.agents/hooks.json` 后，普通 `run_command` 在独立的 Windows PowerShell 作业中执行，最长 300 秒，父终端退出也会触发回收。实机长任务请单独执行 `python game_mcp/tools/run_leaderboard_batch.py` 或 `python game_mcp/tools/run_real_game_script.py`，使用简单参数，勿串联其他命令。
 
 报告默认写入 `.codex/tmp/sessions/<榜单或脚本>-sample.json`，同名重跑会覆盖文件。加 `--no-output` 只打印摘要。`--run-seconds` 是每轮的游戏时间上限，默认 7200 秒。抽样器按抽取顺序接收结果，同一批并行进程也能有序计入返回轮次。
 

@@ -33,11 +33,15 @@ Run with `--help` for the full option list. Default limits are 30 game seconds, 
 
 ## Estimating Expected Run Time
 
-Select a leaderboard scenario with `--leaderboard`. By default, the sampler uses the original leaderboard RNG stream (`game_leaderboard_random`), re-initializing and running each trial to completion, with **a default fixed sample of 30 runs**; adjust sample size with `--sample-runs` based on single-run cost (30–100 runs recommended for fast boards, 12–20 runs for slow boards, paired with `--total-wall-seconds 60..120` to cap wall time), without forcing 7200 cumulative game seconds or compressing confidence intervals to a fixed ratio. The sampler runs in parallel across available logical cores, and Windows background simulation workers run at below-normal CPU priority. Combine with `--seed-start` for same-condition paired fixed-seed comparisons (the primary criterion for confirming real speedups).
+Select a leaderboard scenario with `--leaderboard`. By default, the sampler uses the original leaderboard RNG stream (`game_leaderboard_random`), re-initializing and running each trial to completion, with **a default fixed sample of 30 runs**; adjust sample size with `--sample-runs` based on single-run cost (30–100 runs recommended for fast boards, 12–20 runs for slow boards, paired with `--total-wall-seconds 60..120` to cap wall time), without forcing 7200 cumulative game seconds or compressing confidence intervals to a fixed ratio. The sampler reserves one logical core by default, with at least one worker. When set, `PI_HEAVY_WORKERS` supplies the queue budget. Windows allows one sampling batch per login session and reclaims child processes when the controller exits. Combine with `--seed-start` for same-condition paired fixed-seed comparisons (the primary criterion for confirming real speedups).
 
 ```bash
 python3 local_simulator/headless/session.py leaderboard/scripts/lb_maze.py --leaderboard maze --sample-runs 20 --total-wall-seconds 120
 ```
+
+`--total-wall-seconds` defaults to 300 seconds and cannot exceed that limit. To split a fixed-seed run, start with `--seed-start 1 --sample-runs 20 --total-wall-seconds 120`. If the batch times out after completing clean runs, repeat the command with `--resume-from .codex/tmp/sessions/maze-sample.json`, replacing `maze` with the board name. The sampler checks the script, dependencies and simulation environment. Leave time for the report to finish writing before the outer timeout. A forced stop preserves only the last completed report.
+
+On Windows, when Antigravity loads `.agents/hooks.json`, ordinary `run_command` calls run in a separate Windows PowerShell job with a 300-second limit. The job also ends when the parent terminal exits. For long in-game runs, invoke `python game_mcp/tools/run_leaderboard_batch.py` or `python game_mcp/tools/run_real_game_script.py` directly with simple arguments in a separate command.
 
 By default, reports are written to `.codex/tmp/sessions/<board-or-script>-sample.json`, overwriting on re-runs with the same name. Pass `--no-output` to print only the summary. `--run-seconds` sets the per-run game-time limit (default: 7200 seconds). The sampler ingests results in draw order so parallel batches are accounted for deterministically.
 
