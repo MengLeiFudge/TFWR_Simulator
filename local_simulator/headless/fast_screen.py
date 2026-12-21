@@ -10,6 +10,7 @@ import time
 
 from command_job import MAX_SECONDS, own_process_tree
 from pair_report import failure as pair_failure, stats as pair_stats
+from rust_backend import RUST_BACKEND_NAME
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADLESS = Path(__file__).resolve().parent
@@ -38,7 +39,7 @@ def run_syntax_check(dotnet, script, remaining):
 
 
 def run_session(script, board, sample_runs, seed_start, run_seconds, wall_seconds,
-                total_wall_seconds, output_path, dotnet, extra, fail_fast=False,
+                total_wall_seconds, output_path, dotnet, extra, backend='auto', fail_fast=False,
                 stop_if_slower_than=None, min_screen_runs=2, slower_margin=0.0):
     pending = output_path.with_suffix(f'.{time.time_ns()}.pending.json')
     cmd = [
@@ -49,6 +50,7 @@ def run_session(script, board, sample_runs, seed_start, run_seconds, wall_second
         '--run-seconds', f'{run_seconds:g}',
         '--wall-seconds', f'{wall_seconds:g}',
         '--total-wall-seconds', f'{total_wall_seconds:g}',
+        '--backend', backend,
         '--dotnet', dotnet,
         '--output', str(pending),
     ]
@@ -119,6 +121,8 @@ def main():
     parser.add_argument('--batch-wall', type=float, default=120.0, help='全命令行所有候选的硬墙钟总上限（秒），默认 120')
     parser.add_argument('--out-dir', type=Path, default=Path('.codex/tmp/fast-screen'), help='报告输出目录')
     parser.add_argument('--extra', action='append', default=[], help='透传给 session.py 的 --extra')
+    parser.add_argument('--backend', choices=('auto', 'rust', 'csharp'), default='auto',
+                        help='模拟后端：auto（默认，自动匹配基线或优先 Rust）、rust 或 csharp')
     parser.add_argument('--dotnet', default='dotnet')
     args = parser.parse_args()
 
@@ -137,10 +141,14 @@ def main():
 
     # 1. 准备或读取基线报告
     base_input = args.baseline if args.baseline.is_absolute() else ROOT / args.baseline
+    effective_backend = args.backend
     if base_input.suffix.lower() == '.json':
         base_full = json.loads(base_input.read_text(encoding='utf-8-sig'))
         base_full_path = base_input
         base_wall = 0.0
+        base_backend = (base_full.get('environment') or {}).get('backend') or base_full.get('backend')
+        if effective_backend == 'auto' and base_backend:
+            effective_backend = 'rust' if base_backend == RUST_BACKEND_NAME else 'csharp'
     else:
         base_rel = base_input.relative_to(ROOT)
         base_full_path = out_dir / f'baseline_{args.leaderboard}_{args.seed_start}_{max_runs}.json'
@@ -148,11 +156,14 @@ def main():
         base_full, base_wall, err = run_session(
             base_rel, args.leaderboard, max_runs, args.seed_start, run_sec,
             min(args.stage2_wall, args.batch_wall), min(args.stage2_wall, args.batch_wall),
-            base_full_path, args.dotnet, args.extra, fail_fast=True
+            base_full_path, args.dotnet, args.extra, backend=effective_backend, fail_fast=True
         )
         if not base_full or not base_full.get('valid'):
             print(f'[ERROR] 基线运行失败：{err or (base_full or {}).get("invalid_reason")}', file=sys.stderr)
             return 1
+        base_backend = (base_full.get('environment') or {}).get('backend') or base_full.get('backend')
+        if effective_backend == 'auto' and base_backend:
+            effective_backend = 'rust' if base_backend == RUST_BACKEND_NAME else 'csharp'
 
     base_detail = extract_rows(base_full)
     if len(base_detail) < max_runs:
@@ -166,7 +177,8 @@ def main():
     if base_s2_path is not None:
         base_s2_path.write_text(json.dumps({**base_full, 'detail': base_detail[:args.stage2_runs]}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     base_s1_mean = statistics.fmean(r['game_seconds'] for r in base_detail[:args.stage1_runs])
-    print(f'[BASE] {args.leaderboard} seed={args.seed_start}..{args.seed_start + max_runs - 1} '
+    resolved_backend = (base_full.get('environment') or {}).get('backend') or base_full.get('backend') or effective_backend
+    print(f'[BASE] {args.leaderboard} backend={resolved_backend} seed={args.seed_start}..{args.seed_start + max_runs - 1} '
           f'stage1({args.stage1_runs})={base_s1_mean:.3f}s run_cap={run_seconds:g}s wall={base_wall:.1f}s')
 
     results = []
@@ -195,7 +207,7 @@ def main():
         s1_rep, s1_wall, s1_err = run_session(
             cand_rel, args.leaderboard, args.stage1_runs, args.seed_start,
             run_seconds, s1_budget, s1_budget, s1_path, args.dotnet, args.extra,
-            fail_fast=True, stop_if_slower_than=base_s1_path,
+            backend=effective_backend, fail_fast=True, stop_if_slower_than=base_s1_path,
             min_screen_runs=args.stage1_runs, slower_margin=args.stage1_margin
         )
         if not s1_rep or not s1_rep.get('valid'):
@@ -221,7 +233,7 @@ def main():
         s2_rep, s2_wall, s2_err = run_session(
             cand_rel, args.leaderboard, args.stage2_runs, args.seed_start,
             run_seconds, s2_budget, s2_budget, s2_path, args.dotnet, args.extra,
-            fail_fast=True, stop_if_slower_than=base_s2_path,
+            backend=effective_backend, fail_fast=True, stop_if_slower_than=base_s2_path,
             min_screen_runs=args.stage1_runs, slower_margin=args.stage2_margin
         )
         if not s2_rep or not s2_rep.get('valid'):
@@ -243,7 +255,8 @@ def main():
         print(f'[{verdict}] {cand_rel} ({args.stage2_runs} seeds, wall={s2_wall}s) '
               f'diff={s2_diff:+.3f}s win={p2["faster"]}/{p2["pairs"]}')
 
-    summary = {'leaderboard': args.leaderboard, 'total_wall_seconds': round(time.monotonic() - batch_started, 2),
+    summary = {'leaderboard': args.leaderboard, 'backend': resolved_backend,
+               'total_wall_seconds': round(time.monotonic() - batch_started, 2),
                'stage1_runs': args.stage1_runs, 'stage2_runs': args.stage2_runs, 'results': results}
     summary_path = out_dir / 'fast_screen_summary.json'
     summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

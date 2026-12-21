@@ -11,6 +11,10 @@
    - `leaderboard/research/<lb_xxx>/`：分榜研究记录、母版/生成器/配方与历史归档（`history/`）。
    - `resource_farming/`：单文件资源生产脚本，按全科技适配当前田边与机位（优先复用成熟多机算法）。
    - `achievement/`：专用成就脚本（循环导入成就允许多文件）；`gamesave/` 指向本机 `Save0`。
+4. **双模拟器分工与禁止混比**：
+   - **Rust 模拟器（`local_simulator/tfwr-sim` 子模块）**：用于 **L2 快速筛选、固定种子配对、去安全检查大样本压测与 L3 随机均值抽样**（尤其 `cactus`/`dinosaur`/`maze`/`dynamite`/重置等重负载榜）；`session.py` 与 `fast_screen.py` 默认 `--backend auto` 在常规排行榜且已编译 `tfwr-sim` 时自动路由到 Rust。
+   - **C# 模拟器（`local_simulator/headless`）**：用于 **L0/L1 诊断与天花板测算**（`--hot-spots`/`--act-cost`/`--poll-ripe`/`--barrier-trace`）、**原版静态语法门禁**（`--syntax-only`，含未执行分支导入）、**自定义场景/覆盖**（`--preset`/`--save`/`--item`/`--unlock`/`--size`）、以及**游戏刚更新 `tfwr-sim` 尚未跟版或存在行为分歧时的原版兜底验证**（`--backend csharp`）。
+   - **禁止跨后端混比**：两边固定 seed 的随机派生算法不同，同组配对对比（`fast_screen.py` / `pair_report.py`）的基线与候选必须使用同一后端。
 
 ## 五层验证工作流（越靠前越便宜，能算死的绝不写脚本）
 
@@ -37,7 +41,7 @@
    - **动态路由（不教条全丢下游，也不全自己硬扛）**：
      - **短脚本 + 秒级反馈（<150 行、单轮 ~1s 级）**：主控直接改动并用 `fast_screen.py` 验证落地，省掉开会话冷启与交接损耗。
      - **中重度改造（波次/调度重写、大生成器重构、复杂求解）**：主控把已算死的 L1 蓝图、文件路径、精确数值门槛与 `fast_screen.py` 命令一次喂齐，派 **1 个主 `Sol` 会话复用执行**。
-     - **禁止不同榜并发跑 C# 模拟器**：下游跑模拟/编码期间，主控只做纯静态分析、下一榜 L1 数学准备或独立复核。
+     - **禁止不同榜并发跑本地模拟器**：下游跑模拟/编码期间，主控只做纯静态分析、下一榜 L1 数学准备或独立复核。
 2. **模型分工硬边界（禁用 DeepSeek 子代理）**：
    - **禁用 DeepSeek 子代理**：本仓库涉及强算法、精确 tick 账与非 CPython 原版语法，**所有 Pi `Sol` 会话一律走 Track C 由主模型直接落地，严禁再向 DeepSeek 子代理派发编码、数学建模或实验任务**，杜绝废码返工双倍烧额度。
    - **分析型高价模型（如 Astra）**：**仅用于第一性原理数学证明、物理下界推导与范式破局分析**（仅在距 `#1` >15% 且主控与 Sol 均找不到有效下界路径时单次点射）；严禁派其编写游戏脚本原型、做工程调参或跑批量模拟验证。
@@ -84,6 +88,7 @@
 | 语法、正确性与效率验收口径 | [docs/script-validation.md](docs/script-validation.md) |
 | 共用打榜方法、状态汇报与重置计价 | [leaderboard/README.md](leaderboard/README.md) |
 | 解释器费用与代码生成规范 | [leaderboard/interpreter_cost_notes.md](leaderboard/interpreter_cost_notes.md) |
+| 双本地模拟器（Rust `tfwr-sim` / C# `headless`）与动作模型 | [local_simulator/README.md](local_simulator/README.md) · [local_simulator/README.zh-CN.md](local_simulator/README.zh-CN.md) |
 | C# 无界面模拟器、抽样、热点与反事实 | [local_simulator/headless/README.md](local_simulator/headless/README.md) |
 | 游戏控制协议、模组、日志与缓存工具 | [game_mcp/README.md](game_mcp/README.md) |
 | `.codex` 目录与清理规则 | [.codex/README.md](.codex/README.md) |

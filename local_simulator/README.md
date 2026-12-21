@@ -2,9 +2,14 @@
 
 English | [简体中文](README.zh-CN.md)
 
-The default script runner under `local_simulator/` is the [C# Headless Simulator](headless/README.md), which runs the original game language, scheduler, and world mechanics directly. The simplified C# Dinosaur, Cactus, and Companion action models are used separately for budget screening.
+`local_simulator/` provides two full-script simulators alongside simplified C# action models (Dinosaur, Cactus, Companion) for budget screening:
 
-It runs without launching the game and serves as the primary validation path for scripts. The C# entry point first checks the entry script and all static imports using the original Tokenizer/Parser before executing; CPython behavior cannot be used as a reference for game syntax. Capabilities and accuracy are specified separately:
+- **[Rust Simulator (`tfwr-sim/` submodule)](tfwr-sim/README.md)**: Standalone bytecode-VM simulator for fast batch sampling, fixed-seed screening, and large-sample stress tests across all 30 official leaderboards (built locally via `cargo build --release --locked --ignore-rust-version` under `local_simulator/tfwr-sim`, or `cargo build --release --locked` on Rust 1.99+).
+- **[C# Headless Simulator (`headless/`)](headless/README.md)**: Directly executes the original game language, scheduler, and world source code; required for `--syntax-only` static import validation, `--hot-spots` tick profiling, `--act-cost` / `--poll-ripe` counterfactuals, `--barrier-trace` multi-drone diagnostics, custom `--preset`/`--save`/`--item`/`--unlock` scenarios, and fallback verification immediately after a game update.
+
+`local_simulator/headless/session.py` and `fast_screen.py` default to `--backend auto`: Stage 0 syntax checks always run through the original C# parser, standard leaderboard runs automatically route to the compiled Rust binary when available, and runs with diagnostic/counterfactual/custom `--extra` flags (or explicit `--backend csharp`) run on C#. Because the two simulators use different deterministic RNG streams for seeded mode, baseline and candidate reports in the same paired comparison must always use the same backend (`pair_report.py` enforces this via `environment.backend`).
+
+It runs without launching the game and serves as the primary validation path for scripts. CPython behavior cannot be used as a reference for game syntax. Capabilities and accuracy are specified separately:
 
 - The [C# full script simulator](headless/README.md) supports above-ground, underground, multi-drone execution, and all 30 official leaderboard scenarios. See the [Validation Record](headless/validation.md) for verified methods, archived real-game replays, performance, and remaining boundaries.
 - The C# action models below only validate simplified mechanics and action budgets; they do not execute game scripts. See the [Randomness Study](randomness.md) for RNG comparison coverage.

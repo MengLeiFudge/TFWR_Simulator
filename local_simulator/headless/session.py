@@ -18,6 +18,7 @@ from threading import Lock
 import time
 
 from command_job import MAX_SECONDS, own_process_tree
+from rust_backend import RUST_BACKEND_NAME, resolve_backend, sample_rust_reports
 
 
 FIXED_CONFIDENCE_LEVEL = 0.95
@@ -345,6 +346,8 @@ def main():
     parser.add_argument('--max-api-calls', type=int, default=100000000, help='单轮内置调用上限，默认1亿次')
     parser.add_argument('--max-nodes', type=int, default=5000000000, help='单轮解释器节点上限，默认50亿')
     parser.add_argument('--extra', action='append', default=[], help='透传给模拟器的额外参数，如 "--size 32"')
+    parser.add_argument('--backend', choices=('auto', 'rust', 'csharp'), default='auto',
+                        help='模拟后端：auto（默认，常规排行榜自动走 Rust，含诊断/反事实或非榜单走 C#）、rust 或 csharp')
     parser.add_argument('--dotnet', default='dotnet')
     parser.add_argument('--output', type=Path, help='报告路径，默认写 .codex/tmp/sessions/<榜单或脚本>-sample.json')
     parser.add_argument('--no-output', action='store_true', help='只在标准输出打印结论，不写报告文件')
@@ -364,8 +367,6 @@ def main():
     assembly = Path(__file__).resolve().parent / 'bin/Release/net10.0/TFWRSimulator.dll'
     ensure_game_version_current(root, assembly)
     assemblies = assembly.relative_to(root)
-    if not (root / assemblies).exists():
-        raise SystemExit('未找到已构建的模拟器，先运行 dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release')
     script = args.script if args.script.is_absolute() else root / args.script
     script = script.relative_to(root)
     args.extra = [part for item in args.extra for part in item.split()]
@@ -409,11 +410,15 @@ def main():
     if counterfactual and args.seed_start is None and args.explicit_seeds is None:
         parser.error('反事实只支持固定种子样本，请指定 --seed-start 或 --seeds')
     baseline_by_seed = {}
+    locked_backend = args.backend
     if args.stop_if_slower_than is not None:
         if args.seed_start is None and args.explicit_seeds is None:
             parser.error('--stop-if-slower-than 只支持固定种子筛选，请指定 --seed-start 或 --seeds')
         base_path = args.stop_if_slower_than if args.stop_if_slower_than.is_absolute() else root / args.stop_if_slower_than
         base_data = json.loads(base_path.read_text(encoding='utf-8-sig'))
+        base_backend = (base_data.get('environment') or {}).get('backend') or base_data.get('backend')
+        if locked_backend == 'auto' and base_backend:
+            locked_backend = 'rust' if base_backend == RUST_BACKEND_NAME else 'csharp'
         for row in base_data.get('detail', base_data.get('reports', [base_data])):
             if isinstance(row.get('seed'), int) and isinstance(row.get('game_seconds'), (int, float)):
                 baseline_by_seed[row['seed']] = float(row['game_seconds'])
@@ -433,6 +438,9 @@ def main():
             parser.error(f'无法读取续跑报告：{error}')
         if not isinstance(saved, dict) or not isinstance(saved.get('detail'), list):
             parser.error('续跑需要 session.py 输出的抽样报告')
+        saved_backend = (saved.get('environment') or {}).get('backend') or saved.get('backend')
+        if locked_backend == 'auto' and saved_backend:
+            locked_backend = 'rust' if saved_backend == RUST_BACKEND_NAME else 'csharp'
         runs = saved['detail']
         if (saved.get('script') != str(script) or saved.get('leaderboard') != board
                 or saved.get('sample_runs') != sample_target or saved.get('counterfactual')
@@ -445,9 +453,16 @@ def main():
         provenance = {key: saved[key] for key in ('environment', 'script_sha256', 'dependencies',
                                                  'diagnostics', 'counterfactual', 'counterfactual_rules')}
         previous_wall = saved['wall_seconds']
+    backend_kind, rust_binary = resolve_backend(root, locked_backend, board, args.extra)
+    if backend_kind == 'csharp' and not (root / assemblies).exists():
+        raise SystemExit('未找到已构建的 C# 模拟器，先运行 dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release')
     args.completed = len(runs)
     deadline = started + args.total_wall_seconds
-    stream = sample_reports(root, assemblies, script, args, temp_root, deadline=deadline)
+    if backend_kind == 'rust':
+        assert rust_binary is not None
+        stream = sample_rust_reports(root, rust_binary, _resolve_configured_game_root(root), script, args, deadline=deadline)
+    else:
+        stream = sample_reports(root, assemblies, script, args, temp_root, deadline=deadline)
     times = [row['game_seconds'] for row in runs]
     paired_diffs = []
     early_stopped = False
@@ -544,26 +559,28 @@ def main():
     est_real_runs = est_real_wall = est_real_clock = None
     if mean is not None and mean > 0:
         est_real_runs = math.ceil(7200.0 / mean)
-        exec_samples = [
-            float(run['wall_phases']['execute'])
-            for run in runs
-            if run.get('goal_reached') and isinstance(run.get('wall_phases'), dict)
-            and isinstance(run['wall_phases'].get('execute'), (int, float))
-        ]
-        if exec_samples:
-            mean_exec_s = statistics.fmean(exec_samples)
-        elif runs:
-            mean_exec_s = wall * min(effective_jobs, len(runs)) / len(runs)
-        else:
-            mean_exec_s = 0.0
-        # 依据本机 30 榜真实完整实机回执拟合的参考换算（非实测实机成绩）：
-        # 0.85 × 单轮纯执行墙钟 × 预计7200s轮数 + 0.36s/轮 切场重置开销
-        est_real_wall = round(0.85 * mean_exec_s * est_real_runs + 0.36 * est_real_runs, 1)
-        sec_int = int(round(est_real_wall))
-        h, rem = divmod(sec_int, 3600)
-        m, s_rem = divmod(rem, 60)
-        est_real_clock = f'{h}h{m:02d}m{s_rem:02d}s' if h else (f'{m}m{s_rem:02d}s' if m else f'{s_rem}s')
+        if backend_kind == 'csharp':
+            exec_samples = [
+                float(run['wall_phases']['execute'])
+                for run in runs
+                if run.get('goal_reached') and isinstance(run.get('wall_phases'), dict)
+                and isinstance(run['wall_phases'].get('execute'), (int, float))
+            ]
+            if exec_samples:
+                mean_exec_s = statistics.fmean(exec_samples)
+            elif runs:
+                mean_exec_s = wall * min(effective_jobs, len(runs)) / len(runs)
+            else:
+                mean_exec_s = 0.0
+            # 依据本机 30 榜真实完整实机回执拟合的参考换算（非实测实机成绩）：
+            # 0.85 × 单轮纯执行墙钟 × 预计7200s轮数 + 0.36s/轮 切场重置开销
+            est_real_wall = round(0.85 * mean_exec_s * est_real_runs + 0.36 * est_real_runs, 1)
+            sec_int = int(round(est_real_wall))
+            h, rem = divmod(sec_int, 3600)
+            m, s_rem = divmod(rem, 60)
+            est_real_clock = f'{h}h{m:02d}m{s_rem:02d}s' if h else (f'{m}m{s_rem:02d}s' if m else f'{s_rem}s')
     summary = {
+        'backend': (provenance['environment']['backend'] if provenance else (RUST_BACKEND_NAME if backend_kind == 'rust' else 'csharp-native')),
         'script': str(script), 'leaderboard': board, 'random_mode': mode,
         'mode': 'sample', 'sample_runs': sample_target,
         'sampling_policy': 'fixed',

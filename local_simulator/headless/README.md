@@ -39,6 +39,8 @@ Select a leaderboard scenario with `--leaderboard`. By default, the sampler uses
 python3 local_simulator/headless/session.py leaderboard/scripts/lb_maze.py --leaderboard maze --sample-runs 20 --total-wall-seconds 120
 ```
 
+Both `session.py` and `fast_screen.py` accept `--backend auto|rust|csharp` (default `auto`). Standard leaderboard runs automatically use the compiled Rust submodule (`local_simulator/tfwr-sim/target/{pgo,release}/tfwr-sim`) when available; runs with `--extra` diagnostic/counterfactual/override flags, non-leaderboard scenarios, or explicit `--backend csharp` execute on C#. Stage 0 `--syntax-only` checks in `fast_screen.py` always use the original C# parser, and `pair_report.py` rejects cross-backend comparisons.
+
 `--total-wall-seconds` defaults to 300 seconds and cannot exceed that limit. To split a fixed-seed run, start with `--seed-start 1 --sample-runs 20 --total-wall-seconds 120`. If the batch times out after completing clean runs, repeat the command with `--resume-from .codex/tmp/sessions/maze-sample.json`, replacing `maze` with the board name. The sampler checks the script, dependencies and simulation environment. Leave time for the report to finish writing before the outer timeout. A forced stop preserves only the last completed report.
 
 On Windows, when Antigravity loads `.agents/hooks.json`, ordinary `run_command` calls run in a separate Windows PowerShell job with a 300-second limit. The job also ends when the parent terminal exits. For long in-game runs, invoke `python game_mcp/tools/run_leaderboard_batch.py` or `python game_mcp/tools/run_real_game_script.py` directly with simple arguments in a separate command.

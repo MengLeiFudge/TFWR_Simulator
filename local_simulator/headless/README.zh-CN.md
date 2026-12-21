@@ -39,6 +39,8 @@ dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboar
 python3 local_simulator/headless/session.py leaderboard/scripts/lb_maze.py --leaderboard maze --sample-runs 20 --total-wall-seconds 120
 ```
 
+`session.py` 与 `fast_screen.py` 均支持 `--backend auto|rust|csharp`（默认 `auto`）。常规排行榜在检测到已编译的 Rust 子模块（`local_simulator/tfwr-sim/target/{pgo,release}/tfwr-sim`）时自动走 Rust 后端；包含 `--extra` 诊断/反事实/自定义覆盖参数、非排行榜场景或显式 `--backend csharp` 时走 C# 后端。`fast_screen.py` 的 Stage 0 `--syntax-only` 始终使用原版 C# Parser，`pair_report.py` 会拒绝跨后端混比。
+
 `--total-wall-seconds` 默认和上限均为 300 秒。要分批跑固定种子，首次指定 `--seed-start 1 --sample-runs 20 --total-wall-seconds 120`。若整批超时且已完成的轮次均无警告、无丢输出，重复原命令并追加 `--resume-from .codex/tmp/sessions/maze-sample.json`，将 `maze` 换成实际榜单。续跑会核对脚本、依赖和模拟环境。请给外层命令留出写报告的时间，强制中断时只能恢复到最近一次写完的报告。
 
 Windows 上，Antigravity 加载项目的 `.agents/hooks.json` 后，普通 `run_command` 在独立的 Windows PowerShell 作业中执行，最长 300 秒，父终端退出也会触发回收。实机长任务请单独执行 `python game_mcp/tools/run_leaderboard_batch.py` 或 `python game_mcp/tools/run_real_game_script.py`，使用简单参数，勿串联其他命令。
