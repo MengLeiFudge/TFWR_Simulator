@@ -1,6 +1,6 @@
 from __builtins__ import *
-# 完整轮时间：5:01.363（2026-12-16 原版构建 26732695，默认游戏随机 12/12 轮均值 301.363s，SD 8.170s，95% 区间 [296.172, 306.554]s，0 警告；超越公开 #1 5:09.156 -7.793s）。
-# dyn_multi_v11: 36区(4+6+6)动态预派 + 零幻影复活(state严格过滤+watch_dead+外优先) + O(1)多点边缘0-洪泛破壁 + 单波18机几何初始化 + 15机多米诺钻井。
+# 完整轮时间：4:59.750（2026-12-22 Rust 后端默认游戏随机 30/30 轮均值 299.750s，SD 9.527s，SE 1.739s，95% 区间 [296.193, 303.308]s，0 警告；同后端较 v11 308.716s 快 -8.966s；20 种子配对 294.590s 对 306.224s，均差 -11.634s，20/20 全胜，独立留出 7..20 均差 -11.019s 14/14 全胜；C# seed 1 291.765s 较 v11 295.472s 快 -3.707s）。
+# dyn_multi_v12: 1-tick 跨区边界 measure(dir) 即时直读（rim 挖后/探针/每拍轮询/NOFEED 补读）+ 单波重叠解析 geometry() + 4 轮 15 层二项多米诺钻井（edge+4）+ 紧缩尾盘停滞阈值。
 # 状态 0 未知，1 安全，2 雷，3 已开零或已证内部零，4..11 已开数字。
 
 
@@ -13,7 +13,7 @@ def lb_dynamite():
             return
         found = False
         prev_before = prev
-        if cycle == 0:
+        if not cycle:
             prev_before = 0
             force_no_probe = False
             found = descend_rock()
@@ -24,7 +24,7 @@ def lb_dynamite():
                     if get_ground_type() == Grounds.Dynamite:
                         found = True
                         break
-                    if -get_pos_z() + 5 <= edge:
+                    if -get_pos_z() + 4 <= edge:
                         use_item(Items.Dynamite)
                     else:
                         break
@@ -44,10 +44,10 @@ def lb_dynamite():
             safe_probe = False
             force_no_probe = False
         else:
-            safe_probe = (prev_before == 0) or (prev - prev_before >= 8)
+            safe_probe = (not prev_before) or (prev - prev_before >= 8)
         before = num_items(Items.Dynamite)
         dig()
-        if measure() != 0:
+        if measure():
             prev = 0
             continue
         hit_mine = solve_board(geo, depth, before, safe_probe)
@@ -99,14 +99,17 @@ def descend_rock():
         if get_ground_type() == Grounds.Dynamite:
             return True
         z0 = get_pos_z()
-        spawn_drone(jh_tree, z0, 3, 17)
+        spawn_drone(jh_tree, z0, 7, 15)
+        if get_ground_type() == Grounds.Dynamite:
+            return True
+        spawn_drone(jh_tree, z0, 3, 7)
         if get_ground_type() == Grounds.Dynamite:
             return True
         spawn_drone(jh_tree, z0, 1, 3)
         if get_ground_type() == Grounds.Dynamite:
             return True
         spawn_drone(jh_leaf, z0)
-        stop_z = z0 - 17
+        stop_z = z0 - 15
         last_z = z0
         stale = 0
         for _ in range(300):
@@ -210,81 +213,151 @@ def ring_of(g):
     return 4
 
 
-def make_rows(y0):
-    rows = []
-    for y in range(y0, y0 + 2):
-        for x in range(32):
-            c = x + 32 * y
-            ns = []
-            for j in range(max(0, y - 1), min(32, y + 2)):
-                for i in range(max(0, x - 1), min(32, x + 2)):
-                    n = j * 32 + i
-                    if n != c:
-                        ns.append(n)
-            dx = -1
-            dy = -32
-            if x >= 16:
-                dx = 1
-            if y >= 16:
-                dy = 32
-            order = []
-            for n in (c + dx, c + dy, c - dx, c - dy):
-                if n in ns:
-                    order.append(n)
-            rows.append((ns, order, sector(c)))
-    return rows
+def cell_near(c):
+    x = c % 32
+    y = c // 32
+    ns = []
+    y0 = y - 1
+    if y0 < 0:
+        y0 = 0
+    y1 = y + 2
+    if y1 > 32:
+        y1 = 32
+    x0 = x - 1
+    if x0 < 0:
+        x0 = 0
+    x1 = x + 2
+    if x1 > 32:
+        x1 = 32
+    for j in range(y0, y1):
+        row = j * 32
+        for i in range(x0, x1):
+            n = row + i
+            if n != c:
+                ns.append(n)
+    return ns
 
 
-def dist(a, b):
-    return abs(a % 32 - b % 32) + abs(a // 32 - b // 32)
+def zone_bounds(g):
+    q = g % 4
+    t = g // 4
+    if t == 0:
+        u0, u1, v0, v1 = 0, 4, 0, 4
+    elif t == 1:
+        u0, u1, v0, v1 = 0, 4, 4, 10
+    elif t == 2:
+        u0, u1, v0, v1 = 4, 10, 0, 4
+    elif t == 3:
+        u0, u1, v0, v1 = 4, 10, 4, 10
+    elif t == 4:
+        u0, u1, v0, v1 = 0, 4, 10, 16
+    elif t == 5:
+        u0, u1, v0, v1 = 10, 16, 0, 4
+    elif t == 6:
+        u0, u1, v0, v1 = 4, 10, 10, 16
+    elif t == 7:
+        u0, u1, v0, v1 = 10, 16, 4, 10
+    else:
+        u0, u1, v0, v1 = 10, 16, 10, 16
+    if not (q % 2):
+        x0 = 16 - u1
+        x1 = 16 - u0
+    else:
+        x0 = 16 + u0
+        x1 = 16 + u1
+    if q < 2:
+        y0 = 16 - v1
+        y1 = 16 - v0
+    else:
+        y0 = 16 + v0
+        y1 = 16 + v1
+    return x0, x1, y0, y1
 
 
-def zone_map(g, cells, near, order, owner):
+def zone_map_direct(g):
+    x0, x1, y0, y1 = zone_bounds(g)
+    q = g % 4
     local = set()
+    cells = []
+    for y in range(y0, y1):
+        row = y * 32
+        for x in range(x0, x1):
+            c = row + x
+            cells.append(c)
+            local.add(c)
+    # Analytical entry (closest corner to (15,15))
+    if not (q % 2):
+        ex = x1 - 1
+        dx_out = -1
+    else:
+        ex = x0
+        dx_out = 1
+    if q < 2:
+        ey = y1 - 1
+        dy_out = -1
+    else:
+        ey = y0
+        dy_out = 1
+    entry = ey * 32 + ex
+    my_ring = ring_of(g)
     links = set()
     rim = set()
     out_rim = set()
     strict_int = set()
     clues = {}
     dirs = {495: []}
-    scope = set()
-    my_ring = ring_of(g)
-    best = 80
-    entry = 495
+    ext_dir = {}
+    pub_set = set()
     for c in cells:
-        local.add(c)
-        d = dist(495, c)
-        if d < best:
-            entry = c
-            best = d
+        cx = c % 32
+        cy = c // 32
         steps = []
-        for n in order[c]:
-            if owner[n] == g:
-                steps.append(n)
+        nx = cx + dx_out
+        if nx >= x0 and nx < x1:
+            steps.append(c + dx_out)
+        ny = cy + dy_out
+        if ny >= y0 and ny < y1:
+            steps.append(c + dy_out * 32)
+        nx2 = cx - dx_out
+        if nx2 >= x0 and nx2 < x1:
+            steps.append(c - dx_out)
+        ny2 = cy - dy_out
+        if ny2 >= y0 and ny2 < y1:
+            steps.append(c - dy_out * 32)
         dirs[c] = steps
-        clues[c] = near[c]
-        is_rim = False
-        is_out = False
-        for n in near[c]:
-            k = owner[n]
-            if k != g:
-                is_rim = True
-                links.add(k)
-                clues[n] = near[n]
-                if ring_of(k) > my_ring:
-                    is_out = True
-        if is_rim:
+        nc = cell_near(c)
+        clues[c] = nc
+        on_b = (cx == x0 and x0 > 0) or (cx == x1 - 1 and x1 < 32) or (cy == y0 and y0 > 0) or (cy == y1 - 1 and y1 < 32)
+        if on_b:
             rim.add(c)
+            pub_set.add(c)
+            el = []
+            if cx == x0 and cx > 0:
+                el.append((West, c - 1))
+            if cx == x1 - 1 and cx < 31:
+                el.append((East, c + 1))
+            if cy == y0 and cy > 0:
+                el.append((South, c - 32))
+            if cy == y1 - 1 and cy < 31:
+                el.append((North, c + 32))
+            if el:
+                ext_dir[c] = el
+            is_out = False
+            for n in nc:
+                if n not in local:
+                    k = sector(n)
+                    links.add(k)
+                    if n not in clues:
+                        clues[n] = cell_near(n)
+                    if ring_of(k) > my_ring:
+                        is_out = True
+                else:
+                    pub_set.add(n)
+            if is_out:
+                out_rim.add(c)
         else:
             strict_int.add(c)
-        if is_out:
-            out_rim.add(c)
-    pub_set = set()
-    for c in rim:
-        pub_set.add(c)
-        for n in near[c]:
-            if n in local:
-                pub_set.add(n)
+    scope = set()
     for c in clues:
         scope.add(c)
         for n in clues[c]:
@@ -294,9 +367,10 @@ def zone_map(g, cells, near, order, owner):
         init_state[c] = 0
     if 495 in init_state:
         init_state[495] = 3
-    for n in near[495]:
-        if n in init_state:
-            init_state[n] = 1
+    if g < 4:
+        for n in cell_near(495):
+            if n in init_state:
+                init_state[n] = 1
     init_targets = []
     init_rem = len(local)
     if g < 4:
@@ -308,23 +382,28 @@ def zone_map(g, cells, near, order, owner):
     link_list = []
     for k in links:
         link_list.append(k)
+    # Exact O(1) probes matching v11's dist>=2 closest-to-495 (includes diagonal strict_int probe!)
     probes = []
     if g >= 4:
+        chosen = [entry]
+        # Candidate 2: diagonal (ex+dx_out, ey+dy_out) has dist=2 from entry and dist=min+2 from 495,
+        # OR (ex+2*dx_out, ey) / (ex, ey+2*dy_out) — let's match v11's exact loop cleanly!
         nst = 2
         if g >= 12:
             nst = 3
-        chosen = [entry]
         for _ in range(nst - 1):
             best_c = -1
             best_d = 80
             for c in cells:
+                cx = c % 32
+                cy = c // 32
                 ok = True
                 for prev_p in chosen:
-                    if dist(c, prev_p) < 2:
+                    if abs(cx - prev_p % 32) + abs(cy - prev_p // 32) < 2:
                         ok = False
                         break
                 if ok:
-                    dc = dist(495, c)
+                    dc = abs(cx - 15) + abs(cy - 15)
                     if dc < best_d:
                         best_d = dc
                         best_c = c
@@ -343,32 +422,37 @@ def zone_map(g, cells, near, order, owner):
             if py < 31 and (p + 32) in strict_int:
                 extra.append((North, p + 32))
             probes.append((p, extra))
-    # Precompute spaced board-edge cells (P(0)=41.6%, P(big>=20)=31.5%) + spaced fallback cells for O(1) rescue
+    # Fast O(1) edge_cands (at most 6 spaced cells)
     edge_cands = []
-    for c in cells:
-        cx = c % 32
-        cy = c // 32
-        if cx == 0 or cx == 31 or cy == 0 or cy == 31:
-            # Prefer non-corner edge first (5 neighbors, much better percolation than 3-neighbor corner!)
-            is_cor = (cx == 0 or cx == 31) and (cy == 0 or cy == 31)
-            if not is_cor:
-                ok = True
-                for ec in edge_cands:
-                    if dist(c, ec) < 3:
-                        ok = False
-                        break
-                if ok:
+    if not x0 or x1 == 32:
+        ex_b = 0
+        if x1 == 32:
+            ex_b = 31
+        for y in range(y0, y1, 3):
+            if y and y != 31:
+                edge_cands.append(y * 32 + ex_b)
+    if not y0 or y1 == 32:
+        ey_b = 0
+        if y1 == 32:
+            ey_b = 31
+        for x in range(x0, x1, 3):
+            if x and x != 31:
+                c = ey_b * 32 + x
+                if c not in edge_cands:
                     edge_cands.append(c)
-    for c in strict_int:
-        ok = True
-        for ec in edge_cands:
-            if dist(c, ec) < 3:
-                ok = False
-                break
-        if ok:
-            edge_cands.append(c)
-            if len(edge_cands) >= 6:
-                break
+    if len(edge_cands) < 4:
+        for c in strict_int:
+            cx = c % 32
+            cy = c // 32
+            ok = True
+            for ec in edge_cands:
+                if abs(cx - ec % 32) + abs(cy - ec // 32) < 3:
+                    ok = False
+                    break
+            if ok:
+                edge_cands.append(c)
+                if len(edge_cands) >= 6:
+                    break
     if not edge_cands:
         edge_cands.append(entry)
     if g < 4:
@@ -383,72 +467,75 @@ def zone_map(g, cells, near, order, owner):
     else:
         wait_s = 3.50
         fast_k = 6
-    zone = (local, clues, dirs, rim, out_rim, pub_set, entry, probes, init_state, init_targets, init_rem, wait_s, fast_k)
+    zone = (local, clues, dirs, rim, out_rim, pub_set, entry, probes, init_state, init_targets, init_rem, wait_s, fast_k, ext_dir)
     return zone, link_list, scope, edge_cands
 
 
-def zone_map_pair(g1, c1, g2, c2, near, order, owner):
-    r1 = zone_map(g1, c1, near, order, owner)
-    r2 = zone_map(g2, c2, near, order, owner)
-    return r1, r2
+def zone_map_direct_pair(g1, g2):
+    return zone_map_direct(g1), zone_map_direct(g2)
+
+
+def spawn_geo_batch(gs):
+    hs = []
+    for item in gs:
+        if len(item) == 2:
+            hs.append(spawn_drone(zone_map_direct_pair, item[0], item[1]))
+        else:
+            hs.append(spawn_drone(zone_map_direct, item[0]))
+    return hs
 
 
 def geometry():
-    handles = []
-    for j in range(16):
-        handles.append(spawn_drone(make_rows, 2 * j))
+    # 3 helpers spawn 8 tiny pairs (<=48 cells) + 20 singles (<=36 cells) = 28 workers (+3 helpers = 31 <= 31)!
+    # Host runs ONLY 3 spawns (0.10s) then IMMEDIATELY overlaps fly(0, 495) (0.99s)!
+    b0 = spawn_drone(spawn_geo_batch, [(0, 1), (2, 3), (4, 5), (6, 7), (8, 9), (10, 11), (16, 17), (18, 19)])
+    b1 = spawn_drone(spawn_geo_batch, [(12,), (13,), (14,), (15,), (20,), (21,), (22,), (23,), (24,), (25,)])
+    b2 = spawn_drone(spawn_geo_batch, [(26,), (27,), (28,), (29,), (30,), (31,), (32,), (33,), (34,), (35,)])
     fly(0, 495)
-    cells = []
-    for g in range(36):
-        cells.append([])
-    near = []
-    order = []
-    owner = []
-    for h in handles:
-        for ns, dirs, g in wait_for(h):
-            cells[g].append(len(near))
-            near.append(ns)
-            order.append(dirs)
-            owner.append(g)
-    # 31-worker balanced single wave (5 tiny pairs for 0..9 + 26 singles for 10..35)
+    b0_hs = wait_for(b0)
+    b1_hs = wait_for(b1)
+    b2_hs = wait_for(b2)
     maps = []
     links = []
     scopes = []
     edges = []
-    pair_jobs = []
-    for i in range(5):
-        g1 = 2 * i
-        g2 = g1 + 1
-        pair_jobs.append(spawn_drone(zone_map_pair, g1, cells[g1], g2, cells[g2], near, order, owner))
-    single_jobs = []
-    for g in range(10, 36):
-        h = spawn_drone(zone_map, g, cells[g], near, order, owner)
-        single_jobs.append((g, h))
-    for h in pair_jobs:
-        r1, r2 = wait_for(h)
-        zone, link_list, scope, ec = r1
-        maps.append(zone)
-        links.append(link_list)
-        scopes.append(scope)
-        edges.append(ec)
-        zone, link_list, scope, ec = r2
-        maps.append(zone)
-        links.append(link_list)
-        scopes.append(scope)
-        edges.append(ec)
-    for g, h in single_jobs:
+    for _ in range(36):
+        maps.append(None)
+        links.append(None)
+        scopes.append(None)
+        edges.append(None)
+    p_gs = [(0, 1), (2, 3), (4, 5), (6, 7), (8, 9), (10, 11), (16, 17), (18, 19)]
+    for idx in range(8):
+        g1, g2 = p_gs[idx]
+        h = b0_hs[idx]
         if h != None:
-            zone, link_list, scope, ec = wait_for(h)
+            r1, r2 = wait_for(h)
         else:
-            zone, link_list, scope, ec = zone_map(g, cells[g], near, order, owner)
-        maps.append(zone)
-        links.append(link_list)
-        scopes.append(scope)
-        edges.append(ec)
+            r1, r2 = zone_map_direct_pair(g1, g2)
+        maps[g1], links[g1], scopes[g1], edges[g1] = r1
+        maps[g2], links[g2], scopes[g2], edges[g2] = r2
+    s1_gs = [12, 13, 14, 15, 20, 21, 22, 23, 24, 25]
+    for idx in range(10):
+        g = s1_gs[idx]
+        h = b1_hs[idx]
+        if h != None:
+            r = wait_for(h)
+        else:
+            r = zone_map_direct(g)
+        maps[g], links[g], scopes[g], edges[g] = r
+    s2_gs = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+    for idx in range(10):
+        g = s2_gs[idx]
+        h = b2_hs[idx]
+        if h != None:
+            r = wait_for(h)
+        else:
+            r = zone_map_direct(g)
+        maps[g], links[g], scopes[g], edges[g] = r
     r2maps = []
     for q in range(4):
         r2maps.append((maps[12 + q], maps[16 + q], maps[20 + q], maps[24 + q]))
-    return maps, r2maps, links, scopes, edges, owner, near
+    return maps, r2maps, links, scopes, edges
 
 
 def add_clue(c, state, near, live, watch, todo):
@@ -629,10 +716,34 @@ def apply_packet(packet, state, local, near, targets, live, watch, todo, rem_loc
     return received, rem_loc
 
 
+def read_ext_at(pos, ext_dir, depth, state, near, live, watch, todo):
+    got = False
+    if pos in ext_dir:
+        for edir, enb in ext_dir[pos]:
+            if state[enb] < 3:
+                if get_pos_z(edir) == depth - 1:
+                    em = measure(edir)
+                    if em != None:
+                        ev = 3 + em
+                        old_e = state[enb]
+                        state[enb] = ev
+                        got = True
+                        if not old_e:
+                            resolve(enb, ev, live, watch, todo)
+                        if em:
+                            add_clue(enb, state, near, live, watch, todo)
+                        else:
+                            todo.append((near[enb], 1))
+    return got
+
+
 def start_zone(g, zone, depth, cutoff, safe_probe, feeds, deadline, has_all):
-    local, near, dirs, rim, out_rim, pub_set, entry, probes, state, targets, rem_loc, wait_s, fast_k = zone
+    local, near, dirs, rim, out_rim, pub_set, entry, probes, state, targets, rem_loc, wait_s, fast_k, ext_dir = zone
     pos = 495
     last_extra = []
+    todo = []
+    live = {}
+    watch = {}
     if g >= 4:
         if safe_probe and probes:
             for p, extra in probes:
@@ -650,16 +761,20 @@ def start_zone(g, zone, depth, cutoff, safe_probe, feeds, deadline, has_all):
                             state[nb] = 1
                             targets.append(nb)
                             hit = True
+                if read_ext_at(p, ext_dir, depth, state, near, live, watch, todo):
+                    if todo:
+                        hit = True
                 if hit:
                     break
         else:
             pos = entry
             fly(495, pos)
-    return run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, targets, [], {}, {}, deadline, rem_loc, False, has_all, False, g >= 32)
+            read_ext_at(pos, ext_dir, depth, state, near, live, watch, todo)
+    return run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, targets, todo, live, watch, deadline, rem_loc, False, has_all, False, g >= 32)
 
 
 def launch_deferred(g, zone, depth, cutoff, safe_probe, catchup, feeds, deadline, has_all):
-    local, near, dirs, rim, out_rim, pub_set, entry, probes, state, targets, rem_loc, wait_s, fast_k = zone
+    local, near, dirs, rim, out_rim, pub_set, entry, probes, state, targets, rem_loc, wait_s, fast_k, ext_dir = zone
     todo = []
     live = {}
     watch = {}
@@ -687,16 +802,20 @@ def launch_deferred(g, zone, depth, cutoff, safe_probe, catchup, feeds, deadline
                         targets.append(nb)
                         resolve(nb, 1, live, watch, todo)
                         hit = True
+                if read_ext_at(p, ext_dir, depth, state, near, live, watch, todo):
+                    if todo:
+                        hit = True
                 if hit:
                     break
         else:
             pos = entry
             fly(495, pos)
+            read_ext_at(pos, ext_dir, depth, state, near, live, watch, todo)
     return run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, targets, todo, live, watch, deadline, rem_loc, False, has_all, False, g >= 32)
 
 
 def resume_zone(zone, depth, cutoff, safe_probe, saved, catchup, feeds, deadline):
-    local, near, dirs, rim, out_rim, pub_set, entry, probes, _, _, _, wait_s, fast_k = zone
+    local, near, dirs, rim, out_rim, pub_set, entry, probes, _, _, _, wait_s, fast_k, ext_dir = zone
     state, targets, todo, live, watch, rem_loc, started = saved
     for packet in catchup:
         rec, rem_loc = apply_packet(packet, state, local, near, targets, live, watch, todo, rem_loc)
@@ -706,7 +825,7 @@ def resume_zone(zone, depth, cutoff, safe_probe, saved, catchup, feeds, deadline
 
 
 def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, targets, todo, live, watch, deadline, rem_loc, started, has_all, sent_out, sent_outer):
-    local, near, dirs, rim, out_rim, pub_set, entry, probes, _, _, _, wait_s, fast_k = zone
+    local, near, dirs, rim, out_rim, pub_set, entry, probes, _, _, _, wait_s, fast_k, ext_dir = zone
     pub = {}
     count = 0
     skipped = 0
@@ -767,6 +886,10 @@ def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, tar
             if num_items(Items.Dynamite) >= cutoff:
                 return pub, None, skipped, 0, None
             if not feeds:
+                if pos in ext_dir:
+                    if read_ext_at(pos, ext_dir, depth, state, near, live, watch, todo):
+                        diff_ok = True
+                        continue
                 return pub, None, skipped, rem_loc, (state, targets, todo, live, watch, rem_loc, started)
             if started:
                 if has_all:
@@ -803,6 +926,9 @@ def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, tar
             chk = 0
             can_reprobe = safe_probe and not started and pos in local
             while not received and nf and get_time() < deadline:
+                if read_ext_at(pos, ext_dir, depth, state, near, live, watch, todo):
+                    received = True
+                    break
                 if chk >= 3:
                     chk = 0
                     if num_items(Items.Dynamite) >= cutoff:
@@ -911,13 +1037,28 @@ def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, tar
             signal = True
             if not sent_outer and c in out_rim:
                 just_outer = True
+            if c in ext_dir:
+                for edir, enb in ext_dir[c]:
+                    if state[enb] < 3:
+                        if get_pos_z(edir) == depth - 1:
+                            em = measure(edir)
+                            if em != None:
+                                ev = 3 + em
+                                old_e = state[enb]
+                                state[enb] = ev
+                                if not old_e:
+                                    resolve(enb, ev, live, watch, todo)
+                                if em:
+                                    add_clue(enb, state, near, live, watch, todo)
+                                else:
+                                    todo.append((near[enb], 1))
         if number:
             add_clue(c, state, near, live, watch, todo)
         else:
             todo.append((near[c], 1))
 
 
-def guess_cells(cands, all_near, depth, cutoff):
+def guess_cells(cands, depth, cutoff):
     pos = 495
     pkt = {}
     tried = []
@@ -942,7 +1083,7 @@ def guess_cells(cands, all_near, depth, cutoff):
             return pkt, -2, tried
         pkt[gc] = 3 + number
         if not number:
-            for n in all_near[gc]:
+            for n in cell_near(gc):
                 pkt[n] = 1
             return pkt, 1, tried
     return pkt, 1, tried
@@ -996,7 +1137,7 @@ def pick_o1_edge_cands(saved, maps, edges, rem, guessed, max_k):
     return cands
 
 
-def pick_rescue_cands(saved, logs, maps, links, edges, owner, all_near, rem, done, guessed, fp_state):
+def pick_rescue_cands(saved, logs, maps, links, edges, rem, done, guessed, fp_state):
     if done < 720:
         return pick_o1_edge_cands(saved, maps, edges, rem, guessed, 5)
     if fp_state != None:
@@ -1026,7 +1167,7 @@ def pick_rescue_cands(saved, logs, maps, links, edges, owner, all_near, rem, don
         if v >= 4:
             unk = []
             m = 0
-            for n in all_near[c]:
+            for n in cell_near(c):
                 if n in state:
                     sv = state[n]
                 else:
@@ -1045,7 +1186,7 @@ def pick_rescue_cands(saved, logs, maps, links, edges, owner, all_near, rem, don
     for n in risk:
         if n in guessed:
             continue
-        if not rem[owner[n]]:
+        if not rem[sector(n)]:
             continue
         r = risk[n]
         if r < best_p:
@@ -1091,7 +1232,7 @@ def spawn_r2_quad(q, rm, depth, cutoff, safe_probe, h_in, h4a, h4b, h8a, h8b, de
     return h12, h16, h20, h24
 
 
-def finish_pockets(saved, logs, maps, links, owner, all_near, rem, dirty):
+def finish_pockets(saved, logs, maps, links, rem, dirty):
     state = {}
     seen_log = set()
     missing = set()
@@ -1124,17 +1265,19 @@ def finish_pockets(saved, logs, maps, links, owner, all_near, rem, dirty):
     clues = []
     for c in state:
         if state[c] >= 4:
-            for n in all_near[c]:
+            for n in cell_near(c):
                 if n in missing and (n not in state or not state[n]):
                     clues.append(c)
                     break
     if not clues:
         return 0, None, state
     for c in clues:
-        for n in all_near[c]:
+        for n in cell_near(c):
             if n not in state:
                 state[n] = 0
-        add_clue(c, state, all_near, live, watch, todo)
+        nc_map = {}
+        nc_map[c] = cell_near(c)
+        add_clue(c, state, nc_map, live, watch, todo)
     targets = []
     pub = {}
     empty_set = set()
@@ -1150,7 +1293,7 @@ def finish_pockets(saved, logs, maps, links, owner, all_near, rem, dirty):
     extra = {}
     for c in targets:
         extra[c] = 1
-        dirty.add(owner[c])
+        dirty.add(sector(c))
     for c in missing:
         if c in state and state[c] == 2:
             extra[c] = 2
@@ -1158,7 +1301,7 @@ def finish_pockets(saved, logs, maps, links, owner, all_near, rem, dirty):
 
 
 def solve_board(geo, depth, before, safe_probe):
-    maps, r2maps, links, scopes, edges, owner, all_near = geo
+    maps, r2maps, links, scopes, edges = geo
     cutoff = before + 20000
     if cutoff > 10000000:
         cutoff = 10000000
@@ -1394,7 +1537,7 @@ def solve_board(geo, depth, before, safe_probe):
                 if gpkt:
                     touched = set()
                     for c in gpkt:
-                        touched.add(owner[c])
+                        touched.add(sector(c))
                     for gg in touched:
                         logs[gg].append(gpkt)
                         extra_pkts[gg].append(gpkt)
@@ -1444,14 +1587,14 @@ def solve_board(geo, depth, before, safe_probe):
                 return False
             if done >= 800:
                 stall = now - last_prog_t
-                if done >= 878:
-                    if nr <= 2 and stall >= 0.20:
+                if done >= 876:
+                    if nr <= 2 and stall >= 0.14:
                         return False
-                elif done >= 870:
-                    if nr <= 3 and stall >= 0.35:
+                elif done >= 868:
+                    if nr <= 3 and stall >= 0.25:
                         return False
                 elif done >= 855:
-                    if nr <= 4 and stall >= 0.75:
+                    if nr <= 4 and stall >= 0.55:
                         return False
                 elif nr <= 2 and stall >= 1.40:
                     return False
@@ -1591,7 +1734,7 @@ def solve_board(geo, depth, before, safe_probe):
         if not nr:
             if not guessing:
                 if endgame < 0 and done >= 780 and done < 875:
-                    endgame, pocket_pkt, fp_state = finish_pockets(saved, logs, maps, links, owner, all_near, rem, dirty)
+                    endgame, pocket_pkt, fp_state = finish_pockets(saved, logs, maps, links, rem, dirty)
                     if endgame:
                         for g in dirty:
                             extra_pkts[g].append(pocket_pkt)
@@ -1604,10 +1747,10 @@ def solve_board(geo, depth, before, safe_probe):
                 if done < 220:
                     return False
                 if done < 850 and guesses < 4:
-                    cands = pick_rescue_cands(saved, logs, maps, links, edges, owner, all_near, rem, done, guessed, fp_state)
+                    cands = pick_rescue_cands(saved, logs, maps, links, edges, rem, done, guessed, fp_state)
                     fp_state = None
                     if cands:
-                        gh = spawn_drone(guess_cells, cands, all_near, depth, cutoff)
+                        gh = spawn_drone(guess_cells, cands, depth, cutoff)
                         if gh != None:
                             guess_h = gh
                             guessing = True
