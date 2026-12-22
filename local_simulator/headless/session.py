@@ -23,6 +23,10 @@ from rust_backend import RUST_BACKEND_NAME, resolve_backend, sample_rust_reports
 
 FIXED_CONFIDENCE_LEVEL = 0.95
 DEFAULT_SAMPLE_RUNS = 30
+DEFAULT_TARGET_GAME_SECONDS = 7200.0
+DEFAULT_MIN_STABLE_RUNS = 6
+DEFAULT_STABLE_REL_MARGIN = 0.0025
+DEFAULT_STABLE_ABS_MARGIN = 0.25
 COMPARISON_ENVIRONMENT = ('backend', 'preset', 'leaderboard', 'random_mode', 'input_hashes',
                           'initial_state', 'scenario_parameters', 'goal', 'leaderboard_goal', 'leaderboard_has_overrides',
                           'assembly_sha256', 'resources_sha256', 'game_build_id', 'game_assemblies', 'limits')
@@ -189,7 +193,7 @@ def ensure_game_version_current(root, assembly):
 
 
 def sample_reports(root, assemblies, script, args, temp_root, deadline=None):
-    remaining = (args.sample_runs or DEFAULT_SAMPLE_RUNS) - args.completed
+    remaining = None if getattr(args, 'adaptive', False) else (args.sample_runs or DEFAULT_SAMPLE_RUNS) - args.completed
     seed = args.seed_start + args.completed if args.seed_start is not None else (None if args.board else 1)
     explicit = args.explicit_seeds
     random_mode = 'game' if args.board and seed is None and explicit is None else 'seeded'
@@ -264,7 +268,10 @@ def sample_reports(root, assemblies, script, args, temp_root, deadline=None):
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         try:
             while remaining is None or remaining > 0:
-                count = args.jobs * 8 if remaining is None else min(remaining, args.jobs * 8)
+                if remaining is None:
+                    count = max(args.jobs, args.min_stable_runs) if not drawn else args.jobs
+                else:
+                    count = min(remaining, args.jobs * 8)
                 seeds = []
                 for _ in range(count):
                     if explicit is not None:
@@ -326,7 +333,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('script', type=Path, help='入口脚本，相对于仓库根目录')
     parser.add_argument('--leaderboard', help='排行榜盘面名，省略则用preset')
-    parser.add_argument('--sample-runs', type=int, help=f'固定抽样轮数（省略时默认 {DEFAULT_SAMPLE_RUNS} 轮；慢榜建议 12–20，快榜建议 30–100）')
+    parser.add_argument('--sample-runs', type=int,
+                        help=f'固定抽样轮数（默认随机模式不传时自动按“均值稳定或累计满 {DEFAULT_TARGET_GAME_SECONDS:g} 游戏秒即停”自适应早停；固定种子不传时默认 {DEFAULT_SAMPLE_RUNS} 轮）')
+    parser.add_argument('--target-game-seconds', type=float, default=DEFAULT_TARGET_GAME_SECONDS,
+                        help=f'自适应随机抽样的累计游戏秒上限，达到即停（默认 {DEFAULT_TARGET_GAME_SECONDS:g} 秒）')
+    parser.add_argument('--min-stable-runs', type=int, default=DEFAULT_MIN_STABLE_RUNS,
+                        help=f'自适应随机抽样判定均值稳定前的最少完成轮数（默认 {DEFAULT_MIN_STABLE_RUNS}）')
+    parser.add_argument('--stable-rel', type=float, default=DEFAULT_STABLE_REL_MARGIN,
+                        help=f'自适应随机抽样 95%% t-CI 半宽相对阈值（占均值比例，默认 {DEFAULT_STABLE_REL_MARGIN:g}）')
+    parser.add_argument('--stable-abs', type=float, default=DEFAULT_STABLE_ABS_MARGIN,
+                        help=f'自适应随机抽样 95%% t-CI 半宽绝对阈值（游戏秒，默认 {DEFAULT_STABLE_ABS_MARGIN:g}）')
 
     parser.add_argument('--seed-start', type=int, default=None,
                         help='给定起始种子时按其重放随机（配对筛选）；默认不给，由模拟器按游戏方式随机取种子')
@@ -359,6 +375,12 @@ def main():
     args.jobs = max(1, min(available, int(os.environ.get('PI_HEAVY_WORKERS', available - 1)), 64))
     if args.sample_runs is not None and args.sample_runs < 1:
         parser.error('--sample-runs 须为正整数')
+    if args.target_game_seconds <= 0:
+        parser.error('--target-game-seconds 须大于 0')
+    if args.min_stable_runs < 2:
+        parser.error('--min-stable-runs 须不小于 2')
+    if args.stable_rel < 0 or args.stable_abs < 0:
+        parser.error('--stable-rel 与 --stable-abs 须为非负数')
     if not 0 < args.total_wall_seconds <= MAX_SECONDS or not 0 < args.wall_seconds <= MAX_SECONDS:
         parser.error(f'单轮和整批墙钟上限须大于 0 且不超过 {MAX_SECONDS} 秒')
     if args.min_screen_runs < 1:
@@ -428,7 +450,10 @@ def main():
     runs = []
     provenance = None
     previous_wall = 0.0
-    sample_target = args.sample_runs or DEFAULT_SAMPLE_RUNS
+    seeded = args.seed_start is not None or args.explicit_seeds is not None
+    adaptive = args.sample_runs is None and not seeded
+    args.adaptive = adaptive
+    sample_target = None if adaptive else (args.sample_runs or DEFAULT_SAMPLE_RUNS)
     if args.resume_from:
         if args.seed_start is None or baseline_by_seed or counterfactual:
             parser.error('--resume-from 仅支持 --seed-start 连续种子抽样，不支持配对早停或反事实')
@@ -467,6 +492,7 @@ def main():
     paired_diffs = []
     early_stopped = False
     early_stop_reason = None
+    stop_criterion = None if adaptive else 'fixed'
     total = sum(times)
     wall = previous_wall
 
@@ -532,6 +558,21 @@ def main():
                                          f'阈值 {args.slower_margin:+.3f}s，提前淘汰')
                     print(f'早停触发：{early_stop_reason}', file=sys.stderr)
                     break
+            if adaptive and reason is None and times:
+                if total >= args.target_game_seconds:
+                    stop_criterion = 'target_game_seconds'
+                    print(f'自适应结束：已抽样={len(runs)}轮 累计={total:.1f}游戏秒 ≥ {args.target_game_seconds:g}秒', file=sys.stderr)
+                    break
+                if len(times) >= args.min_stable_runs:
+                    cur_mean = statistics.fmean(times)
+                    cur_sd = statistics.stdev(times)
+                    cur_se = cur_sd / math.sqrt(len(times))
+                    cur_margin = student_t_critical(1 - confidence, len(times) - 1) * cur_se
+                    cur_thresh = max(args.stable_abs, cur_mean * args.stable_rel)
+                    if cur_margin <= cur_thresh:
+                        stop_criterion = 'stable'
+                        print(f'自适应结束：均值已稳定（{len(runs)}轮 均值={cur_mean:.3f}s ±{cur_margin:.3f}s ≤ {cur_thresh:.3f}s）', file=sys.stderr)
+                        break
             if time.monotonic() >= deadline:
                 early_stopped = True
                 early_stop_reason = f'达到整批墙钟上限 {args.total_wall_seconds:g}s'
@@ -539,14 +580,19 @@ def main():
                     reason = early_stop_reason
                 print(f'早停触发：{early_stop_reason}', file=sys.stderr)
                 break
-    batch_timed_out = time.monotonic() >= deadline and len(runs) < sample_target
+    batch_timed_out = time.monotonic() >= deadline and (
+        stop_criterion is None if adaptive else len(runs) < sample_target
+    )
     if batch_timed_out and not early_stopped:
         early_stopped = True
         early_stop_reason = f'达到整批墙钟上限 {args.total_wall_seconds:g}s'
         if reason is None:
             reason = early_stop_reason
     wall = previous_wall + time.monotonic() - started
-    valid = reason is None and not early_stopped and len(runs) == sample_target
+    valid = (
+        reason is None and not early_stopped
+        and ((stop_criterion is not None and len(runs) > 0) if adaptive else len(runs) == sample_target)
+    )
     mean = statistics.fmean(times) if times else None
     sd = statistics.stdev(times) if len(times) > 1 else None
     se = sd / math.sqrt(len(times)) if sd is not None else None
@@ -555,7 +601,7 @@ def main():
     if valid and not counterfactual and se is not None and mode == 'game_leaderboard_random':
         margin = student_t_critical(1 - confidence, len(times) - 1) * se
         margin95 = margin
-    effective_jobs = min(args.jobs, 64, sample_target)
+    effective_jobs = min(args.jobs, 64, len(runs) or args.jobs) if adaptive else min(args.jobs, 64, sample_target)
     est_real_runs = est_real_wall = est_real_clock = None
     if mean is not None and mean > 0:
         est_real_runs = math.ceil(7200.0 / mean)
@@ -582,8 +628,9 @@ def main():
     summary = {
         'backend': (provenance['environment']['backend'] if provenance else (RUST_BACKEND_NAME if backend_kind == 'rust' else 'csharp-native')),
         'script': str(script), 'leaderboard': board, 'random_mode': mode,
-        'mode': 'sample', 'sample_runs': sample_target,
-        'sampling_policy': 'fixed',
+        'mode': 'sample', 'sample_runs': len(runs) if adaptive else sample_target,
+        'sampling_policy': 'adaptive' if adaptive else 'fixed',
+        'stop_criterion': stop_criterion,
         'jobs': effective_jobs,
         'confidence_level': confidence if margin is not None else None,
         'runs': len(runs), 'runs_reached': len(times), 'total_game_seconds': round(total, 6),

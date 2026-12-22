@@ -411,31 +411,43 @@ def sample_rust_reports(
     build_id = _read_recorded_build_id(root)
     act_costs, poll_ripes = extract_counterfactual_args(args.extra)
 
-    remaining = (args.sample_runs or 30) - args.completed
+    adaptive = getattr(args, 'adaptive', False)
+    remaining = None if adaptive else (args.sample_runs or 30) - args.completed
     explicit = args.explicit_seeds
     seeded = args.seed_start is not None or explicit is not None
     random_mode = 'seeded_leaderboard_screening' if seeded else 'game_leaderboard_random'
     next_seed = (args.seed_start + args.completed) if args.seed_start is not None else 1
 
-    # 构建需要执行的种子批次：带配对早停时先跑 min_screen_runs 批，允许尽早淘汰。
-    if explicit is not None:
-        all_seeds = list(explicit)
-        if args.stop_if_slower_than is not None and args.min_screen_runs < len(all_seeds):
-            batches = [all_seeds[:args.min_screen_runs], all_seeds[args.min_screen_runs:]]
+    # 构建需要执行的种子批次：自适应模式按小波次按需生成；带配对早停时先跑 min_screen_runs 批。
+    def iter_batches():
+        if adaptive:
+            base = secrets.randbelow(2_000_000_000) + 1
+            wave = 0
+            while True:
+                wave_size = max(args.jobs, getattr(args, 'min_stable_runs', 6)) if wave == 0 else args.jobs
+                yield list(range(base, base + wave_size))
+                base += wave_size
+                wave += 1
+        elif explicit is not None:
+            all_seeds = list(explicit)
+            if args.stop_if_slower_than is not None and args.min_screen_runs < len(all_seeds):
+                yield all_seeds[:args.min_screen_runs]
+                yield all_seeds[args.min_screen_runs:]
+            else:
+                yield all_seeds
+        elif seeded:
+            all_seeds = list(range(next_seed, next_seed + remaining))
+            if args.stop_if_slower_than is not None and args.min_screen_runs < len(all_seeds):
+                yield all_seeds[:args.min_screen_runs]
+                yield all_seeds[args.min_screen_runs:]
+            else:
+                yield all_seeds
         else:
-            batches = [all_seeds]
-    elif seeded:
-        all_seeds = list(range(next_seed, next_seed + remaining))
-        if args.stop_if_slower_than is not None and args.min_screen_runs < len(all_seeds):
-            batches = [all_seeds[:args.min_screen_runs], all_seeds[args.min_screen_runs:]]
-        else:
-            batches = [all_seeds]
-    else:
-        # 原生 OS 熵模式每轮独立取系统熵，给定连续不重复编号即可一次多线程批量完成。
-        base = secrets.randbelow(2_000_000_000) + 1
-        batches = [list(range(base, base + remaining))]
+            # 原生 OS 熵模式每轮独立取系统熵，给定连续不重复编号即可一次多线程批量完成。
+            base = secrets.randbelow(2_000_000_000) + 1
+            yield list(range(base, base + remaining))
 
-    for batch_seeds in batches:
+    for batch_seeds in iter_batches():
         if not batch_seeds:
             continue
         if deadline is not None and time.monotonic() >= deadline:

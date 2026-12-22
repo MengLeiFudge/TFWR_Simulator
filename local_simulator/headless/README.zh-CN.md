@@ -33,7 +33,7 @@ dotnet local_simulator/headless/bin/Release/net10.0/TFWRSimulator.dll leaderboar
 
 ## 估计单轮期望时间
 
-用 `--leaderboard` 选择排行榜场景。默认使用原版排行榜随机流（`game_leaderboard_random`），每轮重新初始化并完整运行至目标，**默认固定抽样 30 轮**；可用 `--sample-runs` 按单轮耗时调整样本量（快榜建议 30–100 轮，慢榜建议 12–20 轮，搭配 `--total-wall-seconds 60..120` 封顶墙钟），不再强制累计 7200 游戏秒或要求将置信区间压进固定比例。抽样器默认留出一个逻辑核，至少启动一个工作进程。队列指定 `PI_HEAVY_WORKERS` 时采用队列预算。Windows 下同一登录会话一次只运行一批抽样，控制进程退出时系统会回收它的子进程。搭配 `--seed-start` 可按固定种子序列做同条件配对对照（判断新版是否真正提速的主判据）。
+用 `--leaderboard` 选择排行榜场景。默认使用原版排行榜随机流（`game_leaderboard_random`），每轮重新初始化并完整运行至目标；不传 `--sample-runs` 时默认开启**自适应早停**（`sampling_policy=adaptive`）：**只要模拟均值已稳定**（满 `--min-stable-runs` 默认 6 轮且 95% t-CI 半宽 `≤ max(--stable-abs 0.25s, 均值 × --stable-rel 0.25%)`）**或累计达到 `--target-game-seconds`（默认 7200 游戏秒）即自动结束**，两者先到即停。需要固定轮数时显式传 `--sample-runs`；搭配 `--seed-start` 则按固定种子序列做同条件配对对照（判断新版是否真正提速的主判据）。抽样器默认留出一个逻辑核，至少启动一个工作进程。队列指定 `PI_HEAVY_WORKERS` 时采用队列预算。Windows 下同一登录会话一次只运行一批抽样，控制进程退出时系统会回收它的子进程。
 
 ```bash
 python3 local_simulator/headless/session.py leaderboard/scripts/lb_maze.py --leaderboard maze --sample-runs 20 --total-wall-seconds 120
