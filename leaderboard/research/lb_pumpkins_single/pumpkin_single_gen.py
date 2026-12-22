@@ -249,7 +249,7 @@ def compile_ring():
                 continue
             yes = tree(matched)
             no = tree(active ^ matched)
-            test_cost = 4 if test_index < 8 else 5
+            test_cost = 2 if test_index < 8 else 3
             cost = (mass * test_cost + yes[0] + no[0], 1 + yes[1] + no[1])
             if best is None or cost < best[:2]:
                 best = (*cost, (group, yes[2], no[2]))
@@ -293,9 +293,13 @@ def emit_scans(lines, links, distance):
     emit_ring_tree(lines)
     for slot, neighbors in enumerate(links):
         lines += [f'def scan_{slot}(t):']
-        for other, direction, _ in neighbors:
-            lines += [f'    if get_entity_type({direction}) != PUMPKIN:',
-                      f'        return repair({other}, {direction})',
+        for i, (other, direction, _) in enumerate(neighbors):
+            lines += [f'    if get_entity_type({direction}) != PUMPKIN:']
+            for later, look, _ in neighbors[i + 1:]:
+                lines += [f'        if eta_{later} <= t:',
+                          f'            if get_entity_type({look}) == PUMPKIN:',
+                          f'                retire_{later}()']
+            lines += [f'        return repair({other}, {direction})',
                       f'    if eta_{other} <= t:', f'        retire_{other}()']
         lines += [f'    if {slot} in unc:', f'        service({slot})']
         lines += ['    if not unc:']
@@ -368,13 +372,31 @@ def generate(params, template):
                  if p['quota_curve'] == 1 else int((infection_limit - 5) * (wave / (waves - 1)) ** p['quota_curve'])))
              for wave in range(waves)]
     quota[-1] = infection_limit
-    ring = [(x, y) for y in range(SIZE)
-            for x in (range(SIZE) if y % 2 == 0 else range(SIZE - 1, -1, -1))]
-    loop = [''] * CELLS
-    for source, target in zip(ring, ring[1:] + ring[:1]):
-        a, b = indices[source], indices[target]
+    # 28-step stride-3 closed dominating cycle (rows y=0, 3, 6 with 2-cell bridges) covers all 64 cells.
+    dom_cycle = [
+        (0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0),
+        (6, 1), (6, 2),
+        (6, 3), (5, 3), (4, 3), (3, 3), (2, 3), (1, 3), (0, 3),
+        (0, 4), (0, 5),
+        (0, 6), (1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (6, 6), (7, 6),
+        (7, 7), (7, 0),
+    ]
+    cycle_slots = [indices[point] for point in dom_cycle]
+    covered = set()
+    cycle_next = {}
+    for i, a in enumerate(cycle_slots):
+        b = cycle_slots[(i + 1) % len(cycle_slots)]
         assert distance[a][b] == 1
+        cycle_next[a] = b
+        covered.add(a)
+        for nb, _, _ in links[a]:
+            covered.add(nb)
+    assert len(covered) == CELLS
+    loop = [''] * CELLS
+    for a in range(CELLS):
+        b = cycle_next[a] if a in cycle_next else next(nb for nb, _, _ in links[a] if nb in cycle_next)
         direction, step = hops[a][b]
+        assert step == b
         loop[a] = f'({direction}, {step})'
     edges, towards = [], []
     for y in range(SIZE):
@@ -399,11 +421,11 @@ def generate(params, template):
             while num_items(Items.Pumpkin) < {TARGET}:
                 cap = QUOTA[wave]
                 tried_edge = False
-                if wave == 0:
+                if not wave:
                     sow_cold()
                 elif wave <= {p['init_dry']}:
                     sow_warm_dry()
-                elif wave % {p['early_period']} == 0:
+                elif not wave % {p['early_period']}:
                     sow_warm()
                 else:
                     sow_warm_late()
@@ -422,11 +444,11 @@ def generate(params, template):
     lines += emit_tuple('FIRST', [repr(tuple(next(k for k, (_, d, _) in enumerate(links[i]) if d == direction)
                                             for direction, _ in row)) for i, row in enumerate(hops)])
     for slot in range(CELLS):
-        lines += [f'eta_{slot} = NEVER', f'def due_{slot}():', f'    return eta_{slot}',
+        lines += [f'eta_{slot} = NEVER',
                   f'def publish_{slot}(value):', f'    global eta_{slot}', f'    eta_{slot} = value',
-                  f'    unc[{slot}] = True', f'def retire_{slot}():', f'    global eta_{slot}',
+                  f'    unc[{slot}] = value', f'def retire_{slot}():', f'    global eta_{slot}',
                   f'    eta_{slot} = NEVER', f'    unc.pop({slot})', '']
-    for name, fn in [('DUE', 'due'), ('PUBLISH', 'publish'), ('RETIRE', 'retire')]:
+    for name, fn in [('PUBLISH', 'publish'), ('RETIRE', 'retire')]:
         lines += [f'{name} = (' + ', '.join(f'{fn}_{i}' for i in range(CELLS)) + ')', '']
     lines += dedent('''
         def place_cold():
@@ -465,12 +487,9 @@ def generate(params, template):
                     place_warm()
                     PUBLISH[slot](get_time() + ETA)
                     paid = False
-                n = 1
-                if get_water() < 0.50:
-                    n = 2
-                if spent >= cap or num_items(Items.Fertilizer) < n:
+                if spent >= cap:
                     break
-                if not use_item(Items.Fertilizer, n):
+                if not use_item(Items.Fertilizer, 1):
                     break
                 paid = True
             if paid:
@@ -481,8 +500,9 @@ def generate(params, template):
                 RETIRE[slot]()
             elif get_entity_type() == DEAD:
                 resow(slot)
-            elif spent < cap and len(unc) <= {p['fertilizer']}:
-                force(slot)
+            elif spent < cap:
+                if len(unc) <= {p['fertilizer']}:
+                    force(slot)
 
         def resow(slot, accelerate=True):
             global repairs
@@ -490,20 +510,26 @@ def generate(params, template):
             PUBLISH[slot](get_time() + ETA)
             if wave < 12:
                 repairs += 1
-            if accelerate and spent < cap and len(unc) <= {p['fertilizer']}:
-                force(slot)
+            if accelerate:
+                if spent < cap:
+                    if len(unc) <= {p['fertilizer']}:
+                        force(slot)
 
         def repair(slot, direction):
             move(direction)
             resow(slot, False)
             if len(unc) <= {p['fertilizer']}:
-                if wave >= 12 and repairs >= {p['chain_threshold']} and len(unc) > 2:
-                    for direction, other in STEPS[slot]:
-                        if other in unc and get_entity_type(direction) == DEAD:
-                            move(direction)
-                            resow(other)
-                            return other
-                force(slot)
+                if wave >= 12:
+                    if repairs >= {p['chain_threshold']}:
+                        if len(unc) > 2:
+                            for direction, other in STEPS[slot]:
+                                if other in unc:
+                                    if get_entity_type(direction) == DEAD:
+                                        move(direction)
+                                        resow(other)
+                                        return other
+                if spent < cap:
+                    force(slot)
             return slot
     ''').strip('\n').splitlines()
     if p['unguarded_warm']:
@@ -511,19 +537,31 @@ def generate(params, template):
             if lines[i].strip() == 'place_warm()':
                 lines[i] = lines[i].replace('place_warm()', 'place_repair()')
         start = lines.index('def force(slot):')
-        lines[start:start] = ['def place_repair():', '    if wave == 0:', '        place_cold()',
-                              '    else:', '        place_warm()', '', '']
+        lines[start:start] = [
+            'def set_cold_repair():',
+            '    global place_repair',
+            '    def place_repair():',
+            '        place_cold()',
+            '',
+            'def set_warm_repair():',
+            '    global place_repair',
+            '    def place_repair():',
+            f'        if get_water() < {p["warm_water"]}:',
+            '            use_item(Items.Water, 4)',
+            '        plant(PUMPKIN)',
+            '',
+            'def place_repair():',
+            '    place_cold()',
+            '',
+            '',
+        ]
         for name, threshold in [('early', p['early_water']), ('warm', p['warm_water'])]:
             start = lines.index(f'def place_{name}():') + 1
             lines[start:start + 1] = [f'    if get_water() < {threshold}:', '        use_item(Items.Water, 4)']
-    if p['unguarded_warm']:
-        start = lines.index('def place_repair():')
-        lines[start:start + 5] = ['place_repair = place_cold']
-        lines.insert(lines.index('    global tried_edge'), '    global place_repair')
         start = lines.index('    wave = 0') + 1
-        lines.insert(start, '    place_repair = place_cold')
+        lines.insert(start, '    set_cold_repair()')
         at = lines.index('        wave += 1') + 1
-        lines[at:at] = ['        if wave == 1:', '            place_repair = place_warm']
+        lines[at:at] = ['        if wave == 1:', '            set_warm_repair()']
     lines += ['', '']
     ahead = f't + {p["lookahead"]}' if p['lookahead'] else 't'
     lines += emit_tuple('DIST', [repr(tuple(row)) for row in costs])
@@ -553,7 +591,7 @@ def generate(params, template):
             nearest = -1
             for other in unc:
                 rank = row[other]
-                if DUE[other]() > cutoff:
+                if unc[other] > cutoff:
                     rank += 1000
                 if rank < best:
                     best = rank
@@ -570,7 +608,7 @@ def generate(params, template):
                     continue
                 if nearest < 0:
                     nearest = other
-                if DUE[other]() <= cutoff:
+                if unc[other] <= cutoff:
                     nearest = other
                     break
     ''').strip('\n').splitlines()
@@ -609,12 +647,14 @@ def generate(params, template):
                 direction = edges[pos]
                 if direction:
                     key = measure()
-                    if key != None and key == measure(direction) and can_harvest():
-                        harvest()
-                        for slot in unc:
-                            RESET[slot]()
-                        unc = {{}}
-                        return
+                    if key:
+                        if key == measure(direction):
+                            if can_harvest():
+                                harvest()
+                                for slot in unc:
+                                    RESET[slot]()
+                                unc = {{}}
+                                return
                     if not unc:
     ''').splitlines()
     lines += ['                tried_edge = True', '        pos = SCAN[pos](get_time())']

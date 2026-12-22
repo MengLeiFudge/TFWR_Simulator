@@ -9,15 +9,15 @@
     "early_period": 3,
     "init_dry": 5,
     "waves": 52,
-    "frontload": 1,
-    "quota_curve": 0.55,
+    "frontload": 5,
+    "quota_curve": 0.4,
     "fertilizer": 14,
     "chain_threshold": 93,
     "dense_count": 12,
     "lookahead": 0.1,
     "unguarded_warm": true,
     "zero_due": true,
-    "time": "6:06.168（2026-12-10，官方完整 20 轮，request 612，Steam #3；原版 C# 游戏随机 200 轮均值 6:05.723）"
+    "time": "尚无该生成版本的完整实机成绩（2026-12-22 Rust 默认随机 60 轮均值 6:03.919，240 轮固定配对较 v14 省 1.921 秒）"
   },
   "command": [
     "python3",
@@ -25,9 +25,9 @@
     "leaderboard/research/lb_pumpkins_single/lb_pumpkins_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "5049d802b32a6dde858799f5f25632d3be6e1e222379c21c1cab8f457f1be8d7",
-    "params_sha256": "efc5c2108972d9d490c6212bbc011f59609c116ccca58e97e1618f2ac381ada4",
+    "generator_sha256": "bf3b59b6080eefcc89d14fdf0c294c04a0ddfca53645b796be4a870bd32d70c9",
+    "params_sha256": "74e3fa57d590dda7151bd24b8c674c8c87db1096ce85276691466a8c19f54843",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "e2c22c4d2a3e0f5bf9efa67cb71a73af60bf4230fc23b4d982d1beefc6bfbe41"
+    "output_sha256": "cede99b80871da1982d8df2361c020abe952e1f8f5ddb288b76800fcff32e739"
   }
 }

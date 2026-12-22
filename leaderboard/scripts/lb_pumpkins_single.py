@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：6:06.168（2026-12-10，官方完整 20 轮，request 612，Steam #3；原版 C# 游戏随机 200 轮均值 6:05.723）。
+# 完整轮时间：尚无该生成版本的完整实机成绩（2026-12-22 Rust 默认随机 60 轮均值 6:03.919，240 轮固定配对较 v14 省 1.921 秒）。
 # 生成自：leaderboard/research/lb_pumpkins_single/pumpkin_single_gen.py
 # 生成配置：leaderboard/research/lb_pumpkins_single/lb_pumpkins_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -9,34 +9,33 @@ def lb_pumpkins_single():
     global spent
     global repairs
     global wave
-    global place_repair
     global tried_edge
     set_world_size(8)
     clear()
     spent = 0
     repairs = 0
     wave = 0
-    place_repair = place_cold
+    set_cold_repair()
     while num_items(Items.Pumpkin) < 10000000:
         cap = QUOTA[wave]
         tried_edge = False
-        if wave == 0:
+        if not wave:
             sow_cold()
         elif wave <= 5:
             sow_warm_dry()
-        elif wave % 3 == 0:
+        elif not wave % 3:
             sow_warm()
         else:
             sow_warm_late()
         finish()
         wave += 1
         if wave == 1:
-            place_repair = place_warm
+            set_warm_repair()
 
 
 ETA = 0.82
 NEVER = 1000000000
-QUOTA = (6, 22, 29, 35, 40, 45, 49, 52, 56, 59, 63, 66, 69, 72, 74, 77, 79, 82, 84, 87, 89, 91, 94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 119, 121, 123, 125, 126, 128, 130, 131, 133, 135, 136, 138, 139, 141, 142, 144, 145)
+QUOTA = (10, 39, 48, 55, 60, 65, 69, 73, 76, 79, 82, 85, 88, 91, 93, 95, 98, 100, 102, 104, 106, 108, 110, 111, 113, 115, 116, 118, 120, 121, 123, 124, 126, 127, 129, 130, 131, 133, 134, 135, 137, 138, 139, 140, 141, 143, 144, 145, 145, 145, 145, 145)
 PUMPKIN = Entities.Pumpkin
 DEAD = Entities.Dead_Pumpkin
 unc = {}
@@ -46,68 +45,68 @@ BORDER = (West, South, South, South, South, South, South, East, West, West, Sout
 WALK = (
     (East, 1),
     (East, 10),
-    (West, 3),
+    (North, 1),
     (North, 0),
-    (West, 17),
-    (North, 6),
+    (North, 5),
+    (East, 0),
     (West, 19),
-    (North, 22),
-    (West, 7),
-    (West, 8),
+    (South, 0),
+    (South, 1),
+    (South, 10),
     (East, 27),
-    (West, 2),
+    (North, 10),
     (East, 29),
     (East, 12),
     (East, 13),
     (North, 4),
     (East, 15),
-    (West, 38),
-    (East, 5),
-    (West, 40),
-    (East, 21),
-    (North, 44),
-    (East, 23),
-    (East, 24),
-    (East, 25),
-    (East, 50),
-    (West, 9),
+    (East, 4),
+    (North, 19),
+    (North, 20),
+    (North, 43),
+    (West, 20),
+    (North, 45),
+    (North, 46),
+    (North, 47),
+    (North, 48),
+    (South, 27),
     (East, 52),
-    (West, 11),
+    (North, 27),
     (East, 54),
-    (West, 31),
-    (West, 32),
-    (West, 33),
+    (North, 29),
+    (North, 12),
+    (North, 13),
     (North, 14),
-    (West, 35),
-    (West, 36),
-    (West, 55),
+    (East, 33),
+    (North, 16),
+    (North, 37),
     (East, 16),
-    (West, 53),
+    (North, 39),
     (East, 18),
-    (West, 51),
+    (East, 19),
     (East, 20),
     (West, 49),
     (West, 42),
-    (West, 43),
+    (East, 45),
     (North, 60),
     (West, 45),
     (West, 46),
     (West, 47),
     (West, 48),
-    (East, 41),
-    (West, 26),
+    (North, 49),
+    (South, 52),
     (East, 39),
-    (West, 28),
+    (North, 52),
     (East, 37),
-    (West, 30),
-    (East, 63),
-    (East, 56),
-    (East, 57),
-    (East, 58),
-    (East, 59),
-    (North, 34),
-    (East, 61),
-    (East, 62),
+    (North, 54),
+    (South, 49),
+    (South, 48),
+    (South, 47),
+    (West, 60),
+    (North, 33),
+    (East, 60),
+    (South, 43),
+    (South, 42),
 )
 
 STEPS = (
@@ -312,774 +311,644 @@ FIRST = (
 )
 
 eta_0 = NEVER
-def due_0():
-    return eta_0
 def publish_0(value):
     global eta_0
     eta_0 = value
-    unc[0] = True
+    unc[0] = value
 def retire_0():
     global eta_0
     eta_0 = NEVER
     unc.pop(0)
 
 eta_1 = NEVER
-def due_1():
-    return eta_1
 def publish_1(value):
     global eta_1
     eta_1 = value
-    unc[1] = True
+    unc[1] = value
 def retire_1():
     global eta_1
     eta_1 = NEVER
     unc.pop(1)
 
 eta_2 = NEVER
-def due_2():
-    return eta_2
 def publish_2(value):
     global eta_2
     eta_2 = value
-    unc[2] = True
+    unc[2] = value
 def retire_2():
     global eta_2
     eta_2 = NEVER
     unc.pop(2)
 
 eta_3 = NEVER
-def due_3():
-    return eta_3
 def publish_3(value):
     global eta_3
     eta_3 = value
-    unc[3] = True
+    unc[3] = value
 def retire_3():
     global eta_3
     eta_3 = NEVER
     unc.pop(3)
 
 eta_4 = NEVER
-def due_4():
-    return eta_4
 def publish_4(value):
     global eta_4
     eta_4 = value
-    unc[4] = True
+    unc[4] = value
 def retire_4():
     global eta_4
     eta_4 = NEVER
     unc.pop(4)
 
 eta_5 = NEVER
-def due_5():
-    return eta_5
 def publish_5(value):
     global eta_5
     eta_5 = value
-    unc[5] = True
+    unc[5] = value
 def retire_5():
     global eta_5
     eta_5 = NEVER
     unc.pop(5)
 
 eta_6 = NEVER
-def due_6():
-    return eta_6
 def publish_6(value):
     global eta_6
     eta_6 = value
-    unc[6] = True
+    unc[6] = value
 def retire_6():
     global eta_6
     eta_6 = NEVER
     unc.pop(6)
 
 eta_7 = NEVER
-def due_7():
-    return eta_7
 def publish_7(value):
     global eta_7
     eta_7 = value
-    unc[7] = True
+    unc[7] = value
 def retire_7():
     global eta_7
     eta_7 = NEVER
     unc.pop(7)
 
 eta_8 = NEVER
-def due_8():
-    return eta_8
 def publish_8(value):
     global eta_8
     eta_8 = value
-    unc[8] = True
+    unc[8] = value
 def retire_8():
     global eta_8
     eta_8 = NEVER
     unc.pop(8)
 
 eta_9 = NEVER
-def due_9():
-    return eta_9
 def publish_9(value):
     global eta_9
     eta_9 = value
-    unc[9] = True
+    unc[9] = value
 def retire_9():
     global eta_9
     eta_9 = NEVER
     unc.pop(9)
 
 eta_10 = NEVER
-def due_10():
-    return eta_10
 def publish_10(value):
     global eta_10
     eta_10 = value
-    unc[10] = True
+    unc[10] = value
 def retire_10():
     global eta_10
     eta_10 = NEVER
     unc.pop(10)
 
 eta_11 = NEVER
-def due_11():
-    return eta_11
 def publish_11(value):
     global eta_11
     eta_11 = value
-    unc[11] = True
+    unc[11] = value
 def retire_11():
     global eta_11
     eta_11 = NEVER
     unc.pop(11)
 
 eta_12 = NEVER
-def due_12():
-    return eta_12
 def publish_12(value):
     global eta_12
     eta_12 = value
-    unc[12] = True
+    unc[12] = value
 def retire_12():
     global eta_12
     eta_12 = NEVER
     unc.pop(12)
 
 eta_13 = NEVER
-def due_13():
-    return eta_13
 def publish_13(value):
     global eta_13
     eta_13 = value
-    unc[13] = True
+    unc[13] = value
 def retire_13():
     global eta_13
     eta_13 = NEVER
     unc.pop(13)
 
 eta_14 = NEVER
-def due_14():
-    return eta_14
 def publish_14(value):
     global eta_14
     eta_14 = value
-    unc[14] = True
+    unc[14] = value
 def retire_14():
     global eta_14
     eta_14 = NEVER
     unc.pop(14)
 
 eta_15 = NEVER
-def due_15():
-    return eta_15
 def publish_15(value):
     global eta_15
     eta_15 = value
-    unc[15] = True
+    unc[15] = value
 def retire_15():
     global eta_15
     eta_15 = NEVER
     unc.pop(15)
 
 eta_16 = NEVER
-def due_16():
-    return eta_16
 def publish_16(value):
     global eta_16
     eta_16 = value
-    unc[16] = True
+    unc[16] = value
 def retire_16():
     global eta_16
     eta_16 = NEVER
     unc.pop(16)
 
 eta_17 = NEVER
-def due_17():
-    return eta_17
 def publish_17(value):
     global eta_17
     eta_17 = value
-    unc[17] = True
+    unc[17] = value
 def retire_17():
     global eta_17
     eta_17 = NEVER
     unc.pop(17)
 
 eta_18 = NEVER
-def due_18():
-    return eta_18
 def publish_18(value):
     global eta_18
     eta_18 = value
-    unc[18] = True
+    unc[18] = value
 def retire_18():
     global eta_18
     eta_18 = NEVER
     unc.pop(18)
 
 eta_19 = NEVER
-def due_19():
-    return eta_19
 def publish_19(value):
     global eta_19
     eta_19 = value
-    unc[19] = True
+    unc[19] = value
 def retire_19():
     global eta_19
     eta_19 = NEVER
     unc.pop(19)
 
 eta_20 = NEVER
-def due_20():
-    return eta_20
 def publish_20(value):
     global eta_20
     eta_20 = value
-    unc[20] = True
+    unc[20] = value
 def retire_20():
     global eta_20
     eta_20 = NEVER
     unc.pop(20)
 
 eta_21 = NEVER
-def due_21():
-    return eta_21
 def publish_21(value):
     global eta_21
     eta_21 = value
-    unc[21] = True
+    unc[21] = value
 def retire_21():
     global eta_21
     eta_21 = NEVER
     unc.pop(21)
 
 eta_22 = NEVER
-def due_22():
-    return eta_22
 def publish_22(value):
     global eta_22
     eta_22 = value
-    unc[22] = True
+    unc[22] = value
 def retire_22():
     global eta_22
     eta_22 = NEVER
     unc.pop(22)
 
 eta_23 = NEVER
-def due_23():
-    return eta_23
 def publish_23(value):
     global eta_23
     eta_23 = value
-    unc[23] = True
+    unc[23] = value
 def retire_23():
     global eta_23
     eta_23 = NEVER
     unc.pop(23)
 
 eta_24 = NEVER
-def due_24():
-    return eta_24
 def publish_24(value):
     global eta_24
     eta_24 = value
-    unc[24] = True
+    unc[24] = value
 def retire_24():
     global eta_24
     eta_24 = NEVER
     unc.pop(24)
 
 eta_25 = NEVER
-def due_25():
-    return eta_25
 def publish_25(value):
     global eta_25
     eta_25 = value
-    unc[25] = True
+    unc[25] = value
 def retire_25():
     global eta_25
     eta_25 = NEVER
     unc.pop(25)
 
 eta_26 = NEVER
-def due_26():
-    return eta_26
 def publish_26(value):
     global eta_26
     eta_26 = value
-    unc[26] = True
+    unc[26] = value
 def retire_26():
     global eta_26
     eta_26 = NEVER
     unc.pop(26)
 
 eta_27 = NEVER
-def due_27():
-    return eta_27
 def publish_27(value):
     global eta_27
     eta_27 = value
-    unc[27] = True
+    unc[27] = value
 def retire_27():
     global eta_27
     eta_27 = NEVER
     unc.pop(27)
 
 eta_28 = NEVER
-def due_28():
-    return eta_28
 def publish_28(value):
     global eta_28
     eta_28 = value
-    unc[28] = True
+    unc[28] = value
 def retire_28():
     global eta_28
     eta_28 = NEVER
     unc.pop(28)
 
 eta_29 = NEVER
-def due_29():
-    return eta_29
 def publish_29(value):
     global eta_29
     eta_29 = value
-    unc[29] = True
+    unc[29] = value
 def retire_29():
     global eta_29
     eta_29 = NEVER
     unc.pop(29)
 
 eta_30 = NEVER
-def due_30():
-    return eta_30
 def publish_30(value):
     global eta_30
     eta_30 = value
-    unc[30] = True
+    unc[30] = value
 def retire_30():
     global eta_30
     eta_30 = NEVER
     unc.pop(30)
 
 eta_31 = NEVER
-def due_31():
-    return eta_31
 def publish_31(value):
     global eta_31
     eta_31 = value
-    unc[31] = True
+    unc[31] = value
 def retire_31():
     global eta_31
     eta_31 = NEVER
     unc.pop(31)
 
 eta_32 = NEVER
-def due_32():
-    return eta_32
 def publish_32(value):
     global eta_32
     eta_32 = value
-    unc[32] = True
+    unc[32] = value
 def retire_32():
     global eta_32
     eta_32 = NEVER
     unc.pop(32)
 
 eta_33 = NEVER
-def due_33():
-    return eta_33
 def publish_33(value):
     global eta_33
     eta_33 = value
-    unc[33] = True
+    unc[33] = value
 def retire_33():
     global eta_33
     eta_33 = NEVER
     unc.pop(33)
 
 eta_34 = NEVER
-def due_34():
-    return eta_34
 def publish_34(value):
     global eta_34
     eta_34 = value
-    unc[34] = True
+    unc[34] = value
 def retire_34():
     global eta_34
     eta_34 = NEVER
     unc.pop(34)
 
 eta_35 = NEVER
-def due_35():
-    return eta_35
 def publish_35(value):
     global eta_35
     eta_35 = value
-    unc[35] = True
+    unc[35] = value
 def retire_35():
     global eta_35
     eta_35 = NEVER
     unc.pop(35)
 
 eta_36 = NEVER
-def due_36():
-    return eta_36
 def publish_36(value):
     global eta_36
     eta_36 = value
-    unc[36] = True
+    unc[36] = value
 def retire_36():
     global eta_36
     eta_36 = NEVER
     unc.pop(36)
 
 eta_37 = NEVER
-def due_37():
-    return eta_37
 def publish_37(value):
     global eta_37
     eta_37 = value
-    unc[37] = True
+    unc[37] = value
 def retire_37():
     global eta_37
     eta_37 = NEVER
     unc.pop(37)
 
 eta_38 = NEVER
-def due_38():
-    return eta_38
 def publish_38(value):
     global eta_38
     eta_38 = value
-    unc[38] = True
+    unc[38] = value
 def retire_38():
     global eta_38
     eta_38 = NEVER
     unc.pop(38)
 
 eta_39 = NEVER
-def due_39():
-    return eta_39
 def publish_39(value):
     global eta_39
     eta_39 = value
-    unc[39] = True
+    unc[39] = value
 def retire_39():
     global eta_39
     eta_39 = NEVER
     unc.pop(39)
 
 eta_40 = NEVER
-def due_40():
-    return eta_40
 def publish_40(value):
     global eta_40
     eta_40 = value
-    unc[40] = True
+    unc[40] = value
 def retire_40():
     global eta_40
     eta_40 = NEVER
     unc.pop(40)
 
 eta_41 = NEVER
-def due_41():
-    return eta_41
 def publish_41(value):
     global eta_41
     eta_41 = value
-    unc[41] = True
+    unc[41] = value
 def retire_41():
     global eta_41
     eta_41 = NEVER
     unc.pop(41)
 
 eta_42 = NEVER
-def due_42():
-    return eta_42
 def publish_42(value):
     global eta_42
     eta_42 = value
-    unc[42] = True
+    unc[42] = value
 def retire_42():
     global eta_42
     eta_42 = NEVER
     unc.pop(42)
 
 eta_43 = NEVER
-def due_43():
-    return eta_43
 def publish_43(value):
     global eta_43
     eta_43 = value
-    unc[43] = True
+    unc[43] = value
 def retire_43():
     global eta_43
     eta_43 = NEVER
     unc.pop(43)
 
 eta_44 = NEVER
-def due_44():
-    return eta_44
 def publish_44(value):
     global eta_44
     eta_44 = value
-    unc[44] = True
+    unc[44] = value
 def retire_44():
     global eta_44
     eta_44 = NEVER
     unc.pop(44)
 
 eta_45 = NEVER
-def due_45():
-    return eta_45
 def publish_45(value):
     global eta_45
     eta_45 = value
-    unc[45] = True
+    unc[45] = value
 def retire_45():
     global eta_45
     eta_45 = NEVER
     unc.pop(45)
 
 eta_46 = NEVER
-def due_46():
-    return eta_46
 def publish_46(value):
     global eta_46
     eta_46 = value
-    unc[46] = True
+    unc[46] = value
 def retire_46():
     global eta_46
     eta_46 = NEVER
     unc.pop(46)
 
 eta_47 = NEVER
-def due_47():
-    return eta_47
 def publish_47(value):
     global eta_47
     eta_47 = value
-    unc[47] = True
+    unc[47] = value
 def retire_47():
     global eta_47
     eta_47 = NEVER
     unc.pop(47)
 
 eta_48 = NEVER
-def due_48():
-    return eta_48
 def publish_48(value):
     global eta_48
     eta_48 = value
-    unc[48] = True
+    unc[48] = value
 def retire_48():
     global eta_48
     eta_48 = NEVER
     unc.pop(48)
 
 eta_49 = NEVER
-def due_49():
-    return eta_49
 def publish_49(value):
     global eta_49
     eta_49 = value
-    unc[49] = True
+    unc[49] = value
 def retire_49():
     global eta_49
     eta_49 = NEVER
     unc.pop(49)
 
 eta_50 = NEVER
-def due_50():
-    return eta_50
 def publish_50(value):
     global eta_50
     eta_50 = value
-    unc[50] = True
+    unc[50] = value
 def retire_50():
     global eta_50
     eta_50 = NEVER
     unc.pop(50)
 
 eta_51 = NEVER
-def due_51():
-    return eta_51
 def publish_51(value):
     global eta_51
     eta_51 = value
-    unc[51] = True
+    unc[51] = value
 def retire_51():
     global eta_51
     eta_51 = NEVER
     unc.pop(51)
 
 eta_52 = NEVER
-def due_52():
-    return eta_52
 def publish_52(value):
     global eta_52
     eta_52 = value
-    unc[52] = True
+    unc[52] = value
 def retire_52():
     global eta_52
     eta_52 = NEVER
     unc.pop(52)
 
 eta_53 = NEVER
-def due_53():
-    return eta_53
 def publish_53(value):
     global eta_53
     eta_53 = value
-    unc[53] = True
+    unc[53] = value
 def retire_53():
     global eta_53
     eta_53 = NEVER
     unc.pop(53)
 
 eta_54 = NEVER
-def due_54():
-    return eta_54
 def publish_54(value):
     global eta_54
     eta_54 = value
-    unc[54] = True
+    unc[54] = value
 def retire_54():
     global eta_54
     eta_54 = NEVER
     unc.pop(54)
 
 eta_55 = NEVER
-def due_55():
-    return eta_55
 def publish_55(value):
     global eta_55
     eta_55 = value
-    unc[55] = True
+    unc[55] = value
 def retire_55():
     global eta_55
     eta_55 = NEVER
     unc.pop(55)
 
 eta_56 = NEVER
-def due_56():
-    return eta_56
 def publish_56(value):
     global eta_56
     eta_56 = value
-    unc[56] = True
+    unc[56] = value
 def retire_56():
     global eta_56
     eta_56 = NEVER
     unc.pop(56)
 
 eta_57 = NEVER
-def due_57():
-    return eta_57
 def publish_57(value):
     global eta_57
     eta_57 = value
-    unc[57] = True
+    unc[57] = value
 def retire_57():
     global eta_57
     eta_57 = NEVER
     unc.pop(57)
 
 eta_58 = NEVER
-def due_58():
-    return eta_58
 def publish_58(value):
     global eta_58
     eta_58 = value
-    unc[58] = True
+    unc[58] = value
 def retire_58():
     global eta_58
     eta_58 = NEVER
     unc.pop(58)
 
 eta_59 = NEVER
-def due_59():
-    return eta_59
 def publish_59(value):
     global eta_59
     eta_59 = value
-    unc[59] = True
+    unc[59] = value
 def retire_59():
     global eta_59
     eta_59 = NEVER
     unc.pop(59)
 
 eta_60 = NEVER
-def due_60():
-    return eta_60
 def publish_60(value):
     global eta_60
     eta_60 = value
-    unc[60] = True
+    unc[60] = value
 def retire_60():
     global eta_60
     eta_60 = NEVER
     unc.pop(60)
 
 eta_61 = NEVER
-def due_61():
-    return eta_61
 def publish_61(value):
     global eta_61
     eta_61 = value
-    unc[61] = True
+    unc[61] = value
 def retire_61():
     global eta_61
     eta_61 = NEVER
     unc.pop(61)
 
 eta_62 = NEVER
-def due_62():
-    return eta_62
 def publish_62(value):
     global eta_62
     eta_62 = value
-    unc[62] = True
+    unc[62] = value
 def retire_62():
     global eta_62
     eta_62 = NEVER
     unc.pop(62)
 
 eta_63 = NEVER
-def due_63():
-    return eta_63
 def publish_63(value):
     global eta_63
     eta_63 = value
-    unc[63] = True
+    unc[63] = value
 def retire_63():
     global eta_63
     eta_63 = NEVER
     unc.pop(63)
-
-DUE = (due_0, due_1, due_2, due_3, due_4, due_5, due_6, due_7, due_8, due_9, due_10, due_11, due_12, due_13, due_14, due_15, due_16, due_17, due_18, due_19, due_20, due_21, due_22, due_23, due_24, due_25, due_26, due_27, due_28, due_29, due_30, due_31, due_32, due_33, due_34, due_35, due_36, due_37, due_38, due_39, due_40, due_41, due_42, due_43, due_44, due_45, due_46, due_47, due_48, due_49, due_50, due_51, due_52, due_53, due_54, due_55, due_56, due_57, due_58, due_59, due_60, due_61, due_62, due_63)
 
 PUBLISH = (publish_0, publish_1, publish_2, publish_3, publish_4, publish_5, publish_6, publish_7, publish_8, publish_9, publish_10, publish_11, publish_12, publish_13, publish_14, publish_15, publish_16, publish_17, publish_18, publish_19, publish_20, publish_21, publish_22, publish_23, publish_24, publish_25, publish_26, publish_27, publish_28, publish_29, publish_30, publish_31, publish_32, publish_33, publish_34, publish_35, publish_36, publish_37, publish_38, publish_39, publish_40, publish_41, publish_42, publish_43, publish_44, publish_45, publish_46, publish_47, publish_48, publish_49, publish_50, publish_51, publish_52, publish_53, publish_54, publish_55, publish_56, publish_57, publish_58, publish_59, publish_60, publish_61, publish_62, publish_63)
 
@@ -1110,7 +979,20 @@ def place_warm():
         use_item(Items.Water, 4)
     plant(PUMPKIN)
 
-place_repair = place_cold
+def set_cold_repair():
+    global place_repair
+    def place_repair():
+        place_cold()
+
+def set_warm_repair():
+    global place_repair
+    def place_repair():
+        if get_water() < 0.55:
+            use_item(Items.Water, 4)
+        plant(PUMPKIN)
+
+def place_repair():
+    place_cold()
 
 
 def force(slot):
@@ -1126,12 +1008,9 @@ def force(slot):
             place_repair()
             PUBLISH[slot](get_time() + ETA)
             paid = False
-        n = 1
-        if get_water() < 0.50:
-            n = 2
-        if spent >= cap or num_items(Items.Fertilizer) < n:
+        if spent >= cap:
             break
-        if not use_item(Items.Fertilizer, n):
+        if not use_item(Items.Fertilizer, 1):
             break
         paid = True
     if paid:
@@ -1142,8 +1021,9 @@ def service(slot):
         RETIRE[slot]()
     elif get_entity_type() == DEAD:
         resow(slot)
-    elif spent < cap and len(unc) <= 14:
-        force(slot)
+    elif spent < cap:
+        if len(unc) <= 14:
+            force(slot)
 
 def resow(slot, accelerate=True):
     global repairs
@@ -1151,20 +1031,26 @@ def resow(slot, accelerate=True):
     PUBLISH[slot](get_time() + ETA)
     if wave < 12:
         repairs += 1
-    if accelerate and spent < cap and len(unc) <= 14:
-        force(slot)
+    if accelerate:
+        if spent < cap:
+            if len(unc) <= 14:
+                force(slot)
 
 def repair(slot, direction):
     move(direction)
     resow(slot, False)
     if len(unc) <= 14:
-        if wave >= 12 and repairs >= 93 and len(unc) > 2:
-            for direction, other in STEPS[slot]:
-                if other in unc and get_entity_type(direction) == DEAD:
-                    move(direction)
-                    resow(other)
-                    return other
-        force(slot)
+        if wave >= 12:
+            if repairs >= 93:
+                if len(unc) > 2:
+                    for direction, other in STEPS[slot]:
+                        if other in unc:
+                            if get_entity_type(direction) == DEAD:
+                                move(direction)
+                                resow(other)
+                                return other
+        if spent < cap:
+            force(slot)
     return slot
 
 
@@ -1260,7 +1146,7 @@ def nearest_active(pos, t):
     nearest = -1
     for other in unc:
         rank = row[other]
-        if DUE[other]() > cutoff:
+        if unc[other] > cutoff:
             rank += 1000
         if rank < best:
             best = rank
@@ -1276,7 +1162,7 @@ def ordered_target(pos, t):
             continue
         if nearest < 0:
             nearest = other
-        if DUE[other]() <= cutoff:
+        if unc[other] <= cutoff:
             nearest = other
             break
     return nearest
@@ -1682,12 +1568,14 @@ def finish():
         direction = edges[pos]
         if direction:
             key = measure()
-            if key != None and key == measure(direction) and can_harvest():
-                harvest()
-                for slot in unc:
-                    RESET[slot]()
-                unc = {}
-                return
+            if key:
+                if key == measure(direction):
+                    if can_harvest():
+                        harvest()
+                        for slot in unc:
+                            RESET[slot]()
+                        unc = {}
+                        return
             if not unc:
                 tried_edge = True
         pos = SCAN[pos](get_time())
@@ -2002,57 +1890,84 @@ def ring_family(t, a0, a1, a2, a3, a4, a5, a6, a7, pos, d0, q0, d1, q1, d2, q2, 
         move(d1)
         return q1
     if a5 <= t:
-        if a2 <= t:
-            move(d2)
-            return q2
-        if min(a6, a7) <= t:
-            if a3 <= t:
-                move(d3)
-                return q3
+        if a1 <= t:
             if a6 <= t:
+                if a3 <= t:
+                    if a2 <= t:
+                        move(d2)
+                        return q2
+                    move(d3)
+                    return q3
+                move(d2)
+                return q2
+            move(d1)
+            return q1
+        if a7 <= t:
+            if a2 <= t:
                 move(d2)
                 return q2
             if a0 <= t:
+                if a3 <= t:
+                    move(d3)
+                    return q3
                 move(d0)
                 return q0
-            move(d1)
-            return q1
-        move(d1)
-        return q1
+            move(d3)
+            return q3
+        move(d2)
+        return q2
     if a3 <= t:
         move(d3)
         return q3
-    if a0 <= t:
+    if a6 <= t:
         if a2 <= t:
-            if a6 <= t:
-                move(d2)
-                return q2
-            move(d0)
-            return q0
-        move(d0)
-        return q0
-    if a2 <= t:
-        move(d2)
-        return q2
-    if min(a6, a7) <= t:
+            move(d2)
+            return q2
         move(d3)
         return q3
+    if a0 <= t:
+        move(d0)
+        return q0
     if a1 <= t:
         move(d1)
         return q1
+    if a2 <= t:
+        move(d2)
+        return q2
+    if a7 <= t:
+        move(d0)
+        return q0
     return choose(pos, t)
 
 
 def scan_0(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_7 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_7()
+        if eta_5 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_5()
+        if eta_3 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_3()
         return repair(1, East)
     if eta_1 <= t:
         retire_1()
     if get_entity_type(North) != PUMPKIN:
+        if eta_5 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_5()
+        if eta_3 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_3()
         return repair(7, North)
     if eta_7 <= t:
         retire_7()
     if get_entity_type(West) != PUMPKIN:
+        if eta_3 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_3()
         return repair(5, West)
     if eta_5 <= t:
         retire_5()
@@ -2069,14 +1984,32 @@ def scan_0(t):
 
 def scan_1(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_8 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_8()
+        if eta_0 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_0()
+        if eta_2 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_2()
         return repair(10, East)
     if eta_10 <= t:
         retire_10()
     if get_entity_type(North) != PUMPKIN:
+        if eta_0 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_0()
+        if eta_2 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_2()
         return repair(8, North)
     if eta_8 <= t:
         retire_8()
     if get_entity_type(West) != PUMPKIN:
+        if eta_2 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_2()
         return repair(0, West)
     if eta_0 <= t:
         retire_0()
@@ -2093,14 +2026,32 @@ def scan_1(t):
 
 def scan_2(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_1 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_1()
+        if eta_3 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_3()
+        if eta_13 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_13()
         return repair(11, East)
     if eta_11 <= t:
         retire_11()
     if get_entity_type(North) != PUMPKIN:
+        if eta_3 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_3()
+        if eta_13 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_13()
         return repair(1, North)
     if eta_1 <= t:
         retire_1()
     if get_entity_type(West) != PUMPKIN:
+        if eta_13 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_13()
         return repair(3, West)
     if eta_3 <= t:
         retire_3()
@@ -2117,14 +2068,32 @@ def scan_2(t):
 
 def scan_3(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_0 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_0()
+        if eta_4 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_4()
+        if eta_14 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_14()
         return repair(2, East)
     if eta_2 <= t:
         retire_2()
     if get_entity_type(North) != PUMPKIN:
+        if eta_4 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_4()
+        if eta_14 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_14()
         return repair(0, North)
     if eta_0 <= t:
         retire_0()
     if get_entity_type(West) != PUMPKIN:
+        if eta_14 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_14()
         return repair(4, West)
     if eta_4 <= t:
         retire_4()
@@ -2141,14 +2110,32 @@ def scan_3(t):
 
 def scan_4(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_5 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_5()
+        if eta_17 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_17()
+        if eta_15 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_15()
         return repair(3, East)
     if eta_3 <= t:
         retire_3()
     if get_entity_type(North) != PUMPKIN:
+        if eta_17 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_17()
+        if eta_15 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_15()
         return repair(5, North)
     if eta_5 <= t:
         retire_5()
     if get_entity_type(West) != PUMPKIN:
+        if eta_15 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_15()
         return repair(17, West)
     if eta_17 <= t:
         retire_17()
@@ -2165,14 +2152,32 @@ def scan_4(t):
 
 def scan_5(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_6 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_6()
+        if eta_18 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_18()
+        if eta_4 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_4()
         return repair(0, East)
     if eta_0 <= t:
         retire_0()
     if get_entity_type(North) != PUMPKIN:
+        if eta_18 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_18()
+        if eta_4 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_4()
         return repair(6, North)
     if eta_6 <= t:
         retire_6()
     if get_entity_type(West) != PUMPKIN:
+        if eta_4 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_4()
         return repair(18, West)
     if eta_18 <= t:
         retire_18()
@@ -2189,14 +2194,32 @@ def scan_5(t):
 
 def scan_6(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_21 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_21()
+        if eta_19 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_19()
+        if eta_5 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_5()
         return repair(7, East)
     if eta_7 <= t:
         retire_7()
     if get_entity_type(North) != PUMPKIN:
+        if eta_19 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_19()
+        if eta_5 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_5()
         return repair(21, North)
     if eta_21 <= t:
         retire_21()
     if get_entity_type(West) != PUMPKIN:
+        if eta_5 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_5()
         return repair(19, West)
     if eta_19 <= t:
         retire_19()
@@ -2213,14 +2236,32 @@ def scan_6(t):
 
 def scan_7(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_22 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_22()
+        if eta_6 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_6()
+        if eta_0 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_0()
         return repair(8, East)
     if eta_8 <= t:
         retire_8()
     if get_entity_type(North) != PUMPKIN:
+        if eta_6 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_6()
+        if eta_0 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_0()
         return repair(22, North)
     if eta_22 <= t:
         retire_22()
     if get_entity_type(West) != PUMPKIN:
+        if eta_0 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_0()
         return repair(6, West)
     if eta_6 <= t:
         retire_6()
@@ -2237,14 +2278,32 @@ def scan_7(t):
 
 def scan_8(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_23 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_23()
+        if eta_7 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_7()
+        if eta_1 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_1()
         return repair(9, East)
     if eta_9 <= t:
         retire_9()
     if get_entity_type(North) != PUMPKIN:
+        if eta_7 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_7()
+        if eta_1 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_1()
         return repair(23, North)
     if eta_23 <= t:
         retire_23()
     if get_entity_type(West) != PUMPKIN:
+        if eta_1 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_1()
         return repair(7, West)
     if eta_7 <= t:
         retire_7()
@@ -2261,14 +2320,32 @@ def scan_8(t):
 
 def scan_9(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_24 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_24()
+        if eta_8 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_8()
+        if eta_10 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_10()
         return repair(26, East)
     if eta_26 <= t:
         retire_26()
     if get_entity_type(North) != PUMPKIN:
+        if eta_8 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_8()
+        if eta_10 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_10()
         return repair(24, North)
     if eta_24 <= t:
         retire_24()
     if get_entity_type(West) != PUMPKIN:
+        if eta_10 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_10()
         return repair(8, West)
     if eta_8 <= t:
         retire_8()
@@ -2285,14 +2362,32 @@ def scan_9(t):
 
 def scan_10(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_9 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_9()
+        if eta_1 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_1()
+        if eta_11 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_11()
         return repair(27, East)
     if eta_27 <= t:
         retire_27()
     if get_entity_type(North) != PUMPKIN:
+        if eta_1 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_1()
+        if eta_11 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_11()
         return repair(9, North)
     if eta_9 <= t:
         retire_9()
     if get_entity_type(West) != PUMPKIN:
+        if eta_11 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_11()
         return repair(1, West)
     if eta_1 <= t:
         retire_1()
@@ -2309,14 +2404,32 @@ def scan_10(t):
 
 def scan_11(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_10 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_10()
+        if eta_2 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_2()
+        if eta_12 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_12()
         return repair(28, East)
     if eta_28 <= t:
         retire_28()
     if get_entity_type(North) != PUMPKIN:
+        if eta_2 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_2()
+        if eta_12 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_12()
         return repair(10, North)
     if eta_10 <= t:
         retire_10()
     if get_entity_type(West) != PUMPKIN:
+        if eta_12 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_12()
         return repair(2, West)
     if eta_2 <= t:
         retire_2()
@@ -2333,14 +2446,32 @@ def scan_11(t):
 
 def scan_12(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_11 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_11()
+        if eta_13 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_13()
+        if eta_31 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_31()
         return repair(29, East)
     if eta_29 <= t:
         retire_29()
     if get_entity_type(North) != PUMPKIN:
+        if eta_13 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_13()
+        if eta_31 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_31()
         return repair(11, North)
     if eta_11 <= t:
         retire_11()
     if get_entity_type(West) != PUMPKIN:
+        if eta_31 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_31()
         return repair(13, West)
     if eta_13 <= t:
         retire_13()
@@ -2357,14 +2488,32 @@ def scan_12(t):
 
 def scan_13(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_2 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_2()
+        if eta_14 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_14()
+        if eta_32 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_32()
         return repair(12, East)
     if eta_12 <= t:
         retire_12()
     if get_entity_type(North) != PUMPKIN:
+        if eta_14 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_14()
+        if eta_32 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_32()
         return repair(2, North)
     if eta_2 <= t:
         retire_2()
     if get_entity_type(West) != PUMPKIN:
+        if eta_32 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_32()
         return repair(14, West)
     if eta_14 <= t:
         retire_14()
@@ -2381,14 +2530,32 @@ def scan_13(t):
 
 def scan_14(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_3 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_3()
+        if eta_15 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_15()
+        if eta_33 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_33()
         return repair(13, East)
     if eta_13 <= t:
         retire_13()
     if get_entity_type(North) != PUMPKIN:
+        if eta_15 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_15()
+        if eta_33 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_33()
         return repair(3, North)
     if eta_3 <= t:
         retire_3()
     if get_entity_type(West) != PUMPKIN:
+        if eta_33 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_33()
         return repair(15, West)
     if eta_15 <= t:
         retire_15()
@@ -2405,14 +2572,32 @@ def scan_14(t):
 
 def scan_15(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_4 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_4()
+        if eta_16 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_16()
+        if eta_34 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_34()
         return repair(14, East)
     if eta_14 <= t:
         retire_14()
     if get_entity_type(North) != PUMPKIN:
+        if eta_16 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_16()
+        if eta_34 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_34()
         return repair(4, North)
     if eta_4 <= t:
         retire_4()
     if get_entity_type(West) != PUMPKIN:
+        if eta_34 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_34()
         return repair(16, West)
     if eta_16 <= t:
         retire_16()
@@ -2429,14 +2614,32 @@ def scan_15(t):
 
 def scan_16(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_17 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_17()
+        if eta_37 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_37()
+        if eta_35 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_35()
         return repair(15, East)
     if eta_15 <= t:
         retire_15()
     if get_entity_type(North) != PUMPKIN:
+        if eta_37 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_37()
+        if eta_35 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_35()
         return repair(17, North)
     if eta_17 <= t:
         retire_17()
     if get_entity_type(West) != PUMPKIN:
+        if eta_35 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_35()
         return repair(37, West)
     if eta_37 <= t:
         retire_37()
@@ -2453,14 +2656,32 @@ def scan_16(t):
 
 def scan_17(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_18 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_18()
+        if eta_38 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_38()
+        if eta_16 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_16()
         return repair(4, East)
     if eta_4 <= t:
         retire_4()
     if get_entity_type(North) != PUMPKIN:
+        if eta_38 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_38()
+        if eta_16 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_16()
         return repair(18, North)
     if eta_18 <= t:
         retire_18()
     if get_entity_type(West) != PUMPKIN:
+        if eta_16 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_16()
         return repair(38, West)
     if eta_38 <= t:
         retire_38()
@@ -2477,14 +2698,32 @@ def scan_17(t):
 
 def scan_18(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_19 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_19()
+        if eta_39 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_39()
+        if eta_17 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_17()
         return repair(5, East)
     if eta_5 <= t:
         retire_5()
     if get_entity_type(North) != PUMPKIN:
+        if eta_39 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_39()
+        if eta_17 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_17()
         return repair(19, North)
     if eta_19 <= t:
         retire_19()
     if get_entity_type(West) != PUMPKIN:
+        if eta_17 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_17()
         return repair(39, West)
     if eta_39 <= t:
         retire_39()
@@ -2501,14 +2740,32 @@ def scan_18(t):
 
 def scan_19(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_20 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_20()
+        if eta_40 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_40()
+        if eta_18 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_18()
         return repair(6, East)
     if eta_6 <= t:
         retire_6()
     if get_entity_type(North) != PUMPKIN:
+        if eta_40 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_40()
+        if eta_18 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_18()
         return repair(20, North)
     if eta_20 <= t:
         retire_20()
     if get_entity_type(West) != PUMPKIN:
+        if eta_18 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_18()
         return repair(40, West)
     if eta_40 <= t:
         retire_40()
@@ -2525,14 +2782,32 @@ def scan_19(t):
 
 def scan_20(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_43 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_43()
+        if eta_41 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_41()
+        if eta_19 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_19()
         return repair(21, East)
     if eta_21 <= t:
         retire_21()
     if get_entity_type(North) != PUMPKIN:
+        if eta_41 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_41()
+        if eta_19 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_19()
         return repair(43, North)
     if eta_43 <= t:
         retire_43()
     if get_entity_type(West) != PUMPKIN:
+        if eta_19 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_19()
         return repair(41, West)
     if eta_41 <= t:
         retire_41()
@@ -2549,14 +2824,32 @@ def scan_20(t):
 
 def scan_21(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_44 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_44()
+        if eta_20 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_20()
+        if eta_6 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_6()
         return repair(22, East)
     if eta_22 <= t:
         retire_22()
     if get_entity_type(North) != PUMPKIN:
+        if eta_20 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_20()
+        if eta_6 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_6()
         return repair(44, North)
     if eta_44 <= t:
         retire_44()
     if get_entity_type(West) != PUMPKIN:
+        if eta_6 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_6()
         return repair(20, West)
     if eta_20 <= t:
         retire_20()
@@ -2573,14 +2866,32 @@ def scan_21(t):
 
 def scan_22(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_45 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_45()
+        if eta_21 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_21()
+        if eta_7 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_7()
         return repair(23, East)
     if eta_23 <= t:
         retire_23()
     if get_entity_type(North) != PUMPKIN:
+        if eta_21 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_21()
+        if eta_7 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_7()
         return repair(45, North)
     if eta_45 <= t:
         retire_45()
     if get_entity_type(West) != PUMPKIN:
+        if eta_7 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_7()
         return repair(21, West)
     if eta_21 <= t:
         retire_21()
@@ -2597,14 +2908,32 @@ def scan_22(t):
 
 def scan_23(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_46 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_46()
+        if eta_22 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_22()
+        if eta_8 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_8()
         return repair(24, East)
     if eta_24 <= t:
         retire_24()
     if get_entity_type(North) != PUMPKIN:
+        if eta_22 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_22()
+        if eta_8 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_8()
         return repair(46, North)
     if eta_46 <= t:
         retire_46()
     if get_entity_type(West) != PUMPKIN:
+        if eta_8 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_8()
         return repair(22, West)
     if eta_22 <= t:
         retire_22()
@@ -2621,14 +2950,32 @@ def scan_23(t):
 
 def scan_24(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_47 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_47()
+        if eta_23 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_23()
+        if eta_9 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_9()
         return repair(25, East)
     if eta_25 <= t:
         retire_25()
     if get_entity_type(North) != PUMPKIN:
+        if eta_23 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_23()
+        if eta_9 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_9()
         return repair(47, North)
     if eta_47 <= t:
         retire_47()
     if get_entity_type(West) != PUMPKIN:
+        if eta_9 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_9()
         return repair(23, West)
     if eta_23 <= t:
         retire_23()
@@ -2645,14 +2992,32 @@ def scan_24(t):
 
 def scan_25(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_48 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_48()
+        if eta_24 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_24()
+        if eta_26 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_26()
         return repair(50, East)
     if eta_50 <= t:
         retire_50()
     if get_entity_type(North) != PUMPKIN:
+        if eta_24 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_24()
+        if eta_26 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_26()
         return repair(48, North)
     if eta_48 <= t:
         retire_48()
     if get_entity_type(West) != PUMPKIN:
+        if eta_26 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_26()
         return repair(24, West)
     if eta_24 <= t:
         retire_24()
@@ -2669,14 +3034,32 @@ def scan_25(t):
 
 def scan_26(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_25 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_25()
+        if eta_9 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_9()
+        if eta_27 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_27()
         return repair(51, East)
     if eta_51 <= t:
         retire_51()
     if get_entity_type(North) != PUMPKIN:
+        if eta_9 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_9()
+        if eta_27 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_27()
         return repair(25, North)
     if eta_25 <= t:
         retire_25()
     if get_entity_type(West) != PUMPKIN:
+        if eta_27 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_27()
         return repair(9, West)
     if eta_9 <= t:
         retire_9()
@@ -2693,14 +3076,32 @@ def scan_26(t):
 
 def scan_27(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_26 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_26()
+        if eta_10 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_10()
+        if eta_28 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_28()
         return repair(52, East)
     if eta_52 <= t:
         retire_52()
     if get_entity_type(North) != PUMPKIN:
+        if eta_10 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_10()
+        if eta_28 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_28()
         return repair(26, North)
     if eta_26 <= t:
         retire_26()
     if get_entity_type(West) != PUMPKIN:
+        if eta_28 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_28()
         return repair(10, West)
     if eta_10 <= t:
         retire_10()
@@ -2717,14 +3118,32 @@ def scan_27(t):
 
 def scan_28(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_27 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_27()
+        if eta_11 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_11()
+        if eta_29 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_29()
         return repair(53, East)
     if eta_53 <= t:
         retire_53()
     if get_entity_type(North) != PUMPKIN:
+        if eta_11 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_11()
+        if eta_29 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_29()
         return repair(27, North)
     if eta_27 <= t:
         retire_27()
     if get_entity_type(West) != PUMPKIN:
+        if eta_29 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_29()
         return repair(11, West)
     if eta_11 <= t:
         retire_11()
@@ -2741,14 +3160,32 @@ def scan_28(t):
 
 def scan_29(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_28 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_28()
+        if eta_12 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_12()
+        if eta_30 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_30()
         return repair(54, East)
     if eta_54 <= t:
         retire_54()
     if get_entity_type(North) != PUMPKIN:
+        if eta_12 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_12()
+        if eta_30 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_30()
         return repair(28, North)
     if eta_28 <= t:
         retire_28()
     if get_entity_type(West) != PUMPKIN:
+        if eta_30 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_30()
         return repair(12, West)
     if eta_12 <= t:
         retire_12()
@@ -2765,14 +3202,32 @@ def scan_29(t):
 
 def scan_30(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_29 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_29()
+        if eta_31 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_31()
+        if eta_57 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_57()
         return repair(55, East)
     if eta_55 <= t:
         retire_55()
     if get_entity_type(North) != PUMPKIN:
+        if eta_31 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_31()
+        if eta_57 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_57()
         return repair(29, North)
     if eta_29 <= t:
         retire_29()
     if get_entity_type(West) != PUMPKIN:
+        if eta_57 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_57()
         return repair(31, West)
     if eta_31 <= t:
         retire_31()
@@ -2789,14 +3244,32 @@ def scan_30(t):
 
 def scan_31(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_12 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_12()
+        if eta_32 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_32()
+        if eta_58 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_58()
         return repair(30, East)
     if eta_30 <= t:
         retire_30()
     if get_entity_type(North) != PUMPKIN:
+        if eta_32 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_32()
+        if eta_58 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_58()
         return repair(12, North)
     if eta_12 <= t:
         retire_12()
     if get_entity_type(West) != PUMPKIN:
+        if eta_58 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_58()
         return repair(32, West)
     if eta_32 <= t:
         retire_32()
@@ -2813,14 +3286,32 @@ def scan_31(t):
 
 def scan_32(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_13 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_13()
+        if eta_33 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_33()
+        if eta_59 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_59()
         return repair(31, East)
     if eta_31 <= t:
         retire_31()
     if get_entity_type(North) != PUMPKIN:
+        if eta_33 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_33()
+        if eta_59 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_59()
         return repair(13, North)
     if eta_13 <= t:
         retire_13()
     if get_entity_type(West) != PUMPKIN:
+        if eta_59 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_59()
         return repair(33, West)
     if eta_33 <= t:
         retire_33()
@@ -2837,14 +3328,32 @@ def scan_32(t):
 
 def scan_33(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_14 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_14()
+        if eta_34 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_34()
+        if eta_60 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_60()
         return repair(32, East)
     if eta_32 <= t:
         retire_32()
     if get_entity_type(North) != PUMPKIN:
+        if eta_34 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_34()
+        if eta_60 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_60()
         return repair(14, North)
     if eta_14 <= t:
         retire_14()
     if get_entity_type(West) != PUMPKIN:
+        if eta_60 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_60()
         return repair(34, West)
     if eta_34 <= t:
         retire_34()
@@ -2861,14 +3370,32 @@ def scan_33(t):
 
 def scan_34(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_15 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_15()
+        if eta_35 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_35()
+        if eta_61 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_61()
         return repair(33, East)
     if eta_33 <= t:
         retire_33()
     if get_entity_type(North) != PUMPKIN:
+        if eta_35 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_35()
+        if eta_61 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_61()
         return repair(15, North)
     if eta_15 <= t:
         retire_15()
     if get_entity_type(West) != PUMPKIN:
+        if eta_61 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_61()
         return repair(35, West)
     if eta_35 <= t:
         retire_35()
@@ -2885,14 +3412,32 @@ def scan_34(t):
 
 def scan_35(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_16 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_16()
+        if eta_36 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_36()
+        if eta_62 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_62()
         return repair(34, East)
     if eta_34 <= t:
         retire_34()
     if get_entity_type(North) != PUMPKIN:
+        if eta_36 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_36()
+        if eta_62 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_62()
         return repair(16, North)
     if eta_16 <= t:
         retire_16()
     if get_entity_type(West) != PUMPKIN:
+        if eta_62 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_62()
         return repair(36, West)
     if eta_36 <= t:
         retire_36()
@@ -2909,14 +3454,32 @@ def scan_35(t):
 
 def scan_36(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_37 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_37()
+        if eta_55 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_55()
+        if eta_63 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_63()
         return repair(35, East)
     if eta_35 <= t:
         retire_35()
     if get_entity_type(North) != PUMPKIN:
+        if eta_55 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_55()
+        if eta_63 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_63()
         return repair(37, North)
     if eta_37 <= t:
         retire_37()
     if get_entity_type(West) != PUMPKIN:
+        if eta_63 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_63()
         return repair(55, West)
     if eta_55 <= t:
         retire_55()
@@ -2933,14 +3496,32 @@ def scan_36(t):
 
 def scan_37(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_38 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_38()
+        if eta_54 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_54()
+        if eta_36 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_36()
         return repair(16, East)
     if eta_16 <= t:
         retire_16()
     if get_entity_type(North) != PUMPKIN:
+        if eta_54 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_54()
+        if eta_36 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_36()
         return repair(38, North)
     if eta_38 <= t:
         retire_38()
     if get_entity_type(West) != PUMPKIN:
+        if eta_36 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_36()
         return repair(54, West)
     if eta_54 <= t:
         retire_54()
@@ -2957,14 +3538,32 @@ def scan_37(t):
 
 def scan_38(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_39 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_39()
+        if eta_53 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_53()
+        if eta_37 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_37()
         return repair(17, East)
     if eta_17 <= t:
         retire_17()
     if get_entity_type(North) != PUMPKIN:
+        if eta_53 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_53()
+        if eta_37 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_37()
         return repair(39, North)
     if eta_39 <= t:
         retire_39()
     if get_entity_type(West) != PUMPKIN:
+        if eta_37 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_37()
         return repair(53, West)
     if eta_53 <= t:
         retire_53()
@@ -2981,14 +3580,32 @@ def scan_38(t):
 
 def scan_39(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_40 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_40()
+        if eta_52 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_52()
+        if eta_38 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_38()
         return repair(18, East)
     if eta_18 <= t:
         retire_18()
     if get_entity_type(North) != PUMPKIN:
+        if eta_52 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_52()
+        if eta_38 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_38()
         return repair(40, North)
     if eta_40 <= t:
         retire_40()
     if get_entity_type(West) != PUMPKIN:
+        if eta_38 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_38()
         return repair(52, West)
     if eta_52 <= t:
         retire_52()
@@ -3005,14 +3622,32 @@ def scan_39(t):
 
 def scan_40(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_41 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_41()
+        if eta_51 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_51()
+        if eta_39 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_39()
         return repair(19, East)
     if eta_19 <= t:
         retire_19()
     if get_entity_type(North) != PUMPKIN:
+        if eta_51 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_51()
+        if eta_39 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_39()
         return repair(41, North)
     if eta_41 <= t:
         retire_41()
     if get_entity_type(West) != PUMPKIN:
+        if eta_39 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_39()
         return repair(51, West)
     if eta_51 <= t:
         retire_51()
@@ -3029,14 +3664,32 @@ def scan_40(t):
 
 def scan_41(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_42 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_42()
+        if eta_50 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_50()
+        if eta_40 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_40()
         return repair(20, East)
     if eta_20 <= t:
         retire_20()
     if get_entity_type(North) != PUMPKIN:
+        if eta_50 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_50()
+        if eta_40 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_40()
         return repair(42, North)
     if eta_42 <= t:
         retire_42()
     if get_entity_type(West) != PUMPKIN:
+        if eta_40 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_40()
         return repair(50, West)
     if eta_50 <= t:
         retire_50()
@@ -3053,14 +3706,32 @@ def scan_41(t):
 
 def scan_42(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_63 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_63()
+        if eta_49 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_49()
+        if eta_41 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_41()
         return repair(43, East)
     if eta_43 <= t:
         retire_43()
     if get_entity_type(North) != PUMPKIN:
+        if eta_49 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_49()
+        if eta_41 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_41()
         return repair(63, North)
     if eta_63 <= t:
         retire_63()
     if get_entity_type(West) != PUMPKIN:
+        if eta_41 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_41()
         return repair(49, West)
     if eta_49 <= t:
         retire_49()
@@ -3077,14 +3748,32 @@ def scan_42(t):
 
 def scan_43(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_62 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_62()
+        if eta_42 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_42()
+        if eta_20 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_20()
         return repair(44, East)
     if eta_44 <= t:
         retire_44()
     if get_entity_type(North) != PUMPKIN:
+        if eta_42 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_42()
+        if eta_20 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_20()
         return repair(62, North)
     if eta_62 <= t:
         retire_62()
     if get_entity_type(West) != PUMPKIN:
+        if eta_20 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_20()
         return repair(42, West)
     if eta_42 <= t:
         retire_42()
@@ -3101,14 +3790,32 @@ def scan_43(t):
 
 def scan_44(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_61 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_61()
+        if eta_43 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_43()
+        if eta_21 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_21()
         return repair(45, East)
     if eta_45 <= t:
         retire_45()
     if get_entity_type(North) != PUMPKIN:
+        if eta_43 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_43()
+        if eta_21 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_21()
         return repair(61, North)
     if eta_61 <= t:
         retire_61()
     if get_entity_type(West) != PUMPKIN:
+        if eta_21 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_21()
         return repair(43, West)
     if eta_43 <= t:
         retire_43()
@@ -3125,14 +3832,32 @@ def scan_44(t):
 
 def scan_45(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_60 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_60()
+        if eta_44 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_44()
+        if eta_22 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_22()
         return repair(46, East)
     if eta_46 <= t:
         retire_46()
     if get_entity_type(North) != PUMPKIN:
+        if eta_44 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_44()
+        if eta_22 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_22()
         return repair(60, North)
     if eta_60 <= t:
         retire_60()
     if get_entity_type(West) != PUMPKIN:
+        if eta_22 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_22()
         return repair(44, West)
     if eta_44 <= t:
         retire_44()
@@ -3149,14 +3874,32 @@ def scan_45(t):
 
 def scan_46(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_59 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_59()
+        if eta_45 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_45()
+        if eta_23 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_23()
         return repair(47, East)
     if eta_47 <= t:
         retire_47()
     if get_entity_type(North) != PUMPKIN:
+        if eta_45 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_45()
+        if eta_23 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_23()
         return repair(59, North)
     if eta_59 <= t:
         retire_59()
     if get_entity_type(West) != PUMPKIN:
+        if eta_23 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_23()
         return repair(45, West)
     if eta_45 <= t:
         retire_45()
@@ -3173,14 +3916,32 @@ def scan_46(t):
 
 def scan_47(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_58 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_58()
+        if eta_46 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_46()
+        if eta_24 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_24()
         return repair(48, East)
     if eta_48 <= t:
         retire_48()
     if get_entity_type(North) != PUMPKIN:
+        if eta_46 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_46()
+        if eta_24 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_24()
         return repair(58, North)
     if eta_58 <= t:
         retire_58()
     if get_entity_type(West) != PUMPKIN:
+        if eta_24 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_24()
         return repair(46, West)
     if eta_46 <= t:
         retire_46()
@@ -3197,14 +3958,32 @@ def scan_47(t):
 
 def scan_48(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_57 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_57()
+        if eta_47 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_47()
+        if eta_25 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_25()
         return repair(49, East)
     if eta_49 <= t:
         retire_49()
     if get_entity_type(North) != PUMPKIN:
+        if eta_47 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_47()
+        if eta_25 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_25()
         return repair(57, North)
     if eta_57 <= t:
         retire_57()
     if get_entity_type(West) != PUMPKIN:
+        if eta_25 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_25()
         return repair(47, West)
     if eta_47 <= t:
         retire_47()
@@ -3221,14 +4000,32 @@ def scan_48(t):
 
 def scan_49(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_56 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_56()
+        if eta_48 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_48()
+        if eta_50 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_50()
         return repair(42, East)
     if eta_42 <= t:
         retire_42()
     if get_entity_type(North) != PUMPKIN:
+        if eta_48 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_48()
+        if eta_50 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_50()
         return repair(56, North)
     if eta_56 <= t:
         retire_56()
     if get_entity_type(West) != PUMPKIN:
+        if eta_50 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_50()
         return repair(48, West)
     if eta_48 <= t:
         retire_48()
@@ -3245,14 +4042,32 @@ def scan_49(t):
 
 def scan_50(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_49 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_49()
+        if eta_25 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_25()
+        if eta_51 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_51()
         return repair(41, East)
     if eta_41 <= t:
         retire_41()
     if get_entity_type(North) != PUMPKIN:
+        if eta_25 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_25()
+        if eta_51 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_51()
         return repair(49, North)
     if eta_49 <= t:
         retire_49()
     if get_entity_type(West) != PUMPKIN:
+        if eta_51 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_51()
         return repair(25, West)
     if eta_25 <= t:
         retire_25()
@@ -3269,14 +4084,32 @@ def scan_50(t):
 
 def scan_51(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_50 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_50()
+        if eta_26 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_26()
+        if eta_52 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_52()
         return repair(40, East)
     if eta_40 <= t:
         retire_40()
     if get_entity_type(North) != PUMPKIN:
+        if eta_26 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_26()
+        if eta_52 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_52()
         return repair(50, North)
     if eta_50 <= t:
         retire_50()
     if get_entity_type(West) != PUMPKIN:
+        if eta_52 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_52()
         return repair(26, West)
     if eta_26 <= t:
         retire_26()
@@ -3293,14 +4126,32 @@ def scan_51(t):
 
 def scan_52(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_51 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_51()
+        if eta_27 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_27()
+        if eta_53 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_53()
         return repair(39, East)
     if eta_39 <= t:
         retire_39()
     if get_entity_type(North) != PUMPKIN:
+        if eta_27 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_27()
+        if eta_53 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_53()
         return repair(51, North)
     if eta_51 <= t:
         retire_51()
     if get_entity_type(West) != PUMPKIN:
+        if eta_53 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_53()
         return repair(27, West)
     if eta_27 <= t:
         retire_27()
@@ -3317,14 +4168,32 @@ def scan_52(t):
 
 def scan_53(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_52 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_52()
+        if eta_28 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_28()
+        if eta_54 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_54()
         return repair(38, East)
     if eta_38 <= t:
         retire_38()
     if get_entity_type(North) != PUMPKIN:
+        if eta_28 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_28()
+        if eta_54 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_54()
         return repair(52, North)
     if eta_52 <= t:
         retire_52()
     if get_entity_type(West) != PUMPKIN:
+        if eta_54 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_54()
         return repair(28, West)
     if eta_28 <= t:
         retire_28()
@@ -3341,14 +4210,32 @@ def scan_53(t):
 
 def scan_54(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_53 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_53()
+        if eta_29 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_29()
+        if eta_55 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_55()
         return repair(37, East)
     if eta_37 <= t:
         retire_37()
     if get_entity_type(North) != PUMPKIN:
+        if eta_29 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_29()
+        if eta_55 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_55()
         return repair(53, North)
     if eta_53 <= t:
         retire_53()
     if get_entity_type(West) != PUMPKIN:
+        if eta_55 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_55()
         return repair(29, West)
     if eta_29 <= t:
         retire_29()
@@ -3365,14 +4252,32 @@ def scan_54(t):
 
 def scan_55(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_54 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_54()
+        if eta_30 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_30()
+        if eta_56 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_56()
         return repair(36, East)
     if eta_36 <= t:
         retire_36()
     if get_entity_type(North) != PUMPKIN:
+        if eta_30 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_30()
+        if eta_56 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_56()
         return repair(54, North)
     if eta_54 <= t:
         retire_54()
     if get_entity_type(West) != PUMPKIN:
+        if eta_56 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_56()
         return repair(30, West)
     if eta_30 <= t:
         retire_30()
@@ -3389,14 +4294,32 @@ def scan_55(t):
 
 def scan_56(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_55 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_55()
+        if eta_57 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_57()
+        if eta_49 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_49()
         return repair(63, East)
     if eta_63 <= t:
         retire_63()
     if get_entity_type(North) != PUMPKIN:
+        if eta_57 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_57()
+        if eta_49 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_49()
         return repair(55, North)
     if eta_55 <= t:
         retire_55()
     if get_entity_type(West) != PUMPKIN:
+        if eta_49 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_49()
         return repair(57, West)
     if eta_57 <= t:
         retire_57()
@@ -3413,14 +4336,32 @@ def scan_56(t):
 
 def scan_57(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_30 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_30()
+        if eta_58 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_58()
+        if eta_48 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_48()
         return repair(56, East)
     if eta_56 <= t:
         retire_56()
     if get_entity_type(North) != PUMPKIN:
+        if eta_58 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_58()
+        if eta_48 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_48()
         return repair(30, North)
     if eta_30 <= t:
         retire_30()
     if get_entity_type(West) != PUMPKIN:
+        if eta_48 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_48()
         return repair(58, West)
     if eta_58 <= t:
         retire_58()
@@ -3437,14 +4378,32 @@ def scan_57(t):
 
 def scan_58(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_31 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_31()
+        if eta_59 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_59()
+        if eta_47 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_47()
         return repair(57, East)
     if eta_57 <= t:
         retire_57()
     if get_entity_type(North) != PUMPKIN:
+        if eta_59 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_59()
+        if eta_47 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_47()
         return repair(31, North)
     if eta_31 <= t:
         retire_31()
     if get_entity_type(West) != PUMPKIN:
+        if eta_47 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_47()
         return repair(59, West)
     if eta_59 <= t:
         retire_59()
@@ -3461,14 +4420,32 @@ def scan_58(t):
 
 def scan_59(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_32 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_32()
+        if eta_60 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_60()
+        if eta_46 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_46()
         return repair(58, East)
     if eta_58 <= t:
         retire_58()
     if get_entity_type(North) != PUMPKIN:
+        if eta_60 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_60()
+        if eta_46 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_46()
         return repair(32, North)
     if eta_32 <= t:
         retire_32()
     if get_entity_type(West) != PUMPKIN:
+        if eta_46 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_46()
         return repair(60, West)
     if eta_60 <= t:
         retire_60()
@@ -3485,14 +4462,32 @@ def scan_59(t):
 
 def scan_60(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_33 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_33()
+        if eta_61 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_61()
+        if eta_45 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_45()
         return repair(59, East)
     if eta_59 <= t:
         retire_59()
     if get_entity_type(North) != PUMPKIN:
+        if eta_61 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_61()
+        if eta_45 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_45()
         return repair(33, North)
     if eta_33 <= t:
         retire_33()
     if get_entity_type(West) != PUMPKIN:
+        if eta_45 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_45()
         return repair(61, West)
     if eta_61 <= t:
         retire_61()
@@ -3509,14 +4504,32 @@ def scan_60(t):
 
 def scan_61(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_34 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_34()
+        if eta_62 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_62()
+        if eta_44 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_44()
         return repair(60, East)
     if eta_60 <= t:
         retire_60()
     if get_entity_type(North) != PUMPKIN:
+        if eta_62 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_62()
+        if eta_44 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_44()
         return repair(34, North)
     if eta_34 <= t:
         retire_34()
     if get_entity_type(West) != PUMPKIN:
+        if eta_44 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_44()
         return repair(62, West)
     if eta_62 <= t:
         retire_62()
@@ -3533,14 +4546,32 @@ def scan_61(t):
 
 def scan_62(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_35 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_35()
+        if eta_63 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_63()
+        if eta_43 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_43()
         return repair(61, East)
     if eta_61 <= t:
         retire_61()
     if get_entity_type(North) != PUMPKIN:
+        if eta_63 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_63()
+        if eta_43 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_43()
         return repair(35, North)
     if eta_35 <= t:
         retire_35()
     if get_entity_type(West) != PUMPKIN:
+        if eta_43 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_43()
         return repair(63, West)
     if eta_63 <= t:
         retire_63()
@@ -3557,14 +4588,32 @@ def scan_62(t):
 
 def scan_63(t):
     if get_entity_type(East) != PUMPKIN:
+        if eta_36 <= t:
+            if get_entity_type(North) == PUMPKIN:
+                retire_36()
+        if eta_56 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_56()
+        if eta_42 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_42()
         return repair(62, East)
     if eta_62 <= t:
         retire_62()
     if get_entity_type(North) != PUMPKIN:
+        if eta_56 <= t:
+            if get_entity_type(West) == PUMPKIN:
+                retire_56()
+        if eta_42 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_42()
         return repair(36, North)
     if eta_36 <= t:
         retire_36()
     if get_entity_type(West) != PUMPKIN:
+        if eta_42 <= t:
+            if get_entity_type(South) == PUMPKIN:
+                retire_42()
         return repair(56, West)
     if eta_56 <= t:
         retire_56()
