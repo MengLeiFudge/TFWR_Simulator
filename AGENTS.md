@@ -89,6 +89,7 @@
 | 模块分工与数据流 | [docs/architecture.md](docs/architecture.md) |
 | 语法、正确性与效率验收口径 | [docs/script-validation.md](docs/script-validation.md) |
 | 共用打榜方法、状态汇报与重置计价 | [leaderboard/README.md](leaderboard/README.md) |
+| 全 30 榜推进空间、超 `#1` 难度与排期 | [leaderboard/strategy_review.md](leaderboard/strategy_review.md) |
 | 解释器费用与代码生成规范 | [leaderboard/interpreter_cost_notes.md](leaderboard/interpreter_cost_notes.md) |
 | 双本地模拟器（Rust `tfwr-sim` / C# `headless`）与动作模型 | [local_simulator/README.md](local_simulator/README.md) · [local_simulator/README.zh-CN.md](local_simulator/README.zh-CN.md) |
 | C# 无界面模拟器、抽样、热点与反事实 | [local_simulator/headless/README.md](local_simulator/headless/README.md) |
