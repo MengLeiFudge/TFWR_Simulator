@@ -70,6 +70,7 @@ class MicroAuditor(ast.NodeVisitor):
         self.static_modules = static_modules
         self.func_names = func_names
         self.loop_depth = 0
+        self.branch_depth = 0
         self.findings: list[Finding] = []
         self.wildcard_import_seen = False
 
@@ -182,30 +183,75 @@ class MicroAuditor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
+        if self.branch_depth > 0:
+            self._add(
+                node,
+                "def_in_branch",
+                "medium",
+                "+1t/call",
+                f"if/for/while 块内定义 def {node.name} 会失去静态标记（后续调用 +1t）；需动态切换且保 0t 分派时，改由外层辅助函数内 global {node.name}; def {node.name} 定义",
+            )
+        prev_branch = self.branch_depth
+        self.branch_depth = 0
         self._scan_stmt_sequence(node.body)
         self.generic_visit(node)
+        self.branch_depth = prev_branch
 
     def visit_While(self, node: ast.While) -> None:
         self._scan_stmt_sequence(node.body)
         if node.orelse:
             self._scan_stmt_sequence(node.orelse)
         self.loop_depth += 1
+        self.branch_depth += 1
         self.generic_visit(node)
+        self.branch_depth -= 1
         self.loop_depth -= 1
 
     def visit_For(self, node: ast.For) -> None:
+        if (
+            isinstance(node.target, ast.Name)
+            and node.target.id == "_"
+            and _is_call_name(node.iter, {"range"})
+            and isinstance(node.iter, ast.Call)
+            and len(node.iter.args) == 1
+            and isinstance(node.iter.args[0], ast.BinOp)
+            and isinstance(node.iter.args[0].op, ast.Sub)
+            and isinstance(node.iter.args[0].right, ast.Constant)
+            and type(node.iter.args[0].right.value) is int
+            and node.iter.args[0].right.value == 1
+        ):
+            self._add(
+                node.iter,
+                "range_minus_one",
+                "info",
+                "-1t/loop",
+                "for _ in range(n - 1): 不需索引值，改用 range(n, 1, -1) 可省 1t 减法",
+            )
         self._scan_stmt_sequence(node.body)
         if node.orelse:
             self._scan_stmt_sequence(node.orelse)
         self.loop_depth += 1
+        self.branch_depth += 1
         self.generic_visit(node)
+        self.branch_depth -= 1
         self.loop_depth -= 1
 
     def visit_If(self, node: ast.If) -> None:
+        if self.loop_depth > 0 and isinstance(node.test, ast.BoolOp):
+            op_name = "and" if isinstance(node.test.op, ast.And) else "or"
+            self._add(
+                node.test,
+                "bool_op_in_hot_if",
+                "info",
+                "-1t/short_circuit",
+                f"热循环内 if 使用 {op_name} 在短路时仍收 1t；改为嵌套 if / if-elif 可在短路分支每次净省 1t",
+            )
         self._scan_stmt_sequence(node.body)
         if node.orelse:
             self._scan_stmt_sequence(node.orelse)
+        self.branch_depth += 1
         self.generic_visit(node)
+        self.branch_depth -= 1
 
     def visit_Compare(self, node: ast.Compare) -> None:
         if self.loop_depth > 0 and len(node.ops) == 1:
@@ -244,6 +290,33 @@ class MicroAuditor(ast.NodeVisitor):
                 "+1t/call",
                 f"自定义函数 {node.value.id} 赋给别名变量会失去静态 0t 分派（每次调用 +1t）",
             )
+        elif isinstance(node.value, ast.Name) and node.value.id in {"get_tick_count", "get_time", "quick_print"}:
+            self._add(
+                node,
+                "free_builtin_alias",
+                "medium",
+                "+1t/call",
+                f"0t 内置函数 {node.value.id} 赋给普通变量后失静态标记，经变量调用实收 1t；真 0t 空操作请用静态空函数 def f(): return",
+            )
+        # Flag large constant literal lists that can be tuples if read-only
+        if isinstance(node.value, ast.List) and len(node.value.elts) >= 8:
+            def _is_static_elem(el: ast.AST) -> bool:
+                if isinstance(el, (ast.Constant, ast.Name, ast.Attribute)):
+                    return True
+                if isinstance(el, ast.UnaryOp) and isinstance(el.op, (ast.USub, ast.UAdd)) and isinstance(el.operand, ast.Constant):
+                    return True
+                if isinstance(el, ast.Tuple):
+                    return all(_is_static_elem(x) for x in el.elts)
+                return False
+            if all(_is_static_elem(el) for el in node.value.elts):
+                n_elts = len(node.value.elts)
+                self._add(
+                    node.value,
+                    "const_list_literal",
+                    "info",
+                    f"-{n_elts - 1}t/init",
+                    f"长度为 {n_elts} 的静态列表建表收 {n_elts}t 且解包收 1t；若只读不修改，改用元组仅收 1t 且解包 0t",
+                )
         self.generic_visit(node)
 
 

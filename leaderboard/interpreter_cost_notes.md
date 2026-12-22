@@ -14,8 +14,12 @@
 
 | 操作 | 当前规则 | 写法选择与边界 |
 | --- | --- | --- |
-| 普通变量读取、赋值、解包 | 0t | 解包已经存在的元组免费；新建元组仍计1t |
-| `pass` vs `continue` / `_ = None` | `pass` 1t；`continue` 与 `_ = None` 均为 **0t** | `Language.cs:2088`（`PassNode` 收费 `operationOps`）与 `Language.cs:1179`（`ContinueNode` 传 `0.0`）；等待循环 `while not can_harvest(): continue` 轮询精度 1t，优于 `pass`（2t） |
+| 普通变量读取、赋值、解包 | 0t（元组）；**1t（列表解包）** | `AssignmentNode.Assign`（`Language.cs:152`）对 `PyList` 解包另收 1t，解包已有 `PyTuple` 0t；新建元组收 1t，`ListNode`（`Language.cs:1827`）建表收 `max(1, len(list))`t，只读常量表一律用元组 |
+| `if a and b` / `if a or b` vs 嵌套 `if` | `and`/`or` 严格短路但算子本身仍收 1t | `BinaryExprNode`（`Language.cs:357–376`）见假/见真直接短路；热循环内 `if a: if b:` 假时 1t、真时 2t，比 `if a and b:`（假 2t / 真 2t）每次短路净省 1t；`if a: ... elif b: ...` 同理 |
+| `pass` vs `continue` / `_ = None` / `return` | `pass` 1t；`continue`、`_ = None`、单值或空 `return` 均为 **0t** | `Language.cs:2088`（`PassNode` 收费 `operationOps`）与 `Language.cs:1179`（`ContinueNode` 传 `0.0`）；等待循环 `while not can_harvest(): continue` 轮询精度 1t，优于 `pass`（2t）；多值 `return a, b` 因构造元组收 1t |
+| `for _ in range(n - 1):` vs `range(n, 1, -1)` | 省去 `n - 1` 的 1t 减法 | 不关心循环索引值时，3 参 `range(n, 1, -1)` 与 `range(n - 1)` 迭代次数相同且少一次减法 |
+| 默认参数求值时机 | **每次缺省调用现算**（非定义时算一次） | `FunctionNode.Execute`（`Language.cs:1509–1515`）在每次省略实参时求值默认槽；可写 `cx=get_pos_x()` 省分支，但避免把昂贵计算或容器构造放默认参数 |
+| 函数内 `global f; def f():` 热切换 | 保留静态 **0t** 分派（切换定义时付 1t） | `Language.cs:2510` 函数顶层块 `isStatic=true`，而 `if`/`for`/`while` 块内 `def` 为 `isStatic=false`（调用 +1t）；用辅助函数重定义 `global f` 可消除高频 `if first:` 判断，或用 `def f(): return` 做真 0t 禁用（注意 `f = get_tick_count` 会失静态标记、`CallNode` `Language.cs:916` 实收 1t） |
 | 试做判返回值（如 `while not plant(Rice): dig()`） | 每次失败 `plant()` 1t + `not` 0t | 替代 `while get_ground_type() != Clay: dig(); plant(Rice)`（每格多 `get_ground_type` 1t + `!=` 1t + 末次判断），每格稳省 `k + 2` ticks；触发的 `warning_cant_plant_on_ground` 属无害提示，不阻断验收。同类还有 `move(d)` / `push(d)` 省 `can_move` / `can_push` |
 | 一元`not`、正负号 | 运算本身0t | 操作数求值另计；仅在语义等价时用`not count`代替`count == 0` |
 | `if not count` / `if count == 0` | 对普通数值分别1t / 2t | 1t来自分支；`None`、空容器等不能一律按数值零处理 |
