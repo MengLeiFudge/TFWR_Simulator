@@ -1,10 +1,15 @@
-"""生成单机向日葵的 8×8 环绕移动、64 格循环后继与近邻表。"""
+"""生成单机向日葵的 8×8 1D 槽位环绕表、紧凑冷启路径、64 格循环后继与内联步移近邻函数。"""
 
 
 SIZE = 8
 AREA = SIZE * SIZE
-BOOT_STRIDE = 2 * SIZE
+STRIDE = 2 * SIZE
+SLOT_MAX = (SIZE - 1) * STRIDE + SIZE
 MARKER = "#@sun_route_tables"
+
+
+def to_slot(x, y):
+    return y * STRIDE + x
 
 
 def route_axis(delta, positive, negative):
@@ -13,14 +18,38 @@ def route_axis(delta, positive, negative):
     return [negative] * (SIZE - delta)
 
 
-def torus_dist(a, b):
-    dx = (b % SIZE - a % SIZE) % SIZE
-    if dx > SIZE // 2:
-        dx = SIZE - dx
-    dy = (b // SIZE - a // SIZE) % SIZE
-    if dy > SIZE // 2:
-        dy = SIZE - dy
-    return dx + dy
+def build_compact_boot_xy():
+    """前 10 格组成紧凑 3×4 螺旋（末格 (1,2) 到前 10 格均距 1.50），后 54 格单步覆满全图。"""
+    p_tight = [
+        (0, 0), (0, 1), (0, 2), (0, 3), (1, 3),
+        (2, 3), (2, 2), (2, 1), (1, 1), (1, 2),
+    ]
+    rem = (
+        [(1, 0), (2, 0)]
+        + [(3, y) for y in range(SIZE)]
+        + [(4, y) for y in range(SIZE - 1, -1, -1)]
+        + [(5, y) for y in range(SIZE)]
+        + [(6, y) for y in range(SIZE - 1, -1, -1)]
+        + [(7, y) for y in range(SIZE)]
+        + [(0, y) for y in range(SIZE - 1, 3, -1)]
+        + [(1, y) for y in range(4, SIZE)]
+        + [(2, y) for y in range(SIZE - 1, 3, -1)]
+    )
+    return p_tight + rem
+
+
+def step_direction(ax, ay, bx, by):
+    dx = (bx - ax) % SIZE
+    dy = (by - ay) % SIZE
+    if dx == 1 and dy == 0:
+        return "East"
+    if dx == SIZE - 1 and dy == 0:
+        return "West"
+    if dx == 0 and dy == 1:
+        return "North"
+    if dx == 0 and dy == SIZE - 1:
+        return "South"
+    return "South"
 
 
 def generate(params, source):
@@ -41,55 +70,88 @@ def generate(params, source):
                 lines.append("    return")
             lines.extend(("", ""))
 
-    sweep = []
+    # 1D 相对偏移表（下标 dst - cur + 119，共 239 项），免去 64×64 二维大表构造费。
+    route_ids_1d = []
+    dists_1d = []
+    for delta in range(-119, 120):
+        dx = (delta + SIZE - 1) % STRIDE - (SIZE - 1)
+        dy = (delta - dx) // STRIDE
+        rid = (dx % SIZE) * SIZE + (dy % SIZE)
+        route_ids_1d.append(rid)
+        dists_1d.append(len(routes[rid]))
+
+    # 稳态蛇形环（槽位坐标）及单步方向表。
+    sweep_std = []
     for x in range(SIZE):
         rows = range(SIZE) if x % 2 == 0 else range(SIZE - 1, -1, -1)
-        sweep.extend(y * SIZE + x for y in rows)
-    sweep_idx = [0] * AREA
-    for i, pos in enumerate(sweep):
-        sweep_idx[pos] = i
+        sweep_std.extend(to_slot(x, y) for y in rows)
+    next_pos = [0] * SLOT_MAX
+    sweep_idx = [0] * SLOT_MAX
+    step_dir = ["North"] * SLOT_MAX
+    for i, s in enumerate(sweep_std):
+        nxt = sweep_std[(i + 1) % AREA]
+        next_pos[s] = nxt
+        sweep_idx[s] = i
+        step_dir[s] = step_direction(s % STRIDE, s // STRIDE, nxt % STRIDE, nxt // STRIDE)
 
-    next_pos = [0] * AREA
-    for i, pos in enumerate(sweep):
-        next_pos[pos] = sweep[(i + 1) % AREA]
+    # 紧凑冷启路径及单步方向表。
+    boot_xy = build_compact_boot_xy()
+    boot_sweep = [to_slot(x, y) for x, y in boot_xy]
+    boot_dirs = [
+        step_direction(boot_xy[i][0], boot_xy[i][1], boot_xy[i + 1][0], boot_xy[i + 1][1])
+        for i in range(AREA - 1)
+    ]
 
-    # 首电前只查相对偏移。留出列间空位，使横纵偏移可唯一解码。
-    slots = [y * BOOT_STRIDE + x for y in range(SIZE) for x in range(SIZE)]
-    span = slots[-1]
-    boot_route_ids = []
-    for delta in range(-span, span + 1):
-        dx = (delta + SIZE - 1) % BOOT_STRIDE - (SIZE - 1)
-        dy = (delta - dx) // BOOT_STRIDE
-        boot_route_ids.append(dx % SIZE * SIZE + dy % SIZE)
+    # 64 格静态内联步移近邻函数（半径 <= 3，消除 near 大表构造、for 循环与动态路由分派）。
+    valid_slots = [to_slot(x, y) for y in range(SIZE) for x in range(SIZE)]
+    go_near_names = ["sun_move_0"] * SLOT_MAX
+    go_near_ripe_names = ["sun_move_0"] * SLOT_MAX
+    for s in valid_slots:
+        sx = s % STRIDE
+        sy = s // STRIDE
+        others = []
+        for q in valid_slots:
+            if q == s:
+                continue
+            qx = q % STRIDE
+            qy = q // STRIDE
+            dx = (qx - sx) % SIZE
+            adx = min(dx, SIZE - dx)
+            dy = (qy - sy) % SIZE
+            ady = min(dy, SIZE - dy)
+            if adx + ady <= 3:
+                others.append((adx + ady, sweep_idx[q], q, dx, dy))
+        others.sort()
 
-    near_tbl = []
-    for pos in range(AREA):
-        others = [q for q in range(AREA) if q != pos and torus_dist(pos, q) <= 3]
-        others.sort(key=lambda q: (torus_dist(pos, q), sweep_idx[q]))
-        near_tbl.append(others)
+        gn_name = f"gn_{s}"
+        go_near_names[s] = gn_name
+        lines.append(f"def {gn_name}(positions):")
+        for _, _, q, dx, dy in others:
+            steps = route_axis(dx, "East", "West") + route_axis(dy, "North", "South")
+            lines.append(f"    if {q} in positions:")
+            lines.extend(f"        move({st})" for st in steps)
+            lines.append(f"        return {q}")
+        lines.extend(("    return -1", ""))
 
-    lines.extend((f"SUN_SWEEP = {sweep}", f"SUN_SLOT = {slots}"))
-    lines.append("SUN_BOOT_ROUTE = [" + ", ".join(f"sun_move_{index}" for index in boot_route_ids) + "]")
-    lines.append(f"SUN_BOOT_DIST = {[len(routes[index]) for index in boot_route_ids]}")
-    lines.extend(("", "", "def sunflower_tables():"))
+        gnr_name = f"gnr_{s}"
+        go_near_ripe_names[s] = gnr_name
+        lines.append(f"def {gnr_name}(positions, ready, now):")
+        for _, _, q, dx, dy in others:
+            steps = route_axis(dx, "East", "West") + route_axis(dy, "North", "South")
+            lines.append(f"    if {q} in positions:")
+            lines.append(f"        if ready[{q}] <= now:")
+            lines.extend(f"            move({st})" for st in steps)
+            lines.append(f"            return {q}")
+        lines.extend(("    return -1", ""))
 
-    # 通电后按 y * 8 + x 直接查表，行是起点，列是终点。
-    route_ids = []
-    for start in range(AREA):
-        row = []
-        for target in range(AREA):
-            dx = (target % SIZE - start % SIZE) % SIZE
-            dy = (target // SIZE - start // SIZE) % SIZE
-            row.append(dx * SIZE + dy)
-        route_ids.append(row)
-    lines.append("    routes = [")
-    for row in route_ids:
-        lines.append("        [" + ", ".join(f"sun_move_{index}" for index in row) + "],")
-    lines.extend(("    ]", "", "    distances = ["))
-    for row in route_ids:
-        lines.append(f"        {[len(routes[index]) for index in row]},")
-    lines.extend(("    ]", "", f"    next_pos = {next_pos}", "", "    near = ["))
-    for row in near_tbl:
-        lines.append(f"        {row},")
-    lines.extend(("    ]", "    return routes, distances, next_pos, near"))
+    lines.append(f"SUN_BOOT_SWEEP = {boot_sweep}")
+    lines.append("SUN_BOOT_DIRS = [" + ", ".join(boot_dirs) + "]")
+    lines.extend(("", "def sunflower_tables():"))
+    lines.append("    route1d = (" + ", ".join(f"sun_move_{i}" for i in route_ids_1d) + ",)")
+    lines.append("    dist1d = (" + ", ".join(str(x) for x in dists_1d) + ",)")
+    lines.append("    next_pos = (" + ", ".join(str(x) for x in next_pos) + ",)")
+    lines.append("    step_dir = (" + ", ".join(step_dir) + ",)")
+    lines.append("    go_near = (" + ", ".join(go_near_names) + ",)")
+    lines.append("    go_near_ripe = (" + ", ".join(go_near_ripe_names) + ",)")
+    lines.append("    return route1d, dist1d, next_pos, step_dir, go_near, go_near_ripe")
     return source.replace(MARKER, "\n".join(lines))

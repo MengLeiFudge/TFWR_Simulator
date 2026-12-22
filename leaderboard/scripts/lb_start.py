@@ -54,8 +54,8 @@ from __builtins__ import *
 # 榜单：#1 0:28.062（+4.9%） | #3 0:29.536（-0.4%） | #10 0:46.860（-37.2%）
 
 # leaderboard_run(Leaderboards.Sunflowers_Single, "lb_sunflowers_single", 1000)
-# 目标：num_items(Items.Power) >= 10_000 | 我方：实机 4:02.279（#7） / 模拟 4:02.289
-# 榜单：#1 3:43.960（+8.2%） | #3 3:50.252（+5.2%） | #10 4:08.991（-2.7%）
+# 目标：num_items(Items.Power) >= 10_000 | 我方：实机 4:02.279（#7） / 模拟 3:56.654
+# 榜单：#1 3:43.960（+5.7%） | #3 3:50.252（+2.8%） | #10 4:08.991（-5.0%）
 
 # leaderboard_run(Leaderboards.Sunflowers, "lb_sunflowers", 10000)
 # 目标：num_items(Items.Power) >= 100_000 | 我方：实机 2:17.618（#6） / 模拟 2:17.589
