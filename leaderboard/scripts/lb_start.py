@@ -14,8 +14,8 @@ from __builtins__ import *
 # 榜单：#1 3:52.953（+3.2%） | #3 3:57.216（+1.3%） | #10 4:15.674（-6.0%）
 
 # leaderboard_run(Leaderboards.Wood, "lb_wood", 10000)
-# 目标：num_items(Items.Wood) >= 10_000_000_000 | 我方：实机 3:33.200（#5） / 模拟 3:33.100
-# 榜单：#1 3:23.456（+4.7%） | #3 3:29.894（+1.5%） | #10 3:42.988（-4.4%）
+# 目标：num_items(Items.Wood) >= 10_000_000_000 | 我方：实机 3:33.200（#5） / 模拟 3:24.152
+# 榜单：#1 3:23.456（+0.3%） | #3 3:29.894（-2.7%） | #10 3:42.988（-8.4%）
 
 # leaderboard_run(Leaderboards.Carrots_Single, "lb_carrots_single", 10000)
 # 目标：num_items(Items.Carrot) >= 100_000_000 | 我方：实机 3:51.257（#7） / 模拟 3:51.061
@@ -30,8 +30,8 @@ from __builtins__ import *
 # 榜单：#1 5:53.600（+2.9%） | #3 6:04.011（-0.0%） | #10 6:21.088（-4.5%）
 
 # leaderboard_run(Leaderboards.Pumpkins, "lb_pumpkins", 20000)
-# 目标：num_items(Items.Pumpkin) >= 200_000_000 | 我方：实机 5:54.619（#8） / 模拟 5:55.253
-# 榜单：#1 5:40.452（+4.2%） | #3 5:43.332（+3.3%） | #10 5:56.179（-0.4%）
+# 目标：num_items(Items.Pumpkin) >= 200_000_000 | 我方：实机 5:54.619（#8） / 模拟 5:51.822
+# 榜单：#1 5:40.452（+3.3%） | #3 5:43.332（+2.5%） | #10 5:56.179（-1.2%）
 
 # leaderboard_run(Leaderboards.Cactus_Single, "lb_cactus_single", 10000)
 # 目标：num_items(Items.Cactus) >= 131_072 | 我方：实机 0:11.194（#6） / 模拟 0:11.174
