@@ -9,10 +9,15 @@
       11,
       15
     ],
+    "fast_wood_limit": 481649920,
+    "hay_safe_threshold": 8192,
+    "k0_refill_laps": [
+      25
+    ],
+    "lap0_plant_first_until": 4,
     "refill_period": 9,
-    "tail_start": 493500000,
-    "tail_every_stations": 6,
-    "tail_reserve": 409600
+    "shift_x": 1,
+    "tail_reserve": 0
   },
   "command": [
     "python3",
@@ -20,10 +25,10 @@
     "leaderboard/research/lb_wood_single/lb_wood_single.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "f9a6a2911b2f2a7d2d34142e6515a881e0d3ca0138e146270bdbbc1b75cfd04f",
-    "generator_sha256": "4894a5d40939ea121c6e1a289c17c150491ab0f64185e3c743a41d26c5d05541",
-    "params_sha256": "3926e2df179211cbbdf23630e9f3232423bf4618558653c259c164012634fc22",
+    "template_sha256": "6c0548d8c7b9e2f6c0d2b5b2e6d5a9cc321b37e6674131f6e7b78432beb36b4f",
+    "generator_sha256": "f11ec27b3863a05eca9fbe4e0c959ee99f3e45cbed8d633d547d6fefa5055191",
+    "params_sha256": "ee59b9b09329ddb3a8173ed7be5aed80a21218c0862d0a9e83f495cb78fdf7d2",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "e83b5a86b5c7e3b5ef0ef737a611b85a84c8716e63341b2760e4a94c0d0a8882"
+    "output_sha256": "28867409efa66e99f422f33e1a7eed14d6310b2d33cac155ca59ecb726558b33"
   }
 }
