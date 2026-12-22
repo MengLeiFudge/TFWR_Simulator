@@ -347,7 +347,7 @@ def main():
     parser.add_argument('--max-nodes', type=int, default=5000000000, help='单轮解释器节点上限，默认50亿')
     parser.add_argument('--extra', action='append', default=[], help='透传给模拟器的额外参数，如 "--size 32"')
     parser.add_argument('--backend', choices=('auto', 'rust', 'csharp'), default='auto',
-                        help='模拟后端：auto（默认，常规排行榜自动走 Rust，含诊断/反事实或非榜单走 C#）、rust 或 csharp')
+                        help='模拟后端：auto（默认，常规排行榜与 --act-cost/--poll-ripe 反事实自动走 Rust，其余诊断或非榜单走 C#）、rust 或 csharp')
     parser.add_argument('--dotnet', default='dotnet')
     parser.add_argument('--output', type=Path, help='报告路径，默认写 .codex/tmp/sessions/<榜单或脚本>-sample.json')
     parser.add_argument('--no-output', action='store_true', help='只在标准输出打印结论，不写报告文件')

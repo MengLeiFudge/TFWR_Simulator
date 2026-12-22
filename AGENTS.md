@@ -12,8 +12,8 @@
    - `resource_farming/`：单文件资源生产脚本，按全科技适配当前田边与机位（优先复用成熟多机算法）。
    - `achievement/`：专用成就脚本（循环导入成就允许多文件）；`gamesave/` 指向本机 `Save0`。
 4. **双模拟器分工与禁止混比**：
-   - **Rust 模拟器（`local_simulator/tfwr-sim` 子模块）**：用于 **L2 快速筛选、固定种子配对、去安全检查大样本压测与 L3 随机均值抽样**（尤其 `cactus`/`dinosaur`/`maze`/`dynamite`/重置等重负载榜）；`session.py` 与 `fast_screen.py` 默认 `--backend auto` 在常规排行榜且已编译 `tfwr-sim` 时自动路由到 Rust。
-   - **C# 模拟器（`local_simulator/headless`）**：用于 **L0/L1 诊断与天花板测算**（`--hot-spots`/`--act-cost`/`--poll-ripe`/`--barrier-trace`）、**原版静态语法门禁**（`--syntax-only`，含未执行分支导入）、**自定义场景/覆盖**（`--preset`/`--save`/`--item`/`--unlock`/`--size`）、以及**游戏刚更新 `tfwr-sim` 尚未跟版或存在行为分歧时的原版兜底验证**（`--backend csharp`）。
+   - **Rust 模拟器（`local_simulator/tfwr-sim` Fork 子模块）**：用于 **L1 反事实上限测算（`--act-cost`/`--poll-ripe`）、L2 快速筛选、固定种子配对、去安全检查大样本压测与 L3 随机均值抽样**（尤其 `cactus`/`dinosaur`/`maze`/`dynamite`/重置等重负载榜）；`session.py` 与 `fast_screen.py` 默认 `--backend auto` 在常规排行榜（含反事实）且已编译 `tfwr-sim` 时自动路由到 Rust。
+   - **C# 模拟器（`local_simulator/headless`）**：用于 **L0/L1 源码级热点与屏障诊断**（`--hot-spots`/`--barrier-trace`）、**原版静态语法门禁**（`--syntax-only`，含未执行分支导入）、**自定义场景/覆盖**（`--preset`/`--save`/`--item`/`--unlock`/`--size`）、以及**游戏刚更新 `tfwr-sim` 尚未跟版或存在行为分歧时的原版兜底验证**（`--backend csharp`）。
    - **禁止跨后端混比**：两边固定 seed 的随机派生算法不同，同组配对对比（`fast_screen.py` / `pair_report.py`）的基线与候选必须使用同一后端。
 
 ## 五层验证工作流（越靠前越便宜，能算死的绝不写脚本）
