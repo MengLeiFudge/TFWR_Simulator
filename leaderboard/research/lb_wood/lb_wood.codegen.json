@@ -1,15 +1,138 @@
 {
   "generator": "leaderboard/research/lb_wood/wood_multi_gen.py",
-  "template": "leaderboard/research/lb_wood/lb_wood.py",
   "output": "leaderboard/scripts/lb_wood.py",
   "params": {
-    "target_water": 0.75,
-    "low_water": 12,
-    "mid_water": 32,
-    "high_water": 72,
-    "hay_target": 49152,
-    "check_lap": 60,
-    "finish": "3:33.200（2026-12-07 实机官方完整 34 轮均值 #1，请求 590；本地原版随机 34 轮均值 3:33.100）。"
+    "hnf": [
+      16,
+      6,
+      2
+    ],
+    "cores": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        -1,
+        -1
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        -2,
+        0
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        -2
+      ]
+    ],
+    "grass": [
+      [
+        -3,
+        0
+      ],
+      [
+        -2,
+        -1
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "core_route": [
+      0,
+      2,
+      1,
+      9,
+      5,
+      10,
+      7,
+      4,
+      8,
+      3,
+      6
+    ],
+    "multi_slot": true,
+    "open_mode": "warmup",
+    "open_n": 16,
+    "t_warm": 28,
+    "est_factor": 6.6,
+    "steady_ceil": 0.8,
+    "non_wasting_bulk": true,
+    "no_t3_trap": true,
+    "water_tiers": [
+      6,
+      10,
+      18,
+      32
+    ],
+    "bulk_stock": 32,
+    "fast_supp_opt": true,
+    "no_hol_block": true,
+    "hol_slack": 0.0,
+    "prio_q": true,
+    "min_slot_gap": 1,
+    "spread_det2": true,
+    "dedup_decode": true,
+    "inline_fast_water": true,
+    "safe_inline_water": true,
+    "water_min_fast": 4,
+    "hay_per_lap": true,
+    "ramp_laps": 10,
+    "fast_laps": 64,
+    "hay_target": 131072,
+    "dyn_handoff": true,
+    "wave0_mode": "cores_first",
+    "idle_water": "driest",
+    "idle_water_min_gap": 0.45,
+    "water_skip_n": 2,
+    "fast_spawn": true,
+    "defer_decodes": true,
+    "no_bool_op": true,
+    "fert_mode": "ramp_safe",
+    "fert_min_safe": 2,
+    "fert_fast_dry_ceil": 0.82,
+    "finish": "3:24.152（2026-12-22 v18 Rust 随机 40 轮均值；C# 6 种子配对 3:32.968→3:24.335，-8.633s，6/6 胜；待实机）。"
   },
   "command": [
     "python3",
@@ -17,10 +140,9 @@
     "leaderboard/research/lb_wood/lb_wood.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "4c36e590115712e458bdfa4128ffc77f9427a18fd384098570d1532da093dbe8",
-    "generator_sha256": "94260413937a8d64a75323ba604aa79e492d08d8138b5c415f65826a161a95b1",
-    "params_sha256": "850ac5100212574096a08165c170e17c67c57252bf76dcc63b922110d2d54c2e",
+    "generator_sha256": "46b5c8366964506b5a764bf1faff1929953cb9486bc8eb23f461c9bab338b25b",
+    "params_sha256": "f77b14562fb09f1c026e2d2aa2cc69d4b1f2acf383770034eb548ab4494a033a",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "353ba161069e08034e05f636ac230b0d5ea79b745bf8b2eabf553ec83154cbfe"
+    "output_sha256": "0e15e28509986403928eb03bd5e95bab2a6acdef3e856be69a8ed21cd0161f02"
   }
 }
