@@ -74,8 +74,8 @@ from __builtins__ import *
 # 榜单：#1 1:44.107（-0.0%） | #3 1:45.815（-1.6%） | #10 1:58.414（-12.1%）
 
 # leaderboard_run(Leaderboards.Bamboo_Single, "lb_bamboo_single", 10000)
-# 目标：num_items(Items.Bamboo) >= 25_000_000 | 我方：实机 2:43.745（#3） / 模拟 2:47.553
-# 榜单：#1 2:33.304（+6.8%） | #3 2:43.745（+0.0%） | #10 3:05.400（-11.7%）
+# 目标：num_items(Items.Bamboo) >= 25_000_000 | 我方：实机 2:43.745（#3） / 模拟 2:43.291
+# 榜单：#1 2:33.304（+6.5%） | #3 2:43.745（-0.3%） | #10 3:05.400（-11.9%）
 
 # leaderboard_run(Leaderboards.Bamboo, "lb_bamboo", 10000)
 # 目标：num_items(Items.Bamboo) >= 500_000_000 | 我方：实机 2:59.882（#5） / 模拟 2:57.454
