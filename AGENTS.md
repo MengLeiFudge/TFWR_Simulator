@@ -67,7 +67,7 @@
 2. **排行榜脚本结构**：`leaderboard/scripts/lb_xxx.py` 首行 `from __builtins__ import *`，紧接完整轮时间注释，首函数与文件同名，末尾 `if __name__ == "__main__":` 调用同名入口。接入代码生成的榜单只在研究目录修改母版/生成器/配方，不手改生成物，入库前必须通过 `generate.py --check`。
 3. **排程与计时**：每次本地模拟和游戏内模拟/打榜都必须留存现实耗时。本地抽样默认用满可用逻辑线程；**不同榜单的本地模拟必须串行**，同一榜单的一批样本可并行。
 4. **查榜与缓存**：引用公开成绩前刷新当前研究榜缓存（查全榜时刷全部 30 榜）；查榜回复与总表固定六列（排行榜、实机、模拟、#1、#3、#10，口径见 [leaderboard/README.md](leaderboard/README.md#排行榜状态汇报)），具体策略与下一步放在对应单榜研究文档。
-5. **目录整洁**：正式目录不新增阶段/日期/单次验证过程 MD 或 JSON；单榜文档固定“当前策略与成绩 / 淘汰与未采用方案 / 历史正式版本演进 / 下一步优化方向”四节。临时产物统一放 `.codex/` 既定七目录（`drafts/ tests/ tmp/ trash/ deployments/ thunderstore/ sources/`），来源证据超 250 MiB 或 `.codex` 总量超 512 MiB 时先整理。
+5. **目录整洁与双语规范**：正式目录不新增阶段/日期/单次验证过程 MD 或 JSON；单榜文档固定“当前策略与成绩 / 淘汰与未采用方案 / 历史正式版本演进 / 下一步优化方向”四节。**中英文双语分工**：对外面向玩家/GitHub 读者的核心文档（各目录 `README`、`docs/tfwr-techniques`、`docs/architecture`、`docs/block-mining`、`leaderboard/interpreter_cost_notes` 及模组 `CHANGELOG`）统一维护英文 `.md` + 中文 `.zh-CN.md` 并在顶部互链；自动生成的成绩表保持脚本重建；内部代理规范（`AGENTS.md`）、`strategy_review.md` 与 30 份单榜研究日志保持中文。临时产物统一放 `.codex/` 既定七目录（`drafts/ tests/ tmp/ trash/ deployments/ thunderstore/ sources/`），来源证据超 250 MiB 或 `.codex` 总量超 512 MiB 时先整理。
 
 ## 实机验证与生命周期
 
@@ -90,11 +90,11 @@
 | --- | --- |
 | 使用说明与五层优化流程 | [README.md](README.md) · [README.zh-CN.md](README.zh-CN.md) |
 | 游戏机制与优化技巧手册 | [docs/tfwr-techniques.md](docs/tfwr-techniques.md) · [docs/tfwr-techniques.zh-CN.md](docs/tfwr-techniques.zh-CN.md) |
-| 模块分工与数据流 | [docs/architecture.md](docs/architecture.md) |
+| 模块分工与数据流 | [docs/architecture.md](docs/architecture.md) · [docs/architecture.zh-CN.md](docs/architecture.zh-CN.md) |
 | 语法、正确性与效率验收口径 | [docs/script-validation.md](docs/script-validation.md) |
 | 共用打榜方法、状态汇报与重置计价 | [leaderboard/README.md](leaderboard/README.md) |
 | 全 30 榜推进空间、超 `#1` 难度与排期 | [leaderboard/strategy_review.md](leaderboard/strategy_review.md) |
-| 解释器费用与代码生成规范 | [leaderboard/interpreter_cost_notes.md](leaderboard/interpreter_cost_notes.md) |
+| 解释器费用与代码生成规范 | [leaderboard/interpreter_cost_notes.md](leaderboard/interpreter_cost_notes.md) · [leaderboard/interpreter_cost_notes.zh-CN.md](leaderboard/interpreter_cost_notes.zh-CN.md) |
 | 双本地模拟器（Rust `tfwr-sim` / C# `headless`）与动作模型 | [local_simulator/README.md](local_simulator/README.md) · [local_simulator/README.zh-CN.md](local_simulator/README.zh-CN.md) |
 | C# 无界面模拟器、抽样、热点与反事实 | [local_simulator/headless/README.md](local_simulator/headless/README.md) |
 | 游戏控制协议、模组、日志与缓存工具 | [game_mcp/README.md](game_mcp/README.md) |

@@ -7,11 +7,11 @@
 | 文档 | 内容 |
 | --- | --- |
 | [README.md](README.zh-CN.md) | 阅读入口与文档归属 |
-| [tfwr-techniques.md](tfwr-techniques.zh-CN.md) | 游戏机制、解释器省 tick、多机同步、离线编译与全玩法优化技巧手册 |
-| [architecture.md](architecture.md) | 模块职责、脚本分类、数据流和目录边界 |
+| [tfwr-techniques.zh-CN.md](tfwr-techniques.zh-CN.md) | 游戏机制、解释器省 tick、多机同步、离线编译与全玩法优化技巧手册 |
+| [architecture.zh-CN.md](architecture.zh-CN.md) | 模块职责、脚本分类、数据流和目录边界 |
 | [script-validation.md](script-validation.md) | 游戏语法、本地正确性与效率、存档替换要求 |
 | [script-rate-validation.md](script-rate-validation.md) | 功能算法、速率口径、已采用／未采用结论及成就条件 |
-| [block-mining.md](block-mining.md) | 深钻、爆破掉落、建材窗口和铁／石英勘探机制 |
+| [block-mining.zh-CN.md](block-mining.zh-CN.md) | 深钻、爆破掉落、建材窗口和铁／石英勘探机制 |
 | [wsl-file-read.md](wsl-file-read.md) | Windows挂载盘短读、64KB边界和整文件完整性检查 |
 
 [leaderboard/](../leaderboard/README.zh-CN.md)保存30份单榜四节文档、解释器费用、GitHub／B站来源研究，以及进度MD／研究JSON。状态统一为六列：排行榜、实机、模拟、#1、#3、#10；各公开名次时间后附实机与模拟较快值相对该名次的差距百分比，具体策略与下一步归各单榜文档。当前总表见[排行榜进度](../leaderboard/leaderboard_progress.md)，来源日期及账号查询状态见[公开快照](../leaderboard/status_snapshot.md)。

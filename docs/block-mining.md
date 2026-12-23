@@ -1,45 +1,33 @@
-# 建材深钻与矿物勘探
+# Deep Block Mining & Ore Prospecting
 
-普通功能入口[ores.py](../resource_farming/ores.py)在全科技下沿当前农田单机使用爆破钻（未解锁爆破钻或暂缺炸药时回退为多机采矿帽挖掘）；`ores()`持续生产并同时产出建材、煤、铁和石英。普通全科技采矿与排行榜的初始库存、科技、地形限制分别核算。
+English | [简体中文](block-mining.zh-CN.md)
 
-## 开采路径
+The general farming entrypoint [ores.py](../resource_farming/ores.py) uses single-drone explosive drilling at full tech (falling back to multi-drone mining-hat excavation when explosive drilling is unlocked or dynamite is empty). `ores()` runs continuously and yields Blocks, Coal, Iron, and Quartz simultaneously. Full-tech general mining and leaderboard runs are budgeted separately due to differing initial inventories, unlocks, and terrain rules.
 
-同一根孔连续向下开挖，利用已打开深孔进入新地层，不反复回到浅层。首次清场后，入口调用 `jump(Unlocks.Dynamite)` 定位。每次爆破消耗一份Dynamite，`Dynamite.Explode(..., collectDrops: true)`按实际清除地块入库；原生雷块和煤灰可以补充传播能量。塌方清除的块不会自动变成收益。
+## Deep-Drilling Path
 
-当前入口每次挖掘前检查炸药，缺料或`dig()`失败返回原因；每16次采样目标、硬度与窗口。原版在炸药0时可能仍允许普通手挖，不能将这种成功返回当持续爆破。`resources.materials`按`DYNAMITE_RESERVE=2000`预备一次材料储备，不限制持续入口总次数；原生扫雷层也可能发放炸药，净消耗按库存实测。
+Drilling continues straight down the same shaft so the drone enters deeper strata through already-opened tunnels instead of returning to shallow layers. After clearing the field, the script calls `jump(Unlocks.Dynamite)` to locate the target band. Each blast consumes 1 Dynamite and `Dynamite.Explode(..., collectDrops: true)` credits actually destroyed blocks; native mines and coal ash boost blast propagation, whereas blocks removed by cave-ins do not grant drops.
 
-煤、铁、石英和石化南瓜共用`mining.mine`的连续深钻，各自保留目标参数；当前速率与旧勘探路线取舍见[普通地形深钻](script-rate-validation.md#普通地形深钻与勘探)。独立功能效率不补算其他材料生产时间，动作仍实扣材料；排行榜筹资与每次查询必须全额支付。
+The entrypoint checks dynamite stock before each blast and samples target, hardness, and window progress every 16 digs. Because the game may still permit plain hand-digging at 0 dynamite, a bare `True` return does not prove sustained explosive drilling.
 
-## 采矿大师的窗口
+## Master Miner 60-Second Window
 
-成就要求60游戏秒获得100万Block，平均16666.67／秒。原版`Simulation.RecordCollectedItem`传`CurrentTime`给`Achievements.CollectItem`，后者按60秒Duration维护滑动窗口；这是游戏时间。入口从初始化前库存计时，包含清场、改尺寸、首次Jump和挖掘。
+The achievement requires collecting **1,000,000 Blocks within 60 game-seconds** (~16,666.67 Blocks/s). `Simulation.RecordCollectedItem` passes `CurrentTime` into `Achievements.CollectItem`, which tracks a 60-game-second sliding window.
 
-每16次挖掘记录游戏时间和实际Block库存，淘汰超过60秒的起点，历史按下标和分段压缩维护；只有实际净增≥100万才报告数量条件达成，不读取Steam账号状态。成就验证可传新增100万的库存目标，常规持续调用不加五分钟退出条件。
-
-| 既有样本 | 游戏秒／窗口 | Block实际净增 | 条件与口径 |
+| Sample | Game-sec / Window | Net Blocks Gained | Notes |
 | --- | ---: | ---: | --- |
-| 早期本地seed0 | 47.41360596／47.40702156 | 1000035 | 全科技普通田，Block与Dynamite初始各100万，Power充足 |
-| 早期本地seed1 | 52.35816114／52.35157674 | 1044395 | 同上，初始化计时 |
-| 早期本地seed2 | 56.50402860／56.49744420 | 1003687 | 同上，完整有限目标 |
-| 实机request491 | 窗口42.42 | 1050173 | 动态库存目标、正常返回，双日志无新增错误，已有临时入口随后恢复 |
-| 当前C# seed1 | 窗口49.37；总60秒 | 窗口1044581；总1474855 | 已补炸药耗尽检查，当前版本；不把此前未加检查的1476502算作新提速 |
+| Early local seed 0 | 47.41 / 47.41 | 1,000,035 | Full tech, 1M Block & Dynamite, ample Power |
+| Early local seed 1 | 52.35 / 52.35 | 1,044,395 | Same setup, timed from init |
+| Early local seed 2 | 56.50 / 56.50 | 1,003,687 | Same setup, finite target |
+| Live request 491 | Window 42.42s | 1,050,173 | Dynamic target, clean return, 0 errors |
+| Current C# seed 1 | Window 49.37s (60s total) | 1,044,581 (1,474,855 total) | Includes dynamite-depletion check |
 
-当前存档曾用的浅孔版，在300.02872104秒只增150289，约500.915／秒；早期深钻三seed各自完成窗口约17763～21092／秒。版本与初始库存不同的样本分列，不能算同seed模型误差。用户已确认持续爆破获得采矿大师；模型边界仍见[模拟器验收](../local_simulator/README.md#模拟精度与验收)。
+Earlier shallow-shaft scripts yielded only ~500.9 Blocks/s over 300s, whereas continuous deep drilling achieves ~17,700–24,600 Blocks/s. Deep blasts and minefield clears arrive in bursts, so linear extrapolation from the first 10 seconds underestimates full 60-second throughput.
 
-## C#充足炸药复核
+## Iron & Quartz Prospecting
 
-较早C#复核中，初始炸药0的首10秒仅增7764；材料充足的0～10秒与10～20秒分别增145587、137057，乘6都低于后续真实60秒的1476502。后者使用尚未加缺料检查的版本，消耗1697炸药、墙钟3.779秒，实际窗口48.69秒增1044581。
+- **`prospect_iron()`** costs 1 Coal and returns the non-wrapping horizontal direction toward the nearest Iron ore (or `None`). Target choice also accounts for unexcavated overburden; `None` can mean either already aligned on the target column or no Iron in range, so digging is required to confirm.
+- **`prospect_quartz()`** costs 1 Iron and returns the 3D Euclidean distance to the nearest Quartz within a 32-tile radius (or `None`). It does not return coordinates or direction.
+- **Altitude sensitivity**: digging changes current altitude, terrain, and which ore is closest. Multi-point triangulation must account for each anchor's real altitude and re-read after preparing all anchors; because different anchors may lock onto different ore deposits, triangulation only guides the next drill hole and requires bounded fallback.
 
-深层爆炸和正常扫雷结算造成跳跃入库，首段线性外推不能单独判定效率或成就失败。此前初始炸药0、300秒仅增318443的报告不能代表持续爆破；全科技不等于材料已备足。报告预算到时按实际推进和净增长计算，未结算批次另记。
-
-## 铁与石英勘探
-
-- `prospect_iron()`付1 Coal，返回最近铁矿的水平引导方向或`None`。方向按非环绕坐标给出，选目标还考虑未挖覆土深度；`None`既可能已对齐目标柱，也可能范围无矿，须实际挖掘确认。
-- `prospect_quartz()`付1 Iron，返回当前位置至最近石英的三维直线距离或`None`，原版搜索范围32格。例如10只表示距离10格，不直接给x／y／z或水平方向。
-- 开挖改变当前位置高度、地形及最近矿。比较多点距离必须用各点实际高度，在全部锚点准备后重读；最近距离可能属于不同矿，三点几何只能选下一钻孔，实际开采与有界回退仍必需。
-
-依据为原版`Drone.ProspectIron`、`Drone.ProspectQuartz`及`FindClosestOre*`；当前C#原生实现见[World.cs](../local_simulator/headless/Native/World.cs)。
-
-早期普通田煤方向追铁的60秒三seed均值498.0529→669.4077 Iron／秒，提高34.4049%，有限5000目标9.389848秒实际5104并回收；后由连续爆破替代。石英的单机贪心、三点定位和主机准备后32机分区等七个代表均慢于当时237.4331／秒稀疏爆破，原因包括多次开孔、距离变化、深孔陷阱和最慢工人回收。113.929873秒预算样本按实际时长计算，不补成120秒。
-
-这些结果只约束所测实现。排行榜可能没有勘探材料或禁止Jump／爆破，不能套普通田充足库存；反之也不能因榜内筹资太贵否定功能勘探。各榜当前选择见[多机矿物](../leaderboard/research/lb_ores/README.md)、[单机矿物](../leaderboard/research/lb_ores_single/README.md)及[地下Reset](../leaderboard/research/lb_fastest_underground_reset/README.md)。
+Verified against `Drone.ProspectIron`, `Drone.ProspectQuartz`, and `FindClosestOre*` (mirrored in [World.cs](../local_simulator/headless/Native/World.cs)). In full-tech open fields, continuous sparse explosive drilling outperforms multi-hole prospecting setups because repeated shaft openings, shifting nearest targets, and multi-drone straggler recovery cost more than continuous deep blasts. Leaderboard runs without free dynamite or jumps follow per-board strategies in [lb_ores](../leaderboard/research/lb_ores/README.md), [lb_ores_single](../leaderboard/research/lb_ores_single/README.md), and [lb_fastest_underground_reset](../leaderboard/research/lb_fastest_underground_reset/README.md).
