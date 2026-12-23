@@ -26,6 +26,7 @@ def lb_dynamite_single():
     global ST_FNS
     global AV_FNS
     global NEAR_TAB
+    global OP_FNS
     dec55 = [None]
     for _ in range(55):
         dec55.append((dec55[-1], 0))
@@ -102,6 +103,7 @@ def lb_dynamite_single():
     RS_FNS = (get_rs_0, get_rs_1, get_rs_2, get_rs_3, get_rs_4, get_rs_5, get_rs_6, get_rs_7, get_rs_8, get_rs_9, get_rs_10, get_rs_11, get_rs_12, get_rs_13, get_rs_14, get_rs_15, get_rs_16, get_rs_17, get_rs_18, get_rs_19, get_rs_20, get_rs_21, get_rs_22, get_rs_23, get_rs_24, get_rs_25, get_rs_26, get_rs_27, get_rs_28, get_rs_29, get_rs_30, get_rs_31, get_rs_32, get_rs_33, get_rs_34, get_rs_35, get_rs_36, get_rs_37, get_rs_38, get_rs_39, get_rs_40, get_rs_41, get_rs_42, get_rs_43, get_rs_44, get_rs_45, get_rs_46, get_rs_47, get_rs_48, get_rs_49, get_rs_50, get_rs_51, get_rs_52, get_rs_53, get_rs_54, get_rs_55, get_rs_56, get_rs_57, get_rs_58, get_rs_59, get_rs_60, get_rs_61, get_rs_62, get_rs_63)
     ST_FNS = (get_st_0, get_st_1, get_st_2, get_st_3, get_st_4, get_st_5, get_st_6, get_st_7, get_st_8, get_st_9, get_st_10, get_st_11, get_st_12, get_st_13, get_st_14, get_st_15, get_st_16, get_st_17, get_st_18, get_st_19, get_st_20, get_st_21, get_st_22, get_st_23, get_st_24, get_st_25, get_st_26, get_st_27, get_st_28, get_st_29, get_st_30, get_st_31, get_st_32, get_st_33, get_st_34, get_st_35, get_st_36, get_st_37, get_st_38, get_st_39, get_st_40, get_st_41, get_st_42, get_st_43, get_st_44, get_st_45, get_st_46, get_st_47, get_st_48, get_st_49, get_st_50, get_st_51, get_st_52, get_st_53, get_st_54, get_st_55, get_st_56, get_st_57, get_st_58, get_st_59, get_st_60, get_st_61, get_st_62, get_st_63)
     AV_FNS = (get_av_0, get_av_1, get_av_2, get_av_3, get_av_4, get_av_5, get_av_6, get_av_7, get_av_8, get_av_9, get_av_10, get_av_11, get_av_12, get_av_13, get_av_14, get_av_15, get_av_16, get_av_17, get_av_18, get_av_19, get_av_20, get_av_21, get_av_22, get_av_23, get_av_24, get_av_25, get_av_26, get_av_27, get_av_28, get_av_29, get_av_30, get_av_31, get_av_32, get_av_33, get_av_34, get_av_35, get_av_36, get_av_37, get_av_38, get_av_39, get_av_40, get_av_41, get_av_42, get_av_43, get_av_44, get_av_45, get_av_46, get_av_47, get_av_48, get_av_49, get_av_50, get_av_51, get_av_52, get_av_53, get_av_54, get_av_55, get_av_56, get_av_57, get_av_58, get_av_59, get_av_60, get_av_61, get_av_62, get_av_63)
+    OP_FNS = (0, 0, 0, 0, 0, 0, 0, 0, 0, op_9, op_10, op_11, op_12, op_13, op_14, 0, 0, op_17, op_18, op_19, op_20, op_21, op_22, 0, 0, op_25, op_26, op_27, op_28, op_29, op_30, 0, 0, op_33, op_34, op_35, op_36, op_37, op_38, 0, 0, op_41, op_42, op_43, op_44, op_45, op_46, 0, 0, op_49, op_50, op_51, op_52, op_53, op_54, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     ex_a = []
     f_p = []
     mark = []
@@ -227,10 +229,7 @@ def lb_dynamite_single():
         all_safe = 0
         board_done = 0
         active = []
-        EX_FNS[start_cell]()
-        MS_FNS[start_cell]()
-        cur = start_cell
-        STEP_FNS[start_cell]()
+        OP_FNS[start_cell]()
 
         for _ in range(256):
             if board_done:
@@ -424,6 +423,7 @@ RS_FNS = ()
 ST_FNS = ()
 AV_FNS = ()
 NEAR_TAB = ()
+OP_FNS = ()
 st0 = 1
 st1 = 1
 st2 = 1
@@ -21672,6 +21672,3123 @@ def mm_63():
                     if all_safe:
                         return
 
+def clue_1():
+    global ex0
+    global ex2
+    global ex8
+    global ex9
+    global ex10
+    ex0 = 1
+    ex2 = 1
+    ex9 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st0 + st2 + st8 + st9 + st10
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_1()
+                elif r == u:
+                    mmn_1()
+                else:
+                    set_clue_1(r, u - r)
+                    active.append(1)
+        else:
+            ex8 = 1
+            ex10 = 1
+            msn_1()
+def clue_2():
+    global ex1
+    global ex3
+    global ex9
+    global ex10
+    global ex11
+    ex1 = 1
+    ex3 = 1
+    ex10 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st1 + st3 + st9 + st10 + st11
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_2()
+                elif r == u:
+                    mmn_2()
+                else:
+                    set_clue_2(r, u - r)
+                    active.append(2)
+        else:
+            ex9 = 1
+            ex11 = 1
+            msn_2()
+def clue_3():
+    global ex2
+    global ex4
+    global ex10
+    global ex11
+    global ex12
+    ex2 = 1
+    ex4 = 1
+    ex11 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st2 + st4 + st10 + st11 + st12
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_3()
+                elif r == u:
+                    mmn_3()
+                else:
+                    set_clue_3(r, u - r)
+                    active.append(3)
+        else:
+            ex10 = 1
+            ex12 = 1
+            msn_3()
+def clue_4():
+    global ex3
+    global ex5
+    global ex11
+    global ex12
+    global ex13
+    ex5 = 1
+    ex3 = 1
+    ex12 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st3 + st5 + st11 + st12 + st13
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_4()
+                elif r == u:
+                    mmn_4()
+                else:
+                    set_clue_4(r, u - r)
+                    active.append(4)
+        else:
+            ex11 = 1
+            ex13 = 1
+            msn_4()
+def clue_5():
+    global ex4
+    global ex6
+    global ex12
+    global ex13
+    global ex14
+    ex6 = 1
+    ex13 = 1
+    ex4 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st4 + st6 + st12 + st13 + st14
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_5()
+                elif r == u:
+                    mmn_5()
+                else:
+                    set_clue_5(r, u - r)
+                    active.append(5)
+        else:
+            ex12 = 1
+            ex14 = 1
+            msn_5()
+def clue_6():
+    global ex5
+    global ex7
+    global ex13
+    global ex14
+    global ex15
+    ex7 = 1
+    ex14 = 1
+    ex5 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st5 + st7 + st13 + st14 + st15
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_6()
+                elif r == u:
+                    mmn_6()
+                else:
+                    set_clue_6(r, u - r)
+                    active.append(6)
+        else:
+            ex13 = 1
+            ex15 = 1
+            msn_6()
+def clue_8():
+    global ex0
+    global ex1
+    global ex9
+    global ex16
+    global ex17
+    ex0 = 1
+    ex9 = 1
+    ex16 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st0 + st1 + st9 + st16 + st17
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_8()
+                elif r == u:
+                    mmn_8()
+                else:
+                    set_clue_8(r, u - r)
+                    active.append(8)
+        else:
+            ex1 = 1
+            ex17 = 1
+            msn_8()
+def clue_9():
+    global ex0
+    global ex1
+    global ex2
+    global ex8
+    global ex10
+    global ex16
+    global ex17
+    global ex18
+    ex1 = 1
+    ex8 = 1
+    ex10 = 1
+    ex17 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st0 + st1 + st2 + st8 + st10 + st16 + st17 + st18
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_9()
+                elif r == u:
+                    mmn_9()
+                else:
+                    set_clue_9(r, u - r)
+                    active.append(9)
+        else:
+            ex0 = 1
+            ex2 = 1
+            ex16 = 1
+            ex18 = 1
+            msn_9()
+def clue_10():
+    global ex1
+    global ex2
+    global ex3
+    global ex9
+    global ex11
+    global ex17
+    global ex18
+    global ex19
+    ex2 = 1
+    ex9 = 1
+    ex11 = 1
+    ex18 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st1 + st2 + st3 + st9 + st11 + st17 + st18 + st19
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_10()
+                elif r == u:
+                    mmn_10()
+                else:
+                    set_clue_10(r, u - r)
+                    active.append(10)
+        else:
+            ex1 = 1
+            ex3 = 1
+            ex17 = 1
+            ex19 = 1
+            msn_10()
+def clue_11():
+    global ex2
+    global ex3
+    global ex4
+    global ex10
+    global ex12
+    global ex18
+    global ex19
+    global ex20
+    ex3 = 1
+    ex10 = 1
+    ex12 = 1
+    ex19 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st2 + st3 + st4 + st10 + st12 + st18 + st19 + st20
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_11()
+                elif r == u:
+                    mmn_11()
+                else:
+                    set_clue_11(r, u - r)
+                    active.append(11)
+        else:
+            ex2 = 1
+            ex4 = 1
+            ex18 = 1
+            ex20 = 1
+            msn_11()
+def clue_12():
+    global ex3
+    global ex4
+    global ex5
+    global ex11
+    global ex13
+    global ex19
+    global ex20
+    global ex21
+    ex13 = 1
+    ex4 = 1
+    ex11 = 1
+    ex20 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st3 + st4 + st5 + st11 + st13 + st19 + st20 + st21
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_12()
+                elif r == u:
+                    mmn_12()
+                else:
+                    set_clue_12(r, u - r)
+                    active.append(12)
+        else:
+            ex3 = 1
+            ex5 = 1
+            ex19 = 1
+            ex21 = 1
+            msn_12()
+def clue_13():
+    global ex4
+    global ex5
+    global ex6
+    global ex12
+    global ex14
+    global ex20
+    global ex21
+    global ex22
+    ex14 = 1
+    ex5 = 1
+    ex21 = 1
+    ex12 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st4 + st5 + st6 + st12 + st14 + st20 + st21 + st22
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_13()
+                elif r == u:
+                    mmn_13()
+                else:
+                    set_clue_13(r, u - r)
+                    active.append(13)
+        else:
+            ex4 = 1
+            ex6 = 1
+            ex20 = 1
+            ex22 = 1
+            msn_13()
+def clue_14():
+    global ex5
+    global ex6
+    global ex7
+    global ex13
+    global ex15
+    global ex21
+    global ex22
+    global ex23
+    ex15 = 1
+    ex6 = 1
+    ex22 = 1
+    ex13 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st5 + st6 + st7 + st13 + st15 + st21 + st22 + st23
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_14()
+                elif r == u:
+                    mmn_14()
+                else:
+                    set_clue_14(r, u - r)
+                    active.append(14)
+        else:
+            ex5 = 1
+            ex7 = 1
+            ex21 = 1
+            ex23 = 1
+            msn_14()
+def clue_15():
+    global ex6
+    global ex7
+    global ex14
+    global ex22
+    global ex23
+    ex7 = 1
+    ex23 = 1
+    ex14 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st6 + st7 + st14 + st22 + st23
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_15()
+                elif r == u:
+                    mmn_15()
+                else:
+                    set_clue_15(r, u - r)
+                    active.append(15)
+        else:
+            ex6 = 1
+            ex22 = 1
+            msn_15()
+def clue_16():
+    global ex8
+    global ex9
+    global ex17
+    global ex24
+    global ex25
+    ex8 = 1
+    ex17 = 1
+    ex24 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st8 + st9 + st17 + st24 + st25
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_16()
+                elif r == u:
+                    mmn_16()
+                else:
+                    set_clue_16(r, u - r)
+                    active.append(16)
+        else:
+            ex9 = 1
+            ex25 = 1
+            msn_16()
+def clue_17():
+    global ex8
+    global ex9
+    global ex10
+    global ex16
+    global ex18
+    global ex24
+    global ex25
+    global ex26
+    ex9 = 1
+    ex16 = 1
+    ex18 = 1
+    ex25 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st8 + st9 + st10 + st16 + st18 + st24 + st25 + st26
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_17()
+                elif r == u:
+                    mmn_17()
+                else:
+                    set_clue_17(r, u - r)
+                    active.append(17)
+        else:
+            ex8 = 1
+            ex10 = 1
+            ex24 = 1
+            ex26 = 1
+            msn_17()
+def clue_18():
+    global ex9
+    global ex10
+    global ex11
+    global ex17
+    global ex19
+    global ex25
+    global ex26
+    global ex27
+    ex10 = 1
+    ex17 = 1
+    ex19 = 1
+    ex26 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st9 + st10 + st11 + st17 + st19 + st25 + st26 + st27
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_18()
+                elif r == u:
+                    mmn_18()
+                else:
+                    set_clue_18(r, u - r)
+                    active.append(18)
+        else:
+            ex9 = 1
+            ex11 = 1
+            ex25 = 1
+            ex27 = 1
+            msn_18()
+def clue_19():
+    global ex10
+    global ex11
+    global ex12
+    global ex18
+    global ex20
+    global ex26
+    global ex27
+    global ex28
+    ex11 = 1
+    ex18 = 1
+    ex20 = 1
+    ex27 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st10 + st11 + st12 + st18 + st20 + st26 + st27 + st28
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_19()
+                elif r == u:
+                    mmn_19()
+                else:
+                    set_clue_19(r, u - r)
+                    active.append(19)
+        else:
+            ex10 = 1
+            ex12 = 1
+            ex26 = 1
+            ex28 = 1
+            msn_19()
+def clue_20():
+    global ex11
+    global ex12
+    global ex13
+    global ex19
+    global ex21
+    global ex27
+    global ex28
+    global ex29
+    ex21 = 1
+    ex12 = 1
+    ex19 = 1
+    ex28 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st11 + st12 + st13 + st19 + st21 + st27 + st28 + st29
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_20()
+                elif r == u:
+                    mmn_20()
+                else:
+                    set_clue_20(r, u - r)
+                    active.append(20)
+        else:
+            ex11 = 1
+            ex13 = 1
+            ex27 = 1
+            ex29 = 1
+            msn_20()
+def clue_21():
+    global ex12
+    global ex13
+    global ex14
+    global ex20
+    global ex22
+    global ex28
+    global ex29
+    global ex30
+    ex22 = 1
+    ex13 = 1
+    ex29 = 1
+    ex20 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st12 + st13 + st14 + st20 + st22 + st28 + st29 + st30
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_21()
+                elif r == u:
+                    mmn_21()
+                else:
+                    set_clue_21(r, u - r)
+                    active.append(21)
+        else:
+            ex12 = 1
+            ex14 = 1
+            ex28 = 1
+            ex30 = 1
+            msn_21()
+def clue_22():
+    global ex13
+    global ex14
+    global ex15
+    global ex21
+    global ex23
+    global ex29
+    global ex30
+    global ex31
+    ex23 = 1
+    ex14 = 1
+    ex30 = 1
+    ex21 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st13 + st14 + st15 + st21 + st23 + st29 + st30 + st31
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_22()
+                elif r == u:
+                    mmn_22()
+                else:
+                    set_clue_22(r, u - r)
+                    active.append(22)
+        else:
+            ex13 = 1
+            ex15 = 1
+            ex29 = 1
+            ex31 = 1
+            msn_22()
+def clue_23():
+    global ex14
+    global ex15
+    global ex22
+    global ex30
+    global ex31
+    ex15 = 1
+    ex31 = 1
+    ex22 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st14 + st15 + st22 + st30 + st31
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_23()
+                elif r == u:
+                    mmn_23()
+                else:
+                    set_clue_23(r, u - r)
+                    active.append(23)
+        else:
+            ex14 = 1
+            ex30 = 1
+            msn_23()
+def clue_24():
+    global ex16
+    global ex17
+    global ex25
+    global ex32
+    global ex33
+    ex16 = 1
+    ex32 = 1
+    ex25 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st16 + st17 + st25 + st32 + st33
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_24()
+                elif r == u:
+                    mmn_24()
+                else:
+                    set_clue_24(r, u - r)
+                    active.append(24)
+        else:
+            ex17 = 1
+            ex33 = 1
+            msn_24()
+def clue_25():
+    global ex16
+    global ex17
+    global ex18
+    global ex24
+    global ex26
+    global ex32
+    global ex33
+    global ex34
+    ex17 = 1
+    ex24 = 1
+    ex33 = 1
+    ex26 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st16 + st17 + st18 + st24 + st26 + st32 + st33 + st34
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_25()
+                elif r == u:
+                    mmn_25()
+                else:
+                    set_clue_25(r, u - r)
+                    active.append(25)
+        else:
+            ex16 = 1
+            ex18 = 1
+            ex32 = 1
+            ex34 = 1
+            msn_25()
+def clue_26():
+    global ex17
+    global ex18
+    global ex19
+    global ex25
+    global ex27
+    global ex33
+    global ex34
+    global ex35
+    ex18 = 1
+    ex25 = 1
+    ex34 = 1
+    ex27 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st17 + st18 + st19 + st25 + st27 + st33 + st34 + st35
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_26()
+                elif r == u:
+                    mmn_26()
+                else:
+                    set_clue_26(r, u - r)
+                    active.append(26)
+        else:
+            ex17 = 1
+            ex19 = 1
+            ex33 = 1
+            ex35 = 1
+            msn_26()
+def clue_27():
+    global ex18
+    global ex19
+    global ex20
+    global ex26
+    global ex28
+    global ex34
+    global ex35
+    global ex36
+    ex19 = 1
+    ex26 = 1
+    ex35 = 1
+    ex28 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st18 + st19 + st20 + st26 + st28 + st34 + st35 + st36
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_27()
+                elif r == u:
+                    mmn_27()
+                else:
+                    set_clue_27(r, u - r)
+                    active.append(27)
+        else:
+            ex18 = 1
+            ex20 = 1
+            ex34 = 1
+            ex36 = 1
+            msn_27()
+def clue_28():
+    global ex19
+    global ex20
+    global ex21
+    global ex27
+    global ex29
+    global ex35
+    global ex36
+    global ex37
+    ex29 = 1
+    ex20 = 1
+    ex36 = 1
+    ex27 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st19 + st20 + st21 + st27 + st29 + st35 + st36 + st37
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_28()
+                elif r == u:
+                    mmn_28()
+                else:
+                    set_clue_28(r, u - r)
+                    active.append(28)
+        else:
+            ex19 = 1
+            ex21 = 1
+            ex35 = 1
+            ex37 = 1
+            msn_28()
+def clue_29():
+    global ex20
+    global ex21
+    global ex22
+    global ex28
+    global ex30
+    global ex36
+    global ex37
+    global ex38
+    ex30 = 1
+    ex21 = 1
+    ex37 = 1
+    ex28 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st20 + st21 + st22 + st28 + st30 + st36 + st37 + st38
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_29()
+                elif r == u:
+                    mmn_29()
+                else:
+                    set_clue_29(r, u - r)
+                    active.append(29)
+        else:
+            ex20 = 1
+            ex22 = 1
+            ex36 = 1
+            ex38 = 1
+            msn_29()
+def clue_30():
+    global ex21
+    global ex22
+    global ex23
+    global ex29
+    global ex31
+    global ex37
+    global ex38
+    global ex39
+    ex31 = 1
+    ex22 = 1
+    ex38 = 1
+    ex29 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st21 + st22 + st23 + st29 + st31 + st37 + st38 + st39
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_30()
+                elif r == u:
+                    mmn_30()
+                else:
+                    set_clue_30(r, u - r)
+                    active.append(30)
+        else:
+            ex21 = 1
+            ex23 = 1
+            ex37 = 1
+            ex39 = 1
+            msn_30()
+def clue_31():
+    global ex22
+    global ex23
+    global ex30
+    global ex38
+    global ex39
+    ex23 = 1
+    ex39 = 1
+    ex30 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st22 + st23 + st30 + st38 + st39
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_31()
+                elif r == u:
+                    mmn_31()
+                else:
+                    set_clue_31(r, u - r)
+                    active.append(31)
+        else:
+            ex22 = 1
+            ex38 = 1
+            msn_31()
+def clue_32():
+    global ex24
+    global ex25
+    global ex33
+    global ex40
+    global ex41
+    ex40 = 1
+    ex24 = 1
+    ex33 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st24 + st25 + st33 + st40 + st41
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_32()
+                elif r == u:
+                    mmn_32()
+                else:
+                    set_clue_32(r, u - r)
+                    active.append(32)
+        else:
+            ex25 = 1
+            ex41 = 1
+            msn_32()
+def clue_33():
+    global ex24
+    global ex25
+    global ex26
+    global ex32
+    global ex34
+    global ex40
+    global ex41
+    global ex42
+    ex32 = 1
+    ex41 = 1
+    ex25 = 1
+    ex34 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st24 + st25 + st26 + st32 + st34 + st40 + st41 + st42
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_33()
+                elif r == u:
+                    mmn_33()
+                else:
+                    set_clue_33(r, u - r)
+                    active.append(33)
+        else:
+            ex24 = 1
+            ex26 = 1
+            ex40 = 1
+            ex42 = 1
+            msn_33()
+def clue_34():
+    global ex25
+    global ex26
+    global ex27
+    global ex33
+    global ex35
+    global ex41
+    global ex42
+    global ex43
+    ex33 = 1
+    ex42 = 1
+    ex26 = 1
+    ex35 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st25 + st26 + st27 + st33 + st35 + st41 + st42 + st43
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_34()
+                elif r == u:
+                    mmn_34()
+                else:
+                    set_clue_34(r, u - r)
+                    active.append(34)
+        else:
+            ex25 = 1
+            ex27 = 1
+            ex41 = 1
+            ex43 = 1
+            msn_34()
+def clue_35():
+    global ex26
+    global ex27
+    global ex28
+    global ex34
+    global ex36
+    global ex42
+    global ex43
+    global ex44
+    ex34 = 1
+    ex43 = 1
+    ex36 = 1
+    ex27 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st26 + st27 + st28 + st34 + st36 + st42 + st43 + st44
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_35()
+                elif r == u:
+                    mmn_35()
+                else:
+                    set_clue_35(r, u - r)
+                    active.append(35)
+        else:
+            ex26 = 1
+            ex28 = 1
+            ex42 = 1
+            ex44 = 1
+            msn_35()
+def clue_36():
+    global ex27
+    global ex28
+    global ex29
+    global ex35
+    global ex37
+    global ex43
+    global ex44
+    global ex45
+    ex44 = 1
+    ex37 = 1
+    ex35 = 1
+    ex28 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st27 + st28 + st29 + st35 + st37 + st43 + st44 + st45
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_36()
+                elif r == u:
+                    mmn_36()
+                else:
+                    set_clue_36(r, u - r)
+                    active.append(36)
+        else:
+            ex27 = 1
+            ex29 = 1
+            ex43 = 1
+            ex45 = 1
+            msn_36()
+def clue_37():
+    global ex28
+    global ex29
+    global ex30
+    global ex36
+    global ex38
+    global ex44
+    global ex45
+    global ex46
+    ex45 = 1
+    ex38 = 1
+    ex29 = 1
+    ex36 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st28 + st29 + st30 + st36 + st38 + st44 + st45 + st46
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_37()
+                elif r == u:
+                    mmn_37()
+                else:
+                    set_clue_37(r, u - r)
+                    active.append(37)
+        else:
+            ex28 = 1
+            ex30 = 1
+            ex44 = 1
+            ex46 = 1
+            msn_37()
+def clue_38():
+    global ex29
+    global ex30
+    global ex31
+    global ex37
+    global ex39
+    global ex45
+    global ex46
+    global ex47
+    ex46 = 1
+    ex39 = 1
+    ex30 = 1
+    ex37 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st29 + st30 + st31 + st37 + st39 + st45 + st46 + st47
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_38()
+                elif r == u:
+                    mmn_38()
+                else:
+                    set_clue_38(r, u - r)
+                    active.append(38)
+        else:
+            ex29 = 1
+            ex31 = 1
+            ex45 = 1
+            ex47 = 1
+            msn_38()
+def clue_39():
+    global ex30
+    global ex31
+    global ex38
+    global ex46
+    global ex47
+    ex47 = 1
+    ex31 = 1
+    ex38 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st30 + st31 + st38 + st46 + st47
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_39()
+                elif r == u:
+                    mmn_39()
+                else:
+                    set_clue_39(r, u - r)
+                    active.append(39)
+        else:
+            ex30 = 1
+            ex46 = 1
+            msn_39()
+def clue_40():
+    global ex32
+    global ex33
+    global ex41
+    global ex48
+    global ex49
+    ex48 = 1
+    ex32 = 1
+    ex41 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st32 + st33 + st41 + st48 + st49
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_40()
+                elif r == u:
+                    mmn_40()
+                else:
+                    set_clue_40(r, u - r)
+                    active.append(40)
+        else:
+            ex33 = 1
+            ex49 = 1
+            msn_40()
+def clue_41():
+    global ex32
+    global ex33
+    global ex34
+    global ex40
+    global ex42
+    global ex48
+    global ex49
+    global ex50
+    ex40 = 1
+    ex49 = 1
+    ex33 = 1
+    ex42 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st32 + st33 + st34 + st40 + st42 + st48 + st49 + st50
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_41()
+                elif r == u:
+                    mmn_41()
+                else:
+                    set_clue_41(r, u - r)
+                    active.append(41)
+        else:
+            ex32 = 1
+            ex34 = 1
+            ex48 = 1
+            ex50 = 1
+            msn_41()
+def clue_42():
+    global ex33
+    global ex34
+    global ex35
+    global ex41
+    global ex43
+    global ex49
+    global ex50
+    global ex51
+    ex41 = 1
+    ex50 = 1
+    ex34 = 1
+    ex43 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st33 + st34 + st35 + st41 + st43 + st49 + st50 + st51
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_42()
+                elif r == u:
+                    mmn_42()
+                else:
+                    set_clue_42(r, u - r)
+                    active.append(42)
+        else:
+            ex33 = 1
+            ex35 = 1
+            ex49 = 1
+            ex51 = 1
+            msn_42()
+def clue_43():
+    global ex34
+    global ex35
+    global ex36
+    global ex42
+    global ex44
+    global ex50
+    global ex51
+    global ex52
+    ex42 = 1
+    ex51 = 1
+    ex44 = 1
+    ex35 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st34 + st35 + st36 + st42 + st44 + st50 + st51 + st52
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_43()
+                elif r == u:
+                    mmn_43()
+                else:
+                    set_clue_43(r, u - r)
+                    active.append(43)
+        else:
+            ex34 = 1
+            ex36 = 1
+            ex50 = 1
+            ex52 = 1
+            msn_43()
+def clue_44():
+    global ex35
+    global ex36
+    global ex37
+    global ex43
+    global ex45
+    global ex51
+    global ex52
+    global ex53
+    ex52 = 1
+    ex45 = 1
+    ex43 = 1
+    ex36 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st35 + st36 + st37 + st43 + st45 + st51 + st52 + st53
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_44()
+                elif r == u:
+                    mmn_44()
+                else:
+                    set_clue_44(r, u - r)
+                    active.append(44)
+        else:
+            ex35 = 1
+            ex37 = 1
+            ex51 = 1
+            ex53 = 1
+            msn_44()
+def clue_45():
+    global ex36
+    global ex37
+    global ex38
+    global ex44
+    global ex46
+    global ex52
+    global ex53
+    global ex54
+    ex53 = 1
+    ex46 = 1
+    ex44 = 1
+    ex37 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st36 + st37 + st38 + st44 + st46 + st52 + st53 + st54
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_45()
+                elif r == u:
+                    mmn_45()
+                else:
+                    set_clue_45(r, u - r)
+                    active.append(45)
+        else:
+            ex36 = 1
+            ex38 = 1
+            ex52 = 1
+            ex54 = 1
+            msn_45()
+def clue_46():
+    global ex37
+    global ex38
+    global ex39
+    global ex45
+    global ex47
+    global ex53
+    global ex54
+    global ex55
+    ex54 = 1
+    ex47 = 1
+    ex45 = 1
+    ex38 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st37 + st38 + st39 + st45 + st47 + st53 + st54 + st55
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_46()
+                elif r == u:
+                    mmn_46()
+                else:
+                    set_clue_46(r, u - r)
+                    active.append(46)
+        else:
+            ex37 = 1
+            ex39 = 1
+            ex53 = 1
+            ex55 = 1
+            msn_46()
+def clue_47():
+    global ex38
+    global ex39
+    global ex46
+    global ex54
+    global ex55
+    ex55 = 1
+    ex46 = 1
+    ex39 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st38 + st39 + st46 + st54 + st55
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_47()
+                elif r == u:
+                    mmn_47()
+                else:
+                    set_clue_47(r, u - r)
+                    active.append(47)
+        else:
+            ex38 = 1
+            ex54 = 1
+            msn_47()
+def clue_48():
+    global ex40
+    global ex41
+    global ex49
+    global ex56
+    global ex57
+    ex56 = 1
+    ex40 = 1
+    ex49 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st40 + st41 + st49 + st56 + st57
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_48()
+                elif r == u:
+                    mmn_48()
+                else:
+                    set_clue_48(r, u - r)
+                    active.append(48)
+        else:
+            ex41 = 1
+            ex57 = 1
+            msn_48()
+def clue_49():
+    global ex40
+    global ex41
+    global ex42
+    global ex48
+    global ex50
+    global ex56
+    global ex57
+    global ex58
+    ex48 = 1
+    ex57 = 1
+    ex41 = 1
+    ex50 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st40 + st41 + st42 + st48 + st50 + st56 + st57 + st58
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_49()
+                elif r == u:
+                    mmn_49()
+                else:
+                    set_clue_49(r, u - r)
+                    active.append(49)
+        else:
+            ex40 = 1
+            ex42 = 1
+            ex56 = 1
+            ex58 = 1
+            msn_49()
+def clue_50():
+    global ex41
+    global ex42
+    global ex43
+    global ex49
+    global ex51
+    global ex57
+    global ex58
+    global ex59
+    ex49 = 1
+    ex58 = 1
+    ex42 = 1
+    ex51 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st41 + st42 + st43 + st49 + st51 + st57 + st58 + st59
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_50()
+                elif r == u:
+                    mmn_50()
+                else:
+                    set_clue_50(r, u - r)
+                    active.append(50)
+        else:
+            ex41 = 1
+            ex43 = 1
+            ex57 = 1
+            ex59 = 1
+            msn_50()
+def clue_51():
+    global ex42
+    global ex43
+    global ex44
+    global ex50
+    global ex52
+    global ex58
+    global ex59
+    global ex60
+    ex50 = 1
+    ex59 = 1
+    ex52 = 1
+    ex43 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st42 + st43 + st44 + st50 + st52 + st58 + st59 + st60
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_51()
+                elif r == u:
+                    mmn_51()
+                else:
+                    set_clue_51(r, u - r)
+                    active.append(51)
+        else:
+            ex42 = 1
+            ex44 = 1
+            ex58 = 1
+            ex60 = 1
+            msn_51()
+def clue_52():
+    global ex43
+    global ex44
+    global ex45
+    global ex51
+    global ex53
+    global ex59
+    global ex60
+    global ex61
+    ex60 = 1
+    ex53 = 1
+    ex51 = 1
+    ex44 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st43 + st44 + st45 + st51 + st53 + st59 + st60 + st61
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_52()
+                elif r == u:
+                    mmn_52()
+                else:
+                    set_clue_52(r, u - r)
+                    active.append(52)
+        else:
+            ex43 = 1
+            ex45 = 1
+            ex59 = 1
+            ex61 = 1
+            msn_52()
+def clue_53():
+    global ex44
+    global ex45
+    global ex46
+    global ex52
+    global ex54
+    global ex60
+    global ex61
+    global ex62
+    ex61 = 1
+    ex54 = 1
+    ex52 = 1
+    ex45 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st44 + st45 + st46 + st52 + st54 + st60 + st61 + st62
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_53()
+                elif r == u:
+                    mmn_53()
+                else:
+                    set_clue_53(r, u - r)
+                    active.append(53)
+        else:
+            ex44 = 1
+            ex46 = 1
+            ex60 = 1
+            ex62 = 1
+            msn_53()
+def clue_54():
+    global ex45
+    global ex46
+    global ex47
+    global ex53
+    global ex55
+    global ex61
+    global ex62
+    global ex63
+    ex62 = 1
+    ex55 = 1
+    ex53 = 1
+    ex46 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st45 + st46 + st47 + st53 + st55 + st61 + st62 + st63
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_54()
+                elif r == u:
+                    mmn_54()
+                else:
+                    set_clue_54(r, u - r)
+                    active.append(54)
+        else:
+            ex45 = 1
+            ex47 = 1
+            ex61 = 1
+            ex63 = 1
+            msn_54()
+def clue_55():
+    global ex46
+    global ex47
+    global ex54
+    global ex62
+    global ex63
+    ex63 = 1
+    ex54 = 1
+    ex47 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st46 + st47 + st54 + st62 + st63
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_55()
+                elif r == u:
+                    mmn_55()
+                else:
+                    set_clue_55(r, u - r)
+                    active.append(55)
+        else:
+            ex46 = 1
+            ex62 = 1
+            msn_55()
+def clue_57():
+    global ex48
+    global ex49
+    global ex50
+    global ex56
+    global ex58
+    ex56 = 1
+    ex49 = 1
+    ex58 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st48 + st49 + st50 + st56 + st58
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_57()
+                elif r == u:
+                    mmn_57()
+                else:
+                    set_clue_57(r, u - r)
+                    active.append(57)
+        else:
+            ex48 = 1
+            ex50 = 1
+            msn_57()
+def clue_58():
+    global ex49
+    global ex50
+    global ex51
+    global ex57
+    global ex59
+    ex57 = 1
+    ex50 = 1
+    ex59 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st49 + st50 + st51 + st57 + st59
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_58()
+                elif r == u:
+                    mmn_58()
+                else:
+                    set_clue_58(r, u - r)
+                    active.append(58)
+        else:
+            ex49 = 1
+            ex51 = 1
+            msn_58()
+def clue_59():
+    global ex50
+    global ex51
+    global ex52
+    global ex58
+    global ex60
+    ex58 = 1
+    ex60 = 1
+    ex51 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st50 + st51 + st52 + st58 + st60
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_59()
+                elif r == u:
+                    mmn_59()
+                else:
+                    set_clue_59(r, u - r)
+                    active.append(59)
+        else:
+            ex50 = 1
+            ex52 = 1
+            msn_59()
+def clue_60():
+    global ex51
+    global ex52
+    global ex53
+    global ex59
+    global ex61
+    ex61 = 1
+    ex59 = 1
+    ex52 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st51 + st52 + st53 + st59 + st61
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_60()
+                elif r == u:
+                    mmn_60()
+                else:
+                    set_clue_60(r, u - r)
+                    active.append(60)
+        else:
+            ex51 = 1
+            ex53 = 1
+            msn_60()
+def clue_61():
+    global ex52
+    global ex53
+    global ex54
+    global ex60
+    global ex62
+    ex62 = 1
+    ex60 = 1
+    ex53 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st52 + st53 + st54 + st60 + st62
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_61()
+                elif r == u:
+                    mmn_61()
+                else:
+                    set_clue_61(r, u - r)
+                    active.append(61)
+        else:
+            ex52 = 1
+            ex54 = 1
+            msn_61()
+def clue_62():
+    global ex53
+    global ex54
+    global ex55
+    global ex61
+    global ex63
+    ex63 = 1
+    ex61 = 1
+    ex54 = 1
+    if not all_safe:
+        num = measure()
+        if num:
+            tot = st53 + st54 + st55 + st61 + st63
+            u = tot % 16
+            if u:
+                r = num + tot // 16
+                if not r:
+                    msn_62()
+                elif r == u:
+                    mmn_62()
+                else:
+                    set_clue_62(r, u - r)
+                    active.append(62)
+        else:
+            ex53 = 1
+            ex55 = 1
+            msn_62()
+
+def dec_rem8():
+    global rem_safe
+    rem_safe, _ = rem_safe
+    rem_safe, _ = rem_safe
+    rem_safe, _ = rem_safe
+    rem_safe, _ = rem_safe
+    rem_safe, _ = rem_safe
+    rem_safe, _ = rem_safe
+    rem_safe, _ = rem_safe
+    rem_safe, _ = rem_safe
+
+def op_9():
+    dig()
+    ms_9()
+    clr_9()
+    msn_9()
+    clr_1()
+    clr_0()
+    clr_8()
+    clr_16()
+    clr_17()
+    clr_18()
+    clr_10()
+    dec_rem8()
+    move(South)
+    dig()
+    move(West)
+    dig()
+    move(North)
+    dig()
+    move(North)
+    dig()
+    clue_16()
+    move(East)
+    dig()
+    clue_17()
+    move(East)
+    dig()
+    clue_18()
+    move(South)
+    dig()
+    clue_10()
+    move(South)
+    step_2()
+def op_10():
+    dig()
+    ms_10()
+    clr_10()
+    msn_10()
+    clr_2()
+    clr_1()
+    clr_9()
+    clr_17()
+    clr_18()
+    clr_19()
+    clr_11()
+    dec_rem8()
+    move(South)
+    dig()
+    move(West)
+    dig()
+    clue_1()
+    move(North)
+    dig()
+    clue_9()
+    move(North)
+    dig()
+    clue_17()
+    move(East)
+    dig()
+    clue_18()
+    move(East)
+    dig()
+    clue_19()
+    move(South)
+    dig()
+    clue_11()
+    move(South)
+    step_3()
+def op_11():
+    dig()
+    ms_11()
+    clr_11()
+    msn_11()
+    clr_3()
+    clr_2()
+    clr_10()
+    clr_18()
+    clr_19()
+    clr_20()
+    clr_12()
+    dec_rem8()
+    move(South)
+    dig()
+    move(West)
+    dig()
+    clue_2()
+    move(North)
+    dig()
+    clue_10()
+    move(North)
+    dig()
+    clue_18()
+    move(East)
+    dig()
+    clue_19()
+    move(East)
+    dig()
+    clue_20()
+    move(South)
+    dig()
+    clue_12()
+    move(South)
+    step_4()
+def op_12():
+    dig()
+    ms_12()
+    clr_12()
+    msn_12()
+    clr_13()
+    clr_5()
+    clr_4()
+    clr_3()
+    clr_11()
+    clr_19()
+    clr_20()
+    dec_rem8()
+    move(East)
+    dig()
+    clue_13()
+    move(South)
+    dig()
+    clue_5()
+    move(West)
+    dig()
+    move(West)
+    dig()
+    clue_3()
+    move(North)
+    dig()
+    clue_11()
+    move(North)
+    dig()
+    clue_19()
+    move(East)
+    dig()
+    clue_20()
+    move(East)
+    step_21()
+def op_13():
+    dig()
+    ms_13()
+    clr_13()
+    msn_13()
+    clr_14()
+    clr_6()
+    clr_5()
+    clr_4()
+    clr_12()
+    clr_20()
+    clr_21()
+    dec_rem8()
+    move(East)
+    dig()
+    clue_14()
+    move(South)
+    dig()
+    clue_6()
+    move(West)
+    dig()
+    move(West)
+    dig()
+    clue_4()
+    move(North)
+    dig()
+    clue_12()
+    move(North)
+    dig()
+    clue_20()
+    move(East)
+    dig()
+    clue_21()
+    move(East)
+    step_22()
+def op_14():
+    dig()
+    ms_14()
+    clr_14()
+    msn_14()
+    clr_15()
+    clr_7()
+    clr_6()
+    clr_5()
+    clr_13()
+    clr_21()
+    clr_22()
+    dec_rem8()
+    move(East)
+    dig()
+    move(South)
+    dig()
+    move(West)
+    dig()
+    move(West)
+    dig()
+    clue_5()
+    move(North)
+    dig()
+    clue_13()
+    move(North)
+    dig()
+    clue_21()
+    move(East)
+    dig()
+    clue_22()
+    move(East)
+    step_23()
+def op_17():
+    dig()
+    ms_17()
+    clr_17()
+    msn_17()
+    clr_9()
+    clr_8()
+    clr_16()
+    clr_24()
+    clr_25()
+    clr_26()
+    clr_18()
+    dec_rem8()
+    move(South)
+    dig()
+    clue_9()
+    move(West)
+    dig()
+    clue_8()
+    move(North)
+    dig()
+    move(North)
+    dig()
+    clue_24()
+    move(East)
+    dig()
+    clue_25()
+    move(East)
+    dig()
+    clue_26()
+    move(South)
+    dig()
+    clue_18()
+    move(South)
+    step_10()
+def op_18():
+    dig()
+    ms_18()
+    clr_18()
+    msn_18()
+    clr_10()
+    clr_9()
+    clr_17()
+    clr_25()
+    clr_26()
+    clr_27()
+    clr_19()
+    dec_rem8()
+    move(South)
+    dig()
+    clue_10()
+    move(West)
+    dig()
+    clue_9()
+    move(North)
+    dig()
+    clue_17()
+    move(North)
+    dig()
+    clue_25()
+    move(East)
+    dig()
+    clue_26()
+    move(East)
+    dig()
+    clue_27()
+    move(South)
+    dig()
+    clue_19()
+    move(South)
+    step_11()
+def op_19():
+    dig()
+    ms_19()
+    clr_19()
+    msn_19()
+    clr_11()
+    clr_10()
+    clr_18()
+    clr_26()
+    clr_27()
+    clr_28()
+    clr_20()
+    dec_rem8()
+    move(South)
+    dig()
+    clue_11()
+    move(West)
+    dig()
+    clue_10()
+    move(North)
+    dig()
+    clue_18()
+    move(North)
+    dig()
+    clue_26()
+    move(East)
+    dig()
+    clue_27()
+    move(East)
+    dig()
+    clue_28()
+    move(South)
+    dig()
+    clue_20()
+    move(South)
+    step_12()
+def op_20():
+    dig()
+    ms_20()
+    clr_20()
+    msn_20()
+    clr_21()
+    clr_13()
+    clr_12()
+    clr_11()
+    clr_19()
+    clr_27()
+    clr_28()
+    dec_rem8()
+    move(East)
+    dig()
+    clue_21()
+    move(South)
+    dig()
+    clue_13()
+    move(West)
+    dig()
+    clue_12()
+    move(West)
+    dig()
+    clue_11()
+    move(North)
+    dig()
+    clue_19()
+    move(North)
+    dig()
+    clue_27()
+    move(East)
+    dig()
+    clue_28()
+    move(East)
+    step_29()
+def op_21():
+    dig()
+    ms_21()
+    clr_21()
+    msn_21()
+    clr_22()
+    clr_14()
+    clr_13()
+    clr_12()
+    clr_20()
+    clr_28()
+    clr_29()
+    dec_rem8()
+    move(East)
+    dig()
+    clue_22()
+    move(South)
+    dig()
+    clue_14()
+    move(West)
+    dig()
+    clue_13()
+    move(West)
+    dig()
+    clue_12()
+    move(North)
+    dig()
+    clue_20()
+    move(North)
+    dig()
+    clue_28()
+    move(East)
+    dig()
+    clue_29()
+    move(East)
+    step_30()
+def op_22():
+    dig()
+    ms_22()
+    clr_22()
+    msn_22()
+    clr_23()
+    clr_15()
+    clr_14()
+    clr_13()
+    clr_21()
+    clr_29()
+    clr_30()
+    dec_rem8()
+    move(East)
+    dig()
+    move(South)
+    dig()
+    clue_15()
+    move(West)
+    dig()
+    clue_14()
+    move(West)
+    dig()
+    clue_13()
+    move(North)
+    dig()
+    clue_21()
+    move(North)
+    dig()
+    clue_29()
+    move(East)
+    dig()
+    clue_30()
+    move(East)
+    step_31()
+def op_25():
+    dig()
+    ms_25()
+    clr_25()
+    msn_25()
+    clr_17()
+    clr_16()
+    clr_24()
+    clr_32()
+    clr_33()
+    clr_34()
+    clr_26()
+    dec_rem8()
+    move(South)
+    dig()
+    clue_17()
+    move(West)
+    dig()
+    clue_16()
+    move(North)
+    dig()
+    move(North)
+    dig()
+    clue_32()
+    move(East)
+    dig()
+    clue_33()
+    move(East)
+    dig()
+    clue_34()
+    move(South)
+    dig()
+    clue_26()
+    move(South)
+    step_18()
+def op_26():
+    dig()
+    ms_26()
+    clr_26()
+    msn_26()
+    clr_18()
+    clr_17()
+    clr_25()
+    clr_33()
+    clr_34()
+    clr_35()
+    clr_27()
+    dec_rem8()
+    move(South)
+    dig()
+    clue_18()
+    move(West)
+    dig()
+    clue_17()
+    move(North)
+    dig()
+    clue_25()
+    move(North)
+    dig()
+    clue_33()
+    move(East)
+    dig()
+    clue_34()
+    move(East)
+    dig()
+    clue_35()
+    move(South)
+    dig()
+    clue_27()
+    move(South)
+    step_19()
+def op_27():
+    dig()
+    ms_27()
+    clr_27()
+    msn_27()
+    clr_19()
+    clr_18()
+    clr_26()
+    clr_34()
+    clr_35()
+    clr_36()
+    clr_28()
+    dec_rem8()
+    move(South)
+    dig()
+    clue_19()
+    move(West)
+    dig()
+    clue_18()
+    move(North)
+    dig()
+    clue_26()
+    move(North)
+    dig()
+    clue_34()
+    move(East)
+    dig()
+    clue_35()
+    move(East)
+    dig()
+    clue_36()
+    move(South)
+    dig()
+    clue_28()
+    move(South)
+    step_20()
+def op_28():
+    dig()
+    ms_28()
+    clr_28()
+    msn_28()
+    clr_29()
+    clr_21()
+    clr_20()
+    clr_19()
+    clr_27()
+    clr_35()
+    clr_36()
+    dec_rem8()
+    move(East)
+    dig()
+    clue_29()
+    move(South)
+    dig()
+    clue_21()
+    move(West)
+    dig()
+    clue_20()
+    move(West)
+    dig()
+    clue_19()
+    move(North)
+    dig()
+    clue_27()
+    move(North)
+    dig()
+    clue_35()
+    move(East)
+    dig()
+    clue_36()
+    move(East)
+    step_37()
+def op_29():
+    dig()
+    ms_29()
+    clr_29()
+    msn_29()
+    clr_30()
+    clr_22()
+    clr_21()
+    clr_20()
+    clr_28()
+    clr_36()
+    clr_37()
+    dec_rem8()
+    move(East)
+    dig()
+    clue_30()
+    move(South)
+    dig()
+    clue_22()
+    move(West)
+    dig()
+    clue_21()
+    move(West)
+    dig()
+    clue_20()
+    move(North)
+    dig()
+    clue_28()
+    move(North)
+    dig()
+    clue_36()
+    move(East)
+    dig()
+    clue_37()
+    move(East)
+    step_38()
+def op_30():
+    dig()
+    ms_30()
+    clr_30()
+    msn_30()
+    clr_31()
+    clr_23()
+    clr_22()
+    clr_21()
+    clr_29()
+    clr_37()
+    clr_38()
+    dec_rem8()
+    move(East)
+    dig()
+    move(South)
+    dig()
+    clue_23()
+    move(West)
+    dig()
+    clue_22()
+    move(West)
+    dig()
+    clue_21()
+    move(North)
+    dig()
+    clue_29()
+    move(North)
+    dig()
+    clue_37()
+    move(East)
+    dig()
+    clue_38()
+    move(East)
+    step_39()
+def op_33():
+    dig()
+    ms_33()
+    clr_33()
+    msn_33()
+    clr_32()
+    clr_40()
+    clr_41()
+    clr_42()
+    clr_34()
+    clr_26()
+    clr_25()
+    dec_rem8()
+    move(West)
+    dig()
+    move(North)
+    dig()
+    clue_40()
+    move(East)
+    dig()
+    clue_41()
+    move(East)
+    dig()
+    clue_42()
+    move(South)
+    dig()
+    clue_34()
+    move(South)
+    dig()
+    clue_26()
+    move(West)
+    dig()
+    clue_25()
+    move(West)
+    step_24()
+def op_34():
+    dig()
+    ms_34()
+    clr_34()
+    msn_34()
+    clr_33()
+    clr_41()
+    clr_42()
+    clr_43()
+    clr_35()
+    clr_27()
+    clr_26()
+    dec_rem8()
+    move(West)
+    dig()
+    clue_33()
+    move(North)
+    dig()
+    clue_41()
+    move(East)
+    dig()
+    clue_42()
+    move(East)
+    dig()
+    clue_43()
+    move(South)
+    dig()
+    clue_35()
+    move(South)
+    dig()
+    clue_27()
+    move(West)
+    dig()
+    clue_26()
+    move(West)
+    step_25()
+def op_35():
+    dig()
+    ms_35()
+    clr_35()
+    msn_35()
+    clr_34()
+    clr_42()
+    clr_43()
+    clr_44()
+    clr_36()
+    clr_28()
+    clr_27()
+    dec_rem8()
+    move(West)
+    dig()
+    clue_34()
+    move(North)
+    dig()
+    clue_42()
+    move(East)
+    dig()
+    clue_43()
+    move(East)
+    dig()
+    clue_44()
+    move(South)
+    dig()
+    clue_36()
+    move(South)
+    dig()
+    clue_28()
+    move(West)
+    dig()
+    clue_27()
+    move(West)
+    step_26()
+def op_36():
+    dig()
+    ms_36()
+    clr_36()
+    msn_36()
+    clr_44()
+    clr_45()
+    clr_37()
+    clr_29()
+    clr_28()
+    clr_27()
+    clr_35()
+    dec_rem8()
+    move(North)
+    dig()
+    clue_44()
+    move(East)
+    dig()
+    clue_45()
+    move(South)
+    dig()
+    clue_37()
+    move(South)
+    dig()
+    clue_29()
+    move(West)
+    dig()
+    clue_28()
+    move(West)
+    dig()
+    clue_27()
+    move(North)
+    dig()
+    clue_35()
+    move(North)
+    step_43()
+def op_37():
+    dig()
+    ms_37()
+    clr_37()
+    msn_37()
+    clr_45()
+    clr_46()
+    clr_38()
+    clr_30()
+    clr_29()
+    clr_28()
+    clr_36()
+    dec_rem8()
+    move(North)
+    dig()
+    clue_45()
+    move(East)
+    dig()
+    clue_46()
+    move(South)
+    dig()
+    clue_38()
+    move(South)
+    dig()
+    clue_30()
+    move(West)
+    dig()
+    clue_29()
+    move(West)
+    dig()
+    clue_28()
+    move(North)
+    dig()
+    clue_36()
+    move(North)
+    step_44()
+def op_38():
+    dig()
+    ms_38()
+    clr_38()
+    msn_38()
+    clr_46()
+    clr_47()
+    clr_39()
+    clr_31()
+    clr_30()
+    clr_29()
+    clr_37()
+    dec_rem8()
+    move(North)
+    dig()
+    clue_46()
+    move(East)
+    dig()
+    clue_47()
+    move(South)
+    dig()
+    move(South)
+    dig()
+    clue_31()
+    move(West)
+    dig()
+    clue_30()
+    move(West)
+    dig()
+    clue_29()
+    move(North)
+    dig()
+    clue_37()
+    move(North)
+    step_45()
+def op_41():
+    dig()
+    ms_41()
+    clr_41()
+    msn_41()
+    clr_40()
+    clr_48()
+    clr_49()
+    clr_50()
+    clr_42()
+    clr_34()
+    clr_33()
+    dec_rem8()
+    move(West)
+    dig()
+    move(North)
+    dig()
+    clue_48()
+    move(East)
+    dig()
+    clue_49()
+    move(East)
+    dig()
+    clue_50()
+    move(South)
+    dig()
+    clue_42()
+    move(South)
+    dig()
+    clue_34()
+    move(West)
+    dig()
+    clue_33()
+    move(West)
+    step_32()
+def op_42():
+    dig()
+    ms_42()
+    clr_42()
+    msn_42()
+    clr_41()
+    clr_49()
+    clr_50()
+    clr_51()
+    clr_43()
+    clr_35()
+    clr_34()
+    dec_rem8()
+    move(West)
+    dig()
+    clue_41()
+    move(North)
+    dig()
+    clue_49()
+    move(East)
+    dig()
+    clue_50()
+    move(East)
+    dig()
+    clue_51()
+    move(South)
+    dig()
+    clue_43()
+    move(South)
+    dig()
+    clue_35()
+    move(West)
+    dig()
+    clue_34()
+    move(West)
+    step_33()
+def op_43():
+    dig()
+    ms_43()
+    clr_43()
+    msn_43()
+    clr_42()
+    clr_50()
+    clr_51()
+    clr_52()
+    clr_44()
+    clr_36()
+    clr_35()
+    dec_rem8()
+    move(West)
+    dig()
+    clue_42()
+    move(North)
+    dig()
+    clue_50()
+    move(East)
+    dig()
+    clue_51()
+    move(East)
+    dig()
+    clue_52()
+    move(South)
+    dig()
+    clue_44()
+    move(South)
+    dig()
+    clue_36()
+    move(West)
+    dig()
+    clue_35()
+    move(West)
+    step_34()
+def op_44():
+    dig()
+    ms_44()
+    clr_44()
+    msn_44()
+    clr_52()
+    clr_53()
+    clr_45()
+    clr_37()
+    clr_36()
+    clr_35()
+    clr_43()
+    dec_rem8()
+    move(North)
+    dig()
+    clue_52()
+    move(East)
+    dig()
+    clue_53()
+    move(South)
+    dig()
+    clue_45()
+    move(South)
+    dig()
+    clue_37()
+    move(West)
+    dig()
+    clue_36()
+    move(West)
+    dig()
+    clue_35()
+    move(North)
+    dig()
+    clue_43()
+    move(North)
+    step_51()
+def op_45():
+    dig()
+    ms_45()
+    clr_45()
+    msn_45()
+    clr_53()
+    clr_54()
+    clr_46()
+    clr_38()
+    clr_37()
+    clr_36()
+    clr_44()
+    dec_rem8()
+    move(North)
+    dig()
+    clue_53()
+    move(East)
+    dig()
+    clue_54()
+    move(South)
+    dig()
+    clue_46()
+    move(South)
+    dig()
+    clue_38()
+    move(West)
+    dig()
+    clue_37()
+    move(West)
+    dig()
+    clue_36()
+    move(North)
+    dig()
+    clue_44()
+    move(North)
+    step_52()
+def op_46():
+    dig()
+    ms_46()
+    clr_46()
+    msn_46()
+    clr_54()
+    clr_55()
+    clr_47()
+    clr_39()
+    clr_38()
+    clr_37()
+    clr_45()
+    dec_rem8()
+    move(North)
+    dig()
+    clue_54()
+    move(East)
+    dig()
+    clue_55()
+    move(South)
+    dig()
+    move(South)
+    dig()
+    clue_39()
+    move(West)
+    dig()
+    clue_38()
+    move(West)
+    dig()
+    clue_37()
+    move(North)
+    dig()
+    clue_45()
+    move(North)
+    step_53()
+def op_49():
+    dig()
+    ms_49()
+    clr_49()
+    msn_49()
+    clr_48()
+    clr_56()
+    clr_57()
+    clr_58()
+    clr_50()
+    clr_42()
+    clr_41()
+    dec_rem8()
+    move(West)
+    dig()
+    move(North)
+    dig()
+    move(East)
+    dig()
+    move(East)
+    dig()
+    clue_58()
+    move(South)
+    dig()
+    clue_50()
+    move(South)
+    dig()
+    clue_42()
+    move(West)
+    dig()
+    clue_41()
+    move(West)
+    step_40()
+def op_50():
+    dig()
+    ms_50()
+    clr_50()
+    msn_50()
+    clr_49()
+    clr_57()
+    clr_58()
+    clr_59()
+    clr_51()
+    clr_43()
+    clr_42()
+    dec_rem8()
+    move(West)
+    dig()
+    clue_49()
+    move(North)
+    dig()
+    clue_57()
+    move(East)
+    dig()
+    move(East)
+    dig()
+    clue_59()
+    move(South)
+    dig()
+    clue_51()
+    move(South)
+    dig()
+    clue_43()
+    move(West)
+    dig()
+    clue_42()
+    move(West)
+    step_41()
+def op_51():
+    dig()
+    ms_51()
+    clr_51()
+    msn_51()
+    clr_50()
+    clr_58()
+    clr_59()
+    clr_60()
+    clr_52()
+    clr_44()
+    clr_43()
+    dec_rem8()
+    move(West)
+    dig()
+    clue_50()
+    move(North)
+    dig()
+    clue_58()
+    move(East)
+    dig()
+    move(East)
+    dig()
+    clue_60()
+    move(South)
+    dig()
+    clue_52()
+    move(South)
+    dig()
+    clue_44()
+    move(West)
+    dig()
+    clue_43()
+    move(West)
+    step_42()
+def op_52():
+    dig()
+    ms_52()
+    clr_52()
+    msn_52()
+    clr_60()
+    clr_61()
+    clr_53()
+    clr_45()
+    clr_44()
+    clr_43()
+    clr_51()
+    dec_rem8()
+    move(North)
+    dig()
+    move(East)
+    dig()
+    clue_61()
+    move(South)
+    dig()
+    clue_53()
+    move(South)
+    dig()
+    clue_45()
+    move(West)
+    dig()
+    clue_44()
+    move(West)
+    dig()
+    clue_43()
+    move(North)
+    dig()
+    clue_51()
+    move(North)
+    step_59()
+def op_53():
+    dig()
+    ms_53()
+    clr_53()
+    msn_53()
+    clr_61()
+    clr_62()
+    clr_54()
+    clr_46()
+    clr_45()
+    clr_44()
+    clr_52()
+    dec_rem8()
+    move(North)
+    dig()
+    move(East)
+    dig()
+    clue_62()
+    move(South)
+    dig()
+    clue_54()
+    move(South)
+    dig()
+    clue_46()
+    move(West)
+    dig()
+    clue_45()
+    move(West)
+    dig()
+    clue_44()
+    move(North)
+    dig()
+    clue_52()
+    move(North)
+    step_60()
+def op_54():
+    dig()
+    ms_54()
+    clr_54()
+    msn_54()
+    clr_62()
+    clr_63()
+    clr_55()
+    clr_47()
+    clr_46()
+    clr_45()
+    clr_53()
+    dec_rem8()
+    move(North)
+    dig()
+    move(East)
+    dig()
+    move(South)
+    dig()
+    move(South)
+    dig()
+    clue_47()
+    move(West)
+    dig()
+    clue_46()
+    move(West)
+    dig()
+    clue_45()
+    move(North)
+    dig()
+    clue_53()
+    move(North)
+    step_61()
+
 def step_0():
     global sf0
     global av0
@@ -21795,11 +24912,6 @@ def step_1():
     global rs0
     global is0
     global rem_safe
-    global ex0
-    global ex2
-    global ex8
-    global ex9
-    global ex10
     sf1 = 0
     av1 = 0
     rs0, is0 = rs0
@@ -21808,27 +24920,7 @@ def step_1():
     if not rem_safe:
         finish(1)
         return
-    ex0 = 1
-    ex2 = 1
-    ex9 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st0 + st2 + st8 + st9 + st10
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_1()
-                elif r == u:
-                    mmn_1()
-                else:
-                    set_clue_1(r, u - r)
-                    active.append(1)
-        else:
-            ex8 = 1
-            ex10 = 1
-            msn_1()
+    clue_1()
     bd = 9
     if sf0:
         bd = av8
@@ -21919,11 +25011,6 @@ def step_2():
     global rs0
     global is0
     global rem_safe
-    global ex1
-    global ex3
-    global ex9
-    global ex10
-    global ex11
     sf2 = 0
     av2 = 0
     rs0, is0 = rs0
@@ -21932,27 +25019,7 @@ def step_2():
     if not rem_safe:
         finish(2)
         return
-    ex1 = 1
-    ex3 = 1
-    ex10 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st1 + st3 + st9 + st10 + st11
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_2()
-                elif r == u:
-                    mmn_2()
-                else:
-                    set_clue_2(r, u - r)
-                    active.append(2)
-        else:
-            ex9 = 1
-            ex11 = 1
-            msn_2()
+    clue_2()
     bd = 9
     if sf1:
         bd = av0 + av9
@@ -22043,11 +25110,6 @@ def step_3():
     global rs0
     global is0
     global rem_safe
-    global ex2
-    global ex4
-    global ex10
-    global ex11
-    global ex12
     sf3 = 0
     av3 = 0
     rs0, is0 = rs0
@@ -22056,27 +25118,7 @@ def step_3():
     if not rem_safe:
         finish(3)
         return
-    ex2 = 1
-    ex4 = 1
-    ex11 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st2 + st4 + st10 + st11 + st12
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_3()
-                elif r == u:
-                    mmn_3()
-                else:
-                    set_clue_3(r, u - r)
-                    active.append(3)
-        else:
-            ex10 = 1
-            ex12 = 1
-            msn_3()
+    clue_3()
     bd = 9
     if sf2:
         bd = av1 + av10
@@ -22167,11 +25209,6 @@ def step_4():
     global rs0
     global is0
     global rem_safe
-    global ex3
-    global ex5
-    global ex11
-    global ex12
-    global ex13
     sf4 = 0
     av4 = 0
     rs0, is0 = rs0
@@ -22180,27 +25217,7 @@ def step_4():
     if not rem_safe:
         finish(4)
         return
-    ex5 = 1
-    ex3 = 1
-    ex12 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st3 + st5 + st11 + st12 + st13
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_4()
-                elif r == u:
-                    mmn_4()
-                else:
-                    set_clue_4(r, u - r)
-                    active.append(4)
-        else:
-            ex11 = 1
-            ex13 = 1
-            msn_4()
+    clue_4()
     bd = 9
     if sf5:
         bd = av6 + av13
@@ -22291,11 +25308,6 @@ def step_5():
     global rs0
     global is0
     global rem_safe
-    global ex4
-    global ex6
-    global ex12
-    global ex13
-    global ex14
     sf5 = 0
     av5 = 0
     rs0, is0 = rs0
@@ -22304,27 +25316,7 @@ def step_5():
     if not rem_safe:
         finish(5)
         return
-    ex6 = 1
-    ex13 = 1
-    ex4 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st4 + st6 + st12 + st13 + st14
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_5()
-                elif r == u:
-                    mmn_5()
-                else:
-                    set_clue_5(r, u - r)
-                    active.append(5)
-        else:
-            ex12 = 1
-            ex14 = 1
-            msn_5()
+    clue_5()
     bd = 9
     if sf6:
         bd = av7 + av14
@@ -22415,11 +25407,6 @@ def step_6():
     global rs0
     global is0
     global rem_safe
-    global ex5
-    global ex7
-    global ex13
-    global ex14
-    global ex15
     sf6 = 0
     av6 = 0
     rs0, is0 = rs0
@@ -22428,27 +25415,7 @@ def step_6():
     if not rem_safe:
         finish(6)
         return
-    ex7 = 1
-    ex14 = 1
-    ex5 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st5 + st7 + st13 + st14 + st15
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_6()
-                elif r == u:
-                    mmn_6()
-                else:
-                    set_clue_6(r, u - r)
-                    active.append(6)
-        else:
-            ex13 = 1
-            ex15 = 1
-            msn_6()
+    clue_6()
     bd = 9
     if sf7:
         bd = av15
@@ -22656,11 +25623,6 @@ def step_8():
     global rs1
     global is1
     global rem_safe
-    global ex0
-    global ex1
-    global ex9
-    global ex16
-    global ex17
     sf8 = 0
     av8 = 0
     rs1, is1 = rs1
@@ -22669,27 +25631,7 @@ def step_8():
     if not rem_safe:
         finish(8)
         return
-    ex0 = 1
-    ex9 = 1
-    ex16 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st0 + st1 + st9 + st16 + st17
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_8()
-                elif r == u:
-                    mmn_8()
-                else:
-                    set_clue_8(r, u - r)
-                    active.append(8)
-        else:
-            ex1 = 1
-            ex17 = 1
-            msn_8()
+    clue_8()
     bd = 9
     if sf0:
         bd = av1
@@ -22780,14 +25722,6 @@ def step_9():
     global rs1
     global is1
     global rem_safe
-    global ex0
-    global ex1
-    global ex2
-    global ex8
-    global ex10
-    global ex16
-    global ex17
-    global ex18
     sf9 = 0
     av9 = 0
     rs1, is1 = rs1
@@ -22796,30 +25730,7 @@ def step_9():
     if not rem_safe:
         finish(9)
         return
-    ex1 = 1
-    ex8 = 1
-    ex10 = 1
-    ex17 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st0 + st1 + st2 + st8 + st10 + st16 + st17 + st18
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_9()
-                elif r == u:
-                    mmn_9()
-                else:
-                    set_clue_9(r, u - r)
-                    active.append(9)
-        else:
-            ex0 = 1
-            ex2 = 1
-            ex16 = 1
-            ex18 = 1
-            msn_9()
+    clue_9()
     bd = 9
     if sf1:
         bd = av0 + av2
@@ -22909,14 +25820,6 @@ def step_10():
     global rs1
     global is1
     global rem_safe
-    global ex1
-    global ex2
-    global ex3
-    global ex9
-    global ex11
-    global ex17
-    global ex18
-    global ex19
     sf10 = 0
     av10 = 0
     rs1, is1 = rs1
@@ -22925,30 +25828,7 @@ def step_10():
     if not rem_safe:
         finish(10)
         return
-    ex2 = 1
-    ex9 = 1
-    ex11 = 1
-    ex18 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st1 + st2 + st3 + st9 + st11 + st17 + st18 + st19
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_10()
-                elif r == u:
-                    mmn_10()
-                else:
-                    set_clue_10(r, u - r)
-                    active.append(10)
-        else:
-            ex1 = 1
-            ex3 = 1
-            ex17 = 1
-            ex19 = 1
-            msn_10()
+    clue_10()
     bd = 9
     if sf2:
         bd = av1 + av3
@@ -23038,14 +25918,6 @@ def step_11():
     global rs1
     global is1
     global rem_safe
-    global ex2
-    global ex3
-    global ex4
-    global ex10
-    global ex12
-    global ex18
-    global ex19
-    global ex20
     sf11 = 0
     av11 = 0
     rs1, is1 = rs1
@@ -23054,30 +25926,7 @@ def step_11():
     if not rem_safe:
         finish(11)
         return
-    ex3 = 1
-    ex10 = 1
-    ex12 = 1
-    ex19 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st2 + st3 + st4 + st10 + st12 + st18 + st19 + st20
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_11()
-                elif r == u:
-                    mmn_11()
-                else:
-                    set_clue_11(r, u - r)
-                    active.append(11)
-        else:
-            ex2 = 1
-            ex4 = 1
-            ex18 = 1
-            ex20 = 1
-            msn_11()
+    clue_11()
     bd = 9
     if sf3:
         bd = av2 + av4
@@ -23167,14 +26016,6 @@ def step_12():
     global rs1
     global is1
     global rem_safe
-    global ex3
-    global ex4
-    global ex5
-    global ex11
-    global ex13
-    global ex19
-    global ex20
-    global ex21
     sf12 = 0
     av12 = 0
     rs1, is1 = rs1
@@ -23183,30 +26024,7 @@ def step_12():
     if not rem_safe:
         finish(12)
         return
-    ex13 = 1
-    ex4 = 1
-    ex11 = 1
-    ex20 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st3 + st4 + st5 + st11 + st13 + st19 + st20 + st21
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_12()
-                elif r == u:
-                    mmn_12()
-                else:
-                    set_clue_12(r, u - r)
-                    active.append(12)
-        else:
-            ex3 = 1
-            ex5 = 1
-            ex19 = 1
-            ex21 = 1
-            msn_12()
+    clue_12()
     bd = 9
     if sf13:
         bd = av14 + av5 + av21
@@ -23296,14 +26114,6 @@ def step_13():
     global rs1
     global is1
     global rem_safe
-    global ex4
-    global ex5
-    global ex6
-    global ex12
-    global ex14
-    global ex20
-    global ex21
-    global ex22
     sf13 = 0
     av13 = 0
     rs1, is1 = rs1
@@ -23312,30 +26122,7 @@ def step_13():
     if not rem_safe:
         finish(13)
         return
-    ex14 = 1
-    ex5 = 1
-    ex21 = 1
-    ex12 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st4 + st5 + st6 + st12 + st14 + st20 + st21 + st22
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_13()
-                elif r == u:
-                    mmn_13()
-                else:
-                    set_clue_13(r, u - r)
-                    active.append(13)
-        else:
-            ex4 = 1
-            ex6 = 1
-            ex20 = 1
-            ex22 = 1
-            msn_13()
+    clue_13()
     bd = 9
     if sf14:
         bd = av15 + av6 + av22
@@ -23425,14 +26212,6 @@ def step_14():
     global rs1
     global is1
     global rem_safe
-    global ex5
-    global ex6
-    global ex7
-    global ex13
-    global ex15
-    global ex21
-    global ex22
-    global ex23
     sf14 = 0
     av14 = 0
     rs1, is1 = rs1
@@ -23441,30 +26220,7 @@ def step_14():
     if not rem_safe:
         finish(14)
         return
-    ex15 = 1
-    ex6 = 1
-    ex22 = 1
-    ex13 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st5 + st6 + st7 + st13 + st15 + st21 + st22 + st23
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_14()
-                elif r == u:
-                    mmn_14()
-                else:
-                    set_clue_14(r, u - r)
-                    active.append(14)
-        else:
-            ex5 = 1
-            ex7 = 1
-            ex21 = 1
-            ex23 = 1
-            msn_14()
+    clue_14()
     bd = 9
     if sf15:
         bd = av7 + av23
@@ -23554,11 +26310,6 @@ def step_15():
     global rs1
     global is1
     global rem_safe
-    global ex6
-    global ex7
-    global ex14
-    global ex22
-    global ex23
     sf15 = 0
     av15 = 0
     rs1, is1 = rs1
@@ -23567,27 +26318,7 @@ def step_15():
     if not rem_safe:
         finish(15)
         return
-    ex7 = 1
-    ex23 = 1
-    ex14 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st6 + st7 + st14 + st22 + st23
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_15()
-                elif r == u:
-                    mmn_15()
-                else:
-                    set_clue_15(r, u - r)
-                    active.append(15)
-        else:
-            ex6 = 1
-            ex22 = 1
-            msn_15()
+    clue_15()
     bd = 9
     if sf7:
         bd = av6
@@ -23678,11 +26409,6 @@ def step_16():
     global rs2
     global is2
     global rem_safe
-    global ex8
-    global ex9
-    global ex17
-    global ex24
-    global ex25
     sf16 = 0
     av16 = 0
     rs2, is2 = rs2
@@ -23691,27 +26417,7 @@ def step_16():
     if not rem_safe:
         finish(16)
         return
-    ex8 = 1
-    ex17 = 1
-    ex24 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st8 + st9 + st17 + st24 + st25
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_16()
-                elif r == u:
-                    mmn_16()
-                else:
-                    set_clue_16(r, u - r)
-                    active.append(16)
-        else:
-            ex9 = 1
-            ex25 = 1
-            msn_16()
+    clue_16()
     bd = 9
     if sf8:
         bd = av0 + av9
@@ -23802,14 +26508,6 @@ def step_17():
     global rs2
     global is2
     global rem_safe
-    global ex8
-    global ex9
-    global ex10
-    global ex16
-    global ex18
-    global ex24
-    global ex25
-    global ex26
     sf17 = 0
     av17 = 0
     rs2, is2 = rs2
@@ -23818,30 +26516,7 @@ def step_17():
     if not rem_safe:
         finish(17)
         return
-    ex9 = 1
-    ex16 = 1
-    ex18 = 1
-    ex25 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st8 + st9 + st10 + st16 + st18 + st24 + st25 + st26
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_17()
-                elif r == u:
-                    mmn_17()
-                else:
-                    set_clue_17(r, u - r)
-                    active.append(17)
-        else:
-            ex8 = 1
-            ex10 = 1
-            ex24 = 1
-            ex26 = 1
-            msn_17()
+    clue_17()
     bd = 9
     if sf9:
         bd = av1 + av8 + av10
@@ -23931,14 +26606,6 @@ def step_18():
     global rs2
     global is2
     global rem_safe
-    global ex9
-    global ex10
-    global ex11
-    global ex17
-    global ex19
-    global ex25
-    global ex26
-    global ex27
     sf18 = 0
     av18 = 0
     rs2, is2 = rs2
@@ -23947,30 +26614,7 @@ def step_18():
     if not rem_safe:
         finish(18)
         return
-    ex10 = 1
-    ex17 = 1
-    ex19 = 1
-    ex26 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st9 + st10 + st11 + st17 + st19 + st25 + st26 + st27
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_18()
-                elif r == u:
-                    mmn_18()
-                else:
-                    set_clue_18(r, u - r)
-                    active.append(18)
-        else:
-            ex9 = 1
-            ex11 = 1
-            ex25 = 1
-            ex27 = 1
-            msn_18()
+    clue_18()
     bd = 9
     if sf10:
         bd = av2 + av9 + av11
@@ -24060,14 +26704,6 @@ def step_19():
     global rs2
     global is2
     global rem_safe
-    global ex10
-    global ex11
-    global ex12
-    global ex18
-    global ex20
-    global ex26
-    global ex27
-    global ex28
     sf19 = 0
     av19 = 0
     rs2, is2 = rs2
@@ -24076,30 +26712,7 @@ def step_19():
     if not rem_safe:
         finish(19)
         return
-    ex11 = 1
-    ex18 = 1
-    ex20 = 1
-    ex27 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st10 + st11 + st12 + st18 + st20 + st26 + st27 + st28
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_19()
-                elif r == u:
-                    mmn_19()
-                else:
-                    set_clue_19(r, u - r)
-                    active.append(19)
-        else:
-            ex10 = 1
-            ex12 = 1
-            ex26 = 1
-            ex28 = 1
-            msn_19()
+    clue_19()
     bd = 9
     if sf11:
         bd = av3 + av10 + av12
@@ -24189,14 +26802,6 @@ def step_20():
     global rs2
     global is2
     global rem_safe
-    global ex11
-    global ex12
-    global ex13
-    global ex19
-    global ex21
-    global ex27
-    global ex28
-    global ex29
     sf20 = 0
     av20 = 0
     rs2, is2 = rs2
@@ -24205,30 +26810,7 @@ def step_20():
     if not rem_safe:
         finish(20)
         return
-    ex21 = 1
-    ex12 = 1
-    ex19 = 1
-    ex28 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st11 + st12 + st13 + st19 + st21 + st27 + st28 + st29
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_20()
-                elif r == u:
-                    mmn_20()
-                else:
-                    set_clue_20(r, u - r)
-                    active.append(20)
-        else:
-            ex11 = 1
-            ex13 = 1
-            ex27 = 1
-            ex29 = 1
-            msn_20()
+    clue_20()
     bd = 9
     if sf21:
         bd = av22 + av13 + av29
@@ -24318,14 +26900,6 @@ def step_21():
     global rs2
     global is2
     global rem_safe
-    global ex12
-    global ex13
-    global ex14
-    global ex20
-    global ex22
-    global ex28
-    global ex29
-    global ex30
     sf21 = 0
     av21 = 0
     rs2, is2 = rs2
@@ -24334,30 +26908,7 @@ def step_21():
     if not rem_safe:
         finish(21)
         return
-    ex22 = 1
-    ex13 = 1
-    ex29 = 1
-    ex20 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st12 + st13 + st14 + st20 + st22 + st28 + st29 + st30
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_21()
-                elif r == u:
-                    mmn_21()
-                else:
-                    set_clue_21(r, u - r)
-                    active.append(21)
-        else:
-            ex12 = 1
-            ex14 = 1
-            ex28 = 1
-            ex30 = 1
-            msn_21()
+    clue_21()
     bd = 9
     if sf22:
         bd = av23 + av14 + av30
@@ -24447,14 +26998,6 @@ def step_22():
     global rs2
     global is2
     global rem_safe
-    global ex13
-    global ex14
-    global ex15
-    global ex21
-    global ex23
-    global ex29
-    global ex30
-    global ex31
     sf22 = 0
     av22 = 0
     rs2, is2 = rs2
@@ -24463,30 +27006,7 @@ def step_22():
     if not rem_safe:
         finish(22)
         return
-    ex23 = 1
-    ex14 = 1
-    ex30 = 1
-    ex21 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st13 + st14 + st15 + st21 + st23 + st29 + st30 + st31
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_22()
-                elif r == u:
-                    mmn_22()
-                else:
-                    set_clue_22(r, u - r)
-                    active.append(22)
-        else:
-            ex13 = 1
-            ex15 = 1
-            ex29 = 1
-            ex31 = 1
-            msn_22()
+    clue_22()
     bd = 9
     if sf23:
         bd = av15 + av31
@@ -24576,11 +27096,6 @@ def step_23():
     global rs2
     global is2
     global rem_safe
-    global ex14
-    global ex15
-    global ex22
-    global ex30
-    global ex31
     sf23 = 0
     av23 = 0
     rs2, is2 = rs2
@@ -24589,27 +27104,7 @@ def step_23():
     if not rem_safe:
         finish(23)
         return
-    ex15 = 1
-    ex31 = 1
-    ex22 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st14 + st15 + st22 + st30 + st31
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_23()
-                elif r == u:
-                    mmn_23()
-                else:
-                    set_clue_23(r, u - r)
-                    active.append(23)
-        else:
-            ex14 = 1
-            ex30 = 1
-            msn_23()
+    clue_23()
     bd = 9
     if sf15:
         bd = av7 + av14
@@ -24700,11 +27195,6 @@ def step_24():
     global rs3
     global is3
     global rem_safe
-    global ex16
-    global ex17
-    global ex25
-    global ex32
-    global ex33
     sf24 = 0
     av24 = 0
     rs3, is3 = rs3
@@ -24713,27 +27203,7 @@ def step_24():
     if not rem_safe:
         finish(24)
         return
-    ex16 = 1
-    ex32 = 1
-    ex25 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st16 + st17 + st25 + st32 + st33
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_24()
-                elif r == u:
-                    mmn_24()
-                else:
-                    set_clue_24(r, u - r)
-                    active.append(24)
-        else:
-            ex17 = 1
-            ex33 = 1
-            msn_24()
+    clue_24()
     bd = 9
     if sf16:
         bd = av8 + av17
@@ -24824,14 +27294,6 @@ def step_25():
     global rs3
     global is3
     global rem_safe
-    global ex16
-    global ex17
-    global ex18
-    global ex24
-    global ex26
-    global ex32
-    global ex33
-    global ex34
     sf25 = 0
     av25 = 0
     rs3, is3 = rs3
@@ -24840,30 +27302,7 @@ def step_25():
     if not rem_safe:
         finish(25)
         return
-    ex17 = 1
-    ex24 = 1
-    ex33 = 1
-    ex26 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st16 + st17 + st18 + st24 + st26 + st32 + st33 + st34
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_25()
-                elif r == u:
-                    mmn_25()
-                else:
-                    set_clue_25(r, u - r)
-                    active.append(25)
-        else:
-            ex16 = 1
-            ex18 = 1
-            ex32 = 1
-            ex34 = 1
-            msn_25()
+    clue_25()
     bd = 9
     if sf17:
         bd = av9 + av16 + av18
@@ -24953,14 +27392,6 @@ def step_26():
     global rs3
     global is3
     global rem_safe
-    global ex17
-    global ex18
-    global ex19
-    global ex25
-    global ex27
-    global ex33
-    global ex34
-    global ex35
     sf26 = 0
     av26 = 0
     rs3, is3 = rs3
@@ -24969,30 +27400,7 @@ def step_26():
     if not rem_safe:
         finish(26)
         return
-    ex18 = 1
-    ex25 = 1
-    ex34 = 1
-    ex27 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st17 + st18 + st19 + st25 + st27 + st33 + st34 + st35
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_26()
-                elif r == u:
-                    mmn_26()
-                else:
-                    set_clue_26(r, u - r)
-                    active.append(26)
-        else:
-            ex17 = 1
-            ex19 = 1
-            ex33 = 1
-            ex35 = 1
-            msn_26()
+    clue_26()
     bd = 9
     if sf18:
         bd = av10 + av17 + av19
@@ -25082,14 +27490,6 @@ def step_27():
     global rs3
     global is3
     global rem_safe
-    global ex18
-    global ex19
-    global ex20
-    global ex26
-    global ex28
-    global ex34
-    global ex35
-    global ex36
     sf27 = 0
     av27 = 0
     rs3, is3 = rs3
@@ -25098,30 +27498,7 @@ def step_27():
     if not rem_safe:
         finish(27)
         return
-    ex19 = 1
-    ex26 = 1
-    ex35 = 1
-    ex28 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st18 + st19 + st20 + st26 + st28 + st34 + st35 + st36
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_27()
-                elif r == u:
-                    mmn_27()
-                else:
-                    set_clue_27(r, u - r)
-                    active.append(27)
-        else:
-            ex18 = 1
-            ex20 = 1
-            ex34 = 1
-            ex36 = 1
-            msn_27()
+    clue_27()
     bd = 9
     if sf19:
         bd = av11 + av18 + av20
@@ -25211,14 +27588,6 @@ def step_28():
     global rs3
     global is3
     global rem_safe
-    global ex19
-    global ex20
-    global ex21
-    global ex27
-    global ex29
-    global ex35
-    global ex36
-    global ex37
     sf28 = 0
     av28 = 0
     rs3, is3 = rs3
@@ -25227,30 +27596,7 @@ def step_28():
     if not rem_safe:
         finish(28)
         return
-    ex29 = 1
-    ex20 = 1
-    ex36 = 1
-    ex27 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st19 + st20 + st21 + st27 + st29 + st35 + st36 + st37
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_28()
-                elif r == u:
-                    mmn_28()
-                else:
-                    set_clue_28(r, u - r)
-                    active.append(28)
-        else:
-            ex19 = 1
-            ex21 = 1
-            ex35 = 1
-            ex37 = 1
-            msn_28()
+    clue_28()
     bd = 9
     if sf29:
         bd = av30 + av21 + av37
@@ -25340,14 +27686,6 @@ def step_29():
     global rs3
     global is3
     global rem_safe
-    global ex20
-    global ex21
-    global ex22
-    global ex28
-    global ex30
-    global ex36
-    global ex37
-    global ex38
     sf29 = 0
     av29 = 0
     rs3, is3 = rs3
@@ -25356,30 +27694,7 @@ def step_29():
     if not rem_safe:
         finish(29)
         return
-    ex30 = 1
-    ex21 = 1
-    ex37 = 1
-    ex28 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st20 + st21 + st22 + st28 + st30 + st36 + st37 + st38
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_29()
-                elif r == u:
-                    mmn_29()
-                else:
-                    set_clue_29(r, u - r)
-                    active.append(29)
-        else:
-            ex20 = 1
-            ex22 = 1
-            ex36 = 1
-            ex38 = 1
-            msn_29()
+    clue_29()
     bd = 9
     if sf30:
         bd = av31 + av22 + av38
@@ -25469,14 +27784,6 @@ def step_30():
     global rs3
     global is3
     global rem_safe
-    global ex21
-    global ex22
-    global ex23
-    global ex29
-    global ex31
-    global ex37
-    global ex38
-    global ex39
     sf30 = 0
     av30 = 0
     rs3, is3 = rs3
@@ -25485,30 +27792,7 @@ def step_30():
     if not rem_safe:
         finish(30)
         return
-    ex31 = 1
-    ex22 = 1
-    ex38 = 1
-    ex29 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st21 + st22 + st23 + st29 + st31 + st37 + st38 + st39
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_30()
-                elif r == u:
-                    mmn_30()
-                else:
-                    set_clue_30(r, u - r)
-                    active.append(30)
-        else:
-            ex21 = 1
-            ex23 = 1
-            ex37 = 1
-            ex39 = 1
-            msn_30()
+    clue_30()
     bd = 9
     if sf31:
         bd = av23 + av39
@@ -25598,11 +27882,6 @@ def step_31():
     global rs3
     global is3
     global rem_safe
-    global ex22
-    global ex23
-    global ex30
-    global ex38
-    global ex39
     sf31 = 0
     av31 = 0
     rs3, is3 = rs3
@@ -25611,27 +27890,7 @@ def step_31():
     if not rem_safe:
         finish(31)
         return
-    ex23 = 1
-    ex39 = 1
-    ex30 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st22 + st23 + st30 + st38 + st39
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_31()
-                elif r == u:
-                    mmn_31()
-                else:
-                    set_clue_31(r, u - r)
-                    active.append(31)
-        else:
-            ex22 = 1
-            ex38 = 1
-            msn_31()
+    clue_31()
     bd = 9
     if sf23:
         bd = av15 + av22
@@ -25722,11 +27981,6 @@ def step_32():
     global rs4
     global is4
     global rem_safe
-    global ex24
-    global ex25
-    global ex33
-    global ex40
-    global ex41
     sf32 = 0
     av32 = 0
     rs4, is4 = rs4
@@ -25735,27 +27989,7 @@ def step_32():
     if not rem_safe:
         finish(32)
         return
-    ex40 = 1
-    ex24 = 1
-    ex33 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st24 + st25 + st33 + st40 + st41
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_32()
-                elif r == u:
-                    mmn_32()
-                else:
-                    set_clue_32(r, u - r)
-                    active.append(32)
-        else:
-            ex25 = 1
-            ex41 = 1
-            msn_32()
+    clue_32()
     bd = 9
     if sf40:
         bd = av48 + av41
@@ -25846,14 +28080,6 @@ def step_33():
     global rs4
     global is4
     global rem_safe
-    global ex24
-    global ex25
-    global ex26
-    global ex32
-    global ex34
-    global ex40
-    global ex41
-    global ex42
     sf33 = 0
     av33 = 0
     rs4, is4 = rs4
@@ -25862,30 +28088,7 @@ def step_33():
     if not rem_safe:
         finish(33)
         return
-    ex32 = 1
-    ex41 = 1
-    ex25 = 1
-    ex34 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st24 + st25 + st26 + st32 + st34 + st40 + st41 + st42
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_33()
-                elif r == u:
-                    mmn_33()
-                else:
-                    set_clue_33(r, u - r)
-                    active.append(33)
-        else:
-            ex24 = 1
-            ex26 = 1
-            ex40 = 1
-            ex42 = 1
-            msn_33()
+    clue_33()
     bd = 9
     if sf32:
         bd = av40 + av24
@@ -25975,14 +28178,6 @@ def step_34():
     global rs4
     global is4
     global rem_safe
-    global ex25
-    global ex26
-    global ex27
-    global ex33
-    global ex35
-    global ex41
-    global ex42
-    global ex43
     sf34 = 0
     av34 = 0
     rs4, is4 = rs4
@@ -25991,30 +28186,7 @@ def step_34():
     if not rem_safe:
         finish(34)
         return
-    ex33 = 1
-    ex42 = 1
-    ex26 = 1
-    ex35 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st25 + st26 + st27 + st33 + st35 + st41 + st42 + st43
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_34()
-                elif r == u:
-                    mmn_34()
-                else:
-                    set_clue_34(r, u - r)
-                    active.append(34)
-        else:
-            ex25 = 1
-            ex27 = 1
-            ex41 = 1
-            ex43 = 1
-            msn_34()
+    clue_34()
     bd = 9
     if sf33:
         bd = av32 + av41 + av25
@@ -26104,14 +28276,6 @@ def step_35():
     global rs4
     global is4
     global rem_safe
-    global ex26
-    global ex27
-    global ex28
-    global ex34
-    global ex36
-    global ex42
-    global ex43
-    global ex44
     sf35 = 0
     av35 = 0
     rs4, is4 = rs4
@@ -26120,30 +28284,7 @@ def step_35():
     if not rem_safe:
         finish(35)
         return
-    ex34 = 1
-    ex43 = 1
-    ex36 = 1
-    ex27 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st26 + st27 + st28 + st34 + st36 + st42 + st43 + st44
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_35()
-                elif r == u:
-                    mmn_35()
-                else:
-                    set_clue_35(r, u - r)
-                    active.append(35)
-        else:
-            ex26 = 1
-            ex28 = 1
-            ex42 = 1
-            ex44 = 1
-            msn_35()
+    clue_35()
     bd = 9
     if sf34:
         bd = av33 + av42 + av26
@@ -26233,14 +28374,6 @@ def step_36():
     global rs4
     global is4
     global rem_safe
-    global ex27
-    global ex28
-    global ex29
-    global ex35
-    global ex37
-    global ex43
-    global ex44
-    global ex45
     sf36 = 0
     av36 = 0
     rs4, is4 = rs4
@@ -26249,30 +28382,7 @@ def step_36():
     if not rem_safe:
         finish(36)
         return
-    ex44 = 1
-    ex37 = 1
-    ex35 = 1
-    ex28 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st27 + st28 + st29 + st35 + st37 + st43 + st44 + st45
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_36()
-                elif r == u:
-                    mmn_36()
-                else:
-                    set_clue_36(r, u - r)
-                    active.append(36)
-        else:
-            ex27 = 1
-            ex29 = 1
-            ex43 = 1
-            ex45 = 1
-            msn_36()
+    clue_36()
     bd = 9
     if sf44:
         bd = av52 + av45 + av43
@@ -26362,14 +28472,6 @@ def step_37():
     global rs4
     global is4
     global rem_safe
-    global ex28
-    global ex29
-    global ex30
-    global ex36
-    global ex38
-    global ex44
-    global ex45
-    global ex46
     sf37 = 0
     av37 = 0
     rs4, is4 = rs4
@@ -26378,30 +28480,7 @@ def step_37():
     if not rem_safe:
         finish(37)
         return
-    ex45 = 1
-    ex38 = 1
-    ex29 = 1
-    ex36 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st28 + st29 + st30 + st36 + st38 + st44 + st45 + st46
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_37()
-                elif r == u:
-                    mmn_37()
-                else:
-                    set_clue_37(r, u - r)
-                    active.append(37)
-        else:
-            ex28 = 1
-            ex30 = 1
-            ex44 = 1
-            ex46 = 1
-            msn_37()
+    clue_37()
     bd = 9
     if sf45:
         bd = av53 + av46 + av44
@@ -26491,14 +28570,6 @@ def step_38():
     global rs4
     global is4
     global rem_safe
-    global ex29
-    global ex30
-    global ex31
-    global ex37
-    global ex39
-    global ex45
-    global ex46
-    global ex47
     sf38 = 0
     av38 = 0
     rs4, is4 = rs4
@@ -26507,30 +28578,7 @@ def step_38():
     if not rem_safe:
         finish(38)
         return
-    ex46 = 1
-    ex39 = 1
-    ex30 = 1
-    ex37 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st29 + st30 + st31 + st37 + st39 + st45 + st46 + st47
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_38()
-                elif r == u:
-                    mmn_38()
-                else:
-                    set_clue_38(r, u - r)
-                    active.append(38)
-        else:
-            ex29 = 1
-            ex31 = 1
-            ex45 = 1
-            ex47 = 1
-            msn_38()
+    clue_38()
     bd = 9
     if sf46:
         bd = av54 + av47 + av45
@@ -26620,11 +28668,6 @@ def step_39():
     global rs4
     global is4
     global rem_safe
-    global ex30
-    global ex31
-    global ex38
-    global ex46
-    global ex47
     sf39 = 0
     av39 = 0
     rs4, is4 = rs4
@@ -26633,27 +28676,7 @@ def step_39():
     if not rem_safe:
         finish(39)
         return
-    ex47 = 1
-    ex31 = 1
-    ex38 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st30 + st31 + st38 + st46 + st47
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_39()
-                elif r == u:
-                    mmn_39()
-                else:
-                    set_clue_39(r, u - r)
-                    active.append(39)
-        else:
-            ex30 = 1
-            ex46 = 1
-            msn_39()
+    clue_39()
     bd = 9
     if sf47:
         bd = av55 + av46
@@ -26744,11 +28767,6 @@ def step_40():
     global rs5
     global is5
     global rem_safe
-    global ex32
-    global ex33
-    global ex41
-    global ex48
-    global ex49
     sf40 = 0
     av40 = 0
     rs5, is5 = rs5
@@ -26757,27 +28775,7 @@ def step_40():
     if not rem_safe:
         finish(40)
         return
-    ex48 = 1
-    ex32 = 1
-    ex41 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st32 + st33 + st41 + st48 + st49
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_40()
-                elif r == u:
-                    mmn_40()
-                else:
-                    set_clue_40(r, u - r)
-                    active.append(40)
-        else:
-            ex33 = 1
-            ex49 = 1
-            msn_40()
+    clue_40()
     bd = 9
     if sf48:
         bd = av56 + av49
@@ -26868,14 +28866,6 @@ def step_41():
     global rs5
     global is5
     global rem_safe
-    global ex32
-    global ex33
-    global ex34
-    global ex40
-    global ex42
-    global ex48
-    global ex49
-    global ex50
     sf41 = 0
     av41 = 0
     rs5, is5 = rs5
@@ -26884,30 +28874,7 @@ def step_41():
     if not rem_safe:
         finish(41)
         return
-    ex40 = 1
-    ex49 = 1
-    ex33 = 1
-    ex42 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st32 + st33 + st34 + st40 + st42 + st48 + st49 + st50
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_41()
-                elif r == u:
-                    mmn_41()
-                else:
-                    set_clue_41(r, u - r)
-                    active.append(41)
-        else:
-            ex32 = 1
-            ex34 = 1
-            ex48 = 1
-            ex50 = 1
-            msn_41()
+    clue_41()
     bd = 9
     if sf40:
         bd = av48 + av32
@@ -26997,14 +28964,6 @@ def step_42():
     global rs5
     global is5
     global rem_safe
-    global ex33
-    global ex34
-    global ex35
-    global ex41
-    global ex43
-    global ex49
-    global ex50
-    global ex51
     sf42 = 0
     av42 = 0
     rs5, is5 = rs5
@@ -27013,30 +28972,7 @@ def step_42():
     if not rem_safe:
         finish(42)
         return
-    ex41 = 1
-    ex50 = 1
-    ex34 = 1
-    ex43 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st33 + st34 + st35 + st41 + st43 + st49 + st50 + st51
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_42()
-                elif r == u:
-                    mmn_42()
-                else:
-                    set_clue_42(r, u - r)
-                    active.append(42)
-        else:
-            ex33 = 1
-            ex35 = 1
-            ex49 = 1
-            ex51 = 1
-            msn_42()
+    clue_42()
     bd = 9
     if sf41:
         bd = av40 + av49 + av33
@@ -27126,14 +29062,6 @@ def step_43():
     global rs5
     global is5
     global rem_safe
-    global ex34
-    global ex35
-    global ex36
-    global ex42
-    global ex44
-    global ex50
-    global ex51
-    global ex52
     sf43 = 0
     av43 = 0
     rs5, is5 = rs5
@@ -27142,30 +29070,7 @@ def step_43():
     if not rem_safe:
         finish(43)
         return
-    ex42 = 1
-    ex51 = 1
-    ex44 = 1
-    ex35 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st34 + st35 + st36 + st42 + st44 + st50 + st51 + st52
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_43()
-                elif r == u:
-                    mmn_43()
-                else:
-                    set_clue_43(r, u - r)
-                    active.append(43)
-        else:
-            ex34 = 1
-            ex36 = 1
-            ex50 = 1
-            ex52 = 1
-            msn_43()
+    clue_43()
     bd = 9
     if sf42:
         bd = av41 + av50 + av34
@@ -27255,14 +29160,6 @@ def step_44():
     global rs5
     global is5
     global rem_safe
-    global ex35
-    global ex36
-    global ex37
-    global ex43
-    global ex45
-    global ex51
-    global ex52
-    global ex53
     sf44 = 0
     av44 = 0
     rs5, is5 = rs5
@@ -27271,30 +29168,7 @@ def step_44():
     if not rem_safe:
         finish(44)
         return
-    ex52 = 1
-    ex45 = 1
-    ex43 = 1
-    ex36 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st35 + st36 + st37 + st43 + st45 + st51 + st52 + st53
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_44()
-                elif r == u:
-                    mmn_44()
-                else:
-                    set_clue_44(r, u - r)
-                    active.append(44)
-        else:
-            ex35 = 1
-            ex37 = 1
-            ex51 = 1
-            ex53 = 1
-            msn_44()
+    clue_44()
     bd = 9
     if sf52:
         bd = av60 + av53 + av51
@@ -27384,14 +29258,6 @@ def step_45():
     global rs5
     global is5
     global rem_safe
-    global ex36
-    global ex37
-    global ex38
-    global ex44
-    global ex46
-    global ex52
-    global ex53
-    global ex54
     sf45 = 0
     av45 = 0
     rs5, is5 = rs5
@@ -27400,30 +29266,7 @@ def step_45():
     if not rem_safe:
         finish(45)
         return
-    ex53 = 1
-    ex46 = 1
-    ex44 = 1
-    ex37 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st36 + st37 + st38 + st44 + st46 + st52 + st53 + st54
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_45()
-                elif r == u:
-                    mmn_45()
-                else:
-                    set_clue_45(r, u - r)
-                    active.append(45)
-        else:
-            ex36 = 1
-            ex38 = 1
-            ex52 = 1
-            ex54 = 1
-            msn_45()
+    clue_45()
     bd = 9
     if sf53:
         bd = av61 + av54 + av52
@@ -27513,14 +29356,6 @@ def step_46():
     global rs5
     global is5
     global rem_safe
-    global ex37
-    global ex38
-    global ex39
-    global ex45
-    global ex47
-    global ex53
-    global ex54
-    global ex55
     sf46 = 0
     av46 = 0
     rs5, is5 = rs5
@@ -27529,30 +29364,7 @@ def step_46():
     if not rem_safe:
         finish(46)
         return
-    ex54 = 1
-    ex47 = 1
-    ex45 = 1
-    ex38 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st37 + st38 + st39 + st45 + st47 + st53 + st54 + st55
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_46()
-                elif r == u:
-                    mmn_46()
-                else:
-                    set_clue_46(r, u - r)
-                    active.append(46)
-        else:
-            ex37 = 1
-            ex39 = 1
-            ex53 = 1
-            ex55 = 1
-            msn_46()
+    clue_46()
     bd = 9
     if sf54:
         bd = av62 + av55 + av53
@@ -27642,11 +29454,6 @@ def step_47():
     global rs5
     global is5
     global rem_safe
-    global ex38
-    global ex39
-    global ex46
-    global ex54
-    global ex55
     sf47 = 0
     av47 = 0
     rs5, is5 = rs5
@@ -27655,27 +29462,7 @@ def step_47():
     if not rem_safe:
         finish(47)
         return
-    ex55 = 1
-    ex46 = 1
-    ex39 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st38 + st39 + st46 + st54 + st55
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_47()
-                elif r == u:
-                    mmn_47()
-                else:
-                    set_clue_47(r, u - r)
-                    active.append(47)
-        else:
-            ex38 = 1
-            ex54 = 1
-            msn_47()
+    clue_47()
     bd = 9
     if sf55:
         bd = av63 + av54
@@ -27766,11 +29553,6 @@ def step_48():
     global rs6
     global is6
     global rem_safe
-    global ex40
-    global ex41
-    global ex49
-    global ex56
-    global ex57
     sf48 = 0
     av48 = 0
     rs6, is6 = rs6
@@ -27779,27 +29561,7 @@ def step_48():
     if not rem_safe:
         finish(48)
         return
-    ex56 = 1
-    ex40 = 1
-    ex49 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st40 + st41 + st49 + st56 + st57
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_48()
-                elif r == u:
-                    mmn_48()
-                else:
-                    set_clue_48(r, u - r)
-                    active.append(48)
-        else:
-            ex41 = 1
-            ex57 = 1
-            msn_48()
+    clue_48()
     bd = 9
     if sf56:
         bd = av57
@@ -27890,14 +29652,6 @@ def step_49():
     global rs6
     global is6
     global rem_safe
-    global ex40
-    global ex41
-    global ex42
-    global ex48
-    global ex50
-    global ex56
-    global ex57
-    global ex58
     sf49 = 0
     av49 = 0
     rs6, is6 = rs6
@@ -27906,30 +29660,7 @@ def step_49():
     if not rem_safe:
         finish(49)
         return
-    ex48 = 1
-    ex57 = 1
-    ex41 = 1
-    ex50 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st40 + st41 + st42 + st48 + st50 + st56 + st57 + st58
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_49()
-                elif r == u:
-                    mmn_49()
-                else:
-                    set_clue_49(r, u - r)
-                    active.append(49)
-        else:
-            ex40 = 1
-            ex42 = 1
-            ex56 = 1
-            ex58 = 1
-            msn_49()
+    clue_49()
     bd = 9
     if sf48:
         bd = av56 + av40
@@ -28019,14 +29750,6 @@ def step_50():
     global rs6
     global is6
     global rem_safe
-    global ex41
-    global ex42
-    global ex43
-    global ex49
-    global ex51
-    global ex57
-    global ex58
-    global ex59
     sf50 = 0
     av50 = 0
     rs6, is6 = rs6
@@ -28035,30 +29758,7 @@ def step_50():
     if not rem_safe:
         finish(50)
         return
-    ex49 = 1
-    ex58 = 1
-    ex42 = 1
-    ex51 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st41 + st42 + st43 + st49 + st51 + st57 + st58 + st59
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_50()
-                elif r == u:
-                    mmn_50()
-                else:
-                    set_clue_50(r, u - r)
-                    active.append(50)
-        else:
-            ex41 = 1
-            ex43 = 1
-            ex57 = 1
-            ex59 = 1
-            msn_50()
+    clue_50()
     bd = 9
     if sf49:
         bd = av48 + av57 + av41
@@ -28148,14 +29848,6 @@ def step_51():
     global rs6
     global is6
     global rem_safe
-    global ex42
-    global ex43
-    global ex44
-    global ex50
-    global ex52
-    global ex58
-    global ex59
-    global ex60
     sf51 = 0
     av51 = 0
     rs6, is6 = rs6
@@ -28164,30 +29856,7 @@ def step_51():
     if not rem_safe:
         finish(51)
         return
-    ex50 = 1
-    ex59 = 1
-    ex52 = 1
-    ex43 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st42 + st43 + st44 + st50 + st52 + st58 + st59 + st60
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_51()
-                elif r == u:
-                    mmn_51()
-                else:
-                    set_clue_51(r, u - r)
-                    active.append(51)
-        else:
-            ex42 = 1
-            ex44 = 1
-            ex58 = 1
-            ex60 = 1
-            msn_51()
+    clue_51()
     bd = 9
     if sf50:
         bd = av49 + av58 + av42
@@ -28277,14 +29946,6 @@ def step_52():
     global rs6
     global is6
     global rem_safe
-    global ex43
-    global ex44
-    global ex45
-    global ex51
-    global ex53
-    global ex59
-    global ex60
-    global ex61
     sf52 = 0
     av52 = 0
     rs6, is6 = rs6
@@ -28293,30 +29954,7 @@ def step_52():
     if not rem_safe:
         finish(52)
         return
-    ex60 = 1
-    ex53 = 1
-    ex51 = 1
-    ex44 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st43 + st44 + st45 + st51 + st53 + st59 + st60 + st61
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_52()
-                elif r == u:
-                    mmn_52()
-                else:
-                    set_clue_52(r, u - r)
-                    active.append(52)
-        else:
-            ex43 = 1
-            ex45 = 1
-            ex59 = 1
-            ex61 = 1
-            msn_52()
+    clue_52()
     bd = 9
     if sf60:
         bd = av61 + av59
@@ -28406,14 +30044,6 @@ def step_53():
     global rs6
     global is6
     global rem_safe
-    global ex44
-    global ex45
-    global ex46
-    global ex52
-    global ex54
-    global ex60
-    global ex61
-    global ex62
     sf53 = 0
     av53 = 0
     rs6, is6 = rs6
@@ -28422,30 +30052,7 @@ def step_53():
     if not rem_safe:
         finish(53)
         return
-    ex61 = 1
-    ex54 = 1
-    ex52 = 1
-    ex45 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st44 + st45 + st46 + st52 + st54 + st60 + st61 + st62
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_53()
-                elif r == u:
-                    mmn_53()
-                else:
-                    set_clue_53(r, u - r)
-                    active.append(53)
-        else:
-            ex44 = 1
-            ex46 = 1
-            ex60 = 1
-            ex62 = 1
-            msn_53()
+    clue_53()
     bd = 9
     if sf61:
         bd = av62 + av60
@@ -28535,14 +30142,6 @@ def step_54():
     global rs6
     global is6
     global rem_safe
-    global ex45
-    global ex46
-    global ex47
-    global ex53
-    global ex55
-    global ex61
-    global ex62
-    global ex63
     sf54 = 0
     av54 = 0
     rs6, is6 = rs6
@@ -28551,30 +30150,7 @@ def step_54():
     if not rem_safe:
         finish(54)
         return
-    ex62 = 1
-    ex55 = 1
-    ex53 = 1
-    ex46 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st45 + st46 + st47 + st53 + st55 + st61 + st62 + st63
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_54()
-                elif r == u:
-                    mmn_54()
-                else:
-                    set_clue_54(r, u - r)
-                    active.append(54)
-        else:
-            ex45 = 1
-            ex47 = 1
-            ex61 = 1
-            ex63 = 1
-            msn_54()
+    clue_54()
     bd = 9
     if sf62:
         bd = av63 + av61
@@ -28664,11 +30240,6 @@ def step_55():
     global rs6
     global is6
     global rem_safe
-    global ex46
-    global ex47
-    global ex54
-    global ex62
-    global ex63
     sf55 = 0
     av55 = 0
     rs6, is6 = rs6
@@ -28677,27 +30248,7 @@ def step_55():
     if not rem_safe:
         finish(55)
         return
-    ex63 = 1
-    ex54 = 1
-    ex47 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st46 + st47 + st54 + st62 + st63
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_55()
-                elif r == u:
-                    mmn_55()
-                else:
-                    set_clue_55(r, u - r)
-                    active.append(55)
-        else:
-            ex46 = 1
-            ex62 = 1
-            msn_55()
+    clue_55()
     bd = 9
     if sf63:
         bd = av62
@@ -28905,11 +30456,6 @@ def step_57():
     global rs7
     global is7
     global rem_safe
-    global ex48
-    global ex49
-    global ex50
-    global ex56
-    global ex58
     sf57 = 0
     av57 = 0
     rs7, is7 = rs7
@@ -28918,27 +30464,7 @@ def step_57():
     if not rem_safe:
         finish(57)
         return
-    ex56 = 1
-    ex49 = 1
-    ex58 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st48 + st49 + st50 + st56 + st58
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_57()
-                elif r == u:
-                    mmn_57()
-                else:
-                    set_clue_57(r, u - r)
-                    active.append(57)
-        else:
-            ex48 = 1
-            ex50 = 1
-            msn_57()
+    clue_57()
     bd = 9
     if sf56:
         bd = av48
@@ -29029,11 +30555,6 @@ def step_58():
     global rs7
     global is7
     global rem_safe
-    global ex49
-    global ex50
-    global ex51
-    global ex57
-    global ex59
     sf58 = 0
     av58 = 0
     rs7, is7 = rs7
@@ -29042,27 +30563,7 @@ def step_58():
     if not rem_safe:
         finish(58)
         return
-    ex57 = 1
-    ex50 = 1
-    ex59 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st49 + st50 + st51 + st57 + st59
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_58()
-                elif r == u:
-                    mmn_58()
-                else:
-                    set_clue_58(r, u - r)
-                    active.append(58)
-        else:
-            ex49 = 1
-            ex51 = 1
-            msn_58()
+    clue_58()
     bd = 9
     if sf57:
         bd = av56 + av49
@@ -29153,11 +30654,6 @@ def step_59():
     global rs7
     global is7
     global rem_safe
-    global ex50
-    global ex51
-    global ex52
-    global ex58
-    global ex60
     sf59 = 0
     av59 = 0
     rs7, is7 = rs7
@@ -29166,27 +30662,7 @@ def step_59():
     if not rem_safe:
         finish(59)
         return
-    ex58 = 1
-    ex60 = 1
-    ex51 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st50 + st51 + st52 + st58 + st60
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_59()
-                elif r == u:
-                    mmn_59()
-                else:
-                    set_clue_59(r, u - r)
-                    active.append(59)
-        else:
-            ex50 = 1
-            ex52 = 1
-            msn_59()
+    clue_59()
     bd = 9
     if sf58:
         bd = av57 + av50
@@ -29277,11 +30753,6 @@ def step_60():
     global rs7
     global is7
     global rem_safe
-    global ex51
-    global ex52
-    global ex53
-    global ex59
-    global ex61
     sf60 = 0
     av60 = 0
     rs7, is7 = rs7
@@ -29290,27 +30761,7 @@ def step_60():
     if not rem_safe:
         finish(60)
         return
-    ex61 = 1
-    ex59 = 1
-    ex52 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st51 + st52 + st53 + st59 + st61
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_60()
-                elif r == u:
-                    mmn_60()
-                else:
-                    set_clue_60(r, u - r)
-                    active.append(60)
-        else:
-            ex51 = 1
-            ex53 = 1
-            msn_60()
+    clue_60()
     bd = 9
     if sf61:
         bd = av62 + av53
@@ -29401,11 +30852,6 @@ def step_61():
     global rs7
     global is7
     global rem_safe
-    global ex52
-    global ex53
-    global ex54
-    global ex60
-    global ex62
     sf61 = 0
     av61 = 0
     rs7, is7 = rs7
@@ -29414,27 +30860,7 @@ def step_61():
     if not rem_safe:
         finish(61)
         return
-    ex62 = 1
-    ex60 = 1
-    ex53 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st52 + st53 + st54 + st60 + st62
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_61()
-                elif r == u:
-                    mmn_61()
-                else:
-                    set_clue_61(r, u - r)
-                    active.append(61)
-        else:
-            ex52 = 1
-            ex54 = 1
-            msn_61()
+    clue_61()
     bd = 9
     if sf62:
         bd = av63 + av54
@@ -29525,11 +30951,6 @@ def step_62():
     global rs7
     global is7
     global rem_safe
-    global ex53
-    global ex54
-    global ex55
-    global ex61
-    global ex63
     sf62 = 0
     av62 = 0
     rs7, is7 = rs7
@@ -29538,27 +30959,7 @@ def step_62():
     if not rem_safe:
         finish(62)
         return
-    ex63 = 1
-    ex61 = 1
-    ex54 = 1
-    if not all_safe:
-        num = measure()
-        if num:
-            tot = st53 + st54 + st55 + st61 + st63
-            u = tot % 16
-            if u:
-                r = num + tot // 16
-                if not r:
-                    msn_62()
-                elif r == u:
-                    mmn_62()
-                else:
-                    set_clue_62(r, u - r)
-                    active.append(62)
-        else:
-            ex53 = 1
-            ex55 = 1
-            msn_62()
+    clue_62()
     bd = 9
     if sf63:
         bd = av55

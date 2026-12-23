@@ -111,6 +111,7 @@ def generate_source(
     soot_min_us=8,
     self_disable_ms=False,
     j2_deg=False,
+    enable_open9_ring=True,
 ):
     lines = []
     lines.append("from __builtins__ import *")
@@ -141,6 +142,8 @@ def generate_source(
         "AV_FNS",
         "NEAR_TAB",
     ]
+    if enable_open9_ring and start_mode == "box16" and enable_fast_tail9:
+        g_main.append("OP_FNS")
     if not kill_pend:
         g_main.extend(["pend", "PEND_FNS"])
     emit_globals(lines, g_main)
@@ -203,6 +206,15 @@ def generate_source(
     lines.append("    RS_FNS = (" + ", ".join(f"get_rs_{i}" for i in range(64)) + ")")
     lines.append("    ST_FNS = (" + ", ".join(f"get_st_{i}" for i in range(64)) + ")")
     lines.append("    AV_FNS = (" + ", ".join(f"get_av_{i}" for i in range(64)) + ")")
+    use_open9 = enable_open9_ring and start_mode == "box16" and enable_fast_tail9
+    if use_open9:
+        op_items = []
+        for i in range(64):
+            if 1 <= CX[i] <= 6 and 1 <= CY[i] <= 6:
+                op_items.append(f"op_{i}")
+            else:
+                op_items.append("0")
+        lines.append("    OP_FNS = (" + ", ".join(op_items) + ")")
 
     lines.append("    ex_a = []")
     lines.append("    f_p = []")
@@ -344,10 +356,13 @@ def generate_source(
     if not kill_pend:
         lines.append("        pend = []")
     lines.append("        active = []")
-    lines.append("        EX_FNS[start_cell]()")
-    lines.append("        MS_FNS[start_cell]()")
-    lines.append("        cur = start_cell")
-    lines.append("        STEP_FNS[start_cell]()")
+    if use_open9:
+        lines.append("        OP_FNS[start_cell]()")
+    else:
+        lines.append("        EX_FNS[start_cell]()")
+        lines.append("        MS_FNS[start_cell]()")
+        lines.append("        cur = start_cell")
+        lines.append("        STEP_FNS[start_cell]()")
     lines.append("")
 
     lines.append("        for _ in range(256):")
@@ -569,6 +584,8 @@ def generate_source(
     lines.append("ST_FNS = ()")
     lines.append("AV_FNS = ()")
     lines.append("NEAR_TAB = ()")
+    if use_open9:
+        lines.append("OP_FNS = ()")
     for prefix, init_val in (("st", 1), ("un", 1), ("sf", 0), ("ex", 0), ("rm", 0), ("sl", 0), ("av", 1), ("w", 0)):
         for i in range(64):
             lines.append(f"{prefix}{i} = {init_val}")
@@ -1053,6 +1070,102 @@ def generate_source(
             lines.append(f"        mmn_{i}()")
         lines.append("")
 
+    if use_open9:
+        CORNERS = {0, 7, 56, 63}
+        for i in range(64):
+            if i in CORNERS:
+                continue
+            nbs = NEAR[i]
+            onbs = ORTHO[i]
+            dnbs = DIAG[i]
+            lines.append(f"def clue_{i}():")
+            emit_globals(lines, [f"ex{nb}" for nb in nbs])
+            for nb, _ in onbs:
+                lines.append(f"    ex{nb} = 1")
+            lines.append(f"    if not all_safe:")
+            lines.append(f"        num = measure()")
+            lines.append(f"        if num:")
+            tot_expr = " + ".join(f"st{nb}" for nb in nbs)
+            lines.append(f"            tot = {tot_expr}")
+            lines.append(f"            u = tot % 16")
+            lines.append(f"            if u:")
+            lines.append(f"                r = num + tot // 16")
+            lines.append(f"                if not r:")
+            lines.append(f"                    msn_{i}()")
+            if not kill_pend:
+                lines.append(f"                    drain_pend()")
+            lines.append(f"                elif r == u:")
+            lines.append(f"                    mmn_{i}()")
+            if not kill_pend:
+                lines.append(f"                    drain_pend()")
+            lines.append(f"                else:")
+            lines.append(f"                    set_clue_{i}(r, u - r)")
+            lines.append(f"                    active.append({i})")
+            lines.append(f"        else:")
+            for nb in dnbs:
+                lines.append(f"            ex{nb} = 1")
+            lines.append(f"            msn_{i}()")
+            if not kill_pend:
+                lines.append(f"            drain_pend()")
+        lines.append("")
+
+        lines.append("def dec_rem8():")
+        emit_globals(lines, ["rem_safe"])
+        for _ in range(8):
+            lines.append("    rem_safe, _ = rem_safe")
+        lines.append("")
+
+        RING_OFFS = (
+            (0, -1), (-1, -1), (-1, 0), (-1, 1),
+            (0, 1), (1, 1), (1, 0), (1, -1),
+        )
+        DIR_MAP = {
+            (0, -1): "South",
+            (0, 1): "North",
+            (-1, 0): "West",
+            (1, 0): "East",
+        }
+        for s in range(64):
+            if not (1 <= CX[s] <= 6 and 1 <= CY[s] <= 6):
+                continue
+            sx, sy = CX[s], CY[s]
+            box9 = set([s] + NEAR[s])
+            ortho_order = [nb for nb, _ in ORTHO[s]]
+            best_key = None
+            ring = None
+            for start_idx in (0, 2, 4, 6):
+                for step_dir in (1, -1):
+                    cells = [
+                        (sx + RING_OFFS[(start_idx + step_dir * k) % 8][0])
+                        + (sy + RING_OFFS[(start_idx + step_dir * k) % 8][1]) * 8
+                        for k in range(8)
+                    ]
+                    r1, r2 = cells[0], cells[1]
+                    key = (ortho_order.index(r1), CORNER_DIST[r2], CW[r2], r2)
+                    if best_key is None or key < best_key:
+                        best_key = key
+                        ring = cells
+            lines.append(f"def op_{s}():")
+            lines.append(f"    dig()")
+            lines.append(f"    ms_{s}()")
+            lines.append(f"    clr_{s}()")
+            lines.append(f"    msn_{s}()")
+            for c in ring[:7]:
+                lines.append(f"    clr_{c}()")
+            lines.append(f"    dec_rem8()")
+            prev = s
+            for idx_r, c in enumerate(ring):
+                dname = DIR_MAP[(CX[c] - CX[prev], CY[c] - CY[prev])]
+                lines.append(f"    move({dname})")
+                if idx_r < 7:
+                    lines.append(f"    dig()")
+                    if not (set(NEAR[c]) <= box9):
+                        lines.append(f"    clue_{c}()")
+                else:
+                    lines.append(f"    step_{c}()")
+                prev = c
+        lines.append("")
+
     for i in range(64):
         nbs = NEAR[i]
         onbs = ORTHO[i]
@@ -1060,9 +1173,11 @@ def generate_source(
         wnbs = WRAP_ORTHO[i]
         j2nbs = JUMP2[i]
         r = CY[i]
+        use_clue_fn = (use_open9 and i not in {0, 7, 56, 63})
         lines.append(f"def step_{i}():")
         g_list = [f"sf{i}", f"av{i}", f"rs{r}", f"is{r}", "rem_safe"]
-        g_list.extend(f"ex{nb}" for nb in nbs)
+        if not use_clue_fn:
+            g_list.extend(f"ex{nb}" for nb in nbs)
         emit_globals(lines, g_list)
 
         lines.append(f"    sf{i} = 0")
@@ -1073,33 +1188,36 @@ def generate_source(
         lines.append(f"    if not rem_safe:")
         lines.append(f"        finish({i})")
         lines.append(f"        return")
-        for nb, _ in onbs:
-            lines.append(f"    ex{nb} = 1")
-        lines.append(f"    if not all_safe:")
-        lines.append(f"        num = measure()")
-        lines.append(f"        if num:")
-        tot_expr = " + ".join(f"st{nb}" for nb in nbs)
-        lines.append(f"            tot = {tot_expr}")
-        lines.append(f"            u = tot % 16")
-        lines.append(f"            if u:")
-        lines.append(f"                r = num + tot // 16")
-        lines.append(f"                if not r:")
-        lines.append(f"                    msn_{i}()")
-        if not kill_pend:
-            lines.append(f"                    drain_pend()")
-        lines.append(f"                elif r == u:")
-        lines.append(f"                    mmn_{i}()")
-        if not kill_pend:
-            lines.append(f"                    drain_pend()")
-        lines.append(f"                else:")
-        lines.append(f"                    set_clue_{i}(r, u - r)")
-        lines.append(f"                    active.append({i})")
-        lines.append(f"        else:")
-        for nb in dnbs:
-            lines.append(f"            ex{nb} = 1")
-        lines.append(f"            msn_{i}()")
-        if not kill_pend:
-            lines.append(f"            drain_pend()")
+        if use_clue_fn:
+            lines.append(f"    clue_{i}()")
+        else:
+            for nb, _ in onbs:
+                lines.append(f"    ex{nb} = 1")
+            lines.append(f"    if not all_safe:")
+            lines.append(f"        num = measure()")
+            lines.append(f"        if num:")
+            tot_expr = " + ".join(f"st{nb}" for nb in nbs)
+            lines.append(f"            tot = {tot_expr}")
+            lines.append(f"            u = tot % 16")
+            lines.append(f"            if u:")
+            lines.append(f"                r = num + tot // 16")
+            lines.append(f"                if not r:")
+            lines.append(f"                    msn_{i}()")
+            if not kill_pend:
+                lines.append(f"                    drain_pend()")
+            lines.append(f"                elif r == u:")
+            lines.append(f"                    mmn_{i}()")
+            if not kill_pend:
+                lines.append(f"                    drain_pend()")
+            lines.append(f"                else:")
+            lines.append(f"                    set_clue_{i}(r, u - r)")
+            lines.append(f"                    active.append({i})")
+            lines.append(f"        else:")
+            for nb in dnbs:
+                lines.append(f"            ex{nb} = 1")
+            lines.append(f"            msn_{i}()")
+            if not kill_pend:
+                lines.append(f"            drain_pend()")
 
         lines.append(f"    bd = 9")
         has_wrap = len(wnbs) > 0
@@ -1418,4 +1536,5 @@ def generate(params, source):
         kill_pend=params.get("kill_pend", True),
         self_disable_ms=params.get("self_disable_ms", True),
         j2_deg=params.get("j2_deg", False),
+        enable_open9_ring=params.get("enable_open9_ring", True),
     )

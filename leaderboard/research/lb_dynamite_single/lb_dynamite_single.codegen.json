@@ -10,7 +10,8 @@
     "enable_fast_tail9": true,
     "kill_pend": true,
     "self_disable_ms": true,
-    "j2_deg": false
+    "j2_deg": false,
+    "enable_open9_ring": true
   },
   "command": [
     "python3",
@@ -18,9 +19,9 @@
     "leaderboard/research/lb_dynamite_single/lb_dynamite_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "46b8f54d60465bf1f29881bf1f1e1f676a39a706b459e7eed10c62ebf3ec9fc7",
-    "params_sha256": "eaa6062539371af534a406ca00b7839ac65710bf023a154b85f970d910e25371",
+    "generator_sha256": "505b7935f9cad16a51c2adea3f2fc8797194986cb6fbd6d7463af2d2eaf17604",
+    "params_sha256": "56a104855476ca49ea51008a02a79498c3204affd3af266b4c8cc3392816bc48",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "6d275476759ac691e1c6cec86857da30bf54ca37363db7d59b226788b1e8a8a2"
+    "output_sha256": "f527a0ab316cfc2b1ed09bbc8fe296eac0fbe6aa3cf4bf79daa5cdefc5e277c4"
   }
 }

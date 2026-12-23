@@ -69,8 +69,8 @@
     },
     "lb_carrots_single": {
       "label": "胡萝卜·单机",
-      "simulation_seconds": 231.06139032375,
-      "simulation_basis": "2026-12-17 原版 C# 游戏随机固定 40/40 轮，均值 3:51.061，SD 1.697148 秒，SE 0.268343 秒，95% t 区间 [230.518616, 231.604165] 秒，墙钟 2.36 秒。固定 seed 1–24 配对均值 231.710057→231.023413 秒，23/24 更快，均差 −0.686643 秒，95% 配对 t 区间 [−0.8364, −0.5368] 秒。零失败、零警告、micro_audit 零遗漏。",
+      "simulation_seconds": 227.491,
+      "simulation_basis": "2026-12-23 原生 8×8 零桥接 16 站动态走廊多米诺 FSM（8x8_D16_w0_fh30）：Rust 自适应随机 32/32 轮均值 227.491s（3:47.491 ± 0.651s，0 警告），100 种子压测 100/100 通过（227.319s）；配对 Rust dev20 -3.769s（19/20）、holdout20 -4.348s（19/20）、C# 4 种子 -4.145s（4/4，226.996s）；精确原生 AST 83,525 / 100,000，generate.py --check 与 micro_audit 0 告警通过。",
       "evidence": "lb_carrots_single.md"
     },
     "lb_pumpkins": {
@@ -99,8 +99,8 @@
     },
     "lb_mushrooms": {
       "label": "蘑菇·多机",
-      "simulation_seconds": 77.78179498,
-      "simulation_basis": "2026-12-16 原版游戏随机固定抽样 16/16 轮，累计 1244.509 游戏秒。均值 77.782 秒（1:17.782，已超公开 #1 1:20.684 2.902 秒），SD 2.039 秒，SE 0.510 秒，普通 95% CI [76.696, 78.868] 秒，墙钟 157.50 秒。零失败、零警告、零丢输出。独立留出 7–12 种子配对均差 −32.976 秒（6/6），开发 1–6 种子均值 77.686 秒（6/6 快于 #1）。报告 .codex/tmp/subagent_wave2/mush_multi/v12_rand16.json。",
+      "simulation_seconds": 76.537,
+      "simulation_basis": "2026-12-23 精简揭盖 + 三分叉专化循环 + 4-peek 扫描 + 顶层不可变 42 格元组表 + 清空 def_in_branch：Rust 自适应随机 95/95 轮均值 76.537s（1:16.537，95% CI [76.190, 76.883]s 全面低于 #1 1:17.321），Rust 配对 40/40 全胜（dev20 -1.220s / holdout20 -1.142s），C# 4 种子均值 76.466s（seed 1 -1.230s）；精确原生 AST 89,382 / 100,000，generate.py --check 与 micro_audit 0 告警通过。",
       "evidence": "lb_mushrooms.md"
     },
     "lb_mushrooms_single": {
@@ -117,8 +117,8 @@
     },
     "lb_dynamite_single": {
       "label": "炸药·单机",
-      "simulation_seconds": 148.168,
-      "simulation_basis": "2026-12-23 v11（直调静态递归传播消 pend + 自禁用 ms_i + 末盘 fast_tail9/tail_soot）Rust 自适应随机 49/49 轮均值 2:28.168（148.168 秒，SD 5.010 秒，95% CI ±1.439 秒，0 失败、0 警告）；Rust 40 种子配对 151.393→149.907 秒（-1.486 秒，34/40 胜）；原版 C# 4 种子配对 148.348→146.250 秒（-2.098 秒，4/4 胜）；原生 AST ≤100,000、generate.py --check 通过，待实机。",
+      "simulation_seconds": 147.514,
+      "simulation_basis": "2026-12-23 v12 开局 9 格静态 8 步环（enable_open9_ring=True，零函数比较纯整数哨兵）：Rust 自适应随机 49/49 轮均值 147.514s（2:27.514 ± 1.386s，0 警告）；Rust 配对 dev20 -3.550s（17/20）、holdout20 -2.296s（12/20，合并 40 种子 -2.923s / 29/40 胜），C# 4 种子 -1.452s；精确原生 AST 98,104 / 100,000，generate.py --check 与 micro_audit 0 告警通过。",
       "evidence": "lb_dynamite_single.md"
     },
     "lb_treasure_map": {

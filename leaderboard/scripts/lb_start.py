@@ -18,8 +18,8 @@ from __builtins__ import *
 # 榜单：#1 3:23.456（+0.3%） | #3 3:26.534（-1.2%） | #10 3:42.988（-8.4%）
 
 # leaderboard_run(Leaderboards.Carrots_Single, "lb_carrots_single", 10000)
-# 目标：num_items(Items.Carrot) >= 100_000_000 | 我方：实机 3:51.257（#7） / 模拟 3:51.061
-# 榜单：#1 3:39.665（+5.2%） | #3 3:41.617（+4.3%） | #10 3:52.651（-0.7%）
+# 目标：num_items(Items.Carrot) >= 100_000_000 | 我方：实机 3:51.257（#7） / 模拟 3:47.491
+# 榜单：#1 3:39.665（+3.6%） | #3 3:41.617（+2.7%） | #10 3:52.651（-2.2%）
 
 # leaderboard_run(Leaderboards.Carrots, "lb_carrots", 10000)
 # 目标：num_items(Items.Carrot) >= 2_000_000_000 | 我方：实机 3:02.169（#4） / 模拟 3:02.258
@@ -94,12 +94,12 @@ from __builtins__ import *
 # 榜单：#1 3:47.961（+9.7%） | #3 4:10.229（-0.1%） | #10 12:32.375（-66.8%）
 
 # leaderboard_run(Leaderboards.Mushrooms, "lb_mushrooms", 10000)
-# 目标：num_items(Items.Mushroom) >= 240_000 | 我方：实机 1:18.256（#2） / 模拟 1:17.782
-# 榜单：#1 1:17.321（+0.6%） | #3 1:20.684（-3.6%） | #10 2:10.356（-40.3%）
+# 目标：num_items(Items.Mushroom) >= 240_000 | 我方：实机 1:18.256（#2） / 模拟 1:16.537
+# 榜单：#1 1:17.321（-1.0%） | #3 1:20.684（-5.1%） | #10 2:10.356（-41.3%）
 
 # leaderboard_run(Leaderboards.Dynamite_Single, "lb_dynamite_single", 10000)
-# 目标：num_items(Items.Dynamite) >= 100_000 | 我方：实机 2:27.904（#4） / 模拟 2:28.168
-# 榜单：#1 2:10.815（+13.1%） | #3 2:21.633（+4.4%） | #10 4:03.014（-39.1%）
+# 目标：num_items(Items.Dynamite) >= 100_000 | 我方：实机 2:27.904（#4） / 模拟 2:27.514
+# 榜单：#1 2:10.815（+12.8%） | #3 2:21.633（+4.2%） | #10 4:03.014（-39.3%）
 
 # leaderboard_run(Leaderboards.Dynamite, "lb_dynamite", 10000)
 # 目标：num_items(Items.Dynamite) >= 10_000_000 | 我方：实机 4:59.112（#2） / 模拟 4:59.750
