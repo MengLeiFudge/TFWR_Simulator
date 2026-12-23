@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Version>0.1.0</Version>
+    <AssemblyName>TFWRFastWorkspace</AssemblyName>
+    <RootNamespace>TFWRFastWorkspace</RootNamespace>
+    <RestoreSources>https://api.nuget.org/v3/index.json</RestoreSources>
+    <TFWRBepInExRoot Condition="'$(TFWRBepInExRoot)' == '' and '$(TFWR_BEPINEX_ROOT)' != ''">$(TFWR_BEPINEX_ROOT)</TFWRBepInExRoot>
+    <TFWRGameRoot Condition="'$(TFWRGameRoot)' == '' and '$(TFWR_GAME_ROOT)' != ''">$(TFWR_GAME_ROOT)</TFWRGameRoot>
+    <TFWRGameRoot Condition="'$(TFWRGameRoot)' == '' and '$(OS)' == 'Windows_NT'">D:/Steam/steamapps/common/The Farmer Was Replaced</TFWRGameRoot>
+    <TFWRGameRoot Condition="'$(TFWRGameRoot)' == ''"> /mnt/d/Steam/steamapps/common/The Farmer Was Replaced</TFWRGameRoot>
+    <TFWRGameRoot>$(TFWRGameRoot.Trim())</TFWRGameRoot>
+    <TFWRManagedDir>$(TFWRGameRoot)/TheFarmerWasReplaced_Data/Managed</TFWRManagedDir>
+    <TFWRBepInExRoot Condition="'$(TFWRBepInExRoot)' == ''">$(TFWRGameRoot)/BepInEx</TFWRBepInExRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(TFWRBepInExRoot)/core/BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(TFWRBepInExRoot)/core/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(TFWRManagedDir)')">
+    <Reference Include="Core">
+      <HintPath>$(TFWRManagedDir)/Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Utils">
+      <HintPath>$(TFWRManagedDir)/Utils.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(TFWRManagedDir)/UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(TFWRManagedDir)/UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(TFWRManagedDir)/UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(TFWRManagedDir)/UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Unity.TextMeshPro">
+      <HintPath>$(TFWRManagedDir)/Unity.TextMeshPro.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="VerifyGameAssemblies" BeforeTargets="ResolveReferences">
+    <Error Condition="!Exists('$(TFWRBepInExRoot)/core/BepInEx.dll')" Text="未找到 BepInEx 5：$(TFWRBepInExRoot)。请通过 TFWRBepInExRoot 属性或 TFWR_BEPINEX_ROOT 环境变量指向 R2 profile 的 BepInEx 目录。" />
+    <Error Condition="!Exists('$(TFWRManagedDir)')" Text="未找到 TFWR Managed 目录：$(TFWRManagedDir)。请通过 TFWRGameRoot 属性或 TFWR_GAME_ROOT 环境变量指向游戏安装目录。" />
+  </Target>
+</Project>
