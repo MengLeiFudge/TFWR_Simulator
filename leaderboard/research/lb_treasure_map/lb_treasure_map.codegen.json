@@ -11,7 +11,7 @@
     "bellman_mid2_rem": 23000,
     "bellman_mid2_len": 500,
     "bellman_steady_len": 530,
-    "finish": "原版游戏随机模拟 21.924 秒（2026-12-16，100/100 轮，均值 21.924 秒，SD 2.306 秒，SE 0.231 秒，95% CI [21.467, 22.382] 秒；较上版 72f4472 固定 200 种子配对均省 0.509 秒，122/200 更快，p < 0.004）。"
+    "finish": "21.884 秒（2026-12-23 v8.1 零分歧 VM 精简；Rust 40/40 与 C# 4/4 全胜 -0.040s）。"
   },
   "command": [
     "python3",
@@ -19,9 +19,9 @@
     "leaderboard/research/lb_treasure_map/lb_treasure_map.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "a09640a321f8adeec021487927cdf7b44b907fe45fc7e6036d664425bffa653b",
-    "params_sha256": "a6c4633e9551d5bb25c1376e11a2c976f8fe0543dc29a22499df0f39ca438a1f",
+    "generator_sha256": "df7035c91443daad2ec0c0af4562f1e522ffc12dd6d7a68979c8dc2cd0be90bd",
+    "params_sha256": "21774ed28a15a9cb320ee01fd64aea82621daaca6754b06ee17262c1daff09d5",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "cde0d079b3cbd3261c59cbec64af412f989bf324310e8ed8ed279a00493ee344"
+    "output_sha256": "7769483567acf4ec8b9e383cb92178ec2f0caf3d662ae2c5fe28fe0f3d8ac1ec"
   }
 }

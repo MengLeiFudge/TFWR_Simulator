@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：原版游戏随机模拟 21.924 秒（2026-12-16，100/100 轮，均值 21.924 秒，SD 2.306 秒，SE 0.231 秒，95% CI [21.467, 22.382] 秒；较上版 72f4472 固定 200 种子配对均省 0.509 秒，122/200 更快，p < 0.004）。
+# 完整轮时间：21.884 秒（2026-12-23 v8.1 零分歧 VM 精简；Rust 40/40 与 C# 4/4 全胜 -0.040s）。
 # 生成自：leaderboard/research/lb_treasure_map/treasure_map_gen.py
 # 生成配置：leaderboard/research/lb_treasure_map/lb_treasure_map.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -24,42 +24,73 @@ def lb_treasure_map():
     is_fresh = True
     base_z = 0
     while True:
+        if is_fresh:
+            dig()
         while get_ground_type() != BASALT:
             dig()
         pos = measure()
         node, fnd, fwalk = fresh_info[pos]
         if is_fresh:
-            if fnd > 1 and -get_pos_z() > fnd:
-                left = fnd
-                for d in fwalk:
-                    move(d)
-                    left -= 1
-                    if left:
-                        dig()
+            if fnd > 1:
+                if -get_pos_z() > fnd:
+                    left = fnd
+                    for d in fwalk:
+                        move(d)
+                        left -= 1
+                        if left:
+                            dig()
+                else:
+                    for d in fwalk:
+                        move(d)
             else:
                 for d in fwalk:
                     move(d)
         else:
             tx, ty = pos
             tunnel_reuse(tx, ty, base_z)
+        dig()
         while get_ground_type() != TMAP:
             dig()
         path = measure()
         pl = len(path)
         rem = 115000 - num_items(GOLD)
         if (pl + 1) * 16 < rem:
-            do_skip = False
             if rem <= 13000:
-                do_skip = True
-            elif rem <= 19000:
+                clear()
+                move(East)
+                move(North)
+                move(East)
+                move(North)
+                move(East)
+                move(North)
+                is_fresh = True
+                base_z = 0
+                continue
+            if rem <= 19000:
                 if pl < 380:
-                    do_skip = True
+                    clear()
+                    move(East)
+                    move(North)
+                    move(East)
+                    move(North)
+                    move(East)
+                    move(North)
+                    is_fresh = True
+                    base_z = 0
+                    continue
             elif rem <= 23000:
                 if pl < 500:
-                    do_skip = True
+                    clear()
+                    move(East)
+                    move(North)
+                    move(East)
+                    move(North)
+                    move(East)
+                    move(North)
+                    is_fresh = True
+                    base_z = 0
+                    continue
             elif pl < 530:
-                do_skip = True
-            if do_skip:
                 clear()
                 move(East)
                 move(North)
@@ -77,18 +108,20 @@ def lb_treasure_map():
             node[0] = mark
         goal = node
         dig()
-        for step in range(7):
+        for _ in range(6):
             below = cur["D"]
             if below[0] == mark:
                 dig()
                 cur = below
                 continue
             cur[0] = None
+            hit_mv = None
+            hit_qd = None
             q = cur["E"]
             if q[0] == mark:
                 qd = q["D"]
                 if qd[0] == mark:
-                    if step == 6 or qd["D"][0] == mark:
+                    if qd["D"][0] == mark:
                         move(East)
                         dig()
                         cur = qd
@@ -97,60 +130,56 @@ def lb_treasure_map():
                     hit_qd = qd
                     queue = []
                 else:
-                    hit_mv = None
-                    hit_qd = None
                     q[0] = PE
                     queue = [q]
             else:
-                hit_mv = None
-                hit_qd = None
                 queue = []
             q = cur["W"]
             if q[0] == mark:
                 qd = q["D"]
                 if qd[0] == mark:
-                    if step == 6 or qd["D"][0] == mark:
+                    if qd["D"][0] == mark:
                         move(West)
                         dig()
                         cur = qd
                         continue
-                    if hit_mv == None:
+                    if not hit_mv:
                         hit_mv = West
                         hit_qd = qd
-                elif hit_mv == None:
+                elif not hit_mv:
                     q[0] = PW
                     queue.append(q)
             q = cur["N"]
             if q[0] == mark:
                 qd = q["D"]
                 if qd[0] == mark:
-                    if step == 6 or qd["D"][0] == mark:
+                    if qd["D"][0] == mark:
                         move(North)
                         dig()
                         cur = qd
                         continue
-                    if hit_mv == None:
+                    if not hit_mv:
                         hit_mv = North
                         hit_qd = qd
-                elif hit_mv == None:
+                elif not hit_mv:
                     q[0] = PN
                     queue.append(q)
             q = cur["S"]
             if q[0] == mark:
                 qd = q["D"]
                 if qd[0] == mark:
-                    if step == 6 or qd["D"][0] == mark:
+                    if qd["D"][0] == mark:
                         move(South)
                         dig()
                         cur = qd
                         continue
-                    if hit_mv == None:
+                    if not hit_mv:
                         hit_mv = South
                         hit_qd = qd
-                elif hit_mv == None:
+                elif not hit_mv:
                     q[0] = PS
                     queue.append(q)
-            if hit_mv != None:
+            if hit_mv:
                 move(hit_mv)
                 dig()
                 cur = hit_qd
@@ -202,20 +231,20 @@ def lb_treasure_map():
             mv1, b1 = last_p[0]
             c = last_p[b1]
             c0 = c[0]
-            if c0 == None:
+            if not c0:
                 move(mv1)
                 move(last_mv)
             else:
                 mv2, b2 = c0
                 c = c[b2]
                 c0 = c[0]
-                if c0 == None:
+                if not c0:
                     move(mv2)
                     move(mv1)
                     move(last_mv)
                 else:
                     route = [last_mv, mv1, mv2]
-                    while c0 != None:
+                    while c0:
                         mv, b = c0
                         route.append(mv)
                         c = c[b]
@@ -224,16 +253,139 @@ def lb_treasure_map():
                         move(route.pop())
             dig()
             cur = found
+        below = cur["D"]
+        if below[0] == mark:
+            dig()
+            cur = below
+        else:
+            cur[0] = None
+            q = cur["E"]
+            found = None
+            if q[0] == mark:
+                qd = q["D"]
+                if qd[0] == mark:
+                    move(East)
+                    dig()
+                    cur = qd
+                    found = qd
+                else:
+                    q[0] = PE
+                    queue = [q]
+            else:
+                queue = []
+            if not found:
+                q = cur["W"]
+                if q[0] == mark:
+                    qd = q["D"]
+                    if qd[0] == mark:
+                        move(West)
+                        dig()
+                        cur = qd
+                        found = qd
+                    else:
+                        q[0] = PW
+                        queue.append(q)
+            if not found:
+                q = cur["N"]
+                if q[0] == mark:
+                    qd = q["D"]
+                    if qd[0] == mark:
+                        move(North)
+                        dig()
+                        cur = qd
+                        found = qd
+                    else:
+                        q[0] = PN
+                        queue.append(q)
+            if not found:
+                q = cur["S"]
+                if q[0] == mark:
+                    qd = q["D"]
+                    if qd[0] == mark:
+                        move(South)
+                        dig()
+                        cur = qd
+                        found = qd
+                    else:
+                        q[0] = PS
+                        queue.append(q)
+            if not found:
+                last_p = None
+                last_mv = None
+                for p in queue:
+                    q = p["E"]
+                    if q[0] == mark:
+                        qd = q["D"]
+                        if qd[0] == mark:
+                            found = qd
+                            last_p = p
+                            last_mv = East
+                            break
+                        q[0] = PE
+                        queue.append(q)
+                    q = p["W"]
+                    if q[0] == mark:
+                        qd = q["D"]
+                        if qd[0] == mark:
+                            found = qd
+                            last_p = p
+                            last_mv = West
+                            break
+                        q[0] = PW
+                        queue.append(q)
+                    q = p["N"]
+                    if q[0] == mark:
+                        qd = q["D"]
+                        if qd[0] == mark:
+                            found = qd
+                            last_p = p
+                            last_mv = North
+                            break
+                        q[0] = PN
+                        queue.append(q)
+                    q = p["S"]
+                    if q[0] == mark:
+                        qd = q["D"]
+                        if qd[0] == mark:
+                            found = qd
+                            last_p = p
+                            last_mv = South
+                            break
+                        q[0] = PS
+                        queue.append(q)
+                mv1, b1 = last_p[0]
+                c = last_p[b1]
+                c0 = c[0]
+                if not c0:
+                    move(mv1)
+                    move(last_mv)
+                else:
+                    mv2, b2 = c0
+                    c = c[b2]
+                    c0 = c[0]
+                    if not c0:
+                        move(mv2)
+                        move(mv1)
+                        move(last_mv)
+                    else:
+                        route = [last_mv, mv1, mv2]
+                        while c0:
+                            mv, b = c0
+                            route.append(mv)
+                            c = c[b]
+                            c0 = c[0]
+                        while route:
+                            move(route.pop())
+                dig()
+                cur = found
         gmark = -mark
         goal[0] = gmark
         if cur[0] != gmark:
             cur[0] = None
-            done8 = False
             q = cur["E"]
             q0 = q[0]
             if q0 == gmark:
                 move(East)
-                done8 = True
             else:
                 if q0 == mark:
                     q[0] = PE
@@ -244,7 +396,6 @@ def lb_treasure_map():
                 q0 = q[0]
                 if q0 == gmark:
                     move(West)
-                    done8 = True
                 else:
                     if q0 == mark:
                         q[0] = PW
@@ -253,7 +404,6 @@ def lb_treasure_map():
                     q0 = q[0]
                     if q0 == gmark:
                         move(North)
-                        done8 = True
                     else:
                         if q0 == mark:
                             q[0] = PN
@@ -262,80 +412,78 @@ def lb_treasure_map():
                         q0 = q[0]
                         if q0 == gmark:
                             move(South)
-                            done8 = True
-                        elif q0 == mark:
-                            q[0] = PS
-                            queue.append(q)
-            if not done8:
-                last_p = None
-                last_mv = None
-                for p in queue:
-                    q = p["E"]
-                    q0 = q[0]
-                    if q0 == mark:
-                        q[0] = PE
-                        queue.append(q)
-                    elif q0 == gmark:
-                        last_p = p
-                        last_mv = East
-                        break
-                    q = p["W"]
-                    q0 = q[0]
-                    if q0 == mark:
-                        q[0] = PW
-                        queue.append(q)
-                    elif q0 == gmark:
-                        last_p = p
-                        last_mv = West
-                        break
-                    q = p["N"]
-                    q0 = q[0]
-                    if q0 == mark:
-                        q[0] = PN
-                        queue.append(q)
-                    elif q0 == gmark:
-                        last_p = p
-                        last_mv = North
-                        break
-                    q = p["S"]
-                    q0 = q[0]
-                    if q0 == mark:
-                        q[0] = PS
-                        queue.append(q)
-                    elif q0 == gmark:
-                        last_p = p
-                        last_mv = South
-                        break
-                mv1, b1 = last_p[0]
-                c = last_p[b1]
-                c0 = c[0]
-                if c0 == None:
-                    move(mv1)
-                    move(last_mv)
-                else:
-                    mv2, b2 = c0
-                    c = c[b2]
-                    c0 = c[0]
-                    if c0 == None:
-                        move(mv2)
-                        move(mv1)
-                        move(last_mv)
-                    else:
-                        route = [last_mv, mv1, mv2]
-                        while c0 != None:
-                            mv, b = c0
-                            route.append(mv)
-                            c = c[b]
+                        else:
+                            if q0 == mark:
+                                q[0] = PS
+                                queue.append(q)
+                            last_p = None
+                            last_mv = None
+                            for p in queue:
+                                q = p["E"]
+                                q0 = q[0]
+                                if q0 == mark:
+                                    q[0] = PE
+                                    queue.append(q)
+                                elif q0 == gmark:
+                                    last_p = p
+                                    last_mv = East
+                                    break
+                                q = p["W"]
+                                q0 = q[0]
+                                if q0 == mark:
+                                    q[0] = PW
+                                    queue.append(q)
+                                elif q0 == gmark:
+                                    last_p = p
+                                    last_mv = West
+                                    break
+                                q = p["N"]
+                                q0 = q[0]
+                                if q0 == mark:
+                                    q[0] = PN
+                                    queue.append(q)
+                                elif q0 == gmark:
+                                    last_p = p
+                                    last_mv = North
+                                    break
+                                q = p["S"]
+                                q0 = q[0]
+                                if q0 == mark:
+                                    q[0] = PS
+                                    queue.append(q)
+                                elif q0 == gmark:
+                                    last_p = p
+                                    last_mv = South
+                                    break
+                            mv1, b1 = last_p[0]
+                            c = last_p[b1]
                             c0 = c[0]
-                        while route:
-                            move(route.pop())
+                            if not c0:
+                                move(mv1)
+                                move(last_mv)
+                            else:
+                                mv2, b2 = c0
+                                c = c[b2]
+                                c0 = c[0]
+                                if not c0:
+                                    move(mv2)
+                                    move(mv1)
+                                    move(last_mv)
+                                else:
+                                    route = [last_mv, mv1, mv2]
+                                    while c0:
+                                        mv, b = c0
+                                        route.append(mv)
+                                        c = c[b]
+                                        c0 = c[0]
+                                    while route:
+                                        move(route.pop())
         dig()
         harvest()
         if num_items(GOLD) >= 115000:
             return
         z_abs = -get_pos_z()
         z_rel = z_abs % 16
-        do_clear = True
         if z_rel >= 14:
             cx = get_pos_x()
             cy = get_pos_y()
@@ -349,27 +497,27 @@ def lb_treasure_map():
                 db += 3 - cy
             elif cy > 4:
                 db += cy - 4
-            if z_rel == 15 and db <= 2:
-                do_clear = False
-            elif z_rel == 14 and db <= 1:
-                do_clear = False
-        if do_clear:
-            clear()
-            move(East)
-            move(North)
-            move(East)
-            move(North)
-            move(East)
-            move(North)
-            is_fresh = True
-            base_z = 0
-        else:
-            is_fresh = False
-            base_z = z_abs - 3
+            if z_rel == 15:
+                if db <= 2:
+                    is_fresh = False
+                    base_z = z_abs - 3
+                    continue
+            elif db <= 1:
+                is_fresh = False
+                base_z = z_abs - 3
+                continue
+        clear()
+        move(East)
+        move(North)
+        move(East)
+        move(North)
+        move(East)
+        move(North)
+        is_fresh = True
+        base_z = 0
 
 
 def tunnel_reuse(tx, ty, base_z):
-    # 仅在 Chunk 1+ 续井时调用：以 base_z = z_end - offset 估算未揭示格层深差 dz，比较塌方隧道与环绕直行。
     x = get_pos_x()
     y = get_pos_y()
     dx = tx - x
