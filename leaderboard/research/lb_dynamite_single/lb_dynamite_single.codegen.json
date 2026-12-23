@@ -18,9 +18,9 @@
     "leaderboard/research/lb_dynamite_single/lb_dynamite_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "e63f122808f897c8e09eef861db5ea36125f3e0d11ff4a1812ad9e21e950444d",
+    "generator_sha256": "5c9025d93c91399d63147ebc6a73d03190a778059a5c60724d92667d7d2ffa5c",
     "params_sha256": "eaa6062539371af534a406ca00b7839ac65710bf023a154b85f970d910e25371",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "96b1fcc35d94f733c30493ab9963012ca222120b42681e99af40ab1213e726bd"
+    "output_sha256": "e91638214b6d9955fc05c7c1a160351572159527f33d47d3974a454b1d84a665"
   }
 }

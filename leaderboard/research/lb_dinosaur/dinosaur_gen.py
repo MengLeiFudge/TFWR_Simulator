@@ -290,7 +290,7 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
             fn, nc, fb, ac2 = row[c]
             if fn():
                 c = nc
-            elif fb:
+            elif fb != 0:
                 if fb():
                     c = ac2
                 else:
@@ -328,14 +328,14 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
                 if f2():
                     c = c2
                     continue
-                if fb2:
+                if fb2 != 0:
                     if fb2():
                         c = a2
                         continue
                     change_hat(Hats.Brown_Hat)
                     return
                 c = a2
-            elif fb1:
+            elif fb1 != 0:
                 if fb1():
                     c = a1
                     continue
@@ -377,14 +377,14 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
                     if f3():
                         c = c3
                         continue
-                    if fb3:
+                    if fb3 != 0:
                         if fb3():
                             c = a3
                             continue
                         change_hat(Hats.Brown_Hat)
                         return
                     c = a3
-                elif fb2:
+                elif fb2 != 0:
                     if fb2():
                         c = a2
                         continue
@@ -392,7 +392,7 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
                     return
                 else:
                     c = a2
-            elif fb1:
+            elif fb1 != 0:
                 if fb1():
                     c = a1
                     continue
@@ -436,14 +436,14 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
                         if f4():
                             c = c4
                             continue
-                        if fb4:
+                        if fb4 != 0:
                             if fb4():
                                 c = a4
                                 continue
                             change_hat(Hats.Brown_Hat)
                             return
                         c = a4
-                    elif fb3:
+                    elif fb3 != 0:
                         if fb3():
                             c = a3
                             continue
@@ -451,7 +451,7 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
                         return
                     else:
                         c = a3
-                elif fb2:
+                elif fb2 != 0:
                     if fb2():
                         c = a2
                         continue
@@ -459,7 +459,7 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
                     return
                 else:
                     c = a2
-            elif fb1:
+            elif fb1 != 0:
                 if fb1():
                     c = a1
                     continue

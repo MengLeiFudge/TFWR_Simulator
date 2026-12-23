@@ -65,14 +65,14 @@ def lb_dinosaur():
                 if f2():
                     c = c2
                     continue
-                if fb2:
+                if fb2 != 0:
                     if fb2():
                         c = a2
                         continue
                     change_hat(Hats.Brown_Hat)
                     return
                 c = a2
-            elif fb1:
+            elif fb1 != 0:
                 if fb1():
                     c = a1
                     continue
