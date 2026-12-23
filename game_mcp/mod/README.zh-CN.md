@@ -199,7 +199,7 @@ dotnet build game_mcp/mod/TFWROracleRunner.csproj -c Release -t:PackageThunderst
 
 输出位于 `game_mcp/mod/bin/Release/netstandard2.1/`。ZIP 包含 manifest、README、MIT 许可证、图标与本模组 DLL；加载器由依赖包提供，游戏程序集仅用于编译引用。
 
-发布用 `game_mcp\mod\publish_mod.ps1`：默认 `-Check` 核对版本号四处一致与包内文件字节一致，`-Publish` 上传并核对远端结果，`-Verify` 只核对已发布版本。激活状态以包接口的 `latest` 为准，版本接口发布后有几秒到几分钟缓存延迟；等待总时长由 `-WaitSeconds` 限制（默认 30）。
+发布用 `game_mcp\mod\publish_mod.ps1`：默认 `-Check` 核对版本号四处一致与包内文件字节一致，`-Publish` 调用本机固定路径的官方 `tcli 0.2.4`（`%USERPROFILE%\.dotnet\tools\tcli.exe`，读取 `THUNDERSTORE_TOKEN_MengLei`）上传并核对远端结果，`-Verify` 只核对已发布版本。激活状态以包接口的 `latest` 为准，版本接口发布后有几秒到几分钟缓存延迟；等待总时长由 `-WaitSeconds` 限制（默认 30）。
 
 ## 许可证
 

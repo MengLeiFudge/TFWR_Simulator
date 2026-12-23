@@ -152,9 +152,19 @@ if ($Verify) {
     exit 0
 }
 
-# ---- 上传：远端同版本已存在就停止，避免覆盖或重复发布 ----
-$auth = @{ Authorization = "Bearer $([Environment]::GetEnvironmentVariable('THUNDERSTORE_API_TOKEN','User'))" }
-if ([string]::IsNullOrWhiteSpace($auth.Authorization)) { Fail 'Windows 用户环境变量缺少 THUNDERSTORE_API_TOKEN' }
+# ---- 上传：使用本机固定路径的官方 tcli 0.2.4，远端同版本已存在就停止 ----
+$tcliPath = Join-Path $env:USERPROFILE '.dotnet\tools\tcli.exe'
+if (-not (Test-Path -LiteralPath $tcliPath)) {
+    Fail '缺少本机固定路径的 tcli 0.2.4；请执行：dotnet tool install -g tcli --version 0.2.4'
+}
+
+$token = [Environment]::GetEnvironmentVariable('THUNDERSTORE_TOKEN_MengLei', 'User')
+if ([string]::IsNullOrWhiteSpace($token)) {
+    $token = [Environment]::GetEnvironmentVariable('THUNDERSTORE_TOKEN_MengLei', 'Machine')
+}
+if ([string]::IsNullOrWhiteSpace($token)) {
+    Fail 'Windows User/Machine 环境变量缺少 THUNDERSTORE_TOKEN_MengLei'
+}
 
 $existing = Get-Remote $versionApi -AllowMissing
 $latest = Get-Remote $packageApi -AllowMissing
@@ -163,64 +173,67 @@ if ($latest -and $latest.latest.version_number -eq $version) {
     Fail "远端 latest 已经是 $version（版本接口可能还没刷新），请升版本号"
 }
 
-$file = Get-Item -LiteralPath $zipPath
-$init = Invoke-RestMethod -Uri "$base/api/experimental/usermedia/initiate-upload/" -Method Post -Headers $auth -Proxy $Proxy -TimeoutSec 15 -ContentType 'application/json' -Body (@{ filename = $file.Name; file_size_bytes = $file.Length } | ConvertTo-Json -Compress)
-$uploadId = $init.user_media.uuid
-if (-not $uploadId -or -not $init.upload_urls) { Fail '上传初始化返回不完整' }
-$parts = @()
-$stream = [IO.File]::OpenRead($zipPath)
-try {
-    foreach ($part in $init.upload_urls) {
-        $offset = [long]$part.offset
-        $length = [int][Math]::Min([long]$part.length, $file.Length - $offset)
-        if ($offset -lt 0 -or $length -lt 1) { Fail '上传分片范围非法' }
-        [void]$stream.Seek($offset, [IO.SeekOrigin]::Begin)
-        $buffer = New-Object byte[] $length
-        $read = 0
-        while ($read -lt $length) {
-            $count = $stream.Read($buffer, $read, $length - $read)
-            if ($count -eq 0) { Fail 'ZIP 读取提前结束' }
-            $read += $count
-        }
-        # 预签名地址不接收 Thunderstore Bearer 令牌。
-        $request = [Net.HttpWebRequest]::Create([string]$part.url)
-        $request.Method = 'PUT'
-        $request.Proxy = New-Object Net.WebProxy($Proxy)
-        $request.ContentType = 'application/octet-stream'
-        $request.ContentLength = $length
-        $request.Timeout = 30000
-        $request.ReadWriteTimeout = 30000
-        $requestStream = $request.GetRequestStream()
-        try { $requestStream.Write($buffer, 0, $length) } finally { $requestStream.Dispose() }
-        $response = $request.GetResponse()
-        try { $etag = [string]$response.Headers['ETag'] } finally { $response.Dispose() }
-        if (-not $etag) { Fail '上传分片没有返回 ETag' }
-        $parts += @{ ETag = $etag; PartNumber = [int]$part.part_number }
-        Write-Output "已上传分片 $($part.part_number)"
-    }
-} finally { $stream.Dispose() }
+$receiptDir = Join-Path $repoRoot ".codex\thunderstore\$version"
+New-Item -ItemType Directory -Path $receiptDir -Force | Out-Null
+$configPath = Join-Path $receiptDir 'thunderstore.toml'
+$categoryList = ($categories | ForEach-Object { "`"$_`"" }) -join ', '
+$tomlText = @"
+[config]
+schemaVersion = "0.0.1"
+[package]
+namespace = "$namespace"
+name = "$packageName"
+versionNumber = "$version"
+[build]
+outdir = "."
+[publish]
+repository = "$base"
+communities = ["$community"]
+[publish.categories]
+$community = [$categoryList]
+"@
+[IO.File]::WriteAllText($configPath, $tomlText, [Text.UTF8Encoding]::new($false))
 
-$finished = Invoke-RestMethod -Uri "$base/api/experimental/usermedia/$uploadId/finish-upload/" -Method Post -Headers $auth -Proxy $Proxy -TimeoutSec 15 -ContentType 'application/json' -Body (@{ parts = $parts } | ConvertTo-Json -Depth 5 -Compress)
-if ($finished.status -ne 'upload_complete') { Fail "上传未完成：$($finished.status)" }
+$utf8 = [Text.UTF8Encoding]::new($false)
+$psi = New-Object System.Diagnostics.ProcessStartInfo($tcliPath, "publish --config-path `"$configPath`" --file `"$zipPath`"")
+$psi.WorkingDirectory = $repoRoot
+$psi.UseShellExecute = $false
+$psi.CreateNoWindow = $true
+$psi.RedirectStandardOutput = $true
+$psi.RedirectStandardError = $true
+$psi.StandardOutputEncoding = $utf8
+$psi.StandardErrorEncoding = $utf8
+$psi.EnvironmentVariables['TCLI_AUTH_TOKEN'] = $token
 
-$body = @{
-    author_name = $namespace
-    communities = @($community)
-    community_categories = @{ $community = $categories }
-    has_nsfw_content = $false
-    upload_uuid = $uploadId
+$cliResult = [ordered]@{}
+$proc = [System.Diagnostics.Process]::Start($psi)
+if (-not $proc) { Fail '无法启动 tcli' }
+$stdoutTask = $proc.StandardOutput.ReadToEndAsync()
+$stderrTask = $proc.StandardError.ReadToEndAsync()
+$exited = $proc.WaitForExit(300000)
+$cliResult['timed_out'] = (-not $exited)
+if (-not $exited) {
+    try {
+        $killPsi = New-Object System.Diagnostics.ProcessStartInfo('taskkill.exe', "/PID $($proc.Id) /T /F")
+        $killPsi.UseShellExecute = $false
+        $killPsi.CreateNoWindow = $true
+        $killProc = [System.Diagnostics.Process]::Start($killPsi)
+        if ($killProc) { [void]$killProc.WaitForExit(10000) }
+    } catch {}
+    [void]$proc.WaitForExit(5000)
+    $cliResult['exit_code'] = -1
+} else {
+    $cliResult['exit_code'] = $proc.ExitCode
 }
-try {
-    $submission = Invoke-RestMethod -Uri "$base/api/experimental/submission/submit/" -Method Post -Headers $auth -Proxy $Proxy -TimeoutSec 30 -ContentType 'application/json' -Body ($body | ConvertTo-Json -Depth 5 -Compress)
-} catch {
-    # 上次上传已提交、只是尚未激活时重跑会撞版本重复；这不是失败，继续核对激活。
-    $detail = "$($_.ErrorDetails.Message)$($_.Exception.Message)"
-    if ($detail -match 'already exists') {
-        Write-Output "远端已有同版本提交，跳过重复提交，继续核对激活"
-        $submission = $null
-    }
-    else { throw }
+if ([System.Threading.Tasks.Task]::WaitAll(@($stdoutTask, $stderrTask), 5000)) {
+    $cliResult['stdout'] = $stdoutTask.Result.Replace($token, '[REDACTED]')
+    $cliResult['stderr'] = $stderrTask.Result.Replace($token, '[REDACTED]')
+} else {
+    $cliResult['output_error'] = '读取 tcli 输出超时'
 }
+$token = $null
+if ($cliResult['stdout']) { Write-Output $cliResult['stdout'] }
+if ($cliResult['stderr']) { Write-Output $cliResult['stderr'] }
 
 # ---- 复核：精确版本激活、社区与分类一致、公开下载与本地包同哈希 ----
 $confirmed = $false
@@ -253,8 +266,6 @@ try {
     if (Test-Path -LiteralPath $downloadPath) { Remove-Item -LiteralPath $downloadPath -Force }
 }
 
-$receiptDir = Join-Path $repoRoot ".codex\thunderstore\$version"
-New-Item -ItemType Directory -Path $receiptDir -Force | Out-Null
 $receiptPath = Join-Path $receiptDir ("receipt-{0}.json" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
 $receipt = [ordered]@{
     published_at_utc = (Get-Date).ToUniversalTime().ToString('o')
@@ -264,16 +275,18 @@ $receipt = [ordered]@{
     zip = $zipPath
     zip_sha256 = $zipHash
     entries = $entries
+    cli = $cliResult
     remote_active = $confirmed
     remote_version = $remote
     remote_package_community = ($listing.community_listings | Select-Object -First 1)
     public_download_sha256 = $downloadHash
     public_download_matches = ($downloadHash -eq $zipHash)
-    submission = $submission
 }
 $receipt | ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 $receiptPath
 Write-Output ("回执 {0}" -f $receiptPath)
 
+if ($cliResult['timed_out']) { Fail 'tcli 上传超时；已查询远端并保留回执，请先核对状态，不要盲目重传' }
+if ($cliResult['exit_code'] -ne 0 -and -not $confirmed) { Fail "tcli 上传失败（exit=$($cliResult['exit_code'])），请先核对回执与远端状态" }
 if (-not $confirmed) { Fail "远端未确认 $version 激活，先核对回执与远端状态，不要直接重传" }
 if ($downloadHash -ne $zipHash) { Fail "公开下载与本地包哈希不一致：$downloadHash" }
 Write-Output "已确认 $namespace-$packageName-$version 激活，公开下载与本地包哈希一致。"

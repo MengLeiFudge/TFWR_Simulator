@@ -198,7 +198,7 @@ dotnet build game_mcp/mod/TFWROracleRunner.csproj -c Release -t:PackageThunderst
 
 Artifacts are written to `game_mcp/mod/bin/Release/netstandard2.1/`. The ZIP contains the manifest, README, MIT license, icon, and mod DLL; the loader comes from the dependency pack, and game assemblies are used as compile-time references only.
 
-Publishing uses `game_mcp\mod\publish_mod.ps1`: default `-Check` verifies version consistency across all four locations and byte-for-byte package contents, `-Publish` uploads and verifies remote state, and `-Verify` checks an already-published release. Activation status is determined by the package API's `latest` entry, as the version endpoint can lag behind by seconds to minutes after publishing; total wait duration is bounded by `-WaitSeconds` (default `30`).
+Publishing uses `game_mcp\mod\publish_mod.ps1`: default `-Check` verifies version consistency across all four locations and byte-for-byte package contents, `-Publish` uploads via the fixed machine-installed `tcli 0.2.4` (`%USERPROFILE%\.dotnet\tools\tcli.exe`, using `THUNDERSTORE_TOKEN_MengLei`) and verifies remote state, and `-Verify` checks an already-published release. Activation status is determined by the package API's `latest` entry, as the version endpoint can lag behind by seconds to minutes after publishing; total wait duration is bounded by `-WaitSeconds` (default `30`).
 
 ## License
 
