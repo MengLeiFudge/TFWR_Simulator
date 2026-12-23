@@ -47,6 +47,7 @@ from .leaderboard_cache import APP_ID
 from .real_game_runner import (
     find_game_process_id,
     is_windows_process_running,
+    read_state_file,
 )
 
 QUEUE_LOCK_ATTEMPTS = 40
@@ -243,7 +244,7 @@ def launch_game_via_steam(*, game_root: Path, bepinex_root: Path, state_path: Pa
     return pid
 
 
-def wait_until_game_idle(queue_path: Path, poll_interval: float) -> bool:
+def wait_until_game_idle(queue_path: Path, state_path: Path, poll_interval: float) -> bool:
     """如果游戏当前有正在执行的外部/手动任务，耐心等到其自然结束再出队，绝不打断。"""
     logged_waiting = False
     while True:
@@ -254,15 +255,25 @@ def wait_until_game_idle(queue_path: Path, poll_interval: float) -> bool:
         if find_game_process_id() is None:
             return True
         try:
-            st = query_game_status()
+            st = read_state_file(state_path)
         except Exception:
+            time.sleep(poll_interval)
+            continue
+        if st is None:
             time.sleep(poll_interval)
             continue
         if st.get("leaderboard_screen") and not st.get("leaderboard_running"):
             _run_json_command([sys.executable, str(RUN_REAL_GAME_TOOL), "ok"], allow_nonzero=True)
             time.sleep(0.5)
             continue
-        if not st.get("executing") and not st.get("leaderboard_running") and st.get("status") == "idle":
+        if (
+            st.get("status") == "idle"
+            and not st.get("executing")
+            and not st.get("leaderboard_running")
+            and not st.get("leaderboard_screen")
+            and not st.get("saving")
+            and not st.get("busy_windows")
+        ):
             return True
         if st.get("status") in ("done", "failed") and not st.get("executing"):
             rid = st.get("request_id")
@@ -579,7 +590,7 @@ def run_worker(args: argparse.Namespace, queue_path: Path, *, drain_mode: bool) 
             if not pending:
                 if completed_since_sync > 0 and not args.no_sync_lb_start and find_game_process_id() is not None:
                     try:
-                        if wait_until_game_idle(queue_path, args.poll_interval):
+                        if wait_until_game_idle(queue_path, state_path, args.poll_interval):
                             ensure_game_ready_for_sync()
                             sync_lb_start_to_save()
                             completed_since_sync = 0
@@ -588,7 +599,7 @@ def run_worker(args: argparse.Namespace, queue_path: Path, *, drain_mode: bool) 
 
                 if quit_tail:
                     if find_game_process_id() is not None:
-                        if not wait_until_game_idle(queue_path, args.poll_interval):
+                        if not wait_until_game_idle(queue_path, state_path, args.poll_interval):
                             break
                         print("[queue] 待跑榜单已全部清空，执行队尾自动 quit 安全关闭游戏...", flush=True)
                         code, res, raw = _run_json_command(
@@ -634,7 +645,7 @@ def run_worker(args: argparse.Namespace, queue_path: Path, *, drain_mode: bool) 
                 print("[queue] 游戏由队列自动启动，已自动在队尾登记 quit（全部跑完自动关游戏）。", flush=True)
 
             # 如果当前已有任务在跑，耐心等到 idle，绝不打断
-            if not wait_until_game_idle(queue_path, args.poll_interval):
+            if not wait_until_game_idle(queue_path, state_path, args.poll_interval):
                 print("[queue] 等待空闲期间收到柔和停队请求，消费者正常退出。", flush=True)
                 break
 
