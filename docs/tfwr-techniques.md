@@ -1,148 +1,146 @@
-# TFWR 游戏机制与优化技巧手册
+# TFWR Mechanics & Optimization Techniques Guide
 
-这份手册汇总了《编程农场》（The Farmer Was Replaced）在地面、地下和重置模式中经过反编译源码、本地双模拟器及实机排行榜验证的核心机制与优化手法。阅读时先判断当前策略卡在哪类瓶颈，再按对应章节挑选合适的改法。
+English | [简体中文](tfwr-techniques.zh-CN.md)
+
+This guide collects the core game mechanics and optimization techniques for *The Farmer Was Replaced* across surface farming, underground layers, and reset leaderboards—all verified against decompiled game source (`Core.dll` / `Utils.dll`), both local simulators, and live Steam leaderboard runs. Identify your script's bottleneck class first, then jump to the techniques that target it.
 
 ---
 
-## 一、先判瓶颈：动作受限还是机制等待
+## 1. Diagnose the Bottleneck First: Action-Bound vs. Wait-Bound
 
-在《编程农场》里，减少代码指令并不总能提速，因为不少脚本的大部分时间都花在等作物成熟或等动画计时上。优化前先用本地模拟器的 `--hot-spots` 统计整场总 tick 与游戏秒的比值，把脚本归类后再动手。
+Cutting interpreter instructions does not always make a script faster, because many scripts spend most of their clock waiting for crops to mature or animations to settle. Before rewriting code, run `--hot-spots` in the local simulator and check the ratio of total ticks to game-seconds:
 
-| 瓶颈类别 | 观测判据（总 tick / 游戏秒） | 典型榜单 | 有效优化方向 |
+| Bottleneck Class | Observed Ratio (total ticks / game-sec) | Typical Leaderboards | Effective Lever |
 | --- | ---: | --- | --- |
-| 动作与解释器受限 | 约 `1.5e5`～`1.95e5` | 迷宫、干草、向日葵、稻米、竹子、胡萝卜、仙人掌多机、南瓜多机、蘑菇多机、石英矿 | 减少移动、下挖、浇水等大动作，压缩热循环解释器节点 |
-| 机制等待受限 | 约 `6.1e3` | 恐龙、蘑菇单机、仙人掌单机、藏宝图、炸药单机、木头单机 | 压缩生长等待、减少回访空等、提高单次收割倍率或单轮净产 |
-| 混合型 | 约 `3e4`～`1.5e5` | 金字塔多机、炸药多机 | 先分别算清有效动作和等待占比，挑大头下手 |
+| Action & interpreter-bound | ~`1.5e5`–`1.95e5` | Maze, Hay, Sunflowers, Rice, Bamboo, Carrots, Cactus (multi), Pumpkins (multi), Mushrooms (multi), Ores | Cut `move` / `dig` / `use_item` counts and hot-loop interpreter nodes |
+| Wait-bound | ~`6.1e3` | Dinosaur, Mushrooms (single), Cactus (single), Treasure Map, Dynamite (single), Wood (single) | Shorten growth waits, eliminate idle revisits, raise per-harvest multipliers or net yield |
+| Mixed | ~`3e4`–`1.5e5` | Pyramids (multi), Dynamite (multi) | Split active-action time vs. wait time first, then attack the larger share |
 
-估算改法值不值得写时，可以直接按时间汇率折算：
+Use this empirical tick-to-time conversion when estimating whether an idea is worth implementing:
 
-- **1 tick**：约 `0.00016` 游戏秒（实测 `x = x + 1` 执行 1000 次约耗时 `0.16` 秒）。
-- **一次 `move` / `use_item` / `harvest` / `plant`**：`200t`，约 `0.0329` 游戏秒。
-- **一次 `swap`**：`300t`，约 `0.0497` 游戏秒，相当于 `1.5` 次移动。
-- **一次带元组的成员查询**：约 `4`～`5t`（1000 次约 `0.86` 秒）。
+- **1 tick**: ~`0.00016` game-seconds (`1,000` iterations of `x = x + 1` take ~`0.16s`).
+- **One `move` / `use_item` / `harvest` / `plant`**: `200t` (~`0.0329` game-seconds).
+- **One `swap`**: `300t` (~`0.0497` game-seconds, equal to `1.5` moves).
+- **One tuple-keyed membership check**: ~`4`–`5t` (`1,000` checks take ~`0.86s`).
 
-只要反事实测试（比如假设免费浇水、零轮询或零计算）显示某个方向的天花板已经紧贴当前成绩，就应该直接换路线，不要在死胡同里继续微调。
+Run counterfactual tests (free water, zero polling, or zero compute) early. If a counterfactual ceiling sits right next to your current time, switch paradigms instead of tuning micro-parameters.
 
 ---
 
-## 二、解释器计费与省 Tick 写法
+## 2. Interpreter Billing & Tick-Saving Idioms
 
-原版游戏自带一套定制 Python 解释器（`Core.dll` 中的 `Language.cs`），许多在标准 Python 里几乎等价的写法，在游戏里的 tick 账单相差一倍以上。
+The game runs a custom Python-like interpreter (`Language.cs` in `Core.dll`), where idioms that look identical in CPython can differ by 2× in tick cost.
 
-### 1. 高频语法与控制流
+### 1. Hot-Loop Syntax & Control Flow
 
-| 写法对比 | 实测费用 | 推荐写法与原因 |
+| Comparison | Verified Cost | Preferred Idiom & Reason |
 | --- | --- | --- |
-| `continue` vs `pass` | `continue` 为 `0t`，`pass` 为 `1t` | 等待循环写 `while not can_harvest(): continue`，轮询精度 `1t`，比写 `pass`（每轮 `2t`）快一倍；空赋值 `_ = None` 和单值/空 `return` 同样 `0t`，多值 `return a, b` 因构造元组收 `1t` |
-| 元组 vs 列表 | 元组解包 `0t`，列表解包 `1t`；建列表收 `max(1, len)`t | 只读常量表一律写成元组；新建元组只收 `1t`，把固定查表从列表换成元组能直接省掉大量初始化和解包开销 |
-| `if a: if b:` vs `if a and b:` | `and`/`or` 虽会短路，算子本身仍收 `1t` | 热循环里优先拆成嵌套 `if a: if b:`，当 `a` 为假时只付 `1t`，比 `if a and b:`（假时 `2t`）每次短路少花 `1t` |
-| `if not count:` vs `if count == 0:` | 分别为 `1t` 与 `2t` | 一元 `not` 与正负号运算本身 `0t`，在明确只判零值的分支里写 `if not count:` 即可省去比较符的 `1t` |
-| `range(n, 1, -1)` vs `range(n - 1)` | 省去 `n - 1` 的 `1t` 减法 | 循环体内用不到索引数值时，用三参数倒序 `range(n, 1, -1)` 可以直接省掉减法 |
-| 默认参数求值时机 | 每次省略实参时现场求值 | 原版在调用瞬间才算默认值，可以借 `def step(cx=get_pos_x()):` 省掉函数体内的缺省分支，但切勿把建表或重计算塞进默认参数 |
+| `continue` vs. `pass` | `continue` = `0t`, `pass` = `1t` | Write `while not can_harvest(): continue` for `1t` polling granularity instead of `pass` (`2t`/iter). `_ = None` and single/empty `return` are also `0t`; multi-value `return a, b` pays `1t` to build a tuple. |
+| Tuple vs. list | Tuple unpack `0t`, list unpack `1t`; list literal `max(1, len)`t | Store read-only lookup tables as tuples. Tuple literals cost `1t`, avoiding linear construction cost and extra unpack ticks. |
+| `if a: if b:` vs. `if a and b:` | `and`/`or` short-circuit, yet the operator itself bills `1t` | Split hot checks into nested `if a: if b:`: when `a` is false it costs `1t` instead of `2t`, saving `1t` on every short-circuit. |
+| `if not count:` vs. `if count == 0:` | `1t` vs. `2t` | Unary `not` and unary `+/-` cost `0t`. Use `if not count:` when testing zero on numeric counters to drop the `1t` comparison. |
+| `range(n, 1, -1)` vs. `range(n - 1)` | Saves `1t` subtraction | When the loop index value is unused, 3-arg `range(n, 1, -1)` runs the exact same count without computing `n - 1`. |
+| Default argument evaluation | Re-evaluated on every omitted call | Defaults run at call time, so `def step(cx=get_pos_x()):` saves an `if cx == None:` branch—never place table construction or heavy work in default slots. |
 
-### 2. 静态分派、绑参与 `global` 热切换
+### 2. Static Dispatch, Parameter Binding & `global` Hot-Swapping
 
-在原版解析器中，函数顶层块里直接定义的 `def f():` 带有静态标记（`isStatic = true`），直接调用时分派费用为 `0t`。只要破坏了这个标记，每次调用都会多付 `1t` 的动态分派费。下面四条最容易踩坑：
+Functions defined directly at the top level of a module or function body carry `isStatic = true`, giving **`0t` call dispatch**. Breaking that flag adds `1t` of dynamic dispatch on every call:
 
-1. **条件块或循环内定义的 `def` 不带静态标记**：写在 `if`/`for`/`while` 里面的 `def` 每次调用都会多付 `1t`。
-2. **给自定义函数起别名或重新赋值会丢掉静态标记**：哪怕写一句 `f = f`，后续通过 `f()` 调用也会变成 `1t`。
-3. **工厂函数直接返回闭包并立刻调用可保静态**：类似 `spawn_drone_task()()` 这种紧跟在返回表达式后面的直接调用保留 `0t` 分派，但如果先赋值给局部变量再调用，就会多付 `1t`。
-4. **函数内用 `global f; def f():` 实现 0t 阶段热切换**：想在运行期关闭初始化检查或切换阶段逻辑，可以调用辅助函数重新 `def` 一个全局同名函数（定义瞬间付 `1t`，后续每次调用仍然保持 `0t` 静态分派），或者重定义成 `def f(): return` 来做零成本禁用。
+1. **Nested `def` inside `if`/`for`/`while` loses `isStatic`**: every call pays an extra `1t`.
+2. **Aliasing or reassigning a custom function loses `isStatic`**: even `f = f` turns `f()` into `1t` dispatch.
+3. **Immediate invocation on a factory return stays static**: `spawn_drone_task()()` keeps `0t` dispatch when the factory returns a static function directly; assigning the returned function to a local variable first drops it to `1t`.
+4. **Hot-swap phases at `0t` via `global f; def f():`**: call a small helper to redefine a global function in place (`1t` once on redefinition, `0t` dispatch on every later call), or redefine it as `def f(): return` for a zero-cost no-op disable.
 
-内置函数有一条相反的实用规律：用 `value.function` 把首参绑成内置函数变量后，调用时不收自定义函数的动态分派费。例如：
+Built-in functions follow a different rule: binding a first argument with `value.function` incurs no extra custom-function dispatch fee:
 
 ```python
 north = North.move
-north()                 # 正常向北移动，只付 200t 动作费
-north = get_tick_count  # 替换成 0t 内置函数即可免分支关闭动作
-north()                 # 0t 空操作
+north()                 # Moves North normally, paying only 200t action cost
+north = get_tick_count  # Swap to a 0t built-in to disable without branching
+north()                 # 0t no-op
 ```
 
-跨文件导入时，**严禁使用 `from helper import *`**。通配导入会把目标模块作用域里注册的全部内置函数名一并导入当前作用域，把原本静态的 `get_tick_count`、`get_time`、`quick_print` 全部降级成动态名，导致此后整个文件里每次调用这些内置函数都白白多付 `1t`。改用 `import helper`（通过静态模块名 `helper.r` 访问为 `0t`，不要起变量别名）或显式 `from helper import f` 即可避免。
+**Never use `from helper import *`.** Wildcard imports pull every built-in registered in the target module's scope into the current scope, downgrading static built-ins (`get_tick_count`, `get_time`, `quick_print`) to dynamic names and adding `+1t` to every subsequent built-in call in that file. Use `import helper` (static module access `helper.r` is `0t`; do not alias the module to a variable) or explicit `from helper import f`.
 
-### 3. 试做判返回值替代前置检查
+### 3. Try-and-Check Return Values Instead of Pre-Checks
 
-很多状态判断可以直接省掉，直接执行目标操作并看返回值即可。例如在地下稻田把非黏土地挖成黏土并种植：
+Execute the target action directly and branch on its boolean return value rather than querying state first:
 
 ```python
-# 较慢：每格多付 get_ground_type (1t) + != (1t) + 末次判断
+# Slower: pays get_ground_type (1t) + != (1t) + final check per tile
 while get_ground_type() != Grounds.Clay:
     dig()
 plant(Entities.Rice)
 
-# 更快：每次失败 plant() 仅 1t，not 为 0t，每格稳省 k + 2 ticks
+# Faster: failed plant() is 1t, not is 0t -> saves k + 2 ticks per tile
 while not plant(Entities.Rice):
     dig()
 ```
 
-类似的还有直接判断 `if move(d):` 替代先查 `can_move(d)` 再移动，或直接判断 `if push(d):` 替代先查 `can_push(d)`。这类写法可能触发 `warning_cant_plant_on_ground` 等游戏警告，但该警告只表示单次操作未生效，既不扣额外时间，也不影响排行榜结算。
+The same pattern applies to `if move(d):` instead of `can_move(d)` and `if push(d):` instead of `can_push(d)`. Warnings such as `warning_cant_plant_on_ground` simply record that an action did not execute; they add no time penalty and do not invalidate leaderboard runs.
 
-### 4. 字符串键与字典查表
+### 4. String Keys & Dictionary Lookups
 
-字典和集合的查表费按键的大小计算：
+Dictionary and set lookups bill by key size:
 
-- **游戏枚举与常量**（如 `Items.Weird_Substance`、`North`）：每个常量大小恒为 `1`，不按名字长度收费。
-- **字符串键**：大小为 `max(1, L // 8)`（整数向下取整，`L` 为 UTF-16 代码单元数），因此长度 `1` 到 `15` 的字符串查表都只收 `1t`，长度 `16` 到 `23` 收 `2t`。
-- **元组键**：递归累加各元素大小，一个 `(x, y)` 二元整数元组查表收 `2t`。
+- **Game enums & constants** (`Items.Weird_Substance`, `North`, etc.): size is always `1`, regardless of name length.
+- **String keys**: size is `max(1, L // 8)` using integer floor division over UTF-16 code units `L` (lengths `1–15` bill `1t`; lengths `16–23` bill `2t`).
+- **Tuple keys**: recursively sum element sizes, so a 2-tuple `(x, y)` bills `2t`.
 
-如果坐标表会反复高频查询，可以把 `(12, 31)` 预先转成长度为 7 的字符串 `"(12,31)"` 当键，之后每次查表就从 `2t` 降到 `1t`。同时要避开高频 `part in text` 子串检测，因为原版会按整个 `text` 的总长度收费，即使在开头立刻命中也不会减费。
-
----
-
-## 三、真实游戏的硬边界与常见坑
-
-本地模拟器与真实客户端之间有几处必须提前守住的硬约束，写脚本时漏掉任意一条都会导致实机报错或成绩作废：
-
-1. **真实游戏禁止对函数对象做真值判断或相等比较**：游戏默认开启安全检查，凡是把函数引用放进 `if fn:`、`if not fn:`、`if fn == None:` 或 `if fn != 0:`，实机运行时都会直接报错终止。状态机里需要区分“空槽”与“可执行函数”时，必须用独立整数哨兵（例如用 `0`、`-1` 或状态编号）做判断。
-2. **`global` 每条语句只能声明一个变量**：游戏解析器不支持 `global a, b`，多变量必须分行写成多条 `global`。此外，三元表达式、列表/字典推导式、`lambda`、以及 `<<` / `>>` 位移运算符均不受原版语法支持，新写代码务必先过原版 `--syntax-only` 语法检查。
-3. **单脚本 AST 节点上限为 100,000**：代码生成展开时必须以原版 C# 解析器计出的精确节点数为准（Python `ast` 节点数往往和原版有偏差）。逼近上限时，应结合静态与动态覆盖率删减真正不可达的冷代码，但低概率触发的兜底分支只有在数学上证明不可达时才能删。
-4. **模块顶层大表会拖慢开局 1 秒以上**：模块初始化由主机单机串行计费，一张 `32 × 95` 的顶层常量表实测会吃掉 `1.18` 游戏秒。把大表拆成 32 个按行返回的辅助函数，让每架无人机启动后各自调用自己的那一份，各机并行建表能把这段开销压到约 `0.03` 秒。
-5. **官方排行榜满 7200 游戏秒结算**：单场打榜必须累计跑满约 `7200` 游戏秒且末轮成功（`finished=true`），上传成绩取全场所有已完成轮次的均值。只要其中任意一轮报错或失败，整场统计都会作废。
+When a coordinate table is queried repeatedly, pre-converting `(12, 31)` once to the 7-char string `"(12,31)"` cuts every subsequent lookup from `2t` to `1t`. Avoid hot `part in text` substring checks—the interpreter always bills `len(text)`, even on an immediate match at index 0.
 
 ---
 
-## 四、多无人机并行与同步技巧
+## 3. Live-Game Hard Constraints & Pitfalls
 
-### 1. 二叉树倍增派机（`log₂(N)` 轮启动）
+1. **No truthiness or `==`/`!=` on function objects**: the live game's default safety check throws a runtime error on `if fn:`, `if not fn:`, `if fn == None:`, or `if fn != 0:`. Always use integer sentinels (`0`, `-1`, state IDs) to mark empty slots in state machines.
+2. **One name per `global` statement & strict game syntax**: `global a, b` is invalid; write separate `global` lines. Ternary expressions, comprehensions, `lambda`, and `<<` / `>>` bit-shifts are unsupported—always pass the native `--syntax-only` gate.
+3. **100,000 AST node cap per script**: verify generated scripts against the native C# parser's exact node count (CPython's `ast` count differs). Near the cap, reclaim dead code by static + dynamic coverage, keeping low-hit safety branches unless proven structurally unreachable.
+4. **Module-level giant tables stall startup by >1 second**: module initialization executes serially on the main drone (a `32 × 95` top-level table costs `1.18` game-seconds). Splitting it into 32 per-drone row-builder functions lets drones initialize in parallel in ~`0.03s`.
+5. **7,200 game-second leaderboard settlement**: official submissions accumulate ~`7,200` game-seconds and require `finished=true` on the final run, uploading the mean across all runs in the session. Any single failed run invalidates the entire session.
 
-32 架无人机如果全由主机在循环里逐一 `spawn_drone`，光派机动作就要串行耗掉 31 次（`6,200t`）。改用二叉树倍增启动：主机派出第 2 架，接着 2 架同时派出 2 架变成 4 架，按比特位只需 5 轮就能把 32 架全部拉起来，而且各架在分裂的同时就可以顺路向目标坐标移动。
+---
+
+## 4. Multi-Drone Parallelism & Synchronization
+
+### 1. Binary-Tree Spawning (`log₂(N)` Rounds)
+
+Spawning 32 drones serially from the main drone takes 31 sequential `spawn_drone` actions (`6,200t`). Having each spawned drone double by bit-level launches all 32 drones in 5 rounds while drones simultaneously move toward their stations:
 
 ```python
-# 示意：按二进制位倍增分裂，5 轮拉起 32 架无人机
+# Conceptual binary-tree spawn: 5 rounds for 32 drones
 def boot(idx):
     level = idx.bit_length()
     for bit in range(level, 5):
         spawn_drone(make_boot(idx + (1 << bit)))
-    # 走到 idx 对应工位并开始作业
+    # Move to station idx and start work
 ```
 
-### 2. 无共享内存下的协作约定
+### 2. Coordination Without Shared Memory
 
-游戏里各无人机的字典和全局变量互不共享，脚本 API 也没有 `get_drone_id`、`send` 或 `receive`。多机之间传递信息只能依靠三种合规方式：
+Drone dictionaries and globals are isolated, and there is no `get_drone_id`, `send`, or `receive`. Compliant multi-drone coordination uses:
 
-- **派发闭包参数**：启动子机时把它的工位编号、专属查表和阶段参数传进去。
-- **地面实体状态**：通过特定格子的作物、翻土或清空状态间接同步，但必须先证明同一格子在任意时刻只有唯一写者，避免并发踩踏。
-- **固定周期错峰时钟**：提前按精确 tick 算出每架无人机的起步延迟与循环周期，让建图、探测、收割与清理彼此错开，彻底消除等待屏障。
+- **Closure arguments at spawn**: pass station index, slice tables, and phase offsets when spawning.
+- **Ground entity state**: synchronize indirectly via tiles, proving a unique writer per tile at all times.
+- **Barrier-free phase clocks**: precompute exact tick phases so generation, probing, harvesting, and clearing never collide or wait on barriers.
 
-### 3. 压低队头最慢机（Head-of-Line）
+### 3. Cut Head-of-Line Stragglers ($E[\max_d T_d]$)
 
-仙人掌、南瓜、向日葵、金字塔这类按波次同步结算的榜单里，整队必须等最后那一架无人机干完才能进入下一波，所以波次耗时等于各机耗时的最大值 $E[\max_d T_d]$，光压低全队平均耗时常常带不动总成绩。排查这类榜单时，要把耗时拆成三部分：
+In wave-synchronized boards (Cactus, Pumpkins, Sunflowers, Pyramids), each wave finishes only when the slowest drone finishes—$E[\max_d T_d]$, not the team average. Decompose straggler time into:
 
-1. **静态不均衡**：某几个工位本身分到的格子多、路程长，导致它的期望耗时长期高出全队均值。
-2. **随机长尾抬升**：即使每架平均工作量相同，枯苗数量或随机瓣数波动也会把 32 架里的最大值拉高一大截。
-3. **结算同步延迟**：跑完的无人机在屏障前空等，或多余的轮询锁卡住放行。
+1. **Static imbalance**: certain lanes carry more tiles or longer paths than the average.
+2. **Random tail inflation**: even equal-load lanes get stretched by the maximum dead-pumpkin count or petal roll across 32 drones.
+3. **Barrier & polling lag**: idle drones waiting on redundant runtime locks.
 
-实战里最有效的手段有三招：按经验最大值重分区域负载、离线证明唯一写者后删掉多余的运行期等待锁、以及让先干完的空闲无人机动态接手慢区的剩余格子。
+Rebalance zones by empirical max load, strip proven-redundant runtime locks via offline unique-writer proofs, and let early finishers steal remaining tiles from slow zones.
 
 ---
 
-## 五、离线编译、固定槽位与零成本状态机
+## 5. Offline Codegen, Fixed Slots & Zero-Tick State Machines
 
-当一个榜单的策略框架已经定型，再把运行期反复执行的坐标运算、队列搬运和分支判断前移到离线生成器，往往能再抠出数秒甚至十几秒的纯净收益。
+### 1. Fixed-Capacity Scalar Slot Queues
 
-### 1. 固定容量标量槽队列
-
-列表的索引与 `pop(0)` 在热循环里开销明显，而普通变量读写是 `0t`。对于容量已知的小队列或有限长度蛇身，可以直接用固定数量的全局变量展开：
+List indexing and `pop(0)` accumulate ticks in tight loops, whereas plain variable assignments cost `0t`. For bounded queues or snake bodies, unroll fixed global slots:
 
 ```python
 q0 = 3
@@ -160,101 +158,99 @@ def pop_oldest():
     return result
 ```
 
-函数体内部全部是 `0t` 变量赋值，静态调用时整个出队动作几乎免费。藏宝图与单机胡萝卜都借这套手法（配合 `shift_in` 续延传递状态机）把运行期寻路调度压到了接近零解释器成本。
+Combined with continuation-passing `shift_in` transitions, Treasure Map and Single Carrots push runtime scheduling overhead close to zero.
 
-### 2. 离线预生成几何路径与每格静态分派
+### 2. Offline Geometry & Per-Cell Static Dispatch
 
-把固定网格的跳转表、开局静态步序和每格专属状态函数提前在离线 Python 生成器里算死，直接输出为低于 `100,000` AST 节点的静态脚本，就能省去运行期反复执行的坐标取模、边界环绕和最短路计算。代表案例包括：
+Precompute grid transitions, opening rings, wrap-around neighbor tables, and per-cell dispatch functions offline in Python and emit a static script under `100,000` AST nodes:
 
-- **单机胡萝卜**：8×8 零跨桥 16 站多米诺状态机，把整片田的伴生与收种节奏编译成直接跳转。
-- **单机炸药**：开局前 9 格采用静态 8 步环，把冷启阶段的条件判断全部摊平。
-- **藏宝图**：64 格平面状态机配合统一 `0t` 队列，大幅压低逐层 BFS 的解释器账单。
-- **单机向日葵**：一维槽表加预生成 64 格环绕邻接表，消除运行期二维坐标拼接与边界取模。
+- **Single Carrots**: 8×8 zero-bridge 16-station domino FSM compiling companion and replant rhythm into direct jumps.
+- **Single Dynamite**: static 8-step opening ring for the first 9 cells, flattening cold-start branching.
+- **Treasure Map**: 64-cell planar FSM with unified `0t` queue cutting per-layer BFS overhead.
+- **Single Sunflowers**: 1D slot table + precomputed 64-cell wrap-around neighbor table eliminating 2D coordinate math and modulo.
 
-### 3. 用源码不变量做零移动观测
+### 3. Zero-Move Observation from Source Invariants
 
-很多状态改变只在特定时刻发生，把源码不变量和 `0t` 时钟结合起来，就能省掉大量白跑的路程。最经典的例子是南瓜：南瓜只有在成熟那一刻才会变成枯苗。记录每格播种时间戳并加上含水衰减后的生长上界，路过相邻格时顺手用 `get_time()`（`0t`）与 `get_entity_type(dir)`（`1t`）瞄一眼，确认成熟的活苗直接移出待查集，只有确认变枯的格子才专门走过去补种。
-
----
-
-## 六、水、肥与伴生的通用经济账
-
-### 1. 定向浇水与水分衰减
-
-土地含水量最高 `1.0`，满水可将生长速度提到 4 倍，但水分会随时间不断衰减，而且每次 `use_item(Items.Water)` 会支付 `200t` 动作费。盲目在每一轮把每块地都灌满水，往往把省下来的生长时间全赔进了浇水动作里。更划算的做法是按作物的回访周期精准配水：
-
-- 开局先给全场打底，让第一波迅速进入高产节奏；
-- 中途只给即将跨过回访窗口的慢熟格或复种格定向补水；
-- 收尾波次临近达标时果断停水，避免为永远用不上的下一茬白花 `200t`。
-
-### 2. 把副作用折算成整轮配额
-
-施肥感染、早收减产或末轮截断都会带来单次产量损失，先别凭感觉禁用，应该直接算出整场的总容错余量：
-
-$$\text{可用余量} = \text{计划波数} \times \text{单波满额产量} - \text{目标产量}$$
-
-再拿可用余量除以单次加速动作的平均减产，就能得到精确的加速配额。只要消耗控制在配额以内，总波数就不会增加，白赚出来的就是纯加速时间。
-
-### 3. 伴生（Polyculture）的真实兑现口径
-
-伴生加成按收获那一刻支撑格的作物是否匹配计算，在刚发出伴生请求时并不会锁定倍率。评估多机或单机伴生路线时，必须把种子成本、失败重抽、移动、等待成熟以及跨区支撑被其他无人机提前收走导致的失配全部折进真实净产，才能准确判断高伴生路线到底值不值。
+Combine game-source invariants with `0t` clocks to avoid wasted movement. Pumpkins only turn into dead pumpkins upon reaching maturity: record each tile's plant timestamp plus its moisture-adjusted growth upper bound, check `get_time()` (`0t`) and `get_entity_type(dir)` (`1t`) while passing adjacent tiles, drop confirmed live mature pumpkins immediately, and walk onto tiles only when a dead pumpkin needs replanting.
 
 ---
 
-## 七、分玩法结构技巧速查
+## 6. Water, Fertilizer & Polyculture Economics
 
-### 1. 迷宫（Maze）
+### 1. Targeted Watering vs. Decay
 
-- **空地环绕，迷宫封边**：空地走位时地图是 `32 × 32` 环面，`(0, 0)` 向西一步就能穿到 `(31, 0)`，但生成迷宫以后四条外边界会变成实心死墙，`World.cs` 的 DFS 严格限制在 `0 <= x < 32` 与 `0 <= y < 32` 之间，无人机无法跨边界穿墙。
-- **角落 3 倍刷宝与超级棋盘**：因为四边封死、四个角落只有 2 个邻居，DFS 宝箱刷在四个角格的概率高达 `0.2905%`（约内部普通格 `0.0965%` 的 3 倍），但紧挨角落的 `(1, 0)`、`(0, 1)` 刷率反而跌到 `0.0562%`。跨过 `(0, 0)` 边界展开会把大棋盘切成四块互不连通的小三角，白白浪费斜边工位；因此多机 22 个工位的最优做法是在另外 3 个角各派 1 台吃掉高概率角格，把其余 19 台全聚在左下角贴着两条外墙排成一大块连续棋盘（并刻意避开紧贴角落的低概率格），最大化四面包夹的 `0%` 撞墙全包围格。
-- **重刷上限与拆墙**：同一宝箱 `treasureFactor` 上限为 `301`（正好对应 `32 × 32` 迷宫目标 `9,863,168`），每次 `use_item(Weird_Substance, N)` 搬迁会以 `0.002` 概率拆掉内墙，迷宫会越刷越通。多机采用无屏障错峰周期（如 `B = 205` 五帧加权清理）加有界 `m not in {z}` 变更等待，可彻底杜绝循环死锁。
+Moisture caps at `1.0` for up to 4× growth speed, decays exponentially over time, and costs `200t` per `use_item(Items.Water)`. Keeping every tile topped off every lap often wastes more action time than it saves in growth:
 
-### 2. 南瓜（Pumpkins）
+- Water upfront to bootstrap the first high-yield wave;
+- Top up selectively on slow-maturing or replanted tiles about to miss a revisit window;
+- Stop watering on the final wave once remaining yield is guaranteed.
 
-- 巨型合体倍率在 `6 × 6` 时即达到上限 `6×`，继续扩大单块尺寸只会增加最慢一株枯苗拖累整块的概率。
-- 多机分区前先离线枚举跨区满 `2 × 2` 接缝，防止两个相邻区意外拼成拖慢结算的超大合体。
-- 配合时间戳与相邻格观测（零移动查苗）以及定向补水，把主要动作集中在真正的枯苗补种上。
+### 2. Turn Side Effects into a Whole-Run Budget
 
-### 3. 向日葵（Sunflowers）
+Instead of guessing whether fertilizer infection, early harvest, or end-wave truncation is safe, compute the exact margin:
 
-- 收获高瓣奖励须同时满足两个硬条件：场上至少有 10 株向日葵，且所收植株的花瓣数为当前全场最大值（7～15 瓣）。
-- 单机用一维槽表加预生成环绕邻接表压缩桶内寻路；想进一步逼近理论极限，必须做跨瓣桶联选（统筹上一瓣桶的收尾点与下一瓣桶的起点），直接砍掉切桶时的长距离空跑。
-- 多机需重点压缩波次总数与单波整体时钟，并防止上一波残留的高瓣花触发下一波的全局降倍惩罚。
+$$\text{Slack} = \text{Planned Waves} \times \text{Full Wave Yield} - \text{Target Yield}$$
 
-### 4. 仙人掌（Cactus）
+Divide slack by the average yield loss per speed-up action to obtain a hard quota. Staying inside that quota guarantees zero extra waves while banking pure time savings.
 
-- 收获时只要相邻格满足“西/南 ≤ 本格 ≤ 东/北”，整个连通且有序的组件会一并收走，产量按组件格数的平方 `s²` 增长，**空格不施加任何排序约束**。
-- 满盘二维排序会付出极高的 `300t` 交换费，改用空格隔开的稀疏连通链（谷-峰交替）能在保住平方收益的同时把交换次数砍掉一大截。
+### 3. Realized Polyculture Accounting
 
-### 5. 恐龙（Dinosaur）
+Companion bonuses settle at **harvest time** based on whether the companion tile still matches, not when requested. Always charge seed cost, rerolls, travel, maturation wait, and cross-zone harvest mismatches against real net yield.
 
-- 满盘闭环一次结算骨量 `(格子数 - 1)² × 2^(dinosaurs - 1)`，中途撞死则整轮归零。
-- 在保证蛇尾安全释放和全盘可达的前提下，沿着哈密顿回路合法抄近路，并用展平回路表或固定槽位压低步间解释器开销，就能明显缩短满盘闭环时间。
+---
 
-### 6. 地下玩法与矿业（Underground）
+## 7. Mode-Specific Structural Tricks
 
-| 玩法 | 关键结构技巧 |
+### 1. Maze
+
+- **Torus empty field, solid-wall maze**: empty-field navigation wraps across the `32 × 32` torus (`(0, 0)` West reaches `(31, 0)`), yet once a maze spawns, `World.cs` restricts DFS strictly to `0 <= x < 32` and `0 <= y < 32`—all four outer borders are solid walls.
+- **3× corner spawn bias & super-checkerboard**: because outer borders are solid walls, the four corners have degree 2 and receive DFS treasure spawns at `0.2905%` (~3× the `0.0965%` interior rate), whereas adjacent `(1, 0)` / `(0, 1)` drop to `0.0562%`. Wrapping stations across `(0, 0)` shatters the cluster into four disconnected corner triangles with high wall-bang rates. The optimal 22-station layout parks 1 drone on each of the other 3 corners and packs the remaining 19 into one large checkerboard triangle tucked against the bottom-left solid walls (skipping the low-probability corner-adjacent seam) to maximize 0%-wall fully surrounded cells.
+- **301-cap & wall removal**: one chest caps at `treasureFactor = 301` (matching the `32 × 32` goal `9,863,168`), and each `use_item(Weird_Substance, N)` relocation removes inner walls with probability `0.002`. Staggered barrier-free clocks (e.g. `B = 205` weighted 5-frame clearing) plus bounded `m not in {z}` wait-change loops eliminate circular deadlocks.
+
+### 2. Pumpkins
+
+- Giant-merge multiplier caps at `6×` (`6 × 6`); larger blocks only inflate straggler dead-pumpkin risk.
+- Enumerate cross-zone `2 × 2` seams offline when partitioning multi-drone layouts so adjacent zones never accidentally merge across boundaries.
+- Pair timestamp + adjacent-tile zero-move inspection with targeted watering.
+
+### 3. Sunflowers
+
+- High-petal bonuses require at least 10 sunflowers on the field and harvesting the current global maximum petal count (`7–15`).
+- Single-drone uses 1D slot tables + precomputed wrap-around neighbor tables; further gains come from cross-bucket endpoint/startpoint joint selection.
+- Multi-drone focuses on reducing wave count and wave-clock length while preventing leftover high-petal flowers from penalizing the next wave.
+
+### 4. Cactus
+
+- Harvesting takes the entire connected locally-sorted component (`West/South <= tile <= East/North`) for `s²` yield, and **empty tiles impose no ordering constraint**.
+- Sparse valley-peak chains separated by empty tiles preserve quadratic scaling while slashing `300t` swaps compared to full 2D grid sorting.
+
+### 5. Dinosaur
+
+- One full closed loop awards `(cells - 1)² × 2^(dinosaurs - 1)` bones; crashing resets progress.
+- Take legal shortcuts across a Hamiltonian backbone while preserving tail release and full-board reachability, and flatten loop tables or scalar slots to minimize per-step overhead.
+
+### 6. Underground & Mining
+
+| Mode | Key Structural Tricks |
 | --- | --- |
-| **稻米（Rice）** | 每个 Clay 带含两层，收完首茬立刻下挖干梯田种第二茬实现重叠生长；两茬后可直接继续下探下一条 Clay 带不必清盘；末轮可将世界缩到 `4 × 4` 只种顶层补齐余量，省掉整轮下挖 |
-| **竹子（Bamboo）** | 首花筛到 `5`，二花在生产巡回中顺带筛出，合格树桩跨批保留；高空浇水会把无人机飞行高度重置到地面，须在低位补水或显式恢复高度 |
-| **蘑菇（Mushrooms）** | 只需把同色蘑菇推到“正下方同类”的格子就会触发合并奖励（满级 `16`），不要求两侧对称；多机属动作受限，优先缩短到位与推送链路 |
-| **矿石与爆破（Ores / Dynamite）** | 同一深孔连续下钻，利用已开通道进入新地层，避免反复返浅层；`prospect_iron()` 耗 1 Coal 返回非环绕水平方向，`prospect_quartz()` 耗 1 Iron 返回 32 格内三维直线距离且随当前高度变化；扫雷层按内部雷数平方给清层奖励，覆土应按实际开格延迟准备 |
-| **金字塔（Pyramids）** | 同一时间只修一座塔，尽量保留原生沙块，按八邻支撑顺序维修；主机提前占住中心并在最后补上塔尖 |
-| **藏宝图（Treasure Map）** | 结合同片坍塌隧道与逐层最近下降点 BFS，用 64 格平面状态机和 0t 队列消除步间调度延迟 |
+| **Rice** | Each Clay band supports two crops: harvest top, dig dry terrace immediately, and replant for overlapped growth; descend directly to the next Clay band without `clear()`. On the final round, shrink world size (e.g. `4 × 4`) and farm only the top layer to finish the remainder without digging. |
+| **Bamboo** | Screen first flower to `5`, screen second flower inline during production sweeps, keep qualified stumps across batches. High-altitude watering resets flight altitude to ground—water low or restore altitude explicitly. |
+| **Mushrooms** | Pushing a mushroom onto a tile with a same-color mushroom directly below merges them (max reward `16`); bilateral symmetry is unnecessary. Multi-drone is action-bound—shorten approach and push paths. |
+| **Ores / Dynamite** | Drill continuously down existing deep shafts instead of returning to shallow layers. `prospect_iron()` (1 Coal) returns non-wrapping horizontal direction; `prospect_quartz()` (1 Iron) returns 3D Euclidean distance within 32 tiles relative to current altitude. Minefield clear bonus scales with `internal_mines²`; defer cover preparation until tiles actually open. |
+| **Pyramids** | Build one pyramid at a time, preserve native sand, repair in 8-neighbor support order, and park the main drone at center to cap the apex last. |
+| **Treasure Map** | Exploit collapsed tunnels and per-layer nearest-descent BFS backed by a 64-cell planar FSM and `0t` queue. |
 
-### 7. 快速重置（Fastest Reset / Underground Reset）
+### 7. Fastest Reset / Underground Reset
 
-- 解锁顺序按“解锁耗费时间 ÷ 后续阶段边际提速”排序，果断跳过回本慢的过渡科技。
-- 做阶段性切片对比（例如只跑到某个中段解锁）时，必须把期末剩余库存按整轮影子价格折算回时间，避免选出靠掏空库存换取虚假提前量的方案。
+- Order unlocks by payback ratio (`unlock time ÷ downstream marginal speed-up`) and skip slow-payback intermediate upgrades.
+- When evaluating intermediate milestones, value remaining inventory at full-run shadow prices (`STOCK_PRICE`) so candidates cannot "win" a split by draining stockpiles.
 
 ---
 
-## 八、把技巧落地成真实成绩的五层过筛
+## 8. Five-Layer Verification Pipeline
 
-把上述技巧串进同一套验证节奏，能省掉绝大部分无效试错：
-
-1. **L0 查源码与硬限制**：先核对反编译源码、资产表与动作底线，把物理规则摸透再构思方案。
-2. **L1 数学粗算与反事实证伪**：先算闭式下界、跑 `--hot-spots` 与反事实（自由水、零计算、零轮询），净收益不够的方向直接淘汰，不写完整脚本。
-3. **L2 语法门禁与 2 种子快筛**：候选脚本先过原版 `--syntax-only`，再用固定 2 种子配对快筛，跑不赢基线立刻止损。
-4. **L3 同种子配对与随机稳定验收**：在同后端下做固定种子配对确认严格提速，再跑随机抽样（均值稳定或累计满 `7200` 游戏秒即止），入库前做一轮静态微审计与 Top-15 热点清账。
-5. **L4 实机队列正式上榜**：把确认突破的榜单放进声明式最快优先实机队列，自动完成校验空闲、备份写存档、完整 7200 游戏秒实机统计、刷新公开榜缓存与安全关游戏。
+1. **L0 Source & Hard Bounds**: verify decompiled source, asset tables, and action lower bounds first.
+2. **L1 Closed-Form & Counterfactual Pruning**: compute ceilings and run `--hot-spots` / counterfactuals (free water, zero compute, zero polling); drop weak ideas before coding.
+3. **L2 Native Syntax & 2-Seed Fast Screen**: pass native `--syntax-only` and a strict 2-seed paired screen; stop immediately if slower than baseline.
+4. **L3 Paired Proof & Stable-Mean Random Check**: verify strict speed-up on same-backend paired seeds plus random sampling (stop as soon as the mean stabilizes or cumulative game time hits `7,200s`), followed by static micro-audit and Top-15 hotspot cleanup.
+5. **L4 Declarative Live Queue**: declare winning boards into `run_real_game_queue.py`, which automatically checks idle, backs up saves, runs full `7,200s` live statistics fastest-first, refreshes public caches, and quits cleanly.
