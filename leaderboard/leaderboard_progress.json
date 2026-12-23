@@ -123,8 +123,8 @@
     },
     "lb_treasure_map": {
       "label": "藏宝图",
-      "simulation_seconds": 21.884,
-      "simulation_basis": "2026-12-23 v8.1 零分歧 VM 精简（拆 L7 块、Chunk 0 首挖免首检、真值判与消热点短路）：Rust dev20 -0.0378 秒（20/20 胜）、holdout20 -0.0424 秒（20/20 胜）、C# 4 种子 -0.0380 秒（4/4 胜），全 44/44 种子零分歧提速（以 v8 100 轮随机 21.924 秒减 0.040 秒折算 21.884 秒）；generate.py --check 与 micro_audit 零告警通过。",
+      "simulation_seconds": 21.268,
+      "simulation_basis": "2026-12-23 v9 64 格平面状态机 + 统一 0t 标量移层 + 延续传递 FIFO 队列 BFS + 64 格静态父链：原生 C# 随机 289/289 轮均值 21.268s（±0.250s，SD 2.159s，距 #1 +9.4%），Rust 随机 286/286 轮均值 21.051s（±0.249s，SD 2.141s，距 #1 +8.3%）；零分歧配对 44/44 全胜（Rust dev20 -1.073s、holdout20 -1.176s、C# 4 种子 -1.095s）；原生 AST 44,727 / 100,000，generate.py --check 与 micro_audit 通过。",
       "evidence": "lb_treasure_map.md"
     },
     "lb_bamboo": {
