@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "app_id": 2060160,
-  "last_attempt_at": "2026-12-23T05:14:29.580930+00:00",
+  "last_attempt_at": "2026-12-23T05:40:35.723967+00:00",
   "boards": [
     {
       "script": "lb_cactus",
@@ -1682,8 +1682,8 @@
     {
       "script": "lb_dinosaur",
       "source": "https://steamcommunity.com/stats/2060160/leaderboards/17869889/",
-      "retrieved_at": "2026-12-22T15:56:54.056615+00:00",
-      "total_entries": 2018,
+      "retrieved_at": "2026-12-23T05:40:37.653769+00:00",
+      "total_entries": 2019,
       "entries": [
         {
           "rank": 1,
@@ -1711,15 +1711,15 @@
         },
         {
           "rank": 7,
-          "time_ms": 466647
+          "time_ms": 433375
         },
         {
           "rank": 8,
-          "time_ms": 472494
+          "time_ms": 466647
         },
         {
           "rank": 9,
-          "time_ms": 476578
+          "time_ms": 472494
         },
         {
           "rank": 10,
@@ -2051,47 +2051,47 @@
         },
         {
           "rank": 92,
-          "time_ms": 784948
+          "time_ms": 781685
         },
         {
           "rank": 93,
-          "time_ms": 786542
+          "time_ms": 784948
         },
         {
           "rank": 94,
-          "time_ms": 788328
+          "time_ms": 786542
         },
         {
           "rank": 95,
-          "time_ms": 791079
+          "time_ms": 788328
         },
         {
           "rank": 96,
-          "time_ms": 791517
+          "time_ms": 791079
         },
         {
           "rank": 97,
-          "time_ms": 793835
+          "time_ms": 791517
         },
         {
           "rank": 98,
-          "time_ms": 793941
+          "time_ms": 793835
         },
         {
           "rank": 99,
-          "time_ms": 794622
+          "time_ms": 793941
         },
         {
           "rank": 100,
-          "time_ms": 794933
+          "time_ms": 794622
         }
       ],
       "limit": 100,
       "account": {
         "status": "listed",
-        "retrieved_at": "2026-12-22T15:56:54.056662+00:00",
-        "rank": 9,
-        "time_ms": 476578,
+        "retrieved_at": "2026-12-23T05:40:37.653798+00:00",
+        "rank": 7,
+        "time_ms": 433375,
         "identity": "d800321ca8f75334de6e2b0a422deefdb4d5e6b6d78fcf48006ea192a2c7d33b",
         "refresh_error": null
       },
@@ -8889,7 +8889,7 @@
     {
       "script": "lb_dynamite_single",
       "source": "https://steamcommunity.com/stats/2060160/leaderboards/21444632/",
-      "retrieved_at": "2026-12-22T14:33:34.364190+00:00",
+      "retrieved_at": "2026-12-23T05:23:46.656811+00:00",
       "total_entries": 78,
       "entries": [
         {
@@ -8906,7 +8906,7 @@
         },
         {
           "rank": 4,
-          "time_ms": 149303
+          "time_ms": 147904
         },
         {
           "rank": 5,
@@ -8914,7 +8914,7 @@
         },
         {
           "rank": 6,
-          "time_ms": 179064
+          "time_ms": 171597
         },
         {
           "rank": 7,
@@ -9208,9 +9208,9 @@
       "limit": 100,
       "account": {
         "status": "listed",
-        "retrieved_at": "2026-12-22T14:33:34.364219+00:00",
+        "retrieved_at": "2026-12-23T05:23:46.656842+00:00",
         "rank": 4,
-        "time_ms": 149303,
+        "time_ms": 147904,
         "identity": "d800321ca8f75334de6e2b0a422deefdb4d5e6b6d78fcf48006ea192a2c7d33b",
         "refresh_error": null
       },

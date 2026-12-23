@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 公开数据 UTC 范围：2026-12-22T14:33:05.708067+00:00 至 2026-12-23T05:14:31.532562+00:00。
+# 公开数据 UTC 范围：2026-12-22T14:33:05.708067+00:00 至 2026-12-23T05:40:37.653769+00:00。
 
 # leaderboard_run(Leaderboards.Hay_Single, "lb_hay_single", 10000)
 # 目标：num_items(Items.Hay) >= 100_000_000 | 我方：实机 2:44.237（#5） / 模拟 2:44.124
@@ -42,8 +42,8 @@ from __builtins__ import *
 # 榜单：#1 0:06.711（+0.1%） | #3 0:06.718（-0.0%） | #10 0:11.685（-42.5%）
 
 # leaderboard_run(Leaderboards.Dinosaur, "lb_dinosaur", 1000)
-# 目标：num_items(Items.Bone) >= 33_488_928 | 我方：实机 7:56.578（#9） / 模拟 7:17.114
-# 榜单：#1 5:14.900（+38.8%） | #3 6:31.397（+11.7%） | #10 8:06.900（-10.2%）
+# 目标：num_items(Items.Bone) >= 33_488_928 | 我方：实机 7:13.375（#7） / 模拟 7:17.114
+# 榜单：#1 5:14.900（+37.6%） | #3 6:31.397（+10.7%） | #10 8:06.900（-11.0%）
 
 # leaderboard_run(Leaderboards.Maze_Single, "lb_maze_single", 1000)
 # 目标：num_items(Items.Gold) >= 616_448 | 我方：实机 1:48.480（#10） / 模拟 1:48.129
@@ -98,8 +98,8 @@ from __builtins__ import *
 # 榜单：#1 1:17.321（+0.6%） | #3 1:20.684（-3.6%） | #10 2:10.356（-40.3%）
 
 # leaderboard_run(Leaderboards.Dynamite_Single, "lb_dynamite_single", 10000)
-# 目标：num_items(Items.Dynamite) >= 100_000 | 我方：实机 2:29.303（#4） / 模拟 2:28.168
-# 榜单：#1 2:10.815（+13.3%） | #3 2:21.633（+4.6%） | #10 4:03.014（-39.0%）
+# 目标：num_items(Items.Dynamite) >= 100_000 | 我方：实机 2:27.904（#4） / 模拟 2:28.168
+# 榜单：#1 2:10.815（+13.1%） | #3 2:21.633（+4.4%） | #10 4:03.014（-39.1%）
 
 # leaderboard_run(Leaderboards.Dynamite, "lb_dynamite", 10000)
 # 目标：num_items(Items.Dynamite) >= 10_000_000 | 我方：实机 4:59.112（#2） / 模拟 4:59.750
