@@ -4,7 +4,11 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-On 2026-12-17, merged the continuous-production and post-harvest support paths (skipping guaranteed `soil`/`hard` checks and replacing `pass` with 0-tick `continue`): fixed seeds 1–24 paired improved **−0.687 s** over `3:51.710` (23/24 wins, 95% paired CI `[−0.836, −0.537]` s), native C# game-random **40/40** runs mean **3:51.061** (SE 0.268 s, 95% CI `[230.519, 231.604]` s, 0 warnings, `micro_audit` 0 findings). Previous version archived to `history/20261208_v08_3m51.036s_3e7acf64.py`.
+On 2026-12-23, rewritten to a **native 8×8 zero-bridge 16-station dynamic-corridor domino FSM (`8x8_D16_w0_fh30`)**: Rust adaptive random **32/32 runs** dropped to **3:47.491** (`227.491s ± 0.651s`, SD `1.805s`, 0 warnings), 100-seed stress passed **100/100** (`227.319s`, range `222.113–231.527s`, 0 warnings); paired validation won **19/20** on Rust dev20 (**−3.769s**), **19/20** on holdout20 (**−4.348s**), and **4/4** on native C# 4-seed (**−4.145s**, mean `226.996s`); exact native AST is **`83,525 / 100,000`**, with `generate.py --check` and `micro_audit` clean. Latest live record is **3:51.257 (Steam #7)** on the old 5×5 script. [Current Script](../../scripts/lb_carrots_single.py) · [Generator](carrots_single_gen.py) · [Recipe](lb_carrots_single.codegen.json) · [Public Snapshot](../../status_snapshot.md) · [Progress Summary](../../leaderboard_progress.md)
+
+- **Native 8×8 Zero-Bridge Dynamic-Skip Corridors**: Covers all 64 tiles with 16 O-steps + 16 2-cell D-corridors and zero `set_world_size`; idle or already-matched corridor support tiles are skipped at 0 moves (preserving support and slashing rerolls), paired with a 17-state per-cell FSM, zero mid-run wet laps, a 30-lap fast-harvest window, and dynamic corridor skipping in `sweep_tail()`.
+
+*(Historical 5×5 baseline: `3:51.061` sim / `3:51.257` live.)*
 
 The current script's official full live-game run scored **3:51.257 (#5 / 354, 2026-12-08, 32/32 runs, request 593, wall time 15.21s, 0 errors)**, with a local native random mean of **3:51.036** (**1.855 s** faster than `04f5d37` at **3:52.892**). The live run updated the account's best record (previously **4:10.642 #24**, a net speedup of **19.385 s**). [Current Script](../../scripts/lb_carrots_single.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Summary](../../leaderboard_progress.md)
 

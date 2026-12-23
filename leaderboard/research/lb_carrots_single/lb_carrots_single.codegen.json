@@ -1,18 +1,19 @@
 {
   "generator": "leaderboard/research/lb_carrots_single/carrots_single_gen.py",
-  "template": "leaderboard/research/lb_carrots_single/lb_carrots_single.py",
   "output": "leaderboard/scripts/lb_carrots_single.py",
   "params": {
-    "size": 5,
-    "pattern": [
-      "North",
-      "North",
-      "East",
-      "North",
-      "East"
-    ],
-    "water_threshold": 0.52,
-    "finish": "3:51.036（本地原版随机 32 轮均值）。"
+    "size": 8,
+    "target_D": 16,
+    "wet_laps": [],
+    "use_fast_harv": true,
+    "fast_safe_before": 30,
+    "fast_safe_after": 22,
+    "tail_water_k": 8,
+    "lap0_water": 4,
+    "prefer_sg_pick": true,
+    "dyn_tail": true,
+    "dyn_wet": false,
+    "finish": "3:47.491（2026-12-23 Rust 随机 32 轮；8×8 零桥接动态走廊多米诺 FSM，dev20 -3.77s / holdout20 -4.35s / C#4 -4.15s）。"
   },
   "command": [
     "python3",
@@ -20,10 +21,9 @@
     "leaderboard/research/lb_carrots_single/lb_carrots_single.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "b6f11db90fe9b80fa48f1bea46aacbe786209861617e1f28542f3faf0ac48911",
-    "generator_sha256": "d5c0108a29ca06a3fe0354cdbd3524ac44d86c5d79a313cc33d6f4ff44041e6f",
-    "params_sha256": "567a93d6a265a5878a128fd97a92e2e08bf4409b49e1ddd54e224b9fb0e17b6e",
+    "generator_sha256": "bed4ddd186f751dde57b540e332c3fc04ffce21458e40e019e04bf8475ad5be8",
+    "params_sha256": "f9a4712d5c9d66347773c5b477eb6a5a8639bfd9112c7bb17d43fd046934f940",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "e17eaa53fa9cd49fe9dee5e4eac955b69b2ab632fbfa50ac96a54300712b5164"
+    "output_sha256": "4a4d6ade4ef3204e3f1588a610ad6b4c1ade732cddea1afe0d0e6263ff0ae8dc"
   }
 }
