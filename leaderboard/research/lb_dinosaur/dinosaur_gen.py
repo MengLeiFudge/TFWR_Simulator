@@ -290,7 +290,7 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
             fn, nc, fb, ac2 = row[c]
             if fn():
                 c = nc
-            elif fb != 0:
+            elif ac2 > -100:
                 if fb():
                     c = ac2
                 else:
@@ -308,7 +308,7 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
     e = East.move
     s = South.move
     w = West.move
-    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, 0)}
+    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, -2000)}
     out = []
     for row in rows:
         arr = []
@@ -328,14 +328,14 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
                 if f2():
                     c = c2
                     continue
-                if fb2 != 0:
+                if a2 > -100:
                     if fb2():
                         c = a2
                         continue
                     change_hat(Hats.Brown_Hat)
                     return
-                c = a2
-            elif fb1 != 0:
+                c = c2
+            elif a1 > -100:
                 if fb1():
                     c = a1
                     continue
@@ -352,7 +352,7 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
     e = East.move
     s = South.move
     w = West.move
-    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, 0)}
+    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, -2000)}
     out = []
     for row in rows:
         arr = []
@@ -377,22 +377,22 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
                     if f3():
                         c = c3
                         continue
-                    if fb3 != 0:
+                    if a3 > -100:
                         if fb3():
                             c = a3
                             continue
                         change_hat(Hats.Brown_Hat)
                         return
-                    c = a3
-                elif fb2 != 0:
+                    c = c3
+                elif a2 > -100:
                     if fb2():
                         c = a2
                         continue
                     change_hat(Hats.Brown_Hat)
                     return
                 else:
-                    c = a2
-            elif fb1 != 0:
+                    c = a2 + 2000
+            elif a1 > -100:
                 if fb1():
                     c = a1
                     continue
@@ -409,7 +409,7 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
     e = East.move
     s = South.move
     w = West.move
-    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, 0)}
+    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, -2000)}
     out = []
     for row in rows:
         arr = []
@@ -436,30 +436,30 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
                         if f4():
                             c = c4
                             continue
-                        if fb4 != 0:
+                        if a4 > -100:
                             if fb4():
                                 c = a4
                                 continue
                             change_hat(Hats.Brown_Hat)
                             return
-                        c = a4
-                    elif fb3 != 0:
+                        c = c4
+                    elif a3 > -100:
                         if fb3():
                             c = a3
                             continue
                         change_hat(Hats.Brown_Hat)
                         return
                     else:
-                        c = a3
-                elif fb2 != 0:
+                        c = a3 + 2000
+                elif a2 > -100:
                     if fb2():
                         c = a2
                         continue
                     change_hat(Hats.Brown_Hat)
                     return
                 else:
-                    c = a2
-            elif fb1 != 0:
+                    c = a2 + 2000
+            elif a1 > -100:
                 if fb1():
                     c = a1
                     continue
@@ -476,7 +476,7 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
     e = East.move
     s = South.move
     w = West.move
-    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, 0)}
+    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, -2000)}
     out = []
     for row in rows:
         arr = []

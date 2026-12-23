@@ -1101,7 +1101,6 @@ def generate_source(
         if not kill_pend:
             lines.append(f"            drain_pend()")
 
-        lines.append(f"    nf = None")
         lines.append(f"    bd = 9")
         has_wrap = len(wnbs) > 0
         for idx, (nb, dname) in enumerate(onbs):
@@ -1117,7 +1116,7 @@ def generate_source(
                 lines.append(f"        md = {dname}")
                 lines.append(f"        nf = step_{nb}")
             elif is_very_last:
-                lines.append(f"        if nf == None:")
+                lines.append(f"        if bd == 9:")
                 lines.append(f"            move({dname})")
                 lines.append(f"            step_{nb}()")
                 lines.append(f"            return")
@@ -1141,7 +1140,7 @@ def generate_source(
             lines.append(f"    if sf{wnb}:")
             lines.append(f"        if ex{wnb}:")
             if is_last_w:
-                lines.append(f"            if nf == None:")
+                lines.append(f"            if bd == 9:")
                 lines.append(f"                move({wdname})")
                 lines.append(f"                step_{wnb}()")
                 lines.append(f"                return")
@@ -1155,14 +1154,13 @@ def generate_source(
                 lines.append(f"                bd = d")
                 lines.append(f"                md = {wdname}")
                 lines.append(f"                nf = step_{wnb}")
-        lines.append(f"    if nf != None:")
+        lines.append(f"    if bd < 9:")
         lines.append(f"        move(md)")
         lines.append(f"        nf()")
         lines.append(f"        return")
 
         if j2_deg:
             lines.append(f"    jbd = 9")
-            lines.append(f"    jf = None")
             for dnb, ji in j2nbs:
                 av_e = ortho_av_expr(dnb)
                 lines.append(f"    if sf{dnb}:")
@@ -1176,7 +1174,7 @@ def generate_source(
                 lines.append(f"                jbd = jd")
                 lines.append(f"                jj = j2_{ji}")
                 lines.append(f"                jf = step_{dnb}")
-            lines.append(f"    if jf != None:")
+            lines.append(f"    if jbd < 9:")
             lines.append(f"        jj()")
             lines.append(f"        jf()")
             lines.append(f"        return")
