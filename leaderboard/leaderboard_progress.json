@@ -63,8 +63,8 @@
     },
     "lb_pumpkins_single": {
       "label": "南瓜·单机",
-      "simulation_seconds": 363.919173456,
-      "simulation_basis": "2026-12-22 Rust tfwr-sim 默认游戏随机 60/60 轮达标，均值 363.919 秒（6:03.919，较原 v14 C# 随机均值 6:05.723 提速约 1.80 秒），SD 4.371 秒，SE 0.564 秒，零失败、零警告、零丢输出。同后端固定 s1..240 配对由 365.586 降至 363.665 秒（157/240 胜，省 1.921 秒，t=-5.29，95% CI [-2.637, -1.206]），独立未触碰留出 s121..240 配对由 365.893 降至 363.709 秒（80/120 胜，省 2.184 秒，95% CI [-3.127, -1.241]）；原版 C# seed 1 热点 362.042 → 354.366 秒（VM -7,079t）。核心改动：精确 2t/3t 费用决策树 + 28 步步长 3 支配环 WALK + 修补前先销账已到期活邻格 + 前倾 0.40/5 配额 + 纯 VM 压缩。报告 .codex/tests/lb_pumpkins_single_batch1/l3_v15_random60.json。",
+      "simulation_seconds": 361.635,
+      "simulation_basis": "2026-12-23 v16 定点精简补水调度（detour_warm_start=45、warm_cells 21→10、early_period 3→4、warm_water 0.60、ETA 0.80）：Rust 随机 120/120 轮均值 361.635s（6:01.635，-1.582s，0 警告），Rust 180 种子（3 组独立 60 种子）配对均省 -1.896s（t=-5.32，116/180 胜，max_inf=145），C# 24 种子均省 -0.566s（24/24，0 警告）；精确原生 AST 59,035 / 100,000，generate.py --check 与 micro_audit 通过。",
       "evidence": "lb_pumpkins_single.md"
     },
     "lb_carrots_single": {

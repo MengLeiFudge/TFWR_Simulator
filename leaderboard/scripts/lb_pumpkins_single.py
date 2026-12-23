@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：尚无该生成版本的完整实机成绩（2026-12-22 Rust 默认随机 60 轮均值 6:03.919，240 轮固定配对较 v14 省 1.921 秒）。
+# 完整轮时间：6:01.635（2026-12-23 v16 定点精简补水调度，Rust 随机 120 轮 / 180 种子配对 -1.896s，0 警告）。。
 # 生成自：leaderboard/research/lb_pumpkins_single/pumpkin_single_gen.py
 # 生成配置：leaderboard/research/lb_pumpkins_single/lb_pumpkins_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -23,7 +23,7 @@ def lb_pumpkins_single():
             sow_cold()
         elif wave <= 5:
             sow_warm_dry()
-        elif not wave % 3:
+        elif not wave % 4:
             sow_warm()
         else:
             sow_warm_late()
@@ -33,7 +33,7 @@ def lb_pumpkins_single():
             set_warm_repair()
 
 
-ETA = 0.82
+ETA = 0.8
 NEVER = 1000000000
 QUOTA = (10, 39, 48, 55, 60, 65, 69, 73, 76, 79, 82, 85, 88, 91, 93, 95, 98, 100, 102, 104, 106, 108, 110, 111, 113, 115, 116, 118, 120, 121, 123, 124, 126, 127, 129, 130, 131, 133, 134, 135, 137, 138, 139, 140, 141, 143, 144, 145, 145, 145, 145, 145)
 PUMPKIN = Entities.Pumpkin
@@ -975,7 +975,7 @@ def place_early():
     plant(PUMPKIN)
 
 def place_warm():
-    if get_water() < 0.55:
+    if get_water() < 0.6:
         use_item(Items.Water, 4)
     plant(PUMPKIN)
 
@@ -987,7 +987,7 @@ def set_cold_repair():
 def set_warm_repair():
     global place_repair
     def place_repair():
-        if get_water() < 0.55:
+        if get_water() < 0.6:
             use_item(Items.Water, 4)
         plant(PUMPKIN)
 
@@ -5027,11 +5027,11 @@ def sow_warm():
     due_7 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_0 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_1 = get_time() + ETA
         elif can_harvest():
             due_1 = 0
@@ -5050,11 +5050,11 @@ def sow_warm():
     due_10 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         due_1 = get_time() + ETA
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_2 = get_time() + ETA
         elif can_harvest():
             due_2 = 0
@@ -5073,17 +5073,17 @@ def sow_warm():
     due_13 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         due_2 = get_time() + ETA
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_3 = get_time() + ETA
         elif can_harvest():
             due_3 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_0 = get_time() + ETA
             move(South)
         elif due_0 <= get_time():
@@ -5097,11 +5097,11 @@ def sow_warm():
     due_14 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         due_3 = get_time() + ETA
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_4 = get_time() + ETA
         elif can_harvest():
             due_4 = 0
@@ -5120,17 +5120,17 @@ def sow_warm():
     due_17 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_4 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_5 = get_time() + ETA
         elif can_harvest():
             due_5 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_0 = get_time() + ETA
             move(West)
         elif due_0 <= get_time():
@@ -5144,11 +5144,11 @@ def sow_warm():
     due_18 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_5 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_6 = get_time() + ETA
         elif can_harvest():
             due_6 = 0
@@ -5167,17 +5167,17 @@ def sow_warm():
     due_21 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_6 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_7 = get_time() + ETA
         elif can_harvest():
             due_7 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_0 = get_time() + ETA
             move(North)
         elif due_0 <= get_time():
@@ -5191,17 +5191,17 @@ def sow_warm():
     due_22 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_7 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_8 = get_time() + ETA
         elif can_harvest():
             due_8 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_1 = get_time() + ETA
             move(North)
         elif due_1 <= get_time():
@@ -5215,11 +5215,11 @@ def sow_warm():
     due_23 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_8 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_9 = get_time() + ETA
         elif can_harvest():
             due_9 = 0
@@ -5238,17 +5238,17 @@ def sow_warm():
     due_26 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         due_9 = get_time() + ETA
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_10 = get_time() + ETA
         elif can_harvest():
             due_10 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_1 = get_time() + ETA
             move(East)
         elif due_1 <= get_time():
@@ -5262,17 +5262,17 @@ def sow_warm():
     due_27 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_10(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_11 = get_time() + ETA
         elif can_harvest():
             due_11 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_2 = get_time() + ETA
             move(East)
         elif due_2 <= get_time():
@@ -5286,11 +5286,11 @@ def sow_warm():
     due_28 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_11(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_12 = get_time() + ETA
         elif can_harvest():
             due_12 = 0
@@ -5309,17 +5309,17 @@ def sow_warm():
     due_31 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_12(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_13 = get_time() + ETA
         elif can_harvest():
             due_13 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_2 = get_time() + ETA
             move(South)
         elif due_2 <= get_time():
@@ -5333,17 +5333,17 @@ def sow_warm():
     due_32 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_13(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_14 = get_time() + ETA
         elif can_harvest():
             due_14 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_3 = get_time() + ETA
             move(South)
         elif due_3 <= get_time():
@@ -5357,17 +5357,17 @@ def sow_warm():
     due_33 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_14(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_15 = get_time() + ETA
         elif can_harvest():
             due_15 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_4 = get_time() + ETA
             move(South)
         elif due_4 <= get_time():
@@ -5381,11 +5381,11 @@ def sow_warm():
     due_34 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_15(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_16 = get_time() + ETA
         elif can_harvest():
             due_16 = 0
@@ -5404,17 +5404,17 @@ def sow_warm():
     due_37 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_16 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_17 = get_time() + ETA
         elif can_harvest():
             due_17 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_4 = get_time() + ETA
             move(West)
         elif due_4 <= get_time():
@@ -5428,17 +5428,17 @@ def sow_warm():
     due_38 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_17 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_18 = get_time() + ETA
         elif can_harvest():
             due_18 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_5 = get_time() + ETA
             move(West)
         elif due_5 <= get_time():
@@ -5452,17 +5452,17 @@ def sow_warm():
     due_39 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_18 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_19 = get_time() + ETA
         elif can_harvest():
             due_19 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_6 = get_time() + ETA
             move(West)
         elif due_6 <= get_time():
@@ -5476,11 +5476,11 @@ def sow_warm():
     due_40 = get_time() + ETA
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_19 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_20 = get_time() + ETA
         elif can_harvest():
             due_20 = 0
@@ -5495,21 +5495,21 @@ def sow_warm():
     place_early()
     due_42 = -1
     move(East)
-    place_warm()
+    place_early()
     due_43 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_20 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_21 = get_time() + ETA
         elif can_harvest():
             due_21 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_6 = get_time() + ETA
             move(North)
         elif due_6 <= get_time():
@@ -5519,21 +5519,21 @@ def sow_warm():
         if due_20 <= get_time():
             due_20 = 0
         move(East)
-    place_warm()
+    place_early()
     due_44 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_21 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_22 = get_time() + ETA
         elif can_harvest():
             due_22 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_7 = get_time() + ETA
             move(North)
         elif due_7 <= get_time():
@@ -5543,7 +5543,7 @@ def sow_warm():
         if due_21 <= get_time():
             due_21 = 0
         move(East)
-    place_warm()
+    place_early()
     due_45 = -1
     if get_entity_type(South) == DEAD:
         move(South)
@@ -5567,7 +5567,7 @@ def sow_warm():
         if due_22 <= get_time():
             due_22 = 0
         move(East)
-    place_warm()
+    place_early()
     due_46 = -1
     if get_entity_type(South) == DEAD:
         move(South)
@@ -5591,7 +5591,7 @@ def sow_warm():
         if due_23 <= get_time():
             due_23 = 0
         move(East)
-    place_warm()
+    place_early()
     due_47 = get_time() + ETA
     if get_entity_type(South) == DEAD:
         move(South)
@@ -5608,13 +5608,13 @@ def sow_warm():
         if due_24 <= get_time():
             due_24 = 0
         move(East)
-    place_warm()
+    place_early()
     due_48 = get_time() + ETA
     move(East)
-    place_warm()
+    place_early()
     due_49 = get_time() + ETA
     move(South)
-    place_warm()
+    place_early()
     publish_50(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
@@ -5652,7 +5652,7 @@ def sow_warm():
         if due_41 <= get_time():
             due_41 = 0
         move(South)
-    place_warm()
+    place_early()
     publish_51(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
@@ -5688,7 +5688,7 @@ def sow_warm():
         if due_40 > get_time():
             publish_40(due_40)
         move(South)
-    place_warm()
+    place_early()
     publish_52(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
@@ -5724,7 +5724,7 @@ def sow_warm():
         if due_39 > get_time():
             publish_39(due_39)
         move(South)
-    place_warm()
+    place_early()
     publish_53(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
@@ -6122,11 +6122,11 @@ def sow_warm_late():
     due_7 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_0 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_1 = get_time() + ETA
         elif can_harvest():
             due_1 = 0
@@ -6145,11 +6145,11 @@ def sow_warm_late():
     due_10 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         due_1 = get_time() + ETA
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_2 = get_time() + ETA
         elif can_harvest():
             due_2 = 0
@@ -6168,17 +6168,17 @@ def sow_warm_late():
     due_13 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         due_2 = get_time() + ETA
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_3 = get_time() + ETA
         elif can_harvest():
             due_3 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_0 = get_time() + ETA
             move(South)
         elif due_0 <= get_time():
@@ -6192,11 +6192,11 @@ def sow_warm_late():
     due_14 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         due_3 = get_time() + ETA
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_4 = get_time() + ETA
         elif can_harvest():
             due_4 = 0
@@ -6215,17 +6215,17 @@ def sow_warm_late():
     due_17 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_4 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_5 = get_time() + ETA
         elif can_harvest():
             due_5 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_0 = get_time() + ETA
             move(West)
         elif due_0 <= get_time():
@@ -6239,11 +6239,11 @@ def sow_warm_late():
     due_18 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_5 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_6 = get_time() + ETA
         elif can_harvest():
             due_6 = 0
@@ -6262,17 +6262,17 @@ def sow_warm_late():
     due_21 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_6 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_7 = get_time() + ETA
         elif can_harvest():
             due_7 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_0 = get_time() + ETA
             move(North)
         elif due_0 <= get_time():
@@ -6286,17 +6286,17 @@ def sow_warm_late():
     due_22 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_7 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_8 = get_time() + ETA
         elif can_harvest():
             due_8 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_1 = get_time() + ETA
             move(North)
         elif due_1 <= get_time():
@@ -6310,11 +6310,11 @@ def sow_warm_late():
     due_23 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_8 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_9 = get_time() + ETA
         elif can_harvest():
             due_9 = 0
@@ -6333,17 +6333,17 @@ def sow_warm_late():
     due_26 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         due_9 = get_time() + ETA
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_10 = get_time() + ETA
         elif can_harvest():
             due_10 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_1 = get_time() + ETA
             move(East)
         elif due_1 <= get_time():
@@ -6357,17 +6357,17 @@ def sow_warm_late():
     due_27 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_10(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_11 = get_time() + ETA
         elif can_harvest():
             due_11 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_2 = get_time() + ETA
             move(East)
         elif due_2 <= get_time():
@@ -6381,11 +6381,11 @@ def sow_warm_late():
     due_28 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_11(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_12 = get_time() + ETA
         elif can_harvest():
             due_12 = 0
@@ -6404,17 +6404,17 @@ def sow_warm_late():
     due_31 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_12(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_13 = get_time() + ETA
         elif can_harvest():
             due_13 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_2 = get_time() + ETA
             move(South)
         elif due_2 <= get_time():
@@ -6428,17 +6428,17 @@ def sow_warm_late():
     due_32 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_13(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_14 = get_time() + ETA
         elif can_harvest():
             due_14 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_3 = get_time() + ETA
             move(South)
         elif due_3 <= get_time():
@@ -6452,17 +6452,17 @@ def sow_warm_late():
     due_33 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_14(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_15 = get_time() + ETA
         elif can_harvest():
             due_15 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_4 = get_time() + ETA
             move(South)
         elif due_4 <= get_time():
@@ -6476,11 +6476,11 @@ def sow_warm_late():
     due_34 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_15(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_16 = get_time() + ETA
         elif can_harvest():
             due_16 = 0
@@ -6499,17 +6499,17 @@ def sow_warm_late():
     due_37 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_16 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_17 = get_time() + ETA
         elif can_harvest():
             due_17 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_4 = get_time() + ETA
             move(West)
         elif due_4 <= get_time():
@@ -6523,17 +6523,17 @@ def sow_warm_late():
     due_38 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_17 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_18 = get_time() + ETA
         elif can_harvest():
             due_18 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_5 = get_time() + ETA
             move(West)
         elif due_5 <= get_time():
@@ -6547,17 +6547,17 @@ def sow_warm_late():
     due_39 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_18 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_19 = get_time() + ETA
         elif can_harvest():
             due_19 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_6 = get_time() + ETA
             move(West)
         elif due_6 <= get_time():
@@ -6571,11 +6571,11 @@ def sow_warm_late():
     due_40 = get_time() + ETA
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_19 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_20 = get_time() + ETA
         elif can_harvest():
             due_20 = 0
@@ -6590,21 +6590,21 @@ def sow_warm_late():
     plant(PUMPKIN)
     due_42 = -1
     move(East)
-    place_warm()
+    plant(PUMPKIN)
     due_43 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_20 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_21 = get_time() + ETA
         elif can_harvest():
             due_21 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_6 = get_time() + ETA
             move(North)
         elif due_6 <= get_time():
@@ -6614,21 +6614,21 @@ def sow_warm_late():
         if due_20 <= get_time():
             due_20 = 0
         move(East)
-    place_warm()
+    plant(PUMPKIN)
     due_44 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_21 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_22 = get_time() + ETA
         elif can_harvest():
             due_22 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_7 = get_time() + ETA
             move(North)
         elif due_7 <= get_time():
@@ -6638,7 +6638,7 @@ def sow_warm_late():
         if due_21 <= get_time():
             due_21 = 0
         move(East)
-    place_warm()
+    plant(PUMPKIN)
     due_45 = -1
     if get_entity_type(South) == DEAD:
         move(South)
@@ -6662,7 +6662,7 @@ def sow_warm_late():
         if due_22 <= get_time():
             due_22 = 0
         move(East)
-    place_warm()
+    plant(PUMPKIN)
     due_46 = -1
     if get_entity_type(South) == DEAD:
         move(South)
@@ -6686,7 +6686,7 @@ def sow_warm_late():
         if due_23 <= get_time():
             due_23 = 0
         move(East)
-    place_warm()
+    plant(PUMPKIN)
     due_47 = get_time() + ETA
     if get_entity_type(South) == DEAD:
         move(South)
@@ -6703,13 +6703,13 @@ def sow_warm_late():
         if due_24 <= get_time():
             due_24 = 0
         move(East)
-    place_warm()
+    plant(PUMPKIN)
     due_48 = get_time() + ETA
     move(East)
-    place_warm()
+    plant(PUMPKIN)
     due_49 = get_time() + ETA
     move(South)
-    place_warm()
+    plant(PUMPKIN)
     publish_50(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
@@ -6747,7 +6747,7 @@ def sow_warm_late():
         if due_41 <= get_time():
             due_41 = 0
         move(South)
-    place_warm()
+    plant(PUMPKIN)
     publish_51(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
@@ -6783,7 +6783,7 @@ def sow_warm_late():
         if due_40 > get_time():
             publish_40(due_40)
         move(South)
-    place_warm()
+    plant(PUMPKIN)
     publish_52(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
@@ -6819,7 +6819,7 @@ def sow_warm_late():
         if due_39 > get_time():
             publish_39(due_39)
         move(South)
-    place_warm()
+    plant(PUMPKIN)
     publish_53(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
@@ -7217,11 +7217,11 @@ def sow_warm_dry():
     due_7 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_0 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_1 = get_time() + ETA
         elif can_harvest():
             due_1 = 0
@@ -7240,11 +7240,11 @@ def sow_warm_dry():
     due_10 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         due_1 = get_time() + ETA
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_2 = get_time() + ETA
         elif can_harvest():
             due_2 = 0
@@ -7263,17 +7263,17 @@ def sow_warm_dry():
     due_13 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         due_2 = get_time() + ETA
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_3 = get_time() + ETA
         elif can_harvest():
             due_3 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_0 = get_time() + ETA
             move(South)
         elif due_0 <= get_time():
@@ -7287,11 +7287,11 @@ def sow_warm_dry():
     due_14 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         due_3 = get_time() + ETA
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_4 = get_time() + ETA
         elif can_harvest():
             due_4 = 0
@@ -7310,17 +7310,17 @@ def sow_warm_dry():
     due_17 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_4 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_5 = get_time() + ETA
         elif can_harvest():
             due_5 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_0 = get_time() + ETA
             move(West)
         elif due_0 <= get_time():
@@ -7334,11 +7334,11 @@ def sow_warm_dry():
     due_18 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_5 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_6 = get_time() + ETA
         elif can_harvest():
             due_6 = 0
@@ -7357,17 +7357,17 @@ def sow_warm_dry():
     due_21 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_6 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_7 = get_time() + ETA
         elif can_harvest():
             due_7 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_0 = get_time() + ETA
             move(North)
         elif due_0 <= get_time():
@@ -7381,17 +7381,17 @@ def sow_warm_dry():
     due_22 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_7 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_8 = get_time() + ETA
         elif can_harvest():
             due_8 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_1 = get_time() + ETA
             move(North)
         elif due_1 <= get_time():
@@ -7405,11 +7405,11 @@ def sow_warm_dry():
     due_23 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_8 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_9 = get_time() + ETA
         elif can_harvest():
             due_9 = 0
@@ -7428,17 +7428,17 @@ def sow_warm_dry():
     due_26 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         due_9 = get_time() + ETA
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_10 = get_time() + ETA
         elif can_harvest():
             due_10 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_1 = get_time() + ETA
             move(East)
         elif due_1 <= get_time():
@@ -7452,17 +7452,17 @@ def sow_warm_dry():
     due_27 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_10(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_11 = get_time() + ETA
         elif can_harvest():
             due_11 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_2 = get_time() + ETA
             move(East)
         elif due_2 <= get_time():
@@ -7476,11 +7476,11 @@ def sow_warm_dry():
     due_28 = -1
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_11(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_12 = get_time() + ETA
         elif can_harvest():
             due_12 = 0
@@ -7499,17 +7499,17 @@ def sow_warm_dry():
     due_31 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_12(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_13 = get_time() + ETA
         elif can_harvest():
             due_13 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_2 = get_time() + ETA
             move(South)
         elif due_2 <= get_time():
@@ -7523,17 +7523,17 @@ def sow_warm_dry():
     due_32 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_13(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_14 = get_time() + ETA
         elif can_harvest():
             due_14 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_3 = get_time() + ETA
             move(South)
         elif due_3 <= get_time():
@@ -7547,17 +7547,17 @@ def sow_warm_dry():
     due_33 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_14(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_15 = get_time() + ETA
         elif can_harvest():
             due_15 = 0
         if get_entity_type(North) == DEAD:
             move(North)
-            place_warm()
+            plant(PUMPKIN)
             due_4 = get_time() + ETA
             move(South)
         elif due_4 <= get_time():
@@ -7571,11 +7571,11 @@ def sow_warm_dry():
     due_34 = -1
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_15(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_16 = get_time() + ETA
         elif can_harvest():
             due_16 = 0
@@ -7594,17 +7594,17 @@ def sow_warm_dry():
     due_37 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_16 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_17 = get_time() + ETA
         elif can_harvest():
             due_17 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_4 = get_time() + ETA
             move(West)
         elif due_4 <= get_time():
@@ -7618,17 +7618,17 @@ def sow_warm_dry():
     due_38 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_17 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_18 = get_time() + ETA
         elif can_harvest():
             due_18 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_5 = get_time() + ETA
             move(West)
         elif due_5 <= get_time():
@@ -7642,17 +7642,17 @@ def sow_warm_dry():
     due_39 = -1
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_18 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_19 = get_time() + ETA
         elif can_harvest():
             due_19 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_6 = get_time() + ETA
             move(West)
         elif due_6 <= get_time():
@@ -7666,11 +7666,11 @@ def sow_warm_dry():
     due_40 = get_time() + ETA
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_19 = get_time() + ETA
         move(North)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_20 = get_time() + ETA
         elif can_harvest():
             due_20 = 0
@@ -7689,17 +7689,17 @@ def sow_warm_dry():
     due_43 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_20 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_21 = get_time() + ETA
         elif can_harvest():
             due_21 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_6 = get_time() + ETA
             move(North)
         elif due_6 <= get_time():
@@ -7713,17 +7713,17 @@ def sow_warm_dry():
     due_44 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_21 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_22 = get_time() + ETA
         elif can_harvest():
             due_22 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_7 = get_time() + ETA
             move(North)
         elif due_7 <= get_time():
@@ -7737,17 +7737,17 @@ def sow_warm_dry():
     due_45 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_22 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_23 = get_time() + ETA
         elif can_harvest():
             due_23 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_8 = get_time() + ETA
             move(North)
         elif due_8 <= get_time():
@@ -7761,17 +7761,17 @@ def sow_warm_dry():
     due_46 = -1
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_23 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_24 = get_time() + ETA
         elif can_harvest():
             due_24 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_9 = get_time() + ETA
             move(North)
         elif due_9 <= get_time():
@@ -7785,11 +7785,11 @@ def sow_warm_dry():
     due_47 = get_time() + ETA
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         due_24 = get_time() + ETA
         move(East)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_25 = get_time() + ETA
         elif can_harvest():
             due_25 = 0
@@ -7808,31 +7808,31 @@ def sow_warm_dry():
     publish_50(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         due_25 = get_time() + ETA
         move(East)
     elif due_25 <= get_time():
         due_25 = 0
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         due_41 = get_time() + ETA
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_40 = get_time() + ETA
         elif can_harvest():
             due_40 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_19 = get_time() + ETA
             move(West)
         elif due_19 <= get_time():
             due_19 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_39 = get_time() + ETA
             move(North)
         else:
@@ -7846,29 +7846,29 @@ def sow_warm_dry():
     publish_51(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_26(get_time() + ETA)
         move(East)
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         publish_40(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_39 = get_time() + ETA
         elif can_harvest():
             due_39 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_18 = get_time() + ETA
             move(West)
         elif due_18 <= get_time():
             due_18 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_38 = get_time() + ETA
             move(North)
         else:
@@ -7882,29 +7882,29 @@ def sow_warm_dry():
     publish_52(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_27(get_time() + ETA)
         move(East)
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         publish_39(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_38 = get_time() + ETA
         elif can_harvest():
             due_38 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_17 = get_time() + ETA
             move(West)
         elif due_17 <= get_time():
             due_17 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_37 = get_time() + ETA
             move(North)
         else:
@@ -7918,29 +7918,29 @@ def sow_warm_dry():
     publish_53(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_28(get_time() + ETA)
         move(East)
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         publish_38(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_37 = get_time() + ETA
         elif can_harvest():
             due_37 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_16 = get_time() + ETA
             move(West)
         elif due_16 <= get_time():
             due_16 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_36 = get_time() + ETA
             move(North)
         else:
@@ -7954,22 +7954,22 @@ def sow_warm_dry():
     publish_54(get_time() + ETA)
     if get_entity_type(West) == DEAD:
         move(West)
-        place_warm()
+        plant(PUMPKIN)
         publish_29(get_time() + ETA)
         move(East)
     if get_entity_type(East) == DEAD:
         move(East)
-        place_warm()
+        plant(PUMPKIN)
         publish_37(get_time() + ETA)
         move(South)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_36 = get_time() + ETA
         elif can_harvest():
             due_36 = 0
         if get_entity_type(East) == DEAD:
             move(East)
-            place_warm()
+            plant(PUMPKIN)
             due_35 = get_time() + ETA
             move(West)
         else:
@@ -7986,24 +7986,24 @@ def sow_warm_dry():
     publish_56(get_time() + ETA)
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         publish_49(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_48 = get_time() + ETA
         elif can_harvest():
             due_48 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_47 = get_time() + ETA
             move(East)
         elif due_47 <= get_time():
             due_47 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_25 = get_time() + ETA
             move(North)
         elif due_25 <= get_time():
@@ -8017,29 +8017,29 @@ def sow_warm_dry():
     publish_57(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_30(get_time() + ETA)
         move(South)
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         publish_48(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_47 = get_time() + ETA
         elif can_harvest():
             due_47 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_46 = get_time() + ETA
             move(East)
         else:
             due_46 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_24 = get_time() + ETA
             move(North)
         elif due_24 <= get_time():
@@ -8053,29 +8053,29 @@ def sow_warm_dry():
     publish_58(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_31(get_time() + ETA)
         move(South)
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         publish_47(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_46 = get_time() + ETA
         elif can_harvest():
             due_46 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_45 = get_time() + ETA
             move(East)
         else:
             due_45 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_23 = get_time() + ETA
             move(North)
         elif due_23 <= get_time():
@@ -8089,29 +8089,29 @@ def sow_warm_dry():
     publish_59(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_32(get_time() + ETA)
         move(South)
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         publish_46(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_45 = get_time() + ETA
         elif can_harvest():
             due_45 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_44 = get_time() + ETA
             move(East)
         else:
             due_44 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_22 = get_time() + ETA
             move(North)
         elif due_22 <= get_time():
@@ -8125,29 +8125,29 @@ def sow_warm_dry():
     publish_60(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_33(get_time() + ETA)
         move(South)
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         publish_45(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_44 = get_time() + ETA
         elif can_harvest():
             due_44 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_43 = get_time() + ETA
             move(East)
         else:
             due_43 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_21 = get_time() + ETA
             move(North)
         elif due_21 <= get_time():
@@ -8161,29 +8161,29 @@ def sow_warm_dry():
     publish_61(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_34(get_time() + ETA)
         move(South)
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         publish_44(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_43 = get_time() + ETA
         elif can_harvest():
             due_43 = 0
         if get_entity_type(West) == DEAD:
             move(West)
-            place_warm()
+            plant(PUMPKIN)
             due_42 = get_time() + ETA
             move(East)
         else:
             due_42 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_20 = get_time() + ETA
             move(North)
         elif due_20 <= get_time():
@@ -8197,24 +8197,24 @@ def sow_warm_dry():
     publish_62(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_35(get_time() + ETA)
         move(South)
     elif due_35 > get_time():
         publish_35(due_35)
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         publish_43(get_time() + ETA)
         move(West)
         if get_entity_type() == DEAD:
-            place_warm()
+            plant(PUMPKIN)
             due_42 = get_time() + ETA
         elif can_harvest():
             due_42 = 0
         if get_entity_type(South) == DEAD:
             move(South)
-            place_warm()
+            plant(PUMPKIN)
             due_41 = get_time() + ETA
             move(North)
         elif due_41 <= get_time():
@@ -8228,14 +8228,14 @@ def sow_warm_dry():
     publish_63(get_time() + ETA)
     if get_entity_type(North) == DEAD:
         move(North)
-        place_warm()
+        plant(PUMPKIN)
         publish_36(get_time() + ETA)
         move(South)
     elif due_36 > get_time():
         publish_36(due_36)
     if get_entity_type(South) == DEAD:
         move(South)
-        place_warm()
+        plant(PUMPKIN)
         publish_42(get_time() + ETA)
         move(North)
     elif due_42 > get_time():

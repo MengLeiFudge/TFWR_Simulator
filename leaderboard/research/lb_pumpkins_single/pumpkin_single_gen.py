@@ -129,13 +129,15 @@ def emit_forward_sowing(lines, links, moves, p, cold=False, dry_mode=0):
         line = f'publish_{slot}({value})' if final else f'{deadline(slot)} = {value}'
         lines.append(f'{indent}{line}')
 
-    def observe(slot, direction, reverse, indent, final=False):
+    def observe(slot, direction, reverse, indent, final=False, detour_place=None):
         value = deadline(slot)
         if cold:
             lines.append(f'{indent}cold_observe(due, {slot}, {direction}, {reverse})')
             return
+        dplace = detour_place or place
+        dstmt = 'plant(PUMPKIN)' if dplace == 'plant_only' else f'{dplace}()'
         lines.extend([f'{indent}if get_entity_type({direction}) == DEAD:', f'{indent}    move({direction})',
-                      f'{indent}    {place}()'])
+                      f'{indent}    {dstmt}'])
         set_replanted(slot, indent + '    ', final)
         lines.append(f'{indent}    move({reverse})')
         if final:
@@ -164,11 +166,13 @@ def emit_forward_sowing(lines, links, moves, p, cold=False, dry_mode=0):
             lines.append(f'    publish_{slot}({direct})')
         else:
             lines.append(f'    {deadline(slot)} = {direct}')
+        detour_place = 'plant_only' if (not cold and (dry_mode == 2 or slot < p['detour_warm_start'])) else place
+        dstmt = 'plant(PUMPKIN)' if detour_place == 'plant_only' else f'{detour_place}()'
         forward = plans.get(slot)
         for candidate in witnesses[slot]:
             if not forward or candidate != forward[0]:
                 prior, direction, reverse = candidate
-                observe(prior, direction, reverse, '    ', prior in last_primary)
+                observe(prior, direction, reverse, '    ', prior in last_primary, detour_place)
         if forward:
             (prior, direction, reverse), middle, onward = forward
             if cold:
@@ -178,10 +182,10 @@ def emit_forward_sowing(lines, links, moves, p, cold=False, dry_mode=0):
                 lines.append(f'    cold_rejoin(due, {prior}, {middle}, {direction}, {onward}, {reverse}, {visits})')
                 continue
             final = prior in last_primary
-            lines.extend([f'    if get_entity_type({direction}) == DEAD:', f'        move({direction})', f'        {place}()'])
+            lines.extend([f'    if get_entity_type({direction}) == DEAD:', f'        move({direction})', f'        {dstmt}'])
             set_replanted(prior, '        ', final)
             lines.extend([f'        move({onward})',
-                          '        if get_entity_type() == DEAD:', f'            {place}()',
+                          '        if get_entity_type() == DEAD:', f'            {dstmt}',
                           f'            {deadline(middle)} = get_time() + ETA', '        elif can_harvest():',
                           f'            {deadline(middle)} = {retired}'])
             prior_is_zero = prior in zero_deadlines
@@ -191,7 +195,7 @@ def emit_forward_sowing(lines, links, moves, p, cold=False, dry_mode=0):
                      if other < slot and other != prior and other < middle]
             for peer in peers:
                 other, look, back = peer
-                observe(other, look, back, '        ')
+                observe(other, look, back, '        ', False, detour_place)
             lines.extend([f'        move({reverse})', '    else:'])
             if final:
                 value = deadline(prior)
@@ -352,6 +356,7 @@ def generate(params, template):
         quota_curve=1,
         early_period=1,
         init_dry=0,
+        detour_warm_start=0,
     )
     if template is not None or set(params) - defaults.keys():
         raise ValueError('南瓜生成器仅接受已知的配方参数')

@@ -2,11 +2,11 @@
   "generator": "leaderboard/research/lb_pumpkins_single/pumpkin_single_gen.py",
   "output": "leaderboard/scripts/lb_pumpkins_single.py",
   "params": {
-    "eta": 0.82,
-    "warm_cells": 21,
+    "eta": 0.8,
+    "warm_cells": 10,
     "early_water": 0.4,
-    "warm_water": 0.55,
-    "early_period": 3,
+    "warm_water": 0.6,
+    "early_period": 4,
     "init_dry": 5,
     "waves": 52,
     "frontload": 5,
@@ -17,7 +17,8 @@
     "lookahead": 0.1,
     "unguarded_warm": true,
     "zero_due": true,
-    "time": "尚无该生成版本的完整实机成绩（2026-12-22 Rust 默认随机 60 轮均值 6:03.919，240 轮固定配对较 v14 省 1.921 秒）"
+    "time": "6:01.635（2026-12-23 v16 定点精简补水调度，Rust 随机 120 轮 / 180 种子配对 -1.896s，0 警告）。",
+    "detour_warm_start": 45
   },
   "command": [
     "python3",
@@ -25,9 +26,9 @@
     "leaderboard/research/lb_pumpkins_single/lb_pumpkins_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "bf3b59b6080eefcc89d14fdf0c294c04a0ddfca53645b796be4a870bd32d70c9",
-    "params_sha256": "74e3fa57d590dda7151bd24b8c674c8c87db1096ce85276691466a8c19f54843",
+    "generator_sha256": "92785870f3dadda2fd53736aea94dbb69c5091ee106cfca66d1f94a43205a187",
+    "params_sha256": "77ad921d8544d5f8369b975ec3f8d7bba6053cbcff8734b7feb64687aa8b504d",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "cede99b80871da1982d8df2361c020abe952e1f8f5ddb288b76800fcff32e739"
+    "output_sha256": "2e18829645e2485a32d78902de6f7eede049beb577200cf6e1db8cc2d1776450"
   }
 }
