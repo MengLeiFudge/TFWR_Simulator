@@ -23,7 +23,7 @@ Costs below are verified directly against decompiled `Core.dll` (`Language.cs`: 
 | Function definition (`def`) | `1t` per execution | Generating many static functions still pays linear startup cost. |
 | Module-level giant table construction | Serial startup cost on main drone | A `32 × 95` top-level table took `1.18s`; splitting into per-drone row-builder functions let drones build in parallel in ~`0.03s`. |
 | Direct static custom call | `0t` dispatch | Body, argument, and default evaluation billed separately. |
-| Action-to-time conversion | `move` `200t` (~`0.0329s`); `1t` ~`0.00016s` | `swap` ~`300t` (`0.0497s` = `1.5` moves); tuple membership check ~`4–5t`. |
+| Action-to-time conversion | `move` `200t`, `swap` `200t` on success (`1t` on fail); `1t` ~`0.00016s` at full powered speed | `Core.decompiled.cs:15629–15634` bills successful `swap` at `actionOps` (`200t`); tuple membership check ~`4–5t`. |
 | Immediate call on factory return `factory()()` | Preserves `0t` static dispatch | Only when invoked directly; assigning the returned closure to a variable drops `isStatic` (`1t`). |
 | Custom function alias / reassignment / conditional `def` | `1t` dispatch | Even `f = f` drops `isStatic`. |
 | Bound built-in (`North.move`) | No extra custom dispatch fee | API cost unchanged (e.g. successful `move` stays `200t`). |
@@ -44,7 +44,7 @@ Costs below are verified directly against decompiled `Core.dll` (`Language.cs`: 
 north = North.move
 north()                 # Moves North (200t)
 north = get_tick_count
-north()                 # 0t no-op
+north()                 # Dynamic call to free built-in still bills 1t (CallNode); use static `def f(): return` for true 0t disable
 ```
 
 ## Fixed-Capacity Scalar Slots
