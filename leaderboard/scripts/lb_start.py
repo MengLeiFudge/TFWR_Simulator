@@ -50,8 +50,8 @@ from __builtins__ import *
 # 榜单：#1 1:35.630（+13.1%） | #3 1:36.436（+12.1%） | #10 1:48.480（-0.3%）
 
 # leaderboard_run(Leaderboards.Maze, "lb_maze", 10000)
-# 目标：num_items(Items.Gold) >= 9_863_168 | 我方：实机 0:29.447（#3） / 模拟 0:29.432
-# 榜单：#1 0:28.062（+4.9%） | #3 0:29.447（-0.1%） | #10 0:46.860（-37.2%）
+# 目标：num_items(Items.Gold) >= 9_863_168 | 我方：实机 0:29.447（#3） / 模拟 0:28.565
+# 榜单：#1 0:28.062（+1.8%） | #3 0:29.447（-3.0%） | #10 0:46.860（-39.0%）
 
 # leaderboard_run(Leaderboards.Sunflowers_Single, "lb_sunflowers_single", 1000)
 # 目标：num_items(Items.Power) >= 10_000 | 我方：实机 3:55.886（#6） / 模拟 3:56.654

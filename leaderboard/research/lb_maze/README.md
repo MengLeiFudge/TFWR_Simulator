@@ -4,7 +4,9 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-The current script uses a new **41t common-periodic-calendar zero-shared-memory protocol (`P10/G10/H10/F2`)**, averaging **0:29.432** across 30 vanilla C# `game_leaderboard_random` rounds (**-7.106 s / -19.4%** faster than the prior `0:36.538` build and already faster than public `#3 = 0:29.536`). The prior live record is **0:36.658 (Steam #6)** from request `634` on 2026-12-13; live refresh pending. [Current Script](../../scripts/lb_maze.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+On 2026-12-23, upgraded to **V3.3 (`B=205` `5×41` `[5×8,4,3,2,1]` disjoint boundary stations + deadlock-free `wait-change` protocol)**: 100-seed Rust stress passed **100/100 with zero deadlocks** averaging **0:28.565** (`28.565s`, range `25.735–32.066s`); paired Rust 40-seed improved `29.306s → 28.347s` (**−0.959s**, 40/40 zero deadlocks), and paired native C# 4-seed improved `30.276s → 29.402s` (**−0.874s**, 4/4 faster, zero deadlocks), totaling **144/144 zero-deadlock runs**; exact native AST is **`38,172 / 100,000`**, zero function-object checks. Latest live record is **0:29.447 (Steam #3)**, queued for live refresh. [Current Script](../../scripts/lb_maze.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+
+*(Prior baseline: 41t `P10/G10/H10/F2`, `0:29.432` sim / `0:29.447` live #3.)*
 
 **41t Common-Periodic-Calendar Protocol (`P10/G10/H10/F2`)**
 
