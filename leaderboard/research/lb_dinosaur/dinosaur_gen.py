@@ -1,19 +1,87 @@
-"""生成恐龙的内潜惩罚双阶段追果表、29 助手分块解包与 O(1) 双半场拉链三重可重入路径表。"""
+"""Self-contained v20 Dinosaur generator:
+2-stage staggered pursuit + k-step unpacked Phase 1b hot loop + Comb unwind + Dual-Tree Contour.
+Strictly vanilla TFWR syntax, <= 100k native AST, micro_audit clean.
+"""
 import heapq
-from itertools import groupby
 
 SIZE = 32
 CELLS = SIZE * SIZE
-HALF = SIZE // 2
-BAND_TO_WORLD_DIR = ("South", "East", "North", "West")
 DELTAS = (SIZE, 1, -SIZE, -1)
-HALF_DELTAS = (HALF, 1, -HALF, -1)
 PAIRS = ((0, 1), (0, 3), (1, 0), (1, 2), (2, 1), (2, 3), (3, 0), (3, 2))
 PAIR_INDEX = {pair: str(index) for index, pair in enumerate(PAIRS)}
+DELTA_FN = {SIZE: "n", 1: "e", -SIZE: "s", -1: "w"}
+
+
+def build_dual_tree_geometry():
+    """Compute exact 32x32 staggered-grid Dual-Tree vertices, partner cells, and transitions."""
+    # Vertices: primal 16x16 (0..255), outer boundary (256), dual interior (257..548), dummy free (549), stop (550)
+    V = []
+    for p in range(CELLS):
+        y, x = divmod(p, SIZE)
+        a = (y // 2) * 16 + (x // 2)
+        b = 256 if (x in (0, SIZE - 1) or y in (0, SIZE - 1)) else 257 + ((y + 1) // 2) * 17 + ((x + 1) // 2)
+        V.append((a, b))
+
+    # Inner (around primal 2x2 clockwise/CCW consistent with staggered grid):
+    # Staggered lanes: even y -> East (+1), odd y -> West (-1), even x -> South (-32), odd x -> North (+32)
+    # In each 2x2 primal block (2mx, 2my):
+    #   (2mx,   2my)   -> East  (+1)
+    #   (2mx+1, 2my)   -> North (+32)
+    #   (2mx+1, 2my+1) -> West  (-1)
+    #   (2mx,   2my+1) -> South (-32)
+    INNER = []
+    OUTER = []
+    PARTNER = []
+    for p in range(CELLS):
+        y, x = divmod(p, SIZE)
+        px, py = x & 1, y & 1
+        if px == 0 and py == 0:
+            inner = p + 1
+            outer = p - SIZE if y > 0 else -1
+            partner = p - SIZE + 1 if y > 0 else -1
+        elif px == 1 and py == 0:
+            inner = p + SIZE
+            outer = p + 1 if x < SIZE - 1 else -1
+            partner = p + SIZE + 1 if x < SIZE - 1 else -1
+        elif px == 1 and py == 1:
+            inner = p - 1
+            outer = p + SIZE if y < SIZE - 1 else -1
+            partner = p + SIZE - 1 if y < SIZE - 1 else -1
+        else:
+            inner = p - SIZE
+            outer = p - 1 if x > 0 else -1
+            partner = p - SIZE - 1 if x > 0 else -1
+        INNER.append(inner)
+        OUTER.append(outer)
+        PARTNER.append(partner)
+
+    # Verify partner symmetry & outer == INNER[partner]
+    OPTIONS = []
+    BACK = [[] for _ in range(CELLS)]
+    TABLE = []
+    for p in range(CELLS):
+        q = PARTNER[p]
+        i = INNER[p]
+        j = INNER[q] if q >= 0 else i
+        if q >= 0:
+            assert PARTNER[q] == p
+            assert j == OUTER[p]
+        b = V[i][1]
+        a = V[j][0]
+        OPTIONS.append((q, i, j, b, a))
+        BACK[i].append(p)
+        if q >= 0:
+            BACK[j].append(p)
+        xp, yp = V[p]
+        b_key = 549 if q < 0 else b
+        TABLE.append(((b_key, i, yp, j, xp), (a, j, xp, i, yp)))
+    return V, PARTNER, OPTIONS, BACK, TABLE
+
+
+V, PARTNER, OPTIONS, BACK, TABLE = build_dual_tree_geometry()
 
 
 def weighted_pursuit_rows(wall_w, hb, inward_pen):
-    """反向 Dijkstra 生成 1024×1024 交错网格追果表，目标格填哨兵 '8'。"""
     incoming = [[] for _ in range(CELLS)]
     outgoing = [[] for _ in range(CELLS)]
     wd = [min(t % SIZE, t // SIZE, SIZE - 1 - t % SIZE, SIZE - 1 - t // SIZE) for t in range(CELLS)]
@@ -58,423 +126,664 @@ def weighted_pursuit_rows(wall_w, hb, inward_pen):
     return rows
 
 
-def build_zipper_cycle():
-    """构造 100% 兼容交错网格的 2-Strip 双半场拉链基环（全部 k_t=0）。"""
+def comb_follows(spine_side):
+    """Build 100% dual-tree-compatible comb Hamiltonian cycle follows table."""
+    edges = set()
+
+    def add(a, b):
+        edges.add((min(a, b), max(a, b)))
+
+    if spine_side in ('L', 'R'):
+        sx = 0 if spine_side == 'L' else 15
+        for my in range(15):
+            add(my * 16 + sx, (my + 1) * 16 + sx)
+        for my in range(16):
+            for mx in range(15):
+                add(my * 16 + mx, my * 16 + mx + 1)
+    else:
+        sy = 0 if spine_side == 'B' else 15
+        for mx in range(15):
+            add(sy * 16 + mx, sy * 16 + mx + 1)
+        for mx in range(16):
+            for my in range(15):
+                add(my * 16 + mx, (my + 1) * 16 + mx)
+
     order = []
-    for s in (1, 0):
-        x0 = s * HALF
-        x1 = x0 + HALF - 1
-        for y in range(1, SIZE - 1):
-            order.append(x1 + SIZE * y)
-        for x in range(x1, x0 - 1, -1):
-            order.append(x + SIZE * (SIZE - 1))
-        for t in range(14, -1, -1):
-            y1 = 2 * t + 2
-            y0 = 2 * t + 1
-            for x in range(x0, x1):
-                order.append(x + SIZE * y1)
-            for x in range(x1 - 1, x0 - 1, -1):
-                order.append(x + SIZE * y0)
-    for x in range(SIZE):
-        order.append(x)
-    assert len(order) == len(set(order)) == CELLS
-    return order
+    cur = 0
+    seen = set()
+    for _ in range(CELLS):
+        assert cur not in seen
+        seen.add(cur)
+        order.append(cur)
+        q, i, j, b, a_next = OPTIONS[cur]
+        a_cur = V[cur][0]
+        if q >= 0 and (min(a_cur, a_next), max(a_cur, a_next)) in edges:
+            cur = j
+        else:
+            cur = i
+    assert cur == 0 and len(order) == CELLS
+
+    follows = [None] * CELLS
+    for idx in range(CELLS):
+        u = order[idx]
+        v = order[(idx + 1) % CELLS]
+        q, i, j, b, a = OPTIONS[u]
+        xu, yu = V[u]
+        if v == i:
+            follows[u] = (DELTA_FN[i - u], i, yu, DELTA_FN[j - u], j, xu) if q >= 0 else (DELTA_FN[i - u], i, yu, DELTA_FN[i - u], i, yu)
+        else:
+            assert q >= 0 and v == j
+            follows[u] = (DELTA_FN[j - u], j, xu, DELTA_FN[i - u], i, yu)
+    return follows
 
 
-def tree_band(height, root_row, column):
-    edges = {}
-
-    def join(a, b):
-        edges.setdefault(a, set()).add(b)
-        edges.setdefault(b, set()).add(a)
-
-    def splice(a, b, c, d):
-        edges[a].remove(b)
-        edges[b].remove(a)
-        edges[c].remove(d)
-        edges[d].remove(c)
-        join(a, c)
-        join(b, d)
-
-    for y in range(height - 1):
-        join(1 + HALF * y, 1 + HALF * (y + 1))
-    for y in range(0, height, 2):
-        for x in range(2, HALF, 2):
-            a = x + HALF * y
-            join(a, a + 1)
-            join(a + 1, a + HALF + 1)
-            join(a + HALF + 1, a + HALF)
-            join(a + HALF, a)
-        for x in range(3, HALF - 1, 2):
-            a = x + HALF * y
-            splice(a, a + HALF, a + 1, a + HALF + 1)
-    for y in range(1, height - 1, 2):
-        a = column + HALF * y
-        splice(a, a + 1, a + HALF, a + HALF + 1)
-    a = 1 + HALF * root_row
-    splice(a, a + HALF, a + 1, a + HALF + 1)
-
-    result = []
-    tile, previous = 1, -1
-    while True:
-        result.append(tile)
-        successors = edges[tile] - {previous}
-        if not successors:
-            break
-        previous, tile = tile, successors.pop()
-    assert len(result) == len(set(result)) == (HALF - 1) * height
-    assert result[-1] == 1 + HALF * (height - 1)
-    return result
+def dt_metric(side):
+    if side == 'L':
+        return [i % SIZE for i in range(CELLS)]
+    if side == 'R':
+        return [SIZE - 1 - (i % SIZE) for i in range(CELLS)]
+    if side == 'B':
+        return [i // SIZE for i in range(CELLS)]
+    if side == 'T':
+        return [SIZE - 1 - (i // SIZE) for i in range(CELLS)]
+    raise ValueError(side)
 
 
-def comb_band(height):
-    return [x + HALF * y for y in range(height)
-            for x in (range(1, HALF) if y % 2 == 0 else range(HALF - 1, 0, -1))]
-
-
-def band_choices(height):
-    variants = [comb_band(height)]
-    variants.extend(tree_band(height, y, x) for y in range(0, height, 2) for x in range(2, HALF, 2))
-    variants.extend([tile % HALF + (height - 1 - tile // HALF) * HALF for tile in reversed(path)]
-                    for path in variants[:])
-    best = [0] * (height * HALF)
-    distance = [height * HALF] * (height * HALF)
-    for choice, path in enumerate(variants):
-        for index, tile in enumerate(path):
-            if index < distance[tile]:
-                distance[tile] = index
-                best[tile] = choice
-    used = sorted(set(best))
-    remap = {choice: index for index, choice in enumerate(used)}
-    return [variants[choice] for choice in used], [remap[choice] for choice in best]
-
-
-def build_bottom_even_w_paths(width, height):
-    """构造 14×r 下半矩形的 2×2 宏格生成树哈密顿路径族（入/出口 (2*mc, r-1) -> (2*mc+1, r-1)）。"""
-    m_cols = width // 2
-    n_rows = height // 2
-
-    def tree_to_path(edges, mc):
-        g = {t: set() for t in range(width * height)}
-
-        def join(a, b):
-            g[a].add(b)
-            g[b].add(a)
-
-        def cut(a, b):
-            g[a].remove(b)
-            g[b].remove(a)
-
-        for my in range(n_rows):
-            for mx in range(m_cols):
-                c00 = 2 * mx + width * (2 * my)
-                c10 = c00 + 1
-                c11 = c00 + width + 1
-                c01 = c00 + width
-                join(c00, c10)
-                join(c10, c11)
-                join(c11, c01)
-                join(c01, c00)
-        for u, v in edges:
-            ux, uy = u % m_cols, u // m_cols
-            vx, vy = v % m_cols, v // m_cols
-            if vx == ux + 1 and vy == uy:
-                a = 2 * ux + 1 + width * (2 * uy)
-                b = a + width
-                c = a + 1
-                d = b + 1
-            elif vy == uy + 1 and vx == ux:
-                a = 2 * ux + width * (2 * uy + 1)
-                b = a + 1
-                c = a + width
-                d = b + width
-            else:
-                raise ValueError((u, v))
-            cut(a, b)
-            cut(c, d)
-            join(a, c)
-            join(b, d)
-        start = 2 * mc + width * (height - 1)
-        end = start + 1
-        cut(start, end)
-        path = []
-        cur, prev = start, -1
-        while True:
-            path.append(cur)
-            nxts = [nxt for nxt in g[cur] if nxt != prev]
-            if not nxts:
-                break
-            prev, cur = cur, nxts[0]
-        assert len(path) == width * height and path[0] == start and path[-1] == end
-        return path
-
-    per_mc = {}
-    for mc in range(m_cols):
-        variants = []
-        edges_a = set()
-        for my in range(n_rows - 1):
-            edges_a.add((my * m_cols + mc, (my + 1) * m_cols + mc))
-        for my in range(n_rows):
-            for mx in range(m_cols - 1):
-                edges_a.add((my * m_cols + mx, my * m_cols + mx + 1))
-        variants.append(tree_to_path(edges_a, mc))
-        for sy in range(n_rows):
-            edges_b = set()
-            for mx in range(m_cols - 1):
-                edges_b.add((sy * m_cols + mx, sy * m_cols + mx + 1))
-            for mx in range(m_cols):
-                for my in range(sy, n_rows - 1):
-                    edges_b.add((my * m_cols + mx, (my + 1) * m_cols + mx))
-                for my in range(0, sy):
-                    edges_b.add((my * m_cols + mx, (my + 1) * m_cols + mx))
-            variants.append(tree_to_path(edges_b, mc))
-        for mc2 in range(m_cols):
-            if mc2 == mc:
+def dt_policy_rows(side, w, bias, hb):
+    metric = dt_metric(side)
+    graph = [
+        [
+            (p, 10.0 * (hb if (p // SIZE == v // SIZE) else 1.0) + w * metric[v] + bias * max(0, metric[v] - metric[p]))
+            for p in prev
+        ]
+        for v, prev in enumerate(BACK)
+    ]
+    rows = []
+    for g in range(CELLS):
+        d = [1e18] * CELLS
+        d[g] = 0.0
+        pq = [(0.0, g)]
+        while pq:
+            dist, v = heapq.heappop(pq)
+            if dist > d[v]:
                 continue
-            edges_c = set()
-            for my in range(n_rows - 1):
-                edges_c.add((my * m_cols + mc2, (my + 1) * m_cols + mc2))
-            for my in range(n_rows):
-                for mx in range(m_cols - 1):
-                    edges_c.add((my * m_cols + mx, my * m_cols + mx + 1))
-            variants.append(tree_to_path(edges_c, mc))
-
-        best = [0] * (width * height)
-        dist = [width * height] * (width * height)
-        for idx, path in enumerate(variants):
-            for step, tile in enumerate(path):
-                if step < dist[tile]:
-                    dist[tile] = step
-                    best[tile] = idx
-        used = sorted(set(best))
-        remap = {old: new for new, old in enumerate(used)}
-        per_mc[mc] = ([variants[i] for i in used], [remap[i] for i in best])
-    return per_mc
+            for p, cost in graph[v]:
+                val = dist + cost
+                if val < d[p]:
+                    d[p] = val
+                    heapq.heappush(pq, (val, p))
+        row = []
+        for p, (q, i, j, b, a) in enumerate(OPTIONS):
+            if p == g:
+                row.append('2')
+            elif q < 0:
+                row.append('0')
+            else:
+                ci = d[i] + 10.0 * (hb if (p // SIZE == i // SIZE) else 1.0) + w * metric[i] + bias * max(0, metric[i] - metric[p])
+                cj = d[j] + 10.0 * (hb if (p // SIZE == j // SIZE) else 1.0) + w * metric[j] + bias * max(0, metric[j] - metric[p])
+                row.append('1' if ci > cj else '0')
+        rows.append(''.join(row))
+    return rows
 
 
-def symbol(number):
-    return chr(0x4E00 + number)
-
-
-def run_symbol(direction, length):
-    return chr(0x5100 + SIZE * direction + length - 1)
-
-
-def literal_list(rows):
-    return "[\n" + ",\n".join("        " + repr(row) for row in rows) + "\n    ]"
-
-
-def handoff_routes_source(zip_cyc):
-    fn_names = ("n", "e", "s", "w")
-    deltas = ((0, 1), (1, 0), (0, -1), (-1, 0))
-    routes = [''] * CELLS
-    for tile, neighbor in zip(zip_cyc, zip_cyc[1:] + zip_cyc[:1]):
-        x, y = tile % SIZE, tile // SIZE
-        dirs = [d for d, (dx, dy) in enumerate(deltas) if 0 <= x + dx < SIZE and 0 <= y + dy < SIZE]
-        d = DELTAS.index(neighbor - tile)
-        dirs.remove(d)
-        lane = (1 if y % 2 == 0 else 3, 2 if x % 2 == 0 else 0)
-        fb = next((dd for dd in dirs if dd in lane), dirs[0])
-        routes[tile] = f"({fn_names[d]}, {neighbor}, {fn_names[fb]}, {tile + DELTAS[fb]})"
-    return "[\n" + ",\n".join("        " + r for r in routes) + "\n    ]"
-
-
-def straight_runs_source():
-    return "\n\n".join(
-        f"def run_{steps:02d}(direction):\n" + "\n".join(["    move(direction)"] * steps)
-        for steps in range(1, SIZE + 1)
-    )
-
-
-def bridge_runs_source():
-    blocks = []
-    for direction, axis, first, last, distance, remaining in (
-        ('East', 'x', 'start <= ax', 'ax < end', 'ax - start', 'end - start'),
-        ('West', 'x', 'start >= ax', 'ax > end', 'start - ax', 'start - end'),
-        ('North', 'y', 'start <= ay', 'ay < end', 'ay - start', 'end - start'),
-        ('South', 'y', 'start >= ay', 'ay > end', 'start - ay', 'start - end'),
-    ):
-        other = 'ay' if axis == 'x' else 'ax'
-        blocks.append(f'''def walk_{direction.lower()}(start, end, line, ax, ay, eaten, runs):
-    while line == {other} and {first} and {last}:
-        runs[{distance}]({direction})
-        start = a{axis}
-        if eaten == 1022:
-            move({direction})
-            return ax, ay, 1023
-        ax, ay = measure()
-        eaten += 1
-    runs[{remaining}]({direction})
-    return ax, ay, eaten''')
-    return '\n\n\n'.join(blocks)
-
-
-def encode_14_bottom_tables(maximum, codes):
-    b_walks, b_pos, b_best, b_dist = [], [], [], []
-    d14 = (14, 1, -14, -1)
-    closing_south = run_symbol(0, 1)
-    codes.add((0, 1))
-    for r in range(2, maximum, 2):
-        per_mc = build_bottom_even_w_paths(14, r)
-        rw, rp, rb, rd = [], [], [], []
-        for mc in range(7):
-            variants, best = per_mc[mc]
-            ew, ep = [], []
-            for path in variants:
-                dirs = [d14.index(b - a) for a, b in zip(path, path[1:])]
-                runs = [(d, sum(1 for _ in g)) for d, g in groupby(dirs)]
-                codes.update(runs)
-                wstr = ''.join(run_symbol(d, n) for d, n in runs) + closing_south
-                ew.append(wstr)
-                inv = [0] * (14 * r)
-                for idx, t in enumerate(path):
-                    inv[t] = idx
-                ep.append(''.join(map(symbol, inv)))
-            dists = [variants[best[t]].index(t) for t in range(14 * r)]
-            rw.append(ew)
-            rp.append(ep)
-            rb.append(''.join(map(symbol, best)))
-            rd.append(''.join(map(symbol, dists)))
-        b_walks.append(rw)
-        b_pos.append(rp)
-        b_best.append(rb)
-        b_dist.append(rd)
-    return b_walks, b_pos, b_best, b_dist
-
-
-def band_tables_source(maximum):
-    zip_cyc = build_zipper_cycle()
-    cyc_pos = [0] * CELLS
-    for idx, tile in enumerate(zip_cyc):
-        cyc_pos[tile] = idx
-
-    end_pos = [[0] * 15, [0] * 15]
-    for s in (0, 1):
-        x0 = s * HALF
-        for dt in range(15):
-            t = 14 - dt
-            end_pos[s][dt] = cyc_pos[x0 + SIZE * (2 * t + 1)]
-
-    walks, positions, choices = [], [], []
-    closings = (run_symbol(0, 1), run_symbol(3, 1))
-    codes = {(0, 1), (3, 1), (1, 1), (2, 1)}
-
-    for height in range(2, maximum + 1, 2):
-        variants, best = band_choices(height)
-        ew, ep = [], []
-        for path in variants:
-            dirs = (HALF_DELTAS.index(b - a) for a, b in zip(path, path[1:]))
-            runs = [(d, sum(1 for _ in g)) for d, g in groupby(dirs)]
-            codes.update(runs)
-            wstr = ''.join(run_symbol(d, n) for d, n in runs)
-            ew.append(tuple(wstr + cl for cl in closings))
-            inv = [0] * (height * HALF)
-            for idx, tile in enumerate(path):
-                inv[tile] = idx
-            ep.append(''.join(map(symbol, inv)))
-        walks.append(ew)
-        positions.append(ep)
-        choices.append(''.join(map(symbol, best)))
-
-    b_walks, b_pos, b_best, b_dist = encode_14_bottom_tables(maximum, codes)
-    max_num = max(HALF * maximum, 14 * maximum)
-    numbers = ', '.join(f'{symbol(n)!r}: {n}' for n in range(max_num))
-    entries = (f'{run_symbol(d, n)!r}: (run_{n:02d}, {BAND_TO_WORLD_DIR[d]}, {n})' for d, n in sorted(codes))
-    run_codes_src = '{' + ', '.join(entries) + '}'
-
-    entry_entries = []
-    for s in (0, 1):
-        x0 = s * HALF
-        x1 = x0 + HALF - 1
-        for t in range(15):
-            entry_entries.append(f"{x1 + SIZE * (2 * t + 1)}: ({s}, 0, {t})")
-        for dt in range(15):
-            entry_entries.append(f"{x0 + SIZE * (30 - 2 * dt)}: ({s}, 1, {dt})")
-    entry_map_src = "{" + ", ".join(entry_entries) + "}"
-
-    return '\n'.join((
-        '    n = North.move',
-        '    e = East.move',
-        '    s = South.move',
-        '    w = West.move',
-        '    follows = ' + handoff_routes_source(zip_cyc),
-        '    walks = ' + literal_list(walks),
-        '    positions = ' + literal_list(positions),
-        '    best = ' + literal_list(choices),
-        '    b_walks = ' + literal_list(b_walks),
-        '    b_pos = ' + literal_list(b_pos),
-        '    b_best = ' + literal_list(b_best),
-        '    b_dist = ' + literal_list(b_dist),
-        '    numbers = {' + numbers + '}',
-        '    run_codes = ' + run_codes_src,
-        '    entry_map = ' + entry_map_src,
-        '    cyc_pos = ' + repr(cyc_pos),
-        '    end_pos = ' + repr(end_pos),
-    ))
-
-
-def pol1_chunks_source(pol1_rows, n_chunks):
+def chunk_funcs_source(prefix, helper_name, rows, n_chunks):
     funcs = []
     chunk_size = (CELLS + n_chunks - 1) // n_chunks
     starts = list(range(0, CELLS, chunk_size))
     for idx, st in enumerate(starts):
         en = min(CELLS, st + chunk_size)
-        chunk = pol1_rows[st:en]
-        rows_lit = "[\n" + ",\n".join("        " + repr(r) for r in chunk) + "\n    ]"
-        funcs.append(f"def unpack_p1_{idx:02d}():\n    return unpack_chunk({rows_lit})")
-    spawn_list = "[" + ", ".join(f"spawn_drone(unpack_p1_{i:02d})" for i in range(len(starts))) + "]"
-    fallback_list = "[" + ", ".join(f"unpack_p1_{i:02d}" for i in range(len(starts))) + "]"
-    return "\n\n\n".join(funcs), spawn_list, fallback_list
+        chunk = rows[st:en]
+        rows_lit = "(\n" + ",\n".join("        " + repr(r) for r in chunk) + ",\n    )"
+        funcs.append(f"def {prefix}_{idx:02d}():\n    return {helper_name}({rows_lit})")
+    spawns = "(" + ", ".join(f"spawn_drone({prefix}_{i:02d})" for i in range(len(starts))) + ",)"
+    fbs = "(" + ", ".join(f"{prefix}_{i:02d}" for i in range(len(starts))) + ",)"
+    return "\n\n\n".join(funcs), spawns, fbs
 
 
-def generate(params, template):
+def dt_transitions_source():
+    lines = [
+        "def dt_transitions():",
+        "    n = North.move",
+        "    e = East.move",
+        "    s = South.move",
+        "    w = West.move",
+        "    stop = (550, at_apple, 0, 0, at_apple, 0, 0)",
+        "    return (",
+    ]
+    for p in range(CELLS):
+        t0, t1 = TABLE[p]
+        k0, i0, x0, j0, y0 = t0
+        k1, i1, x1, j1, y1 = t1
+        f0, g0 = DELTA_FN[i0 - p], DELTA_FN[j0 - p]
+        f1, g1 = DELTA_FN[i1 - p], DELTA_FN[j1 - p]
+        lines.append(
+            f"        {{'0': ({k0}, {f0}, {i0}, {x0}, {g0}, {j0}, {y0}), "
+            f"'1': ({k1}, {f1}, {i1}, {x1}, {g1}, {j1}, {y1}), '2': stop}},"
+        )
+    lines.append("    )")
+    return "\n".join(lines)
+
+
+def comb_table_source(follows):
+    stamps_init = "[" + ", ".join(["-1"] * 550 + ["10000000"]) + "]"
+    lines = [
+        "def comb_table():",
+        "    n = North.move",
+        "    e = East.move",
+        "    s = South.move",
+        "    w = West.move",
+        "    follows = (",
+    ]
+    for fn, nc, lv_i, fb, ac2, lv_fb in follows:
+        lines.append(f"        ({fn}, {nc}, {lv_i}, {fb}, {ac2}, {lv_fb}),")
+    lines.append("    )")
+    lines.append(f"    stamps = {stamps_init}")
+    lines.append("    return follows, stamps")
+    return "\n".join(lines)
+
+
+def phase1b_loop_and_unpacker(kstep, switch_apples):
+    if kstep == 1:
+        loop = f"""    row = fast_pol1[ac]
+    while eaten < {switch_apples}:
+        for _ in range(100000):
+            fn, nc, fb, ac2 = row[c]
+            if fn():
+                c = nc
+            elif fb:
+                if fb():
+                    c = ac2
+                else:
+                    change_hat(Hats.Brown_Hat)
+                    return
+            else:
+                eaten += 1
+                ax, ay = measure()
+                ac = ax + 32 * ay
+                if eaten == {switch_apples}:
+                    break
+                row = fast_pol1[ac]"""
+        unpacker = """def unpack_p1_chunk(rows):
+    n = North.move
+    e = East.move
+    s = South.move
+    w = West.move
+    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, 0)}
+    out = []
+    for row in rows:
+        arr = []
+        for c in range(1024):
+            fn, ds, fb, da = p[row[c]]
+            arr.append((fn, c + ds, fb, c + da))
+        out.append(arr)
+    return out"""
+        return loop, unpacker
+
+    if kstep == 2:
+        loop = f"""    row = fast_pol1[ac]
+    while eaten < {switch_apples}:
+        for _ in range(100000):
+            f1, fb1, a1, f2, c2, fb2, a2 = row[c]
+            if f1():
+                if f2():
+                    c = c2
+                    continue
+                if fb2:
+                    if fb2():
+                        c = a2
+                        continue
+                    change_hat(Hats.Brown_Hat)
+                    return
+                c = a2
+            elif fb1:
+                if fb1():
+                    c = a1
+                    continue
+                change_hat(Hats.Brown_Hat)
+                return
+            eaten += 1
+            ax, ay = measure()
+            ac = ax + 32 * ay
+            if eaten == {switch_apples}:
+                break
+            row = fast_pol1[ac]"""
+        unpacker = """def unpack_p1_chunk(rows):
+    n = North.move
+    e = East.move
+    s = South.move
+    w = West.move
+    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, 0)}
+    out = []
+    for row in rows:
+        arr = []
+        for c in range(1024):
+            fn, ds, fb, da = p[row[c]]
+            arr.append((fn, c + ds, fb, c + da))
+        res = []
+        for f1, c1, fb1, a1 in arr:
+            f2, c2, fb2, a2 = arr[c1]
+            res.append((f1, fb1, a1, f2, c2, fb2, a2))
+        out.append(res)
+    return out"""
+        return loop, unpacker
+
+    if kstep == 3:
+        loop = f"""    row = fast_pol1[ac]
+    while eaten < {switch_apples}:
+        for _ in range(100000):
+            f1, fb1, a1, f2, fb2, a2, f3, c3, fb3, a3 = row[c]
+            if f1():
+                if f2():
+                    if f3():
+                        c = c3
+                        continue
+                    if fb3:
+                        if fb3():
+                            c = a3
+                            continue
+                        change_hat(Hats.Brown_Hat)
+                        return
+                    c = a3
+                elif fb2:
+                    if fb2():
+                        c = a2
+                        continue
+                    change_hat(Hats.Brown_Hat)
+                    return
+                else:
+                    c = a2
+            elif fb1:
+                if fb1():
+                    c = a1
+                    continue
+                change_hat(Hats.Brown_Hat)
+                return
+            eaten += 1
+            ax, ay = measure()
+            ac = ax + 32 * ay
+            if eaten == {switch_apples}:
+                break
+            row = fast_pol1[ac]"""
+        unpacker = """def unpack_p1_chunk(rows):
+    n = North.move
+    e = East.move
+    s = South.move
+    w = West.move
+    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, 0)}
+    out = []
+    for row in rows:
+        arr = []
+        for c in range(1024):
+            fn, ds, fb, da = p[row[c]]
+            arr.append((fn, c + ds, fb, c + da))
+        res = []
+        for f1, c1, fb1, a1 in arr:
+            f2, c2, fb2, a2 = arr[c1]
+            f3, c3, fb3, a3 = arr[c2]
+            res.append((f1, fb1, a1, f2, fb2, a2, f3, c3, fb3, a3))
+        out.append(res)
+    return out"""
+        return loop, unpacker
+
+    if kstep == 4:
+        loop = f"""    row = fast_pol1[ac]
+    while eaten < {switch_apples}:
+        for _ in range(100000):
+            f1, fb1, a1, f2, fb2, a2, f3, fb3, a3, f4, c4, fb4, a4 = row[c]
+            if f1():
+                if f2():
+                    if f3():
+                        if f4():
+                            c = c4
+                            continue
+                        if fb4:
+                            if fb4():
+                                c = a4
+                                continue
+                            change_hat(Hats.Brown_Hat)
+                            return
+                        c = a4
+                    elif fb3:
+                        if fb3():
+                            c = a3
+                            continue
+                        change_hat(Hats.Brown_Hat)
+                        return
+                    else:
+                        c = a3
+                elif fb2:
+                    if fb2():
+                        c = a2
+                        continue
+                    change_hat(Hats.Brown_Hat)
+                    return
+                else:
+                    c = a2
+            elif fb1:
+                if fb1():
+                    c = a1
+                    continue
+                change_hat(Hats.Brown_Hat)
+                return
+            eaten += 1
+            ax, ay = measure()
+            ac = ax + 32 * ay
+            if eaten == {switch_apples}:
+                break
+            row = fast_pol1[ac]"""
+        unpacker = """def unpack_p1_chunk(rows):
+    n = North.move
+    e = East.move
+    s = South.move
+    w = West.move
+    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, 0)}
+    out = []
+    for row in rows:
+        arr = []
+        for c in range(1024):
+            fn, ds, fb, da = p[row[c]]
+            arr.append((fn, c + ds, fb, c + da))
+        res = []
+        for f1, c1, fb1, a1 in arr:
+            f2, c2, fb2, a2 = arr[c1]
+            f3, c3, fb3, a3 = arr[c2]
+            f4, c4, fb4, a4 = arr[c3]
+            res.append((f1, fb1, a1, f2, fb2, a2, f3, fb3, a3, f4, c4, fb4, a4))
+        out.append(res)
+    return out"""
+        return loop, unpacker
+
+    raise ValueError(kstep)
+
+
+def generate(params, template=None):
     split1 = params['split1']
     switch = params['switch']
-    maximum = params['band_height']
-    up_max_k = params['up_max_k']
-    n_chunks = params['unpack_chunks']
     w0 = params['w0']
     hb0 = params['hb0']
     ip0 = params['ip0']
     w1 = params['w1']
     hb1 = params['hb1']
     ip1 = params['ip1']
-    time = params['time']
-
-    if type(split1) is not int or not 1 < split1 < switch < CELLS - 1:
-        raise ValueError('切表果数与交接果数必须满足 1 < split1 < switch < 1023')
-    if type(maximum) is not int or maximum not in range(2, SIZE, 2):
-        raise ValueError('双半场拉链分带上限必须为 2～30 的偶数')
-    if type(up_max_k) is not int or not 0 <= up_max_k <= 14:
-        raise ValueError('上行最大探深必须在 0～14 之间')
-    if type(n_chunks) is not int or not 1 <= n_chunks <= 30:
-        raise ValueError('并行解包块数必须在 1～30 之间')
-    if not isinstance(time, str) or not time or len(time.splitlines()) != 1:
-        raise ValueError('完整轮时间必须为单行文本')
+    dt_side = params['dt_side']
+    dt_w = params['dt_w']
+    dt_bias = params['dt_bias']
+    dt_hb = params['dt_hb']
+    comb_side = params['comb_side']
+    p1_chunks = params['p1_chunks']
+    dt_chunks = params['dt_chunks']
+    p1_kstep = params['p1_kstep']
+    time_note = params.get('time', '本地模拟验证中。')
 
     pol0 = weighted_pursuit_rows(w0, hb0, ip0)
     pol1 = weighted_pursuit_rows(w1, hb1, ip1)
-    pol1_funcs, spawn_list, fallback_list = pol1_chunks_source(pol1, n_chunks)
+    dt_rows = dt_policy_rows(dt_side, dt_w, dt_bias, dt_hb)
+    follows = comb_follows(comb_side)
 
-    replacements = {
-        '# 完整轮时间：见单榜文档。': '# 完整轮时间：' + time,
-        'SPLIT1_APPLES': str(split1),
-        'SWITCH_APPLES': str(switch),
-        'UP_MAX_K': str(up_max_k),
-        'UNPACKERS_SPAWN': spawn_list,
-        'UNPACKERS_FALLBACKS': fallback_list,
-        '#@straight_runs': straight_runs_source(),
-        '#@bridge_runs': bridge_runs_source(),
-        '    #@band_tables': band_tables_source(maximum),
-        '    #@policy_early': '    return ' + literal_list(pol0),
-        '#@policy_mid_chunks': pol1_funcs,
-    }
-    for marker, replacement in replacements.items():
-        if marker in ('UP_MAX_K',):
-            if template.count(marker) < 1:
-                raise ValueError(f'恐龙母版应包含生成标记 {marker!r}')
-        elif template.count(marker) != 1:
-            raise ValueError(f'恐龙母版应包含一个生成标记 {marker!r}')
-        template = template.replace(marker, replacement)
-    assert chr(34) * 3 not in template and chr(39) * 3 not in template
-    return template
+    p1_funcs, p1_spawns, p1_fbs = chunk_funcs_source("unpack_p1", "unpack_p1_chunk", pol1, p1_chunks)
+    dt_funcs, dt_spawns, dt_fbs = chunk_funcs_source("unpack_dt", "unpack_dt_chunk", dt_rows, dt_chunks)
+    p1b_loop, p1_unpacker = phase1b_loop_and_unpacker(p1_kstep, switch)
+    pol0_lit = "(\n" + ",\n".join("        " + repr(r) for r in pol0) + ",\n    )"
+    opposite_lit = "(" + ", ".join(str(x) for x in PARTNER) + ",)"
+
+    return f"""from __builtins__ import *
+# 完整轮时间：{time_note}
+
+
+def lb_dinosaur():
+    set_world_size(32)
+    clear()
+    p1_jobs = {p1_spawns}
+    p1_fbs = {p1_fbs}
+    change_hat(Hats.Dinosaur_Hat)
+    pol0 = policy_early()
+    n = North.move
+    e = East.move
+    s = South.move
+    w = West.move
+    pairs = {{'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, at_apple, 0)}}
+    c = 0
+    eaten = 1
+    ax, ay = measure()
+    ac = ax + 32 * ay
+    row = pol0[ac]
+
+    while eaten < {split1}:
+        for _ in range(100000):
+            fn, ds, fb, da = pairs[row[c]]
+            if fn():
+                c += ds
+            elif da:
+                if fb():
+                    c += da
+                else:
+                    change_hat(Hats.Brown_Hat)
+                    return
+            else:
+                eaten += 1
+                ax, ay = measure()
+                ac = ax + 32 * ay
+                if eaten == {split1}:
+                    break
+                row = pol0[ac]
+
+    fast_pol1 = []
+    idx = 0
+    for h in p1_jobs:
+        if h:
+            chunk = wait_for(h)
+        else:
+            chunk = p1_fbs[idx]()
+        for r in chunk:
+            fast_pol1.append(r)
+        idx += 1
+
+    comb_h = spawn_drone(comb_table)
+    dt_jobs = {dt_spawns}
+    dt_fbs = {dt_fbs}
+
+{p1b_loop}
+
+    if comb_h:
+        follows, stamps = wait_for(comb_h)
+    else:
+        follows, stamps = comb_table()
+
+    dt_rows = []
+    idx = 0
+    for h in dt_jobs:
+        if h:
+            chunk = wait_for(h)
+        else:
+            chunk = dt_fbs[idx]()
+        for r in chunk:
+            dt_rows.append(r)
+        idx += 1
+
+    unwound = 0
+    need = eaten + 2
+    t = 0
+    while unwound < need:
+        for t in range(t, t + 10000):
+            if c == ac:
+                eaten += 1
+                need += 1
+                if eaten == 1023:
+                    fn, _, _, fb, _, _ = follows[c]
+                    if not fn():
+                        fb()
+                    change_hat(Hats.Brown_Hat)
+                    return
+                ax, ay = measure()
+                ac = ax + 32 * ay
+            fn, nc, lv_i, fb, ac2, lv_fb = follows[c]
+            if fn():
+                stamps[lv_i] = t
+                c = nc
+                unwound += 1
+                if unwound == need:
+                    t += 1
+                    break
+            elif fb():
+                stamps[lv_fb] = t
+                c = ac2
+                unwound = 0
+            else:
+                change_hat(Hats.Brown_Hat)
+                return
+        if unwound < need:
+            t += 1
+
+    dt_pairs = None
+    first = t - eaten
+    if c != ac:
+        row = dt_rows[ac]
+        for first in range(first, first + 1024):
+            key, f, i, x, g, j, y = row[c]
+            if stamps[key] < first:
+                f()
+                stamps[x] = t
+                c = i
+            elif g():
+                stamps[y] = t
+                c = j
+            elif f():
+                stamps[x] = t
+                c = i
+            else:
+                break
+            t += 1
+        if c != ac:
+            if dt_pairs == None:
+                dt_pairs = dt_transitions()
+            t = finish_arc(c, ac, t, eaten, dt_pairs, stamps)
+            c = ac
+        first = t - eaten
+
+    for eaten in range(eaten + 1, 1023):
+        ax, ay = measure()
+        ac = ax + 32 * ay
+        row = dt_rows[ac]
+        key, f, i, x, g, j, y = row[c]
+        if stamps[key] < first:
+            f()
+            stamps[x] = t
+            c = i
+        elif g():
+            stamps[y] = t
+            c = j
+        else:
+            f()
+            stamps[x] = t
+            c = i
+        t += 1
+        for first in range(first, first + 1024):
+            key, f, i, x, g, j, y = row[c]
+            if stamps[key] < first:
+                f()
+                stamps[x] = t
+                c = i
+            elif g():
+                stamps[y] = t
+                c = j
+            elif f():
+                stamps[x] = t
+                c = i
+            else:
+                break
+            t += 1
+        if c != ac:
+            if dt_pairs == None:
+                dt_pairs = dt_transitions()
+            t = finish_arc(c, ac, t, eaten, dt_pairs, stamps)
+            c = ac
+        first = t - eaten
+
+    if dt_pairs == None:
+        dt_pairs = dt_transitions()
+    key, f, i, x, g, j, y = dt_pairs[c]['0']
+    if not f():
+        g()
+    change_hat(Hats.Brown_Hat)
+
+
+def finish_arc(c, goal, t, size, pairs, stamps):
+    opposite = {opposite_lit}
+    locked = {{}}
+    start = t
+    freeze = t + size
+    while c != goal:
+        opts = pairs[c]
+        if t < freeze:
+            first = t - size
+            key, f, i, x, g, j, y = opts['0']
+            if stamps[key] >= first:
+                if g():
+                    bit = '1'
+                    stamps[y] = t
+                    dest = j
+                else:
+                    bit = '0'
+                    f()
+                    stamps[x] = t
+                    dest = i
+            else:
+                bit = '0'
+                f()
+                stamps[x] = t
+                dest = i
+        else:
+            if c in locked:
+                bit = locked[c]
+            else:
+                key, f, i, x, g, j, y = opts['0']
+                bit = '0'
+                if stamps[key] >= start:
+                    bit = '1'
+            key, f, i, x, g, j, y = opts[bit]
+            f()
+            stamps[x] = t
+            dest = i
+        locked[opposite[c]] = bit
+        t += 1
+        c = dest
+    return t
+
+
+def at_apple():
+    return 0
+
+
+{p1_unpacker}
+
+
+def unpack_dt_chunk(rows):
+    pairs = dt_transitions()
+    out = []
+    for row in rows:
+        arr = []
+        for c in range(1024):
+            arr.append(pairs[c][row[c]])
+        out.append(arr)
+    return out
+
+
+{comb_table_source(follows)}
+
+
+{dt_transitions_source()}
+
+
+def policy_early():
+    return {pol0_lit}
+
+
+{p1_funcs}
+
+
+{dt_funcs}
+
+
+if __name__ == "__main__":
+    lb_dinosaur()
+"""
