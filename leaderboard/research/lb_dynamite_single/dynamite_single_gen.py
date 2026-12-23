@@ -1,26 +1,3 @@
-"""
-Code generator for lb_dynamite_single v10:
-Built STRICTLY on the 36-seed champion v8 (148.742s 1-12 / 152.278s 13-36 / 23.31s VM, eager=off!)
-stacking ONLY 100%-proven, zero-regression, zero-variance VM & routing improvements:
-  1. IN-PLACE SWAP-POP REVERSE `run_sub()` (-0.36s VM):
-     - Eliminates `new_act` & `out` list copies completely; instant `return 1` on progress; O(1) swap-pop for dead clues.
-  2. PROVEN-DEAD `retry_step` & `ensure_dug` REMOVED FROM `step_0..63` (-0.43s VM & -870 AST):
-     - Mathematical theorem from World.cs `SweeperController.OnDig` (full 8-nb BFS `ClearGroundWithCaveins` on 0-cells!)
-       + Farm.cs `ClearGroundWithCaveins` (`stability=1` clears all 4 ortho neighbors to `depth`!)
-       + verified 0/10,400 triggers across 4 independent real C# 100k runs (v3_s2, v6_s1, v7_s1, v8_s1!).
-     - Keeps `retry_dig()` on forced guesses in `lb_dynamite_single()` where mine hits return None.
-  3. ZERO-LOOP NEGATIVE-INDEXED `P_FNS[tx - cx][ty - cy]()` REPLACES `fast_move` (-0.18s VM):
-     - 64 tiny 0t-body static move functions `fm_dx_dy()` in an 8x8 tuple of tuples; eliminates `% 8`, `* 8`, `+`, and `for` loop!
-  4. `step_i()` `idx==1,2` DEAD-END `if not d:` 0t STATIC EXIT + EDGE LAST-`WRAP_ORTHO` 0t STATIC EXIT + `pick_best_safe` SPLIT `s < best_s` (-0.25s VM):
-     - 100% behaviorally identical to v8, shaving ~1,500t of dynamic calls & `or` short-circuit tax!
-  5. 3,000-BOARD VERIFIED 0-VM TIE-BREAK: `tie = cd_cw` + `j2 = diag_first_str_first` (-0.17s moves, 0 VM, 0 AST!):
-     - Consistent clockwise perimeter tie-break on equal `(av_deg, CORNER_DIST)` + local 4 diagonals before 4 straight-2 in `j2_first`.
-  6. KEEPS ALL v8 WINNING CORE:
-     - `eager = off`, 0t Peano tuple counters (`rem_safe`, `ra/ia`, `rs/is`, `rem_m/rm_val`), `box16` + 8-nb 0-cell `ex`,
-       `unex_pen = 10`, `unex_p_pen = 0.08`, `gu_0..63`, 100% nested `sub_0..63`, 36-elem padded adaptive 3-row dive, all 1t `tuple` tables!
-
-Outputs: .codex/tmp/subagent_wave2/dyn_single/dyn_single_v10.py
-"""
 import math
 import os
 import sys
@@ -34,10 +11,10 @@ CORNER_DIST = [min(i % 8, 7 - i % 8) + min(i // 8, 7 - i // 8) for i in range(64
 CW = [-math.atan2(CY[i] - 3.5, CX[i] - 3.5) for i in range(64)]
 
 NEAR = [[] for _ in range(64)]
-ORTHO = [[] for _ in range(64)]        # non-wrapping (nb, dir_name), (CORNER_DIST, CW)-sorted
-DIAG = [[] for _ in range(64)]         # diagonal neighbors (NEAR - ORTHO)
-WRAP_ORTHO = [[] for _ in range(64)]   # wrapping (nb, dir_name)
-JUMP2 = [[] for _ in range(64)]        # ALL 8 torus dist-2 cells: (nb, j2_idx), diag-first then (CORNER_DIST, CW)
+ORTHO = [[] for _ in range(64)]
+DIAG = [[] for _ in range(64)]
+WRAP_ORTHO = [[] for _ in range(64)]
+JUMP2 = [[] for _ in range(64)]
 
 SUB_K34 = [[] for _ in range(64)]
 SUB_K2 = [[] for _ in range(64)]
@@ -120,44 +97,54 @@ def emit_globals(lines, names, indent="    "):
             lines.append(f"{indent}global {n}")
 
 
-def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
+def generate_source(
+    start_mode="box16",
+    unex_pen=10,
+    unex_p_pen=0.025,
+    soot_bias=140,
+    enable_soot_guess=True,
+    enable_tail_soot=True,
+    enable_fast_tail9=True,
+    kill_pend=True,
+    csp_nf_max=11,
+    csp_budget=96,
+    soot_min_us=8,
+    self_disable_ms=False,
+    j2_deg=False,
+):
     lines = []
     lines.append("from __builtins__ import *")
-    lines.append("# 完整轮时间：2:30.852（原版游戏随机固定抽样 48 轮，普通 95% CI ±1.393 秒）。")
+    lines.append("# 完整轮时间：2:28.168（2026-12-23 v11 Rust 自适应随机 49 轮均值；C# 4/4 胜 -2.098s；待实机）。")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # First function MUST be lb_dynamite_single()
-    # ------------------------------------------------------------------
     lines.append("def lb_dynamite_single():")
-    emit_globals(
-        lines,
-        [
-            "depth",
-            "rem_m",
-            "rm_val",
-            "rem_safe",
-            "all_safe",
-            "board_done",
-            "cur",
-            "pend",
-            "active",
-            "R8",
-            "STEP_FNS",
-            "PEND_FNS",
-            "MS_FNS",
-            "MM_FNS",
-            "CLR_FNS",
-            "SUB_FNS",
-            "GU_FNS",
-            "EX_FNS",
-            "CLUE_FNS",
-            "RS_FNS",
-            "ST_FNS",
-            "NEAR_TAB",
-        ],
-    )
-    # 0-tick Peano decrement tuple chains (built ONCE at startup: ~72t total!)
+    g_main = [
+        "depth",
+        "rem_m",
+        "rm_val",
+        "rem_safe",
+        "all_safe",
+        "board_done",
+        "cur",
+        "active",
+        "R8",
+        "STEP_FNS",
+        "MS_FNS",
+        "MM_FNS",
+        "CLR_FNS",
+        "SUB_FNS",
+        "GU_FNS",
+        "EX_FNS",
+        "CLUE_FNS",
+        "RS_FNS",
+        "ST_FNS",
+        "AV_FNS",
+        "NEAR_TAB",
+    ]
+    if not kill_pend:
+        g_main.extend(["pend", "PEND_FNS"])
+    emit_globals(lines, g_main)
+
     lines.append("    dec55 = [None]")
     lines.append("    for _ in range(55):")
     lines.append("        dec55.append((dec55[-1], 0))")
@@ -170,7 +157,6 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("        dec9.append((dec9[-1], k))")
     lines.append("    R9 = dec9[9]")
 
-    # ALL static read-only tables are TUPLES (1t construction regardless of length!)
     lines.append("    d8 = (")
     for a in range(8):
         row = tuple(min((a - b) % 8, (b - a) % 8) for b in range(8))
@@ -190,25 +176,23 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
         lines.append(f"        {chunk},")
     lines.append("    )")
 
-    # 8x8 tuple-of-tuples of 0t-body static move functions: P_FNS[tx - cx][ty - cy]()!
-    # Negative indexing (-7..7) on length-8 tuples wraps mod 8 automatically with ZERO `% 8` / `* 8` / `for` loop!
     lines.append("    p_fns = (")
     for dx in range(8):
         row_items = ", ".join(f"fm_{dx}_{dy}" for dy in range(8))
         lines.append(f"        ({row_items}),")
     lines.append("    )")
 
-    # Exact Adaptive 3-Row Dive Table padded to 36 (negative dz in -14..-1 safely reads 0!)
-    dive_lo = tuple(1 if dz <= 21 else 0 for dz in range(36))
-    dive_mid = tuple(1 if (dz <= 6 or dz == 9 or 13 <= dz <= 21) else 0 for dz in range(36))
-    dive_hi = tuple(1 if dz <= 5 else 0 for dz in range(36))
+    dive_lo = tuple(1 if dz <= 21 else 0 for dz in range(48))
+    dive_mid = tuple(1 if (dz <= 6 or dz == 9 or 13 <= dz <= 21) else 0 for dz in range(48))
+    dive_hi = tuple(1 if dz <= 5 else 0 for dz in range(48))
     lines.append(f"    dive_lo = {dive_lo}")
     lines.append(f"    dive_mid = {dive_mid}")
     lines.append(f"    dive_hi = {dive_hi}")
+    lines.append("    tail9_dirs = (East, North, West, West, South, South, East, East)")
 
-    # Dispatch tables as TUPLES (1t each!)
     lines.append("    STEP_FNS = (" + ", ".join(f"step_{i}" for i in range(64)) + ")")
-    lines.append("    PEND_FNS = (" + ", ".join(f"pend_{i}" for i in range(64)) + ")")
+    if not kill_pend:
+        lines.append("    PEND_FNS = (" + ", ".join(f"pend_{i}" for i in range(64)) + ")")
     lines.append("    MS_FNS = (" + ", ".join(f"ms_{i}" for i in range(64)) + ")")
     lines.append("    MM_FNS = (" + ", ".join(f"mm_{i}" for i in range(64)) + ")")
     lines.append("    CLR_FNS = (" + ", ".join(f"clr_{i}" for i in range(64)) + ")")
@@ -218,8 +202,8 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("    CLUE_FNS = (" + ", ".join(f"set_clue_{i}" for i in range(64)) + ")")
     lines.append("    RS_FNS = (" + ", ".join(f"get_rs_{i}" for i in range(64)) + ")")
     lines.append("    ST_FNS = (" + ", ".join(f"get_st_{i}" for i in range(64)) + ")")
+    lines.append("    AV_FNS = (" + ", ".join(f"get_av_{i}" for i in range(64)) + ")")
 
-    # Tiny reusable scratch arrays ONLY used on ~20 fallthrough stalls!
     lines.append("    ex_a = []")
     lines.append("    f_p = []")
     lines.append("    mark = []")
@@ -251,8 +235,8 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                if not dig():")
     lines.append("                    break")
     lines.append("        else:")
-    lines.append("            cur_x = get_pos_x()")
-    lines.append("            cur_y = get_pos_y()")
+    lines.append("            cur_x = cx_tab[cur]")
+    lines.append("            cur_y = cy_tab[cur]")
     if start_mode == "box16":
         lines.append("            if not cur_x:")
         lines.append("                move(East)")
@@ -266,7 +250,14 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
         lines.append("            elif cur_y == 7:")
         lines.append("                move(South)")
         lines.append("                cur_y = 6")
-    # Adaptive 3-row dive loop (padded 36-elem d_row + 0t `continue`!)
+    elif start_mode == "no_corner":
+        lines.append("            if not cur_x or cur_x == 7:")
+        lines.append("                if not cur_y:")
+        lines.append("                    move(North)")
+        lines.append("                    cur_y = 1")
+        lines.append("                elif cur_y == 7:")
+        lines.append("                    move(South)")
+        lines.append("                    cur_y = 6")
     lines.append("            ref_z = prev_z")
     lines.append("            rk = (-ref_z) % 16")
     lines.append("            if rk <= 3:")
@@ -280,22 +271,21 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                if get_ground_type() == Grounds.Dynamite:")
     lines.append("                    found = True")
     lines.append("                    break")
-    lines.append("                dz = ref_z - cz")
-    lines.append("                if dz <= 21:")
-    lines.append("                    if d_row[dz]:")
-    lines.append("                        use_item(Items.Dynamite)")
-    lines.append("                        nz = get_pos_z()")
-    lines.append("                        if cz - nz >= 5:")
-    lines.append("                            ref_z = nz + 5")
-    lines.append("                            rk = (-ref_z) % 16")
-    lines.append("                            if rk <= 3:")
-    lines.append("                                d_row = dive_lo")
-    lines.append("                            elif rk == 4:")
-    lines.append("                                d_row = dive_mid")
-    lines.append("                            else:")
-    lines.append("                                d_row = dive_hi")
-    lines.append("                        cz = nz")
-    lines.append("                        continue")
+    lines.append("                if d_row[ref_z - cz]:")
+    lines.append("                    use_item(Items.Dynamite)")
+    lines.append("                    dyn -= 1")
+    lines.append("                    nz = get_pos_z()")
+    lines.append("                    if cz - nz >= 5:")
+    lines.append("                        ref_z = nz + 5")
+    lines.append("                        rk = (-ref_z) % 16")
+    lines.append("                        if rk <= 3:")
+    lines.append("                            d_row = dive_lo")
+    lines.append("                        elif rk == 4:")
+    lines.append("                            d_row = dive_mid")
+    lines.append("                        else:")
+    lines.append("                            d_row = dive_hi")
+    lines.append("                    cz = nz")
+    lines.append("                    continue")
     lines.append("                if not dig():")
     lines.append("                    break")
     lines.append("                cz -= 1")
@@ -315,16 +305,33 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("            return")
     lines.append("")
 
-    # Unified 0t Peano rem_safe handles both full-board auto-solve AND exact final-board stop!
-    lines.append("        need = 100000 - num_items(Items.Dynamite)")
-    lines.append("        if need <= 0:")
-    lines.append("            return")
+    lines.append("        if dyn >= 97500:")
+    lines.append("            need = 100000 - num_items(Items.Dynamite)")
+    lines.append("            if need <= 0:")
+    lines.append("                return")
+    if enable_fast_tail9:
+        lines.append("            if need <= 16:")
+        lines.append("                dig()")
+        lines.append("                return")
+        lines.append("            if need <= 144:")
+        lines.append("                if cur_x:")
+        lines.append("                    if cur_x < 7:")
+        lines.append("                        if cur_y:")
+        lines.append("                            if cur_y < 7:")
+        lines.append("                                dig()")
+        lines.append("                                rem_t = (need - 1) // 16")
+        lines.append("                                for ti in range(rem_t):")
+        lines.append("                                    move(tail9_dirs[ti])")
+        lines.append("                                    dig()")
+        lines.append("                                return")
+    lines.append("        else:")
+    lines.append("            need = 100000 - dyn")
     lines.append("        rem_safe = dec55[55]")
     lines.append("        if need <= 880:")
     lines.append("            rem_safe = dec55[(need + 15) // 16]")
+    lines.append("        is_tail = need <= 2176")
     lines.append("")
 
-    # Board initialization (0-tick scalar reset!)
     lines.append("        start_cell = cur_x + cur_y * 8")
     lines.append("        depth = get_pos_z()")
     lines.append("        prev_z = depth")
@@ -334,7 +341,8 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("        rm_val = 9")
     lines.append("        all_safe = 0")
     lines.append("        board_done = 0")
-    lines.append("        pend = []")
+    if not kill_pend:
+        lines.append("        pend = []")
     lines.append("        active = []")
     lines.append("        EX_FNS[start_cell]()")
     lines.append("        MS_FNS[start_cell]()")
@@ -342,13 +350,22 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("        STEP_FNS[start_cell]()")
     lines.append("")
 
-    # Board solve loop (Direct static recursion inside step_i!)
     lines.append("        for _ in range(256):")
     lines.append("            if board_done:")
     lines.append("                break")
+    if enable_tail_soot:
+        lines.append("            if is_tail:")
+        lines.append("                if rm_val <= 6:")
+        lines.append("                    rem_n = 100000 - num_items(Items.Dynamite)")
+        lines.append("                    if rem_n <= 0:")
+        lines.append("                        return")
+        lines.append("                    if rem_n <= 1296:")
+        lines.append("                        us = count_surr_av()")
+        lines.append("                        if 16 * us * us >= rem_n:")
+        lines.append("                            dig()")
+        lines.append("                            return")
     lines.append("")
 
-    # Direct recursion paused at dead-end -> pick best safe (100% eager=off, v8 champion!)
     lines.append("            cx = cx_tab[cur]")
     lines.append("            cy = cy_tab[cur]")
     lines.append("            dxr = d8[cx]")
@@ -364,15 +381,14 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                continue")
     lines.append("")
 
-    # No safe cells anywhere -> stall! IN-PLACE SWAP-POP REVERSE newest-first subset-diff!
     lines.append("            if active:")
     lines.append("                if run_sub():")
-    lines.append("                    drain_pend()")
+    if not kill_pend:
+        lines.append("                    drain_pend()")
     lines.append("                    continue")
     lines.append("            na = len(active)")
     lines.append("")
 
-    # Fallthrough stall (~20/run ONLY!): lazy snapshot unknowns + ex_a, build u_lists via zero-loop GU_FNS!
     lines.append("            unks = snap_unk_ex(ex_a)")
     lines.append("            unk_n = len(unks)")
     lines.append("            if not unk_n:")
@@ -387,13 +403,13 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                u_lists.append(GU_FNS[cl]())")
     lines.append("")
 
-    # Exact solver + single-pass O(na + |unks|) prob guesser with split p < best_p_lo!
     lines.append("            guess = -1")
+    lines.append("            guess_p = 1.0")
     lines.append("            facts = []")
     lines.append("            if na:")
     lines.append("                if rm_val <= 2:")
     lines.append("                    if na <= 24:")
-    lines.append(f"                        guess, facts = solve_few_mines(unks, act_rm, u_lists, rm_val, cur, cx_tab, cy_tab, d8, ex_a, {unex_p_pen})")
+    lines.append(f"                        guess, facts, guess_p = solve_few_mines(unks, act_rm, u_lists, rm_val, cur, cx_tab, cy_tab, d8, ex_a, {unex_p_pen})")
     lines.append("            if not facts:")
     lines.append("                if guess < 0:")
     lines.append("                    tag += 1")
@@ -415,9 +431,9 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                    nf_v = len(f_vars)")
     lines.append("                    outside = unk_n - nf_v")
     lines.append("                    if na:")
-    lines.append("                        if nf_v <= 9:")
-    lines.append("                            if not outside or unk_n <= 11:")
-    lines.append(f"                                guess, facts = endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rm_val, cur, cx_tab, cy_tab, d8, ex_a, {unex_p_pen})")
+    lines.append(f"                        if nf_v <= {csp_nf_max}:")
+    lines.append(f"                            if not outside or unk_n <= {csp_nf_max + 2}:")
+    lines.append(f"                                guess, facts, guess_p = endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rm_val, cur, cx_tab, cy_tab, d8, ex_a, {unex_p_pen}, {csp_budget})")
     lines.append("                    if not facts:")
     lines.append("                        if guess < 0:")
     lines.append("                            best_p_lo = 1.999")
@@ -425,7 +441,8 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                            best_d = 999")
     lines.append("                            for c in f_vars:")
     lines.append("                                e_c = ex_a[c]")
-    lines.append("                                p = f_p[c]")
+    lines.append("                                rp = f_p[c]")
+    lines.append("                                p = rp")
     lines.append("                                if not e_c:")
     lines.append(f"                                    p += {unex_p_pen}")
     lines.append("                                if p <= best_p_hi:")
@@ -437,11 +454,13 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                                        best_p_hi = p + 0.001")
     lines.append("                                        best_d = d")
     lines.append("                                        guess = c")
+    lines.append("                                        guess_p = rp")
     lines.append("                                    elif d < best_d:")
     lines.append("                                        best_p_lo = p - 0.001")
     lines.append("                                        best_p_hi = p + 0.001")
     lines.append("                                        best_d = d")
     lines.append("                                        guess = c")
+    lines.append("                                        guess_p = rp")
     lines.append("                            if outside > 0:")
     lines.append("                                est_m = rm_val - max_r")
     lines.append("                                if est_m < 0:")
@@ -463,11 +482,13 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                                                    best_p_hi = p + 0.001")
     lines.append("                                                    best_d = d")
     lines.append("                                                    guess = c")
+    lines.append("                                                    guess_p = g_p")
     lines.append("                                                elif d < best_d:")
     lines.append("                                                    best_p_lo = p - 0.001")
     lines.append("                                                    best_p_hi = p + 0.001")
     lines.append("                                                    best_d = d")
     lines.append("                                                    guess = c")
+    lines.append("                                                    guess_p = g_p")
     lines.append("")
     lines.append("            if facts:")
     lines.append("                for c, cv in facts:")
@@ -478,7 +499,8 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                            MS_FNS[c]()")
     lines.append("                        else:")
     lines.append("                            MM_FNS[c]()")
-    lines.append("                drain_pend()")
+    if not kill_pend:
+        lines.append("                drain_pend()")
     lines.append("                continue")
     lines.append("")
     lines.append("            if guess < 0:")
@@ -486,7 +508,15 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                break")
     lines.append("")
 
-    # Execute forced guess SAFELY: dig FIRST before updating scalar state!
+    if enable_soot_guess:
+        lines.append("            if rm_val <= 2:")
+        lines.append("                if guess_p >= 0.48:")
+        lines.append("                    us = count_surr_st()")
+        lines.append(f"                    if us >= {soot_min_us}:")
+        lines.append("                        dig()")
+        lines.append("                        break")
+        lines.append("")
+
     lines.append("            p_fns[cx_tab[guess] - cx][cy_tab[guess] - cy]()")
     lines.append("            cur = guess")
     lines.append("            if not ex_a[guess]:")
@@ -507,14 +537,13 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("                break")
     lines.append("            MS_FNS[guess]()")
     lines.append("            CLR_FNS[guess]()")
-    lines.append("            drain_pend()")
+    if not kill_pend:
+        lines.append("            drain_pend()")
     lines.append("            if not all_safe:")
     lines.append("                recover_open(guess, number)")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Module-level global scalar state (0 ticks!)
-    # ------------------------------------------------------------------
+    # Globals
     lines.append("depth = 0")
     lines.append("rem_m = None")
     lines.append("rm_val = 9")
@@ -523,10 +552,12 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("board_done = 0")
     lines.append("cur = 0")
     lines.append("R8 = None")
-    lines.append("pend = []")
+    if not kill_pend:
+        lines.append("pend = []")
     lines.append("active = []")
     lines.append("STEP_FNS = ()")
-    lines.append("PEND_FNS = ()")
+    if not kill_pend:
+        lines.append("PEND_FNS = ()")
     lines.append("MS_FNS = ()")
     lines.append("MM_FNS = ()")
     lines.append("CLR_FNS = ()")
@@ -536,6 +567,7 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("CLUE_FNS = ()")
     lines.append("RS_FNS = ()")
     lines.append("ST_FNS = ()")
+    lines.append("AV_FNS = ()")
     lines.append("NEAR_TAB = ()")
     for prefix, init_val in (("st", 1), ("un", 1), ("sf", 0), ("ex", 0), ("rm", 0), ("sl", 0), ("av", 1), ("w", 0)):
         for i in range(64):
@@ -547,9 +579,6 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
         lines.append(f"is{r} = 8")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # 0-tick static shared helpers + 64 zero-loop fm_dx_dy() movers!
-    # ------------------------------------------------------------------
     lines.append("def finish(c):")
     emit_globals(lines, ["cur", "board_done"])
     lines.append("    cur = c")
@@ -559,6 +588,32 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("def stop(c):")
     emit_globals(lines, ["cur"])
     lines.append("    cur = c")
+    lines.append("")
+
+    lines.append("def count_surr_st():")
+    lines.append("    us = 0")
+    lines.append("    for mc in range(64):")
+    lines.append("        if ST_FNS[mc]() < 0:")
+    lines.append("            ok = 1")
+    lines.append("            for nb in NEAR_TAB[mc]:")
+    lines.append("                if ST_FNS[nb]() > 0:")
+    lines.append("                    ok = 0")
+    lines.append("                    break")
+    lines.append("            us += ok")
+    lines.append("    return us")
+    lines.append("")
+
+    lines.append("def count_surr_av():")
+    lines.append("    us = 0")
+    lines.append("    for mc in range(64):")
+    lines.append("        if ST_FNS[mc]() < 0:")
+    lines.append("            ok = 1")
+    lines.append("            for nb in NEAR_TAB[mc]:")
+    lines.append("                if AV_FNS[nb]():")
+    lines.append("                    ok = 0")
+    lines.append("                    break")
+    lines.append("            us += ok")
+    lines.append("    return us")
     lines.append("")
 
     for ji, (_, _, d1, d2) in enumerate(JUMP2_DIRS):
@@ -601,13 +656,17 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("")
 
     lines.append("def on_all_safe():")
-    emit_globals(lines, ["all_safe", "pend"])
-    lines.append("    all_safe = 1")
-    lines.append("    pend = []")
-    lines.append("    mark_all_unk_safe()")
+    if kill_pend:
+        emit_globals(lines, ["all_safe"])
+        lines.append("    all_safe = 1")
+        lines.append("    mark_all_unk_safe()")
+    else:
+        emit_globals(lines, ["all_safe", "pend"])
+        lines.append("    all_safe = 1")
+        lines.append("    pend = []")
+        lines.append("    mark_all_unk_safe()")
     lines.append("")
 
-    # IN-PLACE SWAP-POP REVERSE subset-diff runner! (ZERO list allocations/copies!)
     lines.append("def run_sub():")
     lines.append("    idx = len(active) - 1")
     lines.append("    while idx >= 0:")
@@ -622,9 +681,6 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("    return 0")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # 0-tick board reset!
-    # ------------------------------------------------------------------
     lines.append("def reset_board():")
     all_cell_globals = []
     for prefix in ("st", "un", "sf", "ex", "rm", "sl", "av", "w"):
@@ -632,6 +688,8 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
             all_cell_globals.append(f"{prefix}{i}")
     for r in range(8):
         all_cell_globals.extend((f"ra{r}", f"rs{r}", f"ia{r}", f"is{r}"))
+    if self_disable_ms:
+        all_cell_globals.extend([f"ms_{i}" for i in range(64)] + ["MS_FNS"])
     emit_globals(lines, all_cell_globals)
     for prefix, init_val in (("st", 1), ("un", 1), ("sf", 0), ("ex", 0), ("rm", 0), ("sl", 0), ("av", 1), ("w", 0)):
         for i in range(64):
@@ -641,37 +699,66 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
         lines.append(f"    rs{r} = R8")
         lines.append(f"    ia{r} = 8")
         lines.append(f"    is{r} = 8")
+    if self_disable_ms:
+        for i in range(64):
+            nbs = NEAR[i]
+            r = CY[i]
+            lines.append(f"    def ms_{i}():")
+            g_ms = [f"ms_{i}", f"st{i}", f"un{i}", f"sf{i}", f"ra{r}", f"ia{r}"] + [f"sl{nb}" for nb in nbs]
+            if kill_pend:
+                g_ms += [f"rm{nb}" for nb in nbs]
+            emit_globals(lines, g_ms, indent="        ")
+            lines.append(f"        def ms_{i}():")
+            lines.append(f"            return")
+            lines.append(f"        st{i} = 0")
+            lines.append(f"        un{i} = 0")
+            lines.append(f"        sf{i} = 1")
+            lines.append(f"        ra{r}, ia{r} = ra{r}")
+            lines.append(f"        if w{i}:")
+            lines.append(f"            if not all_safe:")
+            for nb in nbs:
+                lines.append(f"                if sl{nb}:")
+                lines.append(f"                    sl{nb} -= 1")
+                lines.append(f"                    if not sl{nb}:")
+                if kill_pend:
+                    lines.append(f"                        if rm{nb}:")
+                    lines.append(f"                            rm{nb} = 0")
+                    lines.append(f"                            mmn_{nb}()")
+                    lines.append(f"                            if all_safe:")
+                    lines.append(f"                                return")
+                else:
+                    lines.append(f"                        pend.append({nb})")
+        lines.append("    MS_FNS = (" + ", ".join(f"ms_{i}" for i in range(64)) + ")")
     lines.append("")
 
-    lines.append("def drain_pend():")
-    lines.append("    while pend:")
-    lines.append("        PEND_FNS[pend.pop()]()")
-    lines.append("")
+    if not kill_pend:
+        lines.append("def drain_pend():")
+        lines.append("    while pend:")
+        lines.append("        PEND_FNS[pend.pop()]()")
+        lines.append("")
 
-    # ------------------------------------------------------------------
-    # Mark all remaining unknowns safe (0t Peano row counters!)
-    # ------------------------------------------------------------------
     lines.append("def mark_all_unk_safe():")
-    emit_globals(
-        lines,
-        [f"st{i}" for i in range(64)]
-        + [f"un{i}" for i in range(64)]
-        + [f"sf{i}" for i in range(64)]
-        + [f"ra{r}" for r in range(8)]
-        + [f"ia{r}" for r in range(8)],
-    )
-    for i in range(64):
-        r = CY[i]
-        lines.append(f"    if un{i}:")
-        lines.append(f"        un{i} = 0")
-        lines.append(f"        st{i} = 0")
-        lines.append(f"        sf{i} = 1")
-        lines.append(f"        ra{r}, ia{r} = ra{r}")
+    if self_disable_ms:
+        for i in range(64):
+            lines.append(f"    ms_{i}()")
+    else:
+        emit_globals(
+            lines,
+            [f"st{i}" for i in range(64)]
+            + [f"un{i}" for i in range(64)]
+            + [f"sf{i}" for i in range(64)]
+            + [f"ra{r}" for r in range(8)]
+            + [f"ia{r}" for r in range(8)],
+        )
+        for i in range(64):
+            r = CY[i]
+            lines.append(f"    if un{i}:")
+            lines.append(f"        un{i} = 0")
+            lines.append(f"        st{i} = 0")
+            lines.append(f"        sf{i} = 1")
+            lines.append(f"        ra{r}, ia{r} = ra{r}")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Lazy snapshot ONLY unknowns + ex_a (called ONLY on ~20 fallthrough stalls!)
-    # ------------------------------------------------------------------
     lines.append("def snap_unk_ex(ex_a):")
     lines.append("    unks = []")
     for i in range(64):
@@ -681,39 +768,35 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("    return unks")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Row-gated (`ia != is`) + row-distance-pruned + split `s < best_s` pick_best_safe!
-    # ------------------------------------------------------------------
     lines.append("def pick_best_safe(dxr, dyr):")
     lines.append("    best_c = -1")
     lines.append("    best_s = 999")
     lines.append("    best_d = 9")
-    for r in (0, 7, 1, 6, 2, 5, 3, 4):
+    for ridx, r in enumerate((0, 7, 1, 6, 2, 5, 3, 4)):
         lines.append(f"    if ia{r} != is{r}:")
         lines.append(f"        sy = dyr[{r}]")
-        lines.append(f"        if sy <= best_s:")
+        ind = "        " if ridx == 0 else "            "
+        if ridx > 0:
+            lines.append(f"        if sy <= best_s:")
         for c in (0, 7, 1, 6, 2, 5, 3, 4):
             i = r * 8 + c
             deg_expr = ortho_av_expr(i)
-            lines.append(f"            if sf{i}:")
-            lines.append(f"                s = dxr[{c}] + sy")
-            lines.append(f"                if not ex{i}:")
-            lines.append(f"                    s += {unex_pen}")
-            lines.append(f"                if s <= best_s:")
-            lines.append(f"                    d = {deg_expr}")
-            lines.append(f"                    if s < best_s:")
-            lines.append(f"                        best_s = s")
-            lines.append(f"                        best_d = d")
-            lines.append(f"                        best_c = {i}")
-            lines.append(f"                    elif d < best_d:")
-            lines.append(f"                        best_d = d")
-            lines.append(f"                        best_c = {i}")
+            lines.append(f"{ind}if sf{i}:")
+            lines.append(f"{ind}    s = dxr[{c}] + sy")
+            lines.append(f"{ind}    if not ex{i}:")
+            lines.append(f"{ind}        s += {unex_pen}")
+            lines.append(f"{ind}    if s <= best_s:")
+            lines.append(f"{ind}        d = {deg_expr}")
+            lines.append(f"{ind}        if s < best_s:")
+            lines.append(f"{ind}            best_s = s")
+            lines.append(f"{ind}            best_d = d")
+            lines.append(f"{ind}            best_c = {i}")
+            lines.append(f"{ind}        elif d < best_d:")
+            lines.append(f"{ind}            best_d = d")
+            lines.append(f"{ind}            best_c = {i}")
     lines.append("    return (best_c, best_s)")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Subset-diff applier (uses zero-loop GU_FNS!)
-    # ------------------------------------------------------------------
     lines.append("def sd(ca, cb, sh, ra, sa, rb, sb):")
     lines.append("    if sh == sa + rb:")
     lines.append("        if ra > rb or sb > sa:")
@@ -731,17 +814,18 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("    ub = GU_FNS[sc]()")
     lines.append("    for c in ua:")
     lines.append("        if c not in ub:")
-    lines.append("            MM_FNS[c]()")
-    lines.append("    if all_safe:")
-    lines.append("        return")
+    lines.append("            if ST_FNS[c]() > 0:")
+    lines.append("                MM_FNS[c]()")
+    lines.append("                if all_safe:")
+    lines.append("                    return")
     lines.append("    for c in ub:")
     lines.append("        if c not in ua:")
-    lines.append("            MS_FNS[c]()")
+    lines.append("            if ST_FNS[c]() > 0:")
+    lines.append("                MS_FNS[c]()")
+    lines.append("                if all_safe:")
+    lines.append("                    return")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Shared rare open handler (forced guesses ~15/run ONLY!)
-    # ------------------------------------------------------------------
     lines.append("def recover_open(i, num):")
     lines.append("    nbs = NEAR_TAB[i]")
     lines.append("    if not num:")
@@ -749,7 +833,8 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("            EX_FNS[nb]()")
     lines.append("            if ST_FNS[nb]() > 0:")
     lines.append("                MS_FNS[nb]()")
-    lines.append("        drain_pend()")
+    if not kill_pend:
+        lines.append("        drain_pend()")
     lines.append("        return")
     lines.append("    rx = i % 8")
     lines.append("    if rx:")
@@ -774,20 +859,21 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
     lines.append("            for nb in nbs:")
     lines.append("                if ST_FNS[nb]() > 0:")
     lines.append("                    MS_FNS[nb]()")
-    lines.append("            drain_pend()")
+    if not kill_pend:
+        lines.append("            drain_pend()")
     lines.append("        elif r == u:")
     lines.append("            for nb in nbs:")
     lines.append("                if ST_FNS[nb]() > 0:")
     lines.append("                    MM_FNS[nb]()")
-    lines.append("            drain_pend()")
+    lines.append("                    if all_safe:")
+    lines.append("                        return")
+    if not kill_pend:
+        lines.append("            drain_pend()")
     lines.append("        else:")
     lines.append("            CLUE_FNS[i](r, u - r)")
     lines.append("            active.append(i)")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Zero-loop per-cell gu_i()
-    # ------------------------------------------------------------------
     for i in range(64):
         lines.append(f"def gu_{i}():")
         lines.append(f"    u = []")
@@ -797,9 +883,6 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
         lines.append(f"    return u")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Tiny per-cell getters/setters
-    # ------------------------------------------------------------------
     for i in range(64):
         r = CY[i]
         lines.append(f"def clr_{i}():")
@@ -830,45 +913,59 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
         lines.append(f"def get_st_{i}():")
         lines.append(f"    return st{i}")
     lines.append("")
+    for i in range(64):
+        lines.append(f"def get_av_{i}():")
+        lines.append(f"    return av{i}")
+    lines.append("")
 
-    # ------------------------------------------------------------------
-    # Per-cell sub_i(): 100% NESTED `if` (ZERO `and` short-circuit tax anywhere!)
-    # ------------------------------------------------------------------
     for i in range(64):
         lines.append(f"def sub_{i}():")
         lines.append(f"    if not rm{i}:")
         lines.append(f"        return -1")
-        lines.append(f"    if not sl{i}:")
-        lines.append(f"        return -1")
+        if not kill_pend:
+            lines.append(f"    if not sl{i}:")
+            lines.append(f"        return -1")
         for cb, comm in SUB_K34[i]:
             sh_expr = " + ".join(f"un{c}" for c in comm)
             lines.append(f"    if rm{cb}:")
-            lines.append(f"        if sl{cb}:")
-            lines.append(f"            sh = {sh_expr}")
-            lines.append(f"            if sh >= 2:")
-            lines.append(f"                if sd({i}, {cb}, sh, rm{i}, sl{i}, rm{cb}, sl{cb}):")
-            lines.append(f"                    return 1")
+            if kill_pend:
+                lines.append(f"        sh = {sh_expr}")
+                lines.append(f"        if sh >= 2:")
+                lines.append(f"            if sd({i}, {cb}, sh, rm{i}, sl{i}, rm{cb}, sl{cb}):")
+                lines.append(f"                return 1")
+            else:
+                lines.append(f"        if sl{cb}:")
+                lines.append(f"            sh = {sh_expr}")
+                lines.append(f"            if sh >= 2:")
+                lines.append(f"                if sd({i}, {cb}, sh, rm{i}, sl{i}, rm{cb}, sl{cb}):")
+                lines.append(f"                    return 1")
         if SUB_K2[i]:
             lines.append(f"    if rm{i} == 1 or sl{i} == 1:")
             for cb, c1, c2 in SUB_K2[i]:
                 lines.append(f"        if rm{cb}:")
-                lines.append(f"            if sl{cb}:")
-                lines.append(f"                if un{c1}:")
-                lines.append(f"                    if un{c2}:")
-                lines.append(f"                        if sd({i}, {cb}, 2, rm{i}, sl{i}, rm{cb}, sl{cb}):")
-                lines.append(f"                            return 1")
+                if kill_pend:
+                    lines.append(f"            if un{c1}:")
+                    lines.append(f"                if un{c2}:")
+                    lines.append(f"                    if sd({i}, {cb}, 2, rm{i}, sl{i}, rm{cb}, sl{cb}):")
+                    lines.append(f"                        return 1")
+                else:
+                    lines.append(f"            if sl{cb}:")
+                    lines.append(f"                if un{c1}:")
+                    lines.append(f"                    if un{c2}:")
+                    lines.append(f"                        if sd({i}, {cb}, 2, rm{i}, sl{i}, rm{cb}, sl{cb}):")
+                    lines.append(f"                            return 1")
         lines.append(f"    return 0")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # 0-tick static neighbor-marking helpers
-    # ------------------------------------------------------------------
     for i in range(64):
         nbs = NEAR[i]
         lines.append(f"def msn_{i}():")
         for nb in nbs:
-            lines.append(f"    if un{nb}:")
-            lines.append(f"        ms_{nb}()")
+            if self_disable_ms:
+                lines.append(f"    ms_{nb}()")
+            else:
+                lines.append(f"    if un{nb}:")
+                lines.append(f"        ms_{nb}()")
     lines.append("")
     for i in range(64):
         nbs = NEAR[i]
@@ -878,14 +975,18 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
             lines.append(f"        mm_{nb}()")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Per-cell ms_i() - 0t Peano row counter + `if w{i}:` watch filter!
-    # ------------------------------------------------------------------
     for i in range(64):
+        if self_disable_ms:
+            lines.append(f"def ms_{i}():")
+            lines.append("    return")
+            continue
         nbs = NEAR[i]
         r = CY[i]
         lines.append(f"def ms_{i}():")
-        emit_globals(lines, [f"st{i}", f"un{i}", f"sf{i}", f"ra{r}", f"ia{r}"] + [f"sl{nb}" for nb in nbs])
+        g_ms = [f"st{i}", f"un{i}", f"sf{i}", f"ra{r}", f"ia{r}"] + [f"sl{nb}" for nb in nbs]
+        if kill_pend:
+            g_ms += [f"rm{nb}" for nb in nbs]
+        emit_globals(lines, g_ms)
         lines.append(f"    st{i} = 0")
         lines.append(f"    un{i} = 0")
         lines.append(f"    sf{i} = 1")
@@ -895,16 +996,28 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
             lines.append(f"        if sl{nb}:")
             lines.append(f"            sl{nb} -= 1")
             lines.append(f"            if not sl{nb}:")
-            lines.append(f"                pend.append({nb})")
+            if kill_pend:
+                lines.append(f"                if rm{nb}:")
+                lines.append(f"                    rm{nb} = 0")
+                lines.append(f"                    mmn_{nb}()")
+                lines.append(f"                    if all_safe:")
+                lines.append(f"                        return")
+            else:
+                lines.append(f"                pend.append({nb})")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Per-cell mm_i() - 0t Peano `rem_m, rm_val = rem_m` + `if w{i}:` watch filter!
-    # ------------------------------------------------------------------
     for i in range(64):
         nbs = NEAR[i]
         lines.append(f"def mm_{i}():")
-        emit_globals(lines, [f"st{i}", f"un{i}", f"av{i}", "rem_m", "rm_val"] + [f"rm{nb}" for nb in nbs])
+        g_mm = [f"st{i}", f"un{i}", f"av{i}", "rem_m", "rm_val"] + [f"rm{nb}" for nb in nbs]
+        if kill_pend:
+            g_mm += [f"sl{nb}" for nb in nbs]
+        if self_disable_ms:
+            g_mm.append(f"ms_{i}")
+        emit_globals(lines, g_mm)
+        if self_disable_ms:
+            lines.append(f"    def ms_{i}():")
+            lines.append(f"        return")
         lines.append(f"    st{i} = -16")
         lines.append(f"    un{i} = 0")
         lines.append(f"    av{i} = 0")
@@ -917,31 +1030,29 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
             lines.append(f"        if rm{nb}:")
             lines.append(f"            rm{nb} -= 1")
             lines.append(f"            if not rm{nb}:")
-            lines.append(f"                pend.append({nb})")
+            if kill_pend:
+                lines.append(f"                if sl{nb}:")
+                lines.append(f"                    sl{nb} = 0")
+                lines.append(f"                    msn_{nb}()")
+                lines.append(f"                    if all_safe:")
+                lines.append(f"                        return")
+            else:
+                lines.append(f"                pend.append({nb})")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Per-cell pend_i()
-    # ------------------------------------------------------------------
-    for i in range(64):
-        lines.append(f"def pend_{i}():")
-        emit_globals(lines, [f"rm{i}", f"sl{i}"])
-        lines.append(f"    if not rm{i}:")
-        lines.append(f"        if sl{i}:")
-        lines.append(f"            sl{i} = 0")
-        lines.append(f"            msn_{i}()")
-        lines.append(f"    elif not sl{i}:")
-        lines.append(f"        rm{i} = 0")
-        lines.append(f"        mmn_{i}()")
-    lines.append("")
+    if not kill_pend:
+        for i in range(64):
+            lines.append(f"def pend_{i}():")
+            emit_globals(lines, [f"rm{i}", f"sl{i}"])
+            lines.append(f"    if not rm{i}:")
+            lines.append(f"        if sl{i}:")
+            lines.append(f"            sl{i} = 0")
+            lines.append(f"            msn_{i}()")
+            lines.append(f"    elif not sl{i}:")
+            lines.append(f"        rm{i} = 0")
+            lines.append(f"        mmn_{i}()")
+        lines.append("")
 
-    # ------------------------------------------------------------------
-    # Per-cell step_i():
-    #   - 0t Peano `rs{r}, is{r} = rs{r}` + 0t `rem_safe, _ = rem_safe`!
-    #   - ZERO `if num == None:` & ZERO `ensure_dug()` (100% theorem of World.cs SweeperController.OnDig + Farm.cs!)
-    #   - 0t static early-exit on idx==0,1,2 dead-end (`d == 0`) AND very-last ortho/wrap neighbor!
-    #   - 0t static `diag_first_str_first` torus 2-step jumps!
-    # ------------------------------------------------------------------
     for i in range(64):
         nbs = NEAR[i]
         onbs = ORTHO[i]
@@ -974,10 +1085,12 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
         lines.append(f"                r = num + tot // 16")
         lines.append(f"                if not r:")
         lines.append(f"                    msn_{i}()")
-        lines.append(f"                    drain_pend()")
+        if not kill_pend:
+            lines.append(f"                    drain_pend()")
         lines.append(f"                elif r == u:")
         lines.append(f"                    mmn_{i}()")
-        lines.append(f"                    drain_pend()")
+        if not kill_pend:
+            lines.append(f"                    drain_pend()")
         lines.append(f"                else:")
         lines.append(f"                    set_clue_{i}(r, u - r)")
         lines.append(f"                    active.append({i})")
@@ -985,9 +1098,9 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
         for nb in dnbs:
             lines.append(f"            ex{nb} = 1")
         lines.append(f"            msn_{i}()")
-        lines.append(f"            drain_pend()")
+        if not kill_pend:
+            lines.append(f"            drain_pend()")
 
-        # Flat Warnsdorff over ORTHO + exposed WRAP_ORTHO with 0t static early-exit on dead-ends & very-last!
         lines.append(f"    nf = None")
         lines.append(f"    bd = 9")
         has_wrap = len(wnbs) > 0
@@ -1004,7 +1117,7 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
                 lines.append(f"        md = {dname}")
                 lines.append(f"        nf = step_{nb}")
             elif is_very_last:
-                lines.append(f"        if bd > 8:")
+                lines.append(f"        if not nf:")
                 lines.append(f"            move({dname})")
                 lines.append(f"            step_{nb}()")
                 lines.append(f"            return")
@@ -1028,7 +1141,7 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
             lines.append(f"    if sf{wnb}:")
             lines.append(f"        if ex{wnb}:")
             if is_last_w:
-                lines.append(f"            if bd > 8:")
+                lines.append(f"            if not nf:")
                 lines.append(f"                move({wdname})")
                 lines.append(f"                step_{wnb}()")
                 lines.append(f"                return")
@@ -1042,25 +1155,42 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
                 lines.append(f"                bd = d")
                 lines.append(f"                md = {wdname}")
                 lines.append(f"                nf = step_{wnb}")
-        lines.append(f"    if bd < 9:")
+        lines.append(f"    if nf:")
         lines.append(f"        move(md)")
         lines.append(f"        nf()")
         lines.append(f"        return")
 
-        # 0-tick static early-exit torus 2-step jumps (diag-first then (CORNER_DIST, CW)!)
-        for dnb, ji in j2nbs:
-            lines.append(f"    if sf{dnb}:")
-            lines.append(f"        if ex{dnb}:")
-            lines.append(f"            j2_{ji}()")
-            lines.append(f"            step_{dnb}()")
-            lines.append(f"            return")
+        if j2_deg:
+            lines.append(f"    jbd = 9")
+            lines.append(f"    jf = None")
+            for dnb, ji in j2nbs:
+                av_e = ortho_av_expr(dnb)
+                lines.append(f"    if sf{dnb}:")
+                lines.append(f"        if ex{dnb}:")
+                lines.append(f"            jd = {av_e}")
+                lines.append(f"            if not jd:")
+                lines.append(f"                j2_{ji}()")
+                lines.append(f"                step_{dnb}()")
+                lines.append(f"                return")
+                lines.append(f"            if jd < jbd:")
+                lines.append(f"                jbd = jd")
+                lines.append(f"                jj = j2_{ji}")
+                lines.append(f"                jf = step_{dnb}")
+            lines.append(f"    if jf:")
+            lines.append(f"        jj()")
+            lines.append(f"        jf()")
+            lines.append(f"        return")
+        else:
+            for dnb, ji in j2nbs:
+                lines.append(f"    if sf{dnb}:")
+                lines.append(f"        if ex{dnb}:")
+                lines.append(f"            j2_{ji}()")
+                lines.append(f"            step_{dnb}()")
+                lines.append(f"            return")
 
         lines.append(f"    stop({i})")
     lines.append("")
 
-    # ------------------------------------------------------------------
-    # Lightweight exact solvers (strictly TFWR-native!)
-    # ------------------------------------------------------------------
     lines.append("""def solve_few_mines(unks, act_rm, u_lists, mines, cur, cx_tab, cy_tab, d8, ex_a, unex_p):
     signatures = {}
     for c in unks:
@@ -1104,12 +1234,13 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
 
     facts = []
     if not total:
-        return unks[0], facts
+        return unks[0], facts, 0.5
     dx = d8[cx_tab[cur]]
     dy = d8[cy_tab[cur]]
     best = -1
     best_p_lo = 1.999
     best_p_hi = 2.001
+    best_rp = 1.0
     nearest = 20
     for c in unks:
         hit = hits[c]
@@ -1119,7 +1250,8 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
             facts.append((c, -1))
         else:
             e_c = ex_a[c]
-            p = hit / total
+            rp = hit / total
+            p = rp
             if not e_c:
                 p += unex_p
             if p <= best_p_hi:
@@ -1129,12 +1261,13 @@ def generate_source(start_mode="box16", unex_pen=10, unex_p_pen=0.08):
                 if p < best_p_lo or distance < nearest:
                     best_p_lo = p - 0.001
                     best_p_hi = p + 0.001
+                    best_rp = rp
                     nearest = distance
                     best = c
-    return best, facts
+    return best, facts, best_rp
 
 
-def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur, cx_tab, cy_tab, d8, ex_a, unex_p):
+def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur, cx_tab, cy_tab, d8, ex_a, unex_p, max_b):
     n_vars = len(f_vars)
     deg = {}
     for v in f_vars:
@@ -1179,7 +1312,7 @@ def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur
         min_fm = 0
     sol_count = [0]
     out_m_sum = [0]
-    budget = [48]
+    budget = [max_b]
 
     def dfs(i, m_used):
         if budget[0] <= 0:
@@ -1237,18 +1370,20 @@ def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur
                         if mark[c] != tf:
                             facts.append((c, -1))
             if facts:
-                return -1, facts
+                return -1, facts, 0.0
             if not outside:
                 dxrow = d8[cx_tab[cur]]
                 dyrow = d8[cy_tab[cur]]
                 best_cell = -1
                 best_p_lo = 1.999
                 best_p_hi = 2.001
+                best_rp = 1.0
                 best_d = 999
                 for j in range(n_vars):
                     c = ord_vars[j]
                     e_c = ex_a[c]
-                    p = hits[j] / sc
+                    rp = hits[j] / sc
+                    p = rp
                     if not e_c:
                         p += unex_p
                     if p <= best_p_hi:
@@ -1258,30 +1393,17 @@ def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur
                         if p < best_p_lo or d < best_d:
                             best_p_lo = p - 0.001
                             best_p_hi = p + 0.001
+                            best_rp = rp
                             best_d = d
                             best_cell = c
-                return best_cell, facts
-    return -1, facts
+                return best_cell, facts, best_rp
+    return -1, facts, 1.0
 
 
 if __name__ == "__main__":
     lb_dynamite_single()
 """)
     return "\n".join(lines) + "\n"
-
-
-def main():
-    out_dir = os.path.dirname(os.path.abspath(__file__))
-    out_path = os.path.join(out_dir, "dyn_single_v10.py")
-    start_m = sys.argv[1] if len(sys.argv) > 1 else "box16"
-    src = generate_source(start_mode=start_m, unex_pen=10, unex_p_pen=0.08)
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(src)
-    print(f"Generated {out_path} ({start_m}): {len(src):,} bytes, {src.count(chr(10)):,} lines")
-
-
-if __name__ == "__main__":
-    main()
 
 
 def generate(params, source):
@@ -1291,4 +1413,11 @@ def generate(params, source):
         start_mode=params.get("start_mode", "box16"),
         unex_pen=params.get("unex_pen", 10),
         unex_p_pen=params.get("unex_p_pen", 0.08),
+        soot_bias=params.get("soot_bias", 140),
+        enable_soot_guess=params.get("enable_soot_guess", False),
+        enable_tail_soot=params.get("enable_tail_soot", True),
+        enable_fast_tail9=params.get("enable_fast_tail9", True),
+        kill_pend=params.get("kill_pend", True),
+        self_disable_ms=params.get("self_disable_ms", True),
+        j2_deg=params.get("j2_deg", False),
     )

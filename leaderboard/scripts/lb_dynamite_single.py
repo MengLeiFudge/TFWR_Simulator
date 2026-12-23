@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：2:30.852（原版游戏随机固定抽样 48 轮，普通 95% CI ±1.393 秒）。
+# 完整轮时间：2:28.168（2026-12-23 v11 Rust 自适应随机 49 轮均值；C# 4/4 胜 -2.098s；待实机）。
 # 生成自：leaderboard/research/lb_dynamite_single/dynamite_single_gen.py
 # 生成配置：leaderboard/research/lb_dynamite_single/lb_dynamite_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -12,11 +12,9 @@ def lb_dynamite_single():
     global all_safe
     global board_done
     global cur
-    global pend
     global active
     global R8
     global STEP_FNS
-    global PEND_FNS
     global MS_FNS
     global MM_FNS
     global CLR_FNS
@@ -26,6 +24,7 @@ def lb_dynamite_single():
     global CLUE_FNS
     global RS_FNS
     global ST_FNS
+    global AV_FNS
     global NEAR_TAB
     dec55 = [None]
     for _ in range(55):
@@ -88,11 +87,11 @@ def lb_dynamite_single():
         (fm_6_0, fm_6_1, fm_6_2, fm_6_3, fm_6_4, fm_6_5, fm_6_6, fm_6_7),
         (fm_7_0, fm_7_1, fm_7_2, fm_7_3, fm_7_4, fm_7_5, fm_7_6, fm_7_7),
     )
-    dive_lo = (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-    dive_mid = (1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-    dive_hi = (1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    dive_lo = (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    dive_mid = (1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    dive_hi = (1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    tail9_dirs = (East, North, West, West, South, South, East, East)
     STEP_FNS = (step_0, step_1, step_2, step_3, step_4, step_5, step_6, step_7, step_8, step_9, step_10, step_11, step_12, step_13, step_14, step_15, step_16, step_17, step_18, step_19, step_20, step_21, step_22, step_23, step_24, step_25, step_26, step_27, step_28, step_29, step_30, step_31, step_32, step_33, step_34, step_35, step_36, step_37, step_38, step_39, step_40, step_41, step_42, step_43, step_44, step_45, step_46, step_47, step_48, step_49, step_50, step_51, step_52, step_53, step_54, step_55, step_56, step_57, step_58, step_59, step_60, step_61, step_62, step_63)
-    PEND_FNS = (pend_0, pend_1, pend_2, pend_3, pend_4, pend_5, pend_6, pend_7, pend_8, pend_9, pend_10, pend_11, pend_12, pend_13, pend_14, pend_15, pend_16, pend_17, pend_18, pend_19, pend_20, pend_21, pend_22, pend_23, pend_24, pend_25, pend_26, pend_27, pend_28, pend_29, pend_30, pend_31, pend_32, pend_33, pend_34, pend_35, pend_36, pend_37, pend_38, pend_39, pend_40, pend_41, pend_42, pend_43, pend_44, pend_45, pend_46, pend_47, pend_48, pend_49, pend_50, pend_51, pend_52, pend_53, pend_54, pend_55, pend_56, pend_57, pend_58, pend_59, pend_60, pend_61, pend_62, pend_63)
     MS_FNS = (ms_0, ms_1, ms_2, ms_3, ms_4, ms_5, ms_6, ms_7, ms_8, ms_9, ms_10, ms_11, ms_12, ms_13, ms_14, ms_15, ms_16, ms_17, ms_18, ms_19, ms_20, ms_21, ms_22, ms_23, ms_24, ms_25, ms_26, ms_27, ms_28, ms_29, ms_30, ms_31, ms_32, ms_33, ms_34, ms_35, ms_36, ms_37, ms_38, ms_39, ms_40, ms_41, ms_42, ms_43, ms_44, ms_45, ms_46, ms_47, ms_48, ms_49, ms_50, ms_51, ms_52, ms_53, ms_54, ms_55, ms_56, ms_57, ms_58, ms_59, ms_60, ms_61, ms_62, ms_63)
     MM_FNS = (mm_0, mm_1, mm_2, mm_3, mm_4, mm_5, mm_6, mm_7, mm_8, mm_9, mm_10, mm_11, mm_12, mm_13, mm_14, mm_15, mm_16, mm_17, mm_18, mm_19, mm_20, mm_21, mm_22, mm_23, mm_24, mm_25, mm_26, mm_27, mm_28, mm_29, mm_30, mm_31, mm_32, mm_33, mm_34, mm_35, mm_36, mm_37, mm_38, mm_39, mm_40, mm_41, mm_42, mm_43, mm_44, mm_45, mm_46, mm_47, mm_48, mm_49, mm_50, mm_51, mm_52, mm_53, mm_54, mm_55, mm_56, mm_57, mm_58, mm_59, mm_60, mm_61, mm_62, mm_63)
     CLR_FNS = (clr_0, clr_1, clr_2, clr_3, clr_4, clr_5, clr_6, clr_7, clr_8, clr_9, clr_10, clr_11, clr_12, clr_13, clr_14, clr_15, clr_16, clr_17, clr_18, clr_19, clr_20, clr_21, clr_22, clr_23, clr_24, clr_25, clr_26, clr_27, clr_28, clr_29, clr_30, clr_31, clr_32, clr_33, clr_34, clr_35, clr_36, clr_37, clr_38, clr_39, clr_40, clr_41, clr_42, clr_43, clr_44, clr_45, clr_46, clr_47, clr_48, clr_49, clr_50, clr_51, clr_52, clr_53, clr_54, clr_55, clr_56, clr_57, clr_58, clr_59, clr_60, clr_61, clr_62, clr_63)
@@ -102,6 +101,7 @@ def lb_dynamite_single():
     CLUE_FNS = (set_clue_0, set_clue_1, set_clue_2, set_clue_3, set_clue_4, set_clue_5, set_clue_6, set_clue_7, set_clue_8, set_clue_9, set_clue_10, set_clue_11, set_clue_12, set_clue_13, set_clue_14, set_clue_15, set_clue_16, set_clue_17, set_clue_18, set_clue_19, set_clue_20, set_clue_21, set_clue_22, set_clue_23, set_clue_24, set_clue_25, set_clue_26, set_clue_27, set_clue_28, set_clue_29, set_clue_30, set_clue_31, set_clue_32, set_clue_33, set_clue_34, set_clue_35, set_clue_36, set_clue_37, set_clue_38, set_clue_39, set_clue_40, set_clue_41, set_clue_42, set_clue_43, set_clue_44, set_clue_45, set_clue_46, set_clue_47, set_clue_48, set_clue_49, set_clue_50, set_clue_51, set_clue_52, set_clue_53, set_clue_54, set_clue_55, set_clue_56, set_clue_57, set_clue_58, set_clue_59, set_clue_60, set_clue_61, set_clue_62, set_clue_63)
     RS_FNS = (get_rs_0, get_rs_1, get_rs_2, get_rs_3, get_rs_4, get_rs_5, get_rs_6, get_rs_7, get_rs_8, get_rs_9, get_rs_10, get_rs_11, get_rs_12, get_rs_13, get_rs_14, get_rs_15, get_rs_16, get_rs_17, get_rs_18, get_rs_19, get_rs_20, get_rs_21, get_rs_22, get_rs_23, get_rs_24, get_rs_25, get_rs_26, get_rs_27, get_rs_28, get_rs_29, get_rs_30, get_rs_31, get_rs_32, get_rs_33, get_rs_34, get_rs_35, get_rs_36, get_rs_37, get_rs_38, get_rs_39, get_rs_40, get_rs_41, get_rs_42, get_rs_43, get_rs_44, get_rs_45, get_rs_46, get_rs_47, get_rs_48, get_rs_49, get_rs_50, get_rs_51, get_rs_52, get_rs_53, get_rs_54, get_rs_55, get_rs_56, get_rs_57, get_rs_58, get_rs_59, get_rs_60, get_rs_61, get_rs_62, get_rs_63)
     ST_FNS = (get_st_0, get_st_1, get_st_2, get_st_3, get_st_4, get_st_5, get_st_6, get_st_7, get_st_8, get_st_9, get_st_10, get_st_11, get_st_12, get_st_13, get_st_14, get_st_15, get_st_16, get_st_17, get_st_18, get_st_19, get_st_20, get_st_21, get_st_22, get_st_23, get_st_24, get_st_25, get_st_26, get_st_27, get_st_28, get_st_29, get_st_30, get_st_31, get_st_32, get_st_33, get_st_34, get_st_35, get_st_36, get_st_37, get_st_38, get_st_39, get_st_40, get_st_41, get_st_42, get_st_43, get_st_44, get_st_45, get_st_46, get_st_47, get_st_48, get_st_49, get_st_50, get_st_51, get_st_52, get_st_53, get_st_54, get_st_55, get_st_56, get_st_57, get_st_58, get_st_59, get_st_60, get_st_61, get_st_62, get_st_63)
+    AV_FNS = (get_av_0, get_av_1, get_av_2, get_av_3, get_av_4, get_av_5, get_av_6, get_av_7, get_av_8, get_av_9, get_av_10, get_av_11, get_av_12, get_av_13, get_av_14, get_av_15, get_av_16, get_av_17, get_av_18, get_av_19, get_av_20, get_av_21, get_av_22, get_av_23, get_av_24, get_av_25, get_av_26, get_av_27, get_av_28, get_av_29, get_av_30, get_av_31, get_av_32, get_av_33, get_av_34, get_av_35, get_av_36, get_av_37, get_av_38, get_av_39, get_av_40, get_av_41, get_av_42, get_av_43, get_av_44, get_av_45, get_av_46, get_av_47, get_av_48, get_av_49, get_av_50, get_av_51, get_av_52, get_av_53, get_av_54, get_av_55, get_av_56, get_av_57, get_av_58, get_av_59, get_av_60, get_av_61, get_av_62, get_av_63)
     ex_a = []
     f_p = []
     mark = []
@@ -132,8 +132,8 @@ def lb_dynamite_single():
                 if not dig():
                     break
         else:
-            cur_x = get_pos_x()
-            cur_y = get_pos_y()
+            cur_x = cx_tab[cur]
+            cur_y = cy_tab[cur]
             if not cur_x:
                 move(East)
                 cur_x = 1
@@ -159,22 +159,21 @@ def lb_dynamite_single():
                 if get_ground_type() == Grounds.Dynamite:
                     found = True
                     break
-                dz = ref_z - cz
-                if dz <= 21:
-                    if d_row[dz]:
-                        use_item(Items.Dynamite)
-                        nz = get_pos_z()
-                        if cz - nz >= 5:
-                            ref_z = nz + 5
-                            rk = (-ref_z) % 16
-                            if rk <= 3:
-                                d_row = dive_lo
-                            elif rk == 4:
-                                d_row = dive_mid
-                            else:
-                                d_row = dive_hi
-                        cz = nz
-                        continue
+                if d_row[ref_z - cz]:
+                    use_item(Items.Dynamite)
+                    dyn -= 1
+                    nz = get_pos_z()
+                    if cz - nz >= 5:
+                        ref_z = nz + 5
+                        rk = (-ref_z) % 16
+                        if rk <= 3:
+                            d_row = dive_lo
+                        elif rk == 4:
+                            d_row = dive_mid
+                        else:
+                            d_row = dive_hi
+                    cz = nz
+                    continue
                 if not dig():
                     break
                 cz -= 1
@@ -193,12 +192,30 @@ def lb_dynamite_single():
         if not found:
             return
 
-        need = 100000 - num_items(Items.Dynamite)
-        if need <= 0:
-            return
+        if dyn >= 97500:
+            need = 100000 - num_items(Items.Dynamite)
+            if need <= 0:
+                return
+            if need <= 16:
+                dig()
+                return
+            if need <= 144:
+                if cur_x:
+                    if cur_x < 7:
+                        if cur_y:
+                            if cur_y < 7:
+                                dig()
+                                rem_t = (need - 1) // 16
+                                for ti in range(rem_t):
+                                    move(tail9_dirs[ti])
+                                    dig()
+                                return
+        else:
+            need = 100000 - dyn
         rem_safe = dec55[55]
         if need <= 880:
             rem_safe = dec55[(need + 15) // 16]
+        is_tail = need <= 2176
 
         start_cell = cur_x + cur_y * 8
         depth = get_pos_z()
@@ -209,7 +226,6 @@ def lb_dynamite_single():
         rm_val = 9
         all_safe = 0
         board_done = 0
-        pend = []
         active = []
         EX_FNS[start_cell]()
         MS_FNS[start_cell]()
@@ -219,6 +235,16 @@ def lb_dynamite_single():
         for _ in range(256):
             if board_done:
                 break
+            if is_tail:
+                if rm_val <= 6:
+                    rem_n = 100000 - num_items(Items.Dynamite)
+                    if rem_n <= 0:
+                        return
+                    if rem_n <= 1296:
+                        us = count_surr_av()
+                        if 16 * us * us >= rem_n:
+                            dig()
+                            return
 
             cx = cx_tab[cur]
             cy = cy_tab[cur]
@@ -236,7 +262,6 @@ def lb_dynamite_single():
 
             if active:
                 if run_sub():
-                    drain_pend()
                     continue
             na = len(active)
 
@@ -254,11 +279,12 @@ def lb_dynamite_single():
                 u_lists.append(GU_FNS[cl]())
 
             guess = -1
+            guess_p = 1.0
             facts = []
             if na:
                 if rm_val <= 2:
                     if na <= 24:
-                        guess, facts = solve_few_mines(unks, act_rm, u_lists, rm_val, cur, cx_tab, cy_tab, d8, ex_a, 0.08)
+                        guess, facts, guess_p = solve_few_mines(unks, act_rm, u_lists, rm_val, cur, cx_tab, cy_tab, d8, ex_a, 0.08)
             if not facts:
                 if guess < 0:
                     tag += 1
@@ -280,9 +306,9 @@ def lb_dynamite_single():
                     nf_v = len(f_vars)
                     outside = unk_n - nf_v
                     if na:
-                        if nf_v <= 9:
-                            if not outside or unk_n <= 11:
-                                guess, facts = endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rm_val, cur, cx_tab, cy_tab, d8, ex_a, 0.08)
+                        if nf_v <= 11:
+                            if not outside or unk_n <= 13:
+                                guess, facts, guess_p = endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rm_val, cur, cx_tab, cy_tab, d8, ex_a, 0.08, 96)
                     if not facts:
                         if guess < 0:
                             best_p_lo = 1.999
@@ -290,7 +316,8 @@ def lb_dynamite_single():
                             best_d = 999
                             for c in f_vars:
                                 e_c = ex_a[c]
-                                p = f_p[c]
+                                rp = f_p[c]
+                                p = rp
                                 if not e_c:
                                     p += 0.08
                                 if p <= best_p_hi:
@@ -302,11 +329,13 @@ def lb_dynamite_single():
                                         best_p_hi = p + 0.001
                                         best_d = d
                                         guess = c
+                                        guess_p = rp
                                     elif d < best_d:
                                         best_p_lo = p - 0.001
                                         best_p_hi = p + 0.001
                                         best_d = d
                                         guess = c
+                                        guess_p = rp
                             if outside > 0:
                                 est_m = rm_val - max_r
                                 if est_m < 0:
@@ -328,11 +357,13 @@ def lb_dynamite_single():
                                                     best_p_hi = p + 0.001
                                                     best_d = d
                                                     guess = c
+                                                    guess_p = g_p
                                                 elif d < best_d:
                                                     best_p_lo = p - 0.001
                                                     best_p_hi = p + 0.001
                                                     best_d = d
                                                     guess = c
+                                                    guess_p = g_p
 
             if facts:
                 for c, cv in facts:
@@ -343,7 +374,6 @@ def lb_dynamite_single():
                             MS_FNS[c]()
                         else:
                             MM_FNS[c]()
-                drain_pend()
                 continue
 
             if guess < 0:
@@ -370,7 +400,6 @@ def lb_dynamite_single():
                 break
             MS_FNS[guess]()
             CLR_FNS[guess]()
-            drain_pend()
             if not all_safe:
                 recover_open(guess, number)
 
@@ -382,10 +411,8 @@ all_safe = 0
 board_done = 0
 cur = 0
 R8 = None
-pend = []
 active = []
 STEP_FNS = ()
-PEND_FNS = ()
 MS_FNS = ()
 MM_FNS = ()
 CLR_FNS = ()
@@ -395,6 +422,7 @@ EX_FNS = ()
 CLUE_FNS = ()
 RS_FNS = ()
 ST_FNS = ()
+AV_FNS = ()
 NEAR_TAB = ()
 st0 = 1
 st1 = 1
@@ -951,6 +979,30 @@ def stop(c):
     global cur
     cur = c
 
+def count_surr_st():
+    us = 0
+    for mc in range(64):
+        if ST_FNS[mc]() < 0:
+            ok = 1
+            for nb in NEAR_TAB[mc]:
+                if ST_FNS[nb]() > 0:
+                    ok = 0
+                    break
+            us += ok
+    return us
+
+def count_surr_av():
+    us = 0
+    for mc in range(64):
+        if ST_FNS[mc]() < 0:
+            ok = 1
+            for nb in NEAR_TAB[mc]:
+                if AV_FNS[nb]():
+                    ok = 0
+                    break
+            us += ok
+    return us
+
 def j2_0():
     move(West)
     move(South)
@@ -1312,9 +1364,7 @@ def retry_dig():
 
 def on_all_safe():
     global all_safe
-    global pend
     all_safe = 1
-    pend = []
     mark_all_unk_safe()
 
 def run_sub():
@@ -1875,6 +1925,71 @@ def reset_board():
     global rs7
     global ia7
     global is7
+    global ms_0
+    global ms_1
+    global ms_2
+    global ms_3
+    global ms_4
+    global ms_5
+    global ms_6
+    global ms_7
+    global ms_8
+    global ms_9
+    global ms_10
+    global ms_11
+    global ms_12
+    global ms_13
+    global ms_14
+    global ms_15
+    global ms_16
+    global ms_17
+    global ms_18
+    global ms_19
+    global ms_20
+    global ms_21
+    global ms_22
+    global ms_23
+    global ms_24
+    global ms_25
+    global ms_26
+    global ms_27
+    global ms_28
+    global ms_29
+    global ms_30
+    global ms_31
+    global ms_32
+    global ms_33
+    global ms_34
+    global ms_35
+    global ms_36
+    global ms_37
+    global ms_38
+    global ms_39
+    global ms_40
+    global ms_41
+    global ms_42
+    global ms_43
+    global ms_44
+    global ms_45
+    global ms_46
+    global ms_47
+    global ms_48
+    global ms_49
+    global ms_50
+    global ms_51
+    global ms_52
+    global ms_53
+    global ms_54
+    global ms_55
+    global ms_56
+    global ms_57
+    global ms_58
+    global ms_59
+    global ms_60
+    global ms_61
+    global ms_62
+    global ms_63
+    global MS_FNS
     st0 = 1
     st1 = 1
     st2 = 1
@@ -2419,540 +2534,5233 @@ def reset_board():
     rs7 = R8
     ia7 = 8
     is7 = 8
-
-def drain_pend():
-    while pend:
-        PEND_FNS[pend.pop()]()
-
-def mark_all_unk_safe():
-    global st0
-    global st1
-    global st2
-    global st3
-    global st4
-    global st5
-    global st6
-    global st7
-    global st8
-    global st9
-    global st10
-    global st11
-    global st12
-    global st13
-    global st14
-    global st15
-    global st16
-    global st17
-    global st18
-    global st19
-    global st20
-    global st21
-    global st22
-    global st23
-    global st24
-    global st25
-    global st26
-    global st27
-    global st28
-    global st29
-    global st30
-    global st31
-    global st32
-    global st33
-    global st34
-    global st35
-    global st36
-    global st37
-    global st38
-    global st39
-    global st40
-    global st41
-    global st42
-    global st43
-    global st44
-    global st45
-    global st46
-    global st47
-    global st48
-    global st49
-    global st50
-    global st51
-    global st52
-    global st53
-    global st54
-    global st55
-    global st56
-    global st57
-    global st58
-    global st59
-    global st60
-    global st61
-    global st62
-    global st63
-    global un0
-    global un1
-    global un2
-    global un3
-    global un4
-    global un5
-    global un6
-    global un7
-    global un8
-    global un9
-    global un10
-    global un11
-    global un12
-    global un13
-    global un14
-    global un15
-    global un16
-    global un17
-    global un18
-    global un19
-    global un20
-    global un21
-    global un22
-    global un23
-    global un24
-    global un25
-    global un26
-    global un27
-    global un28
-    global un29
-    global un30
-    global un31
-    global un32
-    global un33
-    global un34
-    global un35
-    global un36
-    global un37
-    global un38
-    global un39
-    global un40
-    global un41
-    global un42
-    global un43
-    global un44
-    global un45
-    global un46
-    global un47
-    global un48
-    global un49
-    global un50
-    global un51
-    global un52
-    global un53
-    global un54
-    global un55
-    global un56
-    global un57
-    global un58
-    global un59
-    global un60
-    global un61
-    global un62
-    global un63
-    global sf0
-    global sf1
-    global sf2
-    global sf3
-    global sf4
-    global sf5
-    global sf6
-    global sf7
-    global sf8
-    global sf9
-    global sf10
-    global sf11
-    global sf12
-    global sf13
-    global sf14
-    global sf15
-    global sf16
-    global sf17
-    global sf18
-    global sf19
-    global sf20
-    global sf21
-    global sf22
-    global sf23
-    global sf24
-    global sf25
-    global sf26
-    global sf27
-    global sf28
-    global sf29
-    global sf30
-    global sf31
-    global sf32
-    global sf33
-    global sf34
-    global sf35
-    global sf36
-    global sf37
-    global sf38
-    global sf39
-    global sf40
-    global sf41
-    global sf42
-    global sf43
-    global sf44
-    global sf45
-    global sf46
-    global sf47
-    global sf48
-    global sf49
-    global sf50
-    global sf51
-    global sf52
-    global sf53
-    global sf54
-    global sf55
-    global sf56
-    global sf57
-    global sf58
-    global sf59
-    global sf60
-    global sf61
-    global sf62
-    global sf63
-    global ra0
-    global ra1
-    global ra2
-    global ra3
-    global ra4
-    global ra5
-    global ra6
-    global ra7
-    global ia0
-    global ia1
-    global ia2
-    global ia3
-    global ia4
-    global ia5
-    global ia6
-    global ia7
-    if un0:
-        un0 = 0
+    def ms_0():
+        global ms_0
+        global st0
+        global un0
+        global sf0
+        global ra0
+        global ia0
+        global sl1
+        global sl8
+        global sl9
+        global rm1
+        global rm8
+        global rm9
+        def ms_0():
+            return
         st0 = 0
+        un0 = 0
         sf0 = 1
         ra0, ia0 = ra0
-    if un1:
-        un1 = 0
+        if w0:
+            if not all_safe:
+                if sl1:
+                    sl1 -= 1
+                    if not sl1:
+                        if rm1:
+                            rm1 = 0
+                            mmn_1()
+                            if all_safe:
+                                return
+                if sl8:
+                    sl8 -= 1
+                    if not sl8:
+                        if rm8:
+                            rm8 = 0
+                            mmn_8()
+                            if all_safe:
+                                return
+                if sl9:
+                    sl9 -= 1
+                    if not sl9:
+                        if rm9:
+                            rm9 = 0
+                            mmn_9()
+                            if all_safe:
+                                return
+    def ms_1():
+        global ms_1
+        global st1
+        global un1
+        global sf1
+        global ra0
+        global ia0
+        global sl0
+        global sl2
+        global sl8
+        global sl9
+        global sl10
+        global rm0
+        global rm2
+        global rm8
+        global rm9
+        global rm10
+        def ms_1():
+            return
         st1 = 0
+        un1 = 0
         sf1 = 1
         ra0, ia0 = ra0
-    if un2:
-        un2 = 0
+        if w1:
+            if not all_safe:
+                if sl0:
+                    sl0 -= 1
+                    if not sl0:
+                        if rm0:
+                            rm0 = 0
+                            mmn_0()
+                            if all_safe:
+                                return
+                if sl2:
+                    sl2 -= 1
+                    if not sl2:
+                        if rm2:
+                            rm2 = 0
+                            mmn_2()
+                            if all_safe:
+                                return
+                if sl8:
+                    sl8 -= 1
+                    if not sl8:
+                        if rm8:
+                            rm8 = 0
+                            mmn_8()
+                            if all_safe:
+                                return
+                if sl9:
+                    sl9 -= 1
+                    if not sl9:
+                        if rm9:
+                            rm9 = 0
+                            mmn_9()
+                            if all_safe:
+                                return
+                if sl10:
+                    sl10 -= 1
+                    if not sl10:
+                        if rm10:
+                            rm10 = 0
+                            mmn_10()
+                            if all_safe:
+                                return
+    def ms_2():
+        global ms_2
+        global st2
+        global un2
+        global sf2
+        global ra0
+        global ia0
+        global sl1
+        global sl3
+        global sl9
+        global sl10
+        global sl11
+        global rm1
+        global rm3
+        global rm9
+        global rm10
+        global rm11
+        def ms_2():
+            return
         st2 = 0
+        un2 = 0
         sf2 = 1
         ra0, ia0 = ra0
-    if un3:
-        un3 = 0
+        if w2:
+            if not all_safe:
+                if sl1:
+                    sl1 -= 1
+                    if not sl1:
+                        if rm1:
+                            rm1 = 0
+                            mmn_1()
+                            if all_safe:
+                                return
+                if sl3:
+                    sl3 -= 1
+                    if not sl3:
+                        if rm3:
+                            rm3 = 0
+                            mmn_3()
+                            if all_safe:
+                                return
+                if sl9:
+                    sl9 -= 1
+                    if not sl9:
+                        if rm9:
+                            rm9 = 0
+                            mmn_9()
+                            if all_safe:
+                                return
+                if sl10:
+                    sl10 -= 1
+                    if not sl10:
+                        if rm10:
+                            rm10 = 0
+                            mmn_10()
+                            if all_safe:
+                                return
+                if sl11:
+                    sl11 -= 1
+                    if not sl11:
+                        if rm11:
+                            rm11 = 0
+                            mmn_11()
+                            if all_safe:
+                                return
+    def ms_3():
+        global ms_3
+        global st3
+        global un3
+        global sf3
+        global ra0
+        global ia0
+        global sl2
+        global sl4
+        global sl10
+        global sl11
+        global sl12
+        global rm2
+        global rm4
+        global rm10
+        global rm11
+        global rm12
+        def ms_3():
+            return
         st3 = 0
+        un3 = 0
         sf3 = 1
         ra0, ia0 = ra0
-    if un4:
-        un4 = 0
+        if w3:
+            if not all_safe:
+                if sl2:
+                    sl2 -= 1
+                    if not sl2:
+                        if rm2:
+                            rm2 = 0
+                            mmn_2()
+                            if all_safe:
+                                return
+                if sl4:
+                    sl4 -= 1
+                    if not sl4:
+                        if rm4:
+                            rm4 = 0
+                            mmn_4()
+                            if all_safe:
+                                return
+                if sl10:
+                    sl10 -= 1
+                    if not sl10:
+                        if rm10:
+                            rm10 = 0
+                            mmn_10()
+                            if all_safe:
+                                return
+                if sl11:
+                    sl11 -= 1
+                    if not sl11:
+                        if rm11:
+                            rm11 = 0
+                            mmn_11()
+                            if all_safe:
+                                return
+                if sl12:
+                    sl12 -= 1
+                    if not sl12:
+                        if rm12:
+                            rm12 = 0
+                            mmn_12()
+                            if all_safe:
+                                return
+    def ms_4():
+        global ms_4
+        global st4
+        global un4
+        global sf4
+        global ra0
+        global ia0
+        global sl3
+        global sl5
+        global sl11
+        global sl12
+        global sl13
+        global rm3
+        global rm5
+        global rm11
+        global rm12
+        global rm13
+        def ms_4():
+            return
         st4 = 0
+        un4 = 0
         sf4 = 1
         ra0, ia0 = ra0
-    if un5:
-        un5 = 0
+        if w4:
+            if not all_safe:
+                if sl3:
+                    sl3 -= 1
+                    if not sl3:
+                        if rm3:
+                            rm3 = 0
+                            mmn_3()
+                            if all_safe:
+                                return
+                if sl5:
+                    sl5 -= 1
+                    if not sl5:
+                        if rm5:
+                            rm5 = 0
+                            mmn_5()
+                            if all_safe:
+                                return
+                if sl11:
+                    sl11 -= 1
+                    if not sl11:
+                        if rm11:
+                            rm11 = 0
+                            mmn_11()
+                            if all_safe:
+                                return
+                if sl12:
+                    sl12 -= 1
+                    if not sl12:
+                        if rm12:
+                            rm12 = 0
+                            mmn_12()
+                            if all_safe:
+                                return
+                if sl13:
+                    sl13 -= 1
+                    if not sl13:
+                        if rm13:
+                            rm13 = 0
+                            mmn_13()
+                            if all_safe:
+                                return
+    def ms_5():
+        global ms_5
+        global st5
+        global un5
+        global sf5
+        global ra0
+        global ia0
+        global sl4
+        global sl6
+        global sl12
+        global sl13
+        global sl14
+        global rm4
+        global rm6
+        global rm12
+        global rm13
+        global rm14
+        def ms_5():
+            return
         st5 = 0
+        un5 = 0
         sf5 = 1
         ra0, ia0 = ra0
-    if un6:
-        un6 = 0
+        if w5:
+            if not all_safe:
+                if sl4:
+                    sl4 -= 1
+                    if not sl4:
+                        if rm4:
+                            rm4 = 0
+                            mmn_4()
+                            if all_safe:
+                                return
+                if sl6:
+                    sl6 -= 1
+                    if not sl6:
+                        if rm6:
+                            rm6 = 0
+                            mmn_6()
+                            if all_safe:
+                                return
+                if sl12:
+                    sl12 -= 1
+                    if not sl12:
+                        if rm12:
+                            rm12 = 0
+                            mmn_12()
+                            if all_safe:
+                                return
+                if sl13:
+                    sl13 -= 1
+                    if not sl13:
+                        if rm13:
+                            rm13 = 0
+                            mmn_13()
+                            if all_safe:
+                                return
+                if sl14:
+                    sl14 -= 1
+                    if not sl14:
+                        if rm14:
+                            rm14 = 0
+                            mmn_14()
+                            if all_safe:
+                                return
+    def ms_6():
+        global ms_6
+        global st6
+        global un6
+        global sf6
+        global ra0
+        global ia0
+        global sl5
+        global sl7
+        global sl13
+        global sl14
+        global sl15
+        global rm5
+        global rm7
+        global rm13
+        global rm14
+        global rm15
+        def ms_6():
+            return
         st6 = 0
+        un6 = 0
         sf6 = 1
         ra0, ia0 = ra0
-    if un7:
-        un7 = 0
+        if w6:
+            if not all_safe:
+                if sl5:
+                    sl5 -= 1
+                    if not sl5:
+                        if rm5:
+                            rm5 = 0
+                            mmn_5()
+                            if all_safe:
+                                return
+                if sl7:
+                    sl7 -= 1
+                    if not sl7:
+                        if rm7:
+                            rm7 = 0
+                            mmn_7()
+                            if all_safe:
+                                return
+                if sl13:
+                    sl13 -= 1
+                    if not sl13:
+                        if rm13:
+                            rm13 = 0
+                            mmn_13()
+                            if all_safe:
+                                return
+                if sl14:
+                    sl14 -= 1
+                    if not sl14:
+                        if rm14:
+                            rm14 = 0
+                            mmn_14()
+                            if all_safe:
+                                return
+                if sl15:
+                    sl15 -= 1
+                    if not sl15:
+                        if rm15:
+                            rm15 = 0
+                            mmn_15()
+                            if all_safe:
+                                return
+    def ms_7():
+        global ms_7
+        global st7
+        global un7
+        global sf7
+        global ra0
+        global ia0
+        global sl6
+        global sl14
+        global sl15
+        global rm6
+        global rm14
+        global rm15
+        def ms_7():
+            return
         st7 = 0
+        un7 = 0
         sf7 = 1
         ra0, ia0 = ra0
-    if un8:
-        un8 = 0
+        if w7:
+            if not all_safe:
+                if sl6:
+                    sl6 -= 1
+                    if not sl6:
+                        if rm6:
+                            rm6 = 0
+                            mmn_6()
+                            if all_safe:
+                                return
+                if sl14:
+                    sl14 -= 1
+                    if not sl14:
+                        if rm14:
+                            rm14 = 0
+                            mmn_14()
+                            if all_safe:
+                                return
+                if sl15:
+                    sl15 -= 1
+                    if not sl15:
+                        if rm15:
+                            rm15 = 0
+                            mmn_15()
+                            if all_safe:
+                                return
+    def ms_8():
+        global ms_8
+        global st8
+        global un8
+        global sf8
+        global ra1
+        global ia1
+        global sl0
+        global sl1
+        global sl9
+        global sl16
+        global sl17
+        global rm0
+        global rm1
+        global rm9
+        global rm16
+        global rm17
+        def ms_8():
+            return
         st8 = 0
+        un8 = 0
         sf8 = 1
         ra1, ia1 = ra1
-    if un9:
-        un9 = 0
+        if w8:
+            if not all_safe:
+                if sl0:
+                    sl0 -= 1
+                    if not sl0:
+                        if rm0:
+                            rm0 = 0
+                            mmn_0()
+                            if all_safe:
+                                return
+                if sl1:
+                    sl1 -= 1
+                    if not sl1:
+                        if rm1:
+                            rm1 = 0
+                            mmn_1()
+                            if all_safe:
+                                return
+                if sl9:
+                    sl9 -= 1
+                    if not sl9:
+                        if rm9:
+                            rm9 = 0
+                            mmn_9()
+                            if all_safe:
+                                return
+                if sl16:
+                    sl16 -= 1
+                    if not sl16:
+                        if rm16:
+                            rm16 = 0
+                            mmn_16()
+                            if all_safe:
+                                return
+                if sl17:
+                    sl17 -= 1
+                    if not sl17:
+                        if rm17:
+                            rm17 = 0
+                            mmn_17()
+                            if all_safe:
+                                return
+    def ms_9():
+        global ms_9
+        global st9
+        global un9
+        global sf9
+        global ra1
+        global ia1
+        global sl0
+        global sl1
+        global sl2
+        global sl8
+        global sl10
+        global sl16
+        global sl17
+        global sl18
+        global rm0
+        global rm1
+        global rm2
+        global rm8
+        global rm10
+        global rm16
+        global rm17
+        global rm18
+        def ms_9():
+            return
         st9 = 0
+        un9 = 0
         sf9 = 1
         ra1, ia1 = ra1
-    if un10:
-        un10 = 0
+        if w9:
+            if not all_safe:
+                if sl0:
+                    sl0 -= 1
+                    if not sl0:
+                        if rm0:
+                            rm0 = 0
+                            mmn_0()
+                            if all_safe:
+                                return
+                if sl1:
+                    sl1 -= 1
+                    if not sl1:
+                        if rm1:
+                            rm1 = 0
+                            mmn_1()
+                            if all_safe:
+                                return
+                if sl2:
+                    sl2 -= 1
+                    if not sl2:
+                        if rm2:
+                            rm2 = 0
+                            mmn_2()
+                            if all_safe:
+                                return
+                if sl8:
+                    sl8 -= 1
+                    if not sl8:
+                        if rm8:
+                            rm8 = 0
+                            mmn_8()
+                            if all_safe:
+                                return
+                if sl10:
+                    sl10 -= 1
+                    if not sl10:
+                        if rm10:
+                            rm10 = 0
+                            mmn_10()
+                            if all_safe:
+                                return
+                if sl16:
+                    sl16 -= 1
+                    if not sl16:
+                        if rm16:
+                            rm16 = 0
+                            mmn_16()
+                            if all_safe:
+                                return
+                if sl17:
+                    sl17 -= 1
+                    if not sl17:
+                        if rm17:
+                            rm17 = 0
+                            mmn_17()
+                            if all_safe:
+                                return
+                if sl18:
+                    sl18 -= 1
+                    if not sl18:
+                        if rm18:
+                            rm18 = 0
+                            mmn_18()
+                            if all_safe:
+                                return
+    def ms_10():
+        global ms_10
+        global st10
+        global un10
+        global sf10
+        global ra1
+        global ia1
+        global sl1
+        global sl2
+        global sl3
+        global sl9
+        global sl11
+        global sl17
+        global sl18
+        global sl19
+        global rm1
+        global rm2
+        global rm3
+        global rm9
+        global rm11
+        global rm17
+        global rm18
+        global rm19
+        def ms_10():
+            return
         st10 = 0
+        un10 = 0
         sf10 = 1
         ra1, ia1 = ra1
-    if un11:
-        un11 = 0
+        if w10:
+            if not all_safe:
+                if sl1:
+                    sl1 -= 1
+                    if not sl1:
+                        if rm1:
+                            rm1 = 0
+                            mmn_1()
+                            if all_safe:
+                                return
+                if sl2:
+                    sl2 -= 1
+                    if not sl2:
+                        if rm2:
+                            rm2 = 0
+                            mmn_2()
+                            if all_safe:
+                                return
+                if sl3:
+                    sl3 -= 1
+                    if not sl3:
+                        if rm3:
+                            rm3 = 0
+                            mmn_3()
+                            if all_safe:
+                                return
+                if sl9:
+                    sl9 -= 1
+                    if not sl9:
+                        if rm9:
+                            rm9 = 0
+                            mmn_9()
+                            if all_safe:
+                                return
+                if sl11:
+                    sl11 -= 1
+                    if not sl11:
+                        if rm11:
+                            rm11 = 0
+                            mmn_11()
+                            if all_safe:
+                                return
+                if sl17:
+                    sl17 -= 1
+                    if not sl17:
+                        if rm17:
+                            rm17 = 0
+                            mmn_17()
+                            if all_safe:
+                                return
+                if sl18:
+                    sl18 -= 1
+                    if not sl18:
+                        if rm18:
+                            rm18 = 0
+                            mmn_18()
+                            if all_safe:
+                                return
+                if sl19:
+                    sl19 -= 1
+                    if not sl19:
+                        if rm19:
+                            rm19 = 0
+                            mmn_19()
+                            if all_safe:
+                                return
+    def ms_11():
+        global ms_11
+        global st11
+        global un11
+        global sf11
+        global ra1
+        global ia1
+        global sl2
+        global sl3
+        global sl4
+        global sl10
+        global sl12
+        global sl18
+        global sl19
+        global sl20
+        global rm2
+        global rm3
+        global rm4
+        global rm10
+        global rm12
+        global rm18
+        global rm19
+        global rm20
+        def ms_11():
+            return
         st11 = 0
+        un11 = 0
         sf11 = 1
         ra1, ia1 = ra1
-    if un12:
-        un12 = 0
+        if w11:
+            if not all_safe:
+                if sl2:
+                    sl2 -= 1
+                    if not sl2:
+                        if rm2:
+                            rm2 = 0
+                            mmn_2()
+                            if all_safe:
+                                return
+                if sl3:
+                    sl3 -= 1
+                    if not sl3:
+                        if rm3:
+                            rm3 = 0
+                            mmn_3()
+                            if all_safe:
+                                return
+                if sl4:
+                    sl4 -= 1
+                    if not sl4:
+                        if rm4:
+                            rm4 = 0
+                            mmn_4()
+                            if all_safe:
+                                return
+                if sl10:
+                    sl10 -= 1
+                    if not sl10:
+                        if rm10:
+                            rm10 = 0
+                            mmn_10()
+                            if all_safe:
+                                return
+                if sl12:
+                    sl12 -= 1
+                    if not sl12:
+                        if rm12:
+                            rm12 = 0
+                            mmn_12()
+                            if all_safe:
+                                return
+                if sl18:
+                    sl18 -= 1
+                    if not sl18:
+                        if rm18:
+                            rm18 = 0
+                            mmn_18()
+                            if all_safe:
+                                return
+                if sl19:
+                    sl19 -= 1
+                    if not sl19:
+                        if rm19:
+                            rm19 = 0
+                            mmn_19()
+                            if all_safe:
+                                return
+                if sl20:
+                    sl20 -= 1
+                    if not sl20:
+                        if rm20:
+                            rm20 = 0
+                            mmn_20()
+                            if all_safe:
+                                return
+    def ms_12():
+        global ms_12
+        global st12
+        global un12
+        global sf12
+        global ra1
+        global ia1
+        global sl3
+        global sl4
+        global sl5
+        global sl11
+        global sl13
+        global sl19
+        global sl20
+        global sl21
+        global rm3
+        global rm4
+        global rm5
+        global rm11
+        global rm13
+        global rm19
+        global rm20
+        global rm21
+        def ms_12():
+            return
         st12 = 0
+        un12 = 0
         sf12 = 1
         ra1, ia1 = ra1
-    if un13:
-        un13 = 0
+        if w12:
+            if not all_safe:
+                if sl3:
+                    sl3 -= 1
+                    if not sl3:
+                        if rm3:
+                            rm3 = 0
+                            mmn_3()
+                            if all_safe:
+                                return
+                if sl4:
+                    sl4 -= 1
+                    if not sl4:
+                        if rm4:
+                            rm4 = 0
+                            mmn_4()
+                            if all_safe:
+                                return
+                if sl5:
+                    sl5 -= 1
+                    if not sl5:
+                        if rm5:
+                            rm5 = 0
+                            mmn_5()
+                            if all_safe:
+                                return
+                if sl11:
+                    sl11 -= 1
+                    if not sl11:
+                        if rm11:
+                            rm11 = 0
+                            mmn_11()
+                            if all_safe:
+                                return
+                if sl13:
+                    sl13 -= 1
+                    if not sl13:
+                        if rm13:
+                            rm13 = 0
+                            mmn_13()
+                            if all_safe:
+                                return
+                if sl19:
+                    sl19 -= 1
+                    if not sl19:
+                        if rm19:
+                            rm19 = 0
+                            mmn_19()
+                            if all_safe:
+                                return
+                if sl20:
+                    sl20 -= 1
+                    if not sl20:
+                        if rm20:
+                            rm20 = 0
+                            mmn_20()
+                            if all_safe:
+                                return
+                if sl21:
+                    sl21 -= 1
+                    if not sl21:
+                        if rm21:
+                            rm21 = 0
+                            mmn_21()
+                            if all_safe:
+                                return
+    def ms_13():
+        global ms_13
+        global st13
+        global un13
+        global sf13
+        global ra1
+        global ia1
+        global sl4
+        global sl5
+        global sl6
+        global sl12
+        global sl14
+        global sl20
+        global sl21
+        global sl22
+        global rm4
+        global rm5
+        global rm6
+        global rm12
+        global rm14
+        global rm20
+        global rm21
+        global rm22
+        def ms_13():
+            return
         st13 = 0
+        un13 = 0
         sf13 = 1
         ra1, ia1 = ra1
-    if un14:
-        un14 = 0
+        if w13:
+            if not all_safe:
+                if sl4:
+                    sl4 -= 1
+                    if not sl4:
+                        if rm4:
+                            rm4 = 0
+                            mmn_4()
+                            if all_safe:
+                                return
+                if sl5:
+                    sl5 -= 1
+                    if not sl5:
+                        if rm5:
+                            rm5 = 0
+                            mmn_5()
+                            if all_safe:
+                                return
+                if sl6:
+                    sl6 -= 1
+                    if not sl6:
+                        if rm6:
+                            rm6 = 0
+                            mmn_6()
+                            if all_safe:
+                                return
+                if sl12:
+                    sl12 -= 1
+                    if not sl12:
+                        if rm12:
+                            rm12 = 0
+                            mmn_12()
+                            if all_safe:
+                                return
+                if sl14:
+                    sl14 -= 1
+                    if not sl14:
+                        if rm14:
+                            rm14 = 0
+                            mmn_14()
+                            if all_safe:
+                                return
+                if sl20:
+                    sl20 -= 1
+                    if not sl20:
+                        if rm20:
+                            rm20 = 0
+                            mmn_20()
+                            if all_safe:
+                                return
+                if sl21:
+                    sl21 -= 1
+                    if not sl21:
+                        if rm21:
+                            rm21 = 0
+                            mmn_21()
+                            if all_safe:
+                                return
+                if sl22:
+                    sl22 -= 1
+                    if not sl22:
+                        if rm22:
+                            rm22 = 0
+                            mmn_22()
+                            if all_safe:
+                                return
+    def ms_14():
+        global ms_14
+        global st14
+        global un14
+        global sf14
+        global ra1
+        global ia1
+        global sl5
+        global sl6
+        global sl7
+        global sl13
+        global sl15
+        global sl21
+        global sl22
+        global sl23
+        global rm5
+        global rm6
+        global rm7
+        global rm13
+        global rm15
+        global rm21
+        global rm22
+        global rm23
+        def ms_14():
+            return
         st14 = 0
+        un14 = 0
         sf14 = 1
         ra1, ia1 = ra1
-    if un15:
-        un15 = 0
+        if w14:
+            if not all_safe:
+                if sl5:
+                    sl5 -= 1
+                    if not sl5:
+                        if rm5:
+                            rm5 = 0
+                            mmn_5()
+                            if all_safe:
+                                return
+                if sl6:
+                    sl6 -= 1
+                    if not sl6:
+                        if rm6:
+                            rm6 = 0
+                            mmn_6()
+                            if all_safe:
+                                return
+                if sl7:
+                    sl7 -= 1
+                    if not sl7:
+                        if rm7:
+                            rm7 = 0
+                            mmn_7()
+                            if all_safe:
+                                return
+                if sl13:
+                    sl13 -= 1
+                    if not sl13:
+                        if rm13:
+                            rm13 = 0
+                            mmn_13()
+                            if all_safe:
+                                return
+                if sl15:
+                    sl15 -= 1
+                    if not sl15:
+                        if rm15:
+                            rm15 = 0
+                            mmn_15()
+                            if all_safe:
+                                return
+                if sl21:
+                    sl21 -= 1
+                    if not sl21:
+                        if rm21:
+                            rm21 = 0
+                            mmn_21()
+                            if all_safe:
+                                return
+                if sl22:
+                    sl22 -= 1
+                    if not sl22:
+                        if rm22:
+                            rm22 = 0
+                            mmn_22()
+                            if all_safe:
+                                return
+                if sl23:
+                    sl23 -= 1
+                    if not sl23:
+                        if rm23:
+                            rm23 = 0
+                            mmn_23()
+                            if all_safe:
+                                return
+    def ms_15():
+        global ms_15
+        global st15
+        global un15
+        global sf15
+        global ra1
+        global ia1
+        global sl6
+        global sl7
+        global sl14
+        global sl22
+        global sl23
+        global rm6
+        global rm7
+        global rm14
+        global rm22
+        global rm23
+        def ms_15():
+            return
         st15 = 0
+        un15 = 0
         sf15 = 1
         ra1, ia1 = ra1
-    if un16:
-        un16 = 0
+        if w15:
+            if not all_safe:
+                if sl6:
+                    sl6 -= 1
+                    if not sl6:
+                        if rm6:
+                            rm6 = 0
+                            mmn_6()
+                            if all_safe:
+                                return
+                if sl7:
+                    sl7 -= 1
+                    if not sl7:
+                        if rm7:
+                            rm7 = 0
+                            mmn_7()
+                            if all_safe:
+                                return
+                if sl14:
+                    sl14 -= 1
+                    if not sl14:
+                        if rm14:
+                            rm14 = 0
+                            mmn_14()
+                            if all_safe:
+                                return
+                if sl22:
+                    sl22 -= 1
+                    if not sl22:
+                        if rm22:
+                            rm22 = 0
+                            mmn_22()
+                            if all_safe:
+                                return
+                if sl23:
+                    sl23 -= 1
+                    if not sl23:
+                        if rm23:
+                            rm23 = 0
+                            mmn_23()
+                            if all_safe:
+                                return
+    def ms_16():
+        global ms_16
+        global st16
+        global un16
+        global sf16
+        global ra2
+        global ia2
+        global sl8
+        global sl9
+        global sl17
+        global sl24
+        global sl25
+        global rm8
+        global rm9
+        global rm17
+        global rm24
+        global rm25
+        def ms_16():
+            return
         st16 = 0
+        un16 = 0
         sf16 = 1
         ra2, ia2 = ra2
-    if un17:
-        un17 = 0
+        if w16:
+            if not all_safe:
+                if sl8:
+                    sl8 -= 1
+                    if not sl8:
+                        if rm8:
+                            rm8 = 0
+                            mmn_8()
+                            if all_safe:
+                                return
+                if sl9:
+                    sl9 -= 1
+                    if not sl9:
+                        if rm9:
+                            rm9 = 0
+                            mmn_9()
+                            if all_safe:
+                                return
+                if sl17:
+                    sl17 -= 1
+                    if not sl17:
+                        if rm17:
+                            rm17 = 0
+                            mmn_17()
+                            if all_safe:
+                                return
+                if sl24:
+                    sl24 -= 1
+                    if not sl24:
+                        if rm24:
+                            rm24 = 0
+                            mmn_24()
+                            if all_safe:
+                                return
+                if sl25:
+                    sl25 -= 1
+                    if not sl25:
+                        if rm25:
+                            rm25 = 0
+                            mmn_25()
+                            if all_safe:
+                                return
+    def ms_17():
+        global ms_17
+        global st17
+        global un17
+        global sf17
+        global ra2
+        global ia2
+        global sl8
+        global sl9
+        global sl10
+        global sl16
+        global sl18
+        global sl24
+        global sl25
+        global sl26
+        global rm8
+        global rm9
+        global rm10
+        global rm16
+        global rm18
+        global rm24
+        global rm25
+        global rm26
+        def ms_17():
+            return
         st17 = 0
+        un17 = 0
         sf17 = 1
         ra2, ia2 = ra2
-    if un18:
-        un18 = 0
+        if w17:
+            if not all_safe:
+                if sl8:
+                    sl8 -= 1
+                    if not sl8:
+                        if rm8:
+                            rm8 = 0
+                            mmn_8()
+                            if all_safe:
+                                return
+                if sl9:
+                    sl9 -= 1
+                    if not sl9:
+                        if rm9:
+                            rm9 = 0
+                            mmn_9()
+                            if all_safe:
+                                return
+                if sl10:
+                    sl10 -= 1
+                    if not sl10:
+                        if rm10:
+                            rm10 = 0
+                            mmn_10()
+                            if all_safe:
+                                return
+                if sl16:
+                    sl16 -= 1
+                    if not sl16:
+                        if rm16:
+                            rm16 = 0
+                            mmn_16()
+                            if all_safe:
+                                return
+                if sl18:
+                    sl18 -= 1
+                    if not sl18:
+                        if rm18:
+                            rm18 = 0
+                            mmn_18()
+                            if all_safe:
+                                return
+                if sl24:
+                    sl24 -= 1
+                    if not sl24:
+                        if rm24:
+                            rm24 = 0
+                            mmn_24()
+                            if all_safe:
+                                return
+                if sl25:
+                    sl25 -= 1
+                    if not sl25:
+                        if rm25:
+                            rm25 = 0
+                            mmn_25()
+                            if all_safe:
+                                return
+                if sl26:
+                    sl26 -= 1
+                    if not sl26:
+                        if rm26:
+                            rm26 = 0
+                            mmn_26()
+                            if all_safe:
+                                return
+    def ms_18():
+        global ms_18
+        global st18
+        global un18
+        global sf18
+        global ra2
+        global ia2
+        global sl9
+        global sl10
+        global sl11
+        global sl17
+        global sl19
+        global sl25
+        global sl26
+        global sl27
+        global rm9
+        global rm10
+        global rm11
+        global rm17
+        global rm19
+        global rm25
+        global rm26
+        global rm27
+        def ms_18():
+            return
         st18 = 0
+        un18 = 0
         sf18 = 1
         ra2, ia2 = ra2
-    if un19:
-        un19 = 0
+        if w18:
+            if not all_safe:
+                if sl9:
+                    sl9 -= 1
+                    if not sl9:
+                        if rm9:
+                            rm9 = 0
+                            mmn_9()
+                            if all_safe:
+                                return
+                if sl10:
+                    sl10 -= 1
+                    if not sl10:
+                        if rm10:
+                            rm10 = 0
+                            mmn_10()
+                            if all_safe:
+                                return
+                if sl11:
+                    sl11 -= 1
+                    if not sl11:
+                        if rm11:
+                            rm11 = 0
+                            mmn_11()
+                            if all_safe:
+                                return
+                if sl17:
+                    sl17 -= 1
+                    if not sl17:
+                        if rm17:
+                            rm17 = 0
+                            mmn_17()
+                            if all_safe:
+                                return
+                if sl19:
+                    sl19 -= 1
+                    if not sl19:
+                        if rm19:
+                            rm19 = 0
+                            mmn_19()
+                            if all_safe:
+                                return
+                if sl25:
+                    sl25 -= 1
+                    if not sl25:
+                        if rm25:
+                            rm25 = 0
+                            mmn_25()
+                            if all_safe:
+                                return
+                if sl26:
+                    sl26 -= 1
+                    if not sl26:
+                        if rm26:
+                            rm26 = 0
+                            mmn_26()
+                            if all_safe:
+                                return
+                if sl27:
+                    sl27 -= 1
+                    if not sl27:
+                        if rm27:
+                            rm27 = 0
+                            mmn_27()
+                            if all_safe:
+                                return
+    def ms_19():
+        global ms_19
+        global st19
+        global un19
+        global sf19
+        global ra2
+        global ia2
+        global sl10
+        global sl11
+        global sl12
+        global sl18
+        global sl20
+        global sl26
+        global sl27
+        global sl28
+        global rm10
+        global rm11
+        global rm12
+        global rm18
+        global rm20
+        global rm26
+        global rm27
+        global rm28
+        def ms_19():
+            return
         st19 = 0
+        un19 = 0
         sf19 = 1
         ra2, ia2 = ra2
-    if un20:
-        un20 = 0
+        if w19:
+            if not all_safe:
+                if sl10:
+                    sl10 -= 1
+                    if not sl10:
+                        if rm10:
+                            rm10 = 0
+                            mmn_10()
+                            if all_safe:
+                                return
+                if sl11:
+                    sl11 -= 1
+                    if not sl11:
+                        if rm11:
+                            rm11 = 0
+                            mmn_11()
+                            if all_safe:
+                                return
+                if sl12:
+                    sl12 -= 1
+                    if not sl12:
+                        if rm12:
+                            rm12 = 0
+                            mmn_12()
+                            if all_safe:
+                                return
+                if sl18:
+                    sl18 -= 1
+                    if not sl18:
+                        if rm18:
+                            rm18 = 0
+                            mmn_18()
+                            if all_safe:
+                                return
+                if sl20:
+                    sl20 -= 1
+                    if not sl20:
+                        if rm20:
+                            rm20 = 0
+                            mmn_20()
+                            if all_safe:
+                                return
+                if sl26:
+                    sl26 -= 1
+                    if not sl26:
+                        if rm26:
+                            rm26 = 0
+                            mmn_26()
+                            if all_safe:
+                                return
+                if sl27:
+                    sl27 -= 1
+                    if not sl27:
+                        if rm27:
+                            rm27 = 0
+                            mmn_27()
+                            if all_safe:
+                                return
+                if sl28:
+                    sl28 -= 1
+                    if not sl28:
+                        if rm28:
+                            rm28 = 0
+                            mmn_28()
+                            if all_safe:
+                                return
+    def ms_20():
+        global ms_20
+        global st20
+        global un20
+        global sf20
+        global ra2
+        global ia2
+        global sl11
+        global sl12
+        global sl13
+        global sl19
+        global sl21
+        global sl27
+        global sl28
+        global sl29
+        global rm11
+        global rm12
+        global rm13
+        global rm19
+        global rm21
+        global rm27
+        global rm28
+        global rm29
+        def ms_20():
+            return
         st20 = 0
+        un20 = 0
         sf20 = 1
         ra2, ia2 = ra2
-    if un21:
-        un21 = 0
+        if w20:
+            if not all_safe:
+                if sl11:
+                    sl11 -= 1
+                    if not sl11:
+                        if rm11:
+                            rm11 = 0
+                            mmn_11()
+                            if all_safe:
+                                return
+                if sl12:
+                    sl12 -= 1
+                    if not sl12:
+                        if rm12:
+                            rm12 = 0
+                            mmn_12()
+                            if all_safe:
+                                return
+                if sl13:
+                    sl13 -= 1
+                    if not sl13:
+                        if rm13:
+                            rm13 = 0
+                            mmn_13()
+                            if all_safe:
+                                return
+                if sl19:
+                    sl19 -= 1
+                    if not sl19:
+                        if rm19:
+                            rm19 = 0
+                            mmn_19()
+                            if all_safe:
+                                return
+                if sl21:
+                    sl21 -= 1
+                    if not sl21:
+                        if rm21:
+                            rm21 = 0
+                            mmn_21()
+                            if all_safe:
+                                return
+                if sl27:
+                    sl27 -= 1
+                    if not sl27:
+                        if rm27:
+                            rm27 = 0
+                            mmn_27()
+                            if all_safe:
+                                return
+                if sl28:
+                    sl28 -= 1
+                    if not sl28:
+                        if rm28:
+                            rm28 = 0
+                            mmn_28()
+                            if all_safe:
+                                return
+                if sl29:
+                    sl29 -= 1
+                    if not sl29:
+                        if rm29:
+                            rm29 = 0
+                            mmn_29()
+                            if all_safe:
+                                return
+    def ms_21():
+        global ms_21
+        global st21
+        global un21
+        global sf21
+        global ra2
+        global ia2
+        global sl12
+        global sl13
+        global sl14
+        global sl20
+        global sl22
+        global sl28
+        global sl29
+        global sl30
+        global rm12
+        global rm13
+        global rm14
+        global rm20
+        global rm22
+        global rm28
+        global rm29
+        global rm30
+        def ms_21():
+            return
         st21 = 0
+        un21 = 0
         sf21 = 1
         ra2, ia2 = ra2
-    if un22:
-        un22 = 0
+        if w21:
+            if not all_safe:
+                if sl12:
+                    sl12 -= 1
+                    if not sl12:
+                        if rm12:
+                            rm12 = 0
+                            mmn_12()
+                            if all_safe:
+                                return
+                if sl13:
+                    sl13 -= 1
+                    if not sl13:
+                        if rm13:
+                            rm13 = 0
+                            mmn_13()
+                            if all_safe:
+                                return
+                if sl14:
+                    sl14 -= 1
+                    if not sl14:
+                        if rm14:
+                            rm14 = 0
+                            mmn_14()
+                            if all_safe:
+                                return
+                if sl20:
+                    sl20 -= 1
+                    if not sl20:
+                        if rm20:
+                            rm20 = 0
+                            mmn_20()
+                            if all_safe:
+                                return
+                if sl22:
+                    sl22 -= 1
+                    if not sl22:
+                        if rm22:
+                            rm22 = 0
+                            mmn_22()
+                            if all_safe:
+                                return
+                if sl28:
+                    sl28 -= 1
+                    if not sl28:
+                        if rm28:
+                            rm28 = 0
+                            mmn_28()
+                            if all_safe:
+                                return
+                if sl29:
+                    sl29 -= 1
+                    if not sl29:
+                        if rm29:
+                            rm29 = 0
+                            mmn_29()
+                            if all_safe:
+                                return
+                if sl30:
+                    sl30 -= 1
+                    if not sl30:
+                        if rm30:
+                            rm30 = 0
+                            mmn_30()
+                            if all_safe:
+                                return
+    def ms_22():
+        global ms_22
+        global st22
+        global un22
+        global sf22
+        global ra2
+        global ia2
+        global sl13
+        global sl14
+        global sl15
+        global sl21
+        global sl23
+        global sl29
+        global sl30
+        global sl31
+        global rm13
+        global rm14
+        global rm15
+        global rm21
+        global rm23
+        global rm29
+        global rm30
+        global rm31
+        def ms_22():
+            return
         st22 = 0
+        un22 = 0
         sf22 = 1
         ra2, ia2 = ra2
-    if un23:
-        un23 = 0
+        if w22:
+            if not all_safe:
+                if sl13:
+                    sl13 -= 1
+                    if not sl13:
+                        if rm13:
+                            rm13 = 0
+                            mmn_13()
+                            if all_safe:
+                                return
+                if sl14:
+                    sl14 -= 1
+                    if not sl14:
+                        if rm14:
+                            rm14 = 0
+                            mmn_14()
+                            if all_safe:
+                                return
+                if sl15:
+                    sl15 -= 1
+                    if not sl15:
+                        if rm15:
+                            rm15 = 0
+                            mmn_15()
+                            if all_safe:
+                                return
+                if sl21:
+                    sl21 -= 1
+                    if not sl21:
+                        if rm21:
+                            rm21 = 0
+                            mmn_21()
+                            if all_safe:
+                                return
+                if sl23:
+                    sl23 -= 1
+                    if not sl23:
+                        if rm23:
+                            rm23 = 0
+                            mmn_23()
+                            if all_safe:
+                                return
+                if sl29:
+                    sl29 -= 1
+                    if not sl29:
+                        if rm29:
+                            rm29 = 0
+                            mmn_29()
+                            if all_safe:
+                                return
+                if sl30:
+                    sl30 -= 1
+                    if not sl30:
+                        if rm30:
+                            rm30 = 0
+                            mmn_30()
+                            if all_safe:
+                                return
+                if sl31:
+                    sl31 -= 1
+                    if not sl31:
+                        if rm31:
+                            rm31 = 0
+                            mmn_31()
+                            if all_safe:
+                                return
+    def ms_23():
+        global ms_23
+        global st23
+        global un23
+        global sf23
+        global ra2
+        global ia2
+        global sl14
+        global sl15
+        global sl22
+        global sl30
+        global sl31
+        global rm14
+        global rm15
+        global rm22
+        global rm30
+        global rm31
+        def ms_23():
+            return
         st23 = 0
+        un23 = 0
         sf23 = 1
         ra2, ia2 = ra2
-    if un24:
-        un24 = 0
+        if w23:
+            if not all_safe:
+                if sl14:
+                    sl14 -= 1
+                    if not sl14:
+                        if rm14:
+                            rm14 = 0
+                            mmn_14()
+                            if all_safe:
+                                return
+                if sl15:
+                    sl15 -= 1
+                    if not sl15:
+                        if rm15:
+                            rm15 = 0
+                            mmn_15()
+                            if all_safe:
+                                return
+                if sl22:
+                    sl22 -= 1
+                    if not sl22:
+                        if rm22:
+                            rm22 = 0
+                            mmn_22()
+                            if all_safe:
+                                return
+                if sl30:
+                    sl30 -= 1
+                    if not sl30:
+                        if rm30:
+                            rm30 = 0
+                            mmn_30()
+                            if all_safe:
+                                return
+                if sl31:
+                    sl31 -= 1
+                    if not sl31:
+                        if rm31:
+                            rm31 = 0
+                            mmn_31()
+                            if all_safe:
+                                return
+    def ms_24():
+        global ms_24
+        global st24
+        global un24
+        global sf24
+        global ra3
+        global ia3
+        global sl16
+        global sl17
+        global sl25
+        global sl32
+        global sl33
+        global rm16
+        global rm17
+        global rm25
+        global rm32
+        global rm33
+        def ms_24():
+            return
         st24 = 0
+        un24 = 0
         sf24 = 1
         ra3, ia3 = ra3
-    if un25:
-        un25 = 0
+        if w24:
+            if not all_safe:
+                if sl16:
+                    sl16 -= 1
+                    if not sl16:
+                        if rm16:
+                            rm16 = 0
+                            mmn_16()
+                            if all_safe:
+                                return
+                if sl17:
+                    sl17 -= 1
+                    if not sl17:
+                        if rm17:
+                            rm17 = 0
+                            mmn_17()
+                            if all_safe:
+                                return
+                if sl25:
+                    sl25 -= 1
+                    if not sl25:
+                        if rm25:
+                            rm25 = 0
+                            mmn_25()
+                            if all_safe:
+                                return
+                if sl32:
+                    sl32 -= 1
+                    if not sl32:
+                        if rm32:
+                            rm32 = 0
+                            mmn_32()
+                            if all_safe:
+                                return
+                if sl33:
+                    sl33 -= 1
+                    if not sl33:
+                        if rm33:
+                            rm33 = 0
+                            mmn_33()
+                            if all_safe:
+                                return
+    def ms_25():
+        global ms_25
+        global st25
+        global un25
+        global sf25
+        global ra3
+        global ia3
+        global sl16
+        global sl17
+        global sl18
+        global sl24
+        global sl26
+        global sl32
+        global sl33
+        global sl34
+        global rm16
+        global rm17
+        global rm18
+        global rm24
+        global rm26
+        global rm32
+        global rm33
+        global rm34
+        def ms_25():
+            return
         st25 = 0
+        un25 = 0
         sf25 = 1
         ra3, ia3 = ra3
-    if un26:
-        un26 = 0
+        if w25:
+            if not all_safe:
+                if sl16:
+                    sl16 -= 1
+                    if not sl16:
+                        if rm16:
+                            rm16 = 0
+                            mmn_16()
+                            if all_safe:
+                                return
+                if sl17:
+                    sl17 -= 1
+                    if not sl17:
+                        if rm17:
+                            rm17 = 0
+                            mmn_17()
+                            if all_safe:
+                                return
+                if sl18:
+                    sl18 -= 1
+                    if not sl18:
+                        if rm18:
+                            rm18 = 0
+                            mmn_18()
+                            if all_safe:
+                                return
+                if sl24:
+                    sl24 -= 1
+                    if not sl24:
+                        if rm24:
+                            rm24 = 0
+                            mmn_24()
+                            if all_safe:
+                                return
+                if sl26:
+                    sl26 -= 1
+                    if not sl26:
+                        if rm26:
+                            rm26 = 0
+                            mmn_26()
+                            if all_safe:
+                                return
+                if sl32:
+                    sl32 -= 1
+                    if not sl32:
+                        if rm32:
+                            rm32 = 0
+                            mmn_32()
+                            if all_safe:
+                                return
+                if sl33:
+                    sl33 -= 1
+                    if not sl33:
+                        if rm33:
+                            rm33 = 0
+                            mmn_33()
+                            if all_safe:
+                                return
+                if sl34:
+                    sl34 -= 1
+                    if not sl34:
+                        if rm34:
+                            rm34 = 0
+                            mmn_34()
+                            if all_safe:
+                                return
+    def ms_26():
+        global ms_26
+        global st26
+        global un26
+        global sf26
+        global ra3
+        global ia3
+        global sl17
+        global sl18
+        global sl19
+        global sl25
+        global sl27
+        global sl33
+        global sl34
+        global sl35
+        global rm17
+        global rm18
+        global rm19
+        global rm25
+        global rm27
+        global rm33
+        global rm34
+        global rm35
+        def ms_26():
+            return
         st26 = 0
+        un26 = 0
         sf26 = 1
         ra3, ia3 = ra3
-    if un27:
-        un27 = 0
+        if w26:
+            if not all_safe:
+                if sl17:
+                    sl17 -= 1
+                    if not sl17:
+                        if rm17:
+                            rm17 = 0
+                            mmn_17()
+                            if all_safe:
+                                return
+                if sl18:
+                    sl18 -= 1
+                    if not sl18:
+                        if rm18:
+                            rm18 = 0
+                            mmn_18()
+                            if all_safe:
+                                return
+                if sl19:
+                    sl19 -= 1
+                    if not sl19:
+                        if rm19:
+                            rm19 = 0
+                            mmn_19()
+                            if all_safe:
+                                return
+                if sl25:
+                    sl25 -= 1
+                    if not sl25:
+                        if rm25:
+                            rm25 = 0
+                            mmn_25()
+                            if all_safe:
+                                return
+                if sl27:
+                    sl27 -= 1
+                    if not sl27:
+                        if rm27:
+                            rm27 = 0
+                            mmn_27()
+                            if all_safe:
+                                return
+                if sl33:
+                    sl33 -= 1
+                    if not sl33:
+                        if rm33:
+                            rm33 = 0
+                            mmn_33()
+                            if all_safe:
+                                return
+                if sl34:
+                    sl34 -= 1
+                    if not sl34:
+                        if rm34:
+                            rm34 = 0
+                            mmn_34()
+                            if all_safe:
+                                return
+                if sl35:
+                    sl35 -= 1
+                    if not sl35:
+                        if rm35:
+                            rm35 = 0
+                            mmn_35()
+                            if all_safe:
+                                return
+    def ms_27():
+        global ms_27
+        global st27
+        global un27
+        global sf27
+        global ra3
+        global ia3
+        global sl18
+        global sl19
+        global sl20
+        global sl26
+        global sl28
+        global sl34
+        global sl35
+        global sl36
+        global rm18
+        global rm19
+        global rm20
+        global rm26
+        global rm28
+        global rm34
+        global rm35
+        global rm36
+        def ms_27():
+            return
         st27 = 0
+        un27 = 0
         sf27 = 1
         ra3, ia3 = ra3
-    if un28:
-        un28 = 0
+        if w27:
+            if not all_safe:
+                if sl18:
+                    sl18 -= 1
+                    if not sl18:
+                        if rm18:
+                            rm18 = 0
+                            mmn_18()
+                            if all_safe:
+                                return
+                if sl19:
+                    sl19 -= 1
+                    if not sl19:
+                        if rm19:
+                            rm19 = 0
+                            mmn_19()
+                            if all_safe:
+                                return
+                if sl20:
+                    sl20 -= 1
+                    if not sl20:
+                        if rm20:
+                            rm20 = 0
+                            mmn_20()
+                            if all_safe:
+                                return
+                if sl26:
+                    sl26 -= 1
+                    if not sl26:
+                        if rm26:
+                            rm26 = 0
+                            mmn_26()
+                            if all_safe:
+                                return
+                if sl28:
+                    sl28 -= 1
+                    if not sl28:
+                        if rm28:
+                            rm28 = 0
+                            mmn_28()
+                            if all_safe:
+                                return
+                if sl34:
+                    sl34 -= 1
+                    if not sl34:
+                        if rm34:
+                            rm34 = 0
+                            mmn_34()
+                            if all_safe:
+                                return
+                if sl35:
+                    sl35 -= 1
+                    if not sl35:
+                        if rm35:
+                            rm35 = 0
+                            mmn_35()
+                            if all_safe:
+                                return
+                if sl36:
+                    sl36 -= 1
+                    if not sl36:
+                        if rm36:
+                            rm36 = 0
+                            mmn_36()
+                            if all_safe:
+                                return
+    def ms_28():
+        global ms_28
+        global st28
+        global un28
+        global sf28
+        global ra3
+        global ia3
+        global sl19
+        global sl20
+        global sl21
+        global sl27
+        global sl29
+        global sl35
+        global sl36
+        global sl37
+        global rm19
+        global rm20
+        global rm21
+        global rm27
+        global rm29
+        global rm35
+        global rm36
+        global rm37
+        def ms_28():
+            return
         st28 = 0
+        un28 = 0
         sf28 = 1
         ra3, ia3 = ra3
-    if un29:
-        un29 = 0
+        if w28:
+            if not all_safe:
+                if sl19:
+                    sl19 -= 1
+                    if not sl19:
+                        if rm19:
+                            rm19 = 0
+                            mmn_19()
+                            if all_safe:
+                                return
+                if sl20:
+                    sl20 -= 1
+                    if not sl20:
+                        if rm20:
+                            rm20 = 0
+                            mmn_20()
+                            if all_safe:
+                                return
+                if sl21:
+                    sl21 -= 1
+                    if not sl21:
+                        if rm21:
+                            rm21 = 0
+                            mmn_21()
+                            if all_safe:
+                                return
+                if sl27:
+                    sl27 -= 1
+                    if not sl27:
+                        if rm27:
+                            rm27 = 0
+                            mmn_27()
+                            if all_safe:
+                                return
+                if sl29:
+                    sl29 -= 1
+                    if not sl29:
+                        if rm29:
+                            rm29 = 0
+                            mmn_29()
+                            if all_safe:
+                                return
+                if sl35:
+                    sl35 -= 1
+                    if not sl35:
+                        if rm35:
+                            rm35 = 0
+                            mmn_35()
+                            if all_safe:
+                                return
+                if sl36:
+                    sl36 -= 1
+                    if not sl36:
+                        if rm36:
+                            rm36 = 0
+                            mmn_36()
+                            if all_safe:
+                                return
+                if sl37:
+                    sl37 -= 1
+                    if not sl37:
+                        if rm37:
+                            rm37 = 0
+                            mmn_37()
+                            if all_safe:
+                                return
+    def ms_29():
+        global ms_29
+        global st29
+        global un29
+        global sf29
+        global ra3
+        global ia3
+        global sl20
+        global sl21
+        global sl22
+        global sl28
+        global sl30
+        global sl36
+        global sl37
+        global sl38
+        global rm20
+        global rm21
+        global rm22
+        global rm28
+        global rm30
+        global rm36
+        global rm37
+        global rm38
+        def ms_29():
+            return
         st29 = 0
+        un29 = 0
         sf29 = 1
         ra3, ia3 = ra3
-    if un30:
-        un30 = 0
+        if w29:
+            if not all_safe:
+                if sl20:
+                    sl20 -= 1
+                    if not sl20:
+                        if rm20:
+                            rm20 = 0
+                            mmn_20()
+                            if all_safe:
+                                return
+                if sl21:
+                    sl21 -= 1
+                    if not sl21:
+                        if rm21:
+                            rm21 = 0
+                            mmn_21()
+                            if all_safe:
+                                return
+                if sl22:
+                    sl22 -= 1
+                    if not sl22:
+                        if rm22:
+                            rm22 = 0
+                            mmn_22()
+                            if all_safe:
+                                return
+                if sl28:
+                    sl28 -= 1
+                    if not sl28:
+                        if rm28:
+                            rm28 = 0
+                            mmn_28()
+                            if all_safe:
+                                return
+                if sl30:
+                    sl30 -= 1
+                    if not sl30:
+                        if rm30:
+                            rm30 = 0
+                            mmn_30()
+                            if all_safe:
+                                return
+                if sl36:
+                    sl36 -= 1
+                    if not sl36:
+                        if rm36:
+                            rm36 = 0
+                            mmn_36()
+                            if all_safe:
+                                return
+                if sl37:
+                    sl37 -= 1
+                    if not sl37:
+                        if rm37:
+                            rm37 = 0
+                            mmn_37()
+                            if all_safe:
+                                return
+                if sl38:
+                    sl38 -= 1
+                    if not sl38:
+                        if rm38:
+                            rm38 = 0
+                            mmn_38()
+                            if all_safe:
+                                return
+    def ms_30():
+        global ms_30
+        global st30
+        global un30
+        global sf30
+        global ra3
+        global ia3
+        global sl21
+        global sl22
+        global sl23
+        global sl29
+        global sl31
+        global sl37
+        global sl38
+        global sl39
+        global rm21
+        global rm22
+        global rm23
+        global rm29
+        global rm31
+        global rm37
+        global rm38
+        global rm39
+        def ms_30():
+            return
         st30 = 0
+        un30 = 0
         sf30 = 1
         ra3, ia3 = ra3
-    if un31:
-        un31 = 0
+        if w30:
+            if not all_safe:
+                if sl21:
+                    sl21 -= 1
+                    if not sl21:
+                        if rm21:
+                            rm21 = 0
+                            mmn_21()
+                            if all_safe:
+                                return
+                if sl22:
+                    sl22 -= 1
+                    if not sl22:
+                        if rm22:
+                            rm22 = 0
+                            mmn_22()
+                            if all_safe:
+                                return
+                if sl23:
+                    sl23 -= 1
+                    if not sl23:
+                        if rm23:
+                            rm23 = 0
+                            mmn_23()
+                            if all_safe:
+                                return
+                if sl29:
+                    sl29 -= 1
+                    if not sl29:
+                        if rm29:
+                            rm29 = 0
+                            mmn_29()
+                            if all_safe:
+                                return
+                if sl31:
+                    sl31 -= 1
+                    if not sl31:
+                        if rm31:
+                            rm31 = 0
+                            mmn_31()
+                            if all_safe:
+                                return
+                if sl37:
+                    sl37 -= 1
+                    if not sl37:
+                        if rm37:
+                            rm37 = 0
+                            mmn_37()
+                            if all_safe:
+                                return
+                if sl38:
+                    sl38 -= 1
+                    if not sl38:
+                        if rm38:
+                            rm38 = 0
+                            mmn_38()
+                            if all_safe:
+                                return
+                if sl39:
+                    sl39 -= 1
+                    if not sl39:
+                        if rm39:
+                            rm39 = 0
+                            mmn_39()
+                            if all_safe:
+                                return
+    def ms_31():
+        global ms_31
+        global st31
+        global un31
+        global sf31
+        global ra3
+        global ia3
+        global sl22
+        global sl23
+        global sl30
+        global sl38
+        global sl39
+        global rm22
+        global rm23
+        global rm30
+        global rm38
+        global rm39
+        def ms_31():
+            return
         st31 = 0
+        un31 = 0
         sf31 = 1
         ra3, ia3 = ra3
-    if un32:
-        un32 = 0
+        if w31:
+            if not all_safe:
+                if sl22:
+                    sl22 -= 1
+                    if not sl22:
+                        if rm22:
+                            rm22 = 0
+                            mmn_22()
+                            if all_safe:
+                                return
+                if sl23:
+                    sl23 -= 1
+                    if not sl23:
+                        if rm23:
+                            rm23 = 0
+                            mmn_23()
+                            if all_safe:
+                                return
+                if sl30:
+                    sl30 -= 1
+                    if not sl30:
+                        if rm30:
+                            rm30 = 0
+                            mmn_30()
+                            if all_safe:
+                                return
+                if sl38:
+                    sl38 -= 1
+                    if not sl38:
+                        if rm38:
+                            rm38 = 0
+                            mmn_38()
+                            if all_safe:
+                                return
+                if sl39:
+                    sl39 -= 1
+                    if not sl39:
+                        if rm39:
+                            rm39 = 0
+                            mmn_39()
+                            if all_safe:
+                                return
+    def ms_32():
+        global ms_32
+        global st32
+        global un32
+        global sf32
+        global ra4
+        global ia4
+        global sl24
+        global sl25
+        global sl33
+        global sl40
+        global sl41
+        global rm24
+        global rm25
+        global rm33
+        global rm40
+        global rm41
+        def ms_32():
+            return
         st32 = 0
+        un32 = 0
         sf32 = 1
         ra4, ia4 = ra4
-    if un33:
-        un33 = 0
+        if w32:
+            if not all_safe:
+                if sl24:
+                    sl24 -= 1
+                    if not sl24:
+                        if rm24:
+                            rm24 = 0
+                            mmn_24()
+                            if all_safe:
+                                return
+                if sl25:
+                    sl25 -= 1
+                    if not sl25:
+                        if rm25:
+                            rm25 = 0
+                            mmn_25()
+                            if all_safe:
+                                return
+                if sl33:
+                    sl33 -= 1
+                    if not sl33:
+                        if rm33:
+                            rm33 = 0
+                            mmn_33()
+                            if all_safe:
+                                return
+                if sl40:
+                    sl40 -= 1
+                    if not sl40:
+                        if rm40:
+                            rm40 = 0
+                            mmn_40()
+                            if all_safe:
+                                return
+                if sl41:
+                    sl41 -= 1
+                    if not sl41:
+                        if rm41:
+                            rm41 = 0
+                            mmn_41()
+                            if all_safe:
+                                return
+    def ms_33():
+        global ms_33
+        global st33
+        global un33
+        global sf33
+        global ra4
+        global ia4
+        global sl24
+        global sl25
+        global sl26
+        global sl32
+        global sl34
+        global sl40
+        global sl41
+        global sl42
+        global rm24
+        global rm25
+        global rm26
+        global rm32
+        global rm34
+        global rm40
+        global rm41
+        global rm42
+        def ms_33():
+            return
         st33 = 0
+        un33 = 0
         sf33 = 1
         ra4, ia4 = ra4
-    if un34:
-        un34 = 0
+        if w33:
+            if not all_safe:
+                if sl24:
+                    sl24 -= 1
+                    if not sl24:
+                        if rm24:
+                            rm24 = 0
+                            mmn_24()
+                            if all_safe:
+                                return
+                if sl25:
+                    sl25 -= 1
+                    if not sl25:
+                        if rm25:
+                            rm25 = 0
+                            mmn_25()
+                            if all_safe:
+                                return
+                if sl26:
+                    sl26 -= 1
+                    if not sl26:
+                        if rm26:
+                            rm26 = 0
+                            mmn_26()
+                            if all_safe:
+                                return
+                if sl32:
+                    sl32 -= 1
+                    if not sl32:
+                        if rm32:
+                            rm32 = 0
+                            mmn_32()
+                            if all_safe:
+                                return
+                if sl34:
+                    sl34 -= 1
+                    if not sl34:
+                        if rm34:
+                            rm34 = 0
+                            mmn_34()
+                            if all_safe:
+                                return
+                if sl40:
+                    sl40 -= 1
+                    if not sl40:
+                        if rm40:
+                            rm40 = 0
+                            mmn_40()
+                            if all_safe:
+                                return
+                if sl41:
+                    sl41 -= 1
+                    if not sl41:
+                        if rm41:
+                            rm41 = 0
+                            mmn_41()
+                            if all_safe:
+                                return
+                if sl42:
+                    sl42 -= 1
+                    if not sl42:
+                        if rm42:
+                            rm42 = 0
+                            mmn_42()
+                            if all_safe:
+                                return
+    def ms_34():
+        global ms_34
+        global st34
+        global un34
+        global sf34
+        global ra4
+        global ia4
+        global sl25
+        global sl26
+        global sl27
+        global sl33
+        global sl35
+        global sl41
+        global sl42
+        global sl43
+        global rm25
+        global rm26
+        global rm27
+        global rm33
+        global rm35
+        global rm41
+        global rm42
+        global rm43
+        def ms_34():
+            return
         st34 = 0
+        un34 = 0
         sf34 = 1
         ra4, ia4 = ra4
-    if un35:
-        un35 = 0
+        if w34:
+            if not all_safe:
+                if sl25:
+                    sl25 -= 1
+                    if not sl25:
+                        if rm25:
+                            rm25 = 0
+                            mmn_25()
+                            if all_safe:
+                                return
+                if sl26:
+                    sl26 -= 1
+                    if not sl26:
+                        if rm26:
+                            rm26 = 0
+                            mmn_26()
+                            if all_safe:
+                                return
+                if sl27:
+                    sl27 -= 1
+                    if not sl27:
+                        if rm27:
+                            rm27 = 0
+                            mmn_27()
+                            if all_safe:
+                                return
+                if sl33:
+                    sl33 -= 1
+                    if not sl33:
+                        if rm33:
+                            rm33 = 0
+                            mmn_33()
+                            if all_safe:
+                                return
+                if sl35:
+                    sl35 -= 1
+                    if not sl35:
+                        if rm35:
+                            rm35 = 0
+                            mmn_35()
+                            if all_safe:
+                                return
+                if sl41:
+                    sl41 -= 1
+                    if not sl41:
+                        if rm41:
+                            rm41 = 0
+                            mmn_41()
+                            if all_safe:
+                                return
+                if sl42:
+                    sl42 -= 1
+                    if not sl42:
+                        if rm42:
+                            rm42 = 0
+                            mmn_42()
+                            if all_safe:
+                                return
+                if sl43:
+                    sl43 -= 1
+                    if not sl43:
+                        if rm43:
+                            rm43 = 0
+                            mmn_43()
+                            if all_safe:
+                                return
+    def ms_35():
+        global ms_35
+        global st35
+        global un35
+        global sf35
+        global ra4
+        global ia4
+        global sl26
+        global sl27
+        global sl28
+        global sl34
+        global sl36
+        global sl42
+        global sl43
+        global sl44
+        global rm26
+        global rm27
+        global rm28
+        global rm34
+        global rm36
+        global rm42
+        global rm43
+        global rm44
+        def ms_35():
+            return
         st35 = 0
+        un35 = 0
         sf35 = 1
         ra4, ia4 = ra4
-    if un36:
-        un36 = 0
+        if w35:
+            if not all_safe:
+                if sl26:
+                    sl26 -= 1
+                    if not sl26:
+                        if rm26:
+                            rm26 = 0
+                            mmn_26()
+                            if all_safe:
+                                return
+                if sl27:
+                    sl27 -= 1
+                    if not sl27:
+                        if rm27:
+                            rm27 = 0
+                            mmn_27()
+                            if all_safe:
+                                return
+                if sl28:
+                    sl28 -= 1
+                    if not sl28:
+                        if rm28:
+                            rm28 = 0
+                            mmn_28()
+                            if all_safe:
+                                return
+                if sl34:
+                    sl34 -= 1
+                    if not sl34:
+                        if rm34:
+                            rm34 = 0
+                            mmn_34()
+                            if all_safe:
+                                return
+                if sl36:
+                    sl36 -= 1
+                    if not sl36:
+                        if rm36:
+                            rm36 = 0
+                            mmn_36()
+                            if all_safe:
+                                return
+                if sl42:
+                    sl42 -= 1
+                    if not sl42:
+                        if rm42:
+                            rm42 = 0
+                            mmn_42()
+                            if all_safe:
+                                return
+                if sl43:
+                    sl43 -= 1
+                    if not sl43:
+                        if rm43:
+                            rm43 = 0
+                            mmn_43()
+                            if all_safe:
+                                return
+                if sl44:
+                    sl44 -= 1
+                    if not sl44:
+                        if rm44:
+                            rm44 = 0
+                            mmn_44()
+                            if all_safe:
+                                return
+    def ms_36():
+        global ms_36
+        global st36
+        global un36
+        global sf36
+        global ra4
+        global ia4
+        global sl27
+        global sl28
+        global sl29
+        global sl35
+        global sl37
+        global sl43
+        global sl44
+        global sl45
+        global rm27
+        global rm28
+        global rm29
+        global rm35
+        global rm37
+        global rm43
+        global rm44
+        global rm45
+        def ms_36():
+            return
         st36 = 0
+        un36 = 0
         sf36 = 1
         ra4, ia4 = ra4
-    if un37:
-        un37 = 0
+        if w36:
+            if not all_safe:
+                if sl27:
+                    sl27 -= 1
+                    if not sl27:
+                        if rm27:
+                            rm27 = 0
+                            mmn_27()
+                            if all_safe:
+                                return
+                if sl28:
+                    sl28 -= 1
+                    if not sl28:
+                        if rm28:
+                            rm28 = 0
+                            mmn_28()
+                            if all_safe:
+                                return
+                if sl29:
+                    sl29 -= 1
+                    if not sl29:
+                        if rm29:
+                            rm29 = 0
+                            mmn_29()
+                            if all_safe:
+                                return
+                if sl35:
+                    sl35 -= 1
+                    if not sl35:
+                        if rm35:
+                            rm35 = 0
+                            mmn_35()
+                            if all_safe:
+                                return
+                if sl37:
+                    sl37 -= 1
+                    if not sl37:
+                        if rm37:
+                            rm37 = 0
+                            mmn_37()
+                            if all_safe:
+                                return
+                if sl43:
+                    sl43 -= 1
+                    if not sl43:
+                        if rm43:
+                            rm43 = 0
+                            mmn_43()
+                            if all_safe:
+                                return
+                if sl44:
+                    sl44 -= 1
+                    if not sl44:
+                        if rm44:
+                            rm44 = 0
+                            mmn_44()
+                            if all_safe:
+                                return
+                if sl45:
+                    sl45 -= 1
+                    if not sl45:
+                        if rm45:
+                            rm45 = 0
+                            mmn_45()
+                            if all_safe:
+                                return
+    def ms_37():
+        global ms_37
+        global st37
+        global un37
+        global sf37
+        global ra4
+        global ia4
+        global sl28
+        global sl29
+        global sl30
+        global sl36
+        global sl38
+        global sl44
+        global sl45
+        global sl46
+        global rm28
+        global rm29
+        global rm30
+        global rm36
+        global rm38
+        global rm44
+        global rm45
+        global rm46
+        def ms_37():
+            return
         st37 = 0
+        un37 = 0
         sf37 = 1
         ra4, ia4 = ra4
-    if un38:
-        un38 = 0
+        if w37:
+            if not all_safe:
+                if sl28:
+                    sl28 -= 1
+                    if not sl28:
+                        if rm28:
+                            rm28 = 0
+                            mmn_28()
+                            if all_safe:
+                                return
+                if sl29:
+                    sl29 -= 1
+                    if not sl29:
+                        if rm29:
+                            rm29 = 0
+                            mmn_29()
+                            if all_safe:
+                                return
+                if sl30:
+                    sl30 -= 1
+                    if not sl30:
+                        if rm30:
+                            rm30 = 0
+                            mmn_30()
+                            if all_safe:
+                                return
+                if sl36:
+                    sl36 -= 1
+                    if not sl36:
+                        if rm36:
+                            rm36 = 0
+                            mmn_36()
+                            if all_safe:
+                                return
+                if sl38:
+                    sl38 -= 1
+                    if not sl38:
+                        if rm38:
+                            rm38 = 0
+                            mmn_38()
+                            if all_safe:
+                                return
+                if sl44:
+                    sl44 -= 1
+                    if not sl44:
+                        if rm44:
+                            rm44 = 0
+                            mmn_44()
+                            if all_safe:
+                                return
+                if sl45:
+                    sl45 -= 1
+                    if not sl45:
+                        if rm45:
+                            rm45 = 0
+                            mmn_45()
+                            if all_safe:
+                                return
+                if sl46:
+                    sl46 -= 1
+                    if not sl46:
+                        if rm46:
+                            rm46 = 0
+                            mmn_46()
+                            if all_safe:
+                                return
+    def ms_38():
+        global ms_38
+        global st38
+        global un38
+        global sf38
+        global ra4
+        global ia4
+        global sl29
+        global sl30
+        global sl31
+        global sl37
+        global sl39
+        global sl45
+        global sl46
+        global sl47
+        global rm29
+        global rm30
+        global rm31
+        global rm37
+        global rm39
+        global rm45
+        global rm46
+        global rm47
+        def ms_38():
+            return
         st38 = 0
+        un38 = 0
         sf38 = 1
         ra4, ia4 = ra4
-    if un39:
-        un39 = 0
+        if w38:
+            if not all_safe:
+                if sl29:
+                    sl29 -= 1
+                    if not sl29:
+                        if rm29:
+                            rm29 = 0
+                            mmn_29()
+                            if all_safe:
+                                return
+                if sl30:
+                    sl30 -= 1
+                    if not sl30:
+                        if rm30:
+                            rm30 = 0
+                            mmn_30()
+                            if all_safe:
+                                return
+                if sl31:
+                    sl31 -= 1
+                    if not sl31:
+                        if rm31:
+                            rm31 = 0
+                            mmn_31()
+                            if all_safe:
+                                return
+                if sl37:
+                    sl37 -= 1
+                    if not sl37:
+                        if rm37:
+                            rm37 = 0
+                            mmn_37()
+                            if all_safe:
+                                return
+                if sl39:
+                    sl39 -= 1
+                    if not sl39:
+                        if rm39:
+                            rm39 = 0
+                            mmn_39()
+                            if all_safe:
+                                return
+                if sl45:
+                    sl45 -= 1
+                    if not sl45:
+                        if rm45:
+                            rm45 = 0
+                            mmn_45()
+                            if all_safe:
+                                return
+                if sl46:
+                    sl46 -= 1
+                    if not sl46:
+                        if rm46:
+                            rm46 = 0
+                            mmn_46()
+                            if all_safe:
+                                return
+                if sl47:
+                    sl47 -= 1
+                    if not sl47:
+                        if rm47:
+                            rm47 = 0
+                            mmn_47()
+                            if all_safe:
+                                return
+    def ms_39():
+        global ms_39
+        global st39
+        global un39
+        global sf39
+        global ra4
+        global ia4
+        global sl30
+        global sl31
+        global sl38
+        global sl46
+        global sl47
+        global rm30
+        global rm31
+        global rm38
+        global rm46
+        global rm47
+        def ms_39():
+            return
         st39 = 0
+        un39 = 0
         sf39 = 1
         ra4, ia4 = ra4
-    if un40:
-        un40 = 0
+        if w39:
+            if not all_safe:
+                if sl30:
+                    sl30 -= 1
+                    if not sl30:
+                        if rm30:
+                            rm30 = 0
+                            mmn_30()
+                            if all_safe:
+                                return
+                if sl31:
+                    sl31 -= 1
+                    if not sl31:
+                        if rm31:
+                            rm31 = 0
+                            mmn_31()
+                            if all_safe:
+                                return
+                if sl38:
+                    sl38 -= 1
+                    if not sl38:
+                        if rm38:
+                            rm38 = 0
+                            mmn_38()
+                            if all_safe:
+                                return
+                if sl46:
+                    sl46 -= 1
+                    if not sl46:
+                        if rm46:
+                            rm46 = 0
+                            mmn_46()
+                            if all_safe:
+                                return
+                if sl47:
+                    sl47 -= 1
+                    if not sl47:
+                        if rm47:
+                            rm47 = 0
+                            mmn_47()
+                            if all_safe:
+                                return
+    def ms_40():
+        global ms_40
+        global st40
+        global un40
+        global sf40
+        global ra5
+        global ia5
+        global sl32
+        global sl33
+        global sl41
+        global sl48
+        global sl49
+        global rm32
+        global rm33
+        global rm41
+        global rm48
+        global rm49
+        def ms_40():
+            return
         st40 = 0
+        un40 = 0
         sf40 = 1
         ra5, ia5 = ra5
-    if un41:
-        un41 = 0
+        if w40:
+            if not all_safe:
+                if sl32:
+                    sl32 -= 1
+                    if not sl32:
+                        if rm32:
+                            rm32 = 0
+                            mmn_32()
+                            if all_safe:
+                                return
+                if sl33:
+                    sl33 -= 1
+                    if not sl33:
+                        if rm33:
+                            rm33 = 0
+                            mmn_33()
+                            if all_safe:
+                                return
+                if sl41:
+                    sl41 -= 1
+                    if not sl41:
+                        if rm41:
+                            rm41 = 0
+                            mmn_41()
+                            if all_safe:
+                                return
+                if sl48:
+                    sl48 -= 1
+                    if not sl48:
+                        if rm48:
+                            rm48 = 0
+                            mmn_48()
+                            if all_safe:
+                                return
+                if sl49:
+                    sl49 -= 1
+                    if not sl49:
+                        if rm49:
+                            rm49 = 0
+                            mmn_49()
+                            if all_safe:
+                                return
+    def ms_41():
+        global ms_41
+        global st41
+        global un41
+        global sf41
+        global ra5
+        global ia5
+        global sl32
+        global sl33
+        global sl34
+        global sl40
+        global sl42
+        global sl48
+        global sl49
+        global sl50
+        global rm32
+        global rm33
+        global rm34
+        global rm40
+        global rm42
+        global rm48
+        global rm49
+        global rm50
+        def ms_41():
+            return
         st41 = 0
+        un41 = 0
         sf41 = 1
         ra5, ia5 = ra5
-    if un42:
-        un42 = 0
+        if w41:
+            if not all_safe:
+                if sl32:
+                    sl32 -= 1
+                    if not sl32:
+                        if rm32:
+                            rm32 = 0
+                            mmn_32()
+                            if all_safe:
+                                return
+                if sl33:
+                    sl33 -= 1
+                    if not sl33:
+                        if rm33:
+                            rm33 = 0
+                            mmn_33()
+                            if all_safe:
+                                return
+                if sl34:
+                    sl34 -= 1
+                    if not sl34:
+                        if rm34:
+                            rm34 = 0
+                            mmn_34()
+                            if all_safe:
+                                return
+                if sl40:
+                    sl40 -= 1
+                    if not sl40:
+                        if rm40:
+                            rm40 = 0
+                            mmn_40()
+                            if all_safe:
+                                return
+                if sl42:
+                    sl42 -= 1
+                    if not sl42:
+                        if rm42:
+                            rm42 = 0
+                            mmn_42()
+                            if all_safe:
+                                return
+                if sl48:
+                    sl48 -= 1
+                    if not sl48:
+                        if rm48:
+                            rm48 = 0
+                            mmn_48()
+                            if all_safe:
+                                return
+                if sl49:
+                    sl49 -= 1
+                    if not sl49:
+                        if rm49:
+                            rm49 = 0
+                            mmn_49()
+                            if all_safe:
+                                return
+                if sl50:
+                    sl50 -= 1
+                    if not sl50:
+                        if rm50:
+                            rm50 = 0
+                            mmn_50()
+                            if all_safe:
+                                return
+    def ms_42():
+        global ms_42
+        global st42
+        global un42
+        global sf42
+        global ra5
+        global ia5
+        global sl33
+        global sl34
+        global sl35
+        global sl41
+        global sl43
+        global sl49
+        global sl50
+        global sl51
+        global rm33
+        global rm34
+        global rm35
+        global rm41
+        global rm43
+        global rm49
+        global rm50
+        global rm51
+        def ms_42():
+            return
         st42 = 0
+        un42 = 0
         sf42 = 1
         ra5, ia5 = ra5
-    if un43:
-        un43 = 0
+        if w42:
+            if not all_safe:
+                if sl33:
+                    sl33 -= 1
+                    if not sl33:
+                        if rm33:
+                            rm33 = 0
+                            mmn_33()
+                            if all_safe:
+                                return
+                if sl34:
+                    sl34 -= 1
+                    if not sl34:
+                        if rm34:
+                            rm34 = 0
+                            mmn_34()
+                            if all_safe:
+                                return
+                if sl35:
+                    sl35 -= 1
+                    if not sl35:
+                        if rm35:
+                            rm35 = 0
+                            mmn_35()
+                            if all_safe:
+                                return
+                if sl41:
+                    sl41 -= 1
+                    if not sl41:
+                        if rm41:
+                            rm41 = 0
+                            mmn_41()
+                            if all_safe:
+                                return
+                if sl43:
+                    sl43 -= 1
+                    if not sl43:
+                        if rm43:
+                            rm43 = 0
+                            mmn_43()
+                            if all_safe:
+                                return
+                if sl49:
+                    sl49 -= 1
+                    if not sl49:
+                        if rm49:
+                            rm49 = 0
+                            mmn_49()
+                            if all_safe:
+                                return
+                if sl50:
+                    sl50 -= 1
+                    if not sl50:
+                        if rm50:
+                            rm50 = 0
+                            mmn_50()
+                            if all_safe:
+                                return
+                if sl51:
+                    sl51 -= 1
+                    if not sl51:
+                        if rm51:
+                            rm51 = 0
+                            mmn_51()
+                            if all_safe:
+                                return
+    def ms_43():
+        global ms_43
+        global st43
+        global un43
+        global sf43
+        global ra5
+        global ia5
+        global sl34
+        global sl35
+        global sl36
+        global sl42
+        global sl44
+        global sl50
+        global sl51
+        global sl52
+        global rm34
+        global rm35
+        global rm36
+        global rm42
+        global rm44
+        global rm50
+        global rm51
+        global rm52
+        def ms_43():
+            return
         st43 = 0
+        un43 = 0
         sf43 = 1
         ra5, ia5 = ra5
-    if un44:
-        un44 = 0
+        if w43:
+            if not all_safe:
+                if sl34:
+                    sl34 -= 1
+                    if not sl34:
+                        if rm34:
+                            rm34 = 0
+                            mmn_34()
+                            if all_safe:
+                                return
+                if sl35:
+                    sl35 -= 1
+                    if not sl35:
+                        if rm35:
+                            rm35 = 0
+                            mmn_35()
+                            if all_safe:
+                                return
+                if sl36:
+                    sl36 -= 1
+                    if not sl36:
+                        if rm36:
+                            rm36 = 0
+                            mmn_36()
+                            if all_safe:
+                                return
+                if sl42:
+                    sl42 -= 1
+                    if not sl42:
+                        if rm42:
+                            rm42 = 0
+                            mmn_42()
+                            if all_safe:
+                                return
+                if sl44:
+                    sl44 -= 1
+                    if not sl44:
+                        if rm44:
+                            rm44 = 0
+                            mmn_44()
+                            if all_safe:
+                                return
+                if sl50:
+                    sl50 -= 1
+                    if not sl50:
+                        if rm50:
+                            rm50 = 0
+                            mmn_50()
+                            if all_safe:
+                                return
+                if sl51:
+                    sl51 -= 1
+                    if not sl51:
+                        if rm51:
+                            rm51 = 0
+                            mmn_51()
+                            if all_safe:
+                                return
+                if sl52:
+                    sl52 -= 1
+                    if not sl52:
+                        if rm52:
+                            rm52 = 0
+                            mmn_52()
+                            if all_safe:
+                                return
+    def ms_44():
+        global ms_44
+        global st44
+        global un44
+        global sf44
+        global ra5
+        global ia5
+        global sl35
+        global sl36
+        global sl37
+        global sl43
+        global sl45
+        global sl51
+        global sl52
+        global sl53
+        global rm35
+        global rm36
+        global rm37
+        global rm43
+        global rm45
+        global rm51
+        global rm52
+        global rm53
+        def ms_44():
+            return
         st44 = 0
+        un44 = 0
         sf44 = 1
         ra5, ia5 = ra5
-    if un45:
-        un45 = 0
+        if w44:
+            if not all_safe:
+                if sl35:
+                    sl35 -= 1
+                    if not sl35:
+                        if rm35:
+                            rm35 = 0
+                            mmn_35()
+                            if all_safe:
+                                return
+                if sl36:
+                    sl36 -= 1
+                    if not sl36:
+                        if rm36:
+                            rm36 = 0
+                            mmn_36()
+                            if all_safe:
+                                return
+                if sl37:
+                    sl37 -= 1
+                    if not sl37:
+                        if rm37:
+                            rm37 = 0
+                            mmn_37()
+                            if all_safe:
+                                return
+                if sl43:
+                    sl43 -= 1
+                    if not sl43:
+                        if rm43:
+                            rm43 = 0
+                            mmn_43()
+                            if all_safe:
+                                return
+                if sl45:
+                    sl45 -= 1
+                    if not sl45:
+                        if rm45:
+                            rm45 = 0
+                            mmn_45()
+                            if all_safe:
+                                return
+                if sl51:
+                    sl51 -= 1
+                    if not sl51:
+                        if rm51:
+                            rm51 = 0
+                            mmn_51()
+                            if all_safe:
+                                return
+                if sl52:
+                    sl52 -= 1
+                    if not sl52:
+                        if rm52:
+                            rm52 = 0
+                            mmn_52()
+                            if all_safe:
+                                return
+                if sl53:
+                    sl53 -= 1
+                    if not sl53:
+                        if rm53:
+                            rm53 = 0
+                            mmn_53()
+                            if all_safe:
+                                return
+    def ms_45():
+        global ms_45
+        global st45
+        global un45
+        global sf45
+        global ra5
+        global ia5
+        global sl36
+        global sl37
+        global sl38
+        global sl44
+        global sl46
+        global sl52
+        global sl53
+        global sl54
+        global rm36
+        global rm37
+        global rm38
+        global rm44
+        global rm46
+        global rm52
+        global rm53
+        global rm54
+        def ms_45():
+            return
         st45 = 0
+        un45 = 0
         sf45 = 1
         ra5, ia5 = ra5
-    if un46:
-        un46 = 0
+        if w45:
+            if not all_safe:
+                if sl36:
+                    sl36 -= 1
+                    if not sl36:
+                        if rm36:
+                            rm36 = 0
+                            mmn_36()
+                            if all_safe:
+                                return
+                if sl37:
+                    sl37 -= 1
+                    if not sl37:
+                        if rm37:
+                            rm37 = 0
+                            mmn_37()
+                            if all_safe:
+                                return
+                if sl38:
+                    sl38 -= 1
+                    if not sl38:
+                        if rm38:
+                            rm38 = 0
+                            mmn_38()
+                            if all_safe:
+                                return
+                if sl44:
+                    sl44 -= 1
+                    if not sl44:
+                        if rm44:
+                            rm44 = 0
+                            mmn_44()
+                            if all_safe:
+                                return
+                if sl46:
+                    sl46 -= 1
+                    if not sl46:
+                        if rm46:
+                            rm46 = 0
+                            mmn_46()
+                            if all_safe:
+                                return
+                if sl52:
+                    sl52 -= 1
+                    if not sl52:
+                        if rm52:
+                            rm52 = 0
+                            mmn_52()
+                            if all_safe:
+                                return
+                if sl53:
+                    sl53 -= 1
+                    if not sl53:
+                        if rm53:
+                            rm53 = 0
+                            mmn_53()
+                            if all_safe:
+                                return
+                if sl54:
+                    sl54 -= 1
+                    if not sl54:
+                        if rm54:
+                            rm54 = 0
+                            mmn_54()
+                            if all_safe:
+                                return
+    def ms_46():
+        global ms_46
+        global st46
+        global un46
+        global sf46
+        global ra5
+        global ia5
+        global sl37
+        global sl38
+        global sl39
+        global sl45
+        global sl47
+        global sl53
+        global sl54
+        global sl55
+        global rm37
+        global rm38
+        global rm39
+        global rm45
+        global rm47
+        global rm53
+        global rm54
+        global rm55
+        def ms_46():
+            return
         st46 = 0
+        un46 = 0
         sf46 = 1
         ra5, ia5 = ra5
-    if un47:
-        un47 = 0
+        if w46:
+            if not all_safe:
+                if sl37:
+                    sl37 -= 1
+                    if not sl37:
+                        if rm37:
+                            rm37 = 0
+                            mmn_37()
+                            if all_safe:
+                                return
+                if sl38:
+                    sl38 -= 1
+                    if not sl38:
+                        if rm38:
+                            rm38 = 0
+                            mmn_38()
+                            if all_safe:
+                                return
+                if sl39:
+                    sl39 -= 1
+                    if not sl39:
+                        if rm39:
+                            rm39 = 0
+                            mmn_39()
+                            if all_safe:
+                                return
+                if sl45:
+                    sl45 -= 1
+                    if not sl45:
+                        if rm45:
+                            rm45 = 0
+                            mmn_45()
+                            if all_safe:
+                                return
+                if sl47:
+                    sl47 -= 1
+                    if not sl47:
+                        if rm47:
+                            rm47 = 0
+                            mmn_47()
+                            if all_safe:
+                                return
+                if sl53:
+                    sl53 -= 1
+                    if not sl53:
+                        if rm53:
+                            rm53 = 0
+                            mmn_53()
+                            if all_safe:
+                                return
+                if sl54:
+                    sl54 -= 1
+                    if not sl54:
+                        if rm54:
+                            rm54 = 0
+                            mmn_54()
+                            if all_safe:
+                                return
+                if sl55:
+                    sl55 -= 1
+                    if not sl55:
+                        if rm55:
+                            rm55 = 0
+                            mmn_55()
+                            if all_safe:
+                                return
+    def ms_47():
+        global ms_47
+        global st47
+        global un47
+        global sf47
+        global ra5
+        global ia5
+        global sl38
+        global sl39
+        global sl46
+        global sl54
+        global sl55
+        global rm38
+        global rm39
+        global rm46
+        global rm54
+        global rm55
+        def ms_47():
+            return
         st47 = 0
+        un47 = 0
         sf47 = 1
         ra5, ia5 = ra5
-    if un48:
-        un48 = 0
+        if w47:
+            if not all_safe:
+                if sl38:
+                    sl38 -= 1
+                    if not sl38:
+                        if rm38:
+                            rm38 = 0
+                            mmn_38()
+                            if all_safe:
+                                return
+                if sl39:
+                    sl39 -= 1
+                    if not sl39:
+                        if rm39:
+                            rm39 = 0
+                            mmn_39()
+                            if all_safe:
+                                return
+                if sl46:
+                    sl46 -= 1
+                    if not sl46:
+                        if rm46:
+                            rm46 = 0
+                            mmn_46()
+                            if all_safe:
+                                return
+                if sl54:
+                    sl54 -= 1
+                    if not sl54:
+                        if rm54:
+                            rm54 = 0
+                            mmn_54()
+                            if all_safe:
+                                return
+                if sl55:
+                    sl55 -= 1
+                    if not sl55:
+                        if rm55:
+                            rm55 = 0
+                            mmn_55()
+                            if all_safe:
+                                return
+    def ms_48():
+        global ms_48
+        global st48
+        global un48
+        global sf48
+        global ra6
+        global ia6
+        global sl40
+        global sl41
+        global sl49
+        global sl56
+        global sl57
+        global rm40
+        global rm41
+        global rm49
+        global rm56
+        global rm57
+        def ms_48():
+            return
         st48 = 0
+        un48 = 0
         sf48 = 1
         ra6, ia6 = ra6
-    if un49:
-        un49 = 0
+        if w48:
+            if not all_safe:
+                if sl40:
+                    sl40 -= 1
+                    if not sl40:
+                        if rm40:
+                            rm40 = 0
+                            mmn_40()
+                            if all_safe:
+                                return
+                if sl41:
+                    sl41 -= 1
+                    if not sl41:
+                        if rm41:
+                            rm41 = 0
+                            mmn_41()
+                            if all_safe:
+                                return
+                if sl49:
+                    sl49 -= 1
+                    if not sl49:
+                        if rm49:
+                            rm49 = 0
+                            mmn_49()
+                            if all_safe:
+                                return
+                if sl56:
+                    sl56 -= 1
+                    if not sl56:
+                        if rm56:
+                            rm56 = 0
+                            mmn_56()
+                            if all_safe:
+                                return
+                if sl57:
+                    sl57 -= 1
+                    if not sl57:
+                        if rm57:
+                            rm57 = 0
+                            mmn_57()
+                            if all_safe:
+                                return
+    def ms_49():
+        global ms_49
+        global st49
+        global un49
+        global sf49
+        global ra6
+        global ia6
+        global sl40
+        global sl41
+        global sl42
+        global sl48
+        global sl50
+        global sl56
+        global sl57
+        global sl58
+        global rm40
+        global rm41
+        global rm42
+        global rm48
+        global rm50
+        global rm56
+        global rm57
+        global rm58
+        def ms_49():
+            return
         st49 = 0
+        un49 = 0
         sf49 = 1
         ra6, ia6 = ra6
-    if un50:
-        un50 = 0
+        if w49:
+            if not all_safe:
+                if sl40:
+                    sl40 -= 1
+                    if not sl40:
+                        if rm40:
+                            rm40 = 0
+                            mmn_40()
+                            if all_safe:
+                                return
+                if sl41:
+                    sl41 -= 1
+                    if not sl41:
+                        if rm41:
+                            rm41 = 0
+                            mmn_41()
+                            if all_safe:
+                                return
+                if sl42:
+                    sl42 -= 1
+                    if not sl42:
+                        if rm42:
+                            rm42 = 0
+                            mmn_42()
+                            if all_safe:
+                                return
+                if sl48:
+                    sl48 -= 1
+                    if not sl48:
+                        if rm48:
+                            rm48 = 0
+                            mmn_48()
+                            if all_safe:
+                                return
+                if sl50:
+                    sl50 -= 1
+                    if not sl50:
+                        if rm50:
+                            rm50 = 0
+                            mmn_50()
+                            if all_safe:
+                                return
+                if sl56:
+                    sl56 -= 1
+                    if not sl56:
+                        if rm56:
+                            rm56 = 0
+                            mmn_56()
+                            if all_safe:
+                                return
+                if sl57:
+                    sl57 -= 1
+                    if not sl57:
+                        if rm57:
+                            rm57 = 0
+                            mmn_57()
+                            if all_safe:
+                                return
+                if sl58:
+                    sl58 -= 1
+                    if not sl58:
+                        if rm58:
+                            rm58 = 0
+                            mmn_58()
+                            if all_safe:
+                                return
+    def ms_50():
+        global ms_50
+        global st50
+        global un50
+        global sf50
+        global ra6
+        global ia6
+        global sl41
+        global sl42
+        global sl43
+        global sl49
+        global sl51
+        global sl57
+        global sl58
+        global sl59
+        global rm41
+        global rm42
+        global rm43
+        global rm49
+        global rm51
+        global rm57
+        global rm58
+        global rm59
+        def ms_50():
+            return
         st50 = 0
+        un50 = 0
         sf50 = 1
         ra6, ia6 = ra6
-    if un51:
-        un51 = 0
+        if w50:
+            if not all_safe:
+                if sl41:
+                    sl41 -= 1
+                    if not sl41:
+                        if rm41:
+                            rm41 = 0
+                            mmn_41()
+                            if all_safe:
+                                return
+                if sl42:
+                    sl42 -= 1
+                    if not sl42:
+                        if rm42:
+                            rm42 = 0
+                            mmn_42()
+                            if all_safe:
+                                return
+                if sl43:
+                    sl43 -= 1
+                    if not sl43:
+                        if rm43:
+                            rm43 = 0
+                            mmn_43()
+                            if all_safe:
+                                return
+                if sl49:
+                    sl49 -= 1
+                    if not sl49:
+                        if rm49:
+                            rm49 = 0
+                            mmn_49()
+                            if all_safe:
+                                return
+                if sl51:
+                    sl51 -= 1
+                    if not sl51:
+                        if rm51:
+                            rm51 = 0
+                            mmn_51()
+                            if all_safe:
+                                return
+                if sl57:
+                    sl57 -= 1
+                    if not sl57:
+                        if rm57:
+                            rm57 = 0
+                            mmn_57()
+                            if all_safe:
+                                return
+                if sl58:
+                    sl58 -= 1
+                    if not sl58:
+                        if rm58:
+                            rm58 = 0
+                            mmn_58()
+                            if all_safe:
+                                return
+                if sl59:
+                    sl59 -= 1
+                    if not sl59:
+                        if rm59:
+                            rm59 = 0
+                            mmn_59()
+                            if all_safe:
+                                return
+    def ms_51():
+        global ms_51
+        global st51
+        global un51
+        global sf51
+        global ra6
+        global ia6
+        global sl42
+        global sl43
+        global sl44
+        global sl50
+        global sl52
+        global sl58
+        global sl59
+        global sl60
+        global rm42
+        global rm43
+        global rm44
+        global rm50
+        global rm52
+        global rm58
+        global rm59
+        global rm60
+        def ms_51():
+            return
         st51 = 0
+        un51 = 0
         sf51 = 1
         ra6, ia6 = ra6
-    if un52:
-        un52 = 0
+        if w51:
+            if not all_safe:
+                if sl42:
+                    sl42 -= 1
+                    if not sl42:
+                        if rm42:
+                            rm42 = 0
+                            mmn_42()
+                            if all_safe:
+                                return
+                if sl43:
+                    sl43 -= 1
+                    if not sl43:
+                        if rm43:
+                            rm43 = 0
+                            mmn_43()
+                            if all_safe:
+                                return
+                if sl44:
+                    sl44 -= 1
+                    if not sl44:
+                        if rm44:
+                            rm44 = 0
+                            mmn_44()
+                            if all_safe:
+                                return
+                if sl50:
+                    sl50 -= 1
+                    if not sl50:
+                        if rm50:
+                            rm50 = 0
+                            mmn_50()
+                            if all_safe:
+                                return
+                if sl52:
+                    sl52 -= 1
+                    if not sl52:
+                        if rm52:
+                            rm52 = 0
+                            mmn_52()
+                            if all_safe:
+                                return
+                if sl58:
+                    sl58 -= 1
+                    if not sl58:
+                        if rm58:
+                            rm58 = 0
+                            mmn_58()
+                            if all_safe:
+                                return
+                if sl59:
+                    sl59 -= 1
+                    if not sl59:
+                        if rm59:
+                            rm59 = 0
+                            mmn_59()
+                            if all_safe:
+                                return
+                if sl60:
+                    sl60 -= 1
+                    if not sl60:
+                        if rm60:
+                            rm60 = 0
+                            mmn_60()
+                            if all_safe:
+                                return
+    def ms_52():
+        global ms_52
+        global st52
+        global un52
+        global sf52
+        global ra6
+        global ia6
+        global sl43
+        global sl44
+        global sl45
+        global sl51
+        global sl53
+        global sl59
+        global sl60
+        global sl61
+        global rm43
+        global rm44
+        global rm45
+        global rm51
+        global rm53
+        global rm59
+        global rm60
+        global rm61
+        def ms_52():
+            return
         st52 = 0
+        un52 = 0
         sf52 = 1
         ra6, ia6 = ra6
-    if un53:
-        un53 = 0
+        if w52:
+            if not all_safe:
+                if sl43:
+                    sl43 -= 1
+                    if not sl43:
+                        if rm43:
+                            rm43 = 0
+                            mmn_43()
+                            if all_safe:
+                                return
+                if sl44:
+                    sl44 -= 1
+                    if not sl44:
+                        if rm44:
+                            rm44 = 0
+                            mmn_44()
+                            if all_safe:
+                                return
+                if sl45:
+                    sl45 -= 1
+                    if not sl45:
+                        if rm45:
+                            rm45 = 0
+                            mmn_45()
+                            if all_safe:
+                                return
+                if sl51:
+                    sl51 -= 1
+                    if not sl51:
+                        if rm51:
+                            rm51 = 0
+                            mmn_51()
+                            if all_safe:
+                                return
+                if sl53:
+                    sl53 -= 1
+                    if not sl53:
+                        if rm53:
+                            rm53 = 0
+                            mmn_53()
+                            if all_safe:
+                                return
+                if sl59:
+                    sl59 -= 1
+                    if not sl59:
+                        if rm59:
+                            rm59 = 0
+                            mmn_59()
+                            if all_safe:
+                                return
+                if sl60:
+                    sl60 -= 1
+                    if not sl60:
+                        if rm60:
+                            rm60 = 0
+                            mmn_60()
+                            if all_safe:
+                                return
+                if sl61:
+                    sl61 -= 1
+                    if not sl61:
+                        if rm61:
+                            rm61 = 0
+                            mmn_61()
+                            if all_safe:
+                                return
+    def ms_53():
+        global ms_53
+        global st53
+        global un53
+        global sf53
+        global ra6
+        global ia6
+        global sl44
+        global sl45
+        global sl46
+        global sl52
+        global sl54
+        global sl60
+        global sl61
+        global sl62
+        global rm44
+        global rm45
+        global rm46
+        global rm52
+        global rm54
+        global rm60
+        global rm61
+        global rm62
+        def ms_53():
+            return
         st53 = 0
+        un53 = 0
         sf53 = 1
         ra6, ia6 = ra6
-    if un54:
-        un54 = 0
+        if w53:
+            if not all_safe:
+                if sl44:
+                    sl44 -= 1
+                    if not sl44:
+                        if rm44:
+                            rm44 = 0
+                            mmn_44()
+                            if all_safe:
+                                return
+                if sl45:
+                    sl45 -= 1
+                    if not sl45:
+                        if rm45:
+                            rm45 = 0
+                            mmn_45()
+                            if all_safe:
+                                return
+                if sl46:
+                    sl46 -= 1
+                    if not sl46:
+                        if rm46:
+                            rm46 = 0
+                            mmn_46()
+                            if all_safe:
+                                return
+                if sl52:
+                    sl52 -= 1
+                    if not sl52:
+                        if rm52:
+                            rm52 = 0
+                            mmn_52()
+                            if all_safe:
+                                return
+                if sl54:
+                    sl54 -= 1
+                    if not sl54:
+                        if rm54:
+                            rm54 = 0
+                            mmn_54()
+                            if all_safe:
+                                return
+                if sl60:
+                    sl60 -= 1
+                    if not sl60:
+                        if rm60:
+                            rm60 = 0
+                            mmn_60()
+                            if all_safe:
+                                return
+                if sl61:
+                    sl61 -= 1
+                    if not sl61:
+                        if rm61:
+                            rm61 = 0
+                            mmn_61()
+                            if all_safe:
+                                return
+                if sl62:
+                    sl62 -= 1
+                    if not sl62:
+                        if rm62:
+                            rm62 = 0
+                            mmn_62()
+                            if all_safe:
+                                return
+    def ms_54():
+        global ms_54
+        global st54
+        global un54
+        global sf54
+        global ra6
+        global ia6
+        global sl45
+        global sl46
+        global sl47
+        global sl53
+        global sl55
+        global sl61
+        global sl62
+        global sl63
+        global rm45
+        global rm46
+        global rm47
+        global rm53
+        global rm55
+        global rm61
+        global rm62
+        global rm63
+        def ms_54():
+            return
         st54 = 0
+        un54 = 0
         sf54 = 1
         ra6, ia6 = ra6
-    if un55:
-        un55 = 0
+        if w54:
+            if not all_safe:
+                if sl45:
+                    sl45 -= 1
+                    if not sl45:
+                        if rm45:
+                            rm45 = 0
+                            mmn_45()
+                            if all_safe:
+                                return
+                if sl46:
+                    sl46 -= 1
+                    if not sl46:
+                        if rm46:
+                            rm46 = 0
+                            mmn_46()
+                            if all_safe:
+                                return
+                if sl47:
+                    sl47 -= 1
+                    if not sl47:
+                        if rm47:
+                            rm47 = 0
+                            mmn_47()
+                            if all_safe:
+                                return
+                if sl53:
+                    sl53 -= 1
+                    if not sl53:
+                        if rm53:
+                            rm53 = 0
+                            mmn_53()
+                            if all_safe:
+                                return
+                if sl55:
+                    sl55 -= 1
+                    if not sl55:
+                        if rm55:
+                            rm55 = 0
+                            mmn_55()
+                            if all_safe:
+                                return
+                if sl61:
+                    sl61 -= 1
+                    if not sl61:
+                        if rm61:
+                            rm61 = 0
+                            mmn_61()
+                            if all_safe:
+                                return
+                if sl62:
+                    sl62 -= 1
+                    if not sl62:
+                        if rm62:
+                            rm62 = 0
+                            mmn_62()
+                            if all_safe:
+                                return
+                if sl63:
+                    sl63 -= 1
+                    if not sl63:
+                        if rm63:
+                            rm63 = 0
+                            mmn_63()
+                            if all_safe:
+                                return
+    def ms_55():
+        global ms_55
+        global st55
+        global un55
+        global sf55
+        global ra6
+        global ia6
+        global sl46
+        global sl47
+        global sl54
+        global sl62
+        global sl63
+        global rm46
+        global rm47
+        global rm54
+        global rm62
+        global rm63
+        def ms_55():
+            return
         st55 = 0
+        un55 = 0
         sf55 = 1
         ra6, ia6 = ra6
-    if un56:
-        un56 = 0
+        if w55:
+            if not all_safe:
+                if sl46:
+                    sl46 -= 1
+                    if not sl46:
+                        if rm46:
+                            rm46 = 0
+                            mmn_46()
+                            if all_safe:
+                                return
+                if sl47:
+                    sl47 -= 1
+                    if not sl47:
+                        if rm47:
+                            rm47 = 0
+                            mmn_47()
+                            if all_safe:
+                                return
+                if sl54:
+                    sl54 -= 1
+                    if not sl54:
+                        if rm54:
+                            rm54 = 0
+                            mmn_54()
+                            if all_safe:
+                                return
+                if sl62:
+                    sl62 -= 1
+                    if not sl62:
+                        if rm62:
+                            rm62 = 0
+                            mmn_62()
+                            if all_safe:
+                                return
+                if sl63:
+                    sl63 -= 1
+                    if not sl63:
+                        if rm63:
+                            rm63 = 0
+                            mmn_63()
+                            if all_safe:
+                                return
+    def ms_56():
+        global ms_56
+        global st56
+        global un56
+        global sf56
+        global ra7
+        global ia7
+        global sl48
+        global sl49
+        global sl57
+        global rm48
+        global rm49
+        global rm57
+        def ms_56():
+            return
         st56 = 0
+        un56 = 0
         sf56 = 1
         ra7, ia7 = ra7
-    if un57:
-        un57 = 0
+        if w56:
+            if not all_safe:
+                if sl48:
+                    sl48 -= 1
+                    if not sl48:
+                        if rm48:
+                            rm48 = 0
+                            mmn_48()
+                            if all_safe:
+                                return
+                if sl49:
+                    sl49 -= 1
+                    if not sl49:
+                        if rm49:
+                            rm49 = 0
+                            mmn_49()
+                            if all_safe:
+                                return
+                if sl57:
+                    sl57 -= 1
+                    if not sl57:
+                        if rm57:
+                            rm57 = 0
+                            mmn_57()
+                            if all_safe:
+                                return
+    def ms_57():
+        global ms_57
+        global st57
+        global un57
+        global sf57
+        global ra7
+        global ia7
+        global sl48
+        global sl49
+        global sl50
+        global sl56
+        global sl58
+        global rm48
+        global rm49
+        global rm50
+        global rm56
+        global rm58
+        def ms_57():
+            return
         st57 = 0
+        un57 = 0
         sf57 = 1
         ra7, ia7 = ra7
-    if un58:
-        un58 = 0
+        if w57:
+            if not all_safe:
+                if sl48:
+                    sl48 -= 1
+                    if not sl48:
+                        if rm48:
+                            rm48 = 0
+                            mmn_48()
+                            if all_safe:
+                                return
+                if sl49:
+                    sl49 -= 1
+                    if not sl49:
+                        if rm49:
+                            rm49 = 0
+                            mmn_49()
+                            if all_safe:
+                                return
+                if sl50:
+                    sl50 -= 1
+                    if not sl50:
+                        if rm50:
+                            rm50 = 0
+                            mmn_50()
+                            if all_safe:
+                                return
+                if sl56:
+                    sl56 -= 1
+                    if not sl56:
+                        if rm56:
+                            rm56 = 0
+                            mmn_56()
+                            if all_safe:
+                                return
+                if sl58:
+                    sl58 -= 1
+                    if not sl58:
+                        if rm58:
+                            rm58 = 0
+                            mmn_58()
+                            if all_safe:
+                                return
+    def ms_58():
+        global ms_58
+        global st58
+        global un58
+        global sf58
+        global ra7
+        global ia7
+        global sl49
+        global sl50
+        global sl51
+        global sl57
+        global sl59
+        global rm49
+        global rm50
+        global rm51
+        global rm57
+        global rm59
+        def ms_58():
+            return
         st58 = 0
+        un58 = 0
         sf58 = 1
         ra7, ia7 = ra7
-    if un59:
-        un59 = 0
+        if w58:
+            if not all_safe:
+                if sl49:
+                    sl49 -= 1
+                    if not sl49:
+                        if rm49:
+                            rm49 = 0
+                            mmn_49()
+                            if all_safe:
+                                return
+                if sl50:
+                    sl50 -= 1
+                    if not sl50:
+                        if rm50:
+                            rm50 = 0
+                            mmn_50()
+                            if all_safe:
+                                return
+                if sl51:
+                    sl51 -= 1
+                    if not sl51:
+                        if rm51:
+                            rm51 = 0
+                            mmn_51()
+                            if all_safe:
+                                return
+                if sl57:
+                    sl57 -= 1
+                    if not sl57:
+                        if rm57:
+                            rm57 = 0
+                            mmn_57()
+                            if all_safe:
+                                return
+                if sl59:
+                    sl59 -= 1
+                    if not sl59:
+                        if rm59:
+                            rm59 = 0
+                            mmn_59()
+                            if all_safe:
+                                return
+    def ms_59():
+        global ms_59
+        global st59
+        global un59
+        global sf59
+        global ra7
+        global ia7
+        global sl50
+        global sl51
+        global sl52
+        global sl58
+        global sl60
+        global rm50
+        global rm51
+        global rm52
+        global rm58
+        global rm60
+        def ms_59():
+            return
         st59 = 0
+        un59 = 0
         sf59 = 1
         ra7, ia7 = ra7
-    if un60:
-        un60 = 0
+        if w59:
+            if not all_safe:
+                if sl50:
+                    sl50 -= 1
+                    if not sl50:
+                        if rm50:
+                            rm50 = 0
+                            mmn_50()
+                            if all_safe:
+                                return
+                if sl51:
+                    sl51 -= 1
+                    if not sl51:
+                        if rm51:
+                            rm51 = 0
+                            mmn_51()
+                            if all_safe:
+                                return
+                if sl52:
+                    sl52 -= 1
+                    if not sl52:
+                        if rm52:
+                            rm52 = 0
+                            mmn_52()
+                            if all_safe:
+                                return
+                if sl58:
+                    sl58 -= 1
+                    if not sl58:
+                        if rm58:
+                            rm58 = 0
+                            mmn_58()
+                            if all_safe:
+                                return
+                if sl60:
+                    sl60 -= 1
+                    if not sl60:
+                        if rm60:
+                            rm60 = 0
+                            mmn_60()
+                            if all_safe:
+                                return
+    def ms_60():
+        global ms_60
+        global st60
+        global un60
+        global sf60
+        global ra7
+        global ia7
+        global sl51
+        global sl52
+        global sl53
+        global sl59
+        global sl61
+        global rm51
+        global rm52
+        global rm53
+        global rm59
+        global rm61
+        def ms_60():
+            return
         st60 = 0
+        un60 = 0
         sf60 = 1
         ra7, ia7 = ra7
-    if un61:
-        un61 = 0
+        if w60:
+            if not all_safe:
+                if sl51:
+                    sl51 -= 1
+                    if not sl51:
+                        if rm51:
+                            rm51 = 0
+                            mmn_51()
+                            if all_safe:
+                                return
+                if sl52:
+                    sl52 -= 1
+                    if not sl52:
+                        if rm52:
+                            rm52 = 0
+                            mmn_52()
+                            if all_safe:
+                                return
+                if sl53:
+                    sl53 -= 1
+                    if not sl53:
+                        if rm53:
+                            rm53 = 0
+                            mmn_53()
+                            if all_safe:
+                                return
+                if sl59:
+                    sl59 -= 1
+                    if not sl59:
+                        if rm59:
+                            rm59 = 0
+                            mmn_59()
+                            if all_safe:
+                                return
+                if sl61:
+                    sl61 -= 1
+                    if not sl61:
+                        if rm61:
+                            rm61 = 0
+                            mmn_61()
+                            if all_safe:
+                                return
+    def ms_61():
+        global ms_61
+        global st61
+        global un61
+        global sf61
+        global ra7
+        global ia7
+        global sl52
+        global sl53
+        global sl54
+        global sl60
+        global sl62
+        global rm52
+        global rm53
+        global rm54
+        global rm60
+        global rm62
+        def ms_61():
+            return
         st61 = 0
+        un61 = 0
         sf61 = 1
         ra7, ia7 = ra7
-    if un62:
-        un62 = 0
+        if w61:
+            if not all_safe:
+                if sl52:
+                    sl52 -= 1
+                    if not sl52:
+                        if rm52:
+                            rm52 = 0
+                            mmn_52()
+                            if all_safe:
+                                return
+                if sl53:
+                    sl53 -= 1
+                    if not sl53:
+                        if rm53:
+                            rm53 = 0
+                            mmn_53()
+                            if all_safe:
+                                return
+                if sl54:
+                    sl54 -= 1
+                    if not sl54:
+                        if rm54:
+                            rm54 = 0
+                            mmn_54()
+                            if all_safe:
+                                return
+                if sl60:
+                    sl60 -= 1
+                    if not sl60:
+                        if rm60:
+                            rm60 = 0
+                            mmn_60()
+                            if all_safe:
+                                return
+                if sl62:
+                    sl62 -= 1
+                    if not sl62:
+                        if rm62:
+                            rm62 = 0
+                            mmn_62()
+                            if all_safe:
+                                return
+    def ms_62():
+        global ms_62
+        global st62
+        global un62
+        global sf62
+        global ra7
+        global ia7
+        global sl53
+        global sl54
+        global sl55
+        global sl61
+        global sl63
+        global rm53
+        global rm54
+        global rm55
+        global rm61
+        global rm63
+        def ms_62():
+            return
         st62 = 0
+        un62 = 0
         sf62 = 1
         ra7, ia7 = ra7
-    if un63:
-        un63 = 0
+        if w62:
+            if not all_safe:
+                if sl53:
+                    sl53 -= 1
+                    if not sl53:
+                        if rm53:
+                            rm53 = 0
+                            mmn_53()
+                            if all_safe:
+                                return
+                if sl54:
+                    sl54 -= 1
+                    if not sl54:
+                        if rm54:
+                            rm54 = 0
+                            mmn_54()
+                            if all_safe:
+                                return
+                if sl55:
+                    sl55 -= 1
+                    if not sl55:
+                        if rm55:
+                            rm55 = 0
+                            mmn_55()
+                            if all_safe:
+                                return
+                if sl61:
+                    sl61 -= 1
+                    if not sl61:
+                        if rm61:
+                            rm61 = 0
+                            mmn_61()
+                            if all_safe:
+                                return
+                if sl63:
+                    sl63 -= 1
+                    if not sl63:
+                        if rm63:
+                            rm63 = 0
+                            mmn_63()
+                            if all_safe:
+                                return
+    def ms_63():
+        global ms_63
+        global st63
+        global un63
+        global sf63
+        global ra7
+        global ia7
+        global sl54
+        global sl55
+        global sl62
+        global rm54
+        global rm55
+        global rm62
+        def ms_63():
+            return
         st63 = 0
+        un63 = 0
         sf63 = 1
         ra7, ia7 = ra7
+        if w63:
+            if not all_safe:
+                if sl54:
+                    sl54 -= 1
+                    if not sl54:
+                        if rm54:
+                            rm54 = 0
+                            mmn_54()
+                            if all_safe:
+                                return
+                if sl55:
+                    sl55 -= 1
+                    if not sl55:
+                        if rm55:
+                            rm55 = 0
+                            mmn_55()
+                            if all_safe:
+                                return
+                if sl62:
+                    sl62 -= 1
+                    if not sl62:
+                        if rm62:
+                            rm62 = 0
+                            mmn_62()
+                            if all_safe:
+                                return
+    MS_FNS = (ms_0, ms_1, ms_2, ms_3, ms_4, ms_5, ms_6, ms_7, ms_8, ms_9, ms_10, ms_11, ms_12, ms_13, ms_14, ms_15, ms_16, ms_17, ms_18, ms_19, ms_20, ms_21, ms_22, ms_23, ms_24, ms_25, ms_26, ms_27, ms_28, ms_29, ms_30, ms_31, ms_32, ms_33, ms_34, ms_35, ms_36, ms_37, ms_38, ms_39, ms_40, ms_41, ms_42, ms_43, ms_44, ms_45, ms_46, ms_47, ms_48, ms_49, ms_50, ms_51, ms_52, ms_53, ms_54, ms_55, ms_56, ms_57, ms_58, ms_59, ms_60, ms_61, ms_62, ms_63)
+
+def mark_all_unk_safe():
+    ms_0()
+    ms_1()
+    ms_2()
+    ms_3()
+    ms_4()
+    ms_5()
+    ms_6()
+    ms_7()
+    ms_8()
+    ms_9()
+    ms_10()
+    ms_11()
+    ms_12()
+    ms_13()
+    ms_14()
+    ms_15()
+    ms_16()
+    ms_17()
+    ms_18()
+    ms_19()
+    ms_20()
+    ms_21()
+    ms_22()
+    ms_23()
+    ms_24()
+    ms_25()
+    ms_26()
+    ms_27()
+    ms_28()
+    ms_29()
+    ms_30()
+    ms_31()
+    ms_32()
+    ms_33()
+    ms_34()
+    ms_35()
+    ms_36()
+    ms_37()
+    ms_38()
+    ms_39()
+    ms_40()
+    ms_41()
+    ms_42()
+    ms_43()
+    ms_44()
+    ms_45()
+    ms_46()
+    ms_47()
+    ms_48()
+    ms_49()
+    ms_50()
+    ms_51()
+    ms_52()
+    ms_53()
+    ms_54()
+    ms_55()
+    ms_56()
+    ms_57()
+    ms_58()
+    ms_59()
+    ms_60()
+    ms_61()
+    ms_62()
+    ms_63()
 
 def snap_unk_ex(ex_a):
     unks = []
@@ -3156,111 +7964,110 @@ def pick_best_safe(dxr, dyr):
     best_d = 9
     if ia0 != is0:
         sy = dyr[0]
-        if sy <= best_s:
-            if sf0:
-                s = dxr[0] + sy
-                if not ex0:
-                    s += 10
-                if s <= best_s:
-                    d = av1 + av8
-                    if s < best_s:
-                        best_s = s
-                        best_d = d
-                        best_c = 0
-                    elif d < best_d:
-                        best_d = d
-                        best_c = 0
-            if sf7:
-                s = dxr[7] + sy
-                if not ex7:
-                    s += 10
-                if s <= best_s:
-                    d = av15 + av6
-                    if s < best_s:
-                        best_s = s
-                        best_d = d
-                        best_c = 7
-                    elif d < best_d:
-                        best_d = d
-                        best_c = 7
-            if sf1:
-                s = dxr[1] + sy
-                if not ex1:
-                    s += 10
-                if s <= best_s:
-                    d = av0 + av2 + av9
-                    if s < best_s:
-                        best_s = s
-                        best_d = d
-                        best_c = 1
-                    elif d < best_d:
-                        best_d = d
-                        best_c = 1
-            if sf6:
-                s = dxr[6] + sy
-                if not ex6:
-                    s += 10
-                if s <= best_s:
-                    d = av7 + av14 + av5
-                    if s < best_s:
-                        best_s = s
-                        best_d = d
-                        best_c = 6
-                    elif d < best_d:
-                        best_d = d
-                        best_c = 6
-            if sf2:
-                s = dxr[2] + sy
-                if not ex2:
-                    s += 10
-                if s <= best_s:
-                    d = av1 + av3 + av10
-                    if s < best_s:
-                        best_s = s
-                        best_d = d
-                        best_c = 2
-                    elif d < best_d:
-                        best_d = d
-                        best_c = 2
-            if sf5:
-                s = dxr[5] + sy
-                if not ex5:
-                    s += 10
-                if s <= best_s:
-                    d = av6 + av13 + av4
-                    if s < best_s:
-                        best_s = s
-                        best_d = d
-                        best_c = 5
-                    elif d < best_d:
-                        best_d = d
-                        best_c = 5
-            if sf3:
-                s = dxr[3] + sy
-                if not ex3:
-                    s += 10
-                if s <= best_s:
-                    d = av2 + av4 + av11
-                    if s < best_s:
-                        best_s = s
-                        best_d = d
-                        best_c = 3
-                    elif d < best_d:
-                        best_d = d
-                        best_c = 3
-            if sf4:
-                s = dxr[4] + sy
-                if not ex4:
-                    s += 10
-                if s <= best_s:
-                    d = av5 + av3 + av12
-                    if s < best_s:
-                        best_s = s
-                        best_d = d
-                        best_c = 4
-                    elif d < best_d:
-                        best_d = d
-                        best_c = 4
+        if sf0:
+            s = dxr[0] + sy
+            if not ex0:
+                s += 10
+            if s <= best_s:
+                d = av1 + av8
+                if s < best_s:
+                    best_s = s
+                    best_d = d
+                    best_c = 0
+                elif d < best_d:
+                    best_d = d
+                    best_c = 0
+        if sf7:
+            s = dxr[7] + sy
+            if not ex7:
+                s += 10
+            if s <= best_s:
+                d = av15 + av6
+                if s < best_s:
+                    best_s = s
+                    best_d = d
+                    best_c = 7
+                elif d < best_d:
+                    best_d = d
+                    best_c = 7
+        if sf1:
+            s = dxr[1] + sy
+            if not ex1:
+                s += 10
+            if s <= best_s:
+                d = av0 + av2 + av9
+                if s < best_s:
+                    best_s = s
+                    best_d = d
+                    best_c = 1
+                elif d < best_d:
+                    best_d = d
+                    best_c = 1
+        if sf6:
+            s = dxr[6] + sy
+            if not ex6:
+                s += 10
+            if s <= best_s:
+                d = av7 + av14 + av5
+                if s < best_s:
+                    best_s = s
+                    best_d = d
+                    best_c = 6
+                elif d < best_d:
+                    best_d = d
+                    best_c = 6
+        if sf2:
+            s = dxr[2] + sy
+            if not ex2:
+                s += 10
+            if s <= best_s:
+                d = av1 + av3 + av10
+                if s < best_s:
+                    best_s = s
+                    best_d = d
+                    best_c = 2
+                elif d < best_d:
+                    best_d = d
+                    best_c = 2
+        if sf5:
+            s = dxr[5] + sy
+            if not ex5:
+                s += 10
+            if s <= best_s:
+                d = av6 + av13 + av4
+                if s < best_s:
+                    best_s = s
+                    best_d = d
+                    best_c = 5
+                elif d < best_d:
+                    best_d = d
+                    best_c = 5
+        if sf3:
+            s = dxr[3] + sy
+            if not ex3:
+                s += 10
+            if s <= best_s:
+                d = av2 + av4 + av11
+                if s < best_s:
+                    best_s = s
+                    best_d = d
+                    best_c = 3
+                elif d < best_d:
+                    best_d = d
+                    best_c = 3
+        if sf4:
+            s = dxr[4] + sy
+            if not ex4:
+                s += 10
+            if s <= best_s:
+                d = av5 + av3 + av12
+                if s < best_s:
+                    best_s = s
+                    best_d = d
+                    best_c = 4
+                elif d < best_d:
+                    best_d = d
+                    best_c = 4
     if ia7 != is7:
         sy = dyr[7]
         if sy <= best_s:
@@ -4028,12 +8835,16 @@ def apply_sd(mc, sc):
     ub = GU_FNS[sc]()
     for c in ua:
         if c not in ub:
-            MM_FNS[c]()
-    if all_safe:
-        return
+            if ST_FNS[c]() > 0:
+                MM_FNS[c]()
+                if all_safe:
+                    return
     for c in ub:
         if c not in ua:
-            MS_FNS[c]()
+            if ST_FNS[c]() > 0:
+                MS_FNS[c]()
+                if all_safe:
+                    return
 
 def recover_open(i, num):
     nbs = NEAR_TAB[i]
@@ -4042,7 +8853,6 @@ def recover_open(i, num):
             EX_FNS[nb]()
             if ST_FNS[nb]() > 0:
                 MS_FNS[nb]()
-        drain_pend()
         return
     rx = i % 8
     if rx:
@@ -4067,12 +8877,12 @@ def recover_open(i, num):
             for nb in nbs:
                 if ST_FNS[nb]() > 0:
                     MS_FNS[nb]()
-            drain_pend()
         elif r == u:
             for nb in nbs:
                 if ST_FNS[nb]() > 0:
                     MM_FNS[nb]()
-            drain_pend()
+                    if all_safe:
+                        return
         else:
             CLUE_FNS[i](r, u - r)
             active.append(i)
@@ -7235,4202 +12045,3309 @@ def get_st_62():
 def get_st_63():
     return st63
 
+def get_av_0():
+    return av0
+def get_av_1():
+    return av1
+def get_av_2():
+    return av2
+def get_av_3():
+    return av3
+def get_av_4():
+    return av4
+def get_av_5():
+    return av5
+def get_av_6():
+    return av6
+def get_av_7():
+    return av7
+def get_av_8():
+    return av8
+def get_av_9():
+    return av9
+def get_av_10():
+    return av10
+def get_av_11():
+    return av11
+def get_av_12():
+    return av12
+def get_av_13():
+    return av13
+def get_av_14():
+    return av14
+def get_av_15():
+    return av15
+def get_av_16():
+    return av16
+def get_av_17():
+    return av17
+def get_av_18():
+    return av18
+def get_av_19():
+    return av19
+def get_av_20():
+    return av20
+def get_av_21():
+    return av21
+def get_av_22():
+    return av22
+def get_av_23():
+    return av23
+def get_av_24():
+    return av24
+def get_av_25():
+    return av25
+def get_av_26():
+    return av26
+def get_av_27():
+    return av27
+def get_av_28():
+    return av28
+def get_av_29():
+    return av29
+def get_av_30():
+    return av30
+def get_av_31():
+    return av31
+def get_av_32():
+    return av32
+def get_av_33():
+    return av33
+def get_av_34():
+    return av34
+def get_av_35():
+    return av35
+def get_av_36():
+    return av36
+def get_av_37():
+    return av37
+def get_av_38():
+    return av38
+def get_av_39():
+    return av39
+def get_av_40():
+    return av40
+def get_av_41():
+    return av41
+def get_av_42():
+    return av42
+def get_av_43():
+    return av43
+def get_av_44():
+    return av44
+def get_av_45():
+    return av45
+def get_av_46():
+    return av46
+def get_av_47():
+    return av47
+def get_av_48():
+    return av48
+def get_av_49():
+    return av49
+def get_av_50():
+    return av50
+def get_av_51():
+    return av51
+def get_av_52():
+    return av52
+def get_av_53():
+    return av53
+def get_av_54():
+    return av54
+def get_av_55():
+    return av55
+def get_av_56():
+    return av56
+def get_av_57():
+    return av57
+def get_av_58():
+    return av58
+def get_av_59():
+    return av59
+def get_av_60():
+    return av60
+def get_av_61():
+    return av61
+def get_av_62():
+    return av62
+def get_av_63():
+    return av63
+
 def sub_0():
     if not rm0:
         return -1
-    if not sl0:
-        return -1
     if rm0 == 1 or sl0 == 1:
         if rm1:
-            if sl1:
-                if un8:
-                    if un9:
-                        if sd(0, 1, 2, rm0, sl0, rm1, sl1):
-                            return 1
+            if un8:
+                if un9:
+                    if sd(0, 1, 2, rm0, sl0, rm1, sl1):
+                        return 1
         if rm2:
-            if sl2:
-                if un1:
-                    if un9:
-                        if sd(0, 2, 2, rm0, sl0, rm2, sl2):
-                            return 1
+            if un1:
+                if un9:
+                    if sd(0, 2, 2, rm0, sl0, rm2, sl2):
+                        return 1
         if rm8:
-            if sl8:
-                if un1:
-                    if un9:
-                        if sd(0, 8, 2, rm0, sl0, rm8, sl8):
-                            return 1
+            if un1:
+                if un9:
+                    if sd(0, 8, 2, rm0, sl0, rm8, sl8):
+                        return 1
         if rm9:
-            if sl9:
-                if un1:
-                    if un8:
-                        if sd(0, 9, 2, rm0, sl0, rm9, sl9):
-                            return 1
+            if un1:
+                if un8:
+                    if sd(0, 9, 2, rm0, sl0, rm9, sl9):
+                        return 1
         if rm10:
-            if sl10:
-                if un1:
-                    if un9:
-                        if sd(0, 10, 2, rm0, sl0, rm10, sl10):
-                            return 1
+            if un1:
+                if un9:
+                    if sd(0, 10, 2, rm0, sl0, rm10, sl10):
+                        return 1
         if rm16:
-            if sl16:
-                if un8:
-                    if un9:
-                        if sd(0, 16, 2, rm0, sl0, rm16, sl16):
-                            return 1
+            if un8:
+                if un9:
+                    if sd(0, 16, 2, rm0, sl0, rm16, sl16):
+                        return 1
         if rm17:
-            if sl17:
-                if un8:
-                    if un9:
-                        if sd(0, 17, 2, rm0, sl0, rm17, sl17):
-                            return 1
+            if un8:
+                if un9:
+                    if sd(0, 17, 2, rm0, sl0, rm17, sl17):
+                        return 1
     return 0
 def sub_1():
     if not rm1:
         return -1
-    if not sl1:
-        return -1
     if rm9:
-        if sl9:
-            sh = un0 + un2 + un8 + un10
-            if sh >= 2:
-                if sd(1, 9, sh, rm1, sl1, rm9, sl9):
-                    return 1
+        sh = un0 + un2 + un8 + un10
+        if sh >= 2:
+            if sd(1, 9, sh, rm1, sl1, rm9, sl9):
+                return 1
     if rm17:
-        if sl17:
-            sh = un8 + un9 + un10
-            if sh >= 2:
-                if sd(1, 17, sh, rm1, sl1, rm17, sl17):
-                    return 1
+        sh = un8 + un9 + un10
+        if sh >= 2:
+            if sd(1, 17, sh, rm1, sl1, rm17, sl17):
+                return 1
     if rm1 == 1 or sl1 == 1:
         if rm2:
-            if sl2:
-                if un9:
-                    if un10:
-                        if sd(1, 2, 2, rm1, sl1, rm2, sl2):
-                            return 1
+            if un9:
+                if un10:
+                    if sd(1, 2, 2, rm1, sl1, rm2, sl2):
+                        return 1
         if rm3:
-            if sl3:
-                if un2:
-                    if un10:
-                        if sd(1, 3, 2, rm1, sl1, rm3, sl3):
-                            return 1
+            if un2:
+                if un10:
+                    if sd(1, 3, 2, rm1, sl1, rm3, sl3):
+                        return 1
         if rm8:
-            if sl8:
-                if un0:
-                    if un9:
-                        if sd(1, 8, 2, rm1, sl1, rm8, sl8):
-                            return 1
-        if rm10:
-            if sl10:
-                if un2:
-                    if un9:
-                        if sd(1, 10, 2, rm1, sl1, rm10, sl10):
-                            return 1
-        if rm11:
-            if sl11:
-                if un2:
-                    if un10:
-                        if sd(1, 11, 2, rm1, sl1, rm11, sl11):
-                            return 1
-        if rm16:
-            if sl16:
-                if un8:
-                    if un9:
-                        if sd(1, 16, 2, rm1, sl1, rm16, sl16):
-                            return 1
-        if rm18:
-            if sl18:
+            if un0:
                 if un9:
-                    if un10:
-                        if sd(1, 18, 2, rm1, sl1, rm18, sl18):
-                            return 1
+                    if sd(1, 8, 2, rm1, sl1, rm8, sl8):
+                        return 1
+        if rm10:
+            if un2:
+                if un9:
+                    if sd(1, 10, 2, rm1, sl1, rm10, sl10):
+                        return 1
+        if rm11:
+            if un2:
+                if un10:
+                    if sd(1, 11, 2, rm1, sl1, rm11, sl11):
+                        return 1
+        if rm16:
+            if un8:
+                if un9:
+                    if sd(1, 16, 2, rm1, sl1, rm16, sl16):
+                        return 1
+        if rm18:
+            if un9:
+                if un10:
+                    if sd(1, 18, 2, rm1, sl1, rm18, sl18):
+                        return 1
     return 0
 def sub_2():
     if not rm2:
         return -1
-    if not sl2:
-        return -1
     if rm10:
-        if sl10:
-            sh = un1 + un3 + un9 + un11
-            if sh >= 2:
-                if sd(2, 10, sh, rm2, sl2, rm10, sl10):
-                    return 1
+        sh = un1 + un3 + un9 + un11
+        if sh >= 2:
+            if sd(2, 10, sh, rm2, sl2, rm10, sl10):
+                return 1
     if rm18:
-        if sl18:
-            sh = un9 + un10 + un11
-            if sh >= 2:
-                if sd(2, 18, sh, rm2, sl2, rm18, sl18):
-                    return 1
+        sh = un9 + un10 + un11
+        if sh >= 2:
+            if sd(2, 18, sh, rm2, sl2, rm18, sl18):
+                return 1
     if rm2 == 1 or sl2 == 1:
         if rm3:
-            if sl3:
-                if un10:
-                    if un11:
-                        if sd(2, 3, 2, rm2, sl2, rm3, sl3):
-                            return 1
+            if un10:
+                if un11:
+                    if sd(2, 3, 2, rm2, sl2, rm3, sl3):
+                        return 1
         if rm4:
-            if sl4:
-                if un3:
-                    if un11:
-                        if sd(2, 4, 2, rm2, sl2, rm4, sl4):
-                            return 1
+            if un3:
+                if un11:
+                    if sd(2, 4, 2, rm2, sl2, rm4, sl4):
+                        return 1
         if rm8:
-            if sl8:
-                if un1:
-                    if un9:
-                        if sd(2, 8, 2, rm2, sl2, rm8, sl8):
-                            return 1
-        if rm9:
-            if sl9:
-                if un1:
-                    if un10:
-                        if sd(2, 9, 2, rm2, sl2, rm9, sl9):
-                            return 1
-        if rm11:
-            if sl11:
-                if un3:
-                    if un10:
-                        if sd(2, 11, 2, rm2, sl2, rm11, sl11):
-                            return 1
-        if rm12:
-            if sl12:
-                if un3:
-                    if un11:
-                        if sd(2, 12, 2, rm2, sl2, rm12, sl12):
-                            return 1
-        if rm17:
-            if sl17:
+            if un1:
                 if un9:
-                    if un10:
-                        if sd(2, 17, 2, rm2, sl2, rm17, sl17):
-                            return 1
-        if rm19:
-            if sl19:
+                    if sd(2, 8, 2, rm2, sl2, rm8, sl8):
+                        return 1
+        if rm9:
+            if un1:
                 if un10:
-                    if un11:
-                        if sd(2, 19, 2, rm2, sl2, rm19, sl19):
-                            return 1
+                    if sd(2, 9, 2, rm2, sl2, rm9, sl9):
+                        return 1
+        if rm11:
+            if un3:
+                if un10:
+                    if sd(2, 11, 2, rm2, sl2, rm11, sl11):
+                        return 1
+        if rm12:
+            if un3:
+                if un11:
+                    if sd(2, 12, 2, rm2, sl2, rm12, sl12):
+                        return 1
+        if rm17:
+            if un9:
+                if un10:
+                    if sd(2, 17, 2, rm2, sl2, rm17, sl17):
+                        return 1
+        if rm19:
+            if un10:
+                if un11:
+                    if sd(2, 19, 2, rm2, sl2, rm19, sl19):
+                        return 1
     return 0
 def sub_3():
     if not rm3:
         return -1
-    if not sl3:
-        return -1
     if rm11:
-        if sl11:
-            sh = un2 + un4 + un10 + un12
-            if sh >= 2:
-                if sd(3, 11, sh, rm3, sl3, rm11, sl11):
-                    return 1
+        sh = un2 + un4 + un10 + un12
+        if sh >= 2:
+            if sd(3, 11, sh, rm3, sl3, rm11, sl11):
+                return 1
     if rm19:
-        if sl19:
-            sh = un10 + un11 + un12
-            if sh >= 2:
-                if sd(3, 19, sh, rm3, sl3, rm19, sl19):
-                    return 1
+        sh = un10 + un11 + un12
+        if sh >= 2:
+            if sd(3, 19, sh, rm3, sl3, rm19, sl19):
+                return 1
     if rm3 == 1 or sl3 == 1:
         if rm4:
-            if sl4:
-                if un11:
-                    if un12:
-                        if sd(3, 4, 2, rm3, sl3, rm4, sl4):
-                            return 1
+            if un11:
+                if un12:
+                    if sd(3, 4, 2, rm3, sl3, rm4, sl4):
+                        return 1
         if rm5:
-            if sl5:
-                if un4:
-                    if un12:
-                        if sd(3, 5, 2, rm3, sl3, rm5, sl5):
-                            return 1
+            if un4:
+                if un12:
+                    if sd(3, 5, 2, rm3, sl3, rm5, sl5):
+                        return 1
         if rm9:
-            if sl9:
-                if un2:
-                    if un10:
-                        if sd(3, 9, 2, rm3, sl3, rm9, sl9):
-                            return 1
-        if rm10:
-            if sl10:
-                if un2:
-                    if un11:
-                        if sd(3, 10, 2, rm3, sl3, rm10, sl10):
-                            return 1
-        if rm12:
-            if sl12:
-                if un4:
-                    if un11:
-                        if sd(3, 12, 2, rm3, sl3, rm12, sl12):
-                            return 1
-        if rm13:
-            if sl13:
-                if un4:
-                    if un12:
-                        if sd(3, 13, 2, rm3, sl3, rm13, sl13):
-                            return 1
-        if rm18:
-            if sl18:
+            if un2:
                 if un10:
-                    if un11:
-                        if sd(3, 18, 2, rm3, sl3, rm18, sl18):
-                            return 1
-        if rm20:
-            if sl20:
+                    if sd(3, 9, 2, rm3, sl3, rm9, sl9):
+                        return 1
+        if rm10:
+            if un2:
                 if un11:
-                    if un12:
-                        if sd(3, 20, 2, rm3, sl3, rm20, sl20):
-                            return 1
+                    if sd(3, 10, 2, rm3, sl3, rm10, sl10):
+                        return 1
+        if rm12:
+            if un4:
+                if un11:
+                    if sd(3, 12, 2, rm3, sl3, rm12, sl12):
+                        return 1
+        if rm13:
+            if un4:
+                if un12:
+                    if sd(3, 13, 2, rm3, sl3, rm13, sl13):
+                        return 1
+        if rm18:
+            if un10:
+                if un11:
+                    if sd(3, 18, 2, rm3, sl3, rm18, sl18):
+                        return 1
+        if rm20:
+            if un11:
+                if un12:
+                    if sd(3, 20, 2, rm3, sl3, rm20, sl20):
+                        return 1
     return 0
 def sub_4():
     if not rm4:
         return -1
-    if not sl4:
-        return -1
     if rm12:
-        if sl12:
-            sh = un3 + un5 + un11 + un13
-            if sh >= 2:
-                if sd(4, 12, sh, rm4, sl4, rm12, sl12):
-                    return 1
+        sh = un3 + un5 + un11 + un13
+        if sh >= 2:
+            if sd(4, 12, sh, rm4, sl4, rm12, sl12):
+                return 1
     if rm20:
-        if sl20:
-            sh = un11 + un12 + un13
-            if sh >= 2:
-                if sd(4, 20, sh, rm4, sl4, rm20, sl20):
-                    return 1
+        sh = un11 + un12 + un13
+        if sh >= 2:
+            if sd(4, 20, sh, rm4, sl4, rm20, sl20):
+                return 1
     if rm4 == 1 or sl4 == 1:
         if rm5:
-            if sl5:
-                if un12:
-                    if un13:
-                        if sd(4, 5, 2, rm4, sl4, rm5, sl5):
-                            return 1
+            if un12:
+                if un13:
+                    if sd(4, 5, 2, rm4, sl4, rm5, sl5):
+                        return 1
         if rm6:
-            if sl6:
-                if un5:
-                    if un13:
-                        if sd(4, 6, 2, rm4, sl4, rm6, sl6):
-                            return 1
+            if un5:
+                if un13:
+                    if sd(4, 6, 2, rm4, sl4, rm6, sl6):
+                        return 1
         if rm10:
-            if sl10:
-                if un3:
-                    if un11:
-                        if sd(4, 10, 2, rm4, sl4, rm10, sl10):
-                            return 1
-        if rm11:
-            if sl11:
-                if un3:
-                    if un12:
-                        if sd(4, 11, 2, rm4, sl4, rm11, sl11):
-                            return 1
-        if rm13:
-            if sl13:
-                if un5:
-                    if un12:
-                        if sd(4, 13, 2, rm4, sl4, rm13, sl13):
-                            return 1
-        if rm14:
-            if sl14:
-                if un5:
-                    if un13:
-                        if sd(4, 14, 2, rm4, sl4, rm14, sl14):
-                            return 1
-        if rm19:
-            if sl19:
+            if un3:
                 if un11:
-                    if un12:
-                        if sd(4, 19, 2, rm4, sl4, rm19, sl19):
-                            return 1
-        if rm21:
-            if sl21:
+                    if sd(4, 10, 2, rm4, sl4, rm10, sl10):
+                        return 1
+        if rm11:
+            if un3:
                 if un12:
-                    if un13:
-                        if sd(4, 21, 2, rm4, sl4, rm21, sl21):
-                            return 1
+                    if sd(4, 11, 2, rm4, sl4, rm11, sl11):
+                        return 1
+        if rm13:
+            if un5:
+                if un12:
+                    if sd(4, 13, 2, rm4, sl4, rm13, sl13):
+                        return 1
+        if rm14:
+            if un5:
+                if un13:
+                    if sd(4, 14, 2, rm4, sl4, rm14, sl14):
+                        return 1
+        if rm19:
+            if un11:
+                if un12:
+                    if sd(4, 19, 2, rm4, sl4, rm19, sl19):
+                        return 1
+        if rm21:
+            if un12:
+                if un13:
+                    if sd(4, 21, 2, rm4, sl4, rm21, sl21):
+                        return 1
     return 0
 def sub_5():
     if not rm5:
         return -1
-    if not sl5:
-        return -1
     if rm13:
-        if sl13:
-            sh = un4 + un6 + un12 + un14
-            if sh >= 2:
-                if sd(5, 13, sh, rm5, sl5, rm13, sl13):
-                    return 1
+        sh = un4 + un6 + un12 + un14
+        if sh >= 2:
+            if sd(5, 13, sh, rm5, sl5, rm13, sl13):
+                return 1
     if rm21:
-        if sl21:
-            sh = un12 + un13 + un14
-            if sh >= 2:
-                if sd(5, 21, sh, rm5, sl5, rm21, sl21):
-                    return 1
+        sh = un12 + un13 + un14
+        if sh >= 2:
+            if sd(5, 21, sh, rm5, sl5, rm21, sl21):
+                return 1
     if rm5 == 1 or sl5 == 1:
         if rm6:
-            if sl6:
-                if un13:
-                    if un14:
-                        if sd(5, 6, 2, rm5, sl5, rm6, sl6):
-                            return 1
+            if un13:
+                if un14:
+                    if sd(5, 6, 2, rm5, sl5, rm6, sl6):
+                        return 1
         if rm7:
-            if sl7:
-                if un6:
-                    if un14:
-                        if sd(5, 7, 2, rm5, sl5, rm7, sl7):
-                            return 1
+            if un6:
+                if un14:
+                    if sd(5, 7, 2, rm5, sl5, rm7, sl7):
+                        return 1
         if rm11:
-            if sl11:
-                if un4:
-                    if un12:
-                        if sd(5, 11, 2, rm5, sl5, rm11, sl11):
-                            return 1
-        if rm12:
-            if sl12:
-                if un4:
-                    if un13:
-                        if sd(5, 12, 2, rm5, sl5, rm12, sl12):
-                            return 1
-        if rm14:
-            if sl14:
-                if un6:
-                    if un13:
-                        if sd(5, 14, 2, rm5, sl5, rm14, sl14):
-                            return 1
-        if rm15:
-            if sl15:
-                if un6:
-                    if un14:
-                        if sd(5, 15, 2, rm5, sl5, rm15, sl15):
-                            return 1
-        if rm20:
-            if sl20:
+            if un4:
                 if un12:
-                    if un13:
-                        if sd(5, 20, 2, rm5, sl5, rm20, sl20):
-                            return 1
-        if rm22:
-            if sl22:
+                    if sd(5, 11, 2, rm5, sl5, rm11, sl11):
+                        return 1
+        if rm12:
+            if un4:
                 if un13:
-                    if un14:
-                        if sd(5, 22, 2, rm5, sl5, rm22, sl22):
-                            return 1
+                    if sd(5, 12, 2, rm5, sl5, rm12, sl12):
+                        return 1
+        if rm14:
+            if un6:
+                if un13:
+                    if sd(5, 14, 2, rm5, sl5, rm14, sl14):
+                        return 1
+        if rm15:
+            if un6:
+                if un14:
+                    if sd(5, 15, 2, rm5, sl5, rm15, sl15):
+                        return 1
+        if rm20:
+            if un12:
+                if un13:
+                    if sd(5, 20, 2, rm5, sl5, rm20, sl20):
+                        return 1
+        if rm22:
+            if un13:
+                if un14:
+                    if sd(5, 22, 2, rm5, sl5, rm22, sl22):
+                        return 1
     return 0
 def sub_6():
     if not rm6:
         return -1
-    if not sl6:
-        return -1
     if rm14:
-        if sl14:
-            sh = un5 + un7 + un13 + un15
-            if sh >= 2:
-                if sd(6, 14, sh, rm6, sl6, rm14, sl14):
-                    return 1
+        sh = un5 + un7 + un13 + un15
+        if sh >= 2:
+            if sd(6, 14, sh, rm6, sl6, rm14, sl14):
+                return 1
     if rm22:
-        if sl22:
-            sh = un13 + un14 + un15
-            if sh >= 2:
-                if sd(6, 22, sh, rm6, sl6, rm22, sl22):
-                    return 1
+        sh = un13 + un14 + un15
+        if sh >= 2:
+            if sd(6, 22, sh, rm6, sl6, rm22, sl22):
+                return 1
     if rm6 == 1 or sl6 == 1:
         if rm7:
-            if sl7:
-                if un14:
-                    if un15:
-                        if sd(6, 7, 2, rm6, sl6, rm7, sl7):
-                            return 1
+            if un14:
+                if un15:
+                    if sd(6, 7, 2, rm6, sl6, rm7, sl7):
+                        return 1
         if rm12:
-            if sl12:
-                if un5:
-                    if un13:
-                        if sd(6, 12, 2, rm6, sl6, rm12, sl12):
-                            return 1
-        if rm13:
-            if sl13:
-                if un5:
-                    if un14:
-                        if sd(6, 13, 2, rm6, sl6, rm13, sl13):
-                            return 1
-        if rm15:
-            if sl15:
-                if un7:
-                    if un14:
-                        if sd(6, 15, 2, rm6, sl6, rm15, sl15):
-                            return 1
-        if rm21:
-            if sl21:
+            if un5:
                 if un13:
-                    if un14:
-                        if sd(6, 21, 2, rm6, sl6, rm21, sl21):
-                            return 1
-        if rm23:
-            if sl23:
+                    if sd(6, 12, 2, rm6, sl6, rm12, sl12):
+                        return 1
+        if rm13:
+            if un5:
                 if un14:
-                    if un15:
-                        if sd(6, 23, 2, rm6, sl6, rm23, sl23):
-                            return 1
+                    if sd(6, 13, 2, rm6, sl6, rm13, sl13):
+                        return 1
+        if rm15:
+            if un7:
+                if un14:
+                    if sd(6, 15, 2, rm6, sl6, rm15, sl15):
+                        return 1
+        if rm21:
+            if un13:
+                if un14:
+                    if sd(6, 21, 2, rm6, sl6, rm21, sl21):
+                        return 1
+        if rm23:
+            if un14:
+                if un15:
+                    if sd(6, 23, 2, rm6, sl6, rm23, sl23):
+                        return 1
     return 0
 def sub_7():
     if not rm7:
         return -1
-    if not sl7:
-        return -1
     if rm7 == 1 or sl7 == 1:
         if rm13:
-            if sl13:
-                if un6:
-                    if un14:
-                        if sd(7, 13, 2, rm7, sl7, rm13, sl13):
-                            return 1
+            if un6:
+                if un14:
+                    if sd(7, 13, 2, rm7, sl7, rm13, sl13):
+                        return 1
         if rm14:
-            if sl14:
-                if un6:
-                    if un15:
-                        if sd(7, 14, 2, rm7, sl7, rm14, sl14):
-                            return 1
+            if un6:
+                if un15:
+                    if sd(7, 14, 2, rm7, sl7, rm14, sl14):
+                        return 1
         if rm15:
-            if sl15:
-                if un6:
-                    if un14:
-                        if sd(7, 15, 2, rm7, sl7, rm15, sl15):
-                            return 1
+            if un6:
+                if un14:
+                    if sd(7, 15, 2, rm7, sl7, rm15, sl15):
+                        return 1
         if rm22:
-            if sl22:
-                if un14:
-                    if un15:
-                        if sd(7, 22, 2, rm7, sl7, rm22, sl22):
-                            return 1
+            if un14:
+                if un15:
+                    if sd(7, 22, 2, rm7, sl7, rm22, sl22):
+                        return 1
         if rm23:
-            if sl23:
-                if un14:
-                    if un15:
-                        if sd(7, 23, 2, rm7, sl7, rm23, sl23):
-                            return 1
+            if un14:
+                if un15:
+                    if sd(7, 23, 2, rm7, sl7, rm23, sl23):
+                        return 1
     return 0
 def sub_8():
     if not rm8:
         return -1
-    if not sl8:
-        return -1
     if rm9:
-        if sl9:
-            sh = un0 + un1 + un16 + un17
-            if sh >= 2:
-                if sd(8, 9, sh, rm8, sl8, rm9, sl9):
-                    return 1
+        sh = un0 + un1 + un16 + un17
+        if sh >= 2:
+            if sd(8, 9, sh, rm8, sl8, rm9, sl9):
+                return 1
     if rm10:
-        if sl10:
-            sh = un1 + un9 + un17
-            if sh >= 2:
-                if sd(8, 10, sh, rm8, sl8, rm10, sl10):
-                    return 1
+        sh = un1 + un9 + un17
+        if sh >= 2:
+            if sd(8, 10, sh, rm8, sl8, rm10, sl10):
+                return 1
     if rm8 == 1 or sl8 == 1:
         if rm16:
-            if sl16:
-                if un9:
-                    if un17:
-                        if sd(8, 16, 2, rm8, sl8, rm16, sl16):
-                            return 1
+            if un9:
+                if un17:
+                    if sd(8, 16, 2, rm8, sl8, rm16, sl16):
+                        return 1
         if rm17:
-            if sl17:
-                if un9:
-                    if un16:
-                        if sd(8, 17, 2, rm8, sl8, rm17, sl17):
-                            return 1
+            if un9:
+                if un16:
+                    if sd(8, 17, 2, rm8, sl8, rm17, sl17):
+                        return 1
         if rm18:
-            if sl18:
-                if un9:
-                    if un17:
-                        if sd(8, 18, 2, rm8, sl8, rm18, sl18):
-                            return 1
+            if un9:
+                if un17:
+                    if sd(8, 18, 2, rm8, sl8, rm18, sl18):
+                        return 1
         if rm24:
-            if sl24:
-                if un16:
-                    if un17:
-                        if sd(8, 24, 2, rm8, sl8, rm24, sl24):
-                            return 1
+            if un16:
+                if un17:
+                    if sd(8, 24, 2, rm8, sl8, rm24, sl24):
+                        return 1
         if rm25:
-            if sl25:
-                if un16:
-                    if un17:
-                        if sd(8, 25, 2, rm8, sl8, rm25, sl25):
-                            return 1
+            if un16:
+                if un17:
+                    if sd(8, 25, 2, rm8, sl8, rm25, sl25):
+                        return 1
     return 0
 def sub_9():
     if not rm9:
         return -1
-    if not sl9:
-        return -1
     if rm10:
-        if sl10:
-            sh = un1 + un2 + un17 + un18
-            if sh >= 2:
-                if sd(9, 10, sh, rm9, sl9, rm10, sl10):
-                    return 1
+        sh = un1 + un2 + un17 + un18
+        if sh >= 2:
+            if sd(9, 10, sh, rm9, sl9, rm10, sl10):
+                return 1
     if rm11:
-        if sl11:
-            sh = un2 + un10 + un18
-            if sh >= 2:
-                if sd(9, 11, sh, rm9, sl9, rm11, sl11):
-                    return 1
+        sh = un2 + un10 + un18
+        if sh >= 2:
+            if sd(9, 11, sh, rm9, sl9, rm11, sl11):
+                return 1
     if rm17:
-        if sl17:
-            sh = un8 + un10 + un16 + un18
-            if sh >= 2:
-                if sd(9, 17, sh, rm9, sl9, rm17, sl17):
-                    return 1
+        sh = un8 + un10 + un16 + un18
+        if sh >= 2:
+            if sd(9, 17, sh, rm9, sl9, rm17, sl17):
+                return 1
     if rm25:
-        if sl25:
-            sh = un16 + un17 + un18
-            if sh >= 2:
-                if sd(9, 25, sh, rm9, sl9, rm25, sl25):
-                    return 1
+        sh = un16 + un17 + un18
+        if sh >= 2:
+            if sd(9, 25, sh, rm9, sl9, rm25, sl25):
+                return 1
     if rm9 == 1 or sl9 == 1:
         if rm16:
-            if sl16:
-                if un8:
-                    if un17:
-                        if sd(9, 16, 2, rm9, sl9, rm16, sl16):
-                            return 1
-        if rm18:
-            if sl18:
-                if un10:
-                    if un17:
-                        if sd(9, 18, 2, rm9, sl9, rm18, sl18):
-                            return 1
-        if rm19:
-            if sl19:
-                if un10:
-                    if un18:
-                        if sd(9, 19, 2, rm9, sl9, rm19, sl19):
-                            return 1
-        if rm24:
-            if sl24:
-                if un16:
-                    if un17:
-                        if sd(9, 24, 2, rm9, sl9, rm24, sl24):
-                            return 1
-        if rm26:
-            if sl26:
+            if un8:
                 if un17:
-                    if un18:
-                        if sd(9, 26, 2, rm9, sl9, rm26, sl26):
-                            return 1
+                    if sd(9, 16, 2, rm9, sl9, rm16, sl16):
+                        return 1
+        if rm18:
+            if un10:
+                if un17:
+                    if sd(9, 18, 2, rm9, sl9, rm18, sl18):
+                        return 1
+        if rm19:
+            if un10:
+                if un18:
+                    if sd(9, 19, 2, rm9, sl9, rm19, sl19):
+                        return 1
+        if rm24:
+            if un16:
+                if un17:
+                    if sd(9, 24, 2, rm9, sl9, rm24, sl24):
+                        return 1
+        if rm26:
+            if un17:
+                if un18:
+                    if sd(9, 26, 2, rm9, sl9, rm26, sl26):
+                        return 1
     return 0
 def sub_10():
     if not rm10:
         return -1
-    if not sl10:
-        return -1
     if rm11:
-        if sl11:
-            sh = un2 + un3 + un18 + un19
-            if sh >= 2:
-                if sd(10, 11, sh, rm10, sl10, rm11, sl11):
-                    return 1
+        sh = un2 + un3 + un18 + un19
+        if sh >= 2:
+            if sd(10, 11, sh, rm10, sl10, rm11, sl11):
+                return 1
     if rm12:
-        if sl12:
-            sh = un3 + un11 + un19
-            if sh >= 2:
-                if sd(10, 12, sh, rm10, sl10, rm12, sl12):
-                    return 1
+        sh = un3 + un11 + un19
+        if sh >= 2:
+            if sd(10, 12, sh, rm10, sl10, rm12, sl12):
+                return 1
     if rm18:
-        if sl18:
-            sh = un9 + un11 + un17 + un19
-            if sh >= 2:
-                if sd(10, 18, sh, rm10, sl10, rm18, sl18):
-                    return 1
+        sh = un9 + un11 + un17 + un19
+        if sh >= 2:
+            if sd(10, 18, sh, rm10, sl10, rm18, sl18):
+                return 1
     if rm26:
-        if sl26:
-            sh = un17 + un18 + un19
-            if sh >= 2:
-                if sd(10, 26, sh, rm10, sl10, rm26, sl26):
-                    return 1
+        sh = un17 + un18 + un19
+        if sh >= 2:
+            if sd(10, 26, sh, rm10, sl10, rm26, sl26):
+                return 1
     if rm10 == 1 or sl10 == 1:
         if rm16:
-            if sl16:
-                if un9:
-                    if un17:
-                        if sd(10, 16, 2, rm10, sl10, rm16, sl16):
-                            return 1
-        if rm17:
-            if sl17:
-                if un9:
-                    if un18:
-                        if sd(10, 17, 2, rm10, sl10, rm17, sl17):
-                            return 1
-        if rm19:
-            if sl19:
-                if un11:
-                    if un18:
-                        if sd(10, 19, 2, rm10, sl10, rm19, sl19):
-                            return 1
-        if rm20:
-            if sl20:
-                if un11:
-                    if un19:
-                        if sd(10, 20, 2, rm10, sl10, rm20, sl20):
-                            return 1
-        if rm25:
-            if sl25:
+            if un9:
                 if un17:
-                    if un18:
-                        if sd(10, 25, 2, rm10, sl10, rm25, sl25):
-                            return 1
-        if rm27:
-            if sl27:
+                    if sd(10, 16, 2, rm10, sl10, rm16, sl16):
+                        return 1
+        if rm17:
+            if un9:
                 if un18:
-                    if un19:
-                        if sd(10, 27, 2, rm10, sl10, rm27, sl27):
-                            return 1
+                    if sd(10, 17, 2, rm10, sl10, rm17, sl17):
+                        return 1
+        if rm19:
+            if un11:
+                if un18:
+                    if sd(10, 19, 2, rm10, sl10, rm19, sl19):
+                        return 1
+        if rm20:
+            if un11:
+                if un19:
+                    if sd(10, 20, 2, rm10, sl10, rm20, sl20):
+                        return 1
+        if rm25:
+            if un17:
+                if un18:
+                    if sd(10, 25, 2, rm10, sl10, rm25, sl25):
+                        return 1
+        if rm27:
+            if un18:
+                if un19:
+                    if sd(10, 27, 2, rm10, sl10, rm27, sl27):
+                        return 1
     return 0
 def sub_11():
     if not rm11:
         return -1
-    if not sl11:
-        return -1
     if rm12:
-        if sl12:
-            sh = un3 + un4 + un19 + un20
-            if sh >= 2:
-                if sd(11, 12, sh, rm11, sl11, rm12, sl12):
-                    return 1
+        sh = un3 + un4 + un19 + un20
+        if sh >= 2:
+            if sd(11, 12, sh, rm11, sl11, rm12, sl12):
+                return 1
     if rm13:
-        if sl13:
-            sh = un4 + un12 + un20
-            if sh >= 2:
-                if sd(11, 13, sh, rm11, sl11, rm13, sl13):
-                    return 1
+        sh = un4 + un12 + un20
+        if sh >= 2:
+            if sd(11, 13, sh, rm11, sl11, rm13, sl13):
+                return 1
     if rm19:
-        if sl19:
-            sh = un10 + un12 + un18 + un20
-            if sh >= 2:
-                if sd(11, 19, sh, rm11, sl11, rm19, sl19):
-                    return 1
+        sh = un10 + un12 + un18 + un20
+        if sh >= 2:
+            if sd(11, 19, sh, rm11, sl11, rm19, sl19):
+                return 1
     if rm27:
-        if sl27:
-            sh = un18 + un19 + un20
-            if sh >= 2:
-                if sd(11, 27, sh, rm11, sl11, rm27, sl27):
-                    return 1
+        sh = un18 + un19 + un20
+        if sh >= 2:
+            if sd(11, 27, sh, rm11, sl11, rm27, sl27):
+                return 1
     if rm11 == 1 or sl11 == 1:
         if rm17:
-            if sl17:
-                if un10:
-                    if un18:
-                        if sd(11, 17, 2, rm11, sl11, rm17, sl17):
-                            return 1
-        if rm18:
-            if sl18:
-                if un10:
-                    if un19:
-                        if sd(11, 18, 2, rm11, sl11, rm18, sl18):
-                            return 1
-        if rm20:
-            if sl20:
-                if un12:
-                    if un19:
-                        if sd(11, 20, 2, rm11, sl11, rm20, sl20):
-                            return 1
-        if rm21:
-            if sl21:
-                if un12:
-                    if un20:
-                        if sd(11, 21, 2, rm11, sl11, rm21, sl21):
-                            return 1
-        if rm26:
-            if sl26:
+            if un10:
                 if un18:
-                    if un19:
-                        if sd(11, 26, 2, rm11, sl11, rm26, sl26):
-                            return 1
-        if rm28:
-            if sl28:
+                    if sd(11, 17, 2, rm11, sl11, rm17, sl17):
+                        return 1
+        if rm18:
+            if un10:
                 if un19:
-                    if un20:
-                        if sd(11, 28, 2, rm11, sl11, rm28, sl28):
-                            return 1
+                    if sd(11, 18, 2, rm11, sl11, rm18, sl18):
+                        return 1
+        if rm20:
+            if un12:
+                if un19:
+                    if sd(11, 20, 2, rm11, sl11, rm20, sl20):
+                        return 1
+        if rm21:
+            if un12:
+                if un20:
+                    if sd(11, 21, 2, rm11, sl11, rm21, sl21):
+                        return 1
+        if rm26:
+            if un18:
+                if un19:
+                    if sd(11, 26, 2, rm11, sl11, rm26, sl26):
+                        return 1
+        if rm28:
+            if un19:
+                if un20:
+                    if sd(11, 28, 2, rm11, sl11, rm28, sl28):
+                        return 1
     return 0
 def sub_12():
     if not rm12:
         return -1
-    if not sl12:
-        return -1
     if rm13:
-        if sl13:
-            sh = un4 + un5 + un20 + un21
-            if sh >= 2:
-                if sd(12, 13, sh, rm12, sl12, rm13, sl13):
-                    return 1
+        sh = un4 + un5 + un20 + un21
+        if sh >= 2:
+            if sd(12, 13, sh, rm12, sl12, rm13, sl13):
+                return 1
     if rm14:
-        if sl14:
-            sh = un5 + un13 + un21
-            if sh >= 2:
-                if sd(12, 14, sh, rm12, sl12, rm14, sl14):
-                    return 1
+        sh = un5 + un13 + un21
+        if sh >= 2:
+            if sd(12, 14, sh, rm12, sl12, rm14, sl14):
+                return 1
     if rm20:
-        if sl20:
-            sh = un11 + un13 + un19 + un21
-            if sh >= 2:
-                if sd(12, 20, sh, rm12, sl12, rm20, sl20):
-                    return 1
+        sh = un11 + un13 + un19 + un21
+        if sh >= 2:
+            if sd(12, 20, sh, rm12, sl12, rm20, sl20):
+                return 1
     if rm28:
-        if sl28:
-            sh = un19 + un20 + un21
-            if sh >= 2:
-                if sd(12, 28, sh, rm12, sl12, rm28, sl28):
-                    return 1
+        sh = un19 + un20 + un21
+        if sh >= 2:
+            if sd(12, 28, sh, rm12, sl12, rm28, sl28):
+                return 1
     if rm12 == 1 or sl12 == 1:
         if rm18:
-            if sl18:
-                if un11:
-                    if un19:
-                        if sd(12, 18, 2, rm12, sl12, rm18, sl18):
-                            return 1
-        if rm19:
-            if sl19:
-                if un11:
-                    if un20:
-                        if sd(12, 19, 2, rm12, sl12, rm19, sl19):
-                            return 1
-        if rm21:
-            if sl21:
-                if un13:
-                    if un20:
-                        if sd(12, 21, 2, rm12, sl12, rm21, sl21):
-                            return 1
-        if rm22:
-            if sl22:
-                if un13:
-                    if un21:
-                        if sd(12, 22, 2, rm12, sl12, rm22, sl22):
-                            return 1
-        if rm27:
-            if sl27:
+            if un11:
                 if un19:
-                    if un20:
-                        if sd(12, 27, 2, rm12, sl12, rm27, sl27):
-                            return 1
-        if rm29:
-            if sl29:
+                    if sd(12, 18, 2, rm12, sl12, rm18, sl18):
+                        return 1
+        if rm19:
+            if un11:
                 if un20:
-                    if un21:
-                        if sd(12, 29, 2, rm12, sl12, rm29, sl29):
-                            return 1
+                    if sd(12, 19, 2, rm12, sl12, rm19, sl19):
+                        return 1
+        if rm21:
+            if un13:
+                if un20:
+                    if sd(12, 21, 2, rm12, sl12, rm21, sl21):
+                        return 1
+        if rm22:
+            if un13:
+                if un21:
+                    if sd(12, 22, 2, rm12, sl12, rm22, sl22):
+                        return 1
+        if rm27:
+            if un19:
+                if un20:
+                    if sd(12, 27, 2, rm12, sl12, rm27, sl27):
+                        return 1
+        if rm29:
+            if un20:
+                if un21:
+                    if sd(12, 29, 2, rm12, sl12, rm29, sl29):
+                        return 1
     return 0
 def sub_13():
     if not rm13:
         return -1
-    if not sl13:
-        return -1
     if rm14:
-        if sl14:
-            sh = un5 + un6 + un21 + un22
-            if sh >= 2:
-                if sd(13, 14, sh, rm13, sl13, rm14, sl14):
-                    return 1
+        sh = un5 + un6 + un21 + un22
+        if sh >= 2:
+            if sd(13, 14, sh, rm13, sl13, rm14, sl14):
+                return 1
     if rm15:
-        if sl15:
-            sh = un6 + un14 + un22
-            if sh >= 2:
-                if sd(13, 15, sh, rm13, sl13, rm15, sl15):
-                    return 1
+        sh = un6 + un14 + un22
+        if sh >= 2:
+            if sd(13, 15, sh, rm13, sl13, rm15, sl15):
+                return 1
     if rm21:
-        if sl21:
-            sh = un12 + un14 + un20 + un22
-            if sh >= 2:
-                if sd(13, 21, sh, rm13, sl13, rm21, sl21):
-                    return 1
+        sh = un12 + un14 + un20 + un22
+        if sh >= 2:
+            if sd(13, 21, sh, rm13, sl13, rm21, sl21):
+                return 1
     if rm29:
-        if sl29:
-            sh = un20 + un21 + un22
-            if sh >= 2:
-                if sd(13, 29, sh, rm13, sl13, rm29, sl29):
-                    return 1
+        sh = un20 + un21 + un22
+        if sh >= 2:
+            if sd(13, 29, sh, rm13, sl13, rm29, sl29):
+                return 1
     if rm13 == 1 or sl13 == 1:
         if rm19:
-            if sl19:
-                if un12:
-                    if un20:
-                        if sd(13, 19, 2, rm13, sl13, rm19, sl19):
-                            return 1
-        if rm20:
-            if sl20:
-                if un12:
-                    if un21:
-                        if sd(13, 20, 2, rm13, sl13, rm20, sl20):
-                            return 1
-        if rm22:
-            if sl22:
-                if un14:
-                    if un21:
-                        if sd(13, 22, 2, rm13, sl13, rm22, sl22):
-                            return 1
-        if rm23:
-            if sl23:
-                if un14:
-                    if un22:
-                        if sd(13, 23, 2, rm13, sl13, rm23, sl23):
-                            return 1
-        if rm28:
-            if sl28:
+            if un12:
                 if un20:
-                    if un21:
-                        if sd(13, 28, 2, rm13, sl13, rm28, sl28):
-                            return 1
-        if rm30:
-            if sl30:
+                    if sd(13, 19, 2, rm13, sl13, rm19, sl19):
+                        return 1
+        if rm20:
+            if un12:
                 if un21:
-                    if un22:
-                        if sd(13, 30, 2, rm13, sl13, rm30, sl30):
-                            return 1
+                    if sd(13, 20, 2, rm13, sl13, rm20, sl20):
+                        return 1
+        if rm22:
+            if un14:
+                if un21:
+                    if sd(13, 22, 2, rm13, sl13, rm22, sl22):
+                        return 1
+        if rm23:
+            if un14:
+                if un22:
+                    if sd(13, 23, 2, rm13, sl13, rm23, sl23):
+                        return 1
+        if rm28:
+            if un20:
+                if un21:
+                    if sd(13, 28, 2, rm13, sl13, rm28, sl28):
+                        return 1
+        if rm30:
+            if un21:
+                if un22:
+                    if sd(13, 30, 2, rm13, sl13, rm30, sl30):
+                        return 1
     return 0
 def sub_14():
     if not rm14:
         return -1
-    if not sl14:
-        return -1
     if rm15:
-        if sl15:
-            sh = un6 + un7 + un22 + un23
-            if sh >= 2:
-                if sd(14, 15, sh, rm14, sl14, rm15, sl15):
-                    return 1
+        sh = un6 + un7 + un22 + un23
+        if sh >= 2:
+            if sd(14, 15, sh, rm14, sl14, rm15, sl15):
+                return 1
     if rm22:
-        if sl22:
-            sh = un13 + un15 + un21 + un23
-            if sh >= 2:
-                if sd(14, 22, sh, rm14, sl14, rm22, sl22):
-                    return 1
+        sh = un13 + un15 + un21 + un23
+        if sh >= 2:
+            if sd(14, 22, sh, rm14, sl14, rm22, sl22):
+                return 1
     if rm30:
-        if sl30:
-            sh = un21 + un22 + un23
-            if sh >= 2:
-                if sd(14, 30, sh, rm14, sl14, rm30, sl30):
-                    return 1
+        sh = un21 + un22 + un23
+        if sh >= 2:
+            if sd(14, 30, sh, rm14, sl14, rm30, sl30):
+                return 1
     if rm14 == 1 or sl14 == 1:
         if rm20:
-            if sl20:
-                if un13:
-                    if un21:
-                        if sd(14, 20, 2, rm14, sl14, rm20, sl20):
-                            return 1
-        if rm21:
-            if sl21:
-                if un13:
-                    if un22:
-                        if sd(14, 21, 2, rm14, sl14, rm21, sl21):
-                            return 1
-        if rm23:
-            if sl23:
-                if un15:
-                    if un22:
-                        if sd(14, 23, 2, rm14, sl14, rm23, sl23):
-                            return 1
-        if rm29:
-            if sl29:
+            if un13:
                 if un21:
-                    if un22:
-                        if sd(14, 29, 2, rm14, sl14, rm29, sl29):
-                            return 1
-        if rm31:
-            if sl31:
+                    if sd(14, 20, 2, rm14, sl14, rm20, sl20):
+                        return 1
+        if rm21:
+            if un13:
                 if un22:
-                    if un23:
-                        if sd(14, 31, 2, rm14, sl14, rm31, sl31):
-                            return 1
+                    if sd(14, 21, 2, rm14, sl14, rm21, sl21):
+                        return 1
+        if rm23:
+            if un15:
+                if un22:
+                    if sd(14, 23, 2, rm14, sl14, rm23, sl23):
+                        return 1
+        if rm29:
+            if un21:
+                if un22:
+                    if sd(14, 29, 2, rm14, sl14, rm29, sl29):
+                        return 1
+        if rm31:
+            if un22:
+                if un23:
+                    if sd(14, 31, 2, rm14, sl14, rm31, sl31):
+                        return 1
     return 0
 def sub_15():
     if not rm15:
         return -1
-    if not sl15:
-        return -1
     if rm15 == 1 or sl15 == 1:
         if rm21:
-            if sl21:
-                if un14:
-                    if un22:
-                        if sd(15, 21, 2, rm15, sl15, rm21, sl21):
-                            return 1
+            if un14:
+                if un22:
+                    if sd(15, 21, 2, rm15, sl15, rm21, sl21):
+                        return 1
         if rm22:
-            if sl22:
-                if un14:
-                    if un23:
-                        if sd(15, 22, 2, rm15, sl15, rm22, sl22):
-                            return 1
+            if un14:
+                if un23:
+                    if sd(15, 22, 2, rm15, sl15, rm22, sl22):
+                        return 1
         if rm23:
-            if sl23:
-                if un14:
-                    if un22:
-                        if sd(15, 23, 2, rm15, sl15, rm23, sl23):
-                            return 1
+            if un14:
+                if un22:
+                    if sd(15, 23, 2, rm15, sl15, rm23, sl23):
+                        return 1
         if rm30:
-            if sl30:
-                if un22:
-                    if un23:
-                        if sd(15, 30, 2, rm15, sl15, rm30, sl30):
-                            return 1
+            if un22:
+                if un23:
+                    if sd(15, 30, 2, rm15, sl15, rm30, sl30):
+                        return 1
         if rm31:
-            if sl31:
-                if un22:
-                    if un23:
-                        if sd(15, 31, 2, rm15, sl15, rm31, sl31):
-                            return 1
+            if un22:
+                if un23:
+                    if sd(15, 31, 2, rm15, sl15, rm31, sl31):
+                        return 1
     return 0
 def sub_16():
     if not rm16:
         return -1
-    if not sl16:
-        return -1
     if rm17:
-        if sl17:
-            sh = un8 + un9 + un24 + un25
-            if sh >= 2:
-                if sd(16, 17, sh, rm16, sl16, rm17, sl17):
-                    return 1
+        sh = un8 + un9 + un24 + un25
+        if sh >= 2:
+            if sd(16, 17, sh, rm16, sl16, rm17, sl17):
+                return 1
     if rm18:
-        if sl18:
-            sh = un9 + un17 + un25
-            if sh >= 2:
-                if sd(16, 18, sh, rm16, sl16, rm18, sl18):
-                    return 1
+        sh = un9 + un17 + un25
+        if sh >= 2:
+            if sd(16, 18, sh, rm16, sl16, rm18, sl18):
+                return 1
     if rm16 == 1 or sl16 == 1:
         if rm24:
-            if sl24:
-                if un17:
-                    if un25:
-                        if sd(16, 24, 2, rm16, sl16, rm24, sl24):
-                            return 1
+            if un17:
+                if un25:
+                    if sd(16, 24, 2, rm16, sl16, rm24, sl24):
+                        return 1
         if rm25:
-            if sl25:
-                if un17:
-                    if un24:
-                        if sd(16, 25, 2, rm16, sl16, rm25, sl25):
-                            return 1
+            if un17:
+                if un24:
+                    if sd(16, 25, 2, rm16, sl16, rm25, sl25):
+                        return 1
         if rm26:
-            if sl26:
-                if un17:
-                    if un25:
-                        if sd(16, 26, 2, rm16, sl16, rm26, sl26):
-                            return 1
+            if un17:
+                if un25:
+                    if sd(16, 26, 2, rm16, sl16, rm26, sl26):
+                        return 1
         if rm32:
-            if sl32:
-                if un24:
-                    if un25:
-                        if sd(16, 32, 2, rm16, sl16, rm32, sl32):
-                            return 1
+            if un24:
+                if un25:
+                    if sd(16, 32, 2, rm16, sl16, rm32, sl32):
+                        return 1
         if rm33:
-            if sl33:
-                if un24:
-                    if un25:
-                        if sd(16, 33, 2, rm16, sl16, rm33, sl33):
-                            return 1
+            if un24:
+                if un25:
+                    if sd(16, 33, 2, rm16, sl16, rm33, sl33):
+                        return 1
     return 0
 def sub_17():
     if not rm17:
         return -1
-    if not sl17:
-        return -1
     if rm18:
-        if sl18:
-            sh = un9 + un10 + un25 + un26
-            if sh >= 2:
-                if sd(17, 18, sh, rm17, sl17, rm18, sl18):
-                    return 1
+        sh = un9 + un10 + un25 + un26
+        if sh >= 2:
+            if sd(17, 18, sh, rm17, sl17, rm18, sl18):
+                return 1
     if rm19:
-        if sl19:
-            sh = un10 + un18 + un26
-            if sh >= 2:
-                if sd(17, 19, sh, rm17, sl17, rm19, sl19):
-                    return 1
+        sh = un10 + un18 + un26
+        if sh >= 2:
+            if sd(17, 19, sh, rm17, sl17, rm19, sl19):
+                return 1
     if rm25:
-        if sl25:
-            sh = un16 + un18 + un24 + un26
-            if sh >= 2:
-                if sd(17, 25, sh, rm17, sl17, rm25, sl25):
-                    return 1
+        sh = un16 + un18 + un24 + un26
+        if sh >= 2:
+            if sd(17, 25, sh, rm17, sl17, rm25, sl25):
+                return 1
     if rm33:
-        if sl33:
-            sh = un24 + un25 + un26
-            if sh >= 2:
-                if sd(17, 33, sh, rm17, sl17, rm33, sl33):
-                    return 1
+        sh = un24 + un25 + un26
+        if sh >= 2:
+            if sd(17, 33, sh, rm17, sl17, rm33, sl33):
+                return 1
     if rm17 == 1 or sl17 == 1:
         if rm24:
-            if sl24:
-                if un16:
-                    if un25:
-                        if sd(17, 24, 2, rm17, sl17, rm24, sl24):
-                            return 1
-        if rm26:
-            if sl26:
-                if un18:
-                    if un25:
-                        if sd(17, 26, 2, rm17, sl17, rm26, sl26):
-                            return 1
-        if rm27:
-            if sl27:
-                if un18:
-                    if un26:
-                        if sd(17, 27, 2, rm17, sl17, rm27, sl27):
-                            return 1
-        if rm32:
-            if sl32:
-                if un24:
-                    if un25:
-                        if sd(17, 32, 2, rm17, sl17, rm32, sl32):
-                            return 1
-        if rm34:
-            if sl34:
+            if un16:
                 if un25:
-                    if un26:
-                        if sd(17, 34, 2, rm17, sl17, rm34, sl34):
-                            return 1
+                    if sd(17, 24, 2, rm17, sl17, rm24, sl24):
+                        return 1
+        if rm26:
+            if un18:
+                if un25:
+                    if sd(17, 26, 2, rm17, sl17, rm26, sl26):
+                        return 1
+        if rm27:
+            if un18:
+                if un26:
+                    if sd(17, 27, 2, rm17, sl17, rm27, sl27):
+                        return 1
+        if rm32:
+            if un24:
+                if un25:
+                    if sd(17, 32, 2, rm17, sl17, rm32, sl32):
+                        return 1
+        if rm34:
+            if un25:
+                if un26:
+                    if sd(17, 34, 2, rm17, sl17, rm34, sl34):
+                        return 1
     return 0
 def sub_18():
     if not rm18:
         return -1
-    if not sl18:
-        return -1
     if rm19:
-        if sl19:
-            sh = un10 + un11 + un26 + un27
-            if sh >= 2:
-                if sd(18, 19, sh, rm18, sl18, rm19, sl19):
-                    return 1
+        sh = un10 + un11 + un26 + un27
+        if sh >= 2:
+            if sd(18, 19, sh, rm18, sl18, rm19, sl19):
+                return 1
     if rm20:
-        if sl20:
-            sh = un11 + un19 + un27
-            if sh >= 2:
-                if sd(18, 20, sh, rm18, sl18, rm20, sl20):
-                    return 1
+        sh = un11 + un19 + un27
+        if sh >= 2:
+            if sd(18, 20, sh, rm18, sl18, rm20, sl20):
+                return 1
     if rm26:
-        if sl26:
-            sh = un17 + un19 + un25 + un27
-            if sh >= 2:
-                if sd(18, 26, sh, rm18, sl18, rm26, sl26):
-                    return 1
+        sh = un17 + un19 + un25 + un27
+        if sh >= 2:
+            if sd(18, 26, sh, rm18, sl18, rm26, sl26):
+                return 1
     if rm34:
-        if sl34:
-            sh = un25 + un26 + un27
-            if sh >= 2:
-                if sd(18, 34, sh, rm18, sl18, rm34, sl34):
-                    return 1
+        sh = un25 + un26 + un27
+        if sh >= 2:
+            if sd(18, 34, sh, rm18, sl18, rm34, sl34):
+                return 1
     if rm18 == 1 or sl18 == 1:
         if rm24:
-            if sl24:
-                if un17:
-                    if un25:
-                        if sd(18, 24, 2, rm18, sl18, rm24, sl24):
-                            return 1
-        if rm25:
-            if sl25:
-                if un17:
-                    if un26:
-                        if sd(18, 25, 2, rm18, sl18, rm25, sl25):
-                            return 1
-        if rm27:
-            if sl27:
-                if un19:
-                    if un26:
-                        if sd(18, 27, 2, rm18, sl18, rm27, sl27):
-                            return 1
-        if rm28:
-            if sl28:
-                if un19:
-                    if un27:
-                        if sd(18, 28, 2, rm18, sl18, rm28, sl28):
-                            return 1
-        if rm33:
-            if sl33:
+            if un17:
                 if un25:
-                    if un26:
-                        if sd(18, 33, 2, rm18, sl18, rm33, sl33):
-                            return 1
-        if rm35:
-            if sl35:
+                    if sd(18, 24, 2, rm18, sl18, rm24, sl24):
+                        return 1
+        if rm25:
+            if un17:
                 if un26:
-                    if un27:
-                        if sd(18, 35, 2, rm18, sl18, rm35, sl35):
-                            return 1
+                    if sd(18, 25, 2, rm18, sl18, rm25, sl25):
+                        return 1
+        if rm27:
+            if un19:
+                if un26:
+                    if sd(18, 27, 2, rm18, sl18, rm27, sl27):
+                        return 1
+        if rm28:
+            if un19:
+                if un27:
+                    if sd(18, 28, 2, rm18, sl18, rm28, sl28):
+                        return 1
+        if rm33:
+            if un25:
+                if un26:
+                    if sd(18, 33, 2, rm18, sl18, rm33, sl33):
+                        return 1
+        if rm35:
+            if un26:
+                if un27:
+                    if sd(18, 35, 2, rm18, sl18, rm35, sl35):
+                        return 1
     return 0
 def sub_19():
     if not rm19:
         return -1
-    if not sl19:
-        return -1
     if rm20:
-        if sl20:
-            sh = un11 + un12 + un27 + un28
-            if sh >= 2:
-                if sd(19, 20, sh, rm19, sl19, rm20, sl20):
-                    return 1
+        sh = un11 + un12 + un27 + un28
+        if sh >= 2:
+            if sd(19, 20, sh, rm19, sl19, rm20, sl20):
+                return 1
     if rm21:
-        if sl21:
-            sh = un12 + un20 + un28
-            if sh >= 2:
-                if sd(19, 21, sh, rm19, sl19, rm21, sl21):
-                    return 1
+        sh = un12 + un20 + un28
+        if sh >= 2:
+            if sd(19, 21, sh, rm19, sl19, rm21, sl21):
+                return 1
     if rm27:
-        if sl27:
-            sh = un18 + un20 + un26 + un28
-            if sh >= 2:
-                if sd(19, 27, sh, rm19, sl19, rm27, sl27):
-                    return 1
+        sh = un18 + un20 + un26 + un28
+        if sh >= 2:
+            if sd(19, 27, sh, rm19, sl19, rm27, sl27):
+                return 1
     if rm35:
-        if sl35:
-            sh = un26 + un27 + un28
-            if sh >= 2:
-                if sd(19, 35, sh, rm19, sl19, rm35, sl35):
-                    return 1
+        sh = un26 + un27 + un28
+        if sh >= 2:
+            if sd(19, 35, sh, rm19, sl19, rm35, sl35):
+                return 1
     if rm19 == 1 or sl19 == 1:
         if rm25:
-            if sl25:
-                if un18:
-                    if un26:
-                        if sd(19, 25, 2, rm19, sl19, rm25, sl25):
-                            return 1
-        if rm26:
-            if sl26:
-                if un18:
-                    if un27:
-                        if sd(19, 26, 2, rm19, sl19, rm26, sl26):
-                            return 1
-        if rm28:
-            if sl28:
-                if un20:
-                    if un27:
-                        if sd(19, 28, 2, rm19, sl19, rm28, sl28):
-                            return 1
-        if rm29:
-            if sl29:
-                if un20:
-                    if un28:
-                        if sd(19, 29, 2, rm19, sl19, rm29, sl29):
-                            return 1
-        if rm34:
-            if sl34:
+            if un18:
                 if un26:
-                    if un27:
-                        if sd(19, 34, 2, rm19, sl19, rm34, sl34):
-                            return 1
-        if rm36:
-            if sl36:
+                    if sd(19, 25, 2, rm19, sl19, rm25, sl25):
+                        return 1
+        if rm26:
+            if un18:
                 if un27:
-                    if un28:
-                        if sd(19, 36, 2, rm19, sl19, rm36, sl36):
-                            return 1
+                    if sd(19, 26, 2, rm19, sl19, rm26, sl26):
+                        return 1
+        if rm28:
+            if un20:
+                if un27:
+                    if sd(19, 28, 2, rm19, sl19, rm28, sl28):
+                        return 1
+        if rm29:
+            if un20:
+                if un28:
+                    if sd(19, 29, 2, rm19, sl19, rm29, sl29):
+                        return 1
+        if rm34:
+            if un26:
+                if un27:
+                    if sd(19, 34, 2, rm19, sl19, rm34, sl34):
+                        return 1
+        if rm36:
+            if un27:
+                if un28:
+                    if sd(19, 36, 2, rm19, sl19, rm36, sl36):
+                        return 1
     return 0
 def sub_20():
     if not rm20:
         return -1
-    if not sl20:
-        return -1
     if rm21:
-        if sl21:
-            sh = un12 + un13 + un28 + un29
-            if sh >= 2:
-                if sd(20, 21, sh, rm20, sl20, rm21, sl21):
-                    return 1
+        sh = un12 + un13 + un28 + un29
+        if sh >= 2:
+            if sd(20, 21, sh, rm20, sl20, rm21, sl21):
+                return 1
     if rm22:
-        if sl22:
-            sh = un13 + un21 + un29
-            if sh >= 2:
-                if sd(20, 22, sh, rm20, sl20, rm22, sl22):
-                    return 1
+        sh = un13 + un21 + un29
+        if sh >= 2:
+            if sd(20, 22, sh, rm20, sl20, rm22, sl22):
+                return 1
     if rm28:
-        if sl28:
-            sh = un19 + un21 + un27 + un29
-            if sh >= 2:
-                if sd(20, 28, sh, rm20, sl20, rm28, sl28):
-                    return 1
+        sh = un19 + un21 + un27 + un29
+        if sh >= 2:
+            if sd(20, 28, sh, rm20, sl20, rm28, sl28):
+                return 1
     if rm36:
-        if sl36:
-            sh = un27 + un28 + un29
-            if sh >= 2:
-                if sd(20, 36, sh, rm20, sl20, rm36, sl36):
-                    return 1
+        sh = un27 + un28 + un29
+        if sh >= 2:
+            if sd(20, 36, sh, rm20, sl20, rm36, sl36):
+                return 1
     if rm20 == 1 or sl20 == 1:
         if rm26:
-            if sl26:
-                if un19:
-                    if un27:
-                        if sd(20, 26, 2, rm20, sl20, rm26, sl26):
-                            return 1
-        if rm27:
-            if sl27:
-                if un19:
-                    if un28:
-                        if sd(20, 27, 2, rm20, sl20, rm27, sl27):
-                            return 1
-        if rm29:
-            if sl29:
-                if un21:
-                    if un28:
-                        if sd(20, 29, 2, rm20, sl20, rm29, sl29):
-                            return 1
-        if rm30:
-            if sl30:
-                if un21:
-                    if un29:
-                        if sd(20, 30, 2, rm20, sl20, rm30, sl30):
-                            return 1
-        if rm35:
-            if sl35:
+            if un19:
                 if un27:
-                    if un28:
-                        if sd(20, 35, 2, rm20, sl20, rm35, sl35):
-                            return 1
-        if rm37:
-            if sl37:
+                    if sd(20, 26, 2, rm20, sl20, rm26, sl26):
+                        return 1
+        if rm27:
+            if un19:
                 if un28:
-                    if un29:
-                        if sd(20, 37, 2, rm20, sl20, rm37, sl37):
-                            return 1
+                    if sd(20, 27, 2, rm20, sl20, rm27, sl27):
+                        return 1
+        if rm29:
+            if un21:
+                if un28:
+                    if sd(20, 29, 2, rm20, sl20, rm29, sl29):
+                        return 1
+        if rm30:
+            if un21:
+                if un29:
+                    if sd(20, 30, 2, rm20, sl20, rm30, sl30):
+                        return 1
+        if rm35:
+            if un27:
+                if un28:
+                    if sd(20, 35, 2, rm20, sl20, rm35, sl35):
+                        return 1
+        if rm37:
+            if un28:
+                if un29:
+                    if sd(20, 37, 2, rm20, sl20, rm37, sl37):
+                        return 1
     return 0
 def sub_21():
     if not rm21:
         return -1
-    if not sl21:
-        return -1
     if rm22:
-        if sl22:
-            sh = un13 + un14 + un29 + un30
-            if sh >= 2:
-                if sd(21, 22, sh, rm21, sl21, rm22, sl22):
-                    return 1
+        sh = un13 + un14 + un29 + un30
+        if sh >= 2:
+            if sd(21, 22, sh, rm21, sl21, rm22, sl22):
+                return 1
     if rm23:
-        if sl23:
-            sh = un14 + un22 + un30
-            if sh >= 2:
-                if sd(21, 23, sh, rm21, sl21, rm23, sl23):
-                    return 1
+        sh = un14 + un22 + un30
+        if sh >= 2:
+            if sd(21, 23, sh, rm21, sl21, rm23, sl23):
+                return 1
     if rm29:
-        if sl29:
-            sh = un20 + un22 + un28 + un30
-            if sh >= 2:
-                if sd(21, 29, sh, rm21, sl21, rm29, sl29):
-                    return 1
+        sh = un20 + un22 + un28 + un30
+        if sh >= 2:
+            if sd(21, 29, sh, rm21, sl21, rm29, sl29):
+                return 1
     if rm37:
-        if sl37:
-            sh = un28 + un29 + un30
-            if sh >= 2:
-                if sd(21, 37, sh, rm21, sl21, rm37, sl37):
-                    return 1
+        sh = un28 + un29 + un30
+        if sh >= 2:
+            if sd(21, 37, sh, rm21, sl21, rm37, sl37):
+                return 1
     if rm21 == 1 or sl21 == 1:
         if rm27:
-            if sl27:
-                if un20:
-                    if un28:
-                        if sd(21, 27, 2, rm21, sl21, rm27, sl27):
-                            return 1
-        if rm28:
-            if sl28:
-                if un20:
-                    if un29:
-                        if sd(21, 28, 2, rm21, sl21, rm28, sl28):
-                            return 1
-        if rm30:
-            if sl30:
-                if un22:
-                    if un29:
-                        if sd(21, 30, 2, rm21, sl21, rm30, sl30):
-                            return 1
-        if rm31:
-            if sl31:
-                if un22:
-                    if un30:
-                        if sd(21, 31, 2, rm21, sl21, rm31, sl31):
-                            return 1
-        if rm36:
-            if sl36:
+            if un20:
                 if un28:
-                    if un29:
-                        if sd(21, 36, 2, rm21, sl21, rm36, sl36):
-                            return 1
-        if rm38:
-            if sl38:
+                    if sd(21, 27, 2, rm21, sl21, rm27, sl27):
+                        return 1
+        if rm28:
+            if un20:
                 if un29:
-                    if un30:
-                        if sd(21, 38, 2, rm21, sl21, rm38, sl38):
-                            return 1
+                    if sd(21, 28, 2, rm21, sl21, rm28, sl28):
+                        return 1
+        if rm30:
+            if un22:
+                if un29:
+                    if sd(21, 30, 2, rm21, sl21, rm30, sl30):
+                        return 1
+        if rm31:
+            if un22:
+                if un30:
+                    if sd(21, 31, 2, rm21, sl21, rm31, sl31):
+                        return 1
+        if rm36:
+            if un28:
+                if un29:
+                    if sd(21, 36, 2, rm21, sl21, rm36, sl36):
+                        return 1
+        if rm38:
+            if un29:
+                if un30:
+                    if sd(21, 38, 2, rm21, sl21, rm38, sl38):
+                        return 1
     return 0
 def sub_22():
     if not rm22:
         return -1
-    if not sl22:
-        return -1
     if rm23:
-        if sl23:
-            sh = un14 + un15 + un30 + un31
-            if sh >= 2:
-                if sd(22, 23, sh, rm22, sl22, rm23, sl23):
-                    return 1
+        sh = un14 + un15 + un30 + un31
+        if sh >= 2:
+            if sd(22, 23, sh, rm22, sl22, rm23, sl23):
+                return 1
     if rm30:
-        if sl30:
-            sh = un21 + un23 + un29 + un31
-            if sh >= 2:
-                if sd(22, 30, sh, rm22, sl22, rm30, sl30):
-                    return 1
+        sh = un21 + un23 + un29 + un31
+        if sh >= 2:
+            if sd(22, 30, sh, rm22, sl22, rm30, sl30):
+                return 1
     if rm38:
-        if sl38:
-            sh = un29 + un30 + un31
-            if sh >= 2:
-                if sd(22, 38, sh, rm22, sl22, rm38, sl38):
-                    return 1
+        sh = un29 + un30 + un31
+        if sh >= 2:
+            if sd(22, 38, sh, rm22, sl22, rm38, sl38):
+                return 1
     if rm22 == 1 or sl22 == 1:
         if rm28:
-            if sl28:
-                if un21:
-                    if un29:
-                        if sd(22, 28, 2, rm22, sl22, rm28, sl28):
-                            return 1
-        if rm29:
-            if sl29:
-                if un21:
-                    if un30:
-                        if sd(22, 29, 2, rm22, sl22, rm29, sl29):
-                            return 1
-        if rm31:
-            if sl31:
-                if un23:
-                    if un30:
-                        if sd(22, 31, 2, rm22, sl22, rm31, sl31):
-                            return 1
-        if rm37:
-            if sl37:
+            if un21:
                 if un29:
-                    if un30:
-                        if sd(22, 37, 2, rm22, sl22, rm37, sl37):
-                            return 1
-        if rm39:
-            if sl39:
+                    if sd(22, 28, 2, rm22, sl22, rm28, sl28):
+                        return 1
+        if rm29:
+            if un21:
                 if un30:
-                    if un31:
-                        if sd(22, 39, 2, rm22, sl22, rm39, sl39):
-                            return 1
+                    if sd(22, 29, 2, rm22, sl22, rm29, sl29):
+                        return 1
+        if rm31:
+            if un23:
+                if un30:
+                    if sd(22, 31, 2, rm22, sl22, rm31, sl31):
+                        return 1
+        if rm37:
+            if un29:
+                if un30:
+                    if sd(22, 37, 2, rm22, sl22, rm37, sl37):
+                        return 1
+        if rm39:
+            if un30:
+                if un31:
+                    if sd(22, 39, 2, rm22, sl22, rm39, sl39):
+                        return 1
     return 0
 def sub_23():
     if not rm23:
         return -1
-    if not sl23:
-        return -1
     if rm23 == 1 or sl23 == 1:
         if rm29:
-            if sl29:
-                if un22:
-                    if un30:
-                        if sd(23, 29, 2, rm23, sl23, rm29, sl29):
-                            return 1
+            if un22:
+                if un30:
+                    if sd(23, 29, 2, rm23, sl23, rm29, sl29):
+                        return 1
         if rm30:
-            if sl30:
-                if un22:
-                    if un31:
-                        if sd(23, 30, 2, rm23, sl23, rm30, sl30):
-                            return 1
+            if un22:
+                if un31:
+                    if sd(23, 30, 2, rm23, sl23, rm30, sl30):
+                        return 1
         if rm31:
-            if sl31:
-                if un22:
-                    if un30:
-                        if sd(23, 31, 2, rm23, sl23, rm31, sl31):
-                            return 1
+            if un22:
+                if un30:
+                    if sd(23, 31, 2, rm23, sl23, rm31, sl31):
+                        return 1
         if rm38:
-            if sl38:
-                if un30:
-                    if un31:
-                        if sd(23, 38, 2, rm23, sl23, rm38, sl38):
-                            return 1
+            if un30:
+                if un31:
+                    if sd(23, 38, 2, rm23, sl23, rm38, sl38):
+                        return 1
         if rm39:
-            if sl39:
-                if un30:
-                    if un31:
-                        if sd(23, 39, 2, rm23, sl23, rm39, sl39):
-                            return 1
+            if un30:
+                if un31:
+                    if sd(23, 39, 2, rm23, sl23, rm39, sl39):
+                        return 1
     return 0
 def sub_24():
     if not rm24:
         return -1
-    if not sl24:
-        return -1
     if rm25:
-        if sl25:
-            sh = un16 + un17 + un32 + un33
-            if sh >= 2:
-                if sd(24, 25, sh, rm24, sl24, rm25, sl25):
-                    return 1
+        sh = un16 + un17 + un32 + un33
+        if sh >= 2:
+            if sd(24, 25, sh, rm24, sl24, rm25, sl25):
+                return 1
     if rm26:
-        if sl26:
-            sh = un17 + un25 + un33
-            if sh >= 2:
-                if sd(24, 26, sh, rm24, sl24, rm26, sl26):
-                    return 1
+        sh = un17 + un25 + un33
+        if sh >= 2:
+            if sd(24, 26, sh, rm24, sl24, rm26, sl26):
+                return 1
     if rm24 == 1 or sl24 == 1:
         if rm32:
-            if sl32:
-                if un25:
-                    if un33:
-                        if sd(24, 32, 2, rm24, sl24, rm32, sl32):
-                            return 1
+            if un25:
+                if un33:
+                    if sd(24, 32, 2, rm24, sl24, rm32, sl32):
+                        return 1
         if rm33:
-            if sl33:
-                if un25:
-                    if un32:
-                        if sd(24, 33, 2, rm24, sl24, rm33, sl33):
-                            return 1
+            if un25:
+                if un32:
+                    if sd(24, 33, 2, rm24, sl24, rm33, sl33):
+                        return 1
         if rm34:
-            if sl34:
-                if un25:
-                    if un33:
-                        if sd(24, 34, 2, rm24, sl24, rm34, sl34):
-                            return 1
+            if un25:
+                if un33:
+                    if sd(24, 34, 2, rm24, sl24, rm34, sl34):
+                        return 1
         if rm40:
-            if sl40:
-                if un32:
-                    if un33:
-                        if sd(24, 40, 2, rm24, sl24, rm40, sl40):
-                            return 1
+            if un32:
+                if un33:
+                    if sd(24, 40, 2, rm24, sl24, rm40, sl40):
+                        return 1
         if rm41:
-            if sl41:
-                if un32:
-                    if un33:
-                        if sd(24, 41, 2, rm24, sl24, rm41, sl41):
-                            return 1
+            if un32:
+                if un33:
+                    if sd(24, 41, 2, rm24, sl24, rm41, sl41):
+                        return 1
     return 0
 def sub_25():
     if not rm25:
         return -1
-    if not sl25:
-        return -1
     if rm26:
-        if sl26:
-            sh = un17 + un18 + un33 + un34
-            if sh >= 2:
-                if sd(25, 26, sh, rm25, sl25, rm26, sl26):
-                    return 1
+        sh = un17 + un18 + un33 + un34
+        if sh >= 2:
+            if sd(25, 26, sh, rm25, sl25, rm26, sl26):
+                return 1
     if rm27:
-        if sl27:
-            sh = un18 + un26 + un34
-            if sh >= 2:
-                if sd(25, 27, sh, rm25, sl25, rm27, sl27):
-                    return 1
+        sh = un18 + un26 + un34
+        if sh >= 2:
+            if sd(25, 27, sh, rm25, sl25, rm27, sl27):
+                return 1
     if rm33:
-        if sl33:
-            sh = un24 + un26 + un32 + un34
-            if sh >= 2:
-                if sd(25, 33, sh, rm25, sl25, rm33, sl33):
-                    return 1
+        sh = un24 + un26 + un32 + un34
+        if sh >= 2:
+            if sd(25, 33, sh, rm25, sl25, rm33, sl33):
+                return 1
     if rm41:
-        if sl41:
-            sh = un32 + un33 + un34
-            if sh >= 2:
-                if sd(25, 41, sh, rm25, sl25, rm41, sl41):
-                    return 1
+        sh = un32 + un33 + un34
+        if sh >= 2:
+            if sd(25, 41, sh, rm25, sl25, rm41, sl41):
+                return 1
     if rm25 == 1 or sl25 == 1:
         if rm32:
-            if sl32:
-                if un24:
-                    if un33:
-                        if sd(25, 32, 2, rm25, sl25, rm32, sl32):
-                            return 1
-        if rm34:
-            if sl34:
-                if un26:
-                    if un33:
-                        if sd(25, 34, 2, rm25, sl25, rm34, sl34):
-                            return 1
-        if rm35:
-            if sl35:
-                if un26:
-                    if un34:
-                        if sd(25, 35, 2, rm25, sl25, rm35, sl35):
-                            return 1
-        if rm40:
-            if sl40:
-                if un32:
-                    if un33:
-                        if sd(25, 40, 2, rm25, sl25, rm40, sl40):
-                            return 1
-        if rm42:
-            if sl42:
+            if un24:
                 if un33:
-                    if un34:
-                        if sd(25, 42, 2, rm25, sl25, rm42, sl42):
-                            return 1
+                    if sd(25, 32, 2, rm25, sl25, rm32, sl32):
+                        return 1
+        if rm34:
+            if un26:
+                if un33:
+                    if sd(25, 34, 2, rm25, sl25, rm34, sl34):
+                        return 1
+        if rm35:
+            if un26:
+                if un34:
+                    if sd(25, 35, 2, rm25, sl25, rm35, sl35):
+                        return 1
+        if rm40:
+            if un32:
+                if un33:
+                    if sd(25, 40, 2, rm25, sl25, rm40, sl40):
+                        return 1
+        if rm42:
+            if un33:
+                if un34:
+                    if sd(25, 42, 2, rm25, sl25, rm42, sl42):
+                        return 1
     return 0
 def sub_26():
     if not rm26:
         return -1
-    if not sl26:
-        return -1
     if rm27:
-        if sl27:
-            sh = un18 + un19 + un34 + un35
-            if sh >= 2:
-                if sd(26, 27, sh, rm26, sl26, rm27, sl27):
-                    return 1
+        sh = un18 + un19 + un34 + un35
+        if sh >= 2:
+            if sd(26, 27, sh, rm26, sl26, rm27, sl27):
+                return 1
     if rm28:
-        if sl28:
-            sh = un19 + un27 + un35
-            if sh >= 2:
-                if sd(26, 28, sh, rm26, sl26, rm28, sl28):
-                    return 1
+        sh = un19 + un27 + un35
+        if sh >= 2:
+            if sd(26, 28, sh, rm26, sl26, rm28, sl28):
+                return 1
     if rm34:
-        if sl34:
-            sh = un25 + un27 + un33 + un35
-            if sh >= 2:
-                if sd(26, 34, sh, rm26, sl26, rm34, sl34):
-                    return 1
+        sh = un25 + un27 + un33 + un35
+        if sh >= 2:
+            if sd(26, 34, sh, rm26, sl26, rm34, sl34):
+                return 1
     if rm42:
-        if sl42:
-            sh = un33 + un34 + un35
-            if sh >= 2:
-                if sd(26, 42, sh, rm26, sl26, rm42, sl42):
-                    return 1
+        sh = un33 + un34 + un35
+        if sh >= 2:
+            if sd(26, 42, sh, rm26, sl26, rm42, sl42):
+                return 1
     if rm26 == 1 or sl26 == 1:
         if rm32:
-            if sl32:
-                if un25:
-                    if un33:
-                        if sd(26, 32, 2, rm26, sl26, rm32, sl32):
-                            return 1
-        if rm33:
-            if sl33:
-                if un25:
-                    if un34:
-                        if sd(26, 33, 2, rm26, sl26, rm33, sl33):
-                            return 1
-        if rm35:
-            if sl35:
-                if un27:
-                    if un34:
-                        if sd(26, 35, 2, rm26, sl26, rm35, sl35):
-                            return 1
-        if rm36:
-            if sl36:
-                if un27:
-                    if un35:
-                        if sd(26, 36, 2, rm26, sl26, rm36, sl36):
-                            return 1
-        if rm41:
-            if sl41:
+            if un25:
                 if un33:
-                    if un34:
-                        if sd(26, 41, 2, rm26, sl26, rm41, sl41):
-                            return 1
-        if rm43:
-            if sl43:
+                    if sd(26, 32, 2, rm26, sl26, rm32, sl32):
+                        return 1
+        if rm33:
+            if un25:
                 if un34:
-                    if un35:
-                        if sd(26, 43, 2, rm26, sl26, rm43, sl43):
-                            return 1
+                    if sd(26, 33, 2, rm26, sl26, rm33, sl33):
+                        return 1
+        if rm35:
+            if un27:
+                if un34:
+                    if sd(26, 35, 2, rm26, sl26, rm35, sl35):
+                        return 1
+        if rm36:
+            if un27:
+                if un35:
+                    if sd(26, 36, 2, rm26, sl26, rm36, sl36):
+                        return 1
+        if rm41:
+            if un33:
+                if un34:
+                    if sd(26, 41, 2, rm26, sl26, rm41, sl41):
+                        return 1
+        if rm43:
+            if un34:
+                if un35:
+                    if sd(26, 43, 2, rm26, sl26, rm43, sl43):
+                        return 1
     return 0
 def sub_27():
     if not rm27:
         return -1
-    if not sl27:
-        return -1
     if rm28:
-        if sl28:
-            sh = un19 + un20 + un35 + un36
-            if sh >= 2:
-                if sd(27, 28, sh, rm27, sl27, rm28, sl28):
-                    return 1
+        sh = un19 + un20 + un35 + un36
+        if sh >= 2:
+            if sd(27, 28, sh, rm27, sl27, rm28, sl28):
+                return 1
     if rm29:
-        if sl29:
-            sh = un20 + un28 + un36
-            if sh >= 2:
-                if sd(27, 29, sh, rm27, sl27, rm29, sl29):
-                    return 1
+        sh = un20 + un28 + un36
+        if sh >= 2:
+            if sd(27, 29, sh, rm27, sl27, rm29, sl29):
+                return 1
     if rm35:
-        if sl35:
-            sh = un26 + un28 + un34 + un36
-            if sh >= 2:
-                if sd(27, 35, sh, rm27, sl27, rm35, sl35):
-                    return 1
+        sh = un26 + un28 + un34 + un36
+        if sh >= 2:
+            if sd(27, 35, sh, rm27, sl27, rm35, sl35):
+                return 1
     if rm43:
-        if sl43:
-            sh = un34 + un35 + un36
-            if sh >= 2:
-                if sd(27, 43, sh, rm27, sl27, rm43, sl43):
-                    return 1
+        sh = un34 + un35 + un36
+        if sh >= 2:
+            if sd(27, 43, sh, rm27, sl27, rm43, sl43):
+                return 1
     if rm27 == 1 or sl27 == 1:
         if rm33:
-            if sl33:
-                if un26:
-                    if un34:
-                        if sd(27, 33, 2, rm27, sl27, rm33, sl33):
-                            return 1
-        if rm34:
-            if sl34:
-                if un26:
-                    if un35:
-                        if sd(27, 34, 2, rm27, sl27, rm34, sl34):
-                            return 1
-        if rm36:
-            if sl36:
-                if un28:
-                    if un35:
-                        if sd(27, 36, 2, rm27, sl27, rm36, sl36):
-                            return 1
-        if rm37:
-            if sl37:
-                if un28:
-                    if un36:
-                        if sd(27, 37, 2, rm27, sl27, rm37, sl37):
-                            return 1
-        if rm42:
-            if sl42:
+            if un26:
                 if un34:
-                    if un35:
-                        if sd(27, 42, 2, rm27, sl27, rm42, sl42):
-                            return 1
-        if rm44:
-            if sl44:
+                    if sd(27, 33, 2, rm27, sl27, rm33, sl33):
+                        return 1
+        if rm34:
+            if un26:
                 if un35:
-                    if un36:
-                        if sd(27, 44, 2, rm27, sl27, rm44, sl44):
-                            return 1
+                    if sd(27, 34, 2, rm27, sl27, rm34, sl34):
+                        return 1
+        if rm36:
+            if un28:
+                if un35:
+                    if sd(27, 36, 2, rm27, sl27, rm36, sl36):
+                        return 1
+        if rm37:
+            if un28:
+                if un36:
+                    if sd(27, 37, 2, rm27, sl27, rm37, sl37):
+                        return 1
+        if rm42:
+            if un34:
+                if un35:
+                    if sd(27, 42, 2, rm27, sl27, rm42, sl42):
+                        return 1
+        if rm44:
+            if un35:
+                if un36:
+                    if sd(27, 44, 2, rm27, sl27, rm44, sl44):
+                        return 1
     return 0
 def sub_28():
     if not rm28:
         return -1
-    if not sl28:
-        return -1
     if rm29:
-        if sl29:
-            sh = un20 + un21 + un36 + un37
-            if sh >= 2:
-                if sd(28, 29, sh, rm28, sl28, rm29, sl29):
-                    return 1
+        sh = un20 + un21 + un36 + un37
+        if sh >= 2:
+            if sd(28, 29, sh, rm28, sl28, rm29, sl29):
+                return 1
     if rm30:
-        if sl30:
-            sh = un21 + un29 + un37
-            if sh >= 2:
-                if sd(28, 30, sh, rm28, sl28, rm30, sl30):
-                    return 1
+        sh = un21 + un29 + un37
+        if sh >= 2:
+            if sd(28, 30, sh, rm28, sl28, rm30, sl30):
+                return 1
     if rm36:
-        if sl36:
-            sh = un27 + un29 + un35 + un37
-            if sh >= 2:
-                if sd(28, 36, sh, rm28, sl28, rm36, sl36):
-                    return 1
+        sh = un27 + un29 + un35 + un37
+        if sh >= 2:
+            if sd(28, 36, sh, rm28, sl28, rm36, sl36):
+                return 1
     if rm44:
-        if sl44:
-            sh = un35 + un36 + un37
-            if sh >= 2:
-                if sd(28, 44, sh, rm28, sl28, rm44, sl44):
-                    return 1
+        sh = un35 + un36 + un37
+        if sh >= 2:
+            if sd(28, 44, sh, rm28, sl28, rm44, sl44):
+                return 1
     if rm28 == 1 or sl28 == 1:
         if rm34:
-            if sl34:
-                if un27:
-                    if un35:
-                        if sd(28, 34, 2, rm28, sl28, rm34, sl34):
-                            return 1
-        if rm35:
-            if sl35:
-                if un27:
-                    if un36:
-                        if sd(28, 35, 2, rm28, sl28, rm35, sl35):
-                            return 1
-        if rm37:
-            if sl37:
-                if un29:
-                    if un36:
-                        if sd(28, 37, 2, rm28, sl28, rm37, sl37):
-                            return 1
-        if rm38:
-            if sl38:
-                if un29:
-                    if un37:
-                        if sd(28, 38, 2, rm28, sl28, rm38, sl38):
-                            return 1
-        if rm43:
-            if sl43:
+            if un27:
                 if un35:
-                    if un36:
-                        if sd(28, 43, 2, rm28, sl28, rm43, sl43):
-                            return 1
-        if rm45:
-            if sl45:
+                    if sd(28, 34, 2, rm28, sl28, rm34, sl34):
+                        return 1
+        if rm35:
+            if un27:
                 if un36:
-                    if un37:
-                        if sd(28, 45, 2, rm28, sl28, rm45, sl45):
-                            return 1
+                    if sd(28, 35, 2, rm28, sl28, rm35, sl35):
+                        return 1
+        if rm37:
+            if un29:
+                if un36:
+                    if sd(28, 37, 2, rm28, sl28, rm37, sl37):
+                        return 1
+        if rm38:
+            if un29:
+                if un37:
+                    if sd(28, 38, 2, rm28, sl28, rm38, sl38):
+                        return 1
+        if rm43:
+            if un35:
+                if un36:
+                    if sd(28, 43, 2, rm28, sl28, rm43, sl43):
+                        return 1
+        if rm45:
+            if un36:
+                if un37:
+                    if sd(28, 45, 2, rm28, sl28, rm45, sl45):
+                        return 1
     return 0
 def sub_29():
     if not rm29:
         return -1
-    if not sl29:
-        return -1
     if rm30:
-        if sl30:
-            sh = un21 + un22 + un37 + un38
-            if sh >= 2:
-                if sd(29, 30, sh, rm29, sl29, rm30, sl30):
-                    return 1
+        sh = un21 + un22 + un37 + un38
+        if sh >= 2:
+            if sd(29, 30, sh, rm29, sl29, rm30, sl30):
+                return 1
     if rm31:
-        if sl31:
-            sh = un22 + un30 + un38
-            if sh >= 2:
-                if sd(29, 31, sh, rm29, sl29, rm31, sl31):
-                    return 1
+        sh = un22 + un30 + un38
+        if sh >= 2:
+            if sd(29, 31, sh, rm29, sl29, rm31, sl31):
+                return 1
     if rm37:
-        if sl37:
-            sh = un28 + un30 + un36 + un38
-            if sh >= 2:
-                if sd(29, 37, sh, rm29, sl29, rm37, sl37):
-                    return 1
+        sh = un28 + un30 + un36 + un38
+        if sh >= 2:
+            if sd(29, 37, sh, rm29, sl29, rm37, sl37):
+                return 1
     if rm45:
-        if sl45:
-            sh = un36 + un37 + un38
-            if sh >= 2:
-                if sd(29, 45, sh, rm29, sl29, rm45, sl45):
-                    return 1
+        sh = un36 + un37 + un38
+        if sh >= 2:
+            if sd(29, 45, sh, rm29, sl29, rm45, sl45):
+                return 1
     if rm29 == 1 or sl29 == 1:
         if rm35:
-            if sl35:
-                if un28:
-                    if un36:
-                        if sd(29, 35, 2, rm29, sl29, rm35, sl35):
-                            return 1
-        if rm36:
-            if sl36:
-                if un28:
-                    if un37:
-                        if sd(29, 36, 2, rm29, sl29, rm36, sl36):
-                            return 1
-        if rm38:
-            if sl38:
-                if un30:
-                    if un37:
-                        if sd(29, 38, 2, rm29, sl29, rm38, sl38):
-                            return 1
-        if rm39:
-            if sl39:
-                if un30:
-                    if un38:
-                        if sd(29, 39, 2, rm29, sl29, rm39, sl39):
-                            return 1
-        if rm44:
-            if sl44:
+            if un28:
                 if un36:
-                    if un37:
-                        if sd(29, 44, 2, rm29, sl29, rm44, sl44):
-                            return 1
-        if rm46:
-            if sl46:
+                    if sd(29, 35, 2, rm29, sl29, rm35, sl35):
+                        return 1
+        if rm36:
+            if un28:
                 if un37:
-                    if un38:
-                        if sd(29, 46, 2, rm29, sl29, rm46, sl46):
-                            return 1
+                    if sd(29, 36, 2, rm29, sl29, rm36, sl36):
+                        return 1
+        if rm38:
+            if un30:
+                if un37:
+                    if sd(29, 38, 2, rm29, sl29, rm38, sl38):
+                        return 1
+        if rm39:
+            if un30:
+                if un38:
+                    if sd(29, 39, 2, rm29, sl29, rm39, sl39):
+                        return 1
+        if rm44:
+            if un36:
+                if un37:
+                    if sd(29, 44, 2, rm29, sl29, rm44, sl44):
+                        return 1
+        if rm46:
+            if un37:
+                if un38:
+                    if sd(29, 46, 2, rm29, sl29, rm46, sl46):
+                        return 1
     return 0
 def sub_30():
     if not rm30:
         return -1
-    if not sl30:
-        return -1
     if rm31:
-        if sl31:
-            sh = un22 + un23 + un38 + un39
-            if sh >= 2:
-                if sd(30, 31, sh, rm30, sl30, rm31, sl31):
-                    return 1
+        sh = un22 + un23 + un38 + un39
+        if sh >= 2:
+            if sd(30, 31, sh, rm30, sl30, rm31, sl31):
+                return 1
     if rm38:
-        if sl38:
-            sh = un29 + un31 + un37 + un39
-            if sh >= 2:
-                if sd(30, 38, sh, rm30, sl30, rm38, sl38):
-                    return 1
+        sh = un29 + un31 + un37 + un39
+        if sh >= 2:
+            if sd(30, 38, sh, rm30, sl30, rm38, sl38):
+                return 1
     if rm46:
-        if sl46:
-            sh = un37 + un38 + un39
-            if sh >= 2:
-                if sd(30, 46, sh, rm30, sl30, rm46, sl46):
-                    return 1
+        sh = un37 + un38 + un39
+        if sh >= 2:
+            if sd(30, 46, sh, rm30, sl30, rm46, sl46):
+                return 1
     if rm30 == 1 or sl30 == 1:
         if rm36:
-            if sl36:
-                if un29:
-                    if un37:
-                        if sd(30, 36, 2, rm30, sl30, rm36, sl36):
-                            return 1
-        if rm37:
-            if sl37:
-                if un29:
-                    if un38:
-                        if sd(30, 37, 2, rm30, sl30, rm37, sl37):
-                            return 1
-        if rm39:
-            if sl39:
-                if un31:
-                    if un38:
-                        if sd(30, 39, 2, rm30, sl30, rm39, sl39):
-                            return 1
-        if rm45:
-            if sl45:
+            if un29:
                 if un37:
-                    if un38:
-                        if sd(30, 45, 2, rm30, sl30, rm45, sl45):
-                            return 1
-        if rm47:
-            if sl47:
+                    if sd(30, 36, 2, rm30, sl30, rm36, sl36):
+                        return 1
+        if rm37:
+            if un29:
                 if un38:
-                    if un39:
-                        if sd(30, 47, 2, rm30, sl30, rm47, sl47):
-                            return 1
+                    if sd(30, 37, 2, rm30, sl30, rm37, sl37):
+                        return 1
+        if rm39:
+            if un31:
+                if un38:
+                    if sd(30, 39, 2, rm30, sl30, rm39, sl39):
+                        return 1
+        if rm45:
+            if un37:
+                if un38:
+                    if sd(30, 45, 2, rm30, sl30, rm45, sl45):
+                        return 1
+        if rm47:
+            if un38:
+                if un39:
+                    if sd(30, 47, 2, rm30, sl30, rm47, sl47):
+                        return 1
     return 0
 def sub_31():
     if not rm31:
         return -1
-    if not sl31:
-        return -1
     if rm31 == 1 or sl31 == 1:
         if rm37:
-            if sl37:
-                if un30:
-                    if un38:
-                        if sd(31, 37, 2, rm31, sl31, rm37, sl37):
-                            return 1
+            if un30:
+                if un38:
+                    if sd(31, 37, 2, rm31, sl31, rm37, sl37):
+                        return 1
         if rm38:
-            if sl38:
-                if un30:
-                    if un39:
-                        if sd(31, 38, 2, rm31, sl31, rm38, sl38):
-                            return 1
+            if un30:
+                if un39:
+                    if sd(31, 38, 2, rm31, sl31, rm38, sl38):
+                        return 1
         if rm39:
-            if sl39:
-                if un30:
-                    if un38:
-                        if sd(31, 39, 2, rm31, sl31, rm39, sl39):
-                            return 1
+            if un30:
+                if un38:
+                    if sd(31, 39, 2, rm31, sl31, rm39, sl39):
+                        return 1
         if rm46:
-            if sl46:
-                if un38:
-                    if un39:
-                        if sd(31, 46, 2, rm31, sl31, rm46, sl46):
-                            return 1
+            if un38:
+                if un39:
+                    if sd(31, 46, 2, rm31, sl31, rm46, sl46):
+                        return 1
         if rm47:
-            if sl47:
-                if un38:
-                    if un39:
-                        if sd(31, 47, 2, rm31, sl31, rm47, sl47):
-                            return 1
+            if un38:
+                if un39:
+                    if sd(31, 47, 2, rm31, sl31, rm47, sl47):
+                        return 1
     return 0
 def sub_32():
     if not rm32:
         return -1
-    if not sl32:
-        return -1
     if rm33:
-        if sl33:
-            sh = un24 + un25 + un40 + un41
-            if sh >= 2:
-                if sd(32, 33, sh, rm32, sl32, rm33, sl33):
-                    return 1
+        sh = un24 + un25 + un40 + un41
+        if sh >= 2:
+            if sd(32, 33, sh, rm32, sl32, rm33, sl33):
+                return 1
     if rm34:
-        if sl34:
-            sh = un25 + un33 + un41
-            if sh >= 2:
-                if sd(32, 34, sh, rm32, sl32, rm34, sl34):
-                    return 1
+        sh = un25 + un33 + un41
+        if sh >= 2:
+            if sd(32, 34, sh, rm32, sl32, rm34, sl34):
+                return 1
     if rm32 == 1 or sl32 == 1:
         if rm40:
-            if sl40:
-                if un33:
-                    if un41:
-                        if sd(32, 40, 2, rm32, sl32, rm40, sl40):
-                            return 1
+            if un33:
+                if un41:
+                    if sd(32, 40, 2, rm32, sl32, rm40, sl40):
+                        return 1
         if rm41:
-            if sl41:
-                if un33:
-                    if un40:
-                        if sd(32, 41, 2, rm32, sl32, rm41, sl41):
-                            return 1
+            if un33:
+                if un40:
+                    if sd(32, 41, 2, rm32, sl32, rm41, sl41):
+                        return 1
         if rm42:
-            if sl42:
-                if un33:
-                    if un41:
-                        if sd(32, 42, 2, rm32, sl32, rm42, sl42):
-                            return 1
+            if un33:
+                if un41:
+                    if sd(32, 42, 2, rm32, sl32, rm42, sl42):
+                        return 1
         if rm48:
-            if sl48:
-                if un40:
-                    if un41:
-                        if sd(32, 48, 2, rm32, sl32, rm48, sl48):
-                            return 1
+            if un40:
+                if un41:
+                    if sd(32, 48, 2, rm32, sl32, rm48, sl48):
+                        return 1
         if rm49:
-            if sl49:
-                if un40:
-                    if un41:
-                        if sd(32, 49, 2, rm32, sl32, rm49, sl49):
-                            return 1
+            if un40:
+                if un41:
+                    if sd(32, 49, 2, rm32, sl32, rm49, sl49):
+                        return 1
     return 0
 def sub_33():
     if not rm33:
         return -1
-    if not sl33:
-        return -1
     if rm34:
-        if sl34:
-            sh = un25 + un26 + un41 + un42
-            if sh >= 2:
-                if sd(33, 34, sh, rm33, sl33, rm34, sl34):
-                    return 1
+        sh = un25 + un26 + un41 + un42
+        if sh >= 2:
+            if sd(33, 34, sh, rm33, sl33, rm34, sl34):
+                return 1
     if rm35:
-        if sl35:
-            sh = un26 + un34 + un42
-            if sh >= 2:
-                if sd(33, 35, sh, rm33, sl33, rm35, sl35):
-                    return 1
+        sh = un26 + un34 + un42
+        if sh >= 2:
+            if sd(33, 35, sh, rm33, sl33, rm35, sl35):
+                return 1
     if rm41:
-        if sl41:
-            sh = un32 + un34 + un40 + un42
-            if sh >= 2:
-                if sd(33, 41, sh, rm33, sl33, rm41, sl41):
-                    return 1
+        sh = un32 + un34 + un40 + un42
+        if sh >= 2:
+            if sd(33, 41, sh, rm33, sl33, rm41, sl41):
+                return 1
     if rm49:
-        if sl49:
-            sh = un40 + un41 + un42
-            if sh >= 2:
-                if sd(33, 49, sh, rm33, sl33, rm49, sl49):
-                    return 1
+        sh = un40 + un41 + un42
+        if sh >= 2:
+            if sd(33, 49, sh, rm33, sl33, rm49, sl49):
+                return 1
     if rm33 == 1 or sl33 == 1:
         if rm40:
-            if sl40:
-                if un32:
-                    if un41:
-                        if sd(33, 40, 2, rm33, sl33, rm40, sl40):
-                            return 1
-        if rm42:
-            if sl42:
-                if un34:
-                    if un41:
-                        if sd(33, 42, 2, rm33, sl33, rm42, sl42):
-                            return 1
-        if rm43:
-            if sl43:
-                if un34:
-                    if un42:
-                        if sd(33, 43, 2, rm33, sl33, rm43, sl43):
-                            return 1
-        if rm48:
-            if sl48:
-                if un40:
-                    if un41:
-                        if sd(33, 48, 2, rm33, sl33, rm48, sl48):
-                            return 1
-        if rm50:
-            if sl50:
+            if un32:
                 if un41:
-                    if un42:
-                        if sd(33, 50, 2, rm33, sl33, rm50, sl50):
-                            return 1
+                    if sd(33, 40, 2, rm33, sl33, rm40, sl40):
+                        return 1
+        if rm42:
+            if un34:
+                if un41:
+                    if sd(33, 42, 2, rm33, sl33, rm42, sl42):
+                        return 1
+        if rm43:
+            if un34:
+                if un42:
+                    if sd(33, 43, 2, rm33, sl33, rm43, sl43):
+                        return 1
+        if rm48:
+            if un40:
+                if un41:
+                    if sd(33, 48, 2, rm33, sl33, rm48, sl48):
+                        return 1
+        if rm50:
+            if un41:
+                if un42:
+                    if sd(33, 50, 2, rm33, sl33, rm50, sl50):
+                        return 1
     return 0
 def sub_34():
     if not rm34:
         return -1
-    if not sl34:
-        return -1
     if rm35:
-        if sl35:
-            sh = un26 + un27 + un42 + un43
-            if sh >= 2:
-                if sd(34, 35, sh, rm34, sl34, rm35, sl35):
-                    return 1
+        sh = un26 + un27 + un42 + un43
+        if sh >= 2:
+            if sd(34, 35, sh, rm34, sl34, rm35, sl35):
+                return 1
     if rm36:
-        if sl36:
-            sh = un27 + un35 + un43
-            if sh >= 2:
-                if sd(34, 36, sh, rm34, sl34, rm36, sl36):
-                    return 1
+        sh = un27 + un35 + un43
+        if sh >= 2:
+            if sd(34, 36, sh, rm34, sl34, rm36, sl36):
+                return 1
     if rm42:
-        if sl42:
-            sh = un33 + un35 + un41 + un43
-            if sh >= 2:
-                if sd(34, 42, sh, rm34, sl34, rm42, sl42):
-                    return 1
+        sh = un33 + un35 + un41 + un43
+        if sh >= 2:
+            if sd(34, 42, sh, rm34, sl34, rm42, sl42):
+                return 1
     if rm50:
-        if sl50:
-            sh = un41 + un42 + un43
-            if sh >= 2:
-                if sd(34, 50, sh, rm34, sl34, rm50, sl50):
-                    return 1
+        sh = un41 + un42 + un43
+        if sh >= 2:
+            if sd(34, 50, sh, rm34, sl34, rm50, sl50):
+                return 1
     if rm34 == 1 or sl34 == 1:
         if rm40:
-            if sl40:
-                if un33:
-                    if un41:
-                        if sd(34, 40, 2, rm34, sl34, rm40, sl40):
-                            return 1
-        if rm41:
-            if sl41:
-                if un33:
-                    if un42:
-                        if sd(34, 41, 2, rm34, sl34, rm41, sl41):
-                            return 1
-        if rm43:
-            if sl43:
-                if un35:
-                    if un42:
-                        if sd(34, 43, 2, rm34, sl34, rm43, sl43):
-                            return 1
-        if rm44:
-            if sl44:
-                if un35:
-                    if un43:
-                        if sd(34, 44, 2, rm34, sl34, rm44, sl44):
-                            return 1
-        if rm49:
-            if sl49:
+            if un33:
                 if un41:
-                    if un42:
-                        if sd(34, 49, 2, rm34, sl34, rm49, sl49):
-                            return 1
-        if rm51:
-            if sl51:
+                    if sd(34, 40, 2, rm34, sl34, rm40, sl40):
+                        return 1
+        if rm41:
+            if un33:
                 if un42:
-                    if un43:
-                        if sd(34, 51, 2, rm34, sl34, rm51, sl51):
-                            return 1
+                    if sd(34, 41, 2, rm34, sl34, rm41, sl41):
+                        return 1
+        if rm43:
+            if un35:
+                if un42:
+                    if sd(34, 43, 2, rm34, sl34, rm43, sl43):
+                        return 1
+        if rm44:
+            if un35:
+                if un43:
+                    if sd(34, 44, 2, rm34, sl34, rm44, sl44):
+                        return 1
+        if rm49:
+            if un41:
+                if un42:
+                    if sd(34, 49, 2, rm34, sl34, rm49, sl49):
+                        return 1
+        if rm51:
+            if un42:
+                if un43:
+                    if sd(34, 51, 2, rm34, sl34, rm51, sl51):
+                        return 1
     return 0
 def sub_35():
     if not rm35:
         return -1
-    if not sl35:
-        return -1
     if rm36:
-        if sl36:
-            sh = un27 + un28 + un43 + un44
-            if sh >= 2:
-                if sd(35, 36, sh, rm35, sl35, rm36, sl36):
-                    return 1
+        sh = un27 + un28 + un43 + un44
+        if sh >= 2:
+            if sd(35, 36, sh, rm35, sl35, rm36, sl36):
+                return 1
     if rm37:
-        if sl37:
-            sh = un28 + un36 + un44
-            if sh >= 2:
-                if sd(35, 37, sh, rm35, sl35, rm37, sl37):
-                    return 1
+        sh = un28 + un36 + un44
+        if sh >= 2:
+            if sd(35, 37, sh, rm35, sl35, rm37, sl37):
+                return 1
     if rm43:
-        if sl43:
-            sh = un34 + un36 + un42 + un44
-            if sh >= 2:
-                if sd(35, 43, sh, rm35, sl35, rm43, sl43):
-                    return 1
+        sh = un34 + un36 + un42 + un44
+        if sh >= 2:
+            if sd(35, 43, sh, rm35, sl35, rm43, sl43):
+                return 1
     if rm51:
-        if sl51:
-            sh = un42 + un43 + un44
-            if sh >= 2:
-                if sd(35, 51, sh, rm35, sl35, rm51, sl51):
-                    return 1
+        sh = un42 + un43 + un44
+        if sh >= 2:
+            if sd(35, 51, sh, rm35, sl35, rm51, sl51):
+                return 1
     if rm35 == 1 or sl35 == 1:
         if rm41:
-            if sl41:
-                if un34:
-                    if un42:
-                        if sd(35, 41, 2, rm35, sl35, rm41, sl41):
-                            return 1
-        if rm42:
-            if sl42:
-                if un34:
-                    if un43:
-                        if sd(35, 42, 2, rm35, sl35, rm42, sl42):
-                            return 1
-        if rm44:
-            if sl44:
-                if un36:
-                    if un43:
-                        if sd(35, 44, 2, rm35, sl35, rm44, sl44):
-                            return 1
-        if rm45:
-            if sl45:
-                if un36:
-                    if un44:
-                        if sd(35, 45, 2, rm35, sl35, rm45, sl45):
-                            return 1
-        if rm50:
-            if sl50:
+            if un34:
                 if un42:
-                    if un43:
-                        if sd(35, 50, 2, rm35, sl35, rm50, sl50):
-                            return 1
-        if rm52:
-            if sl52:
+                    if sd(35, 41, 2, rm35, sl35, rm41, sl41):
+                        return 1
+        if rm42:
+            if un34:
                 if un43:
-                    if un44:
-                        if sd(35, 52, 2, rm35, sl35, rm52, sl52):
-                            return 1
+                    if sd(35, 42, 2, rm35, sl35, rm42, sl42):
+                        return 1
+        if rm44:
+            if un36:
+                if un43:
+                    if sd(35, 44, 2, rm35, sl35, rm44, sl44):
+                        return 1
+        if rm45:
+            if un36:
+                if un44:
+                    if sd(35, 45, 2, rm35, sl35, rm45, sl45):
+                        return 1
+        if rm50:
+            if un42:
+                if un43:
+                    if sd(35, 50, 2, rm35, sl35, rm50, sl50):
+                        return 1
+        if rm52:
+            if un43:
+                if un44:
+                    if sd(35, 52, 2, rm35, sl35, rm52, sl52):
+                        return 1
     return 0
 def sub_36():
     if not rm36:
         return -1
-    if not sl36:
-        return -1
     if rm37:
-        if sl37:
-            sh = un28 + un29 + un44 + un45
-            if sh >= 2:
-                if sd(36, 37, sh, rm36, sl36, rm37, sl37):
-                    return 1
+        sh = un28 + un29 + un44 + un45
+        if sh >= 2:
+            if sd(36, 37, sh, rm36, sl36, rm37, sl37):
+                return 1
     if rm38:
-        if sl38:
-            sh = un29 + un37 + un45
-            if sh >= 2:
-                if sd(36, 38, sh, rm36, sl36, rm38, sl38):
-                    return 1
+        sh = un29 + un37 + un45
+        if sh >= 2:
+            if sd(36, 38, sh, rm36, sl36, rm38, sl38):
+                return 1
     if rm44:
-        if sl44:
-            sh = un35 + un37 + un43 + un45
-            if sh >= 2:
-                if sd(36, 44, sh, rm36, sl36, rm44, sl44):
-                    return 1
+        sh = un35 + un37 + un43 + un45
+        if sh >= 2:
+            if sd(36, 44, sh, rm36, sl36, rm44, sl44):
+                return 1
     if rm52:
-        if sl52:
-            sh = un43 + un44 + un45
-            if sh >= 2:
-                if sd(36, 52, sh, rm36, sl36, rm52, sl52):
-                    return 1
+        sh = un43 + un44 + un45
+        if sh >= 2:
+            if sd(36, 52, sh, rm36, sl36, rm52, sl52):
+                return 1
     if rm36 == 1 or sl36 == 1:
         if rm42:
-            if sl42:
-                if un35:
-                    if un43:
-                        if sd(36, 42, 2, rm36, sl36, rm42, sl42):
-                            return 1
-        if rm43:
-            if sl43:
-                if un35:
-                    if un44:
-                        if sd(36, 43, 2, rm36, sl36, rm43, sl43):
-                            return 1
-        if rm45:
-            if sl45:
-                if un37:
-                    if un44:
-                        if sd(36, 45, 2, rm36, sl36, rm45, sl45):
-                            return 1
-        if rm46:
-            if sl46:
-                if un37:
-                    if un45:
-                        if sd(36, 46, 2, rm36, sl36, rm46, sl46):
-                            return 1
-        if rm51:
-            if sl51:
+            if un35:
                 if un43:
-                    if un44:
-                        if sd(36, 51, 2, rm36, sl36, rm51, sl51):
-                            return 1
-        if rm53:
-            if sl53:
+                    if sd(36, 42, 2, rm36, sl36, rm42, sl42):
+                        return 1
+        if rm43:
+            if un35:
                 if un44:
-                    if un45:
-                        if sd(36, 53, 2, rm36, sl36, rm53, sl53):
-                            return 1
+                    if sd(36, 43, 2, rm36, sl36, rm43, sl43):
+                        return 1
+        if rm45:
+            if un37:
+                if un44:
+                    if sd(36, 45, 2, rm36, sl36, rm45, sl45):
+                        return 1
+        if rm46:
+            if un37:
+                if un45:
+                    if sd(36, 46, 2, rm36, sl36, rm46, sl46):
+                        return 1
+        if rm51:
+            if un43:
+                if un44:
+                    if sd(36, 51, 2, rm36, sl36, rm51, sl51):
+                        return 1
+        if rm53:
+            if un44:
+                if un45:
+                    if sd(36, 53, 2, rm36, sl36, rm53, sl53):
+                        return 1
     return 0
 def sub_37():
     if not rm37:
         return -1
-    if not sl37:
-        return -1
     if rm38:
-        if sl38:
-            sh = un29 + un30 + un45 + un46
-            if sh >= 2:
-                if sd(37, 38, sh, rm37, sl37, rm38, sl38):
-                    return 1
+        sh = un29 + un30 + un45 + un46
+        if sh >= 2:
+            if sd(37, 38, sh, rm37, sl37, rm38, sl38):
+                return 1
     if rm39:
-        if sl39:
-            sh = un30 + un38 + un46
-            if sh >= 2:
-                if sd(37, 39, sh, rm37, sl37, rm39, sl39):
-                    return 1
+        sh = un30 + un38 + un46
+        if sh >= 2:
+            if sd(37, 39, sh, rm37, sl37, rm39, sl39):
+                return 1
     if rm45:
-        if sl45:
-            sh = un36 + un38 + un44 + un46
-            if sh >= 2:
-                if sd(37, 45, sh, rm37, sl37, rm45, sl45):
-                    return 1
+        sh = un36 + un38 + un44 + un46
+        if sh >= 2:
+            if sd(37, 45, sh, rm37, sl37, rm45, sl45):
+                return 1
     if rm53:
-        if sl53:
-            sh = un44 + un45 + un46
-            if sh >= 2:
-                if sd(37, 53, sh, rm37, sl37, rm53, sl53):
-                    return 1
+        sh = un44 + un45 + un46
+        if sh >= 2:
+            if sd(37, 53, sh, rm37, sl37, rm53, sl53):
+                return 1
     if rm37 == 1 or sl37 == 1:
         if rm43:
-            if sl43:
-                if un36:
-                    if un44:
-                        if sd(37, 43, 2, rm37, sl37, rm43, sl43):
-                            return 1
-        if rm44:
-            if sl44:
-                if un36:
-                    if un45:
-                        if sd(37, 44, 2, rm37, sl37, rm44, sl44):
-                            return 1
-        if rm46:
-            if sl46:
-                if un38:
-                    if un45:
-                        if sd(37, 46, 2, rm37, sl37, rm46, sl46):
-                            return 1
-        if rm47:
-            if sl47:
-                if un38:
-                    if un46:
-                        if sd(37, 47, 2, rm37, sl37, rm47, sl47):
-                            return 1
-        if rm52:
-            if sl52:
+            if un36:
                 if un44:
-                    if un45:
-                        if sd(37, 52, 2, rm37, sl37, rm52, sl52):
-                            return 1
-        if rm54:
-            if sl54:
+                    if sd(37, 43, 2, rm37, sl37, rm43, sl43):
+                        return 1
+        if rm44:
+            if un36:
                 if un45:
-                    if un46:
-                        if sd(37, 54, 2, rm37, sl37, rm54, sl54):
-                            return 1
+                    if sd(37, 44, 2, rm37, sl37, rm44, sl44):
+                        return 1
+        if rm46:
+            if un38:
+                if un45:
+                    if sd(37, 46, 2, rm37, sl37, rm46, sl46):
+                        return 1
+        if rm47:
+            if un38:
+                if un46:
+                    if sd(37, 47, 2, rm37, sl37, rm47, sl47):
+                        return 1
+        if rm52:
+            if un44:
+                if un45:
+                    if sd(37, 52, 2, rm37, sl37, rm52, sl52):
+                        return 1
+        if rm54:
+            if un45:
+                if un46:
+                    if sd(37, 54, 2, rm37, sl37, rm54, sl54):
+                        return 1
     return 0
 def sub_38():
     if not rm38:
         return -1
-    if not sl38:
-        return -1
     if rm39:
-        if sl39:
-            sh = un30 + un31 + un46 + un47
-            if sh >= 2:
-                if sd(38, 39, sh, rm38, sl38, rm39, sl39):
-                    return 1
+        sh = un30 + un31 + un46 + un47
+        if sh >= 2:
+            if sd(38, 39, sh, rm38, sl38, rm39, sl39):
+                return 1
     if rm46:
-        if sl46:
-            sh = un37 + un39 + un45 + un47
-            if sh >= 2:
-                if sd(38, 46, sh, rm38, sl38, rm46, sl46):
-                    return 1
+        sh = un37 + un39 + un45 + un47
+        if sh >= 2:
+            if sd(38, 46, sh, rm38, sl38, rm46, sl46):
+                return 1
     if rm54:
-        if sl54:
-            sh = un45 + un46 + un47
-            if sh >= 2:
-                if sd(38, 54, sh, rm38, sl38, rm54, sl54):
-                    return 1
+        sh = un45 + un46 + un47
+        if sh >= 2:
+            if sd(38, 54, sh, rm38, sl38, rm54, sl54):
+                return 1
     if rm38 == 1 or sl38 == 1:
         if rm44:
-            if sl44:
-                if un37:
-                    if un45:
-                        if sd(38, 44, 2, rm38, sl38, rm44, sl44):
-                            return 1
-        if rm45:
-            if sl45:
-                if un37:
-                    if un46:
-                        if sd(38, 45, 2, rm38, sl38, rm45, sl45):
-                            return 1
-        if rm47:
-            if sl47:
-                if un39:
-                    if un46:
-                        if sd(38, 47, 2, rm38, sl38, rm47, sl47):
-                            return 1
-        if rm53:
-            if sl53:
+            if un37:
                 if un45:
-                    if un46:
-                        if sd(38, 53, 2, rm38, sl38, rm53, sl53):
-                            return 1
-        if rm55:
-            if sl55:
+                    if sd(38, 44, 2, rm38, sl38, rm44, sl44):
+                        return 1
+        if rm45:
+            if un37:
                 if un46:
-                    if un47:
-                        if sd(38, 55, 2, rm38, sl38, rm55, sl55):
-                            return 1
+                    if sd(38, 45, 2, rm38, sl38, rm45, sl45):
+                        return 1
+        if rm47:
+            if un39:
+                if un46:
+                    if sd(38, 47, 2, rm38, sl38, rm47, sl47):
+                        return 1
+        if rm53:
+            if un45:
+                if un46:
+                    if sd(38, 53, 2, rm38, sl38, rm53, sl53):
+                        return 1
+        if rm55:
+            if un46:
+                if un47:
+                    if sd(38, 55, 2, rm38, sl38, rm55, sl55):
+                        return 1
     return 0
 def sub_39():
     if not rm39:
         return -1
-    if not sl39:
-        return -1
     if rm39 == 1 or sl39 == 1:
         if rm45:
-            if sl45:
-                if un38:
-                    if un46:
-                        if sd(39, 45, 2, rm39, sl39, rm45, sl45):
-                            return 1
+            if un38:
+                if un46:
+                    if sd(39, 45, 2, rm39, sl39, rm45, sl45):
+                        return 1
         if rm46:
-            if sl46:
-                if un38:
-                    if un47:
-                        if sd(39, 46, 2, rm39, sl39, rm46, sl46):
-                            return 1
+            if un38:
+                if un47:
+                    if sd(39, 46, 2, rm39, sl39, rm46, sl46):
+                        return 1
         if rm47:
-            if sl47:
-                if un38:
-                    if un46:
-                        if sd(39, 47, 2, rm39, sl39, rm47, sl47):
-                            return 1
+            if un38:
+                if un46:
+                    if sd(39, 47, 2, rm39, sl39, rm47, sl47):
+                        return 1
         if rm54:
-            if sl54:
-                if un46:
-                    if un47:
-                        if sd(39, 54, 2, rm39, sl39, rm54, sl54):
-                            return 1
+            if un46:
+                if un47:
+                    if sd(39, 54, 2, rm39, sl39, rm54, sl54):
+                        return 1
         if rm55:
-            if sl55:
-                if un46:
-                    if un47:
-                        if sd(39, 55, 2, rm39, sl39, rm55, sl55):
-                            return 1
+            if un46:
+                if un47:
+                    if sd(39, 55, 2, rm39, sl39, rm55, sl55):
+                        return 1
     return 0
 def sub_40():
     if not rm40:
         return -1
-    if not sl40:
-        return -1
     if rm41:
-        if sl41:
-            sh = un32 + un33 + un48 + un49
-            if sh >= 2:
-                if sd(40, 41, sh, rm40, sl40, rm41, sl41):
-                    return 1
+        sh = un32 + un33 + un48 + un49
+        if sh >= 2:
+            if sd(40, 41, sh, rm40, sl40, rm41, sl41):
+                return 1
     if rm42:
-        if sl42:
-            sh = un33 + un41 + un49
-            if sh >= 2:
-                if sd(40, 42, sh, rm40, sl40, rm42, sl42):
-                    return 1
+        sh = un33 + un41 + un49
+        if sh >= 2:
+            if sd(40, 42, sh, rm40, sl40, rm42, sl42):
+                return 1
     if rm40 == 1 or sl40 == 1:
         if rm48:
-            if sl48:
-                if un41:
-                    if un49:
-                        if sd(40, 48, 2, rm40, sl40, rm48, sl48):
-                            return 1
+            if un41:
+                if un49:
+                    if sd(40, 48, 2, rm40, sl40, rm48, sl48):
+                        return 1
         if rm49:
-            if sl49:
-                if un41:
-                    if un48:
-                        if sd(40, 49, 2, rm40, sl40, rm49, sl49):
-                            return 1
+            if un41:
+                if un48:
+                    if sd(40, 49, 2, rm40, sl40, rm49, sl49):
+                        return 1
         if rm50:
-            if sl50:
-                if un41:
-                    if un49:
-                        if sd(40, 50, 2, rm40, sl40, rm50, sl50):
-                            return 1
+            if un41:
+                if un49:
+                    if sd(40, 50, 2, rm40, sl40, rm50, sl50):
+                        return 1
         if rm56:
-            if sl56:
-                if un48:
-                    if un49:
-                        if sd(40, 56, 2, rm40, sl40, rm56, sl56):
-                            return 1
+            if un48:
+                if un49:
+                    if sd(40, 56, 2, rm40, sl40, rm56, sl56):
+                        return 1
         if rm57:
-            if sl57:
-                if un48:
-                    if un49:
-                        if sd(40, 57, 2, rm40, sl40, rm57, sl57):
-                            return 1
+            if un48:
+                if un49:
+                    if sd(40, 57, 2, rm40, sl40, rm57, sl57):
+                        return 1
     return 0
 def sub_41():
     if not rm41:
         return -1
-    if not sl41:
-        return -1
     if rm42:
-        if sl42:
-            sh = un33 + un34 + un49 + un50
-            if sh >= 2:
-                if sd(41, 42, sh, rm41, sl41, rm42, sl42):
-                    return 1
+        sh = un33 + un34 + un49 + un50
+        if sh >= 2:
+            if sd(41, 42, sh, rm41, sl41, rm42, sl42):
+                return 1
     if rm43:
-        if sl43:
-            sh = un34 + un42 + un50
-            if sh >= 2:
-                if sd(41, 43, sh, rm41, sl41, rm43, sl43):
-                    return 1
+        sh = un34 + un42 + un50
+        if sh >= 2:
+            if sd(41, 43, sh, rm41, sl41, rm43, sl43):
+                return 1
     if rm49:
-        if sl49:
-            sh = un40 + un42 + un48 + un50
-            if sh >= 2:
-                if sd(41, 49, sh, rm41, sl41, rm49, sl49):
-                    return 1
+        sh = un40 + un42 + un48 + un50
+        if sh >= 2:
+            if sd(41, 49, sh, rm41, sl41, rm49, sl49):
+                return 1
     if rm57:
-        if sl57:
-            sh = un48 + un49 + un50
-            if sh >= 2:
-                if sd(41, 57, sh, rm41, sl41, rm57, sl57):
-                    return 1
+        sh = un48 + un49 + un50
+        if sh >= 2:
+            if sd(41, 57, sh, rm41, sl41, rm57, sl57):
+                return 1
     if rm41 == 1 or sl41 == 1:
         if rm48:
-            if sl48:
-                if un40:
-                    if un49:
-                        if sd(41, 48, 2, rm41, sl41, rm48, sl48):
-                            return 1
-        if rm50:
-            if sl50:
-                if un42:
-                    if un49:
-                        if sd(41, 50, 2, rm41, sl41, rm50, sl50):
-                            return 1
-        if rm51:
-            if sl51:
-                if un42:
-                    if un50:
-                        if sd(41, 51, 2, rm41, sl41, rm51, sl51):
-                            return 1
-        if rm56:
-            if sl56:
-                if un48:
-                    if un49:
-                        if sd(41, 56, 2, rm41, sl41, rm56, sl56):
-                            return 1
-        if rm58:
-            if sl58:
+            if un40:
                 if un49:
-                    if un50:
-                        if sd(41, 58, 2, rm41, sl41, rm58, sl58):
-                            return 1
+                    if sd(41, 48, 2, rm41, sl41, rm48, sl48):
+                        return 1
+        if rm50:
+            if un42:
+                if un49:
+                    if sd(41, 50, 2, rm41, sl41, rm50, sl50):
+                        return 1
+        if rm51:
+            if un42:
+                if un50:
+                    if sd(41, 51, 2, rm41, sl41, rm51, sl51):
+                        return 1
+        if rm56:
+            if un48:
+                if un49:
+                    if sd(41, 56, 2, rm41, sl41, rm56, sl56):
+                        return 1
+        if rm58:
+            if un49:
+                if un50:
+                    if sd(41, 58, 2, rm41, sl41, rm58, sl58):
+                        return 1
     return 0
 def sub_42():
     if not rm42:
         return -1
-    if not sl42:
-        return -1
     if rm43:
-        if sl43:
-            sh = un34 + un35 + un50 + un51
-            if sh >= 2:
-                if sd(42, 43, sh, rm42, sl42, rm43, sl43):
-                    return 1
+        sh = un34 + un35 + un50 + un51
+        if sh >= 2:
+            if sd(42, 43, sh, rm42, sl42, rm43, sl43):
+                return 1
     if rm44:
-        if sl44:
-            sh = un35 + un43 + un51
-            if sh >= 2:
-                if sd(42, 44, sh, rm42, sl42, rm44, sl44):
-                    return 1
+        sh = un35 + un43 + un51
+        if sh >= 2:
+            if sd(42, 44, sh, rm42, sl42, rm44, sl44):
+                return 1
     if rm50:
-        if sl50:
-            sh = un41 + un43 + un49 + un51
-            if sh >= 2:
-                if sd(42, 50, sh, rm42, sl42, rm50, sl50):
-                    return 1
+        sh = un41 + un43 + un49 + un51
+        if sh >= 2:
+            if sd(42, 50, sh, rm42, sl42, rm50, sl50):
+                return 1
     if rm58:
-        if sl58:
-            sh = un49 + un50 + un51
-            if sh >= 2:
-                if sd(42, 58, sh, rm42, sl42, rm58, sl58):
-                    return 1
+        sh = un49 + un50 + un51
+        if sh >= 2:
+            if sd(42, 58, sh, rm42, sl42, rm58, sl58):
+                return 1
     if rm42 == 1 or sl42 == 1:
         if rm48:
-            if sl48:
-                if un41:
-                    if un49:
-                        if sd(42, 48, 2, rm42, sl42, rm48, sl48):
-                            return 1
-        if rm49:
-            if sl49:
-                if un41:
-                    if un50:
-                        if sd(42, 49, 2, rm42, sl42, rm49, sl49):
-                            return 1
-        if rm51:
-            if sl51:
-                if un43:
-                    if un50:
-                        if sd(42, 51, 2, rm42, sl42, rm51, sl51):
-                            return 1
-        if rm52:
-            if sl52:
-                if un43:
-                    if un51:
-                        if sd(42, 52, 2, rm42, sl42, rm52, sl52):
-                            return 1
-        if rm57:
-            if sl57:
+            if un41:
                 if un49:
-                    if un50:
-                        if sd(42, 57, 2, rm42, sl42, rm57, sl57):
-                            return 1
-        if rm59:
-            if sl59:
+                    if sd(42, 48, 2, rm42, sl42, rm48, sl48):
+                        return 1
+        if rm49:
+            if un41:
                 if un50:
-                    if un51:
-                        if sd(42, 59, 2, rm42, sl42, rm59, sl59):
-                            return 1
+                    if sd(42, 49, 2, rm42, sl42, rm49, sl49):
+                        return 1
+        if rm51:
+            if un43:
+                if un50:
+                    if sd(42, 51, 2, rm42, sl42, rm51, sl51):
+                        return 1
+        if rm52:
+            if un43:
+                if un51:
+                    if sd(42, 52, 2, rm42, sl42, rm52, sl52):
+                        return 1
+        if rm57:
+            if un49:
+                if un50:
+                    if sd(42, 57, 2, rm42, sl42, rm57, sl57):
+                        return 1
+        if rm59:
+            if un50:
+                if un51:
+                    if sd(42, 59, 2, rm42, sl42, rm59, sl59):
+                        return 1
     return 0
 def sub_43():
     if not rm43:
         return -1
-    if not sl43:
-        return -1
     if rm44:
-        if sl44:
-            sh = un35 + un36 + un51 + un52
-            if sh >= 2:
-                if sd(43, 44, sh, rm43, sl43, rm44, sl44):
-                    return 1
+        sh = un35 + un36 + un51 + un52
+        if sh >= 2:
+            if sd(43, 44, sh, rm43, sl43, rm44, sl44):
+                return 1
     if rm45:
-        if sl45:
-            sh = un36 + un44 + un52
-            if sh >= 2:
-                if sd(43, 45, sh, rm43, sl43, rm45, sl45):
-                    return 1
+        sh = un36 + un44 + un52
+        if sh >= 2:
+            if sd(43, 45, sh, rm43, sl43, rm45, sl45):
+                return 1
     if rm51:
-        if sl51:
-            sh = un42 + un44 + un50 + un52
-            if sh >= 2:
-                if sd(43, 51, sh, rm43, sl43, rm51, sl51):
-                    return 1
+        sh = un42 + un44 + un50 + un52
+        if sh >= 2:
+            if sd(43, 51, sh, rm43, sl43, rm51, sl51):
+                return 1
     if rm59:
-        if sl59:
-            sh = un50 + un51 + un52
-            if sh >= 2:
-                if sd(43, 59, sh, rm43, sl43, rm59, sl59):
-                    return 1
+        sh = un50 + un51 + un52
+        if sh >= 2:
+            if sd(43, 59, sh, rm43, sl43, rm59, sl59):
+                return 1
     if rm43 == 1 or sl43 == 1:
         if rm49:
-            if sl49:
-                if un42:
-                    if un50:
-                        if sd(43, 49, 2, rm43, sl43, rm49, sl49):
-                            return 1
-        if rm50:
-            if sl50:
-                if un42:
-                    if un51:
-                        if sd(43, 50, 2, rm43, sl43, rm50, sl50):
-                            return 1
-        if rm52:
-            if sl52:
-                if un44:
-                    if un51:
-                        if sd(43, 52, 2, rm43, sl43, rm52, sl52):
-                            return 1
-        if rm53:
-            if sl53:
-                if un44:
-                    if un52:
-                        if sd(43, 53, 2, rm43, sl43, rm53, sl53):
-                            return 1
-        if rm58:
-            if sl58:
+            if un42:
                 if un50:
-                    if un51:
-                        if sd(43, 58, 2, rm43, sl43, rm58, sl58):
-                            return 1
-        if rm60:
-            if sl60:
+                    if sd(43, 49, 2, rm43, sl43, rm49, sl49):
+                        return 1
+        if rm50:
+            if un42:
                 if un51:
-                    if un52:
-                        if sd(43, 60, 2, rm43, sl43, rm60, sl60):
-                            return 1
+                    if sd(43, 50, 2, rm43, sl43, rm50, sl50):
+                        return 1
+        if rm52:
+            if un44:
+                if un51:
+                    if sd(43, 52, 2, rm43, sl43, rm52, sl52):
+                        return 1
+        if rm53:
+            if un44:
+                if un52:
+                    if sd(43, 53, 2, rm43, sl43, rm53, sl53):
+                        return 1
+        if rm58:
+            if un50:
+                if un51:
+                    if sd(43, 58, 2, rm43, sl43, rm58, sl58):
+                        return 1
+        if rm60:
+            if un51:
+                if un52:
+                    if sd(43, 60, 2, rm43, sl43, rm60, sl60):
+                        return 1
     return 0
 def sub_44():
     if not rm44:
         return -1
-    if not sl44:
-        return -1
     if rm45:
-        if sl45:
-            sh = un36 + un37 + un52 + un53
-            if sh >= 2:
-                if sd(44, 45, sh, rm44, sl44, rm45, sl45):
-                    return 1
+        sh = un36 + un37 + un52 + un53
+        if sh >= 2:
+            if sd(44, 45, sh, rm44, sl44, rm45, sl45):
+                return 1
     if rm46:
-        if sl46:
-            sh = un37 + un45 + un53
-            if sh >= 2:
-                if sd(44, 46, sh, rm44, sl44, rm46, sl46):
-                    return 1
+        sh = un37 + un45 + un53
+        if sh >= 2:
+            if sd(44, 46, sh, rm44, sl44, rm46, sl46):
+                return 1
     if rm52:
-        if sl52:
-            sh = un43 + un45 + un51 + un53
-            if sh >= 2:
-                if sd(44, 52, sh, rm44, sl44, rm52, sl52):
-                    return 1
+        sh = un43 + un45 + un51 + un53
+        if sh >= 2:
+            if sd(44, 52, sh, rm44, sl44, rm52, sl52):
+                return 1
     if rm60:
-        if sl60:
-            sh = un51 + un52 + un53
-            if sh >= 2:
-                if sd(44, 60, sh, rm44, sl44, rm60, sl60):
-                    return 1
+        sh = un51 + un52 + un53
+        if sh >= 2:
+            if sd(44, 60, sh, rm44, sl44, rm60, sl60):
+                return 1
     if rm44 == 1 or sl44 == 1:
         if rm50:
-            if sl50:
-                if un43:
-                    if un51:
-                        if sd(44, 50, 2, rm44, sl44, rm50, sl50):
-                            return 1
-        if rm51:
-            if sl51:
-                if un43:
-                    if un52:
-                        if sd(44, 51, 2, rm44, sl44, rm51, sl51):
-                            return 1
-        if rm53:
-            if sl53:
-                if un45:
-                    if un52:
-                        if sd(44, 53, 2, rm44, sl44, rm53, sl53):
-                            return 1
-        if rm54:
-            if sl54:
-                if un45:
-                    if un53:
-                        if sd(44, 54, 2, rm44, sl44, rm54, sl54):
-                            return 1
-        if rm59:
-            if sl59:
+            if un43:
                 if un51:
-                    if un52:
-                        if sd(44, 59, 2, rm44, sl44, rm59, sl59):
-                            return 1
-        if rm61:
-            if sl61:
+                    if sd(44, 50, 2, rm44, sl44, rm50, sl50):
+                        return 1
+        if rm51:
+            if un43:
                 if un52:
-                    if un53:
-                        if sd(44, 61, 2, rm44, sl44, rm61, sl61):
-                            return 1
+                    if sd(44, 51, 2, rm44, sl44, rm51, sl51):
+                        return 1
+        if rm53:
+            if un45:
+                if un52:
+                    if sd(44, 53, 2, rm44, sl44, rm53, sl53):
+                        return 1
+        if rm54:
+            if un45:
+                if un53:
+                    if sd(44, 54, 2, rm44, sl44, rm54, sl54):
+                        return 1
+        if rm59:
+            if un51:
+                if un52:
+                    if sd(44, 59, 2, rm44, sl44, rm59, sl59):
+                        return 1
+        if rm61:
+            if un52:
+                if un53:
+                    if sd(44, 61, 2, rm44, sl44, rm61, sl61):
+                        return 1
     return 0
 def sub_45():
     if not rm45:
         return -1
-    if not sl45:
-        return -1
     if rm46:
-        if sl46:
-            sh = un37 + un38 + un53 + un54
-            if sh >= 2:
-                if sd(45, 46, sh, rm45, sl45, rm46, sl46):
-                    return 1
+        sh = un37 + un38 + un53 + un54
+        if sh >= 2:
+            if sd(45, 46, sh, rm45, sl45, rm46, sl46):
+                return 1
     if rm47:
-        if sl47:
-            sh = un38 + un46 + un54
-            if sh >= 2:
-                if sd(45, 47, sh, rm45, sl45, rm47, sl47):
-                    return 1
+        sh = un38 + un46 + un54
+        if sh >= 2:
+            if sd(45, 47, sh, rm45, sl45, rm47, sl47):
+                return 1
     if rm53:
-        if sl53:
-            sh = un44 + un46 + un52 + un54
-            if sh >= 2:
-                if sd(45, 53, sh, rm45, sl45, rm53, sl53):
-                    return 1
+        sh = un44 + un46 + un52 + un54
+        if sh >= 2:
+            if sd(45, 53, sh, rm45, sl45, rm53, sl53):
+                return 1
     if rm61:
-        if sl61:
-            sh = un52 + un53 + un54
-            if sh >= 2:
-                if sd(45, 61, sh, rm45, sl45, rm61, sl61):
-                    return 1
+        sh = un52 + un53 + un54
+        if sh >= 2:
+            if sd(45, 61, sh, rm45, sl45, rm61, sl61):
+                return 1
     if rm45 == 1 or sl45 == 1:
         if rm51:
-            if sl51:
-                if un44:
-                    if un52:
-                        if sd(45, 51, 2, rm45, sl45, rm51, sl51):
-                            return 1
-        if rm52:
-            if sl52:
-                if un44:
-                    if un53:
-                        if sd(45, 52, 2, rm45, sl45, rm52, sl52):
-                            return 1
-        if rm54:
-            if sl54:
-                if un46:
-                    if un53:
-                        if sd(45, 54, 2, rm45, sl45, rm54, sl54):
-                            return 1
-        if rm55:
-            if sl55:
-                if un46:
-                    if un54:
-                        if sd(45, 55, 2, rm45, sl45, rm55, sl55):
-                            return 1
-        if rm60:
-            if sl60:
+            if un44:
                 if un52:
-                    if un53:
-                        if sd(45, 60, 2, rm45, sl45, rm60, sl60):
-                            return 1
-        if rm62:
-            if sl62:
+                    if sd(45, 51, 2, rm45, sl45, rm51, sl51):
+                        return 1
+        if rm52:
+            if un44:
                 if un53:
-                    if un54:
-                        if sd(45, 62, 2, rm45, sl45, rm62, sl62):
-                            return 1
+                    if sd(45, 52, 2, rm45, sl45, rm52, sl52):
+                        return 1
+        if rm54:
+            if un46:
+                if un53:
+                    if sd(45, 54, 2, rm45, sl45, rm54, sl54):
+                        return 1
+        if rm55:
+            if un46:
+                if un54:
+                    if sd(45, 55, 2, rm45, sl45, rm55, sl55):
+                        return 1
+        if rm60:
+            if un52:
+                if un53:
+                    if sd(45, 60, 2, rm45, sl45, rm60, sl60):
+                        return 1
+        if rm62:
+            if un53:
+                if un54:
+                    if sd(45, 62, 2, rm45, sl45, rm62, sl62):
+                        return 1
     return 0
 def sub_46():
     if not rm46:
         return -1
-    if not sl46:
-        return -1
     if rm47:
-        if sl47:
-            sh = un38 + un39 + un54 + un55
-            if sh >= 2:
-                if sd(46, 47, sh, rm46, sl46, rm47, sl47):
-                    return 1
+        sh = un38 + un39 + un54 + un55
+        if sh >= 2:
+            if sd(46, 47, sh, rm46, sl46, rm47, sl47):
+                return 1
     if rm54:
-        if sl54:
-            sh = un45 + un47 + un53 + un55
-            if sh >= 2:
-                if sd(46, 54, sh, rm46, sl46, rm54, sl54):
-                    return 1
+        sh = un45 + un47 + un53 + un55
+        if sh >= 2:
+            if sd(46, 54, sh, rm46, sl46, rm54, sl54):
+                return 1
     if rm62:
-        if sl62:
-            sh = un53 + un54 + un55
-            if sh >= 2:
-                if sd(46, 62, sh, rm46, sl46, rm62, sl62):
-                    return 1
+        sh = un53 + un54 + un55
+        if sh >= 2:
+            if sd(46, 62, sh, rm46, sl46, rm62, sl62):
+                return 1
     if rm46 == 1 or sl46 == 1:
         if rm52:
-            if sl52:
-                if un45:
-                    if un53:
-                        if sd(46, 52, 2, rm46, sl46, rm52, sl52):
-                            return 1
-        if rm53:
-            if sl53:
-                if un45:
-                    if un54:
-                        if sd(46, 53, 2, rm46, sl46, rm53, sl53):
-                            return 1
-        if rm55:
-            if sl55:
-                if un47:
-                    if un54:
-                        if sd(46, 55, 2, rm46, sl46, rm55, sl55):
-                            return 1
-        if rm61:
-            if sl61:
+            if un45:
                 if un53:
-                    if un54:
-                        if sd(46, 61, 2, rm46, sl46, rm61, sl61):
-                            return 1
-        if rm63:
-            if sl63:
+                    if sd(46, 52, 2, rm46, sl46, rm52, sl52):
+                        return 1
+        if rm53:
+            if un45:
                 if un54:
-                    if un55:
-                        if sd(46, 63, 2, rm46, sl46, rm63, sl63):
-                            return 1
+                    if sd(46, 53, 2, rm46, sl46, rm53, sl53):
+                        return 1
+        if rm55:
+            if un47:
+                if un54:
+                    if sd(46, 55, 2, rm46, sl46, rm55, sl55):
+                        return 1
+        if rm61:
+            if un53:
+                if un54:
+                    if sd(46, 61, 2, rm46, sl46, rm61, sl61):
+                        return 1
+        if rm63:
+            if un54:
+                if un55:
+                    if sd(46, 63, 2, rm46, sl46, rm63, sl63):
+                        return 1
     return 0
 def sub_47():
     if not rm47:
         return -1
-    if not sl47:
-        return -1
     if rm47 == 1 or sl47 == 1:
         if rm53:
-            if sl53:
-                if un46:
-                    if un54:
-                        if sd(47, 53, 2, rm47, sl47, rm53, sl53):
-                            return 1
+            if un46:
+                if un54:
+                    if sd(47, 53, 2, rm47, sl47, rm53, sl53):
+                        return 1
         if rm54:
-            if sl54:
-                if un46:
-                    if un55:
-                        if sd(47, 54, 2, rm47, sl47, rm54, sl54):
-                            return 1
+            if un46:
+                if un55:
+                    if sd(47, 54, 2, rm47, sl47, rm54, sl54):
+                        return 1
         if rm55:
-            if sl55:
-                if un46:
-                    if un54:
-                        if sd(47, 55, 2, rm47, sl47, rm55, sl55):
-                            return 1
+            if un46:
+                if un54:
+                    if sd(47, 55, 2, rm47, sl47, rm55, sl55):
+                        return 1
         if rm62:
-            if sl62:
-                if un54:
-                    if un55:
-                        if sd(47, 62, 2, rm47, sl47, rm62, sl62):
-                            return 1
+            if un54:
+                if un55:
+                    if sd(47, 62, 2, rm47, sl47, rm62, sl62):
+                        return 1
         if rm63:
-            if sl63:
-                if un54:
-                    if un55:
-                        if sd(47, 63, 2, rm47, sl47, rm63, sl63):
-                            return 1
+            if un54:
+                if un55:
+                    if sd(47, 63, 2, rm47, sl47, rm63, sl63):
+                        return 1
     return 0
 def sub_48():
     if not rm48:
         return -1
-    if not sl48:
-        return -1
     if rm49:
-        if sl49:
-            sh = un40 + un41 + un56 + un57
-            if sh >= 2:
-                if sd(48, 49, sh, rm48, sl48, rm49, sl49):
-                    return 1
+        sh = un40 + un41 + un56 + un57
+        if sh >= 2:
+            if sd(48, 49, sh, rm48, sl48, rm49, sl49):
+                return 1
     if rm50:
-        if sl50:
-            sh = un41 + un49 + un57
-            if sh >= 2:
-                if sd(48, 50, sh, rm48, sl48, rm50, sl50):
-                    return 1
+        sh = un41 + un49 + un57
+        if sh >= 2:
+            if sd(48, 50, sh, rm48, sl48, rm50, sl50):
+                return 1
     if rm48 == 1 or sl48 == 1:
         if rm56:
-            if sl56:
-                if un49:
-                    if un57:
-                        if sd(48, 56, 2, rm48, sl48, rm56, sl56):
-                            return 1
+            if un49:
+                if un57:
+                    if sd(48, 56, 2, rm48, sl48, rm56, sl56):
+                        return 1
         if rm57:
-            if sl57:
-                if un49:
-                    if un56:
-                        if sd(48, 57, 2, rm48, sl48, rm57, sl57):
-                            return 1
+            if un49:
+                if un56:
+                    if sd(48, 57, 2, rm48, sl48, rm57, sl57):
+                        return 1
         if rm58:
-            if sl58:
-                if un49:
-                    if un57:
-                        if sd(48, 58, 2, rm48, sl48, rm58, sl58):
-                            return 1
+            if un49:
+                if un57:
+                    if sd(48, 58, 2, rm48, sl48, rm58, sl58):
+                        return 1
     return 0
 def sub_49():
     if not rm49:
         return -1
-    if not sl49:
-        return -1
     if rm50:
-        if sl50:
-            sh = un41 + un42 + un57 + un58
-            if sh >= 2:
-                if sd(49, 50, sh, rm49, sl49, rm50, sl50):
-                    return 1
+        sh = un41 + un42 + un57 + un58
+        if sh >= 2:
+            if sd(49, 50, sh, rm49, sl49, rm50, sl50):
+                return 1
     if rm51:
-        if sl51:
-            sh = un42 + un50 + un58
-            if sh >= 2:
-                if sd(49, 51, sh, rm49, sl49, rm51, sl51):
-                    return 1
+        sh = un42 + un50 + un58
+        if sh >= 2:
+            if sd(49, 51, sh, rm49, sl49, rm51, sl51):
+                return 1
     if rm57:
-        if sl57:
-            sh = un48 + un50 + un56 + un58
-            if sh >= 2:
-                if sd(49, 57, sh, rm49, sl49, rm57, sl57):
-                    return 1
+        sh = un48 + un50 + un56 + un58
+        if sh >= 2:
+            if sd(49, 57, sh, rm49, sl49, rm57, sl57):
+                return 1
     if rm49 == 1 or sl49 == 1:
         if rm56:
-            if sl56:
-                if un48:
-                    if un57:
-                        if sd(49, 56, 2, rm49, sl49, rm56, sl56):
-                            return 1
+            if un48:
+                if un57:
+                    if sd(49, 56, 2, rm49, sl49, rm56, sl56):
+                        return 1
         if rm58:
-            if sl58:
-                if un50:
-                    if un57:
-                        if sd(49, 58, 2, rm49, sl49, rm58, sl58):
-                            return 1
+            if un50:
+                if un57:
+                    if sd(49, 58, 2, rm49, sl49, rm58, sl58):
+                        return 1
         if rm59:
-            if sl59:
-                if un50:
-                    if un58:
-                        if sd(49, 59, 2, rm49, sl49, rm59, sl59):
-                            return 1
+            if un50:
+                if un58:
+                    if sd(49, 59, 2, rm49, sl49, rm59, sl59):
+                        return 1
     return 0
 def sub_50():
     if not rm50:
         return -1
-    if not sl50:
-        return -1
     if rm51:
-        if sl51:
-            sh = un42 + un43 + un58 + un59
-            if sh >= 2:
-                if sd(50, 51, sh, rm50, sl50, rm51, sl51):
-                    return 1
+        sh = un42 + un43 + un58 + un59
+        if sh >= 2:
+            if sd(50, 51, sh, rm50, sl50, rm51, sl51):
+                return 1
     if rm52:
-        if sl52:
-            sh = un43 + un51 + un59
-            if sh >= 2:
-                if sd(50, 52, sh, rm50, sl50, rm52, sl52):
-                    return 1
+        sh = un43 + un51 + un59
+        if sh >= 2:
+            if sd(50, 52, sh, rm50, sl50, rm52, sl52):
+                return 1
     if rm58:
-        if sl58:
-            sh = un49 + un51 + un57 + un59
-            if sh >= 2:
-                if sd(50, 58, sh, rm50, sl50, rm58, sl58):
-                    return 1
+        sh = un49 + un51 + un57 + un59
+        if sh >= 2:
+            if sd(50, 58, sh, rm50, sl50, rm58, sl58):
+                return 1
     if rm50 == 1 or sl50 == 1:
         if rm56:
-            if sl56:
-                if un49:
-                    if un57:
-                        if sd(50, 56, 2, rm50, sl50, rm56, sl56):
-                            return 1
+            if un49:
+                if un57:
+                    if sd(50, 56, 2, rm50, sl50, rm56, sl56):
+                        return 1
         if rm57:
-            if sl57:
-                if un49:
-                    if un58:
-                        if sd(50, 57, 2, rm50, sl50, rm57, sl57):
-                            return 1
+            if un49:
+                if un58:
+                    if sd(50, 57, 2, rm50, sl50, rm57, sl57):
+                        return 1
         if rm59:
-            if sl59:
-                if un51:
-                    if un58:
-                        if sd(50, 59, 2, rm50, sl50, rm59, sl59):
-                            return 1
+            if un51:
+                if un58:
+                    if sd(50, 59, 2, rm50, sl50, rm59, sl59):
+                        return 1
         if rm60:
-            if sl60:
-                if un51:
-                    if un59:
-                        if sd(50, 60, 2, rm50, sl50, rm60, sl60):
-                            return 1
+            if un51:
+                if un59:
+                    if sd(50, 60, 2, rm50, sl50, rm60, sl60):
+                        return 1
     return 0
 def sub_51():
     if not rm51:
         return -1
-    if not sl51:
-        return -1
     if rm52:
-        if sl52:
-            sh = un43 + un44 + un59 + un60
-            if sh >= 2:
-                if sd(51, 52, sh, rm51, sl51, rm52, sl52):
-                    return 1
+        sh = un43 + un44 + un59 + un60
+        if sh >= 2:
+            if sd(51, 52, sh, rm51, sl51, rm52, sl52):
+                return 1
     if rm53:
-        if sl53:
-            sh = un44 + un52 + un60
-            if sh >= 2:
-                if sd(51, 53, sh, rm51, sl51, rm53, sl53):
-                    return 1
+        sh = un44 + un52 + un60
+        if sh >= 2:
+            if sd(51, 53, sh, rm51, sl51, rm53, sl53):
+                return 1
     if rm59:
-        if sl59:
-            sh = un50 + un52 + un58 + un60
-            if sh >= 2:
-                if sd(51, 59, sh, rm51, sl51, rm59, sl59):
-                    return 1
+        sh = un50 + un52 + un58 + un60
+        if sh >= 2:
+            if sd(51, 59, sh, rm51, sl51, rm59, sl59):
+                return 1
     if rm51 == 1 or sl51 == 1:
         if rm57:
-            if sl57:
-                if un50:
-                    if un58:
-                        if sd(51, 57, 2, rm51, sl51, rm57, sl57):
-                            return 1
+            if un50:
+                if un58:
+                    if sd(51, 57, 2, rm51, sl51, rm57, sl57):
+                        return 1
         if rm58:
-            if sl58:
-                if un50:
-                    if un59:
-                        if sd(51, 58, 2, rm51, sl51, rm58, sl58):
-                            return 1
+            if un50:
+                if un59:
+                    if sd(51, 58, 2, rm51, sl51, rm58, sl58):
+                        return 1
         if rm60:
-            if sl60:
-                if un52:
-                    if un59:
-                        if sd(51, 60, 2, rm51, sl51, rm60, sl60):
-                            return 1
+            if un52:
+                if un59:
+                    if sd(51, 60, 2, rm51, sl51, rm60, sl60):
+                        return 1
         if rm61:
-            if sl61:
-                if un52:
-                    if un60:
-                        if sd(51, 61, 2, rm51, sl51, rm61, sl61):
-                            return 1
+            if un52:
+                if un60:
+                    if sd(51, 61, 2, rm51, sl51, rm61, sl61):
+                        return 1
     return 0
 def sub_52():
     if not rm52:
         return -1
-    if not sl52:
-        return -1
     if rm53:
-        if sl53:
-            sh = un44 + un45 + un60 + un61
-            if sh >= 2:
-                if sd(52, 53, sh, rm52, sl52, rm53, sl53):
-                    return 1
+        sh = un44 + un45 + un60 + un61
+        if sh >= 2:
+            if sd(52, 53, sh, rm52, sl52, rm53, sl53):
+                return 1
     if rm54:
-        if sl54:
-            sh = un45 + un53 + un61
-            if sh >= 2:
-                if sd(52, 54, sh, rm52, sl52, rm54, sl54):
-                    return 1
+        sh = un45 + un53 + un61
+        if sh >= 2:
+            if sd(52, 54, sh, rm52, sl52, rm54, sl54):
+                return 1
     if rm60:
-        if sl60:
-            sh = un51 + un53 + un59 + un61
-            if sh >= 2:
-                if sd(52, 60, sh, rm52, sl52, rm60, sl60):
-                    return 1
+        sh = un51 + un53 + un59 + un61
+        if sh >= 2:
+            if sd(52, 60, sh, rm52, sl52, rm60, sl60):
+                return 1
     if rm52 == 1 or sl52 == 1:
         if rm58:
-            if sl58:
-                if un51:
-                    if un59:
-                        if sd(52, 58, 2, rm52, sl52, rm58, sl58):
-                            return 1
+            if un51:
+                if un59:
+                    if sd(52, 58, 2, rm52, sl52, rm58, sl58):
+                        return 1
         if rm59:
-            if sl59:
-                if un51:
-                    if un60:
-                        if sd(52, 59, 2, rm52, sl52, rm59, sl59):
-                            return 1
+            if un51:
+                if un60:
+                    if sd(52, 59, 2, rm52, sl52, rm59, sl59):
+                        return 1
         if rm61:
-            if sl61:
-                if un53:
-                    if un60:
-                        if sd(52, 61, 2, rm52, sl52, rm61, sl61):
-                            return 1
+            if un53:
+                if un60:
+                    if sd(52, 61, 2, rm52, sl52, rm61, sl61):
+                        return 1
         if rm62:
-            if sl62:
-                if un53:
-                    if un61:
-                        if sd(52, 62, 2, rm52, sl52, rm62, sl62):
-                            return 1
+            if un53:
+                if un61:
+                    if sd(52, 62, 2, rm52, sl52, rm62, sl62):
+                        return 1
     return 0
 def sub_53():
     if not rm53:
         return -1
-    if not sl53:
-        return -1
     if rm54:
-        if sl54:
-            sh = un45 + un46 + un61 + un62
-            if sh >= 2:
-                if sd(53, 54, sh, rm53, sl53, rm54, sl54):
-                    return 1
+        sh = un45 + un46 + un61 + un62
+        if sh >= 2:
+            if sd(53, 54, sh, rm53, sl53, rm54, sl54):
+                return 1
     if rm55:
-        if sl55:
-            sh = un46 + un54 + un62
-            if sh >= 2:
-                if sd(53, 55, sh, rm53, sl53, rm55, sl55):
-                    return 1
+        sh = un46 + un54 + un62
+        if sh >= 2:
+            if sd(53, 55, sh, rm53, sl53, rm55, sl55):
+                return 1
     if rm61:
-        if sl61:
-            sh = un52 + un54 + un60 + un62
-            if sh >= 2:
-                if sd(53, 61, sh, rm53, sl53, rm61, sl61):
-                    return 1
+        sh = un52 + un54 + un60 + un62
+        if sh >= 2:
+            if sd(53, 61, sh, rm53, sl53, rm61, sl61):
+                return 1
     if rm53 == 1 or sl53 == 1:
         if rm59:
-            if sl59:
-                if un52:
-                    if un60:
-                        if sd(53, 59, 2, rm53, sl53, rm59, sl59):
-                            return 1
+            if un52:
+                if un60:
+                    if sd(53, 59, 2, rm53, sl53, rm59, sl59):
+                        return 1
         if rm60:
-            if sl60:
-                if un52:
-                    if un61:
-                        if sd(53, 60, 2, rm53, sl53, rm60, sl60):
-                            return 1
+            if un52:
+                if un61:
+                    if sd(53, 60, 2, rm53, sl53, rm60, sl60):
+                        return 1
         if rm62:
-            if sl62:
-                if un54:
-                    if un61:
-                        if sd(53, 62, 2, rm53, sl53, rm62, sl62):
-                            return 1
+            if un54:
+                if un61:
+                    if sd(53, 62, 2, rm53, sl53, rm62, sl62):
+                        return 1
         if rm63:
-            if sl63:
-                if un54:
-                    if un62:
-                        if sd(53, 63, 2, rm53, sl53, rm63, sl63):
-                            return 1
+            if un54:
+                if un62:
+                    if sd(53, 63, 2, rm53, sl53, rm63, sl63):
+                        return 1
     return 0
 def sub_54():
     if not rm54:
         return -1
-    if not sl54:
-        return -1
     if rm55:
-        if sl55:
-            sh = un46 + un47 + un62 + un63
-            if sh >= 2:
-                if sd(54, 55, sh, rm54, sl54, rm55, sl55):
-                    return 1
+        sh = un46 + un47 + un62 + un63
+        if sh >= 2:
+            if sd(54, 55, sh, rm54, sl54, rm55, sl55):
+                return 1
     if rm62:
-        if sl62:
-            sh = un53 + un55 + un61 + un63
-            if sh >= 2:
-                if sd(54, 62, sh, rm54, sl54, rm62, sl62):
-                    return 1
+        sh = un53 + un55 + un61 + un63
+        if sh >= 2:
+            if sd(54, 62, sh, rm54, sl54, rm62, sl62):
+                return 1
     if rm54 == 1 or sl54 == 1:
         if rm60:
-            if sl60:
-                if un53:
-                    if un61:
-                        if sd(54, 60, 2, rm54, sl54, rm60, sl60):
-                            return 1
+            if un53:
+                if un61:
+                    if sd(54, 60, 2, rm54, sl54, rm60, sl60):
+                        return 1
         if rm61:
-            if sl61:
-                if un53:
-                    if un62:
-                        if sd(54, 61, 2, rm54, sl54, rm61, sl61):
-                            return 1
+            if un53:
+                if un62:
+                    if sd(54, 61, 2, rm54, sl54, rm61, sl61):
+                        return 1
         if rm63:
-            if sl63:
-                if un55:
-                    if un62:
-                        if sd(54, 63, 2, rm54, sl54, rm63, sl63):
-                            return 1
+            if un55:
+                if un62:
+                    if sd(54, 63, 2, rm54, sl54, rm63, sl63):
+                        return 1
     return 0
 def sub_55():
     if not rm55:
         return -1
-    if not sl55:
-        return -1
     if rm55 == 1 or sl55 == 1:
         if rm61:
-            if sl61:
-                if un54:
-                    if un62:
-                        if sd(55, 61, 2, rm55, sl55, rm61, sl61):
-                            return 1
+            if un54:
+                if un62:
+                    if sd(55, 61, 2, rm55, sl55, rm61, sl61):
+                        return 1
         if rm62:
-            if sl62:
-                if un54:
-                    if un63:
-                        if sd(55, 62, 2, rm55, sl55, rm62, sl62):
-                            return 1
+            if un54:
+                if un63:
+                    if sd(55, 62, 2, rm55, sl55, rm62, sl62):
+                        return 1
         if rm63:
-            if sl63:
-                if un54:
-                    if un62:
-                        if sd(55, 63, 2, rm55, sl55, rm63, sl63):
-                            return 1
+            if un54:
+                if un62:
+                    if sd(55, 63, 2, rm55, sl55, rm63, sl63):
+                        return 1
     return 0
 def sub_56():
     if not rm56:
         return -1
-    if not sl56:
-        return -1
     if rm56 == 1 or sl56 == 1:
         if rm57:
-            if sl57:
-                if un48:
-                    if un49:
-                        if sd(56, 57, 2, rm56, sl56, rm57, sl57):
-                            return 1
-        if rm58:
-            if sl58:
+            if un48:
                 if un49:
-                    if un57:
-                        if sd(56, 58, 2, rm56, sl56, rm58, sl58):
-                            return 1
+                    if sd(56, 57, 2, rm56, sl56, rm57, sl57):
+                        return 1
+        if rm58:
+            if un49:
+                if un57:
+                    if sd(56, 58, 2, rm56, sl56, rm58, sl58):
+                        return 1
     return 0
 def sub_57():
     if not rm57:
         return -1
-    if not sl57:
-        return -1
     if rm57 == 1 or sl57 == 1:
         if rm58:
-            if sl58:
-                if un49:
-                    if un50:
-                        if sd(57, 58, 2, rm57, sl57, rm58, sl58):
-                            return 1
-        if rm59:
-            if sl59:
+            if un49:
                 if un50:
-                    if un58:
-                        if sd(57, 59, 2, rm57, sl57, rm59, sl59):
-                            return 1
+                    if sd(57, 58, 2, rm57, sl57, rm58, sl58):
+                        return 1
+        if rm59:
+            if un50:
+                if un58:
+                    if sd(57, 59, 2, rm57, sl57, rm59, sl59):
+                        return 1
     return 0
 def sub_58():
     if not rm58:
         return -1
-    if not sl58:
-        return -1
     if rm58 == 1 or sl58 == 1:
         if rm59:
-            if sl59:
-                if un50:
-                    if un51:
-                        if sd(58, 59, 2, rm58, sl58, rm59, sl59):
-                            return 1
-        if rm60:
-            if sl60:
+            if un50:
                 if un51:
-                    if un59:
-                        if sd(58, 60, 2, rm58, sl58, rm60, sl60):
-                            return 1
+                    if sd(58, 59, 2, rm58, sl58, rm59, sl59):
+                        return 1
+        if rm60:
+            if un51:
+                if un59:
+                    if sd(58, 60, 2, rm58, sl58, rm60, sl60):
+                        return 1
     return 0
 def sub_59():
     if not rm59:
         return -1
-    if not sl59:
-        return -1
     if rm59 == 1 or sl59 == 1:
         if rm60:
-            if sl60:
-                if un51:
-                    if un52:
-                        if sd(59, 60, 2, rm59, sl59, rm60, sl60):
-                            return 1
-        if rm61:
-            if sl61:
+            if un51:
                 if un52:
-                    if un60:
-                        if sd(59, 61, 2, rm59, sl59, rm61, sl61):
-                            return 1
+                    if sd(59, 60, 2, rm59, sl59, rm60, sl60):
+                        return 1
+        if rm61:
+            if un52:
+                if un60:
+                    if sd(59, 61, 2, rm59, sl59, rm61, sl61):
+                        return 1
     return 0
 def sub_60():
     if not rm60:
         return -1
-    if not sl60:
-        return -1
     if rm60 == 1 or sl60 == 1:
         if rm61:
-            if sl61:
-                if un52:
-                    if un53:
-                        if sd(60, 61, 2, rm60, sl60, rm61, sl61):
-                            return 1
-        if rm62:
-            if sl62:
+            if un52:
                 if un53:
-                    if un61:
-                        if sd(60, 62, 2, rm60, sl60, rm62, sl62):
-                            return 1
+                    if sd(60, 61, 2, rm60, sl60, rm61, sl61):
+                        return 1
+        if rm62:
+            if un53:
+                if un61:
+                    if sd(60, 62, 2, rm60, sl60, rm62, sl62):
+                        return 1
     return 0
 def sub_61():
     if not rm61:
         return -1
-    if not sl61:
-        return -1
     if rm61 == 1 or sl61 == 1:
         if rm62:
-            if sl62:
-                if un53:
-                    if un54:
-                        if sd(61, 62, 2, rm61, sl61, rm62, sl62):
-                            return 1
-        if rm63:
-            if sl63:
+            if un53:
                 if un54:
-                    if un62:
-                        if sd(61, 63, 2, rm61, sl61, rm63, sl63):
-                            return 1
+                    if sd(61, 62, 2, rm61, sl61, rm62, sl62):
+                        return 1
+        if rm63:
+            if un54:
+                if un62:
+                    if sd(61, 63, 2, rm61, sl61, rm63, sl63):
+                        return 1
     return 0
 def sub_62():
     if not rm62:
         return -1
-    if not sl62:
-        return -1
     if rm62 == 1 or sl62 == 1:
         if rm63:
-            if sl63:
-                if un54:
-                    if un55:
-                        if sd(62, 63, 2, rm62, sl62, rm63, sl63):
-                            return 1
+            if un54:
+                if un55:
+                    if sd(62, 63, 2, rm62, sl62, rm63, sl63):
+                        return 1
     return 0
 def sub_63():
     if not rm63:
         return -1
-    if not sl63:
-        return -1
     return 0
 
 def msn_0():
-    if un1:
-        ms_1()
-    if un8:
-        ms_8()
-    if un9:
-        ms_9()
+    ms_1()
+    ms_8()
+    ms_9()
 def msn_1():
-    if un0:
-        ms_0()
-    if un2:
-        ms_2()
-    if un8:
-        ms_8()
-    if un9:
-        ms_9()
-    if un10:
-        ms_10()
+    ms_0()
+    ms_2()
+    ms_8()
+    ms_9()
+    ms_10()
 def msn_2():
-    if un1:
-        ms_1()
-    if un3:
-        ms_3()
-    if un9:
-        ms_9()
-    if un10:
-        ms_10()
-    if un11:
-        ms_11()
+    ms_1()
+    ms_3()
+    ms_9()
+    ms_10()
+    ms_11()
 def msn_3():
-    if un2:
-        ms_2()
-    if un4:
-        ms_4()
-    if un10:
-        ms_10()
-    if un11:
-        ms_11()
-    if un12:
-        ms_12()
+    ms_2()
+    ms_4()
+    ms_10()
+    ms_11()
+    ms_12()
 def msn_4():
-    if un3:
-        ms_3()
-    if un5:
-        ms_5()
-    if un11:
-        ms_11()
-    if un12:
-        ms_12()
-    if un13:
-        ms_13()
+    ms_3()
+    ms_5()
+    ms_11()
+    ms_12()
+    ms_13()
 def msn_5():
-    if un4:
-        ms_4()
-    if un6:
-        ms_6()
-    if un12:
-        ms_12()
-    if un13:
-        ms_13()
-    if un14:
-        ms_14()
+    ms_4()
+    ms_6()
+    ms_12()
+    ms_13()
+    ms_14()
 def msn_6():
-    if un5:
-        ms_5()
-    if un7:
-        ms_7()
-    if un13:
-        ms_13()
-    if un14:
-        ms_14()
-    if un15:
-        ms_15()
+    ms_5()
+    ms_7()
+    ms_13()
+    ms_14()
+    ms_15()
 def msn_7():
-    if un6:
-        ms_6()
-    if un14:
-        ms_14()
-    if un15:
-        ms_15()
+    ms_6()
+    ms_14()
+    ms_15()
 def msn_8():
-    if un0:
-        ms_0()
-    if un1:
-        ms_1()
-    if un9:
-        ms_9()
-    if un16:
-        ms_16()
-    if un17:
-        ms_17()
+    ms_0()
+    ms_1()
+    ms_9()
+    ms_16()
+    ms_17()
 def msn_9():
-    if un0:
-        ms_0()
-    if un1:
-        ms_1()
-    if un2:
-        ms_2()
-    if un8:
-        ms_8()
-    if un10:
-        ms_10()
-    if un16:
-        ms_16()
-    if un17:
-        ms_17()
-    if un18:
-        ms_18()
+    ms_0()
+    ms_1()
+    ms_2()
+    ms_8()
+    ms_10()
+    ms_16()
+    ms_17()
+    ms_18()
 def msn_10():
-    if un1:
-        ms_1()
-    if un2:
-        ms_2()
-    if un3:
-        ms_3()
-    if un9:
-        ms_9()
-    if un11:
-        ms_11()
-    if un17:
-        ms_17()
-    if un18:
-        ms_18()
-    if un19:
-        ms_19()
+    ms_1()
+    ms_2()
+    ms_3()
+    ms_9()
+    ms_11()
+    ms_17()
+    ms_18()
+    ms_19()
 def msn_11():
-    if un2:
-        ms_2()
-    if un3:
-        ms_3()
-    if un4:
-        ms_4()
-    if un10:
-        ms_10()
-    if un12:
-        ms_12()
-    if un18:
-        ms_18()
-    if un19:
-        ms_19()
-    if un20:
-        ms_20()
+    ms_2()
+    ms_3()
+    ms_4()
+    ms_10()
+    ms_12()
+    ms_18()
+    ms_19()
+    ms_20()
 def msn_12():
-    if un3:
-        ms_3()
-    if un4:
-        ms_4()
-    if un5:
-        ms_5()
-    if un11:
-        ms_11()
-    if un13:
-        ms_13()
-    if un19:
-        ms_19()
-    if un20:
-        ms_20()
-    if un21:
-        ms_21()
+    ms_3()
+    ms_4()
+    ms_5()
+    ms_11()
+    ms_13()
+    ms_19()
+    ms_20()
+    ms_21()
 def msn_13():
-    if un4:
-        ms_4()
-    if un5:
-        ms_5()
-    if un6:
-        ms_6()
-    if un12:
-        ms_12()
-    if un14:
-        ms_14()
-    if un20:
-        ms_20()
-    if un21:
-        ms_21()
-    if un22:
-        ms_22()
+    ms_4()
+    ms_5()
+    ms_6()
+    ms_12()
+    ms_14()
+    ms_20()
+    ms_21()
+    ms_22()
 def msn_14():
-    if un5:
-        ms_5()
-    if un6:
-        ms_6()
-    if un7:
-        ms_7()
-    if un13:
-        ms_13()
-    if un15:
-        ms_15()
-    if un21:
-        ms_21()
-    if un22:
-        ms_22()
-    if un23:
-        ms_23()
+    ms_5()
+    ms_6()
+    ms_7()
+    ms_13()
+    ms_15()
+    ms_21()
+    ms_22()
+    ms_23()
 def msn_15():
-    if un6:
-        ms_6()
-    if un7:
-        ms_7()
-    if un14:
-        ms_14()
-    if un22:
-        ms_22()
-    if un23:
-        ms_23()
+    ms_6()
+    ms_7()
+    ms_14()
+    ms_22()
+    ms_23()
 def msn_16():
-    if un8:
-        ms_8()
-    if un9:
-        ms_9()
-    if un17:
-        ms_17()
-    if un24:
-        ms_24()
-    if un25:
-        ms_25()
+    ms_8()
+    ms_9()
+    ms_17()
+    ms_24()
+    ms_25()
 def msn_17():
-    if un8:
-        ms_8()
-    if un9:
-        ms_9()
-    if un10:
-        ms_10()
-    if un16:
-        ms_16()
-    if un18:
-        ms_18()
-    if un24:
-        ms_24()
-    if un25:
-        ms_25()
-    if un26:
-        ms_26()
+    ms_8()
+    ms_9()
+    ms_10()
+    ms_16()
+    ms_18()
+    ms_24()
+    ms_25()
+    ms_26()
 def msn_18():
-    if un9:
-        ms_9()
-    if un10:
-        ms_10()
-    if un11:
-        ms_11()
-    if un17:
-        ms_17()
-    if un19:
-        ms_19()
-    if un25:
-        ms_25()
-    if un26:
-        ms_26()
-    if un27:
-        ms_27()
+    ms_9()
+    ms_10()
+    ms_11()
+    ms_17()
+    ms_19()
+    ms_25()
+    ms_26()
+    ms_27()
 def msn_19():
-    if un10:
-        ms_10()
-    if un11:
-        ms_11()
-    if un12:
-        ms_12()
-    if un18:
-        ms_18()
-    if un20:
-        ms_20()
-    if un26:
-        ms_26()
-    if un27:
-        ms_27()
-    if un28:
-        ms_28()
+    ms_10()
+    ms_11()
+    ms_12()
+    ms_18()
+    ms_20()
+    ms_26()
+    ms_27()
+    ms_28()
 def msn_20():
-    if un11:
-        ms_11()
-    if un12:
-        ms_12()
-    if un13:
-        ms_13()
-    if un19:
-        ms_19()
-    if un21:
-        ms_21()
-    if un27:
-        ms_27()
-    if un28:
-        ms_28()
-    if un29:
-        ms_29()
+    ms_11()
+    ms_12()
+    ms_13()
+    ms_19()
+    ms_21()
+    ms_27()
+    ms_28()
+    ms_29()
 def msn_21():
-    if un12:
-        ms_12()
-    if un13:
-        ms_13()
-    if un14:
-        ms_14()
-    if un20:
-        ms_20()
-    if un22:
-        ms_22()
-    if un28:
-        ms_28()
-    if un29:
-        ms_29()
-    if un30:
-        ms_30()
+    ms_12()
+    ms_13()
+    ms_14()
+    ms_20()
+    ms_22()
+    ms_28()
+    ms_29()
+    ms_30()
 def msn_22():
-    if un13:
-        ms_13()
-    if un14:
-        ms_14()
-    if un15:
-        ms_15()
-    if un21:
-        ms_21()
-    if un23:
-        ms_23()
-    if un29:
-        ms_29()
-    if un30:
-        ms_30()
-    if un31:
-        ms_31()
+    ms_13()
+    ms_14()
+    ms_15()
+    ms_21()
+    ms_23()
+    ms_29()
+    ms_30()
+    ms_31()
 def msn_23():
-    if un14:
-        ms_14()
-    if un15:
-        ms_15()
-    if un22:
-        ms_22()
-    if un30:
-        ms_30()
-    if un31:
-        ms_31()
+    ms_14()
+    ms_15()
+    ms_22()
+    ms_30()
+    ms_31()
 def msn_24():
-    if un16:
-        ms_16()
-    if un17:
-        ms_17()
-    if un25:
-        ms_25()
-    if un32:
-        ms_32()
-    if un33:
-        ms_33()
+    ms_16()
+    ms_17()
+    ms_25()
+    ms_32()
+    ms_33()
 def msn_25():
-    if un16:
-        ms_16()
-    if un17:
-        ms_17()
-    if un18:
-        ms_18()
-    if un24:
-        ms_24()
-    if un26:
-        ms_26()
-    if un32:
-        ms_32()
-    if un33:
-        ms_33()
-    if un34:
-        ms_34()
+    ms_16()
+    ms_17()
+    ms_18()
+    ms_24()
+    ms_26()
+    ms_32()
+    ms_33()
+    ms_34()
 def msn_26():
-    if un17:
-        ms_17()
-    if un18:
-        ms_18()
-    if un19:
-        ms_19()
-    if un25:
-        ms_25()
-    if un27:
-        ms_27()
-    if un33:
-        ms_33()
-    if un34:
-        ms_34()
-    if un35:
-        ms_35()
+    ms_17()
+    ms_18()
+    ms_19()
+    ms_25()
+    ms_27()
+    ms_33()
+    ms_34()
+    ms_35()
 def msn_27():
-    if un18:
-        ms_18()
-    if un19:
-        ms_19()
-    if un20:
-        ms_20()
-    if un26:
-        ms_26()
-    if un28:
-        ms_28()
-    if un34:
-        ms_34()
-    if un35:
-        ms_35()
-    if un36:
-        ms_36()
+    ms_18()
+    ms_19()
+    ms_20()
+    ms_26()
+    ms_28()
+    ms_34()
+    ms_35()
+    ms_36()
 def msn_28():
-    if un19:
-        ms_19()
-    if un20:
-        ms_20()
-    if un21:
-        ms_21()
-    if un27:
-        ms_27()
-    if un29:
-        ms_29()
-    if un35:
-        ms_35()
-    if un36:
-        ms_36()
-    if un37:
-        ms_37()
+    ms_19()
+    ms_20()
+    ms_21()
+    ms_27()
+    ms_29()
+    ms_35()
+    ms_36()
+    ms_37()
 def msn_29():
-    if un20:
-        ms_20()
-    if un21:
-        ms_21()
-    if un22:
-        ms_22()
-    if un28:
-        ms_28()
-    if un30:
-        ms_30()
-    if un36:
-        ms_36()
-    if un37:
-        ms_37()
-    if un38:
-        ms_38()
+    ms_20()
+    ms_21()
+    ms_22()
+    ms_28()
+    ms_30()
+    ms_36()
+    ms_37()
+    ms_38()
 def msn_30():
-    if un21:
-        ms_21()
-    if un22:
-        ms_22()
-    if un23:
-        ms_23()
-    if un29:
-        ms_29()
-    if un31:
-        ms_31()
-    if un37:
-        ms_37()
-    if un38:
-        ms_38()
-    if un39:
-        ms_39()
+    ms_21()
+    ms_22()
+    ms_23()
+    ms_29()
+    ms_31()
+    ms_37()
+    ms_38()
+    ms_39()
 def msn_31():
-    if un22:
-        ms_22()
-    if un23:
-        ms_23()
-    if un30:
-        ms_30()
-    if un38:
-        ms_38()
-    if un39:
-        ms_39()
+    ms_22()
+    ms_23()
+    ms_30()
+    ms_38()
+    ms_39()
 def msn_32():
-    if un24:
-        ms_24()
-    if un25:
-        ms_25()
-    if un33:
-        ms_33()
-    if un40:
-        ms_40()
-    if un41:
-        ms_41()
+    ms_24()
+    ms_25()
+    ms_33()
+    ms_40()
+    ms_41()
 def msn_33():
-    if un24:
-        ms_24()
-    if un25:
-        ms_25()
-    if un26:
-        ms_26()
-    if un32:
-        ms_32()
-    if un34:
-        ms_34()
-    if un40:
-        ms_40()
-    if un41:
-        ms_41()
-    if un42:
-        ms_42()
+    ms_24()
+    ms_25()
+    ms_26()
+    ms_32()
+    ms_34()
+    ms_40()
+    ms_41()
+    ms_42()
 def msn_34():
-    if un25:
-        ms_25()
-    if un26:
-        ms_26()
-    if un27:
-        ms_27()
-    if un33:
-        ms_33()
-    if un35:
-        ms_35()
-    if un41:
-        ms_41()
-    if un42:
-        ms_42()
-    if un43:
-        ms_43()
+    ms_25()
+    ms_26()
+    ms_27()
+    ms_33()
+    ms_35()
+    ms_41()
+    ms_42()
+    ms_43()
 def msn_35():
-    if un26:
-        ms_26()
-    if un27:
-        ms_27()
-    if un28:
-        ms_28()
-    if un34:
-        ms_34()
-    if un36:
-        ms_36()
-    if un42:
-        ms_42()
-    if un43:
-        ms_43()
-    if un44:
-        ms_44()
+    ms_26()
+    ms_27()
+    ms_28()
+    ms_34()
+    ms_36()
+    ms_42()
+    ms_43()
+    ms_44()
 def msn_36():
-    if un27:
-        ms_27()
-    if un28:
-        ms_28()
-    if un29:
-        ms_29()
-    if un35:
-        ms_35()
-    if un37:
-        ms_37()
-    if un43:
-        ms_43()
-    if un44:
-        ms_44()
-    if un45:
-        ms_45()
+    ms_27()
+    ms_28()
+    ms_29()
+    ms_35()
+    ms_37()
+    ms_43()
+    ms_44()
+    ms_45()
 def msn_37():
-    if un28:
-        ms_28()
-    if un29:
-        ms_29()
-    if un30:
-        ms_30()
-    if un36:
-        ms_36()
-    if un38:
-        ms_38()
-    if un44:
-        ms_44()
-    if un45:
-        ms_45()
-    if un46:
-        ms_46()
+    ms_28()
+    ms_29()
+    ms_30()
+    ms_36()
+    ms_38()
+    ms_44()
+    ms_45()
+    ms_46()
 def msn_38():
-    if un29:
-        ms_29()
-    if un30:
-        ms_30()
-    if un31:
-        ms_31()
-    if un37:
-        ms_37()
-    if un39:
-        ms_39()
-    if un45:
-        ms_45()
-    if un46:
-        ms_46()
-    if un47:
-        ms_47()
+    ms_29()
+    ms_30()
+    ms_31()
+    ms_37()
+    ms_39()
+    ms_45()
+    ms_46()
+    ms_47()
 def msn_39():
-    if un30:
-        ms_30()
-    if un31:
-        ms_31()
-    if un38:
-        ms_38()
-    if un46:
-        ms_46()
-    if un47:
-        ms_47()
+    ms_30()
+    ms_31()
+    ms_38()
+    ms_46()
+    ms_47()
 def msn_40():
-    if un32:
-        ms_32()
-    if un33:
-        ms_33()
-    if un41:
-        ms_41()
-    if un48:
-        ms_48()
-    if un49:
-        ms_49()
+    ms_32()
+    ms_33()
+    ms_41()
+    ms_48()
+    ms_49()
 def msn_41():
-    if un32:
-        ms_32()
-    if un33:
-        ms_33()
-    if un34:
-        ms_34()
-    if un40:
-        ms_40()
-    if un42:
-        ms_42()
-    if un48:
-        ms_48()
-    if un49:
-        ms_49()
-    if un50:
-        ms_50()
+    ms_32()
+    ms_33()
+    ms_34()
+    ms_40()
+    ms_42()
+    ms_48()
+    ms_49()
+    ms_50()
 def msn_42():
-    if un33:
-        ms_33()
-    if un34:
-        ms_34()
-    if un35:
-        ms_35()
-    if un41:
-        ms_41()
-    if un43:
-        ms_43()
-    if un49:
-        ms_49()
-    if un50:
-        ms_50()
-    if un51:
-        ms_51()
+    ms_33()
+    ms_34()
+    ms_35()
+    ms_41()
+    ms_43()
+    ms_49()
+    ms_50()
+    ms_51()
 def msn_43():
-    if un34:
-        ms_34()
-    if un35:
-        ms_35()
-    if un36:
-        ms_36()
-    if un42:
-        ms_42()
-    if un44:
-        ms_44()
-    if un50:
-        ms_50()
-    if un51:
-        ms_51()
-    if un52:
-        ms_52()
+    ms_34()
+    ms_35()
+    ms_36()
+    ms_42()
+    ms_44()
+    ms_50()
+    ms_51()
+    ms_52()
 def msn_44():
-    if un35:
-        ms_35()
-    if un36:
-        ms_36()
-    if un37:
-        ms_37()
-    if un43:
-        ms_43()
-    if un45:
-        ms_45()
-    if un51:
-        ms_51()
-    if un52:
-        ms_52()
-    if un53:
-        ms_53()
+    ms_35()
+    ms_36()
+    ms_37()
+    ms_43()
+    ms_45()
+    ms_51()
+    ms_52()
+    ms_53()
 def msn_45():
-    if un36:
-        ms_36()
-    if un37:
-        ms_37()
-    if un38:
-        ms_38()
-    if un44:
-        ms_44()
-    if un46:
-        ms_46()
-    if un52:
-        ms_52()
-    if un53:
-        ms_53()
-    if un54:
-        ms_54()
+    ms_36()
+    ms_37()
+    ms_38()
+    ms_44()
+    ms_46()
+    ms_52()
+    ms_53()
+    ms_54()
 def msn_46():
-    if un37:
-        ms_37()
-    if un38:
-        ms_38()
-    if un39:
-        ms_39()
-    if un45:
-        ms_45()
-    if un47:
-        ms_47()
-    if un53:
-        ms_53()
-    if un54:
-        ms_54()
-    if un55:
-        ms_55()
+    ms_37()
+    ms_38()
+    ms_39()
+    ms_45()
+    ms_47()
+    ms_53()
+    ms_54()
+    ms_55()
 def msn_47():
-    if un38:
-        ms_38()
-    if un39:
-        ms_39()
-    if un46:
-        ms_46()
-    if un54:
-        ms_54()
-    if un55:
-        ms_55()
+    ms_38()
+    ms_39()
+    ms_46()
+    ms_54()
+    ms_55()
 def msn_48():
-    if un40:
-        ms_40()
-    if un41:
-        ms_41()
-    if un49:
-        ms_49()
-    if un56:
-        ms_56()
-    if un57:
-        ms_57()
+    ms_40()
+    ms_41()
+    ms_49()
+    ms_56()
+    ms_57()
 def msn_49():
-    if un40:
-        ms_40()
-    if un41:
-        ms_41()
-    if un42:
-        ms_42()
-    if un48:
-        ms_48()
-    if un50:
-        ms_50()
-    if un56:
-        ms_56()
-    if un57:
-        ms_57()
-    if un58:
-        ms_58()
+    ms_40()
+    ms_41()
+    ms_42()
+    ms_48()
+    ms_50()
+    ms_56()
+    ms_57()
+    ms_58()
 def msn_50():
-    if un41:
-        ms_41()
-    if un42:
-        ms_42()
-    if un43:
-        ms_43()
-    if un49:
-        ms_49()
-    if un51:
-        ms_51()
-    if un57:
-        ms_57()
-    if un58:
-        ms_58()
-    if un59:
-        ms_59()
+    ms_41()
+    ms_42()
+    ms_43()
+    ms_49()
+    ms_51()
+    ms_57()
+    ms_58()
+    ms_59()
 def msn_51():
-    if un42:
-        ms_42()
-    if un43:
-        ms_43()
-    if un44:
-        ms_44()
-    if un50:
-        ms_50()
-    if un52:
-        ms_52()
-    if un58:
-        ms_58()
-    if un59:
-        ms_59()
-    if un60:
-        ms_60()
+    ms_42()
+    ms_43()
+    ms_44()
+    ms_50()
+    ms_52()
+    ms_58()
+    ms_59()
+    ms_60()
 def msn_52():
-    if un43:
-        ms_43()
-    if un44:
-        ms_44()
-    if un45:
-        ms_45()
-    if un51:
-        ms_51()
-    if un53:
-        ms_53()
-    if un59:
-        ms_59()
-    if un60:
-        ms_60()
-    if un61:
-        ms_61()
+    ms_43()
+    ms_44()
+    ms_45()
+    ms_51()
+    ms_53()
+    ms_59()
+    ms_60()
+    ms_61()
 def msn_53():
-    if un44:
-        ms_44()
-    if un45:
-        ms_45()
-    if un46:
-        ms_46()
-    if un52:
-        ms_52()
-    if un54:
-        ms_54()
-    if un60:
-        ms_60()
-    if un61:
-        ms_61()
-    if un62:
-        ms_62()
+    ms_44()
+    ms_45()
+    ms_46()
+    ms_52()
+    ms_54()
+    ms_60()
+    ms_61()
+    ms_62()
 def msn_54():
-    if un45:
-        ms_45()
-    if un46:
-        ms_46()
-    if un47:
-        ms_47()
-    if un53:
-        ms_53()
-    if un55:
-        ms_55()
-    if un61:
-        ms_61()
-    if un62:
-        ms_62()
-    if un63:
-        ms_63()
+    ms_45()
+    ms_46()
+    ms_47()
+    ms_53()
+    ms_55()
+    ms_61()
+    ms_62()
+    ms_63()
 def msn_55():
-    if un46:
-        ms_46()
-    if un47:
-        ms_47()
-    if un54:
-        ms_54()
-    if un62:
-        ms_62()
-    if un63:
-        ms_63()
+    ms_46()
+    ms_47()
+    ms_54()
+    ms_62()
+    ms_63()
 def msn_56():
-    if un48:
-        ms_48()
-    if un49:
-        ms_49()
-    if un57:
-        ms_57()
+    ms_48()
+    ms_49()
+    ms_57()
 def msn_57():
-    if un48:
-        ms_48()
-    if un49:
-        ms_49()
-    if un50:
-        ms_50()
-    if un56:
-        ms_56()
-    if un58:
-        ms_58()
+    ms_48()
+    ms_49()
+    ms_50()
+    ms_56()
+    ms_58()
 def msn_58():
-    if un49:
-        ms_49()
-    if un50:
-        ms_50()
-    if un51:
-        ms_51()
-    if un57:
-        ms_57()
-    if un59:
-        ms_59()
+    ms_49()
+    ms_50()
+    ms_51()
+    ms_57()
+    ms_59()
 def msn_59():
-    if un50:
-        ms_50()
-    if un51:
-        ms_51()
-    if un52:
-        ms_52()
-    if un58:
-        ms_58()
-    if un60:
-        ms_60()
+    ms_50()
+    ms_51()
+    ms_52()
+    ms_58()
+    ms_60()
 def msn_60():
-    if un51:
-        ms_51()
-    if un52:
-        ms_52()
-    if un53:
-        ms_53()
-    if un59:
-        ms_59()
-    if un61:
-        ms_61()
+    ms_51()
+    ms_52()
+    ms_53()
+    ms_59()
+    ms_61()
 def msn_61():
-    if un52:
-        ms_52()
-    if un53:
-        ms_53()
-    if un54:
-        ms_54()
-    if un60:
-        ms_60()
-    if un62:
-        ms_62()
+    ms_52()
+    ms_53()
+    ms_54()
+    ms_60()
+    ms_62()
 def msn_62():
-    if un53:
-        ms_53()
-    if un54:
-        ms_54()
-    if un55:
-        ms_55()
-    if un61:
-        ms_61()
-    if un63:
-        ms_63()
+    ms_53()
+    ms_54()
+    ms_55()
+    ms_61()
+    ms_63()
 def msn_63():
-    if un54:
-        ms_54()
-    if un55:
-        ms_55()
-    if un62:
-        ms_62()
+    ms_54()
+    ms_55()
+    ms_62()
 
 def mmn_0():
     if un1:
@@ -12338,2809 +16255,133 @@ def mmn_63():
         mm_62()
 
 def ms_0():
-    global st0
-    global un0
-    global sf0
-    global ra0
-    global ia0
-    global sl1
-    global sl8
-    global sl9
-    st0 = 0
-    un0 = 0
-    sf0 = 1
-    ra0, ia0 = ra0
-    if w0:
-        if sl1:
-            sl1 -= 1
-            if not sl1:
-                pend.append(1)
-        if sl8:
-            sl8 -= 1
-            if not sl8:
-                pend.append(8)
-        if sl9:
-            sl9 -= 1
-            if not sl9:
-                pend.append(9)
+    return
 def ms_1():
-    global st1
-    global un1
-    global sf1
-    global ra0
-    global ia0
-    global sl0
-    global sl2
-    global sl8
-    global sl9
-    global sl10
-    st1 = 0
-    un1 = 0
-    sf1 = 1
-    ra0, ia0 = ra0
-    if w1:
-        if sl0:
-            sl0 -= 1
-            if not sl0:
-                pend.append(0)
-        if sl2:
-            sl2 -= 1
-            if not sl2:
-                pend.append(2)
-        if sl8:
-            sl8 -= 1
-            if not sl8:
-                pend.append(8)
-        if sl9:
-            sl9 -= 1
-            if not sl9:
-                pend.append(9)
-        if sl10:
-            sl10 -= 1
-            if not sl10:
-                pend.append(10)
+    return
 def ms_2():
-    global st2
-    global un2
-    global sf2
-    global ra0
-    global ia0
-    global sl1
-    global sl3
-    global sl9
-    global sl10
-    global sl11
-    st2 = 0
-    un2 = 0
-    sf2 = 1
-    ra0, ia0 = ra0
-    if w2:
-        if sl1:
-            sl1 -= 1
-            if not sl1:
-                pend.append(1)
-        if sl3:
-            sl3 -= 1
-            if not sl3:
-                pend.append(3)
-        if sl9:
-            sl9 -= 1
-            if not sl9:
-                pend.append(9)
-        if sl10:
-            sl10 -= 1
-            if not sl10:
-                pend.append(10)
-        if sl11:
-            sl11 -= 1
-            if not sl11:
-                pend.append(11)
+    return
 def ms_3():
-    global st3
-    global un3
-    global sf3
-    global ra0
-    global ia0
-    global sl2
-    global sl4
-    global sl10
-    global sl11
-    global sl12
-    st3 = 0
-    un3 = 0
-    sf3 = 1
-    ra0, ia0 = ra0
-    if w3:
-        if sl2:
-            sl2 -= 1
-            if not sl2:
-                pend.append(2)
-        if sl4:
-            sl4 -= 1
-            if not sl4:
-                pend.append(4)
-        if sl10:
-            sl10 -= 1
-            if not sl10:
-                pend.append(10)
-        if sl11:
-            sl11 -= 1
-            if not sl11:
-                pend.append(11)
-        if sl12:
-            sl12 -= 1
-            if not sl12:
-                pend.append(12)
+    return
 def ms_4():
-    global st4
-    global un4
-    global sf4
-    global ra0
-    global ia0
-    global sl3
-    global sl5
-    global sl11
-    global sl12
-    global sl13
-    st4 = 0
-    un4 = 0
-    sf4 = 1
-    ra0, ia0 = ra0
-    if w4:
-        if sl3:
-            sl3 -= 1
-            if not sl3:
-                pend.append(3)
-        if sl5:
-            sl5 -= 1
-            if not sl5:
-                pend.append(5)
-        if sl11:
-            sl11 -= 1
-            if not sl11:
-                pend.append(11)
-        if sl12:
-            sl12 -= 1
-            if not sl12:
-                pend.append(12)
-        if sl13:
-            sl13 -= 1
-            if not sl13:
-                pend.append(13)
+    return
 def ms_5():
-    global st5
-    global un5
-    global sf5
-    global ra0
-    global ia0
-    global sl4
-    global sl6
-    global sl12
-    global sl13
-    global sl14
-    st5 = 0
-    un5 = 0
-    sf5 = 1
-    ra0, ia0 = ra0
-    if w5:
-        if sl4:
-            sl4 -= 1
-            if not sl4:
-                pend.append(4)
-        if sl6:
-            sl6 -= 1
-            if not sl6:
-                pend.append(6)
-        if sl12:
-            sl12 -= 1
-            if not sl12:
-                pend.append(12)
-        if sl13:
-            sl13 -= 1
-            if not sl13:
-                pend.append(13)
-        if sl14:
-            sl14 -= 1
-            if not sl14:
-                pend.append(14)
+    return
 def ms_6():
-    global st6
-    global un6
-    global sf6
-    global ra0
-    global ia0
-    global sl5
-    global sl7
-    global sl13
-    global sl14
-    global sl15
-    st6 = 0
-    un6 = 0
-    sf6 = 1
-    ra0, ia0 = ra0
-    if w6:
-        if sl5:
-            sl5 -= 1
-            if not sl5:
-                pend.append(5)
-        if sl7:
-            sl7 -= 1
-            if not sl7:
-                pend.append(7)
-        if sl13:
-            sl13 -= 1
-            if not sl13:
-                pend.append(13)
-        if sl14:
-            sl14 -= 1
-            if not sl14:
-                pend.append(14)
-        if sl15:
-            sl15 -= 1
-            if not sl15:
-                pend.append(15)
+    return
 def ms_7():
-    global st7
-    global un7
-    global sf7
-    global ra0
-    global ia0
-    global sl6
-    global sl14
-    global sl15
-    st7 = 0
-    un7 = 0
-    sf7 = 1
-    ra0, ia0 = ra0
-    if w7:
-        if sl6:
-            sl6 -= 1
-            if not sl6:
-                pend.append(6)
-        if sl14:
-            sl14 -= 1
-            if not sl14:
-                pend.append(14)
-        if sl15:
-            sl15 -= 1
-            if not sl15:
-                pend.append(15)
+    return
 def ms_8():
-    global st8
-    global un8
-    global sf8
-    global ra1
-    global ia1
-    global sl0
-    global sl1
-    global sl9
-    global sl16
-    global sl17
-    st8 = 0
-    un8 = 0
-    sf8 = 1
-    ra1, ia1 = ra1
-    if w8:
-        if sl0:
-            sl0 -= 1
-            if not sl0:
-                pend.append(0)
-        if sl1:
-            sl1 -= 1
-            if not sl1:
-                pend.append(1)
-        if sl9:
-            sl9 -= 1
-            if not sl9:
-                pend.append(9)
-        if sl16:
-            sl16 -= 1
-            if not sl16:
-                pend.append(16)
-        if sl17:
-            sl17 -= 1
-            if not sl17:
-                pend.append(17)
+    return
 def ms_9():
-    global st9
-    global un9
-    global sf9
-    global ra1
-    global ia1
-    global sl0
-    global sl1
-    global sl2
-    global sl8
-    global sl10
-    global sl16
-    global sl17
-    global sl18
-    st9 = 0
-    un9 = 0
-    sf9 = 1
-    ra1, ia1 = ra1
-    if w9:
-        if sl0:
-            sl0 -= 1
-            if not sl0:
-                pend.append(0)
-        if sl1:
-            sl1 -= 1
-            if not sl1:
-                pend.append(1)
-        if sl2:
-            sl2 -= 1
-            if not sl2:
-                pend.append(2)
-        if sl8:
-            sl8 -= 1
-            if not sl8:
-                pend.append(8)
-        if sl10:
-            sl10 -= 1
-            if not sl10:
-                pend.append(10)
-        if sl16:
-            sl16 -= 1
-            if not sl16:
-                pend.append(16)
-        if sl17:
-            sl17 -= 1
-            if not sl17:
-                pend.append(17)
-        if sl18:
-            sl18 -= 1
-            if not sl18:
-                pend.append(18)
+    return
 def ms_10():
-    global st10
-    global un10
-    global sf10
-    global ra1
-    global ia1
-    global sl1
-    global sl2
-    global sl3
-    global sl9
-    global sl11
-    global sl17
-    global sl18
-    global sl19
-    st10 = 0
-    un10 = 0
-    sf10 = 1
-    ra1, ia1 = ra1
-    if w10:
-        if sl1:
-            sl1 -= 1
-            if not sl1:
-                pend.append(1)
-        if sl2:
-            sl2 -= 1
-            if not sl2:
-                pend.append(2)
-        if sl3:
-            sl3 -= 1
-            if not sl3:
-                pend.append(3)
-        if sl9:
-            sl9 -= 1
-            if not sl9:
-                pend.append(9)
-        if sl11:
-            sl11 -= 1
-            if not sl11:
-                pend.append(11)
-        if sl17:
-            sl17 -= 1
-            if not sl17:
-                pend.append(17)
-        if sl18:
-            sl18 -= 1
-            if not sl18:
-                pend.append(18)
-        if sl19:
-            sl19 -= 1
-            if not sl19:
-                pend.append(19)
+    return
 def ms_11():
-    global st11
-    global un11
-    global sf11
-    global ra1
-    global ia1
-    global sl2
-    global sl3
-    global sl4
-    global sl10
-    global sl12
-    global sl18
-    global sl19
-    global sl20
-    st11 = 0
-    un11 = 0
-    sf11 = 1
-    ra1, ia1 = ra1
-    if w11:
-        if sl2:
-            sl2 -= 1
-            if not sl2:
-                pend.append(2)
-        if sl3:
-            sl3 -= 1
-            if not sl3:
-                pend.append(3)
-        if sl4:
-            sl4 -= 1
-            if not sl4:
-                pend.append(4)
-        if sl10:
-            sl10 -= 1
-            if not sl10:
-                pend.append(10)
-        if sl12:
-            sl12 -= 1
-            if not sl12:
-                pend.append(12)
-        if sl18:
-            sl18 -= 1
-            if not sl18:
-                pend.append(18)
-        if sl19:
-            sl19 -= 1
-            if not sl19:
-                pend.append(19)
-        if sl20:
-            sl20 -= 1
-            if not sl20:
-                pend.append(20)
+    return
 def ms_12():
-    global st12
-    global un12
-    global sf12
-    global ra1
-    global ia1
-    global sl3
-    global sl4
-    global sl5
-    global sl11
-    global sl13
-    global sl19
-    global sl20
-    global sl21
-    st12 = 0
-    un12 = 0
-    sf12 = 1
-    ra1, ia1 = ra1
-    if w12:
-        if sl3:
-            sl3 -= 1
-            if not sl3:
-                pend.append(3)
-        if sl4:
-            sl4 -= 1
-            if not sl4:
-                pend.append(4)
-        if sl5:
-            sl5 -= 1
-            if not sl5:
-                pend.append(5)
-        if sl11:
-            sl11 -= 1
-            if not sl11:
-                pend.append(11)
-        if sl13:
-            sl13 -= 1
-            if not sl13:
-                pend.append(13)
-        if sl19:
-            sl19 -= 1
-            if not sl19:
-                pend.append(19)
-        if sl20:
-            sl20 -= 1
-            if not sl20:
-                pend.append(20)
-        if sl21:
-            sl21 -= 1
-            if not sl21:
-                pend.append(21)
+    return
 def ms_13():
-    global st13
-    global un13
-    global sf13
-    global ra1
-    global ia1
-    global sl4
-    global sl5
-    global sl6
-    global sl12
-    global sl14
-    global sl20
-    global sl21
-    global sl22
-    st13 = 0
-    un13 = 0
-    sf13 = 1
-    ra1, ia1 = ra1
-    if w13:
-        if sl4:
-            sl4 -= 1
-            if not sl4:
-                pend.append(4)
-        if sl5:
-            sl5 -= 1
-            if not sl5:
-                pend.append(5)
-        if sl6:
-            sl6 -= 1
-            if not sl6:
-                pend.append(6)
-        if sl12:
-            sl12 -= 1
-            if not sl12:
-                pend.append(12)
-        if sl14:
-            sl14 -= 1
-            if not sl14:
-                pend.append(14)
-        if sl20:
-            sl20 -= 1
-            if not sl20:
-                pend.append(20)
-        if sl21:
-            sl21 -= 1
-            if not sl21:
-                pend.append(21)
-        if sl22:
-            sl22 -= 1
-            if not sl22:
-                pend.append(22)
+    return
 def ms_14():
-    global st14
-    global un14
-    global sf14
-    global ra1
-    global ia1
-    global sl5
-    global sl6
-    global sl7
-    global sl13
-    global sl15
-    global sl21
-    global sl22
-    global sl23
-    st14 = 0
-    un14 = 0
-    sf14 = 1
-    ra1, ia1 = ra1
-    if w14:
-        if sl5:
-            sl5 -= 1
-            if not sl5:
-                pend.append(5)
-        if sl6:
-            sl6 -= 1
-            if not sl6:
-                pend.append(6)
-        if sl7:
-            sl7 -= 1
-            if not sl7:
-                pend.append(7)
-        if sl13:
-            sl13 -= 1
-            if not sl13:
-                pend.append(13)
-        if sl15:
-            sl15 -= 1
-            if not sl15:
-                pend.append(15)
-        if sl21:
-            sl21 -= 1
-            if not sl21:
-                pend.append(21)
-        if sl22:
-            sl22 -= 1
-            if not sl22:
-                pend.append(22)
-        if sl23:
-            sl23 -= 1
-            if not sl23:
-                pend.append(23)
+    return
 def ms_15():
-    global st15
-    global un15
-    global sf15
-    global ra1
-    global ia1
-    global sl6
-    global sl7
-    global sl14
-    global sl22
-    global sl23
-    st15 = 0
-    un15 = 0
-    sf15 = 1
-    ra1, ia1 = ra1
-    if w15:
-        if sl6:
-            sl6 -= 1
-            if not sl6:
-                pend.append(6)
-        if sl7:
-            sl7 -= 1
-            if not sl7:
-                pend.append(7)
-        if sl14:
-            sl14 -= 1
-            if not sl14:
-                pend.append(14)
-        if sl22:
-            sl22 -= 1
-            if not sl22:
-                pend.append(22)
-        if sl23:
-            sl23 -= 1
-            if not sl23:
-                pend.append(23)
+    return
 def ms_16():
-    global st16
-    global un16
-    global sf16
-    global ra2
-    global ia2
-    global sl8
-    global sl9
-    global sl17
-    global sl24
-    global sl25
-    st16 = 0
-    un16 = 0
-    sf16 = 1
-    ra2, ia2 = ra2
-    if w16:
-        if sl8:
-            sl8 -= 1
-            if not sl8:
-                pend.append(8)
-        if sl9:
-            sl9 -= 1
-            if not sl9:
-                pend.append(9)
-        if sl17:
-            sl17 -= 1
-            if not sl17:
-                pend.append(17)
-        if sl24:
-            sl24 -= 1
-            if not sl24:
-                pend.append(24)
-        if sl25:
-            sl25 -= 1
-            if not sl25:
-                pend.append(25)
+    return
 def ms_17():
-    global st17
-    global un17
-    global sf17
-    global ra2
-    global ia2
-    global sl8
-    global sl9
-    global sl10
-    global sl16
-    global sl18
-    global sl24
-    global sl25
-    global sl26
-    st17 = 0
-    un17 = 0
-    sf17 = 1
-    ra2, ia2 = ra2
-    if w17:
-        if sl8:
-            sl8 -= 1
-            if not sl8:
-                pend.append(8)
-        if sl9:
-            sl9 -= 1
-            if not sl9:
-                pend.append(9)
-        if sl10:
-            sl10 -= 1
-            if not sl10:
-                pend.append(10)
-        if sl16:
-            sl16 -= 1
-            if not sl16:
-                pend.append(16)
-        if sl18:
-            sl18 -= 1
-            if not sl18:
-                pend.append(18)
-        if sl24:
-            sl24 -= 1
-            if not sl24:
-                pend.append(24)
-        if sl25:
-            sl25 -= 1
-            if not sl25:
-                pend.append(25)
-        if sl26:
-            sl26 -= 1
-            if not sl26:
-                pend.append(26)
+    return
 def ms_18():
-    global st18
-    global un18
-    global sf18
-    global ra2
-    global ia2
-    global sl9
-    global sl10
-    global sl11
-    global sl17
-    global sl19
-    global sl25
-    global sl26
-    global sl27
-    st18 = 0
-    un18 = 0
-    sf18 = 1
-    ra2, ia2 = ra2
-    if w18:
-        if sl9:
-            sl9 -= 1
-            if not sl9:
-                pend.append(9)
-        if sl10:
-            sl10 -= 1
-            if not sl10:
-                pend.append(10)
-        if sl11:
-            sl11 -= 1
-            if not sl11:
-                pend.append(11)
-        if sl17:
-            sl17 -= 1
-            if not sl17:
-                pend.append(17)
-        if sl19:
-            sl19 -= 1
-            if not sl19:
-                pend.append(19)
-        if sl25:
-            sl25 -= 1
-            if not sl25:
-                pend.append(25)
-        if sl26:
-            sl26 -= 1
-            if not sl26:
-                pend.append(26)
-        if sl27:
-            sl27 -= 1
-            if not sl27:
-                pend.append(27)
+    return
 def ms_19():
-    global st19
-    global un19
-    global sf19
-    global ra2
-    global ia2
-    global sl10
-    global sl11
-    global sl12
-    global sl18
-    global sl20
-    global sl26
-    global sl27
-    global sl28
-    st19 = 0
-    un19 = 0
-    sf19 = 1
-    ra2, ia2 = ra2
-    if w19:
-        if sl10:
-            sl10 -= 1
-            if not sl10:
-                pend.append(10)
-        if sl11:
-            sl11 -= 1
-            if not sl11:
-                pend.append(11)
-        if sl12:
-            sl12 -= 1
-            if not sl12:
-                pend.append(12)
-        if sl18:
-            sl18 -= 1
-            if not sl18:
-                pend.append(18)
-        if sl20:
-            sl20 -= 1
-            if not sl20:
-                pend.append(20)
-        if sl26:
-            sl26 -= 1
-            if not sl26:
-                pend.append(26)
-        if sl27:
-            sl27 -= 1
-            if not sl27:
-                pend.append(27)
-        if sl28:
-            sl28 -= 1
-            if not sl28:
-                pend.append(28)
+    return
 def ms_20():
-    global st20
-    global un20
-    global sf20
-    global ra2
-    global ia2
-    global sl11
-    global sl12
-    global sl13
-    global sl19
-    global sl21
-    global sl27
-    global sl28
-    global sl29
-    st20 = 0
-    un20 = 0
-    sf20 = 1
-    ra2, ia2 = ra2
-    if w20:
-        if sl11:
-            sl11 -= 1
-            if not sl11:
-                pend.append(11)
-        if sl12:
-            sl12 -= 1
-            if not sl12:
-                pend.append(12)
-        if sl13:
-            sl13 -= 1
-            if not sl13:
-                pend.append(13)
-        if sl19:
-            sl19 -= 1
-            if not sl19:
-                pend.append(19)
-        if sl21:
-            sl21 -= 1
-            if not sl21:
-                pend.append(21)
-        if sl27:
-            sl27 -= 1
-            if not sl27:
-                pend.append(27)
-        if sl28:
-            sl28 -= 1
-            if not sl28:
-                pend.append(28)
-        if sl29:
-            sl29 -= 1
-            if not sl29:
-                pend.append(29)
+    return
 def ms_21():
-    global st21
-    global un21
-    global sf21
-    global ra2
-    global ia2
-    global sl12
-    global sl13
-    global sl14
-    global sl20
-    global sl22
-    global sl28
-    global sl29
-    global sl30
-    st21 = 0
-    un21 = 0
-    sf21 = 1
-    ra2, ia2 = ra2
-    if w21:
-        if sl12:
-            sl12 -= 1
-            if not sl12:
-                pend.append(12)
-        if sl13:
-            sl13 -= 1
-            if not sl13:
-                pend.append(13)
-        if sl14:
-            sl14 -= 1
-            if not sl14:
-                pend.append(14)
-        if sl20:
-            sl20 -= 1
-            if not sl20:
-                pend.append(20)
-        if sl22:
-            sl22 -= 1
-            if not sl22:
-                pend.append(22)
-        if sl28:
-            sl28 -= 1
-            if not sl28:
-                pend.append(28)
-        if sl29:
-            sl29 -= 1
-            if not sl29:
-                pend.append(29)
-        if sl30:
-            sl30 -= 1
-            if not sl30:
-                pend.append(30)
+    return
 def ms_22():
-    global st22
-    global un22
-    global sf22
-    global ra2
-    global ia2
-    global sl13
-    global sl14
-    global sl15
-    global sl21
-    global sl23
-    global sl29
-    global sl30
-    global sl31
-    st22 = 0
-    un22 = 0
-    sf22 = 1
-    ra2, ia2 = ra2
-    if w22:
-        if sl13:
-            sl13 -= 1
-            if not sl13:
-                pend.append(13)
-        if sl14:
-            sl14 -= 1
-            if not sl14:
-                pend.append(14)
-        if sl15:
-            sl15 -= 1
-            if not sl15:
-                pend.append(15)
-        if sl21:
-            sl21 -= 1
-            if not sl21:
-                pend.append(21)
-        if sl23:
-            sl23 -= 1
-            if not sl23:
-                pend.append(23)
-        if sl29:
-            sl29 -= 1
-            if not sl29:
-                pend.append(29)
-        if sl30:
-            sl30 -= 1
-            if not sl30:
-                pend.append(30)
-        if sl31:
-            sl31 -= 1
-            if not sl31:
-                pend.append(31)
+    return
 def ms_23():
-    global st23
-    global un23
-    global sf23
-    global ra2
-    global ia2
-    global sl14
-    global sl15
-    global sl22
-    global sl30
-    global sl31
-    st23 = 0
-    un23 = 0
-    sf23 = 1
-    ra2, ia2 = ra2
-    if w23:
-        if sl14:
-            sl14 -= 1
-            if not sl14:
-                pend.append(14)
-        if sl15:
-            sl15 -= 1
-            if not sl15:
-                pend.append(15)
-        if sl22:
-            sl22 -= 1
-            if not sl22:
-                pend.append(22)
-        if sl30:
-            sl30 -= 1
-            if not sl30:
-                pend.append(30)
-        if sl31:
-            sl31 -= 1
-            if not sl31:
-                pend.append(31)
+    return
 def ms_24():
-    global st24
-    global un24
-    global sf24
-    global ra3
-    global ia3
-    global sl16
-    global sl17
-    global sl25
-    global sl32
-    global sl33
-    st24 = 0
-    un24 = 0
-    sf24 = 1
-    ra3, ia3 = ra3
-    if w24:
-        if sl16:
-            sl16 -= 1
-            if not sl16:
-                pend.append(16)
-        if sl17:
-            sl17 -= 1
-            if not sl17:
-                pend.append(17)
-        if sl25:
-            sl25 -= 1
-            if not sl25:
-                pend.append(25)
-        if sl32:
-            sl32 -= 1
-            if not sl32:
-                pend.append(32)
-        if sl33:
-            sl33 -= 1
-            if not sl33:
-                pend.append(33)
+    return
 def ms_25():
-    global st25
-    global un25
-    global sf25
-    global ra3
-    global ia3
-    global sl16
-    global sl17
-    global sl18
-    global sl24
-    global sl26
-    global sl32
-    global sl33
-    global sl34
-    st25 = 0
-    un25 = 0
-    sf25 = 1
-    ra3, ia3 = ra3
-    if w25:
-        if sl16:
-            sl16 -= 1
-            if not sl16:
-                pend.append(16)
-        if sl17:
-            sl17 -= 1
-            if not sl17:
-                pend.append(17)
-        if sl18:
-            sl18 -= 1
-            if not sl18:
-                pend.append(18)
-        if sl24:
-            sl24 -= 1
-            if not sl24:
-                pend.append(24)
-        if sl26:
-            sl26 -= 1
-            if not sl26:
-                pend.append(26)
-        if sl32:
-            sl32 -= 1
-            if not sl32:
-                pend.append(32)
-        if sl33:
-            sl33 -= 1
-            if not sl33:
-                pend.append(33)
-        if sl34:
-            sl34 -= 1
-            if not sl34:
-                pend.append(34)
+    return
 def ms_26():
-    global st26
-    global un26
-    global sf26
-    global ra3
-    global ia3
-    global sl17
-    global sl18
-    global sl19
-    global sl25
-    global sl27
-    global sl33
-    global sl34
-    global sl35
-    st26 = 0
-    un26 = 0
-    sf26 = 1
-    ra3, ia3 = ra3
-    if w26:
-        if sl17:
-            sl17 -= 1
-            if not sl17:
-                pend.append(17)
-        if sl18:
-            sl18 -= 1
-            if not sl18:
-                pend.append(18)
-        if sl19:
-            sl19 -= 1
-            if not sl19:
-                pend.append(19)
-        if sl25:
-            sl25 -= 1
-            if not sl25:
-                pend.append(25)
-        if sl27:
-            sl27 -= 1
-            if not sl27:
-                pend.append(27)
-        if sl33:
-            sl33 -= 1
-            if not sl33:
-                pend.append(33)
-        if sl34:
-            sl34 -= 1
-            if not sl34:
-                pend.append(34)
-        if sl35:
-            sl35 -= 1
-            if not sl35:
-                pend.append(35)
+    return
 def ms_27():
-    global st27
-    global un27
-    global sf27
-    global ra3
-    global ia3
-    global sl18
-    global sl19
-    global sl20
-    global sl26
-    global sl28
-    global sl34
-    global sl35
-    global sl36
-    st27 = 0
-    un27 = 0
-    sf27 = 1
-    ra3, ia3 = ra3
-    if w27:
-        if sl18:
-            sl18 -= 1
-            if not sl18:
-                pend.append(18)
-        if sl19:
-            sl19 -= 1
-            if not sl19:
-                pend.append(19)
-        if sl20:
-            sl20 -= 1
-            if not sl20:
-                pend.append(20)
-        if sl26:
-            sl26 -= 1
-            if not sl26:
-                pend.append(26)
-        if sl28:
-            sl28 -= 1
-            if not sl28:
-                pend.append(28)
-        if sl34:
-            sl34 -= 1
-            if not sl34:
-                pend.append(34)
-        if sl35:
-            sl35 -= 1
-            if not sl35:
-                pend.append(35)
-        if sl36:
-            sl36 -= 1
-            if not sl36:
-                pend.append(36)
+    return
 def ms_28():
-    global st28
-    global un28
-    global sf28
-    global ra3
-    global ia3
-    global sl19
-    global sl20
-    global sl21
-    global sl27
-    global sl29
-    global sl35
-    global sl36
-    global sl37
-    st28 = 0
-    un28 = 0
-    sf28 = 1
-    ra3, ia3 = ra3
-    if w28:
-        if sl19:
-            sl19 -= 1
-            if not sl19:
-                pend.append(19)
-        if sl20:
-            sl20 -= 1
-            if not sl20:
-                pend.append(20)
-        if sl21:
-            sl21 -= 1
-            if not sl21:
-                pend.append(21)
-        if sl27:
-            sl27 -= 1
-            if not sl27:
-                pend.append(27)
-        if sl29:
-            sl29 -= 1
-            if not sl29:
-                pend.append(29)
-        if sl35:
-            sl35 -= 1
-            if not sl35:
-                pend.append(35)
-        if sl36:
-            sl36 -= 1
-            if not sl36:
-                pend.append(36)
-        if sl37:
-            sl37 -= 1
-            if not sl37:
-                pend.append(37)
+    return
 def ms_29():
-    global st29
-    global un29
-    global sf29
-    global ra3
-    global ia3
-    global sl20
-    global sl21
-    global sl22
-    global sl28
-    global sl30
-    global sl36
-    global sl37
-    global sl38
-    st29 = 0
-    un29 = 0
-    sf29 = 1
-    ra3, ia3 = ra3
-    if w29:
-        if sl20:
-            sl20 -= 1
-            if not sl20:
-                pend.append(20)
-        if sl21:
-            sl21 -= 1
-            if not sl21:
-                pend.append(21)
-        if sl22:
-            sl22 -= 1
-            if not sl22:
-                pend.append(22)
-        if sl28:
-            sl28 -= 1
-            if not sl28:
-                pend.append(28)
-        if sl30:
-            sl30 -= 1
-            if not sl30:
-                pend.append(30)
-        if sl36:
-            sl36 -= 1
-            if not sl36:
-                pend.append(36)
-        if sl37:
-            sl37 -= 1
-            if not sl37:
-                pend.append(37)
-        if sl38:
-            sl38 -= 1
-            if not sl38:
-                pend.append(38)
+    return
 def ms_30():
-    global st30
-    global un30
-    global sf30
-    global ra3
-    global ia3
-    global sl21
-    global sl22
-    global sl23
-    global sl29
-    global sl31
-    global sl37
-    global sl38
-    global sl39
-    st30 = 0
-    un30 = 0
-    sf30 = 1
-    ra3, ia3 = ra3
-    if w30:
-        if sl21:
-            sl21 -= 1
-            if not sl21:
-                pend.append(21)
-        if sl22:
-            sl22 -= 1
-            if not sl22:
-                pend.append(22)
-        if sl23:
-            sl23 -= 1
-            if not sl23:
-                pend.append(23)
-        if sl29:
-            sl29 -= 1
-            if not sl29:
-                pend.append(29)
-        if sl31:
-            sl31 -= 1
-            if not sl31:
-                pend.append(31)
-        if sl37:
-            sl37 -= 1
-            if not sl37:
-                pend.append(37)
-        if sl38:
-            sl38 -= 1
-            if not sl38:
-                pend.append(38)
-        if sl39:
-            sl39 -= 1
-            if not sl39:
-                pend.append(39)
+    return
 def ms_31():
-    global st31
-    global un31
-    global sf31
-    global ra3
-    global ia3
-    global sl22
-    global sl23
-    global sl30
-    global sl38
-    global sl39
-    st31 = 0
-    un31 = 0
-    sf31 = 1
-    ra3, ia3 = ra3
-    if w31:
-        if sl22:
-            sl22 -= 1
-            if not sl22:
-                pend.append(22)
-        if sl23:
-            sl23 -= 1
-            if not sl23:
-                pend.append(23)
-        if sl30:
-            sl30 -= 1
-            if not sl30:
-                pend.append(30)
-        if sl38:
-            sl38 -= 1
-            if not sl38:
-                pend.append(38)
-        if sl39:
-            sl39 -= 1
-            if not sl39:
-                pend.append(39)
+    return
 def ms_32():
-    global st32
-    global un32
-    global sf32
-    global ra4
-    global ia4
-    global sl24
-    global sl25
-    global sl33
-    global sl40
-    global sl41
-    st32 = 0
-    un32 = 0
-    sf32 = 1
-    ra4, ia4 = ra4
-    if w32:
-        if sl24:
-            sl24 -= 1
-            if not sl24:
-                pend.append(24)
-        if sl25:
-            sl25 -= 1
-            if not sl25:
-                pend.append(25)
-        if sl33:
-            sl33 -= 1
-            if not sl33:
-                pend.append(33)
-        if sl40:
-            sl40 -= 1
-            if not sl40:
-                pend.append(40)
-        if sl41:
-            sl41 -= 1
-            if not sl41:
-                pend.append(41)
+    return
 def ms_33():
-    global st33
-    global un33
-    global sf33
-    global ra4
-    global ia4
-    global sl24
-    global sl25
-    global sl26
-    global sl32
-    global sl34
-    global sl40
-    global sl41
-    global sl42
-    st33 = 0
-    un33 = 0
-    sf33 = 1
-    ra4, ia4 = ra4
-    if w33:
-        if sl24:
-            sl24 -= 1
-            if not sl24:
-                pend.append(24)
-        if sl25:
-            sl25 -= 1
-            if not sl25:
-                pend.append(25)
-        if sl26:
-            sl26 -= 1
-            if not sl26:
-                pend.append(26)
-        if sl32:
-            sl32 -= 1
-            if not sl32:
-                pend.append(32)
-        if sl34:
-            sl34 -= 1
-            if not sl34:
-                pend.append(34)
-        if sl40:
-            sl40 -= 1
-            if not sl40:
-                pend.append(40)
-        if sl41:
-            sl41 -= 1
-            if not sl41:
-                pend.append(41)
-        if sl42:
-            sl42 -= 1
-            if not sl42:
-                pend.append(42)
+    return
 def ms_34():
-    global st34
-    global un34
-    global sf34
-    global ra4
-    global ia4
-    global sl25
-    global sl26
-    global sl27
-    global sl33
-    global sl35
-    global sl41
-    global sl42
-    global sl43
-    st34 = 0
-    un34 = 0
-    sf34 = 1
-    ra4, ia4 = ra4
-    if w34:
-        if sl25:
-            sl25 -= 1
-            if not sl25:
-                pend.append(25)
-        if sl26:
-            sl26 -= 1
-            if not sl26:
-                pend.append(26)
-        if sl27:
-            sl27 -= 1
-            if not sl27:
-                pend.append(27)
-        if sl33:
-            sl33 -= 1
-            if not sl33:
-                pend.append(33)
-        if sl35:
-            sl35 -= 1
-            if not sl35:
-                pend.append(35)
-        if sl41:
-            sl41 -= 1
-            if not sl41:
-                pend.append(41)
-        if sl42:
-            sl42 -= 1
-            if not sl42:
-                pend.append(42)
-        if sl43:
-            sl43 -= 1
-            if not sl43:
-                pend.append(43)
+    return
 def ms_35():
-    global st35
-    global un35
-    global sf35
-    global ra4
-    global ia4
-    global sl26
-    global sl27
-    global sl28
-    global sl34
-    global sl36
-    global sl42
-    global sl43
-    global sl44
-    st35 = 0
-    un35 = 0
-    sf35 = 1
-    ra4, ia4 = ra4
-    if w35:
-        if sl26:
-            sl26 -= 1
-            if not sl26:
-                pend.append(26)
-        if sl27:
-            sl27 -= 1
-            if not sl27:
-                pend.append(27)
-        if sl28:
-            sl28 -= 1
-            if not sl28:
-                pend.append(28)
-        if sl34:
-            sl34 -= 1
-            if not sl34:
-                pend.append(34)
-        if sl36:
-            sl36 -= 1
-            if not sl36:
-                pend.append(36)
-        if sl42:
-            sl42 -= 1
-            if not sl42:
-                pend.append(42)
-        if sl43:
-            sl43 -= 1
-            if not sl43:
-                pend.append(43)
-        if sl44:
-            sl44 -= 1
-            if not sl44:
-                pend.append(44)
+    return
 def ms_36():
-    global st36
-    global un36
-    global sf36
-    global ra4
-    global ia4
-    global sl27
-    global sl28
-    global sl29
-    global sl35
-    global sl37
-    global sl43
-    global sl44
-    global sl45
-    st36 = 0
-    un36 = 0
-    sf36 = 1
-    ra4, ia4 = ra4
-    if w36:
-        if sl27:
-            sl27 -= 1
-            if not sl27:
-                pend.append(27)
-        if sl28:
-            sl28 -= 1
-            if not sl28:
-                pend.append(28)
-        if sl29:
-            sl29 -= 1
-            if not sl29:
-                pend.append(29)
-        if sl35:
-            sl35 -= 1
-            if not sl35:
-                pend.append(35)
-        if sl37:
-            sl37 -= 1
-            if not sl37:
-                pend.append(37)
-        if sl43:
-            sl43 -= 1
-            if not sl43:
-                pend.append(43)
-        if sl44:
-            sl44 -= 1
-            if not sl44:
-                pend.append(44)
-        if sl45:
-            sl45 -= 1
-            if not sl45:
-                pend.append(45)
+    return
 def ms_37():
-    global st37
-    global un37
-    global sf37
-    global ra4
-    global ia4
-    global sl28
-    global sl29
-    global sl30
-    global sl36
-    global sl38
-    global sl44
-    global sl45
-    global sl46
-    st37 = 0
-    un37 = 0
-    sf37 = 1
-    ra4, ia4 = ra4
-    if w37:
-        if sl28:
-            sl28 -= 1
-            if not sl28:
-                pend.append(28)
-        if sl29:
-            sl29 -= 1
-            if not sl29:
-                pend.append(29)
-        if sl30:
-            sl30 -= 1
-            if not sl30:
-                pend.append(30)
-        if sl36:
-            sl36 -= 1
-            if not sl36:
-                pend.append(36)
-        if sl38:
-            sl38 -= 1
-            if not sl38:
-                pend.append(38)
-        if sl44:
-            sl44 -= 1
-            if not sl44:
-                pend.append(44)
-        if sl45:
-            sl45 -= 1
-            if not sl45:
-                pend.append(45)
-        if sl46:
-            sl46 -= 1
-            if not sl46:
-                pend.append(46)
+    return
 def ms_38():
-    global st38
-    global un38
-    global sf38
-    global ra4
-    global ia4
-    global sl29
-    global sl30
-    global sl31
-    global sl37
-    global sl39
-    global sl45
-    global sl46
-    global sl47
-    st38 = 0
-    un38 = 0
-    sf38 = 1
-    ra4, ia4 = ra4
-    if w38:
-        if sl29:
-            sl29 -= 1
-            if not sl29:
-                pend.append(29)
-        if sl30:
-            sl30 -= 1
-            if not sl30:
-                pend.append(30)
-        if sl31:
-            sl31 -= 1
-            if not sl31:
-                pend.append(31)
-        if sl37:
-            sl37 -= 1
-            if not sl37:
-                pend.append(37)
-        if sl39:
-            sl39 -= 1
-            if not sl39:
-                pend.append(39)
-        if sl45:
-            sl45 -= 1
-            if not sl45:
-                pend.append(45)
-        if sl46:
-            sl46 -= 1
-            if not sl46:
-                pend.append(46)
-        if sl47:
-            sl47 -= 1
-            if not sl47:
-                pend.append(47)
+    return
 def ms_39():
-    global st39
-    global un39
-    global sf39
-    global ra4
-    global ia4
-    global sl30
-    global sl31
-    global sl38
-    global sl46
-    global sl47
-    st39 = 0
-    un39 = 0
-    sf39 = 1
-    ra4, ia4 = ra4
-    if w39:
-        if sl30:
-            sl30 -= 1
-            if not sl30:
-                pend.append(30)
-        if sl31:
-            sl31 -= 1
-            if not sl31:
-                pend.append(31)
-        if sl38:
-            sl38 -= 1
-            if not sl38:
-                pend.append(38)
-        if sl46:
-            sl46 -= 1
-            if not sl46:
-                pend.append(46)
-        if sl47:
-            sl47 -= 1
-            if not sl47:
-                pend.append(47)
+    return
 def ms_40():
-    global st40
-    global un40
-    global sf40
-    global ra5
-    global ia5
-    global sl32
-    global sl33
-    global sl41
-    global sl48
-    global sl49
-    st40 = 0
-    un40 = 0
-    sf40 = 1
-    ra5, ia5 = ra5
-    if w40:
-        if sl32:
-            sl32 -= 1
-            if not sl32:
-                pend.append(32)
-        if sl33:
-            sl33 -= 1
-            if not sl33:
-                pend.append(33)
-        if sl41:
-            sl41 -= 1
-            if not sl41:
-                pend.append(41)
-        if sl48:
-            sl48 -= 1
-            if not sl48:
-                pend.append(48)
-        if sl49:
-            sl49 -= 1
-            if not sl49:
-                pend.append(49)
+    return
 def ms_41():
-    global st41
-    global un41
-    global sf41
-    global ra5
-    global ia5
-    global sl32
-    global sl33
-    global sl34
-    global sl40
-    global sl42
-    global sl48
-    global sl49
-    global sl50
-    st41 = 0
-    un41 = 0
-    sf41 = 1
-    ra5, ia5 = ra5
-    if w41:
-        if sl32:
-            sl32 -= 1
-            if not sl32:
-                pend.append(32)
-        if sl33:
-            sl33 -= 1
-            if not sl33:
-                pend.append(33)
-        if sl34:
-            sl34 -= 1
-            if not sl34:
-                pend.append(34)
-        if sl40:
-            sl40 -= 1
-            if not sl40:
-                pend.append(40)
-        if sl42:
-            sl42 -= 1
-            if not sl42:
-                pend.append(42)
-        if sl48:
-            sl48 -= 1
-            if not sl48:
-                pend.append(48)
-        if sl49:
-            sl49 -= 1
-            if not sl49:
-                pend.append(49)
-        if sl50:
-            sl50 -= 1
-            if not sl50:
-                pend.append(50)
+    return
 def ms_42():
-    global st42
-    global un42
-    global sf42
-    global ra5
-    global ia5
-    global sl33
-    global sl34
-    global sl35
-    global sl41
-    global sl43
-    global sl49
-    global sl50
-    global sl51
-    st42 = 0
-    un42 = 0
-    sf42 = 1
-    ra5, ia5 = ra5
-    if w42:
-        if sl33:
-            sl33 -= 1
-            if not sl33:
-                pend.append(33)
-        if sl34:
-            sl34 -= 1
-            if not sl34:
-                pend.append(34)
-        if sl35:
-            sl35 -= 1
-            if not sl35:
-                pend.append(35)
-        if sl41:
-            sl41 -= 1
-            if not sl41:
-                pend.append(41)
-        if sl43:
-            sl43 -= 1
-            if not sl43:
-                pend.append(43)
-        if sl49:
-            sl49 -= 1
-            if not sl49:
-                pend.append(49)
-        if sl50:
-            sl50 -= 1
-            if not sl50:
-                pend.append(50)
-        if sl51:
-            sl51 -= 1
-            if not sl51:
-                pend.append(51)
+    return
 def ms_43():
-    global st43
-    global un43
-    global sf43
-    global ra5
-    global ia5
-    global sl34
-    global sl35
-    global sl36
-    global sl42
-    global sl44
-    global sl50
-    global sl51
-    global sl52
-    st43 = 0
-    un43 = 0
-    sf43 = 1
-    ra5, ia5 = ra5
-    if w43:
-        if sl34:
-            sl34 -= 1
-            if not sl34:
-                pend.append(34)
-        if sl35:
-            sl35 -= 1
-            if not sl35:
-                pend.append(35)
-        if sl36:
-            sl36 -= 1
-            if not sl36:
-                pend.append(36)
-        if sl42:
-            sl42 -= 1
-            if not sl42:
-                pend.append(42)
-        if sl44:
-            sl44 -= 1
-            if not sl44:
-                pend.append(44)
-        if sl50:
-            sl50 -= 1
-            if not sl50:
-                pend.append(50)
-        if sl51:
-            sl51 -= 1
-            if not sl51:
-                pend.append(51)
-        if sl52:
-            sl52 -= 1
-            if not sl52:
-                pend.append(52)
+    return
 def ms_44():
-    global st44
-    global un44
-    global sf44
-    global ra5
-    global ia5
-    global sl35
-    global sl36
-    global sl37
-    global sl43
-    global sl45
-    global sl51
-    global sl52
-    global sl53
-    st44 = 0
-    un44 = 0
-    sf44 = 1
-    ra5, ia5 = ra5
-    if w44:
-        if sl35:
-            sl35 -= 1
-            if not sl35:
-                pend.append(35)
-        if sl36:
-            sl36 -= 1
-            if not sl36:
-                pend.append(36)
-        if sl37:
-            sl37 -= 1
-            if not sl37:
-                pend.append(37)
-        if sl43:
-            sl43 -= 1
-            if not sl43:
-                pend.append(43)
-        if sl45:
-            sl45 -= 1
-            if not sl45:
-                pend.append(45)
-        if sl51:
-            sl51 -= 1
-            if not sl51:
-                pend.append(51)
-        if sl52:
-            sl52 -= 1
-            if not sl52:
-                pend.append(52)
-        if sl53:
-            sl53 -= 1
-            if not sl53:
-                pend.append(53)
+    return
 def ms_45():
-    global st45
-    global un45
-    global sf45
-    global ra5
-    global ia5
-    global sl36
-    global sl37
-    global sl38
-    global sl44
-    global sl46
-    global sl52
-    global sl53
-    global sl54
-    st45 = 0
-    un45 = 0
-    sf45 = 1
-    ra5, ia5 = ra5
-    if w45:
-        if sl36:
-            sl36 -= 1
-            if not sl36:
-                pend.append(36)
-        if sl37:
-            sl37 -= 1
-            if not sl37:
-                pend.append(37)
-        if sl38:
-            sl38 -= 1
-            if not sl38:
-                pend.append(38)
-        if sl44:
-            sl44 -= 1
-            if not sl44:
-                pend.append(44)
-        if sl46:
-            sl46 -= 1
-            if not sl46:
-                pend.append(46)
-        if sl52:
-            sl52 -= 1
-            if not sl52:
-                pend.append(52)
-        if sl53:
-            sl53 -= 1
-            if not sl53:
-                pend.append(53)
-        if sl54:
-            sl54 -= 1
-            if not sl54:
-                pend.append(54)
+    return
 def ms_46():
-    global st46
-    global un46
-    global sf46
-    global ra5
-    global ia5
-    global sl37
-    global sl38
-    global sl39
-    global sl45
-    global sl47
-    global sl53
-    global sl54
-    global sl55
-    st46 = 0
-    un46 = 0
-    sf46 = 1
-    ra5, ia5 = ra5
-    if w46:
-        if sl37:
-            sl37 -= 1
-            if not sl37:
-                pend.append(37)
-        if sl38:
-            sl38 -= 1
-            if not sl38:
-                pend.append(38)
-        if sl39:
-            sl39 -= 1
-            if not sl39:
-                pend.append(39)
-        if sl45:
-            sl45 -= 1
-            if not sl45:
-                pend.append(45)
-        if sl47:
-            sl47 -= 1
-            if not sl47:
-                pend.append(47)
-        if sl53:
-            sl53 -= 1
-            if not sl53:
-                pend.append(53)
-        if sl54:
-            sl54 -= 1
-            if not sl54:
-                pend.append(54)
-        if sl55:
-            sl55 -= 1
-            if not sl55:
-                pend.append(55)
+    return
 def ms_47():
-    global st47
-    global un47
-    global sf47
-    global ra5
-    global ia5
-    global sl38
-    global sl39
-    global sl46
-    global sl54
-    global sl55
-    st47 = 0
-    un47 = 0
-    sf47 = 1
-    ra5, ia5 = ra5
-    if w47:
-        if sl38:
-            sl38 -= 1
-            if not sl38:
-                pend.append(38)
-        if sl39:
-            sl39 -= 1
-            if not sl39:
-                pend.append(39)
-        if sl46:
-            sl46 -= 1
-            if not sl46:
-                pend.append(46)
-        if sl54:
-            sl54 -= 1
-            if not sl54:
-                pend.append(54)
-        if sl55:
-            sl55 -= 1
-            if not sl55:
-                pend.append(55)
+    return
 def ms_48():
-    global st48
-    global un48
-    global sf48
-    global ra6
-    global ia6
-    global sl40
-    global sl41
-    global sl49
-    global sl56
-    global sl57
-    st48 = 0
-    un48 = 0
-    sf48 = 1
-    ra6, ia6 = ra6
-    if w48:
-        if sl40:
-            sl40 -= 1
-            if not sl40:
-                pend.append(40)
-        if sl41:
-            sl41 -= 1
-            if not sl41:
-                pend.append(41)
-        if sl49:
-            sl49 -= 1
-            if not sl49:
-                pend.append(49)
-        if sl56:
-            sl56 -= 1
-            if not sl56:
-                pend.append(56)
-        if sl57:
-            sl57 -= 1
-            if not sl57:
-                pend.append(57)
+    return
 def ms_49():
-    global st49
-    global un49
-    global sf49
-    global ra6
-    global ia6
-    global sl40
-    global sl41
-    global sl42
-    global sl48
-    global sl50
-    global sl56
-    global sl57
-    global sl58
-    st49 = 0
-    un49 = 0
-    sf49 = 1
-    ra6, ia6 = ra6
-    if w49:
-        if sl40:
-            sl40 -= 1
-            if not sl40:
-                pend.append(40)
-        if sl41:
-            sl41 -= 1
-            if not sl41:
-                pend.append(41)
-        if sl42:
-            sl42 -= 1
-            if not sl42:
-                pend.append(42)
-        if sl48:
-            sl48 -= 1
-            if not sl48:
-                pend.append(48)
-        if sl50:
-            sl50 -= 1
-            if not sl50:
-                pend.append(50)
-        if sl56:
-            sl56 -= 1
-            if not sl56:
-                pend.append(56)
-        if sl57:
-            sl57 -= 1
-            if not sl57:
-                pend.append(57)
-        if sl58:
-            sl58 -= 1
-            if not sl58:
-                pend.append(58)
+    return
 def ms_50():
-    global st50
-    global un50
-    global sf50
-    global ra6
-    global ia6
-    global sl41
-    global sl42
-    global sl43
-    global sl49
-    global sl51
-    global sl57
-    global sl58
-    global sl59
-    st50 = 0
-    un50 = 0
-    sf50 = 1
-    ra6, ia6 = ra6
-    if w50:
-        if sl41:
-            sl41 -= 1
-            if not sl41:
-                pend.append(41)
-        if sl42:
-            sl42 -= 1
-            if not sl42:
-                pend.append(42)
-        if sl43:
-            sl43 -= 1
-            if not sl43:
-                pend.append(43)
-        if sl49:
-            sl49 -= 1
-            if not sl49:
-                pend.append(49)
-        if sl51:
-            sl51 -= 1
-            if not sl51:
-                pend.append(51)
-        if sl57:
-            sl57 -= 1
-            if not sl57:
-                pend.append(57)
-        if sl58:
-            sl58 -= 1
-            if not sl58:
-                pend.append(58)
-        if sl59:
-            sl59 -= 1
-            if not sl59:
-                pend.append(59)
+    return
 def ms_51():
-    global st51
-    global un51
-    global sf51
-    global ra6
-    global ia6
-    global sl42
-    global sl43
-    global sl44
-    global sl50
-    global sl52
-    global sl58
-    global sl59
-    global sl60
-    st51 = 0
-    un51 = 0
-    sf51 = 1
-    ra6, ia6 = ra6
-    if w51:
-        if sl42:
-            sl42 -= 1
-            if not sl42:
-                pend.append(42)
-        if sl43:
-            sl43 -= 1
-            if not sl43:
-                pend.append(43)
-        if sl44:
-            sl44 -= 1
-            if not sl44:
-                pend.append(44)
-        if sl50:
-            sl50 -= 1
-            if not sl50:
-                pend.append(50)
-        if sl52:
-            sl52 -= 1
-            if not sl52:
-                pend.append(52)
-        if sl58:
-            sl58 -= 1
-            if not sl58:
-                pend.append(58)
-        if sl59:
-            sl59 -= 1
-            if not sl59:
-                pend.append(59)
-        if sl60:
-            sl60 -= 1
-            if not sl60:
-                pend.append(60)
+    return
 def ms_52():
-    global st52
-    global un52
-    global sf52
-    global ra6
-    global ia6
-    global sl43
-    global sl44
-    global sl45
-    global sl51
-    global sl53
-    global sl59
-    global sl60
-    global sl61
-    st52 = 0
-    un52 = 0
-    sf52 = 1
-    ra6, ia6 = ra6
-    if w52:
-        if sl43:
-            sl43 -= 1
-            if not sl43:
-                pend.append(43)
-        if sl44:
-            sl44 -= 1
-            if not sl44:
-                pend.append(44)
-        if sl45:
-            sl45 -= 1
-            if not sl45:
-                pend.append(45)
-        if sl51:
-            sl51 -= 1
-            if not sl51:
-                pend.append(51)
-        if sl53:
-            sl53 -= 1
-            if not sl53:
-                pend.append(53)
-        if sl59:
-            sl59 -= 1
-            if not sl59:
-                pend.append(59)
-        if sl60:
-            sl60 -= 1
-            if not sl60:
-                pend.append(60)
-        if sl61:
-            sl61 -= 1
-            if not sl61:
-                pend.append(61)
+    return
 def ms_53():
-    global st53
-    global un53
-    global sf53
-    global ra6
-    global ia6
-    global sl44
-    global sl45
-    global sl46
-    global sl52
-    global sl54
-    global sl60
-    global sl61
-    global sl62
-    st53 = 0
-    un53 = 0
-    sf53 = 1
-    ra6, ia6 = ra6
-    if w53:
-        if sl44:
-            sl44 -= 1
-            if not sl44:
-                pend.append(44)
-        if sl45:
-            sl45 -= 1
-            if not sl45:
-                pend.append(45)
-        if sl46:
-            sl46 -= 1
-            if not sl46:
-                pend.append(46)
-        if sl52:
-            sl52 -= 1
-            if not sl52:
-                pend.append(52)
-        if sl54:
-            sl54 -= 1
-            if not sl54:
-                pend.append(54)
-        if sl60:
-            sl60 -= 1
-            if not sl60:
-                pend.append(60)
-        if sl61:
-            sl61 -= 1
-            if not sl61:
-                pend.append(61)
-        if sl62:
-            sl62 -= 1
-            if not sl62:
-                pend.append(62)
+    return
 def ms_54():
-    global st54
-    global un54
-    global sf54
-    global ra6
-    global ia6
-    global sl45
-    global sl46
-    global sl47
-    global sl53
-    global sl55
-    global sl61
-    global sl62
-    global sl63
-    st54 = 0
-    un54 = 0
-    sf54 = 1
-    ra6, ia6 = ra6
-    if w54:
-        if sl45:
-            sl45 -= 1
-            if not sl45:
-                pend.append(45)
-        if sl46:
-            sl46 -= 1
-            if not sl46:
-                pend.append(46)
-        if sl47:
-            sl47 -= 1
-            if not sl47:
-                pend.append(47)
-        if sl53:
-            sl53 -= 1
-            if not sl53:
-                pend.append(53)
-        if sl55:
-            sl55 -= 1
-            if not sl55:
-                pend.append(55)
-        if sl61:
-            sl61 -= 1
-            if not sl61:
-                pend.append(61)
-        if sl62:
-            sl62 -= 1
-            if not sl62:
-                pend.append(62)
-        if sl63:
-            sl63 -= 1
-            if not sl63:
-                pend.append(63)
+    return
 def ms_55():
-    global st55
-    global un55
-    global sf55
-    global ra6
-    global ia6
-    global sl46
-    global sl47
-    global sl54
-    global sl62
-    global sl63
-    st55 = 0
-    un55 = 0
-    sf55 = 1
-    ra6, ia6 = ra6
-    if w55:
-        if sl46:
-            sl46 -= 1
-            if not sl46:
-                pend.append(46)
-        if sl47:
-            sl47 -= 1
-            if not sl47:
-                pend.append(47)
-        if sl54:
-            sl54 -= 1
-            if not sl54:
-                pend.append(54)
-        if sl62:
-            sl62 -= 1
-            if not sl62:
-                pend.append(62)
-        if sl63:
-            sl63 -= 1
-            if not sl63:
-                pend.append(63)
+    return
 def ms_56():
-    global st56
-    global un56
-    global sf56
-    global ra7
-    global ia7
-    global sl48
-    global sl49
-    global sl57
-    st56 = 0
-    un56 = 0
-    sf56 = 1
-    ra7, ia7 = ra7
-    if w56:
-        if sl48:
-            sl48 -= 1
-            if not sl48:
-                pend.append(48)
-        if sl49:
-            sl49 -= 1
-            if not sl49:
-                pend.append(49)
-        if sl57:
-            sl57 -= 1
-            if not sl57:
-                pend.append(57)
+    return
 def ms_57():
-    global st57
-    global un57
-    global sf57
-    global ra7
-    global ia7
-    global sl48
-    global sl49
-    global sl50
-    global sl56
-    global sl58
-    st57 = 0
-    un57 = 0
-    sf57 = 1
-    ra7, ia7 = ra7
-    if w57:
-        if sl48:
-            sl48 -= 1
-            if not sl48:
-                pend.append(48)
-        if sl49:
-            sl49 -= 1
-            if not sl49:
-                pend.append(49)
-        if sl50:
-            sl50 -= 1
-            if not sl50:
-                pend.append(50)
-        if sl56:
-            sl56 -= 1
-            if not sl56:
-                pend.append(56)
-        if sl58:
-            sl58 -= 1
-            if not sl58:
-                pend.append(58)
+    return
 def ms_58():
-    global st58
-    global un58
-    global sf58
-    global ra7
-    global ia7
-    global sl49
-    global sl50
-    global sl51
-    global sl57
-    global sl59
-    st58 = 0
-    un58 = 0
-    sf58 = 1
-    ra7, ia7 = ra7
-    if w58:
-        if sl49:
-            sl49 -= 1
-            if not sl49:
-                pend.append(49)
-        if sl50:
-            sl50 -= 1
-            if not sl50:
-                pend.append(50)
-        if sl51:
-            sl51 -= 1
-            if not sl51:
-                pend.append(51)
-        if sl57:
-            sl57 -= 1
-            if not sl57:
-                pend.append(57)
-        if sl59:
-            sl59 -= 1
-            if not sl59:
-                pend.append(59)
+    return
 def ms_59():
-    global st59
-    global un59
-    global sf59
-    global ra7
-    global ia7
-    global sl50
-    global sl51
-    global sl52
-    global sl58
-    global sl60
-    st59 = 0
-    un59 = 0
-    sf59 = 1
-    ra7, ia7 = ra7
-    if w59:
-        if sl50:
-            sl50 -= 1
-            if not sl50:
-                pend.append(50)
-        if sl51:
-            sl51 -= 1
-            if not sl51:
-                pend.append(51)
-        if sl52:
-            sl52 -= 1
-            if not sl52:
-                pend.append(52)
-        if sl58:
-            sl58 -= 1
-            if not sl58:
-                pend.append(58)
-        if sl60:
-            sl60 -= 1
-            if not sl60:
-                pend.append(60)
+    return
 def ms_60():
-    global st60
-    global un60
-    global sf60
-    global ra7
-    global ia7
-    global sl51
-    global sl52
-    global sl53
-    global sl59
-    global sl61
-    st60 = 0
-    un60 = 0
-    sf60 = 1
-    ra7, ia7 = ra7
-    if w60:
-        if sl51:
-            sl51 -= 1
-            if not sl51:
-                pend.append(51)
-        if sl52:
-            sl52 -= 1
-            if not sl52:
-                pend.append(52)
-        if sl53:
-            sl53 -= 1
-            if not sl53:
-                pend.append(53)
-        if sl59:
-            sl59 -= 1
-            if not sl59:
-                pend.append(59)
-        if sl61:
-            sl61 -= 1
-            if not sl61:
-                pend.append(61)
+    return
 def ms_61():
-    global st61
-    global un61
-    global sf61
-    global ra7
-    global ia7
-    global sl52
-    global sl53
-    global sl54
-    global sl60
-    global sl62
-    st61 = 0
-    un61 = 0
-    sf61 = 1
-    ra7, ia7 = ra7
-    if w61:
-        if sl52:
-            sl52 -= 1
-            if not sl52:
-                pend.append(52)
-        if sl53:
-            sl53 -= 1
-            if not sl53:
-                pend.append(53)
-        if sl54:
-            sl54 -= 1
-            if not sl54:
-                pend.append(54)
-        if sl60:
-            sl60 -= 1
-            if not sl60:
-                pend.append(60)
-        if sl62:
-            sl62 -= 1
-            if not sl62:
-                pend.append(62)
+    return
 def ms_62():
-    global st62
-    global un62
-    global sf62
-    global ra7
-    global ia7
-    global sl53
-    global sl54
-    global sl55
-    global sl61
-    global sl63
-    st62 = 0
-    un62 = 0
-    sf62 = 1
-    ra7, ia7 = ra7
-    if w62:
-        if sl53:
-            sl53 -= 1
-            if not sl53:
-                pend.append(53)
-        if sl54:
-            sl54 -= 1
-            if not sl54:
-                pend.append(54)
-        if sl55:
-            sl55 -= 1
-            if not sl55:
-                pend.append(55)
-        if sl61:
-            sl61 -= 1
-            if not sl61:
-                pend.append(61)
-        if sl63:
-            sl63 -= 1
-            if not sl63:
-                pend.append(63)
+    return
 def ms_63():
-    global st63
-    global un63
-    global sf63
-    global ra7
-    global ia7
-    global sl54
-    global sl55
-    global sl62
-    st63 = 0
-    un63 = 0
-    sf63 = 1
-    ra7, ia7 = ra7
-    if w63:
-        if sl54:
-            sl54 -= 1
-            if not sl54:
-                pend.append(54)
-        if sl55:
-            sl55 -= 1
-            if not sl55:
-                pend.append(55)
-        if sl62:
-            sl62 -= 1
-            if not sl62:
-                pend.append(62)
+    return
 
 def mm_0():
     global st0
@@ -15151,6 +16392,12 @@ def mm_0():
     global rm1
     global rm8
     global rm9
+    global sl1
+    global sl8
+    global sl9
+    global ms_0
+    def ms_0():
+        return
     st0 = -16
     un0 = 0
     av0 = 0
@@ -15162,15 +16409,27 @@ def mm_0():
         if rm1:
             rm1 -= 1
             if not rm1:
-                pend.append(1)
+                if sl1:
+                    sl1 = 0
+                    msn_1()
+                    if all_safe:
+                        return
         if rm8:
             rm8 -= 1
             if not rm8:
-                pend.append(8)
+                if sl8:
+                    sl8 = 0
+                    msn_8()
+                    if all_safe:
+                        return
         if rm9:
             rm9 -= 1
             if not rm9:
-                pend.append(9)
+                if sl9:
+                    sl9 = 0
+                    msn_9()
+                    if all_safe:
+                        return
 def mm_1():
     global st1
     global un1
@@ -15182,6 +16441,14 @@ def mm_1():
     global rm8
     global rm9
     global rm10
+    global sl0
+    global sl2
+    global sl8
+    global sl9
+    global sl10
+    global ms_1
+    def ms_1():
+        return
     st1 = -16
     un1 = 0
     av1 = 0
@@ -15193,23 +16460,43 @@ def mm_1():
         if rm0:
             rm0 -= 1
             if not rm0:
-                pend.append(0)
+                if sl0:
+                    sl0 = 0
+                    msn_0()
+                    if all_safe:
+                        return
         if rm2:
             rm2 -= 1
             if not rm2:
-                pend.append(2)
+                if sl2:
+                    sl2 = 0
+                    msn_2()
+                    if all_safe:
+                        return
         if rm8:
             rm8 -= 1
             if not rm8:
-                pend.append(8)
+                if sl8:
+                    sl8 = 0
+                    msn_8()
+                    if all_safe:
+                        return
         if rm9:
             rm9 -= 1
             if not rm9:
-                pend.append(9)
+                if sl9:
+                    sl9 = 0
+                    msn_9()
+                    if all_safe:
+                        return
         if rm10:
             rm10 -= 1
             if not rm10:
-                pend.append(10)
+                if sl10:
+                    sl10 = 0
+                    msn_10()
+                    if all_safe:
+                        return
 def mm_2():
     global st2
     global un2
@@ -15221,6 +16508,14 @@ def mm_2():
     global rm9
     global rm10
     global rm11
+    global sl1
+    global sl3
+    global sl9
+    global sl10
+    global sl11
+    global ms_2
+    def ms_2():
+        return
     st2 = -16
     un2 = 0
     av2 = 0
@@ -15232,23 +16527,43 @@ def mm_2():
         if rm1:
             rm1 -= 1
             if not rm1:
-                pend.append(1)
+                if sl1:
+                    sl1 = 0
+                    msn_1()
+                    if all_safe:
+                        return
         if rm3:
             rm3 -= 1
             if not rm3:
-                pend.append(3)
+                if sl3:
+                    sl3 = 0
+                    msn_3()
+                    if all_safe:
+                        return
         if rm9:
             rm9 -= 1
             if not rm9:
-                pend.append(9)
+                if sl9:
+                    sl9 = 0
+                    msn_9()
+                    if all_safe:
+                        return
         if rm10:
             rm10 -= 1
             if not rm10:
-                pend.append(10)
+                if sl10:
+                    sl10 = 0
+                    msn_10()
+                    if all_safe:
+                        return
         if rm11:
             rm11 -= 1
             if not rm11:
-                pend.append(11)
+                if sl11:
+                    sl11 = 0
+                    msn_11()
+                    if all_safe:
+                        return
 def mm_3():
     global st3
     global un3
@@ -15260,6 +16575,14 @@ def mm_3():
     global rm10
     global rm11
     global rm12
+    global sl2
+    global sl4
+    global sl10
+    global sl11
+    global sl12
+    global ms_3
+    def ms_3():
+        return
     st3 = -16
     un3 = 0
     av3 = 0
@@ -15271,23 +16594,43 @@ def mm_3():
         if rm2:
             rm2 -= 1
             if not rm2:
-                pend.append(2)
+                if sl2:
+                    sl2 = 0
+                    msn_2()
+                    if all_safe:
+                        return
         if rm4:
             rm4 -= 1
             if not rm4:
-                pend.append(4)
+                if sl4:
+                    sl4 = 0
+                    msn_4()
+                    if all_safe:
+                        return
         if rm10:
             rm10 -= 1
             if not rm10:
-                pend.append(10)
+                if sl10:
+                    sl10 = 0
+                    msn_10()
+                    if all_safe:
+                        return
         if rm11:
             rm11 -= 1
             if not rm11:
-                pend.append(11)
+                if sl11:
+                    sl11 = 0
+                    msn_11()
+                    if all_safe:
+                        return
         if rm12:
             rm12 -= 1
             if not rm12:
-                pend.append(12)
+                if sl12:
+                    sl12 = 0
+                    msn_12()
+                    if all_safe:
+                        return
 def mm_4():
     global st4
     global un4
@@ -15299,6 +16642,14 @@ def mm_4():
     global rm11
     global rm12
     global rm13
+    global sl3
+    global sl5
+    global sl11
+    global sl12
+    global sl13
+    global ms_4
+    def ms_4():
+        return
     st4 = -16
     un4 = 0
     av4 = 0
@@ -15310,23 +16661,43 @@ def mm_4():
         if rm3:
             rm3 -= 1
             if not rm3:
-                pend.append(3)
+                if sl3:
+                    sl3 = 0
+                    msn_3()
+                    if all_safe:
+                        return
         if rm5:
             rm5 -= 1
             if not rm5:
-                pend.append(5)
+                if sl5:
+                    sl5 = 0
+                    msn_5()
+                    if all_safe:
+                        return
         if rm11:
             rm11 -= 1
             if not rm11:
-                pend.append(11)
+                if sl11:
+                    sl11 = 0
+                    msn_11()
+                    if all_safe:
+                        return
         if rm12:
             rm12 -= 1
             if not rm12:
-                pend.append(12)
+                if sl12:
+                    sl12 = 0
+                    msn_12()
+                    if all_safe:
+                        return
         if rm13:
             rm13 -= 1
             if not rm13:
-                pend.append(13)
+                if sl13:
+                    sl13 = 0
+                    msn_13()
+                    if all_safe:
+                        return
 def mm_5():
     global st5
     global un5
@@ -15338,6 +16709,14 @@ def mm_5():
     global rm12
     global rm13
     global rm14
+    global sl4
+    global sl6
+    global sl12
+    global sl13
+    global sl14
+    global ms_5
+    def ms_5():
+        return
     st5 = -16
     un5 = 0
     av5 = 0
@@ -15349,23 +16728,43 @@ def mm_5():
         if rm4:
             rm4 -= 1
             if not rm4:
-                pend.append(4)
+                if sl4:
+                    sl4 = 0
+                    msn_4()
+                    if all_safe:
+                        return
         if rm6:
             rm6 -= 1
             if not rm6:
-                pend.append(6)
+                if sl6:
+                    sl6 = 0
+                    msn_6()
+                    if all_safe:
+                        return
         if rm12:
             rm12 -= 1
             if not rm12:
-                pend.append(12)
+                if sl12:
+                    sl12 = 0
+                    msn_12()
+                    if all_safe:
+                        return
         if rm13:
             rm13 -= 1
             if not rm13:
-                pend.append(13)
+                if sl13:
+                    sl13 = 0
+                    msn_13()
+                    if all_safe:
+                        return
         if rm14:
             rm14 -= 1
             if not rm14:
-                pend.append(14)
+                if sl14:
+                    sl14 = 0
+                    msn_14()
+                    if all_safe:
+                        return
 def mm_6():
     global st6
     global un6
@@ -15377,6 +16776,14 @@ def mm_6():
     global rm13
     global rm14
     global rm15
+    global sl5
+    global sl7
+    global sl13
+    global sl14
+    global sl15
+    global ms_6
+    def ms_6():
+        return
     st6 = -16
     un6 = 0
     av6 = 0
@@ -15388,23 +16795,43 @@ def mm_6():
         if rm5:
             rm5 -= 1
             if not rm5:
-                pend.append(5)
+                if sl5:
+                    sl5 = 0
+                    msn_5()
+                    if all_safe:
+                        return
         if rm7:
             rm7 -= 1
             if not rm7:
-                pend.append(7)
+                if sl7:
+                    sl7 = 0
+                    msn_7()
+                    if all_safe:
+                        return
         if rm13:
             rm13 -= 1
             if not rm13:
-                pend.append(13)
+                if sl13:
+                    sl13 = 0
+                    msn_13()
+                    if all_safe:
+                        return
         if rm14:
             rm14 -= 1
             if not rm14:
-                pend.append(14)
+                if sl14:
+                    sl14 = 0
+                    msn_14()
+                    if all_safe:
+                        return
         if rm15:
             rm15 -= 1
             if not rm15:
-                pend.append(15)
+                if sl15:
+                    sl15 = 0
+                    msn_15()
+                    if all_safe:
+                        return
 def mm_7():
     global st7
     global un7
@@ -15414,6 +16841,12 @@ def mm_7():
     global rm6
     global rm14
     global rm15
+    global sl6
+    global sl14
+    global sl15
+    global ms_7
+    def ms_7():
+        return
     st7 = -16
     un7 = 0
     av7 = 0
@@ -15425,15 +16858,27 @@ def mm_7():
         if rm6:
             rm6 -= 1
             if not rm6:
-                pend.append(6)
+                if sl6:
+                    sl6 = 0
+                    msn_6()
+                    if all_safe:
+                        return
         if rm14:
             rm14 -= 1
             if not rm14:
-                pend.append(14)
+                if sl14:
+                    sl14 = 0
+                    msn_14()
+                    if all_safe:
+                        return
         if rm15:
             rm15 -= 1
             if not rm15:
-                pend.append(15)
+                if sl15:
+                    sl15 = 0
+                    msn_15()
+                    if all_safe:
+                        return
 def mm_8():
     global st8
     global un8
@@ -15445,6 +16890,14 @@ def mm_8():
     global rm9
     global rm16
     global rm17
+    global sl0
+    global sl1
+    global sl9
+    global sl16
+    global sl17
+    global ms_8
+    def ms_8():
+        return
     st8 = -16
     un8 = 0
     av8 = 0
@@ -15456,23 +16909,43 @@ def mm_8():
         if rm0:
             rm0 -= 1
             if not rm0:
-                pend.append(0)
+                if sl0:
+                    sl0 = 0
+                    msn_0()
+                    if all_safe:
+                        return
         if rm1:
             rm1 -= 1
             if not rm1:
-                pend.append(1)
+                if sl1:
+                    sl1 = 0
+                    msn_1()
+                    if all_safe:
+                        return
         if rm9:
             rm9 -= 1
             if not rm9:
-                pend.append(9)
+                if sl9:
+                    sl9 = 0
+                    msn_9()
+                    if all_safe:
+                        return
         if rm16:
             rm16 -= 1
             if not rm16:
-                pend.append(16)
+                if sl16:
+                    sl16 = 0
+                    msn_16()
+                    if all_safe:
+                        return
         if rm17:
             rm17 -= 1
             if not rm17:
-                pend.append(17)
+                if sl17:
+                    sl17 = 0
+                    msn_17()
+                    if all_safe:
+                        return
 def mm_9():
     global st9
     global un9
@@ -15487,6 +16960,17 @@ def mm_9():
     global rm16
     global rm17
     global rm18
+    global sl0
+    global sl1
+    global sl2
+    global sl8
+    global sl10
+    global sl16
+    global sl17
+    global sl18
+    global ms_9
+    def ms_9():
+        return
     st9 = -16
     un9 = 0
     av9 = 0
@@ -15498,35 +16982,67 @@ def mm_9():
         if rm0:
             rm0 -= 1
             if not rm0:
-                pend.append(0)
+                if sl0:
+                    sl0 = 0
+                    msn_0()
+                    if all_safe:
+                        return
         if rm1:
             rm1 -= 1
             if not rm1:
-                pend.append(1)
+                if sl1:
+                    sl1 = 0
+                    msn_1()
+                    if all_safe:
+                        return
         if rm2:
             rm2 -= 1
             if not rm2:
-                pend.append(2)
+                if sl2:
+                    sl2 = 0
+                    msn_2()
+                    if all_safe:
+                        return
         if rm8:
             rm8 -= 1
             if not rm8:
-                pend.append(8)
+                if sl8:
+                    sl8 = 0
+                    msn_8()
+                    if all_safe:
+                        return
         if rm10:
             rm10 -= 1
             if not rm10:
-                pend.append(10)
+                if sl10:
+                    sl10 = 0
+                    msn_10()
+                    if all_safe:
+                        return
         if rm16:
             rm16 -= 1
             if not rm16:
-                pend.append(16)
+                if sl16:
+                    sl16 = 0
+                    msn_16()
+                    if all_safe:
+                        return
         if rm17:
             rm17 -= 1
             if not rm17:
-                pend.append(17)
+                if sl17:
+                    sl17 = 0
+                    msn_17()
+                    if all_safe:
+                        return
         if rm18:
             rm18 -= 1
             if not rm18:
-                pend.append(18)
+                if sl18:
+                    sl18 = 0
+                    msn_18()
+                    if all_safe:
+                        return
 def mm_10():
     global st10
     global un10
@@ -15541,6 +17057,17 @@ def mm_10():
     global rm17
     global rm18
     global rm19
+    global sl1
+    global sl2
+    global sl3
+    global sl9
+    global sl11
+    global sl17
+    global sl18
+    global sl19
+    global ms_10
+    def ms_10():
+        return
     st10 = -16
     un10 = 0
     av10 = 0
@@ -15552,35 +17079,67 @@ def mm_10():
         if rm1:
             rm1 -= 1
             if not rm1:
-                pend.append(1)
+                if sl1:
+                    sl1 = 0
+                    msn_1()
+                    if all_safe:
+                        return
         if rm2:
             rm2 -= 1
             if not rm2:
-                pend.append(2)
+                if sl2:
+                    sl2 = 0
+                    msn_2()
+                    if all_safe:
+                        return
         if rm3:
             rm3 -= 1
             if not rm3:
-                pend.append(3)
+                if sl3:
+                    sl3 = 0
+                    msn_3()
+                    if all_safe:
+                        return
         if rm9:
             rm9 -= 1
             if not rm9:
-                pend.append(9)
+                if sl9:
+                    sl9 = 0
+                    msn_9()
+                    if all_safe:
+                        return
         if rm11:
             rm11 -= 1
             if not rm11:
-                pend.append(11)
+                if sl11:
+                    sl11 = 0
+                    msn_11()
+                    if all_safe:
+                        return
         if rm17:
             rm17 -= 1
             if not rm17:
-                pend.append(17)
+                if sl17:
+                    sl17 = 0
+                    msn_17()
+                    if all_safe:
+                        return
         if rm18:
             rm18 -= 1
             if not rm18:
-                pend.append(18)
+                if sl18:
+                    sl18 = 0
+                    msn_18()
+                    if all_safe:
+                        return
         if rm19:
             rm19 -= 1
             if not rm19:
-                pend.append(19)
+                if sl19:
+                    sl19 = 0
+                    msn_19()
+                    if all_safe:
+                        return
 def mm_11():
     global st11
     global un11
@@ -15595,6 +17154,17 @@ def mm_11():
     global rm18
     global rm19
     global rm20
+    global sl2
+    global sl3
+    global sl4
+    global sl10
+    global sl12
+    global sl18
+    global sl19
+    global sl20
+    global ms_11
+    def ms_11():
+        return
     st11 = -16
     un11 = 0
     av11 = 0
@@ -15606,35 +17176,67 @@ def mm_11():
         if rm2:
             rm2 -= 1
             if not rm2:
-                pend.append(2)
+                if sl2:
+                    sl2 = 0
+                    msn_2()
+                    if all_safe:
+                        return
         if rm3:
             rm3 -= 1
             if not rm3:
-                pend.append(3)
+                if sl3:
+                    sl3 = 0
+                    msn_3()
+                    if all_safe:
+                        return
         if rm4:
             rm4 -= 1
             if not rm4:
-                pend.append(4)
+                if sl4:
+                    sl4 = 0
+                    msn_4()
+                    if all_safe:
+                        return
         if rm10:
             rm10 -= 1
             if not rm10:
-                pend.append(10)
+                if sl10:
+                    sl10 = 0
+                    msn_10()
+                    if all_safe:
+                        return
         if rm12:
             rm12 -= 1
             if not rm12:
-                pend.append(12)
+                if sl12:
+                    sl12 = 0
+                    msn_12()
+                    if all_safe:
+                        return
         if rm18:
             rm18 -= 1
             if not rm18:
-                pend.append(18)
+                if sl18:
+                    sl18 = 0
+                    msn_18()
+                    if all_safe:
+                        return
         if rm19:
             rm19 -= 1
             if not rm19:
-                pend.append(19)
+                if sl19:
+                    sl19 = 0
+                    msn_19()
+                    if all_safe:
+                        return
         if rm20:
             rm20 -= 1
             if not rm20:
-                pend.append(20)
+                if sl20:
+                    sl20 = 0
+                    msn_20()
+                    if all_safe:
+                        return
 def mm_12():
     global st12
     global un12
@@ -15649,6 +17251,17 @@ def mm_12():
     global rm19
     global rm20
     global rm21
+    global sl3
+    global sl4
+    global sl5
+    global sl11
+    global sl13
+    global sl19
+    global sl20
+    global sl21
+    global ms_12
+    def ms_12():
+        return
     st12 = -16
     un12 = 0
     av12 = 0
@@ -15660,35 +17273,67 @@ def mm_12():
         if rm3:
             rm3 -= 1
             if not rm3:
-                pend.append(3)
+                if sl3:
+                    sl3 = 0
+                    msn_3()
+                    if all_safe:
+                        return
         if rm4:
             rm4 -= 1
             if not rm4:
-                pend.append(4)
+                if sl4:
+                    sl4 = 0
+                    msn_4()
+                    if all_safe:
+                        return
         if rm5:
             rm5 -= 1
             if not rm5:
-                pend.append(5)
+                if sl5:
+                    sl5 = 0
+                    msn_5()
+                    if all_safe:
+                        return
         if rm11:
             rm11 -= 1
             if not rm11:
-                pend.append(11)
+                if sl11:
+                    sl11 = 0
+                    msn_11()
+                    if all_safe:
+                        return
         if rm13:
             rm13 -= 1
             if not rm13:
-                pend.append(13)
+                if sl13:
+                    sl13 = 0
+                    msn_13()
+                    if all_safe:
+                        return
         if rm19:
             rm19 -= 1
             if not rm19:
-                pend.append(19)
+                if sl19:
+                    sl19 = 0
+                    msn_19()
+                    if all_safe:
+                        return
         if rm20:
             rm20 -= 1
             if not rm20:
-                pend.append(20)
+                if sl20:
+                    sl20 = 0
+                    msn_20()
+                    if all_safe:
+                        return
         if rm21:
             rm21 -= 1
             if not rm21:
-                pend.append(21)
+                if sl21:
+                    sl21 = 0
+                    msn_21()
+                    if all_safe:
+                        return
 def mm_13():
     global st13
     global un13
@@ -15703,6 +17348,17 @@ def mm_13():
     global rm20
     global rm21
     global rm22
+    global sl4
+    global sl5
+    global sl6
+    global sl12
+    global sl14
+    global sl20
+    global sl21
+    global sl22
+    global ms_13
+    def ms_13():
+        return
     st13 = -16
     un13 = 0
     av13 = 0
@@ -15714,35 +17370,67 @@ def mm_13():
         if rm4:
             rm4 -= 1
             if not rm4:
-                pend.append(4)
+                if sl4:
+                    sl4 = 0
+                    msn_4()
+                    if all_safe:
+                        return
         if rm5:
             rm5 -= 1
             if not rm5:
-                pend.append(5)
+                if sl5:
+                    sl5 = 0
+                    msn_5()
+                    if all_safe:
+                        return
         if rm6:
             rm6 -= 1
             if not rm6:
-                pend.append(6)
+                if sl6:
+                    sl6 = 0
+                    msn_6()
+                    if all_safe:
+                        return
         if rm12:
             rm12 -= 1
             if not rm12:
-                pend.append(12)
+                if sl12:
+                    sl12 = 0
+                    msn_12()
+                    if all_safe:
+                        return
         if rm14:
             rm14 -= 1
             if not rm14:
-                pend.append(14)
+                if sl14:
+                    sl14 = 0
+                    msn_14()
+                    if all_safe:
+                        return
         if rm20:
             rm20 -= 1
             if not rm20:
-                pend.append(20)
+                if sl20:
+                    sl20 = 0
+                    msn_20()
+                    if all_safe:
+                        return
         if rm21:
             rm21 -= 1
             if not rm21:
-                pend.append(21)
+                if sl21:
+                    sl21 = 0
+                    msn_21()
+                    if all_safe:
+                        return
         if rm22:
             rm22 -= 1
             if not rm22:
-                pend.append(22)
+                if sl22:
+                    sl22 = 0
+                    msn_22()
+                    if all_safe:
+                        return
 def mm_14():
     global st14
     global un14
@@ -15757,6 +17445,17 @@ def mm_14():
     global rm21
     global rm22
     global rm23
+    global sl5
+    global sl6
+    global sl7
+    global sl13
+    global sl15
+    global sl21
+    global sl22
+    global sl23
+    global ms_14
+    def ms_14():
+        return
     st14 = -16
     un14 = 0
     av14 = 0
@@ -15768,35 +17467,67 @@ def mm_14():
         if rm5:
             rm5 -= 1
             if not rm5:
-                pend.append(5)
+                if sl5:
+                    sl5 = 0
+                    msn_5()
+                    if all_safe:
+                        return
         if rm6:
             rm6 -= 1
             if not rm6:
-                pend.append(6)
+                if sl6:
+                    sl6 = 0
+                    msn_6()
+                    if all_safe:
+                        return
         if rm7:
             rm7 -= 1
             if not rm7:
-                pend.append(7)
+                if sl7:
+                    sl7 = 0
+                    msn_7()
+                    if all_safe:
+                        return
         if rm13:
             rm13 -= 1
             if not rm13:
-                pend.append(13)
+                if sl13:
+                    sl13 = 0
+                    msn_13()
+                    if all_safe:
+                        return
         if rm15:
             rm15 -= 1
             if not rm15:
-                pend.append(15)
+                if sl15:
+                    sl15 = 0
+                    msn_15()
+                    if all_safe:
+                        return
         if rm21:
             rm21 -= 1
             if not rm21:
-                pend.append(21)
+                if sl21:
+                    sl21 = 0
+                    msn_21()
+                    if all_safe:
+                        return
         if rm22:
             rm22 -= 1
             if not rm22:
-                pend.append(22)
+                if sl22:
+                    sl22 = 0
+                    msn_22()
+                    if all_safe:
+                        return
         if rm23:
             rm23 -= 1
             if not rm23:
-                pend.append(23)
+                if sl23:
+                    sl23 = 0
+                    msn_23()
+                    if all_safe:
+                        return
 def mm_15():
     global st15
     global un15
@@ -15808,6 +17539,14 @@ def mm_15():
     global rm14
     global rm22
     global rm23
+    global sl6
+    global sl7
+    global sl14
+    global sl22
+    global sl23
+    global ms_15
+    def ms_15():
+        return
     st15 = -16
     un15 = 0
     av15 = 0
@@ -15819,23 +17558,43 @@ def mm_15():
         if rm6:
             rm6 -= 1
             if not rm6:
-                pend.append(6)
+                if sl6:
+                    sl6 = 0
+                    msn_6()
+                    if all_safe:
+                        return
         if rm7:
             rm7 -= 1
             if not rm7:
-                pend.append(7)
+                if sl7:
+                    sl7 = 0
+                    msn_7()
+                    if all_safe:
+                        return
         if rm14:
             rm14 -= 1
             if not rm14:
-                pend.append(14)
+                if sl14:
+                    sl14 = 0
+                    msn_14()
+                    if all_safe:
+                        return
         if rm22:
             rm22 -= 1
             if not rm22:
-                pend.append(22)
+                if sl22:
+                    sl22 = 0
+                    msn_22()
+                    if all_safe:
+                        return
         if rm23:
             rm23 -= 1
             if not rm23:
-                pend.append(23)
+                if sl23:
+                    sl23 = 0
+                    msn_23()
+                    if all_safe:
+                        return
 def mm_16():
     global st16
     global un16
@@ -15847,6 +17606,14 @@ def mm_16():
     global rm17
     global rm24
     global rm25
+    global sl8
+    global sl9
+    global sl17
+    global sl24
+    global sl25
+    global ms_16
+    def ms_16():
+        return
     st16 = -16
     un16 = 0
     av16 = 0
@@ -15858,23 +17625,43 @@ def mm_16():
         if rm8:
             rm8 -= 1
             if not rm8:
-                pend.append(8)
+                if sl8:
+                    sl8 = 0
+                    msn_8()
+                    if all_safe:
+                        return
         if rm9:
             rm9 -= 1
             if not rm9:
-                pend.append(9)
+                if sl9:
+                    sl9 = 0
+                    msn_9()
+                    if all_safe:
+                        return
         if rm17:
             rm17 -= 1
             if not rm17:
-                pend.append(17)
+                if sl17:
+                    sl17 = 0
+                    msn_17()
+                    if all_safe:
+                        return
         if rm24:
             rm24 -= 1
             if not rm24:
-                pend.append(24)
+                if sl24:
+                    sl24 = 0
+                    msn_24()
+                    if all_safe:
+                        return
         if rm25:
             rm25 -= 1
             if not rm25:
-                pend.append(25)
+                if sl25:
+                    sl25 = 0
+                    msn_25()
+                    if all_safe:
+                        return
 def mm_17():
     global st17
     global un17
@@ -15889,6 +17676,17 @@ def mm_17():
     global rm24
     global rm25
     global rm26
+    global sl8
+    global sl9
+    global sl10
+    global sl16
+    global sl18
+    global sl24
+    global sl25
+    global sl26
+    global ms_17
+    def ms_17():
+        return
     st17 = -16
     un17 = 0
     av17 = 0
@@ -15900,35 +17698,67 @@ def mm_17():
         if rm8:
             rm8 -= 1
             if not rm8:
-                pend.append(8)
+                if sl8:
+                    sl8 = 0
+                    msn_8()
+                    if all_safe:
+                        return
         if rm9:
             rm9 -= 1
             if not rm9:
-                pend.append(9)
+                if sl9:
+                    sl9 = 0
+                    msn_9()
+                    if all_safe:
+                        return
         if rm10:
             rm10 -= 1
             if not rm10:
-                pend.append(10)
+                if sl10:
+                    sl10 = 0
+                    msn_10()
+                    if all_safe:
+                        return
         if rm16:
             rm16 -= 1
             if not rm16:
-                pend.append(16)
+                if sl16:
+                    sl16 = 0
+                    msn_16()
+                    if all_safe:
+                        return
         if rm18:
             rm18 -= 1
             if not rm18:
-                pend.append(18)
+                if sl18:
+                    sl18 = 0
+                    msn_18()
+                    if all_safe:
+                        return
         if rm24:
             rm24 -= 1
             if not rm24:
-                pend.append(24)
+                if sl24:
+                    sl24 = 0
+                    msn_24()
+                    if all_safe:
+                        return
         if rm25:
             rm25 -= 1
             if not rm25:
-                pend.append(25)
+                if sl25:
+                    sl25 = 0
+                    msn_25()
+                    if all_safe:
+                        return
         if rm26:
             rm26 -= 1
             if not rm26:
-                pend.append(26)
+                if sl26:
+                    sl26 = 0
+                    msn_26()
+                    if all_safe:
+                        return
 def mm_18():
     global st18
     global un18
@@ -15943,6 +17773,17 @@ def mm_18():
     global rm25
     global rm26
     global rm27
+    global sl9
+    global sl10
+    global sl11
+    global sl17
+    global sl19
+    global sl25
+    global sl26
+    global sl27
+    global ms_18
+    def ms_18():
+        return
     st18 = -16
     un18 = 0
     av18 = 0
@@ -15954,35 +17795,67 @@ def mm_18():
         if rm9:
             rm9 -= 1
             if not rm9:
-                pend.append(9)
+                if sl9:
+                    sl9 = 0
+                    msn_9()
+                    if all_safe:
+                        return
         if rm10:
             rm10 -= 1
             if not rm10:
-                pend.append(10)
+                if sl10:
+                    sl10 = 0
+                    msn_10()
+                    if all_safe:
+                        return
         if rm11:
             rm11 -= 1
             if not rm11:
-                pend.append(11)
+                if sl11:
+                    sl11 = 0
+                    msn_11()
+                    if all_safe:
+                        return
         if rm17:
             rm17 -= 1
             if not rm17:
-                pend.append(17)
+                if sl17:
+                    sl17 = 0
+                    msn_17()
+                    if all_safe:
+                        return
         if rm19:
             rm19 -= 1
             if not rm19:
-                pend.append(19)
+                if sl19:
+                    sl19 = 0
+                    msn_19()
+                    if all_safe:
+                        return
         if rm25:
             rm25 -= 1
             if not rm25:
-                pend.append(25)
+                if sl25:
+                    sl25 = 0
+                    msn_25()
+                    if all_safe:
+                        return
         if rm26:
             rm26 -= 1
             if not rm26:
-                pend.append(26)
+                if sl26:
+                    sl26 = 0
+                    msn_26()
+                    if all_safe:
+                        return
         if rm27:
             rm27 -= 1
             if not rm27:
-                pend.append(27)
+                if sl27:
+                    sl27 = 0
+                    msn_27()
+                    if all_safe:
+                        return
 def mm_19():
     global st19
     global un19
@@ -15997,6 +17870,17 @@ def mm_19():
     global rm26
     global rm27
     global rm28
+    global sl10
+    global sl11
+    global sl12
+    global sl18
+    global sl20
+    global sl26
+    global sl27
+    global sl28
+    global ms_19
+    def ms_19():
+        return
     st19 = -16
     un19 = 0
     av19 = 0
@@ -16008,35 +17892,67 @@ def mm_19():
         if rm10:
             rm10 -= 1
             if not rm10:
-                pend.append(10)
+                if sl10:
+                    sl10 = 0
+                    msn_10()
+                    if all_safe:
+                        return
         if rm11:
             rm11 -= 1
             if not rm11:
-                pend.append(11)
+                if sl11:
+                    sl11 = 0
+                    msn_11()
+                    if all_safe:
+                        return
         if rm12:
             rm12 -= 1
             if not rm12:
-                pend.append(12)
+                if sl12:
+                    sl12 = 0
+                    msn_12()
+                    if all_safe:
+                        return
         if rm18:
             rm18 -= 1
             if not rm18:
-                pend.append(18)
+                if sl18:
+                    sl18 = 0
+                    msn_18()
+                    if all_safe:
+                        return
         if rm20:
             rm20 -= 1
             if not rm20:
-                pend.append(20)
+                if sl20:
+                    sl20 = 0
+                    msn_20()
+                    if all_safe:
+                        return
         if rm26:
             rm26 -= 1
             if not rm26:
-                pend.append(26)
+                if sl26:
+                    sl26 = 0
+                    msn_26()
+                    if all_safe:
+                        return
         if rm27:
             rm27 -= 1
             if not rm27:
-                pend.append(27)
+                if sl27:
+                    sl27 = 0
+                    msn_27()
+                    if all_safe:
+                        return
         if rm28:
             rm28 -= 1
             if not rm28:
-                pend.append(28)
+                if sl28:
+                    sl28 = 0
+                    msn_28()
+                    if all_safe:
+                        return
 def mm_20():
     global st20
     global un20
@@ -16051,6 +17967,17 @@ def mm_20():
     global rm27
     global rm28
     global rm29
+    global sl11
+    global sl12
+    global sl13
+    global sl19
+    global sl21
+    global sl27
+    global sl28
+    global sl29
+    global ms_20
+    def ms_20():
+        return
     st20 = -16
     un20 = 0
     av20 = 0
@@ -16062,35 +17989,67 @@ def mm_20():
         if rm11:
             rm11 -= 1
             if not rm11:
-                pend.append(11)
+                if sl11:
+                    sl11 = 0
+                    msn_11()
+                    if all_safe:
+                        return
         if rm12:
             rm12 -= 1
             if not rm12:
-                pend.append(12)
+                if sl12:
+                    sl12 = 0
+                    msn_12()
+                    if all_safe:
+                        return
         if rm13:
             rm13 -= 1
             if not rm13:
-                pend.append(13)
+                if sl13:
+                    sl13 = 0
+                    msn_13()
+                    if all_safe:
+                        return
         if rm19:
             rm19 -= 1
             if not rm19:
-                pend.append(19)
+                if sl19:
+                    sl19 = 0
+                    msn_19()
+                    if all_safe:
+                        return
         if rm21:
             rm21 -= 1
             if not rm21:
-                pend.append(21)
+                if sl21:
+                    sl21 = 0
+                    msn_21()
+                    if all_safe:
+                        return
         if rm27:
             rm27 -= 1
             if not rm27:
-                pend.append(27)
+                if sl27:
+                    sl27 = 0
+                    msn_27()
+                    if all_safe:
+                        return
         if rm28:
             rm28 -= 1
             if not rm28:
-                pend.append(28)
+                if sl28:
+                    sl28 = 0
+                    msn_28()
+                    if all_safe:
+                        return
         if rm29:
             rm29 -= 1
             if not rm29:
-                pend.append(29)
+                if sl29:
+                    sl29 = 0
+                    msn_29()
+                    if all_safe:
+                        return
 def mm_21():
     global st21
     global un21
@@ -16105,6 +18064,17 @@ def mm_21():
     global rm28
     global rm29
     global rm30
+    global sl12
+    global sl13
+    global sl14
+    global sl20
+    global sl22
+    global sl28
+    global sl29
+    global sl30
+    global ms_21
+    def ms_21():
+        return
     st21 = -16
     un21 = 0
     av21 = 0
@@ -16116,35 +18086,67 @@ def mm_21():
         if rm12:
             rm12 -= 1
             if not rm12:
-                pend.append(12)
+                if sl12:
+                    sl12 = 0
+                    msn_12()
+                    if all_safe:
+                        return
         if rm13:
             rm13 -= 1
             if not rm13:
-                pend.append(13)
+                if sl13:
+                    sl13 = 0
+                    msn_13()
+                    if all_safe:
+                        return
         if rm14:
             rm14 -= 1
             if not rm14:
-                pend.append(14)
+                if sl14:
+                    sl14 = 0
+                    msn_14()
+                    if all_safe:
+                        return
         if rm20:
             rm20 -= 1
             if not rm20:
-                pend.append(20)
+                if sl20:
+                    sl20 = 0
+                    msn_20()
+                    if all_safe:
+                        return
         if rm22:
             rm22 -= 1
             if not rm22:
-                pend.append(22)
+                if sl22:
+                    sl22 = 0
+                    msn_22()
+                    if all_safe:
+                        return
         if rm28:
             rm28 -= 1
             if not rm28:
-                pend.append(28)
+                if sl28:
+                    sl28 = 0
+                    msn_28()
+                    if all_safe:
+                        return
         if rm29:
             rm29 -= 1
             if not rm29:
-                pend.append(29)
+                if sl29:
+                    sl29 = 0
+                    msn_29()
+                    if all_safe:
+                        return
         if rm30:
             rm30 -= 1
             if not rm30:
-                pend.append(30)
+                if sl30:
+                    sl30 = 0
+                    msn_30()
+                    if all_safe:
+                        return
 def mm_22():
     global st22
     global un22
@@ -16159,6 +18161,17 @@ def mm_22():
     global rm29
     global rm30
     global rm31
+    global sl13
+    global sl14
+    global sl15
+    global sl21
+    global sl23
+    global sl29
+    global sl30
+    global sl31
+    global ms_22
+    def ms_22():
+        return
     st22 = -16
     un22 = 0
     av22 = 0
@@ -16170,35 +18183,67 @@ def mm_22():
         if rm13:
             rm13 -= 1
             if not rm13:
-                pend.append(13)
+                if sl13:
+                    sl13 = 0
+                    msn_13()
+                    if all_safe:
+                        return
         if rm14:
             rm14 -= 1
             if not rm14:
-                pend.append(14)
+                if sl14:
+                    sl14 = 0
+                    msn_14()
+                    if all_safe:
+                        return
         if rm15:
             rm15 -= 1
             if not rm15:
-                pend.append(15)
+                if sl15:
+                    sl15 = 0
+                    msn_15()
+                    if all_safe:
+                        return
         if rm21:
             rm21 -= 1
             if not rm21:
-                pend.append(21)
+                if sl21:
+                    sl21 = 0
+                    msn_21()
+                    if all_safe:
+                        return
         if rm23:
             rm23 -= 1
             if not rm23:
-                pend.append(23)
+                if sl23:
+                    sl23 = 0
+                    msn_23()
+                    if all_safe:
+                        return
         if rm29:
             rm29 -= 1
             if not rm29:
-                pend.append(29)
+                if sl29:
+                    sl29 = 0
+                    msn_29()
+                    if all_safe:
+                        return
         if rm30:
             rm30 -= 1
             if not rm30:
-                pend.append(30)
+                if sl30:
+                    sl30 = 0
+                    msn_30()
+                    if all_safe:
+                        return
         if rm31:
             rm31 -= 1
             if not rm31:
-                pend.append(31)
+                if sl31:
+                    sl31 = 0
+                    msn_31()
+                    if all_safe:
+                        return
 def mm_23():
     global st23
     global un23
@@ -16210,6 +18255,14 @@ def mm_23():
     global rm22
     global rm30
     global rm31
+    global sl14
+    global sl15
+    global sl22
+    global sl30
+    global sl31
+    global ms_23
+    def ms_23():
+        return
     st23 = -16
     un23 = 0
     av23 = 0
@@ -16221,23 +18274,43 @@ def mm_23():
         if rm14:
             rm14 -= 1
             if not rm14:
-                pend.append(14)
+                if sl14:
+                    sl14 = 0
+                    msn_14()
+                    if all_safe:
+                        return
         if rm15:
             rm15 -= 1
             if not rm15:
-                pend.append(15)
+                if sl15:
+                    sl15 = 0
+                    msn_15()
+                    if all_safe:
+                        return
         if rm22:
             rm22 -= 1
             if not rm22:
-                pend.append(22)
+                if sl22:
+                    sl22 = 0
+                    msn_22()
+                    if all_safe:
+                        return
         if rm30:
             rm30 -= 1
             if not rm30:
-                pend.append(30)
+                if sl30:
+                    sl30 = 0
+                    msn_30()
+                    if all_safe:
+                        return
         if rm31:
             rm31 -= 1
             if not rm31:
-                pend.append(31)
+                if sl31:
+                    sl31 = 0
+                    msn_31()
+                    if all_safe:
+                        return
 def mm_24():
     global st24
     global un24
@@ -16249,6 +18322,14 @@ def mm_24():
     global rm25
     global rm32
     global rm33
+    global sl16
+    global sl17
+    global sl25
+    global sl32
+    global sl33
+    global ms_24
+    def ms_24():
+        return
     st24 = -16
     un24 = 0
     av24 = 0
@@ -16260,23 +18341,43 @@ def mm_24():
         if rm16:
             rm16 -= 1
             if not rm16:
-                pend.append(16)
+                if sl16:
+                    sl16 = 0
+                    msn_16()
+                    if all_safe:
+                        return
         if rm17:
             rm17 -= 1
             if not rm17:
-                pend.append(17)
+                if sl17:
+                    sl17 = 0
+                    msn_17()
+                    if all_safe:
+                        return
         if rm25:
             rm25 -= 1
             if not rm25:
-                pend.append(25)
+                if sl25:
+                    sl25 = 0
+                    msn_25()
+                    if all_safe:
+                        return
         if rm32:
             rm32 -= 1
             if not rm32:
-                pend.append(32)
+                if sl32:
+                    sl32 = 0
+                    msn_32()
+                    if all_safe:
+                        return
         if rm33:
             rm33 -= 1
             if not rm33:
-                pend.append(33)
+                if sl33:
+                    sl33 = 0
+                    msn_33()
+                    if all_safe:
+                        return
 def mm_25():
     global st25
     global un25
@@ -16291,6 +18392,17 @@ def mm_25():
     global rm32
     global rm33
     global rm34
+    global sl16
+    global sl17
+    global sl18
+    global sl24
+    global sl26
+    global sl32
+    global sl33
+    global sl34
+    global ms_25
+    def ms_25():
+        return
     st25 = -16
     un25 = 0
     av25 = 0
@@ -16302,35 +18414,67 @@ def mm_25():
         if rm16:
             rm16 -= 1
             if not rm16:
-                pend.append(16)
+                if sl16:
+                    sl16 = 0
+                    msn_16()
+                    if all_safe:
+                        return
         if rm17:
             rm17 -= 1
             if not rm17:
-                pend.append(17)
+                if sl17:
+                    sl17 = 0
+                    msn_17()
+                    if all_safe:
+                        return
         if rm18:
             rm18 -= 1
             if not rm18:
-                pend.append(18)
+                if sl18:
+                    sl18 = 0
+                    msn_18()
+                    if all_safe:
+                        return
         if rm24:
             rm24 -= 1
             if not rm24:
-                pend.append(24)
+                if sl24:
+                    sl24 = 0
+                    msn_24()
+                    if all_safe:
+                        return
         if rm26:
             rm26 -= 1
             if not rm26:
-                pend.append(26)
+                if sl26:
+                    sl26 = 0
+                    msn_26()
+                    if all_safe:
+                        return
         if rm32:
             rm32 -= 1
             if not rm32:
-                pend.append(32)
+                if sl32:
+                    sl32 = 0
+                    msn_32()
+                    if all_safe:
+                        return
         if rm33:
             rm33 -= 1
             if not rm33:
-                pend.append(33)
+                if sl33:
+                    sl33 = 0
+                    msn_33()
+                    if all_safe:
+                        return
         if rm34:
             rm34 -= 1
             if not rm34:
-                pend.append(34)
+                if sl34:
+                    sl34 = 0
+                    msn_34()
+                    if all_safe:
+                        return
 def mm_26():
     global st26
     global un26
@@ -16345,6 +18489,17 @@ def mm_26():
     global rm33
     global rm34
     global rm35
+    global sl17
+    global sl18
+    global sl19
+    global sl25
+    global sl27
+    global sl33
+    global sl34
+    global sl35
+    global ms_26
+    def ms_26():
+        return
     st26 = -16
     un26 = 0
     av26 = 0
@@ -16356,35 +18511,67 @@ def mm_26():
         if rm17:
             rm17 -= 1
             if not rm17:
-                pend.append(17)
+                if sl17:
+                    sl17 = 0
+                    msn_17()
+                    if all_safe:
+                        return
         if rm18:
             rm18 -= 1
             if not rm18:
-                pend.append(18)
+                if sl18:
+                    sl18 = 0
+                    msn_18()
+                    if all_safe:
+                        return
         if rm19:
             rm19 -= 1
             if not rm19:
-                pend.append(19)
+                if sl19:
+                    sl19 = 0
+                    msn_19()
+                    if all_safe:
+                        return
         if rm25:
             rm25 -= 1
             if not rm25:
-                pend.append(25)
+                if sl25:
+                    sl25 = 0
+                    msn_25()
+                    if all_safe:
+                        return
         if rm27:
             rm27 -= 1
             if not rm27:
-                pend.append(27)
+                if sl27:
+                    sl27 = 0
+                    msn_27()
+                    if all_safe:
+                        return
         if rm33:
             rm33 -= 1
             if not rm33:
-                pend.append(33)
+                if sl33:
+                    sl33 = 0
+                    msn_33()
+                    if all_safe:
+                        return
         if rm34:
             rm34 -= 1
             if not rm34:
-                pend.append(34)
+                if sl34:
+                    sl34 = 0
+                    msn_34()
+                    if all_safe:
+                        return
         if rm35:
             rm35 -= 1
             if not rm35:
-                pend.append(35)
+                if sl35:
+                    sl35 = 0
+                    msn_35()
+                    if all_safe:
+                        return
 def mm_27():
     global st27
     global un27
@@ -16399,6 +18586,17 @@ def mm_27():
     global rm34
     global rm35
     global rm36
+    global sl18
+    global sl19
+    global sl20
+    global sl26
+    global sl28
+    global sl34
+    global sl35
+    global sl36
+    global ms_27
+    def ms_27():
+        return
     st27 = -16
     un27 = 0
     av27 = 0
@@ -16410,35 +18608,67 @@ def mm_27():
         if rm18:
             rm18 -= 1
             if not rm18:
-                pend.append(18)
+                if sl18:
+                    sl18 = 0
+                    msn_18()
+                    if all_safe:
+                        return
         if rm19:
             rm19 -= 1
             if not rm19:
-                pend.append(19)
+                if sl19:
+                    sl19 = 0
+                    msn_19()
+                    if all_safe:
+                        return
         if rm20:
             rm20 -= 1
             if not rm20:
-                pend.append(20)
+                if sl20:
+                    sl20 = 0
+                    msn_20()
+                    if all_safe:
+                        return
         if rm26:
             rm26 -= 1
             if not rm26:
-                pend.append(26)
+                if sl26:
+                    sl26 = 0
+                    msn_26()
+                    if all_safe:
+                        return
         if rm28:
             rm28 -= 1
             if not rm28:
-                pend.append(28)
+                if sl28:
+                    sl28 = 0
+                    msn_28()
+                    if all_safe:
+                        return
         if rm34:
             rm34 -= 1
             if not rm34:
-                pend.append(34)
+                if sl34:
+                    sl34 = 0
+                    msn_34()
+                    if all_safe:
+                        return
         if rm35:
             rm35 -= 1
             if not rm35:
-                pend.append(35)
+                if sl35:
+                    sl35 = 0
+                    msn_35()
+                    if all_safe:
+                        return
         if rm36:
             rm36 -= 1
             if not rm36:
-                pend.append(36)
+                if sl36:
+                    sl36 = 0
+                    msn_36()
+                    if all_safe:
+                        return
 def mm_28():
     global st28
     global un28
@@ -16453,6 +18683,17 @@ def mm_28():
     global rm35
     global rm36
     global rm37
+    global sl19
+    global sl20
+    global sl21
+    global sl27
+    global sl29
+    global sl35
+    global sl36
+    global sl37
+    global ms_28
+    def ms_28():
+        return
     st28 = -16
     un28 = 0
     av28 = 0
@@ -16464,35 +18705,67 @@ def mm_28():
         if rm19:
             rm19 -= 1
             if not rm19:
-                pend.append(19)
+                if sl19:
+                    sl19 = 0
+                    msn_19()
+                    if all_safe:
+                        return
         if rm20:
             rm20 -= 1
             if not rm20:
-                pend.append(20)
+                if sl20:
+                    sl20 = 0
+                    msn_20()
+                    if all_safe:
+                        return
         if rm21:
             rm21 -= 1
             if not rm21:
-                pend.append(21)
+                if sl21:
+                    sl21 = 0
+                    msn_21()
+                    if all_safe:
+                        return
         if rm27:
             rm27 -= 1
             if not rm27:
-                pend.append(27)
+                if sl27:
+                    sl27 = 0
+                    msn_27()
+                    if all_safe:
+                        return
         if rm29:
             rm29 -= 1
             if not rm29:
-                pend.append(29)
+                if sl29:
+                    sl29 = 0
+                    msn_29()
+                    if all_safe:
+                        return
         if rm35:
             rm35 -= 1
             if not rm35:
-                pend.append(35)
+                if sl35:
+                    sl35 = 0
+                    msn_35()
+                    if all_safe:
+                        return
         if rm36:
             rm36 -= 1
             if not rm36:
-                pend.append(36)
+                if sl36:
+                    sl36 = 0
+                    msn_36()
+                    if all_safe:
+                        return
         if rm37:
             rm37 -= 1
             if not rm37:
-                pend.append(37)
+                if sl37:
+                    sl37 = 0
+                    msn_37()
+                    if all_safe:
+                        return
 def mm_29():
     global st29
     global un29
@@ -16507,6 +18780,17 @@ def mm_29():
     global rm36
     global rm37
     global rm38
+    global sl20
+    global sl21
+    global sl22
+    global sl28
+    global sl30
+    global sl36
+    global sl37
+    global sl38
+    global ms_29
+    def ms_29():
+        return
     st29 = -16
     un29 = 0
     av29 = 0
@@ -16518,35 +18802,67 @@ def mm_29():
         if rm20:
             rm20 -= 1
             if not rm20:
-                pend.append(20)
+                if sl20:
+                    sl20 = 0
+                    msn_20()
+                    if all_safe:
+                        return
         if rm21:
             rm21 -= 1
             if not rm21:
-                pend.append(21)
+                if sl21:
+                    sl21 = 0
+                    msn_21()
+                    if all_safe:
+                        return
         if rm22:
             rm22 -= 1
             if not rm22:
-                pend.append(22)
+                if sl22:
+                    sl22 = 0
+                    msn_22()
+                    if all_safe:
+                        return
         if rm28:
             rm28 -= 1
             if not rm28:
-                pend.append(28)
+                if sl28:
+                    sl28 = 0
+                    msn_28()
+                    if all_safe:
+                        return
         if rm30:
             rm30 -= 1
             if not rm30:
-                pend.append(30)
+                if sl30:
+                    sl30 = 0
+                    msn_30()
+                    if all_safe:
+                        return
         if rm36:
             rm36 -= 1
             if not rm36:
-                pend.append(36)
+                if sl36:
+                    sl36 = 0
+                    msn_36()
+                    if all_safe:
+                        return
         if rm37:
             rm37 -= 1
             if not rm37:
-                pend.append(37)
+                if sl37:
+                    sl37 = 0
+                    msn_37()
+                    if all_safe:
+                        return
         if rm38:
             rm38 -= 1
             if not rm38:
-                pend.append(38)
+                if sl38:
+                    sl38 = 0
+                    msn_38()
+                    if all_safe:
+                        return
 def mm_30():
     global st30
     global un30
@@ -16561,6 +18877,17 @@ def mm_30():
     global rm37
     global rm38
     global rm39
+    global sl21
+    global sl22
+    global sl23
+    global sl29
+    global sl31
+    global sl37
+    global sl38
+    global sl39
+    global ms_30
+    def ms_30():
+        return
     st30 = -16
     un30 = 0
     av30 = 0
@@ -16572,35 +18899,67 @@ def mm_30():
         if rm21:
             rm21 -= 1
             if not rm21:
-                pend.append(21)
+                if sl21:
+                    sl21 = 0
+                    msn_21()
+                    if all_safe:
+                        return
         if rm22:
             rm22 -= 1
             if not rm22:
-                pend.append(22)
+                if sl22:
+                    sl22 = 0
+                    msn_22()
+                    if all_safe:
+                        return
         if rm23:
             rm23 -= 1
             if not rm23:
-                pend.append(23)
+                if sl23:
+                    sl23 = 0
+                    msn_23()
+                    if all_safe:
+                        return
         if rm29:
             rm29 -= 1
             if not rm29:
-                pend.append(29)
+                if sl29:
+                    sl29 = 0
+                    msn_29()
+                    if all_safe:
+                        return
         if rm31:
             rm31 -= 1
             if not rm31:
-                pend.append(31)
+                if sl31:
+                    sl31 = 0
+                    msn_31()
+                    if all_safe:
+                        return
         if rm37:
             rm37 -= 1
             if not rm37:
-                pend.append(37)
+                if sl37:
+                    sl37 = 0
+                    msn_37()
+                    if all_safe:
+                        return
         if rm38:
             rm38 -= 1
             if not rm38:
-                pend.append(38)
+                if sl38:
+                    sl38 = 0
+                    msn_38()
+                    if all_safe:
+                        return
         if rm39:
             rm39 -= 1
             if not rm39:
-                pend.append(39)
+                if sl39:
+                    sl39 = 0
+                    msn_39()
+                    if all_safe:
+                        return
 def mm_31():
     global st31
     global un31
@@ -16612,6 +18971,14 @@ def mm_31():
     global rm30
     global rm38
     global rm39
+    global sl22
+    global sl23
+    global sl30
+    global sl38
+    global sl39
+    global ms_31
+    def ms_31():
+        return
     st31 = -16
     un31 = 0
     av31 = 0
@@ -16623,23 +18990,43 @@ def mm_31():
         if rm22:
             rm22 -= 1
             if not rm22:
-                pend.append(22)
+                if sl22:
+                    sl22 = 0
+                    msn_22()
+                    if all_safe:
+                        return
         if rm23:
             rm23 -= 1
             if not rm23:
-                pend.append(23)
+                if sl23:
+                    sl23 = 0
+                    msn_23()
+                    if all_safe:
+                        return
         if rm30:
             rm30 -= 1
             if not rm30:
-                pend.append(30)
+                if sl30:
+                    sl30 = 0
+                    msn_30()
+                    if all_safe:
+                        return
         if rm38:
             rm38 -= 1
             if not rm38:
-                pend.append(38)
+                if sl38:
+                    sl38 = 0
+                    msn_38()
+                    if all_safe:
+                        return
         if rm39:
             rm39 -= 1
             if not rm39:
-                pend.append(39)
+                if sl39:
+                    sl39 = 0
+                    msn_39()
+                    if all_safe:
+                        return
 def mm_32():
     global st32
     global un32
@@ -16651,6 +19038,14 @@ def mm_32():
     global rm33
     global rm40
     global rm41
+    global sl24
+    global sl25
+    global sl33
+    global sl40
+    global sl41
+    global ms_32
+    def ms_32():
+        return
     st32 = -16
     un32 = 0
     av32 = 0
@@ -16662,23 +19057,43 @@ def mm_32():
         if rm24:
             rm24 -= 1
             if not rm24:
-                pend.append(24)
+                if sl24:
+                    sl24 = 0
+                    msn_24()
+                    if all_safe:
+                        return
         if rm25:
             rm25 -= 1
             if not rm25:
-                pend.append(25)
+                if sl25:
+                    sl25 = 0
+                    msn_25()
+                    if all_safe:
+                        return
         if rm33:
             rm33 -= 1
             if not rm33:
-                pend.append(33)
+                if sl33:
+                    sl33 = 0
+                    msn_33()
+                    if all_safe:
+                        return
         if rm40:
             rm40 -= 1
             if not rm40:
-                pend.append(40)
+                if sl40:
+                    sl40 = 0
+                    msn_40()
+                    if all_safe:
+                        return
         if rm41:
             rm41 -= 1
             if not rm41:
-                pend.append(41)
+                if sl41:
+                    sl41 = 0
+                    msn_41()
+                    if all_safe:
+                        return
 def mm_33():
     global st33
     global un33
@@ -16693,6 +19108,17 @@ def mm_33():
     global rm40
     global rm41
     global rm42
+    global sl24
+    global sl25
+    global sl26
+    global sl32
+    global sl34
+    global sl40
+    global sl41
+    global sl42
+    global ms_33
+    def ms_33():
+        return
     st33 = -16
     un33 = 0
     av33 = 0
@@ -16704,35 +19130,67 @@ def mm_33():
         if rm24:
             rm24 -= 1
             if not rm24:
-                pend.append(24)
+                if sl24:
+                    sl24 = 0
+                    msn_24()
+                    if all_safe:
+                        return
         if rm25:
             rm25 -= 1
             if not rm25:
-                pend.append(25)
+                if sl25:
+                    sl25 = 0
+                    msn_25()
+                    if all_safe:
+                        return
         if rm26:
             rm26 -= 1
             if not rm26:
-                pend.append(26)
+                if sl26:
+                    sl26 = 0
+                    msn_26()
+                    if all_safe:
+                        return
         if rm32:
             rm32 -= 1
             if not rm32:
-                pend.append(32)
+                if sl32:
+                    sl32 = 0
+                    msn_32()
+                    if all_safe:
+                        return
         if rm34:
             rm34 -= 1
             if not rm34:
-                pend.append(34)
+                if sl34:
+                    sl34 = 0
+                    msn_34()
+                    if all_safe:
+                        return
         if rm40:
             rm40 -= 1
             if not rm40:
-                pend.append(40)
+                if sl40:
+                    sl40 = 0
+                    msn_40()
+                    if all_safe:
+                        return
         if rm41:
             rm41 -= 1
             if not rm41:
-                pend.append(41)
+                if sl41:
+                    sl41 = 0
+                    msn_41()
+                    if all_safe:
+                        return
         if rm42:
             rm42 -= 1
             if not rm42:
-                pend.append(42)
+                if sl42:
+                    sl42 = 0
+                    msn_42()
+                    if all_safe:
+                        return
 def mm_34():
     global st34
     global un34
@@ -16747,6 +19205,17 @@ def mm_34():
     global rm41
     global rm42
     global rm43
+    global sl25
+    global sl26
+    global sl27
+    global sl33
+    global sl35
+    global sl41
+    global sl42
+    global sl43
+    global ms_34
+    def ms_34():
+        return
     st34 = -16
     un34 = 0
     av34 = 0
@@ -16758,35 +19227,67 @@ def mm_34():
         if rm25:
             rm25 -= 1
             if not rm25:
-                pend.append(25)
+                if sl25:
+                    sl25 = 0
+                    msn_25()
+                    if all_safe:
+                        return
         if rm26:
             rm26 -= 1
             if not rm26:
-                pend.append(26)
+                if sl26:
+                    sl26 = 0
+                    msn_26()
+                    if all_safe:
+                        return
         if rm27:
             rm27 -= 1
             if not rm27:
-                pend.append(27)
+                if sl27:
+                    sl27 = 0
+                    msn_27()
+                    if all_safe:
+                        return
         if rm33:
             rm33 -= 1
             if not rm33:
-                pend.append(33)
+                if sl33:
+                    sl33 = 0
+                    msn_33()
+                    if all_safe:
+                        return
         if rm35:
             rm35 -= 1
             if not rm35:
-                pend.append(35)
+                if sl35:
+                    sl35 = 0
+                    msn_35()
+                    if all_safe:
+                        return
         if rm41:
             rm41 -= 1
             if not rm41:
-                pend.append(41)
+                if sl41:
+                    sl41 = 0
+                    msn_41()
+                    if all_safe:
+                        return
         if rm42:
             rm42 -= 1
             if not rm42:
-                pend.append(42)
+                if sl42:
+                    sl42 = 0
+                    msn_42()
+                    if all_safe:
+                        return
         if rm43:
             rm43 -= 1
             if not rm43:
-                pend.append(43)
+                if sl43:
+                    sl43 = 0
+                    msn_43()
+                    if all_safe:
+                        return
 def mm_35():
     global st35
     global un35
@@ -16801,6 +19302,17 @@ def mm_35():
     global rm42
     global rm43
     global rm44
+    global sl26
+    global sl27
+    global sl28
+    global sl34
+    global sl36
+    global sl42
+    global sl43
+    global sl44
+    global ms_35
+    def ms_35():
+        return
     st35 = -16
     un35 = 0
     av35 = 0
@@ -16812,35 +19324,67 @@ def mm_35():
         if rm26:
             rm26 -= 1
             if not rm26:
-                pend.append(26)
+                if sl26:
+                    sl26 = 0
+                    msn_26()
+                    if all_safe:
+                        return
         if rm27:
             rm27 -= 1
             if not rm27:
-                pend.append(27)
+                if sl27:
+                    sl27 = 0
+                    msn_27()
+                    if all_safe:
+                        return
         if rm28:
             rm28 -= 1
             if not rm28:
-                pend.append(28)
+                if sl28:
+                    sl28 = 0
+                    msn_28()
+                    if all_safe:
+                        return
         if rm34:
             rm34 -= 1
             if not rm34:
-                pend.append(34)
+                if sl34:
+                    sl34 = 0
+                    msn_34()
+                    if all_safe:
+                        return
         if rm36:
             rm36 -= 1
             if not rm36:
-                pend.append(36)
+                if sl36:
+                    sl36 = 0
+                    msn_36()
+                    if all_safe:
+                        return
         if rm42:
             rm42 -= 1
             if not rm42:
-                pend.append(42)
+                if sl42:
+                    sl42 = 0
+                    msn_42()
+                    if all_safe:
+                        return
         if rm43:
             rm43 -= 1
             if not rm43:
-                pend.append(43)
+                if sl43:
+                    sl43 = 0
+                    msn_43()
+                    if all_safe:
+                        return
         if rm44:
             rm44 -= 1
             if not rm44:
-                pend.append(44)
+                if sl44:
+                    sl44 = 0
+                    msn_44()
+                    if all_safe:
+                        return
 def mm_36():
     global st36
     global un36
@@ -16855,6 +19399,17 @@ def mm_36():
     global rm43
     global rm44
     global rm45
+    global sl27
+    global sl28
+    global sl29
+    global sl35
+    global sl37
+    global sl43
+    global sl44
+    global sl45
+    global ms_36
+    def ms_36():
+        return
     st36 = -16
     un36 = 0
     av36 = 0
@@ -16866,35 +19421,67 @@ def mm_36():
         if rm27:
             rm27 -= 1
             if not rm27:
-                pend.append(27)
+                if sl27:
+                    sl27 = 0
+                    msn_27()
+                    if all_safe:
+                        return
         if rm28:
             rm28 -= 1
             if not rm28:
-                pend.append(28)
+                if sl28:
+                    sl28 = 0
+                    msn_28()
+                    if all_safe:
+                        return
         if rm29:
             rm29 -= 1
             if not rm29:
-                pend.append(29)
+                if sl29:
+                    sl29 = 0
+                    msn_29()
+                    if all_safe:
+                        return
         if rm35:
             rm35 -= 1
             if not rm35:
-                pend.append(35)
+                if sl35:
+                    sl35 = 0
+                    msn_35()
+                    if all_safe:
+                        return
         if rm37:
             rm37 -= 1
             if not rm37:
-                pend.append(37)
+                if sl37:
+                    sl37 = 0
+                    msn_37()
+                    if all_safe:
+                        return
         if rm43:
             rm43 -= 1
             if not rm43:
-                pend.append(43)
+                if sl43:
+                    sl43 = 0
+                    msn_43()
+                    if all_safe:
+                        return
         if rm44:
             rm44 -= 1
             if not rm44:
-                pend.append(44)
+                if sl44:
+                    sl44 = 0
+                    msn_44()
+                    if all_safe:
+                        return
         if rm45:
             rm45 -= 1
             if not rm45:
-                pend.append(45)
+                if sl45:
+                    sl45 = 0
+                    msn_45()
+                    if all_safe:
+                        return
 def mm_37():
     global st37
     global un37
@@ -16909,6 +19496,17 @@ def mm_37():
     global rm44
     global rm45
     global rm46
+    global sl28
+    global sl29
+    global sl30
+    global sl36
+    global sl38
+    global sl44
+    global sl45
+    global sl46
+    global ms_37
+    def ms_37():
+        return
     st37 = -16
     un37 = 0
     av37 = 0
@@ -16920,35 +19518,67 @@ def mm_37():
         if rm28:
             rm28 -= 1
             if not rm28:
-                pend.append(28)
+                if sl28:
+                    sl28 = 0
+                    msn_28()
+                    if all_safe:
+                        return
         if rm29:
             rm29 -= 1
             if not rm29:
-                pend.append(29)
+                if sl29:
+                    sl29 = 0
+                    msn_29()
+                    if all_safe:
+                        return
         if rm30:
             rm30 -= 1
             if not rm30:
-                pend.append(30)
+                if sl30:
+                    sl30 = 0
+                    msn_30()
+                    if all_safe:
+                        return
         if rm36:
             rm36 -= 1
             if not rm36:
-                pend.append(36)
+                if sl36:
+                    sl36 = 0
+                    msn_36()
+                    if all_safe:
+                        return
         if rm38:
             rm38 -= 1
             if not rm38:
-                pend.append(38)
+                if sl38:
+                    sl38 = 0
+                    msn_38()
+                    if all_safe:
+                        return
         if rm44:
             rm44 -= 1
             if not rm44:
-                pend.append(44)
+                if sl44:
+                    sl44 = 0
+                    msn_44()
+                    if all_safe:
+                        return
         if rm45:
             rm45 -= 1
             if not rm45:
-                pend.append(45)
+                if sl45:
+                    sl45 = 0
+                    msn_45()
+                    if all_safe:
+                        return
         if rm46:
             rm46 -= 1
             if not rm46:
-                pend.append(46)
+                if sl46:
+                    sl46 = 0
+                    msn_46()
+                    if all_safe:
+                        return
 def mm_38():
     global st38
     global un38
@@ -16963,6 +19593,17 @@ def mm_38():
     global rm45
     global rm46
     global rm47
+    global sl29
+    global sl30
+    global sl31
+    global sl37
+    global sl39
+    global sl45
+    global sl46
+    global sl47
+    global ms_38
+    def ms_38():
+        return
     st38 = -16
     un38 = 0
     av38 = 0
@@ -16974,35 +19615,67 @@ def mm_38():
         if rm29:
             rm29 -= 1
             if not rm29:
-                pend.append(29)
+                if sl29:
+                    sl29 = 0
+                    msn_29()
+                    if all_safe:
+                        return
         if rm30:
             rm30 -= 1
             if not rm30:
-                pend.append(30)
+                if sl30:
+                    sl30 = 0
+                    msn_30()
+                    if all_safe:
+                        return
         if rm31:
             rm31 -= 1
             if not rm31:
-                pend.append(31)
+                if sl31:
+                    sl31 = 0
+                    msn_31()
+                    if all_safe:
+                        return
         if rm37:
             rm37 -= 1
             if not rm37:
-                pend.append(37)
+                if sl37:
+                    sl37 = 0
+                    msn_37()
+                    if all_safe:
+                        return
         if rm39:
             rm39 -= 1
             if not rm39:
-                pend.append(39)
+                if sl39:
+                    sl39 = 0
+                    msn_39()
+                    if all_safe:
+                        return
         if rm45:
             rm45 -= 1
             if not rm45:
-                pend.append(45)
+                if sl45:
+                    sl45 = 0
+                    msn_45()
+                    if all_safe:
+                        return
         if rm46:
             rm46 -= 1
             if not rm46:
-                pend.append(46)
+                if sl46:
+                    sl46 = 0
+                    msn_46()
+                    if all_safe:
+                        return
         if rm47:
             rm47 -= 1
             if not rm47:
-                pend.append(47)
+                if sl47:
+                    sl47 = 0
+                    msn_47()
+                    if all_safe:
+                        return
 def mm_39():
     global st39
     global un39
@@ -17014,6 +19687,14 @@ def mm_39():
     global rm38
     global rm46
     global rm47
+    global sl30
+    global sl31
+    global sl38
+    global sl46
+    global sl47
+    global ms_39
+    def ms_39():
+        return
     st39 = -16
     un39 = 0
     av39 = 0
@@ -17025,23 +19706,43 @@ def mm_39():
         if rm30:
             rm30 -= 1
             if not rm30:
-                pend.append(30)
+                if sl30:
+                    sl30 = 0
+                    msn_30()
+                    if all_safe:
+                        return
         if rm31:
             rm31 -= 1
             if not rm31:
-                pend.append(31)
+                if sl31:
+                    sl31 = 0
+                    msn_31()
+                    if all_safe:
+                        return
         if rm38:
             rm38 -= 1
             if not rm38:
-                pend.append(38)
+                if sl38:
+                    sl38 = 0
+                    msn_38()
+                    if all_safe:
+                        return
         if rm46:
             rm46 -= 1
             if not rm46:
-                pend.append(46)
+                if sl46:
+                    sl46 = 0
+                    msn_46()
+                    if all_safe:
+                        return
         if rm47:
             rm47 -= 1
             if not rm47:
-                pend.append(47)
+                if sl47:
+                    sl47 = 0
+                    msn_47()
+                    if all_safe:
+                        return
 def mm_40():
     global st40
     global un40
@@ -17053,6 +19754,14 @@ def mm_40():
     global rm41
     global rm48
     global rm49
+    global sl32
+    global sl33
+    global sl41
+    global sl48
+    global sl49
+    global ms_40
+    def ms_40():
+        return
     st40 = -16
     un40 = 0
     av40 = 0
@@ -17064,23 +19773,43 @@ def mm_40():
         if rm32:
             rm32 -= 1
             if not rm32:
-                pend.append(32)
+                if sl32:
+                    sl32 = 0
+                    msn_32()
+                    if all_safe:
+                        return
         if rm33:
             rm33 -= 1
             if not rm33:
-                pend.append(33)
+                if sl33:
+                    sl33 = 0
+                    msn_33()
+                    if all_safe:
+                        return
         if rm41:
             rm41 -= 1
             if not rm41:
-                pend.append(41)
+                if sl41:
+                    sl41 = 0
+                    msn_41()
+                    if all_safe:
+                        return
         if rm48:
             rm48 -= 1
             if not rm48:
-                pend.append(48)
+                if sl48:
+                    sl48 = 0
+                    msn_48()
+                    if all_safe:
+                        return
         if rm49:
             rm49 -= 1
             if not rm49:
-                pend.append(49)
+                if sl49:
+                    sl49 = 0
+                    msn_49()
+                    if all_safe:
+                        return
 def mm_41():
     global st41
     global un41
@@ -17095,6 +19824,17 @@ def mm_41():
     global rm48
     global rm49
     global rm50
+    global sl32
+    global sl33
+    global sl34
+    global sl40
+    global sl42
+    global sl48
+    global sl49
+    global sl50
+    global ms_41
+    def ms_41():
+        return
     st41 = -16
     un41 = 0
     av41 = 0
@@ -17106,35 +19846,67 @@ def mm_41():
         if rm32:
             rm32 -= 1
             if not rm32:
-                pend.append(32)
+                if sl32:
+                    sl32 = 0
+                    msn_32()
+                    if all_safe:
+                        return
         if rm33:
             rm33 -= 1
             if not rm33:
-                pend.append(33)
+                if sl33:
+                    sl33 = 0
+                    msn_33()
+                    if all_safe:
+                        return
         if rm34:
             rm34 -= 1
             if not rm34:
-                pend.append(34)
+                if sl34:
+                    sl34 = 0
+                    msn_34()
+                    if all_safe:
+                        return
         if rm40:
             rm40 -= 1
             if not rm40:
-                pend.append(40)
+                if sl40:
+                    sl40 = 0
+                    msn_40()
+                    if all_safe:
+                        return
         if rm42:
             rm42 -= 1
             if not rm42:
-                pend.append(42)
+                if sl42:
+                    sl42 = 0
+                    msn_42()
+                    if all_safe:
+                        return
         if rm48:
             rm48 -= 1
             if not rm48:
-                pend.append(48)
+                if sl48:
+                    sl48 = 0
+                    msn_48()
+                    if all_safe:
+                        return
         if rm49:
             rm49 -= 1
             if not rm49:
-                pend.append(49)
+                if sl49:
+                    sl49 = 0
+                    msn_49()
+                    if all_safe:
+                        return
         if rm50:
             rm50 -= 1
             if not rm50:
-                pend.append(50)
+                if sl50:
+                    sl50 = 0
+                    msn_50()
+                    if all_safe:
+                        return
 def mm_42():
     global st42
     global un42
@@ -17149,6 +19921,17 @@ def mm_42():
     global rm49
     global rm50
     global rm51
+    global sl33
+    global sl34
+    global sl35
+    global sl41
+    global sl43
+    global sl49
+    global sl50
+    global sl51
+    global ms_42
+    def ms_42():
+        return
     st42 = -16
     un42 = 0
     av42 = 0
@@ -17160,35 +19943,67 @@ def mm_42():
         if rm33:
             rm33 -= 1
             if not rm33:
-                pend.append(33)
+                if sl33:
+                    sl33 = 0
+                    msn_33()
+                    if all_safe:
+                        return
         if rm34:
             rm34 -= 1
             if not rm34:
-                pend.append(34)
+                if sl34:
+                    sl34 = 0
+                    msn_34()
+                    if all_safe:
+                        return
         if rm35:
             rm35 -= 1
             if not rm35:
-                pend.append(35)
+                if sl35:
+                    sl35 = 0
+                    msn_35()
+                    if all_safe:
+                        return
         if rm41:
             rm41 -= 1
             if not rm41:
-                pend.append(41)
+                if sl41:
+                    sl41 = 0
+                    msn_41()
+                    if all_safe:
+                        return
         if rm43:
             rm43 -= 1
             if not rm43:
-                pend.append(43)
+                if sl43:
+                    sl43 = 0
+                    msn_43()
+                    if all_safe:
+                        return
         if rm49:
             rm49 -= 1
             if not rm49:
-                pend.append(49)
+                if sl49:
+                    sl49 = 0
+                    msn_49()
+                    if all_safe:
+                        return
         if rm50:
             rm50 -= 1
             if not rm50:
-                pend.append(50)
+                if sl50:
+                    sl50 = 0
+                    msn_50()
+                    if all_safe:
+                        return
         if rm51:
             rm51 -= 1
             if not rm51:
-                pend.append(51)
+                if sl51:
+                    sl51 = 0
+                    msn_51()
+                    if all_safe:
+                        return
 def mm_43():
     global st43
     global un43
@@ -17203,6 +20018,17 @@ def mm_43():
     global rm50
     global rm51
     global rm52
+    global sl34
+    global sl35
+    global sl36
+    global sl42
+    global sl44
+    global sl50
+    global sl51
+    global sl52
+    global ms_43
+    def ms_43():
+        return
     st43 = -16
     un43 = 0
     av43 = 0
@@ -17214,35 +20040,67 @@ def mm_43():
         if rm34:
             rm34 -= 1
             if not rm34:
-                pend.append(34)
+                if sl34:
+                    sl34 = 0
+                    msn_34()
+                    if all_safe:
+                        return
         if rm35:
             rm35 -= 1
             if not rm35:
-                pend.append(35)
+                if sl35:
+                    sl35 = 0
+                    msn_35()
+                    if all_safe:
+                        return
         if rm36:
             rm36 -= 1
             if not rm36:
-                pend.append(36)
+                if sl36:
+                    sl36 = 0
+                    msn_36()
+                    if all_safe:
+                        return
         if rm42:
             rm42 -= 1
             if not rm42:
-                pend.append(42)
+                if sl42:
+                    sl42 = 0
+                    msn_42()
+                    if all_safe:
+                        return
         if rm44:
             rm44 -= 1
             if not rm44:
-                pend.append(44)
+                if sl44:
+                    sl44 = 0
+                    msn_44()
+                    if all_safe:
+                        return
         if rm50:
             rm50 -= 1
             if not rm50:
-                pend.append(50)
+                if sl50:
+                    sl50 = 0
+                    msn_50()
+                    if all_safe:
+                        return
         if rm51:
             rm51 -= 1
             if not rm51:
-                pend.append(51)
+                if sl51:
+                    sl51 = 0
+                    msn_51()
+                    if all_safe:
+                        return
         if rm52:
             rm52 -= 1
             if not rm52:
-                pend.append(52)
+                if sl52:
+                    sl52 = 0
+                    msn_52()
+                    if all_safe:
+                        return
 def mm_44():
     global st44
     global un44
@@ -17257,6 +20115,17 @@ def mm_44():
     global rm51
     global rm52
     global rm53
+    global sl35
+    global sl36
+    global sl37
+    global sl43
+    global sl45
+    global sl51
+    global sl52
+    global sl53
+    global ms_44
+    def ms_44():
+        return
     st44 = -16
     un44 = 0
     av44 = 0
@@ -17268,35 +20137,67 @@ def mm_44():
         if rm35:
             rm35 -= 1
             if not rm35:
-                pend.append(35)
+                if sl35:
+                    sl35 = 0
+                    msn_35()
+                    if all_safe:
+                        return
         if rm36:
             rm36 -= 1
             if not rm36:
-                pend.append(36)
+                if sl36:
+                    sl36 = 0
+                    msn_36()
+                    if all_safe:
+                        return
         if rm37:
             rm37 -= 1
             if not rm37:
-                pend.append(37)
+                if sl37:
+                    sl37 = 0
+                    msn_37()
+                    if all_safe:
+                        return
         if rm43:
             rm43 -= 1
             if not rm43:
-                pend.append(43)
+                if sl43:
+                    sl43 = 0
+                    msn_43()
+                    if all_safe:
+                        return
         if rm45:
             rm45 -= 1
             if not rm45:
-                pend.append(45)
+                if sl45:
+                    sl45 = 0
+                    msn_45()
+                    if all_safe:
+                        return
         if rm51:
             rm51 -= 1
             if not rm51:
-                pend.append(51)
+                if sl51:
+                    sl51 = 0
+                    msn_51()
+                    if all_safe:
+                        return
         if rm52:
             rm52 -= 1
             if not rm52:
-                pend.append(52)
+                if sl52:
+                    sl52 = 0
+                    msn_52()
+                    if all_safe:
+                        return
         if rm53:
             rm53 -= 1
             if not rm53:
-                pend.append(53)
+                if sl53:
+                    sl53 = 0
+                    msn_53()
+                    if all_safe:
+                        return
 def mm_45():
     global st45
     global un45
@@ -17311,6 +20212,17 @@ def mm_45():
     global rm52
     global rm53
     global rm54
+    global sl36
+    global sl37
+    global sl38
+    global sl44
+    global sl46
+    global sl52
+    global sl53
+    global sl54
+    global ms_45
+    def ms_45():
+        return
     st45 = -16
     un45 = 0
     av45 = 0
@@ -17322,35 +20234,67 @@ def mm_45():
         if rm36:
             rm36 -= 1
             if not rm36:
-                pend.append(36)
+                if sl36:
+                    sl36 = 0
+                    msn_36()
+                    if all_safe:
+                        return
         if rm37:
             rm37 -= 1
             if not rm37:
-                pend.append(37)
+                if sl37:
+                    sl37 = 0
+                    msn_37()
+                    if all_safe:
+                        return
         if rm38:
             rm38 -= 1
             if not rm38:
-                pend.append(38)
+                if sl38:
+                    sl38 = 0
+                    msn_38()
+                    if all_safe:
+                        return
         if rm44:
             rm44 -= 1
             if not rm44:
-                pend.append(44)
+                if sl44:
+                    sl44 = 0
+                    msn_44()
+                    if all_safe:
+                        return
         if rm46:
             rm46 -= 1
             if not rm46:
-                pend.append(46)
+                if sl46:
+                    sl46 = 0
+                    msn_46()
+                    if all_safe:
+                        return
         if rm52:
             rm52 -= 1
             if not rm52:
-                pend.append(52)
+                if sl52:
+                    sl52 = 0
+                    msn_52()
+                    if all_safe:
+                        return
         if rm53:
             rm53 -= 1
             if not rm53:
-                pend.append(53)
+                if sl53:
+                    sl53 = 0
+                    msn_53()
+                    if all_safe:
+                        return
         if rm54:
             rm54 -= 1
             if not rm54:
-                pend.append(54)
+                if sl54:
+                    sl54 = 0
+                    msn_54()
+                    if all_safe:
+                        return
 def mm_46():
     global st46
     global un46
@@ -17365,6 +20309,17 @@ def mm_46():
     global rm53
     global rm54
     global rm55
+    global sl37
+    global sl38
+    global sl39
+    global sl45
+    global sl47
+    global sl53
+    global sl54
+    global sl55
+    global ms_46
+    def ms_46():
+        return
     st46 = -16
     un46 = 0
     av46 = 0
@@ -17376,35 +20331,67 @@ def mm_46():
         if rm37:
             rm37 -= 1
             if not rm37:
-                pend.append(37)
+                if sl37:
+                    sl37 = 0
+                    msn_37()
+                    if all_safe:
+                        return
         if rm38:
             rm38 -= 1
             if not rm38:
-                pend.append(38)
+                if sl38:
+                    sl38 = 0
+                    msn_38()
+                    if all_safe:
+                        return
         if rm39:
             rm39 -= 1
             if not rm39:
-                pend.append(39)
+                if sl39:
+                    sl39 = 0
+                    msn_39()
+                    if all_safe:
+                        return
         if rm45:
             rm45 -= 1
             if not rm45:
-                pend.append(45)
+                if sl45:
+                    sl45 = 0
+                    msn_45()
+                    if all_safe:
+                        return
         if rm47:
             rm47 -= 1
             if not rm47:
-                pend.append(47)
+                if sl47:
+                    sl47 = 0
+                    msn_47()
+                    if all_safe:
+                        return
         if rm53:
             rm53 -= 1
             if not rm53:
-                pend.append(53)
+                if sl53:
+                    sl53 = 0
+                    msn_53()
+                    if all_safe:
+                        return
         if rm54:
             rm54 -= 1
             if not rm54:
-                pend.append(54)
+                if sl54:
+                    sl54 = 0
+                    msn_54()
+                    if all_safe:
+                        return
         if rm55:
             rm55 -= 1
             if not rm55:
-                pend.append(55)
+                if sl55:
+                    sl55 = 0
+                    msn_55()
+                    if all_safe:
+                        return
 def mm_47():
     global st47
     global un47
@@ -17416,6 +20403,14 @@ def mm_47():
     global rm46
     global rm54
     global rm55
+    global sl38
+    global sl39
+    global sl46
+    global sl54
+    global sl55
+    global ms_47
+    def ms_47():
+        return
     st47 = -16
     un47 = 0
     av47 = 0
@@ -17427,23 +20422,43 @@ def mm_47():
         if rm38:
             rm38 -= 1
             if not rm38:
-                pend.append(38)
+                if sl38:
+                    sl38 = 0
+                    msn_38()
+                    if all_safe:
+                        return
         if rm39:
             rm39 -= 1
             if not rm39:
-                pend.append(39)
+                if sl39:
+                    sl39 = 0
+                    msn_39()
+                    if all_safe:
+                        return
         if rm46:
             rm46 -= 1
             if not rm46:
-                pend.append(46)
+                if sl46:
+                    sl46 = 0
+                    msn_46()
+                    if all_safe:
+                        return
         if rm54:
             rm54 -= 1
             if not rm54:
-                pend.append(54)
+                if sl54:
+                    sl54 = 0
+                    msn_54()
+                    if all_safe:
+                        return
         if rm55:
             rm55 -= 1
             if not rm55:
-                pend.append(55)
+                if sl55:
+                    sl55 = 0
+                    msn_55()
+                    if all_safe:
+                        return
 def mm_48():
     global st48
     global un48
@@ -17455,6 +20470,14 @@ def mm_48():
     global rm49
     global rm56
     global rm57
+    global sl40
+    global sl41
+    global sl49
+    global sl56
+    global sl57
+    global ms_48
+    def ms_48():
+        return
     st48 = -16
     un48 = 0
     av48 = 0
@@ -17466,23 +20489,43 @@ def mm_48():
         if rm40:
             rm40 -= 1
             if not rm40:
-                pend.append(40)
+                if sl40:
+                    sl40 = 0
+                    msn_40()
+                    if all_safe:
+                        return
         if rm41:
             rm41 -= 1
             if not rm41:
-                pend.append(41)
+                if sl41:
+                    sl41 = 0
+                    msn_41()
+                    if all_safe:
+                        return
         if rm49:
             rm49 -= 1
             if not rm49:
-                pend.append(49)
+                if sl49:
+                    sl49 = 0
+                    msn_49()
+                    if all_safe:
+                        return
         if rm56:
             rm56 -= 1
             if not rm56:
-                pend.append(56)
+                if sl56:
+                    sl56 = 0
+                    msn_56()
+                    if all_safe:
+                        return
         if rm57:
             rm57 -= 1
             if not rm57:
-                pend.append(57)
+                if sl57:
+                    sl57 = 0
+                    msn_57()
+                    if all_safe:
+                        return
 def mm_49():
     global st49
     global un49
@@ -17497,6 +20540,17 @@ def mm_49():
     global rm56
     global rm57
     global rm58
+    global sl40
+    global sl41
+    global sl42
+    global sl48
+    global sl50
+    global sl56
+    global sl57
+    global sl58
+    global ms_49
+    def ms_49():
+        return
     st49 = -16
     un49 = 0
     av49 = 0
@@ -17508,35 +20562,67 @@ def mm_49():
         if rm40:
             rm40 -= 1
             if not rm40:
-                pend.append(40)
+                if sl40:
+                    sl40 = 0
+                    msn_40()
+                    if all_safe:
+                        return
         if rm41:
             rm41 -= 1
             if not rm41:
-                pend.append(41)
+                if sl41:
+                    sl41 = 0
+                    msn_41()
+                    if all_safe:
+                        return
         if rm42:
             rm42 -= 1
             if not rm42:
-                pend.append(42)
+                if sl42:
+                    sl42 = 0
+                    msn_42()
+                    if all_safe:
+                        return
         if rm48:
             rm48 -= 1
             if not rm48:
-                pend.append(48)
+                if sl48:
+                    sl48 = 0
+                    msn_48()
+                    if all_safe:
+                        return
         if rm50:
             rm50 -= 1
             if not rm50:
-                pend.append(50)
+                if sl50:
+                    sl50 = 0
+                    msn_50()
+                    if all_safe:
+                        return
         if rm56:
             rm56 -= 1
             if not rm56:
-                pend.append(56)
+                if sl56:
+                    sl56 = 0
+                    msn_56()
+                    if all_safe:
+                        return
         if rm57:
             rm57 -= 1
             if not rm57:
-                pend.append(57)
+                if sl57:
+                    sl57 = 0
+                    msn_57()
+                    if all_safe:
+                        return
         if rm58:
             rm58 -= 1
             if not rm58:
-                pend.append(58)
+                if sl58:
+                    sl58 = 0
+                    msn_58()
+                    if all_safe:
+                        return
 def mm_50():
     global st50
     global un50
@@ -17551,6 +20637,17 @@ def mm_50():
     global rm57
     global rm58
     global rm59
+    global sl41
+    global sl42
+    global sl43
+    global sl49
+    global sl51
+    global sl57
+    global sl58
+    global sl59
+    global ms_50
+    def ms_50():
+        return
     st50 = -16
     un50 = 0
     av50 = 0
@@ -17562,35 +20659,67 @@ def mm_50():
         if rm41:
             rm41 -= 1
             if not rm41:
-                pend.append(41)
+                if sl41:
+                    sl41 = 0
+                    msn_41()
+                    if all_safe:
+                        return
         if rm42:
             rm42 -= 1
             if not rm42:
-                pend.append(42)
+                if sl42:
+                    sl42 = 0
+                    msn_42()
+                    if all_safe:
+                        return
         if rm43:
             rm43 -= 1
             if not rm43:
-                pend.append(43)
+                if sl43:
+                    sl43 = 0
+                    msn_43()
+                    if all_safe:
+                        return
         if rm49:
             rm49 -= 1
             if not rm49:
-                pend.append(49)
+                if sl49:
+                    sl49 = 0
+                    msn_49()
+                    if all_safe:
+                        return
         if rm51:
             rm51 -= 1
             if not rm51:
-                pend.append(51)
+                if sl51:
+                    sl51 = 0
+                    msn_51()
+                    if all_safe:
+                        return
         if rm57:
             rm57 -= 1
             if not rm57:
-                pend.append(57)
+                if sl57:
+                    sl57 = 0
+                    msn_57()
+                    if all_safe:
+                        return
         if rm58:
             rm58 -= 1
             if not rm58:
-                pend.append(58)
+                if sl58:
+                    sl58 = 0
+                    msn_58()
+                    if all_safe:
+                        return
         if rm59:
             rm59 -= 1
             if not rm59:
-                pend.append(59)
+                if sl59:
+                    sl59 = 0
+                    msn_59()
+                    if all_safe:
+                        return
 def mm_51():
     global st51
     global un51
@@ -17605,6 +20734,17 @@ def mm_51():
     global rm58
     global rm59
     global rm60
+    global sl42
+    global sl43
+    global sl44
+    global sl50
+    global sl52
+    global sl58
+    global sl59
+    global sl60
+    global ms_51
+    def ms_51():
+        return
     st51 = -16
     un51 = 0
     av51 = 0
@@ -17616,35 +20756,67 @@ def mm_51():
         if rm42:
             rm42 -= 1
             if not rm42:
-                pend.append(42)
+                if sl42:
+                    sl42 = 0
+                    msn_42()
+                    if all_safe:
+                        return
         if rm43:
             rm43 -= 1
             if not rm43:
-                pend.append(43)
+                if sl43:
+                    sl43 = 0
+                    msn_43()
+                    if all_safe:
+                        return
         if rm44:
             rm44 -= 1
             if not rm44:
-                pend.append(44)
+                if sl44:
+                    sl44 = 0
+                    msn_44()
+                    if all_safe:
+                        return
         if rm50:
             rm50 -= 1
             if not rm50:
-                pend.append(50)
+                if sl50:
+                    sl50 = 0
+                    msn_50()
+                    if all_safe:
+                        return
         if rm52:
             rm52 -= 1
             if not rm52:
-                pend.append(52)
+                if sl52:
+                    sl52 = 0
+                    msn_52()
+                    if all_safe:
+                        return
         if rm58:
             rm58 -= 1
             if not rm58:
-                pend.append(58)
+                if sl58:
+                    sl58 = 0
+                    msn_58()
+                    if all_safe:
+                        return
         if rm59:
             rm59 -= 1
             if not rm59:
-                pend.append(59)
+                if sl59:
+                    sl59 = 0
+                    msn_59()
+                    if all_safe:
+                        return
         if rm60:
             rm60 -= 1
             if not rm60:
-                pend.append(60)
+                if sl60:
+                    sl60 = 0
+                    msn_60()
+                    if all_safe:
+                        return
 def mm_52():
     global st52
     global un52
@@ -17659,6 +20831,17 @@ def mm_52():
     global rm59
     global rm60
     global rm61
+    global sl43
+    global sl44
+    global sl45
+    global sl51
+    global sl53
+    global sl59
+    global sl60
+    global sl61
+    global ms_52
+    def ms_52():
+        return
     st52 = -16
     un52 = 0
     av52 = 0
@@ -17670,35 +20853,67 @@ def mm_52():
         if rm43:
             rm43 -= 1
             if not rm43:
-                pend.append(43)
+                if sl43:
+                    sl43 = 0
+                    msn_43()
+                    if all_safe:
+                        return
         if rm44:
             rm44 -= 1
             if not rm44:
-                pend.append(44)
+                if sl44:
+                    sl44 = 0
+                    msn_44()
+                    if all_safe:
+                        return
         if rm45:
             rm45 -= 1
             if not rm45:
-                pend.append(45)
+                if sl45:
+                    sl45 = 0
+                    msn_45()
+                    if all_safe:
+                        return
         if rm51:
             rm51 -= 1
             if not rm51:
-                pend.append(51)
+                if sl51:
+                    sl51 = 0
+                    msn_51()
+                    if all_safe:
+                        return
         if rm53:
             rm53 -= 1
             if not rm53:
-                pend.append(53)
+                if sl53:
+                    sl53 = 0
+                    msn_53()
+                    if all_safe:
+                        return
         if rm59:
             rm59 -= 1
             if not rm59:
-                pend.append(59)
+                if sl59:
+                    sl59 = 0
+                    msn_59()
+                    if all_safe:
+                        return
         if rm60:
             rm60 -= 1
             if not rm60:
-                pend.append(60)
+                if sl60:
+                    sl60 = 0
+                    msn_60()
+                    if all_safe:
+                        return
         if rm61:
             rm61 -= 1
             if not rm61:
-                pend.append(61)
+                if sl61:
+                    sl61 = 0
+                    msn_61()
+                    if all_safe:
+                        return
 def mm_53():
     global st53
     global un53
@@ -17713,6 +20928,17 @@ def mm_53():
     global rm60
     global rm61
     global rm62
+    global sl44
+    global sl45
+    global sl46
+    global sl52
+    global sl54
+    global sl60
+    global sl61
+    global sl62
+    global ms_53
+    def ms_53():
+        return
     st53 = -16
     un53 = 0
     av53 = 0
@@ -17724,35 +20950,67 @@ def mm_53():
         if rm44:
             rm44 -= 1
             if not rm44:
-                pend.append(44)
+                if sl44:
+                    sl44 = 0
+                    msn_44()
+                    if all_safe:
+                        return
         if rm45:
             rm45 -= 1
             if not rm45:
-                pend.append(45)
+                if sl45:
+                    sl45 = 0
+                    msn_45()
+                    if all_safe:
+                        return
         if rm46:
             rm46 -= 1
             if not rm46:
-                pend.append(46)
+                if sl46:
+                    sl46 = 0
+                    msn_46()
+                    if all_safe:
+                        return
         if rm52:
             rm52 -= 1
             if not rm52:
-                pend.append(52)
+                if sl52:
+                    sl52 = 0
+                    msn_52()
+                    if all_safe:
+                        return
         if rm54:
             rm54 -= 1
             if not rm54:
-                pend.append(54)
+                if sl54:
+                    sl54 = 0
+                    msn_54()
+                    if all_safe:
+                        return
         if rm60:
             rm60 -= 1
             if not rm60:
-                pend.append(60)
+                if sl60:
+                    sl60 = 0
+                    msn_60()
+                    if all_safe:
+                        return
         if rm61:
             rm61 -= 1
             if not rm61:
-                pend.append(61)
+                if sl61:
+                    sl61 = 0
+                    msn_61()
+                    if all_safe:
+                        return
         if rm62:
             rm62 -= 1
             if not rm62:
-                pend.append(62)
+                if sl62:
+                    sl62 = 0
+                    msn_62()
+                    if all_safe:
+                        return
 def mm_54():
     global st54
     global un54
@@ -17767,6 +21025,17 @@ def mm_54():
     global rm61
     global rm62
     global rm63
+    global sl45
+    global sl46
+    global sl47
+    global sl53
+    global sl55
+    global sl61
+    global sl62
+    global sl63
+    global ms_54
+    def ms_54():
+        return
     st54 = -16
     un54 = 0
     av54 = 0
@@ -17778,35 +21047,67 @@ def mm_54():
         if rm45:
             rm45 -= 1
             if not rm45:
-                pend.append(45)
+                if sl45:
+                    sl45 = 0
+                    msn_45()
+                    if all_safe:
+                        return
         if rm46:
             rm46 -= 1
             if not rm46:
-                pend.append(46)
+                if sl46:
+                    sl46 = 0
+                    msn_46()
+                    if all_safe:
+                        return
         if rm47:
             rm47 -= 1
             if not rm47:
-                pend.append(47)
+                if sl47:
+                    sl47 = 0
+                    msn_47()
+                    if all_safe:
+                        return
         if rm53:
             rm53 -= 1
             if not rm53:
-                pend.append(53)
+                if sl53:
+                    sl53 = 0
+                    msn_53()
+                    if all_safe:
+                        return
         if rm55:
             rm55 -= 1
             if not rm55:
-                pend.append(55)
+                if sl55:
+                    sl55 = 0
+                    msn_55()
+                    if all_safe:
+                        return
         if rm61:
             rm61 -= 1
             if not rm61:
-                pend.append(61)
+                if sl61:
+                    sl61 = 0
+                    msn_61()
+                    if all_safe:
+                        return
         if rm62:
             rm62 -= 1
             if not rm62:
-                pend.append(62)
+                if sl62:
+                    sl62 = 0
+                    msn_62()
+                    if all_safe:
+                        return
         if rm63:
             rm63 -= 1
             if not rm63:
-                pend.append(63)
+                if sl63:
+                    sl63 = 0
+                    msn_63()
+                    if all_safe:
+                        return
 def mm_55():
     global st55
     global un55
@@ -17818,6 +21119,14 @@ def mm_55():
     global rm54
     global rm62
     global rm63
+    global sl46
+    global sl47
+    global sl54
+    global sl62
+    global sl63
+    global ms_55
+    def ms_55():
+        return
     st55 = -16
     un55 = 0
     av55 = 0
@@ -17829,23 +21138,43 @@ def mm_55():
         if rm46:
             rm46 -= 1
             if not rm46:
-                pend.append(46)
+                if sl46:
+                    sl46 = 0
+                    msn_46()
+                    if all_safe:
+                        return
         if rm47:
             rm47 -= 1
             if not rm47:
-                pend.append(47)
+                if sl47:
+                    sl47 = 0
+                    msn_47()
+                    if all_safe:
+                        return
         if rm54:
             rm54 -= 1
             if not rm54:
-                pend.append(54)
+                if sl54:
+                    sl54 = 0
+                    msn_54()
+                    if all_safe:
+                        return
         if rm62:
             rm62 -= 1
             if not rm62:
-                pend.append(62)
+                if sl62:
+                    sl62 = 0
+                    msn_62()
+                    if all_safe:
+                        return
         if rm63:
             rm63 -= 1
             if not rm63:
-                pend.append(63)
+                if sl63:
+                    sl63 = 0
+                    msn_63()
+                    if all_safe:
+                        return
 def mm_56():
     global st56
     global un56
@@ -17855,6 +21184,12 @@ def mm_56():
     global rm48
     global rm49
     global rm57
+    global sl48
+    global sl49
+    global sl57
+    global ms_56
+    def ms_56():
+        return
     st56 = -16
     un56 = 0
     av56 = 0
@@ -17866,15 +21201,27 @@ def mm_56():
         if rm48:
             rm48 -= 1
             if not rm48:
-                pend.append(48)
+                if sl48:
+                    sl48 = 0
+                    msn_48()
+                    if all_safe:
+                        return
         if rm49:
             rm49 -= 1
             if not rm49:
-                pend.append(49)
+                if sl49:
+                    sl49 = 0
+                    msn_49()
+                    if all_safe:
+                        return
         if rm57:
             rm57 -= 1
             if not rm57:
-                pend.append(57)
+                if sl57:
+                    sl57 = 0
+                    msn_57()
+                    if all_safe:
+                        return
 def mm_57():
     global st57
     global un57
@@ -17886,6 +21233,14 @@ def mm_57():
     global rm50
     global rm56
     global rm58
+    global sl48
+    global sl49
+    global sl50
+    global sl56
+    global sl58
+    global ms_57
+    def ms_57():
+        return
     st57 = -16
     un57 = 0
     av57 = 0
@@ -17897,23 +21252,43 @@ def mm_57():
         if rm48:
             rm48 -= 1
             if not rm48:
-                pend.append(48)
+                if sl48:
+                    sl48 = 0
+                    msn_48()
+                    if all_safe:
+                        return
         if rm49:
             rm49 -= 1
             if not rm49:
-                pend.append(49)
+                if sl49:
+                    sl49 = 0
+                    msn_49()
+                    if all_safe:
+                        return
         if rm50:
             rm50 -= 1
             if not rm50:
-                pend.append(50)
+                if sl50:
+                    sl50 = 0
+                    msn_50()
+                    if all_safe:
+                        return
         if rm56:
             rm56 -= 1
             if not rm56:
-                pend.append(56)
+                if sl56:
+                    sl56 = 0
+                    msn_56()
+                    if all_safe:
+                        return
         if rm58:
             rm58 -= 1
             if not rm58:
-                pend.append(58)
+                if sl58:
+                    sl58 = 0
+                    msn_58()
+                    if all_safe:
+                        return
 def mm_58():
     global st58
     global un58
@@ -17925,6 +21300,14 @@ def mm_58():
     global rm51
     global rm57
     global rm59
+    global sl49
+    global sl50
+    global sl51
+    global sl57
+    global sl59
+    global ms_58
+    def ms_58():
+        return
     st58 = -16
     un58 = 0
     av58 = 0
@@ -17936,23 +21319,43 @@ def mm_58():
         if rm49:
             rm49 -= 1
             if not rm49:
-                pend.append(49)
+                if sl49:
+                    sl49 = 0
+                    msn_49()
+                    if all_safe:
+                        return
         if rm50:
             rm50 -= 1
             if not rm50:
-                pend.append(50)
+                if sl50:
+                    sl50 = 0
+                    msn_50()
+                    if all_safe:
+                        return
         if rm51:
             rm51 -= 1
             if not rm51:
-                pend.append(51)
+                if sl51:
+                    sl51 = 0
+                    msn_51()
+                    if all_safe:
+                        return
         if rm57:
             rm57 -= 1
             if not rm57:
-                pend.append(57)
+                if sl57:
+                    sl57 = 0
+                    msn_57()
+                    if all_safe:
+                        return
         if rm59:
             rm59 -= 1
             if not rm59:
-                pend.append(59)
+                if sl59:
+                    sl59 = 0
+                    msn_59()
+                    if all_safe:
+                        return
 def mm_59():
     global st59
     global un59
@@ -17964,6 +21367,14 @@ def mm_59():
     global rm52
     global rm58
     global rm60
+    global sl50
+    global sl51
+    global sl52
+    global sl58
+    global sl60
+    global ms_59
+    def ms_59():
+        return
     st59 = -16
     un59 = 0
     av59 = 0
@@ -17975,23 +21386,43 @@ def mm_59():
         if rm50:
             rm50 -= 1
             if not rm50:
-                pend.append(50)
+                if sl50:
+                    sl50 = 0
+                    msn_50()
+                    if all_safe:
+                        return
         if rm51:
             rm51 -= 1
             if not rm51:
-                pend.append(51)
+                if sl51:
+                    sl51 = 0
+                    msn_51()
+                    if all_safe:
+                        return
         if rm52:
             rm52 -= 1
             if not rm52:
-                pend.append(52)
+                if sl52:
+                    sl52 = 0
+                    msn_52()
+                    if all_safe:
+                        return
         if rm58:
             rm58 -= 1
             if not rm58:
-                pend.append(58)
+                if sl58:
+                    sl58 = 0
+                    msn_58()
+                    if all_safe:
+                        return
         if rm60:
             rm60 -= 1
             if not rm60:
-                pend.append(60)
+                if sl60:
+                    sl60 = 0
+                    msn_60()
+                    if all_safe:
+                        return
 def mm_60():
     global st60
     global un60
@@ -18003,6 +21434,14 @@ def mm_60():
     global rm53
     global rm59
     global rm61
+    global sl51
+    global sl52
+    global sl53
+    global sl59
+    global sl61
+    global ms_60
+    def ms_60():
+        return
     st60 = -16
     un60 = 0
     av60 = 0
@@ -18014,23 +21453,43 @@ def mm_60():
         if rm51:
             rm51 -= 1
             if not rm51:
-                pend.append(51)
+                if sl51:
+                    sl51 = 0
+                    msn_51()
+                    if all_safe:
+                        return
         if rm52:
             rm52 -= 1
             if not rm52:
-                pend.append(52)
+                if sl52:
+                    sl52 = 0
+                    msn_52()
+                    if all_safe:
+                        return
         if rm53:
             rm53 -= 1
             if not rm53:
-                pend.append(53)
+                if sl53:
+                    sl53 = 0
+                    msn_53()
+                    if all_safe:
+                        return
         if rm59:
             rm59 -= 1
             if not rm59:
-                pend.append(59)
+                if sl59:
+                    sl59 = 0
+                    msn_59()
+                    if all_safe:
+                        return
         if rm61:
             rm61 -= 1
             if not rm61:
-                pend.append(61)
+                if sl61:
+                    sl61 = 0
+                    msn_61()
+                    if all_safe:
+                        return
 def mm_61():
     global st61
     global un61
@@ -18042,6 +21501,14 @@ def mm_61():
     global rm54
     global rm60
     global rm62
+    global sl52
+    global sl53
+    global sl54
+    global sl60
+    global sl62
+    global ms_61
+    def ms_61():
+        return
     st61 = -16
     un61 = 0
     av61 = 0
@@ -18053,23 +21520,43 @@ def mm_61():
         if rm52:
             rm52 -= 1
             if not rm52:
-                pend.append(52)
+                if sl52:
+                    sl52 = 0
+                    msn_52()
+                    if all_safe:
+                        return
         if rm53:
             rm53 -= 1
             if not rm53:
-                pend.append(53)
+                if sl53:
+                    sl53 = 0
+                    msn_53()
+                    if all_safe:
+                        return
         if rm54:
             rm54 -= 1
             if not rm54:
-                pend.append(54)
+                if sl54:
+                    sl54 = 0
+                    msn_54()
+                    if all_safe:
+                        return
         if rm60:
             rm60 -= 1
             if not rm60:
-                pend.append(60)
+                if sl60:
+                    sl60 = 0
+                    msn_60()
+                    if all_safe:
+                        return
         if rm62:
             rm62 -= 1
             if not rm62:
-                pend.append(62)
+                if sl62:
+                    sl62 = 0
+                    msn_62()
+                    if all_safe:
+                        return
 def mm_62():
     global st62
     global un62
@@ -18081,6 +21568,14 @@ def mm_62():
     global rm55
     global rm61
     global rm63
+    global sl53
+    global sl54
+    global sl55
+    global sl61
+    global sl63
+    global ms_62
+    def ms_62():
+        return
     st62 = -16
     un62 = 0
     av62 = 0
@@ -18092,23 +21587,43 @@ def mm_62():
         if rm53:
             rm53 -= 1
             if not rm53:
-                pend.append(53)
+                if sl53:
+                    sl53 = 0
+                    msn_53()
+                    if all_safe:
+                        return
         if rm54:
             rm54 -= 1
             if not rm54:
-                pend.append(54)
+                if sl54:
+                    sl54 = 0
+                    msn_54()
+                    if all_safe:
+                        return
         if rm55:
             rm55 -= 1
             if not rm55:
-                pend.append(55)
+                if sl55:
+                    sl55 = 0
+                    msn_55()
+                    if all_safe:
+                        return
         if rm61:
             rm61 -= 1
             if not rm61:
-                pend.append(61)
+                if sl61:
+                    sl61 = 0
+                    msn_61()
+                    if all_safe:
+                        return
         if rm63:
             rm63 -= 1
             if not rm63:
-                pend.append(63)
+                if sl63:
+                    sl63 = 0
+                    msn_63()
+                    if all_safe:
+                        return
 def mm_63():
     global st63
     global un63
@@ -18118,6 +21633,12 @@ def mm_63():
     global rm54
     global rm55
     global rm62
+    global sl54
+    global sl55
+    global sl62
+    global ms_63
+    def ms_63():
+        return
     st63 = -16
     un63 = 0
     av63 = 0
@@ -18129,656 +21650,27 @@ def mm_63():
         if rm54:
             rm54 -= 1
             if not rm54:
-                pend.append(54)
+                if sl54:
+                    sl54 = 0
+                    msn_54()
+                    if all_safe:
+                        return
         if rm55:
             rm55 -= 1
             if not rm55:
-                pend.append(55)
+                if sl55:
+                    sl55 = 0
+                    msn_55()
+                    if all_safe:
+                        return
         if rm62:
             rm62 -= 1
             if not rm62:
-                pend.append(62)
-
-def pend_0():
-    global rm0
-    global sl0
-    if not rm0:
-        if sl0:
-            sl0 = 0
-            msn_0()
-    elif not sl0:
-        rm0 = 0
-        mmn_0()
-def pend_1():
-    global rm1
-    global sl1
-    if not rm1:
-        if sl1:
-            sl1 = 0
-            msn_1()
-    elif not sl1:
-        rm1 = 0
-        mmn_1()
-def pend_2():
-    global rm2
-    global sl2
-    if not rm2:
-        if sl2:
-            sl2 = 0
-            msn_2()
-    elif not sl2:
-        rm2 = 0
-        mmn_2()
-def pend_3():
-    global rm3
-    global sl3
-    if not rm3:
-        if sl3:
-            sl3 = 0
-            msn_3()
-    elif not sl3:
-        rm3 = 0
-        mmn_3()
-def pend_4():
-    global rm4
-    global sl4
-    if not rm4:
-        if sl4:
-            sl4 = 0
-            msn_4()
-    elif not sl4:
-        rm4 = 0
-        mmn_4()
-def pend_5():
-    global rm5
-    global sl5
-    if not rm5:
-        if sl5:
-            sl5 = 0
-            msn_5()
-    elif not sl5:
-        rm5 = 0
-        mmn_5()
-def pend_6():
-    global rm6
-    global sl6
-    if not rm6:
-        if sl6:
-            sl6 = 0
-            msn_6()
-    elif not sl6:
-        rm6 = 0
-        mmn_6()
-def pend_7():
-    global rm7
-    global sl7
-    if not rm7:
-        if sl7:
-            sl7 = 0
-            msn_7()
-    elif not sl7:
-        rm7 = 0
-        mmn_7()
-def pend_8():
-    global rm8
-    global sl8
-    if not rm8:
-        if sl8:
-            sl8 = 0
-            msn_8()
-    elif not sl8:
-        rm8 = 0
-        mmn_8()
-def pend_9():
-    global rm9
-    global sl9
-    if not rm9:
-        if sl9:
-            sl9 = 0
-            msn_9()
-    elif not sl9:
-        rm9 = 0
-        mmn_9()
-def pend_10():
-    global rm10
-    global sl10
-    if not rm10:
-        if sl10:
-            sl10 = 0
-            msn_10()
-    elif not sl10:
-        rm10 = 0
-        mmn_10()
-def pend_11():
-    global rm11
-    global sl11
-    if not rm11:
-        if sl11:
-            sl11 = 0
-            msn_11()
-    elif not sl11:
-        rm11 = 0
-        mmn_11()
-def pend_12():
-    global rm12
-    global sl12
-    if not rm12:
-        if sl12:
-            sl12 = 0
-            msn_12()
-    elif not sl12:
-        rm12 = 0
-        mmn_12()
-def pend_13():
-    global rm13
-    global sl13
-    if not rm13:
-        if sl13:
-            sl13 = 0
-            msn_13()
-    elif not sl13:
-        rm13 = 0
-        mmn_13()
-def pend_14():
-    global rm14
-    global sl14
-    if not rm14:
-        if sl14:
-            sl14 = 0
-            msn_14()
-    elif not sl14:
-        rm14 = 0
-        mmn_14()
-def pend_15():
-    global rm15
-    global sl15
-    if not rm15:
-        if sl15:
-            sl15 = 0
-            msn_15()
-    elif not sl15:
-        rm15 = 0
-        mmn_15()
-def pend_16():
-    global rm16
-    global sl16
-    if not rm16:
-        if sl16:
-            sl16 = 0
-            msn_16()
-    elif not sl16:
-        rm16 = 0
-        mmn_16()
-def pend_17():
-    global rm17
-    global sl17
-    if not rm17:
-        if sl17:
-            sl17 = 0
-            msn_17()
-    elif not sl17:
-        rm17 = 0
-        mmn_17()
-def pend_18():
-    global rm18
-    global sl18
-    if not rm18:
-        if sl18:
-            sl18 = 0
-            msn_18()
-    elif not sl18:
-        rm18 = 0
-        mmn_18()
-def pend_19():
-    global rm19
-    global sl19
-    if not rm19:
-        if sl19:
-            sl19 = 0
-            msn_19()
-    elif not sl19:
-        rm19 = 0
-        mmn_19()
-def pend_20():
-    global rm20
-    global sl20
-    if not rm20:
-        if sl20:
-            sl20 = 0
-            msn_20()
-    elif not sl20:
-        rm20 = 0
-        mmn_20()
-def pend_21():
-    global rm21
-    global sl21
-    if not rm21:
-        if sl21:
-            sl21 = 0
-            msn_21()
-    elif not sl21:
-        rm21 = 0
-        mmn_21()
-def pend_22():
-    global rm22
-    global sl22
-    if not rm22:
-        if sl22:
-            sl22 = 0
-            msn_22()
-    elif not sl22:
-        rm22 = 0
-        mmn_22()
-def pend_23():
-    global rm23
-    global sl23
-    if not rm23:
-        if sl23:
-            sl23 = 0
-            msn_23()
-    elif not sl23:
-        rm23 = 0
-        mmn_23()
-def pend_24():
-    global rm24
-    global sl24
-    if not rm24:
-        if sl24:
-            sl24 = 0
-            msn_24()
-    elif not sl24:
-        rm24 = 0
-        mmn_24()
-def pend_25():
-    global rm25
-    global sl25
-    if not rm25:
-        if sl25:
-            sl25 = 0
-            msn_25()
-    elif not sl25:
-        rm25 = 0
-        mmn_25()
-def pend_26():
-    global rm26
-    global sl26
-    if not rm26:
-        if sl26:
-            sl26 = 0
-            msn_26()
-    elif not sl26:
-        rm26 = 0
-        mmn_26()
-def pend_27():
-    global rm27
-    global sl27
-    if not rm27:
-        if sl27:
-            sl27 = 0
-            msn_27()
-    elif not sl27:
-        rm27 = 0
-        mmn_27()
-def pend_28():
-    global rm28
-    global sl28
-    if not rm28:
-        if sl28:
-            sl28 = 0
-            msn_28()
-    elif not sl28:
-        rm28 = 0
-        mmn_28()
-def pend_29():
-    global rm29
-    global sl29
-    if not rm29:
-        if sl29:
-            sl29 = 0
-            msn_29()
-    elif not sl29:
-        rm29 = 0
-        mmn_29()
-def pend_30():
-    global rm30
-    global sl30
-    if not rm30:
-        if sl30:
-            sl30 = 0
-            msn_30()
-    elif not sl30:
-        rm30 = 0
-        mmn_30()
-def pend_31():
-    global rm31
-    global sl31
-    if not rm31:
-        if sl31:
-            sl31 = 0
-            msn_31()
-    elif not sl31:
-        rm31 = 0
-        mmn_31()
-def pend_32():
-    global rm32
-    global sl32
-    if not rm32:
-        if sl32:
-            sl32 = 0
-            msn_32()
-    elif not sl32:
-        rm32 = 0
-        mmn_32()
-def pend_33():
-    global rm33
-    global sl33
-    if not rm33:
-        if sl33:
-            sl33 = 0
-            msn_33()
-    elif not sl33:
-        rm33 = 0
-        mmn_33()
-def pend_34():
-    global rm34
-    global sl34
-    if not rm34:
-        if sl34:
-            sl34 = 0
-            msn_34()
-    elif not sl34:
-        rm34 = 0
-        mmn_34()
-def pend_35():
-    global rm35
-    global sl35
-    if not rm35:
-        if sl35:
-            sl35 = 0
-            msn_35()
-    elif not sl35:
-        rm35 = 0
-        mmn_35()
-def pend_36():
-    global rm36
-    global sl36
-    if not rm36:
-        if sl36:
-            sl36 = 0
-            msn_36()
-    elif not sl36:
-        rm36 = 0
-        mmn_36()
-def pend_37():
-    global rm37
-    global sl37
-    if not rm37:
-        if sl37:
-            sl37 = 0
-            msn_37()
-    elif not sl37:
-        rm37 = 0
-        mmn_37()
-def pend_38():
-    global rm38
-    global sl38
-    if not rm38:
-        if sl38:
-            sl38 = 0
-            msn_38()
-    elif not sl38:
-        rm38 = 0
-        mmn_38()
-def pend_39():
-    global rm39
-    global sl39
-    if not rm39:
-        if sl39:
-            sl39 = 0
-            msn_39()
-    elif not sl39:
-        rm39 = 0
-        mmn_39()
-def pend_40():
-    global rm40
-    global sl40
-    if not rm40:
-        if sl40:
-            sl40 = 0
-            msn_40()
-    elif not sl40:
-        rm40 = 0
-        mmn_40()
-def pend_41():
-    global rm41
-    global sl41
-    if not rm41:
-        if sl41:
-            sl41 = 0
-            msn_41()
-    elif not sl41:
-        rm41 = 0
-        mmn_41()
-def pend_42():
-    global rm42
-    global sl42
-    if not rm42:
-        if sl42:
-            sl42 = 0
-            msn_42()
-    elif not sl42:
-        rm42 = 0
-        mmn_42()
-def pend_43():
-    global rm43
-    global sl43
-    if not rm43:
-        if sl43:
-            sl43 = 0
-            msn_43()
-    elif not sl43:
-        rm43 = 0
-        mmn_43()
-def pend_44():
-    global rm44
-    global sl44
-    if not rm44:
-        if sl44:
-            sl44 = 0
-            msn_44()
-    elif not sl44:
-        rm44 = 0
-        mmn_44()
-def pend_45():
-    global rm45
-    global sl45
-    if not rm45:
-        if sl45:
-            sl45 = 0
-            msn_45()
-    elif not sl45:
-        rm45 = 0
-        mmn_45()
-def pend_46():
-    global rm46
-    global sl46
-    if not rm46:
-        if sl46:
-            sl46 = 0
-            msn_46()
-    elif not sl46:
-        rm46 = 0
-        mmn_46()
-def pend_47():
-    global rm47
-    global sl47
-    if not rm47:
-        if sl47:
-            sl47 = 0
-            msn_47()
-    elif not sl47:
-        rm47 = 0
-        mmn_47()
-def pend_48():
-    global rm48
-    global sl48
-    if not rm48:
-        if sl48:
-            sl48 = 0
-            msn_48()
-    elif not sl48:
-        rm48 = 0
-        mmn_48()
-def pend_49():
-    global rm49
-    global sl49
-    if not rm49:
-        if sl49:
-            sl49 = 0
-            msn_49()
-    elif not sl49:
-        rm49 = 0
-        mmn_49()
-def pend_50():
-    global rm50
-    global sl50
-    if not rm50:
-        if sl50:
-            sl50 = 0
-            msn_50()
-    elif not sl50:
-        rm50 = 0
-        mmn_50()
-def pend_51():
-    global rm51
-    global sl51
-    if not rm51:
-        if sl51:
-            sl51 = 0
-            msn_51()
-    elif not sl51:
-        rm51 = 0
-        mmn_51()
-def pend_52():
-    global rm52
-    global sl52
-    if not rm52:
-        if sl52:
-            sl52 = 0
-            msn_52()
-    elif not sl52:
-        rm52 = 0
-        mmn_52()
-def pend_53():
-    global rm53
-    global sl53
-    if not rm53:
-        if sl53:
-            sl53 = 0
-            msn_53()
-    elif not sl53:
-        rm53 = 0
-        mmn_53()
-def pend_54():
-    global rm54
-    global sl54
-    if not rm54:
-        if sl54:
-            sl54 = 0
-            msn_54()
-    elif not sl54:
-        rm54 = 0
-        mmn_54()
-def pend_55():
-    global rm55
-    global sl55
-    if not rm55:
-        if sl55:
-            sl55 = 0
-            msn_55()
-    elif not sl55:
-        rm55 = 0
-        mmn_55()
-def pend_56():
-    global rm56
-    global sl56
-    if not rm56:
-        if sl56:
-            sl56 = 0
-            msn_56()
-    elif not sl56:
-        rm56 = 0
-        mmn_56()
-def pend_57():
-    global rm57
-    global sl57
-    if not rm57:
-        if sl57:
-            sl57 = 0
-            msn_57()
-    elif not sl57:
-        rm57 = 0
-        mmn_57()
-def pend_58():
-    global rm58
-    global sl58
-    if not rm58:
-        if sl58:
-            sl58 = 0
-            msn_58()
-    elif not sl58:
-        rm58 = 0
-        mmn_58()
-def pend_59():
-    global rm59
-    global sl59
-    if not rm59:
-        if sl59:
-            sl59 = 0
-            msn_59()
-    elif not sl59:
-        rm59 = 0
-        mmn_59()
-def pend_60():
-    global rm60
-    global sl60
-    if not rm60:
-        if sl60:
-            sl60 = 0
-            msn_60()
-    elif not sl60:
-        rm60 = 0
-        mmn_60()
-def pend_61():
-    global rm61
-    global sl61
-    if not rm61:
-        if sl61:
-            sl61 = 0
-            msn_61()
-    elif not sl61:
-        rm61 = 0
-        mmn_61()
-def pend_62():
-    global rm62
-    global sl62
-    if not rm62:
-        if sl62:
-            sl62 = 0
-            msn_62()
-    elif not sl62:
-        rm62 = 0
-        mmn_62()
-def pend_63():
-    global rm63
-    global sl63
-    if not rm63:
-        if sl63:
-            sl63 = 0
-            msn_63()
-    elif not sl63:
-        rm63 = 0
-        mmn_63()
+                if sl62:
+                    sl62 = 0
+                    msn_62()
+                    if all_safe:
+                        return
 
 def step_0():
     global sf0
@@ -18808,17 +21700,14 @@ def step_0():
                 r = num + tot // 16
                 if not r:
                     msn_0()
-                    drain_pend()
                 elif r == u:
                     mmn_0()
-                    drain_pend()
                 else:
                     set_clue_0(r, u - r)
                     active.append(0)
         else:
             ex9 = 1
             msn_0()
-            drain_pend()
     nf = None
     bd = 9
     if sf1:
@@ -18848,7 +21737,7 @@ def step_0():
                 nf = step_56
     if sf7:
         if ex7:
-            if bd > 8:
+            if not nf:
                 move(West)
                 step_7()
                 return
@@ -18856,7 +21745,7 @@ def step_0():
                 move(West)
                 step_7()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -18932,10 +21821,8 @@ def step_1():
                 r = num + tot // 16
                 if not r:
                     msn_1()
-                    drain_pend()
                 elif r == u:
                     mmn_1()
-                    drain_pend()
                 else:
                     set_clue_1(r, u - r)
                     active.append(1)
@@ -18943,7 +21830,6 @@ def step_1():
             ex8 = 1
             ex10 = 1
             msn_1()
-            drain_pend()
     nf = None
     bd = 9
     if sf0:
@@ -18976,7 +21862,7 @@ def step_1():
             nf = step_9
     if sf57:
         if ex57:
-            if bd > 8:
+            if not nf:
                 move(South)
                 step_57()
                 return
@@ -18984,7 +21870,7 @@ def step_1():
                 move(South)
                 step_57()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -19060,10 +21946,8 @@ def step_2():
                 r = num + tot // 16
                 if not r:
                     msn_2()
-                    drain_pend()
                 elif r == u:
                     mmn_2()
-                    drain_pend()
                 else:
                     set_clue_2(r, u - r)
                     active.append(2)
@@ -19071,7 +21955,6 @@ def step_2():
             ex9 = 1
             ex11 = 1
             msn_2()
-            drain_pend()
     nf = None
     bd = 9
     if sf1:
@@ -19104,7 +21987,7 @@ def step_2():
             nf = step_10
     if sf58:
         if ex58:
-            if bd > 8:
+            if not nf:
                 move(South)
                 step_58()
                 return
@@ -19112,7 +21995,7 @@ def step_2():
                 move(South)
                 step_58()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -19188,10 +22071,8 @@ def step_3():
                 r = num + tot // 16
                 if not r:
                     msn_3()
-                    drain_pend()
                 elif r == u:
                     mmn_3()
-                    drain_pend()
                 else:
                     set_clue_3(r, u - r)
                     active.append(3)
@@ -19199,7 +22080,6 @@ def step_3():
             ex10 = 1
             ex12 = 1
             msn_3()
-            drain_pend()
     nf = None
     bd = 9
     if sf2:
@@ -19232,7 +22112,7 @@ def step_3():
             nf = step_11
     if sf59:
         if ex59:
-            if bd > 8:
+            if not nf:
                 move(South)
                 step_59()
                 return
@@ -19240,7 +22120,7 @@ def step_3():
                 move(South)
                 step_59()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -19316,10 +22196,8 @@ def step_4():
                 r = num + tot // 16
                 if not r:
                     msn_4()
-                    drain_pend()
                 elif r == u:
                     mmn_4()
-                    drain_pend()
                 else:
                     set_clue_4(r, u - r)
                     active.append(4)
@@ -19327,7 +22205,6 @@ def step_4():
             ex11 = 1
             ex13 = 1
             msn_4()
-            drain_pend()
     nf = None
     bd = 9
     if sf5:
@@ -19360,7 +22237,7 @@ def step_4():
             nf = step_12
     if sf60:
         if ex60:
-            if bd > 8:
+            if not nf:
                 move(South)
                 step_60()
                 return
@@ -19368,7 +22245,7 @@ def step_4():
                 move(South)
                 step_60()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -19444,10 +22321,8 @@ def step_5():
                 r = num + tot // 16
                 if not r:
                     msn_5()
-                    drain_pend()
                 elif r == u:
                     mmn_5()
-                    drain_pend()
                 else:
                     set_clue_5(r, u - r)
                     active.append(5)
@@ -19455,7 +22330,6 @@ def step_5():
             ex12 = 1
             ex14 = 1
             msn_5()
-            drain_pend()
     nf = None
     bd = 9
     if sf6:
@@ -19488,7 +22362,7 @@ def step_5():
             nf = step_4
     if sf61:
         if ex61:
-            if bd > 8:
+            if not nf:
                 move(South)
                 step_61()
                 return
@@ -19496,7 +22370,7 @@ def step_5():
                 move(South)
                 step_61()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -19572,10 +22446,8 @@ def step_6():
                 r = num + tot // 16
                 if not r:
                     msn_6()
-                    drain_pend()
                 elif r == u:
                     mmn_6()
-                    drain_pend()
                 else:
                     set_clue_6(r, u - r)
                     active.append(6)
@@ -19583,7 +22455,6 @@ def step_6():
             ex13 = 1
             ex15 = 1
             msn_6()
-            drain_pend()
     nf = None
     bd = 9
     if sf7:
@@ -19616,7 +22487,7 @@ def step_6():
             nf = step_5
     if sf62:
         if ex62:
-            if bd > 8:
+            if not nf:
                 move(South)
                 step_62()
                 return
@@ -19624,7 +22495,7 @@ def step_6():
                 move(South)
                 step_62()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -19697,17 +22568,14 @@ def step_7():
                 r = num + tot // 16
                 if not r:
                     msn_7()
-                    drain_pend()
                 elif r == u:
                     mmn_7()
-                    drain_pend()
                 else:
                     set_clue_7(r, u - r)
                     active.append(7)
         else:
             ex14 = 1
             msn_7()
-            drain_pend()
     nf = None
     bd = 9
     if sf15:
@@ -19737,7 +22605,7 @@ def step_7():
                 nf = step_63
     if sf0:
         if ex0:
-            if bd > 8:
+            if not nf:
                 move(East)
                 step_0()
                 return
@@ -19745,7 +22613,7 @@ def step_7():
                 move(East)
                 step_0()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -19821,10 +22689,8 @@ def step_8():
                 r = num + tot // 16
                 if not r:
                     msn_8()
-                    drain_pend()
                 elif r == u:
                     mmn_8()
-                    drain_pend()
                 else:
                     set_clue_8(r, u - r)
                     active.append(8)
@@ -19832,7 +22698,6 @@ def step_8():
             ex1 = 1
             ex17 = 1
             msn_8()
-            drain_pend()
     nf = None
     bd = 9
     if sf0:
@@ -19865,7 +22730,7 @@ def step_8():
             nf = step_16
     if sf15:
         if ex15:
-            if bd > 8:
+            if not nf:
                 move(West)
                 step_15()
                 return
@@ -19873,7 +22738,7 @@ def step_8():
                 move(West)
                 step_15()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -19953,10 +22818,8 @@ def step_9():
                 r = num + tot // 16
                 if not r:
                     msn_9()
-                    drain_pend()
                 elif r == u:
                     mmn_9()
-                    drain_pend()
                 else:
                     set_clue_9(r, u - r)
                     active.append(9)
@@ -19966,7 +22829,6 @@ def step_9():
             ex16 = 1
             ex18 = 1
             msn_9()
-            drain_pend()
     nf = None
     bd = 9
     if sf1:
@@ -19998,7 +22860,7 @@ def step_9():
             md = East
             nf = step_10
     if sf17:
-        if bd > 8:
+        if not nf:
             move(North)
             step_17()
             return
@@ -20006,7 +22868,7 @@ def step_9():
             move(North)
             step_17()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -20086,10 +22948,8 @@ def step_10():
                 r = num + tot // 16
                 if not r:
                     msn_10()
-                    drain_pend()
                 elif r == u:
                     mmn_10()
-                    drain_pend()
                 else:
                     set_clue_10(r, u - r)
                     active.append(10)
@@ -20099,7 +22959,6 @@ def step_10():
             ex17 = 1
             ex19 = 1
             msn_10()
-            drain_pend()
     nf = None
     bd = 9
     if sf2:
@@ -20131,7 +22990,7 @@ def step_10():
             md = East
             nf = step_11
     if sf18:
-        if bd > 8:
+        if not nf:
             move(North)
             step_18()
             return
@@ -20139,7 +22998,7 @@ def step_10():
             move(North)
             step_18()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -20219,10 +23078,8 @@ def step_11():
                 r = num + tot // 16
                 if not r:
                     msn_11()
-                    drain_pend()
                 elif r == u:
                     mmn_11()
-                    drain_pend()
                 else:
                     set_clue_11(r, u - r)
                     active.append(11)
@@ -20232,7 +23089,6 @@ def step_11():
             ex18 = 1
             ex20 = 1
             msn_11()
-            drain_pend()
     nf = None
     bd = 9
     if sf3:
@@ -20264,7 +23120,7 @@ def step_11():
             md = East
             nf = step_12
     if sf19:
-        if bd > 8:
+        if not nf:
             move(North)
             step_19()
             return
@@ -20272,7 +23128,7 @@ def step_11():
             move(North)
             step_19()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -20352,10 +23208,8 @@ def step_12():
                 r = num + tot // 16
                 if not r:
                     msn_12()
-                    drain_pend()
                 elif r == u:
                     mmn_12()
-                    drain_pend()
                 else:
                     set_clue_12(r, u - r)
                     active.append(12)
@@ -20365,7 +23219,6 @@ def step_12():
             ex19 = 1
             ex21 = 1
             msn_12()
-            drain_pend()
     nf = None
     bd = 9
     if sf13:
@@ -20397,7 +23250,7 @@ def step_12():
             md = West
             nf = step_11
     if sf20:
-        if bd > 8:
+        if not nf:
             move(North)
             step_20()
             return
@@ -20405,7 +23258,7 @@ def step_12():
             move(North)
             step_20()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -20485,10 +23338,8 @@ def step_13():
                 r = num + tot // 16
                 if not r:
                     msn_13()
-                    drain_pend()
                 elif r == u:
                     mmn_13()
-                    drain_pend()
                 else:
                     set_clue_13(r, u - r)
                     active.append(13)
@@ -20498,7 +23349,6 @@ def step_13():
             ex20 = 1
             ex22 = 1
             msn_13()
-            drain_pend()
     nf = None
     bd = 9
     if sf14:
@@ -20530,7 +23380,7 @@ def step_13():
             md = North
             nf = step_21
     if sf12:
-        if bd > 8:
+        if not nf:
             move(West)
             step_12()
             return
@@ -20538,7 +23388,7 @@ def step_13():
             move(West)
             step_12()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -20618,10 +23468,8 @@ def step_14():
                 r = num + tot // 16
                 if not r:
                     msn_14()
-                    drain_pend()
                 elif r == u:
                     mmn_14()
-                    drain_pend()
                 else:
                     set_clue_14(r, u - r)
                     active.append(14)
@@ -20631,7 +23479,6 @@ def step_14():
             ex21 = 1
             ex23 = 1
             msn_14()
-            drain_pend()
     nf = None
     bd = 9
     if sf15:
@@ -20663,7 +23510,7 @@ def step_14():
             md = North
             nf = step_22
     if sf13:
-        if bd > 8:
+        if not nf:
             move(West)
             step_13()
             return
@@ -20671,7 +23518,7 @@ def step_14():
             move(West)
             step_13()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -20747,10 +23594,8 @@ def step_15():
                 r = num + tot // 16
                 if not r:
                     msn_15()
-                    drain_pend()
                 elif r == u:
                     mmn_15()
-                    drain_pend()
                 else:
                     set_clue_15(r, u - r)
                     active.append(15)
@@ -20758,7 +23603,6 @@ def step_15():
             ex6 = 1
             ex22 = 1
             msn_15()
-            drain_pend()
     nf = None
     bd = 9
     if sf7:
@@ -20791,7 +23635,7 @@ def step_15():
             nf = step_14
     if sf8:
         if ex8:
-            if bd > 8:
+            if not nf:
                 move(East)
                 step_8()
                 return
@@ -20799,7 +23643,7 @@ def step_15():
                 move(East)
                 step_8()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -20875,10 +23719,8 @@ def step_16():
                 r = num + tot // 16
                 if not r:
                     msn_16()
-                    drain_pend()
                 elif r == u:
                     mmn_16()
-                    drain_pend()
                 else:
                     set_clue_16(r, u - r)
                     active.append(16)
@@ -20886,7 +23728,6 @@ def step_16():
             ex9 = 1
             ex25 = 1
             msn_16()
-            drain_pend()
     nf = None
     bd = 9
     if sf8:
@@ -20919,7 +23760,7 @@ def step_16():
             nf = step_24
     if sf23:
         if ex23:
-            if bd > 8:
+            if not nf:
                 move(West)
                 step_23()
                 return
@@ -20927,7 +23768,7 @@ def step_16():
                 move(West)
                 step_23()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -21007,10 +23848,8 @@ def step_17():
                 r = num + tot // 16
                 if not r:
                     msn_17()
-                    drain_pend()
                 elif r == u:
                     mmn_17()
-                    drain_pend()
                 else:
                     set_clue_17(r, u - r)
                     active.append(17)
@@ -21020,7 +23859,6 @@ def step_17():
             ex24 = 1
             ex26 = 1
             msn_17()
-            drain_pend()
     nf = None
     bd = 9
     if sf9:
@@ -21052,7 +23890,7 @@ def step_17():
             md = East
             nf = step_18
     if sf25:
-        if bd > 8:
+        if not nf:
             move(North)
             step_25()
             return
@@ -21060,7 +23898,7 @@ def step_17():
             move(North)
             step_25()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -21140,10 +23978,8 @@ def step_18():
                 r = num + tot // 16
                 if not r:
                     msn_18()
-                    drain_pend()
                 elif r == u:
                     mmn_18()
-                    drain_pend()
                 else:
                     set_clue_18(r, u - r)
                     active.append(18)
@@ -21153,7 +23989,6 @@ def step_18():
             ex25 = 1
             ex27 = 1
             msn_18()
-            drain_pend()
     nf = None
     bd = 9
     if sf10:
@@ -21185,7 +24020,7 @@ def step_18():
             md = East
             nf = step_19
     if sf26:
-        if bd > 8:
+        if not nf:
             move(North)
             step_26()
             return
@@ -21193,7 +24028,7 @@ def step_18():
             move(North)
             step_26()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -21273,10 +24108,8 @@ def step_19():
                 r = num + tot // 16
                 if not r:
                     msn_19()
-                    drain_pend()
                 elif r == u:
                     mmn_19()
-                    drain_pend()
                 else:
                     set_clue_19(r, u - r)
                     active.append(19)
@@ -21286,7 +24119,6 @@ def step_19():
             ex26 = 1
             ex28 = 1
             msn_19()
-            drain_pend()
     nf = None
     bd = 9
     if sf11:
@@ -21318,7 +24150,7 @@ def step_19():
             md = East
             nf = step_20
     if sf27:
-        if bd > 8:
+        if not nf:
             move(North)
             step_27()
             return
@@ -21326,7 +24158,7 @@ def step_19():
             move(North)
             step_27()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -21406,10 +24238,8 @@ def step_20():
                 r = num + tot // 16
                 if not r:
                     msn_20()
-                    drain_pend()
                 elif r == u:
                     mmn_20()
-                    drain_pend()
                 else:
                     set_clue_20(r, u - r)
                     active.append(20)
@@ -21419,7 +24249,6 @@ def step_20():
             ex27 = 1
             ex29 = 1
             msn_20()
-            drain_pend()
     nf = None
     bd = 9
     if sf21:
@@ -21451,7 +24280,7 @@ def step_20():
             md = West
             nf = step_19
     if sf28:
-        if bd > 8:
+        if not nf:
             move(North)
             step_28()
             return
@@ -21459,7 +24288,7 @@ def step_20():
             move(North)
             step_28()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -21539,10 +24368,8 @@ def step_21():
                 r = num + tot // 16
                 if not r:
                     msn_21()
-                    drain_pend()
                 elif r == u:
                     mmn_21()
-                    drain_pend()
                 else:
                     set_clue_21(r, u - r)
                     active.append(21)
@@ -21552,7 +24379,6 @@ def step_21():
             ex28 = 1
             ex30 = 1
             msn_21()
-            drain_pend()
     nf = None
     bd = 9
     if sf22:
@@ -21584,7 +24410,7 @@ def step_21():
             md = North
             nf = step_29
     if sf20:
-        if bd > 8:
+        if not nf:
             move(West)
             step_20()
             return
@@ -21592,7 +24418,7 @@ def step_21():
             move(West)
             step_20()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -21672,10 +24498,8 @@ def step_22():
                 r = num + tot // 16
                 if not r:
                     msn_22()
-                    drain_pend()
                 elif r == u:
                     mmn_22()
-                    drain_pend()
                 else:
                     set_clue_22(r, u - r)
                     active.append(22)
@@ -21685,7 +24509,6 @@ def step_22():
             ex29 = 1
             ex31 = 1
             msn_22()
-            drain_pend()
     nf = None
     bd = 9
     if sf23:
@@ -21717,7 +24540,7 @@ def step_22():
             md = North
             nf = step_30
     if sf21:
-        if bd > 8:
+        if not nf:
             move(West)
             step_21()
             return
@@ -21725,7 +24548,7 @@ def step_22():
             move(West)
             step_21()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -21801,10 +24624,8 @@ def step_23():
                 r = num + tot // 16
                 if not r:
                     msn_23()
-                    drain_pend()
                 elif r == u:
                     mmn_23()
-                    drain_pend()
                 else:
                     set_clue_23(r, u - r)
                     active.append(23)
@@ -21812,7 +24633,6 @@ def step_23():
             ex14 = 1
             ex30 = 1
             msn_23()
-            drain_pend()
     nf = None
     bd = 9
     if sf15:
@@ -21845,7 +24665,7 @@ def step_23():
             nf = step_22
     if sf16:
         if ex16:
-            if bd > 8:
+            if not nf:
                 move(East)
                 step_16()
                 return
@@ -21853,7 +24673,7 @@ def step_23():
                 move(East)
                 step_16()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -21929,10 +24749,8 @@ def step_24():
                 r = num + tot // 16
                 if not r:
                     msn_24()
-                    drain_pend()
                 elif r == u:
                     mmn_24()
-                    drain_pend()
                 else:
                     set_clue_24(r, u - r)
                     active.append(24)
@@ -21940,7 +24758,6 @@ def step_24():
             ex17 = 1
             ex33 = 1
             msn_24()
-            drain_pend()
     nf = None
     bd = 9
     if sf16:
@@ -21973,7 +24790,7 @@ def step_24():
             nf = step_25
     if sf31:
         if ex31:
-            if bd > 8:
+            if not nf:
                 move(West)
                 step_31()
                 return
@@ -21981,7 +24798,7 @@ def step_24():
                 move(West)
                 step_31()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -22061,10 +24878,8 @@ def step_25():
                 r = num + tot // 16
                 if not r:
                     msn_25()
-                    drain_pend()
                 elif r == u:
                     mmn_25()
-                    drain_pend()
                 else:
                     set_clue_25(r, u - r)
                     active.append(25)
@@ -22074,7 +24889,6 @@ def step_25():
             ex32 = 1
             ex34 = 1
             msn_25()
-            drain_pend()
     nf = None
     bd = 9
     if sf17:
@@ -22106,7 +24920,7 @@ def step_25():
             md = North
             nf = step_33
     if sf26:
-        if bd > 8:
+        if not nf:
             move(East)
             step_26()
             return
@@ -22114,7 +24928,7 @@ def step_25():
             move(East)
             step_26()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -22194,10 +25008,8 @@ def step_26():
                 r = num + tot // 16
                 if not r:
                     msn_26()
-                    drain_pend()
                 elif r == u:
                     mmn_26()
-                    drain_pend()
                 else:
                     set_clue_26(r, u - r)
                     active.append(26)
@@ -22207,7 +25019,6 @@ def step_26():
             ex33 = 1
             ex35 = 1
             msn_26()
-            drain_pend()
     nf = None
     bd = 9
     if sf18:
@@ -22239,7 +25050,7 @@ def step_26():
             md = North
             nf = step_34
     if sf27:
-        if bd > 8:
+        if not nf:
             move(East)
             step_27()
             return
@@ -22247,7 +25058,7 @@ def step_26():
             move(East)
             step_27()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -22327,10 +25138,8 @@ def step_27():
                 r = num + tot // 16
                 if not r:
                     msn_27()
-                    drain_pend()
                 elif r == u:
                     mmn_27()
-                    drain_pend()
                 else:
                     set_clue_27(r, u - r)
                     active.append(27)
@@ -22340,7 +25149,6 @@ def step_27():
             ex34 = 1
             ex36 = 1
             msn_27()
-            drain_pend()
     nf = None
     bd = 9
     if sf19:
@@ -22372,7 +25180,7 @@ def step_27():
             md = North
             nf = step_35
     if sf28:
-        if bd > 8:
+        if not nf:
             move(East)
             step_28()
             return
@@ -22380,7 +25188,7 @@ def step_27():
             move(East)
             step_28()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -22460,10 +25268,8 @@ def step_28():
                 r = num + tot // 16
                 if not r:
                     msn_28()
-                    drain_pend()
                 elif r == u:
                     mmn_28()
-                    drain_pend()
                 else:
                     set_clue_28(r, u - r)
                     active.append(28)
@@ -22473,7 +25279,6 @@ def step_28():
             ex35 = 1
             ex37 = 1
             msn_28()
-            drain_pend()
     nf = None
     bd = 9
     if sf29:
@@ -22505,7 +25310,7 @@ def step_28():
             md = North
             nf = step_36
     if sf27:
-        if bd > 8:
+        if not nf:
             move(West)
             step_27()
             return
@@ -22513,7 +25318,7 @@ def step_28():
             move(West)
             step_27()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -22593,10 +25398,8 @@ def step_29():
                 r = num + tot // 16
                 if not r:
                     msn_29()
-                    drain_pend()
                 elif r == u:
                     mmn_29()
-                    drain_pend()
                 else:
                     set_clue_29(r, u - r)
                     active.append(29)
@@ -22606,7 +25409,6 @@ def step_29():
             ex36 = 1
             ex38 = 1
             msn_29()
-            drain_pend()
     nf = None
     bd = 9
     if sf30:
@@ -22638,7 +25440,7 @@ def step_29():
             md = North
             nf = step_37
     if sf28:
-        if bd > 8:
+        if not nf:
             move(West)
             step_28()
             return
@@ -22646,7 +25448,7 @@ def step_29():
             move(West)
             step_28()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -22726,10 +25528,8 @@ def step_30():
                 r = num + tot // 16
                 if not r:
                     msn_30()
-                    drain_pend()
                 elif r == u:
                     mmn_30()
-                    drain_pend()
                 else:
                     set_clue_30(r, u - r)
                     active.append(30)
@@ -22739,7 +25539,6 @@ def step_30():
             ex37 = 1
             ex39 = 1
             msn_30()
-            drain_pend()
     nf = None
     bd = 9
     if sf31:
@@ -22771,7 +25570,7 @@ def step_30():
             md = North
             nf = step_38
     if sf29:
-        if bd > 8:
+        if not nf:
             move(West)
             step_29()
             return
@@ -22779,7 +25578,7 @@ def step_30():
             move(West)
             step_29()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -22855,10 +25654,8 @@ def step_31():
                 r = num + tot // 16
                 if not r:
                     msn_31()
-                    drain_pend()
                 elif r == u:
                     mmn_31()
-                    drain_pend()
                 else:
                     set_clue_31(r, u - r)
                     active.append(31)
@@ -22866,7 +25663,6 @@ def step_31():
             ex22 = 1
             ex38 = 1
             msn_31()
-            drain_pend()
     nf = None
     bd = 9
     if sf23:
@@ -22899,7 +25695,7 @@ def step_31():
             nf = step_30
     if sf24:
         if ex24:
-            if bd > 8:
+            if not nf:
                 move(East)
                 step_24()
                 return
@@ -22907,7 +25703,7 @@ def step_31():
                 move(East)
                 step_24()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -22983,10 +25779,8 @@ def step_32():
                 r = num + tot // 16
                 if not r:
                     msn_32()
-                    drain_pend()
                 elif r == u:
                     mmn_32()
-                    drain_pend()
                 else:
                     set_clue_32(r, u - r)
                     active.append(32)
@@ -22994,7 +25788,6 @@ def step_32():
             ex25 = 1
             ex41 = 1
             msn_32()
-            drain_pend()
     nf = None
     bd = 9
     if sf40:
@@ -23027,7 +25820,7 @@ def step_32():
             nf = step_33
     if sf39:
         if ex39:
-            if bd > 8:
+            if not nf:
                 move(West)
                 step_39()
                 return
@@ -23035,7 +25828,7 @@ def step_32():
                 move(West)
                 step_39()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -23115,10 +25908,8 @@ def step_33():
                 r = num + tot // 16
                 if not r:
                     msn_33()
-                    drain_pend()
                 elif r == u:
                     mmn_33()
-                    drain_pend()
                 else:
                     set_clue_33(r, u - r)
                     active.append(33)
@@ -23128,7 +25919,6 @@ def step_33():
             ex40 = 1
             ex42 = 1
             msn_33()
-            drain_pend()
     nf = None
     bd = 9
     if sf32:
@@ -23160,7 +25950,7 @@ def step_33():
             md = South
             nf = step_25
     if sf34:
-        if bd > 8:
+        if not nf:
             move(East)
             step_34()
             return
@@ -23168,7 +25958,7 @@ def step_33():
             move(East)
             step_34()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -23248,10 +26038,8 @@ def step_34():
                 r = num + tot // 16
                 if not r:
                     msn_34()
-                    drain_pend()
                 elif r == u:
                     mmn_34()
-                    drain_pend()
                 else:
                     set_clue_34(r, u - r)
                     active.append(34)
@@ -23261,7 +26049,6 @@ def step_34():
             ex41 = 1
             ex43 = 1
             msn_34()
-            drain_pend()
     nf = None
     bd = 9
     if sf33:
@@ -23293,7 +26080,7 @@ def step_34():
             md = South
             nf = step_26
     if sf35:
-        if bd > 8:
+        if not nf:
             move(East)
             step_35()
             return
@@ -23301,7 +26088,7 @@ def step_34():
             move(East)
             step_35()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -23381,10 +26168,8 @@ def step_35():
                 r = num + tot // 16
                 if not r:
                     msn_35()
-                    drain_pend()
                 elif r == u:
                     mmn_35()
-                    drain_pend()
                 else:
                     set_clue_35(r, u - r)
                     active.append(35)
@@ -23394,7 +26179,6 @@ def step_35():
             ex42 = 1
             ex44 = 1
             msn_35()
-            drain_pend()
     nf = None
     bd = 9
     if sf34:
@@ -23426,7 +26210,7 @@ def step_35():
             md = East
             nf = step_36
     if sf27:
-        if bd > 8:
+        if not nf:
             move(South)
             step_27()
             return
@@ -23434,7 +26218,7 @@ def step_35():
             move(South)
             step_27()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -23514,10 +26298,8 @@ def step_36():
                 r = num + tot // 16
                 if not r:
                     msn_36()
-                    drain_pend()
                 elif r == u:
                     mmn_36()
-                    drain_pend()
                 else:
                     set_clue_36(r, u - r)
                     active.append(36)
@@ -23527,7 +26309,6 @@ def step_36():
             ex43 = 1
             ex45 = 1
             msn_36()
-            drain_pend()
     nf = None
     bd = 9
     if sf44:
@@ -23559,7 +26340,7 @@ def step_36():
             md = West
             nf = step_35
     if sf28:
-        if bd > 8:
+        if not nf:
             move(South)
             step_28()
             return
@@ -23567,7 +26348,7 @@ def step_36():
             move(South)
             step_28()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -23647,10 +26428,8 @@ def step_37():
                 r = num + tot // 16
                 if not r:
                     msn_37()
-                    drain_pend()
                 elif r == u:
                     mmn_37()
-                    drain_pend()
                 else:
                     set_clue_37(r, u - r)
                     active.append(37)
@@ -23660,7 +26439,6 @@ def step_37():
             ex44 = 1
             ex46 = 1
             msn_37()
-            drain_pend()
     nf = None
     bd = 9
     if sf45:
@@ -23692,7 +26470,7 @@ def step_37():
             md = South
             nf = step_29
     if sf36:
-        if bd > 8:
+        if not nf:
             move(West)
             step_36()
             return
@@ -23700,7 +26478,7 @@ def step_37():
             move(West)
             step_36()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -23780,10 +26558,8 @@ def step_38():
                 r = num + tot // 16
                 if not r:
                     msn_38()
-                    drain_pend()
                 elif r == u:
                     mmn_38()
-                    drain_pend()
                 else:
                     set_clue_38(r, u - r)
                     active.append(38)
@@ -23793,7 +26569,6 @@ def step_38():
             ex45 = 1
             ex47 = 1
             msn_38()
-            drain_pend()
     nf = None
     bd = 9
     if sf46:
@@ -23825,7 +26600,7 @@ def step_38():
             md = South
             nf = step_30
     if sf37:
-        if bd > 8:
+        if not nf:
             move(West)
             step_37()
             return
@@ -23833,7 +26608,7 @@ def step_38():
             move(West)
             step_37()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -23909,10 +26684,8 @@ def step_39():
                 r = num + tot // 16
                 if not r:
                     msn_39()
-                    drain_pend()
                 elif r == u:
                     mmn_39()
-                    drain_pend()
                 else:
                     set_clue_39(r, u - r)
                     active.append(39)
@@ -23920,7 +26693,6 @@ def step_39():
             ex30 = 1
             ex46 = 1
             msn_39()
-            drain_pend()
     nf = None
     bd = 9
     if sf47:
@@ -23953,7 +26725,7 @@ def step_39():
             nf = step_38
     if sf32:
         if ex32:
-            if bd > 8:
+            if not nf:
                 move(East)
                 step_32()
                 return
@@ -23961,7 +26733,7 @@ def step_39():
                 move(East)
                 step_32()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -24037,10 +26809,8 @@ def step_40():
                 r = num + tot // 16
                 if not r:
                     msn_40()
-                    drain_pend()
                 elif r == u:
                     mmn_40()
-                    drain_pend()
                 else:
                     set_clue_40(r, u - r)
                     active.append(40)
@@ -24048,7 +26818,6 @@ def step_40():
             ex33 = 1
             ex49 = 1
             msn_40()
-            drain_pend()
     nf = None
     bd = 9
     if sf48:
@@ -24081,7 +26850,7 @@ def step_40():
             nf = step_41
     if sf47:
         if ex47:
-            if bd > 8:
+            if not nf:
                 move(West)
                 step_47()
                 return
@@ -24089,7 +26858,7 @@ def step_40():
                 move(West)
                 step_47()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -24169,10 +26938,8 @@ def step_41():
                 r = num + tot // 16
                 if not r:
                     msn_41()
-                    drain_pend()
                 elif r == u:
                     mmn_41()
-                    drain_pend()
                 else:
                     set_clue_41(r, u - r)
                     active.append(41)
@@ -24182,7 +26949,6 @@ def step_41():
             ex48 = 1
             ex50 = 1
             msn_41()
-            drain_pend()
     nf = None
     bd = 9
     if sf40:
@@ -24214,7 +26980,7 @@ def step_41():
             md = South
             nf = step_33
     if sf42:
-        if bd > 8:
+        if not nf:
             move(East)
             step_42()
             return
@@ -24222,7 +26988,7 @@ def step_41():
             move(East)
             step_42()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -24302,10 +27068,8 @@ def step_42():
                 r = num + tot // 16
                 if not r:
                     msn_42()
-                    drain_pend()
                 elif r == u:
                     mmn_42()
-                    drain_pend()
                 else:
                     set_clue_42(r, u - r)
                     active.append(42)
@@ -24315,7 +27079,6 @@ def step_42():
             ex49 = 1
             ex51 = 1
             msn_42()
-            drain_pend()
     nf = None
     bd = 9
     if sf41:
@@ -24347,7 +27110,7 @@ def step_42():
             md = South
             nf = step_34
     if sf43:
-        if bd > 8:
+        if not nf:
             move(East)
             step_43()
             return
@@ -24355,7 +27118,7 @@ def step_42():
             move(East)
             step_43()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -24435,10 +27198,8 @@ def step_43():
                 r = num + tot // 16
                 if not r:
                     msn_43()
-                    drain_pend()
                 elif r == u:
                     mmn_43()
-                    drain_pend()
                 else:
                     set_clue_43(r, u - r)
                     active.append(43)
@@ -24448,7 +27209,6 @@ def step_43():
             ex50 = 1
             ex52 = 1
             msn_43()
-            drain_pend()
     nf = None
     bd = 9
     if sf42:
@@ -24480,7 +27240,7 @@ def step_43():
             md = East
             nf = step_44
     if sf35:
-        if bd > 8:
+        if not nf:
             move(South)
             step_35()
             return
@@ -24488,7 +27248,7 @@ def step_43():
             move(South)
             step_35()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -24568,10 +27328,8 @@ def step_44():
                 r = num + tot // 16
                 if not r:
                     msn_44()
-                    drain_pend()
                 elif r == u:
                     mmn_44()
-                    drain_pend()
                 else:
                     set_clue_44(r, u - r)
                     active.append(44)
@@ -24581,7 +27339,6 @@ def step_44():
             ex51 = 1
             ex53 = 1
             msn_44()
-            drain_pend()
     nf = None
     bd = 9
     if sf52:
@@ -24613,7 +27370,7 @@ def step_44():
             md = West
             nf = step_43
     if sf36:
-        if bd > 8:
+        if not nf:
             move(South)
             step_36()
             return
@@ -24621,7 +27378,7 @@ def step_44():
             move(South)
             step_36()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -24701,10 +27458,8 @@ def step_45():
                 r = num + tot // 16
                 if not r:
                     msn_45()
-                    drain_pend()
                 elif r == u:
                     mmn_45()
-                    drain_pend()
                 else:
                     set_clue_45(r, u - r)
                     active.append(45)
@@ -24714,7 +27469,6 @@ def step_45():
             ex52 = 1
             ex54 = 1
             msn_45()
-            drain_pend()
     nf = None
     bd = 9
     if sf53:
@@ -24746,7 +27500,7 @@ def step_45():
             md = West
             nf = step_44
     if sf37:
-        if bd > 8:
+        if not nf:
             move(South)
             step_37()
             return
@@ -24754,7 +27508,7 @@ def step_45():
             move(South)
             step_37()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -24834,10 +27588,8 @@ def step_46():
                 r = num + tot // 16
                 if not r:
                     msn_46()
-                    drain_pend()
                 elif r == u:
                     mmn_46()
-                    drain_pend()
                 else:
                     set_clue_46(r, u - r)
                     active.append(46)
@@ -24847,7 +27599,6 @@ def step_46():
             ex53 = 1
             ex55 = 1
             msn_46()
-            drain_pend()
     nf = None
     bd = 9
     if sf54:
@@ -24879,7 +27630,7 @@ def step_46():
             md = West
             nf = step_45
     if sf38:
-        if bd > 8:
+        if not nf:
             move(South)
             step_38()
             return
@@ -24887,7 +27638,7 @@ def step_46():
             move(South)
             step_38()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -24963,10 +27714,8 @@ def step_47():
                 r = num + tot // 16
                 if not r:
                     msn_47()
-                    drain_pend()
                 elif r == u:
                     mmn_47()
-                    drain_pend()
                 else:
                     set_clue_47(r, u - r)
                     active.append(47)
@@ -24974,7 +27723,6 @@ def step_47():
             ex38 = 1
             ex54 = 1
             msn_47()
-            drain_pend()
     nf = None
     bd = 9
     if sf55:
@@ -25007,7 +27755,7 @@ def step_47():
             nf = step_39
     if sf40:
         if ex40:
-            if bd > 8:
+            if not nf:
                 move(East)
                 step_40()
                 return
@@ -25015,7 +27763,7 @@ def step_47():
                 move(East)
                 step_40()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -25091,10 +27839,8 @@ def step_48():
                 r = num + tot // 16
                 if not r:
                     msn_48()
-                    drain_pend()
                 elif r == u:
                     mmn_48()
-                    drain_pend()
                 else:
                     set_clue_48(r, u - r)
                     active.append(48)
@@ -25102,7 +27848,6 @@ def step_48():
             ex41 = 1
             ex57 = 1
             msn_48()
-            drain_pend()
     nf = None
     bd = 9
     if sf56:
@@ -25135,7 +27880,7 @@ def step_48():
             nf = step_49
     if sf55:
         if ex55:
-            if bd > 8:
+            if not nf:
                 move(West)
                 step_55()
                 return
@@ -25143,7 +27888,7 @@ def step_48():
                 move(West)
                 step_55()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -25223,10 +27968,8 @@ def step_49():
                 r = num + tot // 16
                 if not r:
                     msn_49()
-                    drain_pend()
                 elif r == u:
                     mmn_49()
-                    drain_pend()
                 else:
                     set_clue_49(r, u - r)
                     active.append(49)
@@ -25236,7 +27979,6 @@ def step_49():
             ex56 = 1
             ex58 = 1
             msn_49()
-            drain_pend()
     nf = None
     bd = 9
     if sf48:
@@ -25268,7 +28010,7 @@ def step_49():
             md = South
             nf = step_41
     if sf50:
-        if bd > 8:
+        if not nf:
             move(East)
             step_50()
             return
@@ -25276,7 +28018,7 @@ def step_49():
             move(East)
             step_50()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -25356,10 +28098,8 @@ def step_50():
                 r = num + tot // 16
                 if not r:
                     msn_50()
-                    drain_pend()
                 elif r == u:
                     mmn_50()
-                    drain_pend()
                 else:
                     set_clue_50(r, u - r)
                     active.append(50)
@@ -25369,7 +28109,6 @@ def step_50():
             ex57 = 1
             ex59 = 1
             msn_50()
-            drain_pend()
     nf = None
     bd = 9
     if sf49:
@@ -25401,7 +28140,7 @@ def step_50():
             md = South
             nf = step_42
     if sf51:
-        if bd > 8:
+        if not nf:
             move(East)
             step_51()
             return
@@ -25409,7 +28148,7 @@ def step_50():
             move(East)
             step_51()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -25489,10 +28228,8 @@ def step_51():
                 r = num + tot // 16
                 if not r:
                     msn_51()
-                    drain_pend()
                 elif r == u:
                     mmn_51()
-                    drain_pend()
                 else:
                     set_clue_51(r, u - r)
                     active.append(51)
@@ -25502,7 +28239,6 @@ def step_51():
             ex58 = 1
             ex60 = 1
             msn_51()
-            drain_pend()
     nf = None
     bd = 9
     if sf50:
@@ -25534,7 +28270,7 @@ def step_51():
             md = East
             nf = step_52
     if sf43:
-        if bd > 8:
+        if not nf:
             move(South)
             step_43()
             return
@@ -25542,7 +28278,7 @@ def step_51():
             move(South)
             step_43()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -25622,10 +28358,8 @@ def step_52():
                 r = num + tot // 16
                 if not r:
                     msn_52()
-                    drain_pend()
                 elif r == u:
                     mmn_52()
-                    drain_pend()
                 else:
                     set_clue_52(r, u - r)
                     active.append(52)
@@ -25635,7 +28369,6 @@ def step_52():
             ex59 = 1
             ex61 = 1
             msn_52()
-            drain_pend()
     nf = None
     bd = 9
     if sf60:
@@ -25667,7 +28400,7 @@ def step_52():
             md = West
             nf = step_51
     if sf44:
-        if bd > 8:
+        if not nf:
             move(South)
             step_44()
             return
@@ -25675,7 +28408,7 @@ def step_52():
             move(South)
             step_44()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -25755,10 +28488,8 @@ def step_53():
                 r = num + tot // 16
                 if not r:
                     msn_53()
-                    drain_pend()
                 elif r == u:
                     mmn_53()
-                    drain_pend()
                 else:
                     set_clue_53(r, u - r)
                     active.append(53)
@@ -25768,7 +28499,6 @@ def step_53():
             ex60 = 1
             ex62 = 1
             msn_53()
-            drain_pend()
     nf = None
     bd = 9
     if sf61:
@@ -25800,7 +28530,7 @@ def step_53():
             md = West
             nf = step_52
     if sf45:
-        if bd > 8:
+        if not nf:
             move(South)
             step_45()
             return
@@ -25808,7 +28538,7 @@ def step_53():
             move(South)
             step_45()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -25888,10 +28618,8 @@ def step_54():
                 r = num + tot // 16
                 if not r:
                     msn_54()
-                    drain_pend()
                 elif r == u:
                     mmn_54()
-                    drain_pend()
                 else:
                     set_clue_54(r, u - r)
                     active.append(54)
@@ -25901,7 +28629,6 @@ def step_54():
             ex61 = 1
             ex63 = 1
             msn_54()
-            drain_pend()
     nf = None
     bd = 9
     if sf62:
@@ -25933,7 +28660,7 @@ def step_54():
             md = West
             nf = step_53
     if sf46:
-        if bd > 8:
+        if not nf:
             move(South)
             step_46()
             return
@@ -25941,7 +28668,7 @@ def step_54():
             move(South)
             step_46()
             return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -26017,10 +28744,8 @@ def step_55():
                 r = num + tot // 16
                 if not r:
                     msn_55()
-                    drain_pend()
                 elif r == u:
                     mmn_55()
-                    drain_pend()
                 else:
                     set_clue_55(r, u - r)
                     active.append(55)
@@ -26028,7 +28753,6 @@ def step_55():
             ex46 = 1
             ex62 = 1
             msn_55()
-            drain_pend()
     nf = None
     bd = 9
     if sf63:
@@ -26061,7 +28785,7 @@ def step_55():
             nf = step_47
     if sf48:
         if ex48:
-            if bd > 8:
+            if not nf:
                 move(East)
                 step_48()
                 return
@@ -26069,7 +28793,7 @@ def step_55():
                 move(East)
                 step_48()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -26142,17 +28866,14 @@ def step_56():
                 r = num + tot // 16
                 if not r:
                     msn_56()
-                    drain_pend()
                 elif r == u:
                     mmn_56()
-                    drain_pend()
                 else:
                     set_clue_56(r, u - r)
                     active.append(56)
         else:
             ex49 = 1
             msn_56()
-            drain_pend()
     nf = None
     bd = 9
     if sf48:
@@ -26182,7 +28903,7 @@ def step_56():
                 nf = step_63
     if sf0:
         if ex0:
-            if bd > 8:
+            if not nf:
                 move(North)
                 step_0()
                 return
@@ -26190,7 +28911,7 @@ def step_56():
                 move(North)
                 step_0()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -26266,10 +28987,8 @@ def step_57():
                 r = num + tot // 16
                 if not r:
                     msn_57()
-                    drain_pend()
                 elif r == u:
                     mmn_57()
-                    drain_pend()
                 else:
                     set_clue_57(r, u - r)
                     active.append(57)
@@ -26277,7 +28996,6 @@ def step_57():
             ex48 = 1
             ex50 = 1
             msn_57()
-            drain_pend()
     nf = None
     bd = 9
     if sf56:
@@ -26310,7 +29028,7 @@ def step_57():
             nf = step_58
     if sf1:
         if ex1:
-            if bd > 8:
+            if not nf:
                 move(North)
                 step_1()
                 return
@@ -26318,7 +29036,7 @@ def step_57():
                 move(North)
                 step_1()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -26394,10 +29112,8 @@ def step_58():
                 r = num + tot // 16
                 if not r:
                     msn_58()
-                    drain_pend()
                 elif r == u:
                     mmn_58()
-                    drain_pend()
                 else:
                     set_clue_58(r, u - r)
                     active.append(58)
@@ -26405,7 +29121,6 @@ def step_58():
             ex49 = 1
             ex51 = 1
             msn_58()
-            drain_pend()
     nf = None
     bd = 9
     if sf57:
@@ -26438,7 +29153,7 @@ def step_58():
             nf = step_59
     if sf2:
         if ex2:
-            if bd > 8:
+            if not nf:
                 move(North)
                 step_2()
                 return
@@ -26446,7 +29161,7 @@ def step_58():
                 move(North)
                 step_2()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -26522,10 +29237,8 @@ def step_59():
                 r = num + tot // 16
                 if not r:
                     msn_59()
-                    drain_pend()
                 elif r == u:
                     mmn_59()
-                    drain_pend()
                 else:
                     set_clue_59(r, u - r)
                     active.append(59)
@@ -26533,7 +29246,6 @@ def step_59():
             ex50 = 1
             ex52 = 1
             msn_59()
-            drain_pend()
     nf = None
     bd = 9
     if sf58:
@@ -26566,7 +29278,7 @@ def step_59():
             nf = step_51
     if sf3:
         if ex3:
-            if bd > 8:
+            if not nf:
                 move(North)
                 step_3()
                 return
@@ -26574,7 +29286,7 @@ def step_59():
                 move(North)
                 step_3()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -26650,10 +29362,8 @@ def step_60():
                 r = num + tot // 16
                 if not r:
                     msn_60()
-                    drain_pend()
                 elif r == u:
                     mmn_60()
-                    drain_pend()
                 else:
                     set_clue_60(r, u - r)
                     active.append(60)
@@ -26661,7 +29371,6 @@ def step_60():
             ex51 = 1
             ex53 = 1
             msn_60()
-            drain_pend()
     nf = None
     bd = 9
     if sf61:
@@ -26694,7 +29403,7 @@ def step_60():
             nf = step_52
     if sf4:
         if ex4:
-            if bd > 8:
+            if not nf:
                 move(North)
                 step_4()
                 return
@@ -26702,7 +29411,7 @@ def step_60():
                 move(North)
                 step_4()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -26778,10 +29487,8 @@ def step_61():
                 r = num + tot // 16
                 if not r:
                     msn_61()
-                    drain_pend()
                 elif r == u:
                     mmn_61()
-                    drain_pend()
                 else:
                     set_clue_61(r, u - r)
                     active.append(61)
@@ -26789,7 +29496,6 @@ def step_61():
             ex52 = 1
             ex54 = 1
             msn_61()
-            drain_pend()
     nf = None
     bd = 9
     if sf62:
@@ -26822,7 +29528,7 @@ def step_61():
             nf = step_53
     if sf5:
         if ex5:
-            if bd > 8:
+            if not nf:
                 move(North)
                 step_5()
                 return
@@ -26830,7 +29536,7 @@ def step_61():
                 move(North)
                 step_5()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -26906,10 +29612,8 @@ def step_62():
                 r = num + tot // 16
                 if not r:
                     msn_62()
-                    drain_pend()
                 elif r == u:
                     mmn_62()
-                    drain_pend()
                 else:
                     set_clue_62(r, u - r)
                     active.append(62)
@@ -26917,7 +29621,6 @@ def step_62():
             ex53 = 1
             ex55 = 1
             msn_62()
-            drain_pend()
     nf = None
     bd = 9
     if sf63:
@@ -26950,7 +29653,7 @@ def step_62():
             nf = step_54
     if sf6:
         if ex6:
-            if bd > 8:
+            if not nf:
                 move(North)
                 step_6()
                 return
@@ -26958,7 +29661,7 @@ def step_62():
                 move(North)
                 step_6()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -27031,17 +29734,14 @@ def step_63():
                 r = num + tot // 16
                 if not r:
                     msn_63()
-                    drain_pend()
                 elif r == u:
                     mmn_63()
-                    drain_pend()
                 else:
                     set_clue_63(r, u - r)
                     active.append(63)
         else:
             ex54 = 1
             msn_63()
-            drain_pend()
     nf = None
     bd = 9
     if sf62:
@@ -27071,7 +29771,7 @@ def step_63():
                 nf = step_56
     if sf7:
         if ex7:
-            if bd > 8:
+            if not nf:
                 move(North)
                 step_7()
                 return
@@ -27079,7 +29779,7 @@ def step_63():
                 move(North)
                 step_7()
                 return
-    if bd < 9:
+    if nf:
         move(md)
         nf()
         return
@@ -27168,12 +29868,13 @@ def solve_few_mines(unks, act_rm, u_lists, mines, cur, cx_tab, cy_tab, d8, ex_a,
 
     facts = []
     if not total:
-        return unks[0], facts
+        return unks[0], facts, 0.5
     dx = d8[cx_tab[cur]]
     dy = d8[cy_tab[cur]]
     best = -1
     best_p_lo = 1.999
     best_p_hi = 2.001
+    best_rp = 1.0
     nearest = 20
     for c in unks:
         hit = hits[c]
@@ -27183,7 +29884,8 @@ def solve_few_mines(unks, act_rm, u_lists, mines, cur, cx_tab, cy_tab, d8, ex_a,
             facts.append((c, -1))
         else:
             e_c = ex_a[c]
-            p = hit / total
+            rp = hit / total
+            p = rp
             if not e_c:
                 p += unex_p
             if p <= best_p_hi:
@@ -27193,12 +29895,13 @@ def solve_few_mines(unks, act_rm, u_lists, mines, cur, cx_tab, cy_tab, d8, ex_a,
                 if p < best_p_lo or distance < nearest:
                     best_p_lo = p - 0.001
                     best_p_hi = p + 0.001
+                    best_rp = rp
                     nearest = distance
                     best = c
-    return best, facts
+    return best, facts, best_rp
 
 
-def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur, cx_tab, cy_tab, d8, ex_a, unex_p):
+def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur, cx_tab, cy_tab, d8, ex_a, unex_p, max_b):
     n_vars = len(f_vars)
     deg = {}
     for v in f_vars:
@@ -27243,7 +29946,7 @@ def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur
         min_fm = 0
     sol_count = [0]
     out_m_sum = [0]
-    budget = [48]
+    budget = [max_b]
 
     def dfs(i, m_used):
         if budget[0] <= 0:
@@ -27301,18 +30004,20 @@ def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur
                         if mark[c] != tf:
                             facts.append((c, -1))
             if facts:
-                return -1, facts
+                return -1, facts, 0.0
             if not outside:
                 dxrow = d8[cx_tab[cur]]
                 dyrow = d8[cy_tab[cur]]
                 best_cell = -1
                 best_p_lo = 1.999
                 best_p_hi = 2.001
+                best_rp = 1.0
                 best_d = 999
                 for j in range(n_vars):
                     c = ord_vars[j]
                     e_c = ex_a[c]
-                    p = hits[j] / sc
+                    rp = hits[j] / sc
+                    p = rp
                     if not e_c:
                         p += unex_p
                     if p <= best_p_hi:
@@ -27322,10 +30027,11 @@ def endgame_csp(f_vars, outside, unks, mark, tf, act_rm, u_lists, rem_mines, cur
                         if p < best_p_lo or d < best_d:
                             best_p_lo = p - 0.001
                             best_p_hi = p + 0.001
+                            best_rp = rp
                             best_d = d
                             best_cell = c
-                return best_cell, facts
-    return -1, facts
+                return best_cell, facts, best_rp
+    return -1, facts, 1.0
 
 
 if __name__ == "__main__":
