@@ -149,30 +149,22 @@ def sync_all_leaderboard_files(source_dir: Path, target_dir: Path) -> list[str]:
 
 
 def build_argument_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="同步 leaderboard 脚本；默认只同步单个目标脚本。")
-    parser.add_argument(
-        "direction",
-        nargs="?",
-        default="cur2save",
-        choices=("cur2save", "save2cur"),
-        help="同步方向，默认 cur2save。",
+    parser = argparse.ArgumentParser(
+        prog="sync_leaderboard_scripts.py",
+        description="同步 leaderboard 脚本（固定子命令模式；写入存档前强制检查游戏空闲并自动备份，禁止新增/删除文件）。",
     )
-    selection = parser.add_mutually_exclusive_group(required=True)
-    selection.add_argument(
-        "--script",
-        dest="target_script",
-        help="单个榜单脚本名，可带或不带 .py。部署时生成 test.py。",
-    )
-    selection.add_argument(
-        "--all",
-        action="store_true",
-        help="同步全部榜单脚本。部署时同时同步仓库人工面板。",
-    )
-    selection.add_argument(
-        "--sync-lb-start",
-        action="store_true",
-        help="仅将仓库生成的 lb_start.py 同步到存档。",
-    )
+    subparsers = parser.add_subparsers(dest="command", required=True, metavar="<command>")
+
+    p_push = subparsers.add_parser("push-script", help="部署单个榜单脚本到存档并生成 test.py。")
+    p_push.add_argument("script", help="目标榜单脚本名（可带或不带 .py，如 lb_maze）。")
+
+    subparsers.add_parser("push-start", help="仅将仓库生成的 lb_start.py 同步到存档。")
+    subparsers.add_parser("push-all", help="同步仓库全部榜单脚本及 lb_start.py 到存档。")
+
+    p_pull = subparsers.add_parser("pull-script", help="从存档回收单个榜单脚本到仓库。")
+    p_pull.add_argument("script", help="目标榜单脚本名（可带或不带 .py，如 lb_maze）。")
+
+    subparsers.add_parser("pull-all", help="从存档回收全部榜单策略脚本到仓库（不含 lb_start.py）。")
     return parser
 
 
@@ -223,22 +215,21 @@ def save_sync_transaction(target_dir: Path, names: list[str]) -> Iterator[None]:
 def main(argv: list[str] | None = None) -> int:
     parser = build_argument_parser()
     args = parser.parse_args(argv)
-    source_dir, target_dir = resolve_sync_paths(args.direction)
+    direction = "save2cur" if args.command in ("pull-script", "pull-all") else "cur2save"
+    source_dir, target_dir = resolve_sync_paths(direction)
 
-    if args.sync_lb_start:
-        if args.direction != "cur2save":
-            parser.error("--sync-lb-start 只支持 cur2save。")
+    if args.command == "push-start":
         ensure_target_dir(target_dir)
         validate_game_compatible_script(LEADERBOARD_START_PATH)
         copied = [LEADERBOARD_START_PATH.name]
         with save_sync_transaction(target_dir, copied):
             shutil.copy2(LEADERBOARD_START_PATH, target_dir / LEADERBOARD_START_PATH.name)
-    elif args.all:
+    elif args.command in ("push-all", "pull-all"):
         copied = sync_all_leaderboard_files(source_dir, target_dir)
     else:
-        copied = sync_single_leaderboard_file(source_dir, target_dir, args.target_script)
+        copied = sync_single_leaderboard_file(source_dir, target_dir, args.script)
 
-    print(f"sync_direction {args.direction}")
+    print(f"sync_direction {direction}")
     print(f"sync_source {source_dir}")
     print(f"sync_target {target_dir}")
     for name in copied:

@@ -87,6 +87,13 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 LEGACY_REPO_ROOT = REPO_ROOT.with_name("tfwr_simulator")
 SUSPICIOUS_PYTHON_CPU_SECONDS = 300.0
 
+DEFAULT_WAIT_TIMEOUT_SECONDS = 28800.0
+DEFAULT_SHORT_RUN_TIMEOUT_SECONDS = 600.0
+DEFAULT_CONTROL_TIMEOUT_SECONDS = 300.0
+DEFAULT_HEARTBEAT_TIMEOUT_SECONDS = 180.0
+DEFAULT_NO_PROGRESS_TIMEOUT_SECONDS = 1800.0
+
+
 class TaskError(RuntimeError):
     """携带稳定错误码的任务接口错误；details用于机器读取。"""
 
@@ -96,193 +103,285 @@ class TaskError(RuntimeError):
         self.details = details
 
 
-def resolve_effective_action(args: argparse.Namespace) -> str:
-    """先确定最终动作再校验参数：--json、--request-only 和幂等键都归为异步提交。"""
-    if args.action:
-        return args.action
-    if args.status_only:
-        return 'status'
-    if args.request_only or args.json or args.idempotency_key:
-        return 'submit'
-    return 'run'
+class WaitWatchdogError(RuntimeError):
+    """客户端等待看门狗触发（仅退出客户端告警，绝不取消游戏内任务）。"""
+
+    def __init__(self, code: str, message: str, **details: Any):
+        super().__init__(message)
+        self.code = code
+        self.details = details
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description=(
-            "启动或复用真实 TFWR 游戏，通过 state.json 请求 Unity 模组执行目标脚本，"
-            "并在结束后分别读取脚本 output.txt、BepInEx/LogOutput.log 和 Unity Player.log。"
-        )
-    )
-    parser.add_argument('--action', choices=('run', 'submit', 'status', 'wait', 'cancel', 'result', 'health') + CONTROL_ACTIONS,
-                        help='AI任务操作；指定后stdout只输出一个JSON对象。排行榜验证强制 --action submit（底层禁止同步 run）')
-    parser.add_argument('--json', action='store_true',
-                        help='使用JSON任务接口；默认提交（submit）后立即返回；非榜单短脚本同步等待可加 --action run')
-    parser.add_argument('--request-id', type=int, help='查询、等待、取消或收取的请求ID')
-    parser.add_argument('--idempotency-key', help='提交重试键；相同键和参数复用原请求，不重复启动')
-    parser.add_argument('--replace', action='store_true', help='明确允许新请求停止并替换当前活动请求')
+def _add_path_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--game-root", default=None, help="显式指定游戏安装目录。")
     parser.add_argument("--save-root", default=None, help="显式指定 Save0 目录。")
     parser.add_argument(
         "--bepinex-root",
         default=None,
-        help="BepInEx 目录，可指向 R2 profile/BepInEx；也可设置 TFWR_BEPINEX_ROOT。R2 模式请先通过 R2 启动游戏。",
+        help="BepInEx 目录，可指向 R2 profile/BepInEx；默认读取 TFWR_BEPINEX_ROOT。",
+    )
+
+
+def _add_output_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--status-lines",
+        type=int,
+        default=80,
+        help="JSON回执日志尾部行数上限（默认 80；完整日志仍留存在 result_path）。",
     )
     parser.add_argument(
-        "--target-script",
-        default=None,
-        help="目标窗口名，可带或不带 .py；run 缺省 lb_start；arrange 须显式传入逗号分隔脚本名或使用 --scripts。",
+        "--full-logs",
+        action="store_true",
+        help="在 JSON stdout 展开完整日志尾部（默认精简输出）。",
     )
-    parser.add_argument(
-        "--scripts",
-        nargs="+",
-        default=None,
-        help="arrange 专用：显式指定要按序重排并一键折叠的一个或多个脚本名（不触碰其余窗口）。",
-    )
-    parser.add_argument(
-        "--second-script",
-        default=None,
-        help="dock/arrange 的锚点窗口；open 的停靠窗口，缺省 stand。",
-    )
-    parser.add_argument(
-        "--code-file",
-        default=None,
-        help="open 读取的源码文件绝对路径；省略则创建空窗口。",
-    )
-    parser.add_argument(
-        "--startup-timeout",
-        type=float,
-        default=30.0,
-        help="旧版文本流程等待模组进入idle的最长时间，默认30秒；JSON提交遇忙立即返回。",
-    )
+
+
+def _add_wait_args(
+    parser: argparse.ArgumentParser,
+    *,
+    default_total_timeout: float,
+    include_watchdogs: bool,
+) -> None:
     parser.add_argument(
         "--total-timeout",
         type=float,
-        default=None,
-        help="客户端愿意等待的现实秒数；run/wait/文本同步模式必须显式给出，submit不接受，控制命令省略时按300秒。",
+        default=default_total_timeout,
+        help=f"客户端单次等待上限秒数（默认 {int(default_total_timeout)} 秒；到期仅退出客户端，绝不取消游戏任务）。",
     )
     parser.add_argument(
         "--poll-interval",
         type=float,
         default=0.5,
-        help="轮询状态机并在结束后读取 output/log 输出的时间间隔，默认 0.5 秒。",
+        help="状态轮询间隔秒数（默认 0.5 秒）。",
     )
-    parser.add_argument(
-        "--output-stall-timeout",
-        type=float,
-        default=30.0,
-        help="请求运行后 BepInEx 日志连续无新增输出的最长墙钟秒数，默认 30 秒；设为 0 可关闭。",
-    )
-    parser.add_argument(
-        "--max-leaderboard-runs",
-        type=int,
-        default=2,
-        help=(
-            "打榜迭代验证时至少等待的完成轮数；默认 2。达到该轮数后，"
-            "只有最近两轮时间差异不超过 10%% 才主动停止；设为 0 表示不按轮次停止。"
-        ),
-    )
-    parser.add_argument(
-        "--request-only",
-        action="store_true",
-        help="只提交请求并返回；默认拒绝覆盖活动请求，替换须显式加 --replace。"
-    )
-    parser.add_argument(
-        "--status-only",
-        action="store_true",
-        help=(
-            "读取 state.json、BepInEx 与 Unity 日志尾部；请求尚未结束时默认跳过游戏 output.txt，"
-            "避免和游戏 Logger 抢文件句柄。"
-        ),
-    )
-    parser.add_argument(
-        "--status-lines",
-        type=int,
-        default=80,
-        help="文本状态和JSON回执中每份输出的尾部行数，默认80；完整结果仍留存。",
-    )
-    parser.add_argument(
-        "--include-game-output",
-        action="store_true",
-        help="--status-only 即使 state=running 也读取游戏 output.txt；仅在确认游戏不在写日志时使用。",
-    )
-    parser.add_argument(
-        "--full-logs",
-        action="store_true",
-        help="在 JSON stdout 中输出完整日志尾部数组（含 item_snapshot 与 unity_log_lines）；默认精简输出以防截断，完整日志仍留存在 result_path。",
-    )
-    args = parser.parse_args(argv)
-    args.effective_action = resolve_effective_action(args)
-    if args.action is not None and args.request_only:
-        parser.error('--request-only 不能与 --action 同用；异步投递直接写 --action submit')
-    if args.action is not None and args.status_only:
-        parser.error('--status-only 不能与 --action 同用；状态查询写 --action status')
-    if args.idempotency_key is not None:
-        if args.effective_action not in SUBMIT_ACTIONS:
-            parser.error('--idempotency-key 只用于提交类操作')
+    if include_watchdogs:
+        parser.add_argument(
+            "--heartbeat-timeout",
+            type=float,
+            default=DEFAULT_HEARTBEAT_TIMEOUT_SECONDS,
+            help=(
+                f"运行中模组日志连续无心跳更新的告警阈值秒数（默认 {int(DEFAULT_HEARTBEAT_TIMEOUT_SECONDS)} 秒，"
+                "设为 0 关闭；触发仅退出客户端告警，绝不取消游戏任务）。"
+            ),
+        )
+        parser.add_argument(
+            "--no-progress-timeout",
+            type=float,
+            default=DEFAULT_NO_PROGRESS_TIMEOUT_SECONDS,
+            help=(
+                f"排行榜运行中连续无新完成轮的告警阈值秒数（默认 {int(DEFAULT_NO_PROGRESS_TIMEOUT_SECONDS)} 秒，"
+                "设为 0 关闭；触发仅退出客户端告警，绝不取消游戏任务）。"
+            ),
+        )
 
-    if args.total_timeout is not None and (not math.isfinite(args.total_timeout) or args.total_timeout <= 0):
-        parser.error('--total-timeout 须为大于0的有限现实秒数')
-    if args.effective_action == 'submit' and args.total_timeout is not None:
-        parser.error('submit只投递不等待，不接受--total-timeout；按ID监控请提交后用--action wait')
-    if args.effective_action in ('run', 'wait') and args.total_timeout is None:
-        parser.error(f'{args.effective_action}是同步等待入口，必须显式提供--total-timeout（客户端愿意等待的现实秒）')
-    if args.total_timeout is None:
-        args.total_timeout = 300.0
-    for name in ('startup_timeout', 'total_timeout', 'poll_interval', 'output_stall_timeout'):
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="run_real_game_script.py",
+        description=(
+            "TFWR 真实游戏控制与任务接口（固定子命令模式，stdout 始终输出单个 JSON）。"
+            "除显式 cancel / force-* / replace 外，任何等待、超时或异常均绝不取消正在运行的游戏任务。"
+        ),
+    )
+    subparsers = parser.add_subparsers(dest="action", required=True, metavar="<command>")
+
+    # 1. 异步提交 / 显式替换 / 非榜单短脚本执行
+    p_submit = subparsers.add_parser(
+        "submit",
+        help="异步投递脚本执行，立刻返回 request_id（遇运行中任务拒绝覆盖并返回 busy）。",
+    )
+    p_submit.add_argument("--target-script", default="test", help="目标脚本窗口名（默认 test）。")
+    p_submit.add_argument("--idempotency-key", default=None, help="幂等重试键（1~200 字符）。")
+    _add_output_args(p_submit)
+    _add_path_args(p_submit)
+
+    p_replace = subparsers.add_parser(
+        "replace",
+        help="显式强制停止并替换当前活动/未回收请求，异步投递新脚本。",
+    )
+    p_replace.add_argument("--target-script", default="test", help="目标脚本窗口名（默认 test）。")
+    p_replace.add_argument("--idempotency-key", default=None, help="幂等重试键（1~200 字符）。")
+    _add_output_args(p_replace)
+    _add_path_args(p_replace)
+
+    p_run_short = subparsers.add_parser(
+        "run-short",
+        help="提交并等待非榜单短脚本完成（硬封禁排行榜脚本；超时仅退出等待，绝不取消任务）。",
+    )
+    p_run_short.add_argument("--target-script", default="main", help="非榜单目标脚本窗口名（默认 main）。")
+    p_run_short.add_argument("--idempotency-key", default=None, help="幂等重试键（1~200 字符）。")
+    _add_wait_args(p_run_short, default_total_timeout=DEFAULT_SHORT_RUN_TIMEOUT_SECONDS, include_watchdogs=True)
+    _add_output_args(p_run_short)
+    _add_path_args(p_run_short)
+
+    # 2. 纯观察 / 回收 / 显式取消
+    p_wait = subparsers.add_parser(
+        "wait",
+        help="纯只读等待当前或指定 request_id 自然完成并回收终态（永不自动取消游戏任务）。",
+    )
+    p_wait.add_argument("--request-id", type=int, default=None, help="请求ID（省略自动读取当前 state.json）。")
+    _add_wait_args(p_wait, default_total_timeout=DEFAULT_WAIT_TIMEOUT_SECONDS, include_watchdogs=True)
+    _add_output_args(p_wait)
+    _add_path_args(p_wait)
+
+    p_status = subparsers.add_parser(
+        "status",
+        help="纯只读查询当前或指定 request_id 的实时状态（不回收、不修改状态）。",
+    )
+    p_status.add_argument("--request-id", type=int, default=None, help="请求ID（省略自动读取当前 state.json）。")
+    _add_output_args(p_status)
+    _add_path_args(p_status)
+
+    p_result = subparsers.add_parser(
+        "result",
+        help="收取已结束请求的完整结果并归档，将状态机归位 idle。",
+    )
+    p_result.add_argument("--request-id", type=int, default=None, help="请求ID（省略自动读取当前 state.json）。")
+    _add_output_args(p_result)
+    _add_path_args(p_result)
+
+    p_cancel = subparsers.add_parser(
+        "cancel",
+        help="唯一取消运行中脚本的指令：显式发送 stop_requested 终止当前或指定请求。",
+    )
+    p_cancel.add_argument("--request-id", type=int, default=None, help="请求ID（省略自动作用于当前活动请求）。")
+    _add_output_args(p_cancel)
+    _add_path_args(p_cancel)
+
+    p_health = subparsers.add_parser(
+        "health",
+        help="纯只读检查游戏进程、状态文件、路径与模组版本。",
+    )
+    _add_path_args(p_health)
+
+    # 3. 游戏控制指令（普通版遇运行中任务拒绝打断；force-* 为显式强制版）
+    control_help = {
+        "prepare": "空闲时清理结果页并进入工作区（遇运行中外部请求返回 busy）。",
+        "force-prepare": "强制停止当前外部请求、清理结果页并进入工作区。",
+        "quit": "空闲时保存并正常退出游戏（遇运行中外部请求返回 busy）。",
+        "force-quit": "强制停止当前外部请求、保存并退出游戏。",
+        "save": "空闲时保存存档。",
+        "play": "空闲时从主菜单进入工作区。",
+        "stop": "空闲时停止游戏内手动执行。",
+        "ok": "空闲时关闭已结束的排行榜结果页。",
+        "list": "列出工作区已打开的脚本窗口清单。",
+    }
+    for cmd_name, help_text in control_help.items():
+        p_ctrl = subparsers.add_parser(cmd_name, help=help_text)
+        p_ctrl.add_argument("--idempotency-key", default=None, help="幂等重试键（1~200 字符）。")
+        _add_wait_args(p_ctrl, default_total_timeout=DEFAULT_CONTROL_TIMEOUT_SECONDS, include_watchdogs=False)
+        _add_output_args(p_ctrl)
+        _add_path_args(p_ctrl)
+
+    # 4. 窗口管理指令（各自独立、参数全可选）
+    p_open = subparsers.add_parser("open", help="打开或创建指定脚本窗口。")
+    p_open.add_argument("--target-script", default="test", help="目标脚本窗口名（默认 test）。")
+    p_open.add_argument("--code-file", default=None, help="源码文件绝对路径（省略创建空窗口）。")
+    p_open.add_argument("--second-script", default=None, help="停靠锚点窗口名（省略默认 stand）。")
+    p_open.add_argument("--idempotency-key", default=None, help="幂等重试键（1~200 字符）。")
+    _add_wait_args(p_open, default_total_timeout=DEFAULT_CONTROL_TIMEOUT_SECONDS, include_watchdogs=False)
+    _add_output_args(p_open)
+    _add_path_args(p_open)
+
+    for win_cmd, win_help in (
+        ("close", "关闭指定脚本窗口。"),
+        ("minimize", "折叠指定脚本窗口。"),
+        ("unminimize", "展开指定脚本窗口。"),
+    ):
+        p_win = subparsers.add_parser(win_cmd, help=win_help)
+        p_win.add_argument("--target-script", default="test", help="目标脚本窗口名（默认 test）。")
+        p_win.add_argument("--idempotency-key", default=None, help="幂等重试键（1~200 字符）。")
+        _add_wait_args(p_win, default_total_timeout=DEFAULT_CONTROL_TIMEOUT_SECONDS, include_watchdogs=False)
+        _add_output_args(p_win)
+        _add_path_args(p_win)
+
+    p_dock = subparsers.add_parser("dock", help="将指定窗口停靠到锚点窗口链尾。")
+    p_dock.add_argument("--target-script", default="test", help="要停靠的脚本窗口名（默认 test）。")
+    p_dock.add_argument("--second-script", default="stand", help="停靠锚点窗口名（默认 stand）。")
+    p_dock.add_argument("--idempotency-key", default=None, help="幂等重试键（1~200 字符）。")
+    _add_wait_args(p_dock, default_total_timeout=DEFAULT_CONTROL_TIMEOUT_SECONDS, include_watchdogs=False)
+    _add_output_args(p_dock)
+    _add_path_args(p_dock)
+
+    p_arrange = subparsers.add_parser(
+        "arrange",
+        help="仅按序叠放并一键折叠指定脚本窗口（不触碰其余窗口）。",
+    )
+    p_arrange.add_argument("--scripts", nargs="+", default=["test"], help="要重排并折叠的脚本名列表（默认 test）。")
+    p_arrange.add_argument("--second-script", default=None, help="停靠锚点窗口名（可选）。")
+    p_arrange.add_argument("--idempotency-key", default=None, help="幂等重试键（1~200 字符）。")
+    _add_wait_args(p_arrange, default_total_timeout=DEFAULT_CONTROL_TIMEOUT_SECONDS, include_watchdogs=False)
+    _add_output_args(p_arrange)
+    _add_path_args(p_arrange)
+
+    args = parser.parse_args(argv)
+
+    # 统一补齐缺省字段，确保下游访问一致
+    if not hasattr(args, "request_id"):
+        args.request_id = None
+    if not hasattr(args, "idempotency_key"):
+        args.idempotency_key = None
+    if not hasattr(args, "target_script"):
+        args.target_script = None
+    if not hasattr(args, "second_script"):
+        args.second_script = None
+    if not hasattr(args, "code_file"):
+        args.code_file = None
+    if not hasattr(args, "scripts"):
+        args.scripts = None
+    if not hasattr(args, "total_timeout"):
+        args.total_timeout = DEFAULT_CONTROL_TIMEOUT_SECONDS
+    if not hasattr(args, "poll_interval"):
+        args.poll_interval = 0.5
+    if not hasattr(args, "heartbeat_timeout"):
+        args.heartbeat_timeout = 0.0
+    if not hasattr(args, "no_progress_timeout"):
+        args.no_progress_timeout = 0.0
+    if not hasattr(args, "status_lines"):
+        args.status_lines = 80
+    if not hasattr(args, "full_logs"):
+        args.full_logs = False
+
+    args.replace = args.action in FORCE_REPLACE_ACTIONS
+    args.effective_action = args.action
+
+    for name in ("total_timeout", "poll_interval"):
         value = getattr(args, name)
-        if not math.isfinite(value) or value < 0 or (name in ('startup_timeout', 'total_timeout', 'poll_interval') and value == 0):
-            parser.error(f'{name} 必须是有效的非负秒数；启动/等待/轮询须大于0')
+        if not math.isfinite(value) or value <= 0:
+            parser.error(f"--{name.replace('_', '-')} 须为大于 0 的有限秒数")
+    for name in ("heartbeat_timeout", "no_progress_timeout"):
+        value = getattr(args, name)
+        if not math.isfinite(value) or value < 0:
+            parser.error(f"--{name.replace('_', '-')} 须为非负有限秒数（0 表示关闭）")
     if args.request_id is not None and not 0 <= args.request_id <= 2147483647:
-        parser.error('request-id须为非负Int32')
-    if args.max_leaderboard_runs < 0 or args.status_lines < 0:
-        parser.error('max-leaderboard-runs和status-lines不能为负数')
+        parser.error("--request-id 须为非负 Int32")
+    if args.status_lines < 0:
+        parser.error("--status-lines 不能为负数")
     if args.idempotency_key is not None and not 1 <= len(args.idempotency_key.strip()) <= 200:
-        parser.error('idempotency-key须为1～200个字符')
-    if args.request_only and args.status_only:
-        parser.error('request-only与status-only不能同时使用')
-    if args.action and (args.request_only or args.status_only):
-        parser.error('action不能与request-only/status-only同时使用')
-    if args.request_id is not None and args.action not in ('status', 'wait', 'cancel', 'result'):
-        parser.error('request-id只能用于status/wait/cancel/result')
-    if args.idempotency_key and args.action not in (None, *SUBMIT_ACTIONS):
-        parser.error('idempotency-key只能用于提交脚本或控制命令')
-    if args.include_game_output and (args.action or args.json or args.idempotency_key):
-        parser.error('JSON任务接口仅在收取终态时读取output.txt，不支持include-game-output')
-    if args.idempotency_key and args.status_only:
-        parser.error('idempotency-key不能用于status-only')
-    if args.replace and (args.status_only or args.action not in (None, *SUBMIT_ACTIONS)):
-        parser.error('replace只能用于提交脚本或控制命令')
-    if args.scripts is not None and args.action != 'arrange':
-        parser.error('--scripts 仅用于 --action arrange')
-    if args.action == 'arrange':
-        raw_items: list[str] = []
-        if args.scripts:
-            raw_items.extend(args.scripts)
-        if args.target_script:
-            raw_items.append(args.target_script)
+        parser.error("--idempotency-key 须为 1~200 个字符")
+
+    if args.action == "arrange":
         names: list[str] = []
         seen_names: set[str] = set()
-        for item in raw_items:
-            for part in re.split(r'[,;\r\n]+', item):
+        for item in args.scripts or []:
+            for part in re.split(r"[,;\r\n]+", item):
                 norm = normalize_target_script_name(part)
                 if norm and norm not in seen_names:
                     seen_names.add(norm)
                     names.append(norm)
         if not names:
-            parser.error('arrange 必须显式指定至少一个脚本（使用 --scripts a b ... 或 --target-script a,b），禁止重排全部窗口')
-        args.target_script = ','.join(names)
-    if args.target_script is None and args.action not in WINDOW_ACTIONS:
-        args.target_script = 'lb_start'
-    if args.effective_action == 'run':
+            parser.error("arrange 的 --scripts 至少需包含一个有效脚本名")
+        args.target_script = ",".join(names)
+
+    if args.action == "run-short":
         violation = find_sync_leaderboard_violation(
             args.target_script,
-            max_leaderboard_runs=args.max_leaderboard_runs,
             save_root=args.save_root,
             check_file_content=True,
         )
         if violation is not None:
             parser.error(violation)
+
     return args
 
 
@@ -327,26 +426,19 @@ def script_contains_leaderboard_run(
 def find_sync_leaderboard_violation(
     target_script: str | None,
     *,
-    max_leaderboard_runs: int = 2,
     save_root: str | Path | None = None,
     check_file_content: bool = True,
 ) -> str | None:
     target = normalize_target_script_name(target_script)
     if is_leaderboard_script_name(target):
         return (
-            f"排行榜验证脚本（{target}）禁止使用同步 run 模式；"
-            "必须使用 --action submit 异步投递，再按返回的 request_id 使用 "
-            "--action status / --action wait（完整统计加 --max-leaderboard-runs 0） / --action result 监控与收取。"
-        )
-    if max_leaderboard_runs == 0:
-        return (
-            "排行榜完整统计（--max-leaderboard-runs 0）禁止使用同步 run 模式；"
-            "必须使用 --action submit 异步投递，再用 --action wait --request-id <id> --max-leaderboard-runs 0 --total-timeout <秒> 监控。"
+            f"排行榜验证脚本（{target}）禁止使用 run-short；"
+            "必须使用 submit 异步投递，再用 wait / status / result 监控与收取，或使用 run_leaderboard_batch.py。"
         )
     if check_file_content and script_contains_leaderboard_run(target, save_root=save_root):
         return (
-            f"目标脚本 {target}.py 包含 leaderboard_run(...) 调用，属于排行榜验证，禁止使用同步 run 模式；"
-            "必须使用 --action submit 异步投递，再按 request_id 监控与收取。"
+            f"目标脚本 {target}.py 包含 leaderboard_run(...) 调用，属于排行榜验证，禁止使用 run-short；"
+            "必须使用 submit 异步投递，再用 wait / status / result 监控与收取。"
         )
     return None
 
@@ -358,9 +450,22 @@ CONTROL_PROTOCOLS = {
     'dock': 3, 'arrange': 3, 'list': 3,
 }
 CONTROL_ACTIONS = tuple(CONTROL_PROTOCOLS)
-SUBMIT_ACTIONS = ('run', 'submit', *CONTROL_ACTIONS)
+FORCE_REPLACE_ACTIONS = ('replace', 'force-prepare', 'force-quit')
+ACTION_TO_MOD_COMMAND = {
+    'submit': 'run',
+    'replace': 'run',
+    'run-short': 'run',
+    'force-prepare': 'prepare',
+    'force-quit': 'quit',
+}
+ASYNC_SUBMIT_ACTIONS = ('submit', 'replace')
+SUBMIT_ACTIONS = ('submit', 'replace', 'run-short', 'force-prepare', 'force-quit', *CONTROL_ACTIONS)
 TERMINAL_STATUSES = ('done', 'failed', 'superseded')
 WINDOW_ACTIONS = ('open', 'close', 'minimize', 'unminimize', 'dock', 'arrange')
+
+
+def resolve_mod_command(action: str) -> str:
+    return ACTION_TO_MOD_COMMAND.get(action, action)
 
 
 def required_protocol_version(command: str) -> int:
@@ -614,17 +719,19 @@ def wait_for_status(
     timeout_seconds: float,
     poll_interval: float,
     baseline: OutputBaseline,
-    output_stall_timeout: float,
-    max_leaderboard_runs: int,
+    heartbeat_timeout: float = 0.0,
+    no_progress_timeout: float = 0.0,
 ) -> dict[str, object]:
-    deadline = time.monotonic() + timeout_seconds
-    last_output_activity_at = time.monotonic()
+    """纯只读等待状态机到达终态。任何超时或看门狗仅退出客户端并报警，绝不取消游戏内任务。"""
+    started_wait_at = time.monotonic()
+    deadline = started_wait_at + timeout_seconds
+    last_heartbeat_at = started_wait_at
+    last_progress_at = started_wait_at
+    last_completed_runs = 0
     log_cursor = LogCursor(baseline.mod_output_path, baseline.mod_output_signature)
     monitor = new_task_monitor()
     run_times = monitor['runs']
     next_process_check_at = 0.0
-    stop_requested_for_stall = False
-    controlled_stop_message: str | None = None
     last_live_progress_at = 0.0
     last_live_progress_line = ""
     leaderboard_screen_logged = False
@@ -639,8 +746,9 @@ def wait_for_status(
                 if receipt and receipt.get('result') is not None:
                     return receipt['result']
             if current.get('leaderboard_screen'):
-                # 结果页打开时游戏仍报告执行中、日志也不再增长；不把它当成停滞。
-                last_output_activity_at = loop_now
+                # 结果页打开时游戏仍报告执行中、日志不再增长；重置活性计时器，不误判停滞。
+                last_heartbeat_at = loop_now
+                last_progress_at = loop_now
                 if not leaderboard_screen_logged:
                     print(
                         f"real_game_runner leaderboard_screen request_id={request_id}"
@@ -660,15 +768,15 @@ def wait_for_status(
                     "last_error": f"superseded by request_id={current_request_id}",
                 }
             if current_request_id == request_id and status in accepted_statuses:
-                if controlled_stop_message is not None and status == "failed":
-                    current = dict(current)
-                    current["last_error"] = controlled_stop_message
                 return current
             if current_request_id == request_id and status == "running":
                 appended = log_cursor.read_lines()
                 if appended:
-                    last_output_activity_at = loop_now
+                    last_heartbeat_at = loop_now
                 accumulate_task_lines(monitor, appended, request_id)
+                if len(run_times) > last_completed_runs:
+                    last_completed_runs = len(run_times)
+                    last_progress_at = loop_now
 
                 if loop_now - last_live_progress_at >= 5.0:
                     last_live_progress_at = loop_now
@@ -681,49 +789,58 @@ def wait_for_status(
                         last_live_progress_line = live_lines[-1]
                         print(f"real_game_runner live {last_live_progress_line}", flush=True)
 
-                completed_runs = len(run_times)
+                if heartbeat_timeout > 0 and (loop_now - last_heartbeat_at) >= heartbeat_timeout:
+                    quiet_s = round(loop_now - last_heartbeat_at, 1)
+                    avg_s = (sum(run_times) / len(run_times)) if run_times else None
+                    raise WaitWatchdogError(
+                        "heartbeat_stalled",
+                        f"模组日志已连续 {quiet_s}s 无心跳更新（游戏可能假死）；任务未被自动取消，请检查状态或显式执行 cancel",
+                        request_id=request_id,
+                        completed_runs=len(run_times),
+                        average_game_seconds=avg_s,
+                        elapsed_wait_seconds=round(loop_now - started_wait_at, 1),
+                        seconds_since_last_heartbeat=quiet_s,
+                    )
+                leaderboard_active = bool(current.get("leaderboard_running")) or bool(monitor.get("script"))
                 if (
-                    max_leaderboard_runs > 0
-                    and completed_runs >= max_leaderboard_runs
-                    and leaderboard_runs_are_stable(run_times, LEADERBOARD_STABILITY_THRESHOLD)
+                    no_progress_timeout > 0
+                    and leaderboard_active
+                    and not current.get("leaderboard_screen")
+                    and (loop_now - last_progress_at) >= no_progress_timeout
                 ):
-                    average_time = sum(run_times) / completed_runs
-                    message = (
-                        f"reached stable leaderboard runs {completed_runs} "
-                        f"avg={format_leaderboard_seconds(average_time)}"
+                    no_prog_s = round(loop_now - last_progress_at, 1)
+                    avg_s = (sum(run_times) / len(run_times)) if run_times else None
+                    raise WaitWatchdogError(
+                        "no_progress_stalled",
+                        f"排行榜已连续 {no_prog_s}s 无新完成轮（当前已完成 {len(run_times)} 轮，可能死循环/卡死）；"
+                        "任务未被自动取消，请检查状态或显式执行 cancel",
+                        request_id=request_id,
+                        completed_runs=len(run_times),
+                        average_game_seconds=avg_s,
+                        elapsed_wait_seconds=round(loop_now - started_wait_at, 1),
+                        seconds_since_last_run=no_prog_s,
                     )
-                    if not request_script_stop(state_path, request_id, message):
-                        continue
-                    print(f"real_game_runner stable_runs request_id={request_id} {message}")
-                    controlled_stop_message = message
-                    max_leaderboard_runs = 0
-                elif (
-                    output_stall_timeout > 0
-                    and
-                    not stop_requested_for_stall
-                    and loop_now - last_output_activity_at >= output_stall_timeout
-                ):
-                    message = (
-                        f"mod log stalled for {output_stall_timeout:g}s "
-                        f"after mod_lines={monitor.get('request_line_count', 0)}"
-                    )
-                    if not request_script_stop(state_path, request_id, message):
-                        continue
-                    stop_requested_for_stall = True
-                    print(f"real_game_runner output_stall request_id={request_id} {message}")
         # 正常退出可能先于客户端轮询；先收取同一请求的终态，再判断进程是否消失。
         if loop_now >= next_process_check_at:
             try:
                 process_running = is_windows_process_running(pid)
             except subprocess.TimeoutExpired:
-                # 查询超时不能证明游戏退出；原有请求超时和日志停滞检测仍生效。
                 print(f"real_game_runner process_check_timeout pid={pid}，继续监控请求状态与模组日志", file=sys.stderr, flush=True)
             else:
                 if not process_running:
                     raise RuntimeError(f"游戏进程已退出: pid={pid}")
             next_process_check_at = time.monotonic() + 1.0
         time.sleep(min(max(0.05, poll_interval), max(0, deadline - time.monotonic())))
-    raise TimeoutError(f"等待状态 {sorted(accepted_statuses)} 超时: request_id={request_id} state_path={state_path}")
+    avg_s = (sum(run_times) / len(run_times)) if run_times else None
+    raise WaitWatchdogError(
+        "wait_timeout",
+        f"客户端等待达到上限 {timeout_seconds:g}s，任务仍在游戏中运行（已完成 {len(run_times)} 轮）；"
+        "任务未被自动取消，可继续 wait 或显式 cancel",
+        request_id=request_id,
+        completed_runs=len(run_times),
+        average_game_seconds=avg_s,
+        elapsed_wait_seconds=round(time.monotonic() - started_wait_at, 1),
+    )
 
 
 def wait_for_ready_state(
@@ -778,14 +895,20 @@ def request_script_run(
 
 def is_windows_process_running(pid: int) -> bool:
     command = ["tasklist" if os.name == "nt" else "tasklist.exe", "/FI", f"PID eq {pid}"]
-    completed = subprocess.run(command, check=False, capture_output=True, timeout=5)
+    kwargs: dict[str, Any] = {"check": False, "capture_output": True, "timeout": 5}
+    if os.name == "nt":
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    completed = subprocess.run(command, **kwargs)
     text = completed.stdout.decode("utf-8", errors="ignore")
     return completed.returncode == 0 and str(pid) in text
 
 
 def terminate_windows_process(pid: int) -> None:
     command = ["taskkill" if os.name == "nt" else "taskkill.exe", "/PID", str(pid), "/T", "/F"]
-    subprocess.run(command, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    kwargs: dict[str, Any] = {"check": False, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if os.name == "nt":
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    subprocess.run(command, **kwargs)
 
 
 def _print_captured_outputs(outputs: CapturedOutputs, *, game_output_skipped: bool = False) -> None:
@@ -1190,106 +1313,7 @@ def build_suspicious_python_process_lines(
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    if args.action or args.json or args.idempotency_key:
-        return task_main(args)
-    state_path = resolve_oracle_state_path(args.game_root, bepinex_root=args.bepinex_root)
-
-    if args.status_only:
-        return print_status_only(args)
-
-    exe_path = resolve_game_executable(args.game_root)
-
-    bepinex_root = resolve_bepinex_root(args.game_root, bepinex_root=args.bepinex_root)
-    pid, launched_by_helper = ensure_game_running(exe_path, bepinex_root=bepinex_root)
-    print(f"real_game_runner start pid={pid} exe={exe_path} launched={launched_by_helper}")
-    print(f"real_game_runner state={state_path}")
-
-    if args.request_only:
-        request_id = request_script_run(
-            state_path=state_path,
-            target_script=args.target_script,
-            replace_current=args.replace,
-        )
-        print(
-            f"real_game_runner requested request_id={request_id} "
-            f"target_script={normalize_target_script_name(args.target_script)} "
-            f"mode=request_only 已投递，不等待；用 status/wait/result 按ID查询"
-        )
-        return 0
-
-    violation = find_sync_leaderboard_violation(
-        args.target_script,
-        max_leaderboard_runs=args.max_leaderboard_runs,
-        save_root=args.save_root,
-        check_file_content=True,
-    )
-    if violation is not None:
-        raise SystemExit(violation)
-
-    if not args.replace:
-        wait_for_ready_state(
-            state_path=state_path,
-            pid=pid,
-            timeout_seconds=args.startup_timeout,
-            poll_interval=args.poll_interval,
-        )
-    baseline = capture_output_baseline(
-        save_root=args.save_root, game_root=args.game_root, bepinex_root=args.bepinex_root
-    )
-    request_id = request_script_run(
-        state_path=state_path,
-        target_script=args.target_script,
-        replace_current=args.replace,
-    )
-    try:
-        result = wait_for_status(
-            state_path=state_path,
-            pid=pid,
-            request_id=request_id,
-            accepted_statuses={"done", "failed", "superseded"},
-            timeout_seconds=args.total_timeout,
-            poll_interval=args.poll_interval,
-            baseline=baseline,
-            output_stall_timeout=args.output_stall_timeout,
-            max_leaderboard_runs=args.max_leaderboard_runs,
-        )
-    except (TimeoutError, KeyboardInterrupt):
-        request_script_stop(state_path, request_id, "client wait cancelled or timed out")
-        result = wait_for_status(
-            state_path=state_path, pid=pid, request_id=request_id,
-            accepted_statuses={"done", "failed", "superseded"}, timeout_seconds=10,
-            poll_interval=args.poll_interval, baseline=baseline,
-            output_stall_timeout=0, max_leaderboard_runs=0,
-        )
-    if result.get("status") == "superseded":
-        # 新请求可能正在写 output.txt；旧客户端不再读取输出或确认其他请求的状态。
-        print(f"real_game_runner result request_id={request_id} status=superseded error={result.get('last_error')}")
-        return 4
-    with state_transaction(state_path):
-        current = read_state_file(state_path)
-        if current is None or current["request_id"] != request_id or current["status"] not in {"done", "failed"}:
-            print(f"real_game_runner result request_id={request_id} status=superseded reason=state_changed_before_capture")
-            return 4
-        # 持锁读取最终输出，阻止新客户端在读取期间启动另一个请求并清空 output.txt。
-        outputs = capture_request_outputs(baseline, execution_started=bool(current.get("started_at")))
-        write_state_file(state_path, build_idle_state(request_id=request_id, protocol_version=cast(int, current.get("protocol_version", 1))))
-    print(
-        f"real_game_runner result request_id={request_id} status={result.get('status')} "
-        f"error={result.get('last_error')}"
-    )
-    _print_captured_outputs(outputs)
-    for line in build_leaderboard_average_lines(outputs):
-        print(line)
-    for line in build_progress_estimate_lines(outputs, args.target_script):
-        print(line)
-    if result.get("status") == "done":
-        if target_requires_leaderboard_summary(args.target_script) and not has_successful_leaderboard_summary(outputs):
-            print("real_game_runner leaderboard_summary_missing")
-            return 5
-        return 0
-    if result.get("status") == "failed" and is_controlled_stop(result):
-        return 0
-    return 5
+    return task_main(args)
 
 
 def read_record(path: Path) -> dict[str, Any] | None:
@@ -1346,7 +1370,7 @@ def allocate_request_id(state_path: Path, current: dict | None) -> int:
 
 def submit_task(args: argparse.Namespace, state_path: Path) -> int:
     """幂等回执先于投递落盘；重试只读取原ID，模糊投递不会自动再次启动。"""
-    command = args.action if args.action in CONTROL_ACTIONS else 'run'
+    command = resolve_mod_command(args.action)
     required_protocol = required_protocol_version(command)
     if command == 'arrange':
         raw_parts = [normalize_target_script_name(p) for p in re.split(r'[,;\r\n]+', args.target_script or '')]
@@ -1358,11 +1382,10 @@ def submit_task(args: argparse.Namespace, state_path: Path) -> int:
     else:
         target = normalize_target_script_name(args.target_script) if command in ('run', *WINDOW_ACTIONS) else None
     if command in ('run', *WINDOW_ACTIONS) and not target:
-        raise TaskError('invalid_target', f'{command}需要--target-script' + (' 或 --scripts' if command == 'arrange' else ''))
-    if getattr(args, 'effective_action', args.action) == 'run':
+        raise TaskError('invalid_target', f'{command}需要目标脚本名')
+    if args.action == 'run-short':
         violation = find_sync_leaderboard_violation(
             target,
-            max_leaderboard_runs=getattr(args, 'max_leaderboard_runs', 2),
             save_root=args.save_root,
             check_file_content=True,
         )
@@ -1615,8 +1638,8 @@ def present_task_report(report: dict, record_path: Path, max_lines: int) -> dict
     return result
 
 
-def wait_task(args: argparse.Namespace, state_path: Path, request_id: int, *, cancel_on_timeout: bool) -> dict[str, Any]:
-    """run超时停止自己的任务；独立wait超时只结束等待，可随后按同一ID继续。"""
+def wait_task(args: argparse.Namespace, state_path: Path, request_id: int) -> dict[str, Any]:
+    """纯只读等待终态；无论超时、看门狗告警还是中断，均只退出客户端，绝不取消游戏内任务。"""
     report = task_result(state_path, request_id, max_lines=args.status_lines)
     if report['status'] in ('done', 'failed', 'superseded'):
         return task_result(state_path, request_id, collect=True, max_lines=args.status_lines)
@@ -1625,31 +1648,31 @@ def wait_task(args: argparse.Namespace, state_path: Path, request_id: int, *, ca
     with state_transaction(state_path):
         receipt = read_record(resolve_request_record_path(state_path, request_id))
     if receipt is None:
-        raise TaskError('receipt_missing', '该请求来自旧客户端，缺少监控起点；可使用status/cancel/result', request_id=request_id)
+        raise TaskError('receipt_missing', '该请求缺少监控起点回执；可使用 status/cancel/result', request_id=request_id)
     baseline = deserialize_baseline(receipt['baseline'])
     pid = find_game_process_id()
     if pid is None:
         report = task_result(state_path, request_id, max_lines=args.status_lines)
         if report['status'] in ('done', 'failed', 'superseded'):
             return task_result(state_path, request_id, collect=True, max_lines=args.status_lines)
-        if cancel_on_timeout:
-            request_script_stop(state_path, request_id, 'client game process unavailable')
         raise TaskError('game_not_running', '游戏进程未运行；请检查对应profile', request_id=request_id)
     try:
-        wait_for_status(state_path=state_path, pid=pid, request_id=request_id,
-                        accepted_statuses={'done', 'failed', 'superseded'}, timeout_seconds=args.total_timeout,
-                        poll_interval=args.poll_interval, baseline=baseline,
-                        output_stall_timeout=args.output_stall_timeout, max_leaderboard_runs=args.max_leaderboard_runs)
-    except (TimeoutError, KeyboardInterrupt) as exc:
-        if not cancel_on_timeout:
-            raise TaskError('wait_interrupted', '等待已结束，任务仍由模组管理；使用同一ID继续等待或取消', request_id=request_id) from exc
-        request_script_stop(state_path, request_id, 'client wait cancelled or timed out')
-        wait_for_status(state_path=state_path, pid=pid, request_id=request_id,
-                        accepted_statuses={'done', 'failed', 'superseded'}, timeout_seconds=10,
-                        poll_interval=args.poll_interval, baseline=baseline, output_stall_timeout=0, max_leaderboard_runs=0)
+        wait_for_status(
+            state_path=state_path,
+            pid=pid,
+            request_id=request_id,
+            accepted_statuses={'done', 'failed', 'superseded'},
+            timeout_seconds=args.total_timeout,
+            poll_interval=args.poll_interval,
+            baseline=baseline,
+            heartbeat_timeout=args.heartbeat_timeout,
+            no_progress_timeout=args.no_progress_timeout,
+        )
+    except WaitWatchdogError as exc:
+        raise TaskError(exc.code, str(exc), **exc.details) from exc
+    except KeyboardInterrupt as exc:
+        raise TaskError('wait_interrupted', '等待已被中断，任务仍在游戏中运行；可继续 wait 或显式 cancel', request_id=request_id) from exc
     except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
-        if cancel_on_timeout:
-            request_script_stop(state_path, request_id, 'client monitor failed')
         raise TaskError('monitor_failed', str(exc), request_id=request_id) from exc
     return task_result(state_path, request_id, collect=True, max_lines=args.status_lines)
 
@@ -1702,13 +1725,17 @@ def task_main(args: argparse.Namespace) -> int:
             if action == 'health':
                 result = task_health(args, state_path)
             elif action in SUBMIT_ACTIONS:
-                pid = find_game_process_id() if action == 'quit' else None
+                mod_command = resolve_mod_command(action)
+                pid = find_game_process_id() if mod_command == 'quit' else None
                 request_id = submit_task(args, state_path)
-                result = (wait_task(args, state_path, request_id, cancel_on_timeout=True) if action != 'submit'
-                          else task_result(state_path, request_id, max_lines=args.status_lines))
-                if action == 'prepare':
+                result = (
+                    task_result(state_path, request_id, max_lines=args.status_lines)
+                    if action in ASYNC_SUBMIT_ACTIONS
+                    else wait_task(args, state_path, request_id)
+                )
+                if mod_command == 'prepare':
                     result['workspace_ready'] = result.get('outcome') == 'completed'
-                elif action == 'quit' and result.get('outcome') == 'completed':
+                elif mod_command == 'quit' and result.get('outcome') == 'completed':
                     deadline = time.monotonic() + 10
                     while pid is not None and is_windows_process_running(pid) and time.monotonic() < deadline:
                         time.sleep(0.2)
@@ -1718,15 +1745,13 @@ def task_main(args: argparse.Namespace) -> int:
             else:
                 request_id = args.request_id
                 if request_id is None:
-                    if action != 'status':
-                        raise TaskError('request_id_required', f'{action}需要--request-id')
                     with state_transaction(state_path):
                         state = read_state_file(state_path)
                     if state is None:
                         raise TaskError('not_connected', '模组状态文件尚未生成')
                     request_id = cast(int, state['request_id'])
                 if action == 'wait':
-                    result = wait_task(args, state_path, request_id, cancel_on_timeout=False)
+                    result = wait_task(args, state_path, request_id)
                 elif action == 'cancel':
                     changed = request_script_stop(state_path, request_id, 'client cancelled request')
                     result = task_result(state_path, request_id, max_lines=args.status_lines)

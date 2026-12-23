@@ -73,116 +73,73 @@ python3 game_mcp/tools/refresh_gamesave_link.py
 
 ### `sync_leaderboard_scripts.py`
 
-Synchronizes leaderboard scripts. When writing to `gamesave/`, it checks idle state and performs the copy within the same state lock, automatically backing up overwritten files to `.codex/tmp/leaderboard-sync/<unique-id>/` (cleaned up as temporary artifacts by the `.codex` cleanup tool). It refuses to create new files if the target file does not already exist in the save. Protocol 3 and above (currently 4) require `idle` plus all live status fields (`executing`, `leaderboard_running`, `leaderboard_screen`, `saving`) explicitly set to `false`; protocol 1/2 (including 0.2.4) allow live fields to be absent and rely on `idle`, though any present busy flag still blocks overwriting. Older protocols cannot confirm whether a manual script is running—stop manual execution first and do not manually start scripts while syncing. Overwriting is rejected whenever there is an active request, a missing state file, or a read failure; under protocol 3, wait for the mod to refresh live fields after collecting results. `save2cur` only reads the save and does not require the game to be idle. By default, only a single target script is synced:
+Synchronizes leaderboard scripts using locked-down subcommands. Writing to `gamesave/` checks idle state inside the state lock, backs up overwritten files to `.codex/tmp/leaderboard-sync/<unique-id>/`, and refuses to add new files.
 
 ```bash
-python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single
-```
-
-Single-board deployment overwrites the target script and writes the two-line launcher into the existing `test.py` in the save. Manual leaderboard runs use `lb_start.py`, synced separately via `--sync-lb-start`. Passing `--all` explicitly syncs all leaderboard scripts and the manual panel. Reverse `save2cur --all` only pulls back leaderboard strategy scripts.
-
-```bash
-python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --sync-lb-start
-python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --all
+python3 game_mcp/tools/sync_leaderboard_scripts.py push-script lb_hay_single
+python3 game_mcp/tools/sync_leaderboard_scripts.py push-start
+python3 game_mcp/tools/sync_leaderboard_scripts.py push-all
+python3 game_mcp/tools/sync_leaderboard_scripts.py pull-script lb_hay_single
+python3 game_mcp/tools/sync_leaderboard_scripts.py pull-all
 ```
 
 ### `run_real_game_script.py`
 
-Launches or reuses the live game and requests the mod to execute the target script through the state machine. Mod-side execution has no inherent time limit and is asynchronous on the game side: **leaderboard validation (`test`, `lb_start`, `lb_*`, any script calling `leaderboard_run(...)`, or `--max-leaderboard-runs 0`) is hard-enforced asynchronous at the CLI/runner layer — synchronous `--action run` and legacy sync text mode are rejected**. Always submit with `--action submit` to get a `request_id`, then monitor and collect with `--action status` / `--action wait` (timeouts or interruptions never stop the in-game run) / `--action result`. Synchronous `--action run` is restricted to short non-leaderboard scripts and requires `--total-timeout` (on timeout or interruption, the client writes `stop_requested`). Control actions default to 300 seconds if `--total-timeout` is omitted. `--max-leaderboard-runs` (auto-stop after a short screen) only applies to waiting entrypoints—pure `submit` has no active monitor and will not auto-stop. Run requests require a protocol 4 mod (0.3.1); save timeouts use [SaveTimeoutSeconds](mod/README.md#configuration), and the mod-side safety cap is [MaxRunSeconds](mod/README.md#configuration).
+Locked-down subcommand CLI for live game control and task management (stdout always emits a single JSON object; progress goes to stderr). **All destructive or mode-switching actions are separate subcommands, all optional flags have safe defaults, and no wait timeout, watchdog alert, or interruption ever cancels a running in-game task** (only explicit `cancel`, `replace`, or `force-*` can stop an active request).
 
 ```bash
-python3 game_mcp/tools/run_real_game_script.py --action submit --target-script test
-python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --max-leaderboard-runs 0 --total-timeout 600
+python3 game_mcp/tools/run_real_game_script.py health
+python3 game_mcp/tools/run_real_game_script.py prepare
+python3 game_mcp/tools/run_real_game_script.py submit
+python3 game_mcp/tools/run_real_game_script.py status
+python3 game_mcp/tools/run_real_game_script.py wait
+python3 game_mcp/tools/run_real_game_script.py result
+python3 game_mcp/tools/run_real_game_script.py cancel
+python3 game_mcp/tools/run_real_game_script.py quit
 ```
 
-Default workflow:
-
-1. In manual-install mode, launches or reuses the game process; in R2 profile mode, attaches only to a game already launched via R2
-2. Waits until the mod state machine is ready to accept requests
-3. Writes `requested`
-4. Polls `LogOutput.log` and the state machine while running, avoiding frequent reads of the game's `output.txt`
-5. Waits for `done / failed / superseded`, reading newly appended log lines via a byte cursor while running
-6. On `done / failed`, reads back the run's outputs and acknowledges the terminal state inside a file transaction; if superseded by a newer request, exits while preserving the newer request's state
-
-The mod and client coordinate request ID allocation, stops, and terminal acknowledgments through an exclusively created `.lock` file. If a stale lock remains after a crash, stop the game and all clients first before removing the lock file. See [File Protocol](mod/README.md#file-protocol) for field definitions and custom-client requirements.
-
-AI leaderboard runs and probes explicitly pass `--target-script test`. After a leaderboard run ends, verify `full_statistics=true` in the JSON receipt to confirm official full statistics. Regular resource scripts can pass their own entrypoint directly via `--target-script`. `--request-only` submits without waiting and refuses to overwrite an active request by default; pass `--replace` to explicitly replace one. A terminal state is not an active request, but overwriting it still requires the prior result to be archived first, otherwise `result_not_collected` is returned; use `--replace` if you intentionally want to discard the old result. The default text wait mode waits for `idle` first; on timeout or Ctrl+C it requests a stop for its own task and performs a bounded cleanup wait.
-
-AI callers should use the JSON interface below. Legacy text submission and Python `request_script_run()` do not create full request receipts; they can be cancelled with `request_script_stop(state_path, request_id, reason)`, followed by waiting for `done/failed` and calling `acknowledge_terminal_state(state_path, request_id)`. Never write the state JSON directly; an old ID has no authority to stop or clear a newer request.
-
-`--status-only` skips `output.txt` by default while status is `requested`/`running`/`stop_requested`; pass `--include-game-output` explicitly only after confirming the game is no longer writing. When a receipt exists, statistics are computed from that request's log slice; without a receipt, only a bounded log tail is shown and full statistics are marked unavailable.
-
-#### AI Task Interface
-
-When `--action` is specified, stdout emits a single JSON object and progress logs go to stderr. R2 mode connects to an already-launched profile; `prepare` and `quit` require a protocol 2 mod DLL, and the remaining control commands require protocol 3.
-
-```bash
-python3 game_mcp/tools/run_real_game_script.py --action health
-python3 game_mcp/tools/run_real_game_script.py --action prepare
-python3 game_mcp/tools/run_real_game_script.py --action submit --target-script test --idempotency-key cactus-candidate-01
-python3 game_mcp/tools/run_real_game_script.py --action status --request-id 123
-python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --total-timeout 90
-python3 game_mcp/tools/run_real_game_script.py --action cancel --request-id 123
-python3 game_mcp/tools/run_real_game_script.py --action result --request-id 123
-python3 game_mcp/tools/run_real_game_script.py --action quit
-```
-
-Replace `123` with the `request_id` returned by `submit`, calling actions as needed. `--json` defaults to `--action submit` (fire-and-return); pass `--action run` explicitly to monitor continuously and collect results. `--request-only --json` is equivalent to `submit`.
-
-| Action | Behavior |
+| Subcommand | Behavior & Safety Boundary |
 | --- | --- |
-| `submit` | Returns an ID immediately without continuous monitoring; does not accept `--total-timeout`. Returns `busy` if occupied; active requests can only be replaced with explicit `--replace`; terminal states may be overwritten by a new request once the previous result is archived |
-| `status` | Inspects the specified ID or current request without acknowledging terminal state; skips reading `output.txt` while active |
-| `wait` | Monitors by ID, collects terminal state, and returns to `idle`; timeout or interruption only ends the wait and can be resumed with the same ID |
-| `cancel` | Stops only the matching ID; follow up with `wait`/`result` to collect the terminal state |
-| `result` | On terminal state, reads all three outputs, archives the result first, and then returns to `idle`; archived results can be read repeatedly |
-| `run` | Submits and waits for short non-leaderboard scripts only (hard-blocked for leaderboard validation); on client wait timeout or interruption, stops its own request and performs a bounded wait for cleanup |
-| `health` | Queries process, state, paths, and mod version from bounded logs; `workspace_ready=null` (never treats file presence as workspace readiness) |
-| `prepare` | Stops current game execution, dismisses any result screen, and enters the workspace; waits for completion and cleanup, returning `workspace_ready` |
-| `quit` | Stops execution, saves, and exits the game cleanly; waits for completion and cleanup, then verifies process exit and returns `game_exited` |
-| `save` | Stops execution and waits for save confirmation; the save phase uses only the mod's `Advanced.SaveTimeoutSeconds` setting |
-| `play/stop/ok/list` | Enters the workspace, stops execution, dismisses the result screen, or lists windows; `list` output is returned in `result_text` |
-| `open/close/minimize/unminimize` | Targets a window with `--target-script`; `open` also accepts `--code-file` for source code and `--second-script` for docking |
-| `dock` | Docks the `--target-script` window to the tail of the `--second-script` window chain |
-| `arrange` | Rearranges **only** the explicitly specified scripts (`--scripts a b ...` or comma-separated `--target-script a,b`, optional `--second-script` dock anchor) in order and folds (minimizes) all of them in one click without touching any other window |
-
-Control actions do not execute save scripts. If an active external request exists, `--replace` is required; terminal states do not block new requests, provided the previous result has been archived (via `result`, or explicitly discarded with `--replace`). When a script is running manually with no external request ID, `prepare`/`quit` stop it directly. Failures to save or blocking confirmation dialogs return an error; unknown dialogs are never auto-dismissed. Call `quit` after verification finishes if the game will not be used again soon.
-
-Idempotency keys persist within the same state directory. Matching key, command, target window, second window, source file path, and output path reuse the original ID; mismatched parameters return `idempotency_conflict`. All submission actions accept `--idempotency-key` and `--replace`, whereas query actions reject them. Use a fresh key when changing script contents or starting a new round. If an interruption occurs between writing the receipt and submitting to the state file, `submission_unknown` is returned and the run is not automatically re-started. Without a key, every submission creates a new request.
-
-Receipts are stored alongside the state file in `config/mlj.tfwr.oracle-runner.state.requests/`, never inside `Save0`. `<id>.json` stores the output starting offsets, incremental query cursor, and terminal summary; `<id>.result.json` stores the terminal report containing all three full outputs; `key-<hash>.json` stores the idempotency index; and `0.json` reserves the monotonic ID counter. Newer versions remain compatible with legacy receipts that embed the full result inline. Receipts accumulate per request and are not auto-cleaned. The client only acknowledges `idle` after saving both the full report and summary; if acknowledgment fails, retry `result` with the same ID. `output_complete=false` is set for legacy requests lacking starting offsets or when the mod log is rotated/truncated. Requests that are superseded before saving are marked `superseded` and never read the newer request's output.
-
-Receipts provide `outcome`, `reason_code`, `completed_runs`, `average_game_seconds`, and `full_statistics`. Only genuine `run=` log lines count toward completed runs; `progress.prediction=true` marks in-run estimates. By default, the client stops early once at least two runs have completed and the last two runs differ by no more than 10%, setting `reason_code=sample_limit`—this does not represent official full statistics. To wait for full statistics, set `--max-leaderboard-runs 0` and provide sufficient request and wait timeouts. Completed runs and summaries support normal existing save script names (such as `test`), matched by log format and request ID ownership.
-
-In the JSON task interface, stdout is **compact by default** (keeping control fields, last 10 `game_output_lines`, and last 5 non-`item_snapshot` `mod_output_lines` so routine queries stay `< 1 KB` without truncation); pass `--full-logs` to expand full log tails (up to `--status-lines`, default 80). Complete terminal outputs are always archived at `result_path`. Active tasks read newly appended complete log lines from the saved byte cursor while preserving any partial trailing line, completed runs, and first/last inventory samples; repeated queries do not re-read the entire log from the request start. Legacy text `--status-only` retains its original log-counting behavior.
+| `submit` | Async submit (default `test`); returns `request_id` immediately; returns `busy` if occupied and never overwrites |
+| `replace` | Explicit destructive submit: stops current active/uncollected request and async submits a new script (default `test`) |
+| `wait` | Pure read-only wait for current or `--request-id` task with built-in anti-zombie watchdogs (8h total wait cap, 3m log heartbeat stall, 30m leaderboard no-progress stall); **never sends `stop_requested`**—always exits client with live diagnostics only |
+| `status` | Pure read-only query of current or `--request-id` task (skips `output.txt` while active) |
+| `result` | Collects and archives terminal outputs and acknowledges `idle` |
+| `cancel` | The only subcommand that sends `stop_requested` to a running script (defaults to current active request) |
+| `run-short` | Submit + wait for short non-leaderboard scripts only (hard-blocks `test`, `lb_*`, and scripts calling `leaderboard_run(...)`; never cancels on timeout) |
+| `health` | Read-only process, state, path, and mod version check |
+| `prepare` / `quit` | Enter workspace / save and quit cleanly when idle (returns `busy` if an active external request is running) |
+| `force-prepare` / `force-quit` | Explicitly stops active external request before running `prepare` / `quit` |
+| `save` / `play` / `stop` / `ok` / `list` | Save / enter workspace / stop manual run / dismiss result dialog / list open windows |
+| `open` / `close` / `minimize` / `unminimize` / `dock` / `arrange` | Window management (defaults to `test`; `arrange` only touches `--scripts`) |
 
 ### `run_leaderboard_batch.py`
 
-Unified AI entrypoint for live leaderboard execution and progress checks—just pass one or more board names (with or without `lb_` prefix) or `--all-improved`:
+Locked-down subcommand entrypoint for live leaderboard execution and progress checks:
 
 ```bash
-# View fastest-first schedule, historical real-game wall times, and retry rules (read-only)
-python3 game_mcp/tools/run_leaderboard_batch.py --all-improved --plan-only
+# 1-second concise read-only JSON progress check of the active live leaderboard run
+python3 game_mcp/tools/run_leaderboard_batch.py progress
 
-# 1-second concise JSON progress check of the currently running live leaderboard request
-python3 game_mcp/tools/run_leaderboard_batch.py --live-progress
+# Read-only fastest-first schedule preview (all improved boards or specific boards)
+python3 game_mcp/tools/run_leaderboard_batch.py plan-improved
+python3 game_mcp/tools/run_leaderboard_batch.py plan lb_maze lb_ores
 
-# Run one or more boards live (auto-sorted fastest first, strictly async submit+wait --max-leaderboard-runs 0)
-python3 game_mcp/tools/run_leaderboard_batch.py pyramids_single maze_single mushrooms_single
+# Execute full 7200s live leaderboard runs (8h safe wait cap, never auto-cancels)
+python3 game_mcp/tools/run_leaderboard_batch.py run-improved
+python3 game_mcp/tools/run_leaderboard_batch.py run lb_maze lb_ores
 ```
 
 - **Fastest-first scheduling**: Default `--sort fastest` orders boards by historical full-statistics real-game wall time ascending (`--sort input` preserves caller order).
 - **10-minute retry budget for fast boards**: If a board's first full run finishes in `< 10 min` (`--retry-threshold-seconds 600`) and its live average is slower than `simulation_seconds` in `leaderboard_progress.json`, it automatically retries within a 10-minute per-board budget (`--retry-budget-seconds 600`) until the simulation target is met; boards taking `>= 10 min` run strictly once.
 - **Safe automation**: Refuses to interrupt any active game run, syncs scripts strictly while `idle`, refreshes Steam leaderboard cache after each completed board, and syncs `lb_start.py` at the end.
 
-`output_lines` and `outputs_truncated` indicate display truncation, while the complete terminal report lives at `result_path` (newer archives store the report object directly; legacy paths point to receipts containing a `result` field). Both BepInEx and Unity logs are preserved in results. Exit code 0 means the CLI action completed normally (still inspect `outcome`/`full_statistics`); busy is 3, execution or interface error is 5, and argument parsing error is 2. `submit` does not monitor continuously—callers must follow up with `wait` or implement bounded monitoring, cancellation, and result collection.
-
 ### Leaderboard Cache
 
 ```bash
-# Refresh specific boards under study (--script is repeatable); omit --script to query all boards
-python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_maze
-python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_bamboo --script lb_bamboo_single
+python3 game_mcp/tools/refresh_leaderboard_cache.py steam    # Read-only refresh via Steam SDK (optional --script)
+python3 game_mcp/tools/refresh_leaderboard_cache.py web      # Refresh via public web XML (optional --script/--proxy)
+python3 game_mcp/tools/refresh_leaderboard_cache.py rebuild  # Pure offline rebuild of progress table, snapshot & lb_start.py
 python3 game_mcp/tools/refresh_leaderboard_cache.py
 python3 game_mcp/tools/refresh_leaderboard_cache.py --offline
 ```

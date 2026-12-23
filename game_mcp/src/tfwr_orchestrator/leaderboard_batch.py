@@ -27,7 +27,10 @@ REFRESH_CACHE_TOOL = TOOLS_DIR / "refresh_leaderboard_cache.py"
 
 DEFAULT_RETRY_THRESHOLD_SECONDS = 600.0
 DEFAULT_RETRY_BUDGET_SECONDS = 600.0
-DEFAULT_PER_ATTEMPT_WAIT_TIMEOUT = 14400
+DEFAULT_PER_ATTEMPT_WAIT_TIMEOUT = 28800
+DEFAULT_HEARTBEAT_TIMEOUT = 180
+DEFAULT_NO_PROGRESS_TIMEOUT = 1800
+SUBPROCESS_NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 
 def format_duration(seconds: float | None) -> str:
@@ -260,6 +263,7 @@ def _run_json_command(cmd: list[str], *, allow_nonzero: bool = False) -> tuple[i
         text=True,
         encoding="utf-8",
         errors="replace",
+        creationflags=SUBPROCESS_NO_WINDOW,
     )
     stdout = proc.stdout.strip()
     stderr = proc.stderr.strip()
@@ -280,7 +284,7 @@ def _run_json_command(cmd: list[str], *, allow_nonzero: bool = False) -> tuple[i
 
 def query_game_status() -> dict[str, Any]:
     _, payload, raw = _run_json_command(
-        [sys.executable, str(RUN_REAL_GAME_TOOL), "--action", "status"],
+        [sys.executable, str(RUN_REAL_GAME_TOOL), "status"],
         allow_nonzero=True,
     )
     if not isinstance(payload, dict):
@@ -294,7 +298,7 @@ def ensure_game_ready_for_sync() -> None:
     if st.get("leaderboard_screen") and not st.get("leaderboard_running"):
         print("[batch] 检测到已结束的排行榜结果页，执行 ok 关闭...", flush=True)
         _run_json_command(
-            [sys.executable, str(RUN_REAL_GAME_TOOL), "--action", "ok"],
+            [sys.executable, str(RUN_REAL_GAME_TOOL), "ok"],
             allow_nonzero=True,
         )
         time.sleep(0.5)
@@ -307,7 +311,7 @@ def ensure_game_ready_for_sync() -> None:
     if st.get("leaderboard_screen") or st.get("saving") or st.get("busy_windows"):
         print("[batch] 检测到结果页或非空闲状态，执行 prepare 清理...", flush=True)
         _, prep, raw = _run_json_command(
-            [sys.executable, str(RUN_REAL_GAME_TOOL), "--action", "prepare"],
+            [sys.executable, str(RUN_REAL_GAME_TOOL), "prepare"],
             allow_nonzero=True,
         )
         if not isinstance(prep, dict) or not prep.get("workspace_ready"):
@@ -316,12 +320,13 @@ def ensure_game_ready_for_sync() -> None:
 
 def sync_board_to_save(board: str) -> None:
     proc = subprocess.run(
-        [sys.executable, str(SYNC_TOOL), "cur2save", "--script", board],
+        [sys.executable, str(SYNC_TOOL), "push-script", board],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
+        creationflags=SUBPROCESS_NO_WINDOW,
     )
     if proc.returncode != 0:
         raise RuntimeError(f"同步 {board} 到存档失败: {proc.stderr or proc.stdout}")
@@ -336,12 +341,13 @@ def sync_board_to_save(board: str) -> None:
 
 def sync_lb_start_to_save() -> None:
     proc = subprocess.run(
-        [sys.executable, str(SYNC_TOOL), "cur2save", "--sync-lb-start"],
+        [sys.executable, str(SYNC_TOOL), "push-start"],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
+        creationflags=SUBPROCESS_NO_WINDOW,
     )
     if proc.returncode != 0:
         print(f"[batch] 警告: 同步 lb_start.py 到存档失败: {proc.stderr or proc.stdout}", flush=True)
@@ -351,13 +357,25 @@ def sync_lb_start_to_save() -> None:
 
 def refresh_board_cache(board: str) -> bool:
     proc = subprocess.run(
-        [sys.executable, str(REFRESH_CACHE_TOOL), "--script", board],
+        [sys.executable, str(REFRESH_CACHE_TOOL), "steam", "--script", board],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
+        creationflags=SUBPROCESS_NO_WINDOW,
     )
+    if proc.returncode != 0:
+        # Steam SDK 失败时回退公开网页接口
+        proc = subprocess.run(
+            [sys.executable, str(REFRESH_CACHE_TOOL), "web", "--script", board],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            creationflags=SUBPROCESS_NO_WINDOW,
+        )
     if proc.returncode != 0:
         print(f"[batch] 警告: 刷新 {board} 公开榜缓存失败: {proc.stderr or proc.stdout}", flush=True)
         return False
@@ -365,28 +383,35 @@ def refresh_board_cache(board: str) -> bool:
     return True
 
 
-def run_single_async_attempt(board: str, wait_timeout: int) -> dict[str, Any]:
+def run_single_async_attempt(
+    board: str,
+    wait_timeout: int,
+    *,
+    heartbeat_timeout: int = DEFAULT_HEARTBEAT_TIMEOUT,
+    no_progress_timeout: int = DEFAULT_NO_PROGRESS_TIMEOUT,
+) -> dict[str, Any]:
     t0 = time.monotonic()
     _, sub, raw_sub = _run_json_command(
-        [sys.executable, str(RUN_REAL_GAME_TOOL), "--action", "submit", "--target-script", "test"],
+        [sys.executable, str(RUN_REAL_GAME_TOOL), "submit", "--target-script", "test"],
         allow_nonzero=False,
     )
     if not isinstance(sub, dict) or not sub.get("request_id"):
         raise RuntimeError(f"submit {board} 未返回 request_id: {raw_sub}")
     rid = int(sub["request_id"])
-    print(f"[batch] [{board}] 已异步投递 request_id={rid}，等待完整 7200s 统计...", flush=True)
+    print(f"[batch] [{board}] 已异步投递 request_id={rid}，等待完整 7200s 统计（永不自动取消）...", flush=True)
     code, res, raw_wait = _run_json_command(
         [
             sys.executable,
             str(RUN_REAL_GAME_TOOL),
-            "--action",
             "wait",
             "--request-id",
             str(rid),
-            "--max-leaderboard-runs",
-            "0",
             "--total-timeout",
             str(wait_timeout),
+            "--heartbeat-timeout",
+            str(heartbeat_timeout),
+            "--no-progress-timeout",
+            str(no_progress_timeout),
         ],
         allow_nonzero=True,
     )
@@ -401,6 +426,17 @@ def run_single_async_attempt(board: str, wait_timeout: int) -> dict[str, Any]:
             "wall_seconds": round(wall, 1),
             "error": f"wait exit={code}: {raw_wait[:300]}",
         }
+    if res.get("kind") == "request_error":
+        err = res.get("error") or {}
+        return {
+            "request_id": rid,
+            "ok": False,
+            "full_statistics": False,
+            "completed_runs": int(err.get("completed_runs") or 0),
+            "average_game_seconds": err.get("average_game_seconds"),
+            "wall_seconds": round(wall, 1),
+            "error": f"{err.get('code')}: {err.get('message')}",
+        }
     ok = (res.get("outcome") == "completed") and bool(res.get("full_statistics"))
     return {
         "request_id": rid,
@@ -413,47 +449,25 @@ def run_single_async_attempt(board: str, wait_timeout: int) -> dict[str, Any]:
     }
 
 
-def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(
-        description="按最快实机优先顺序批量执行一个或多个排行榜的异步实机完整统计，自动按10分钟预算重试未达模拟成绩的快榜。"
-    )
-    p.add_argument(
-        "boards",
-        nargs="*",
-        help="一个或多个榜单名称（支持 lb_pyramids_single 或简写 pyramids_single）；也可改用 --all-improved 或 --live-progress",
-    )
-    p.add_argument(
-        "--all-improved",
-        action="store_true",
-        help="自动筛选本地模拟明显快于当前实机记录的全部榜单（可配 --min-gain-seconds 与 --exclude）",
-    )
-    p.add_argument(
-        "--min-gain-seconds",
-        type=float,
-        default=0.5,
-        help="配合 --all-improved：本地模拟至少比实机快多少游戏秒才入选（默认 0.5 秒）",
-    )
-    p.add_argument(
-        "--exclude",
-        nargs="+",
-        default=[],
-        help="配合 --all-improved：排除指定榜单名",
-    )
-    p.add_argument(
-        "--live-progress",
-        action="store_true",
-        help="仅以精简 JSON 输出当前实机运行进度（已完成轮数、实时均速、已跑墙钟与预计剩余时间），不触碰游戏",
-    )
+def _add_plan_options(p: argparse.ArgumentParser, *, allow_improved_filter: bool) -> None:
+    if allow_improved_filter:
+        p.add_argument(
+            "--min-gain-seconds",
+            type=float,
+            default=0.5,
+            help="本地模拟至少比实机快多少游戏秒才入选（默认 0.5 秒）",
+        )
+        p.add_argument(
+            "--exclude",
+            nargs="+",
+            default=[],
+            help="排除指定榜单名",
+        )
     p.add_argument(
         "--sort",
         choices=("fastest", "input"),
         default="fastest",
         help="执行排序：fastest 按历史实机墙钟从快到慢（默认）；input 按输入顺序",
-    )
-    p.add_argument(
-        "--plan-only",
-        action="store_true",
-        help="仅输出排序计划、历史实机墙钟、模拟目标与重试策略，不触碰游戏与存档",
     )
     p.add_argument(
         "--retry-threshold-seconds",
@@ -467,11 +481,26 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_RETRY_BUDGET_SECONDS,
         help="每个快榜的重复运行总墙钟预算秒数（默认 600 秒 = 10 分钟）",
     )
+
+
+def _add_run_options(p: argparse.ArgumentParser) -> None:
     p.add_argument(
         "--wait-timeout",
         type=int,
         default=DEFAULT_PER_ATTEMPT_WAIT_TIMEOUT,
-        help="单次异步 wait 的超时秒数（默认 14400 秒 = 4 小时）",
+        help="单次异步 wait 的客户端安全上限秒数（默认 28800 秒 = 8 小时；到期仅退出等待，绝不取消游戏任务）",
+    )
+    p.add_argument(
+        "--heartbeat-timeout",
+        type=int,
+        default=DEFAULT_HEARTBEAT_TIMEOUT,
+        help="模组日志无心跳告警阈值秒数（默认 180 秒 = 3 分钟，0=关闭；触发仅退出等待，绝不取消游戏任务）",
+    )
+    p.add_argument(
+        "--no-progress-timeout",
+        type=int,
+        default=DEFAULT_NO_PROGRESS_TIMEOUT,
+        help="排行榜连续无新完成轮告警阈值秒数（默认 1800 秒 = 30 分钟，0=关闭；触发仅退出等待，绝不取消游戏任务）",
     )
     p.add_argument(
         "--no-refresh",
@@ -488,20 +517,63 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="任一榜失败时立即终止整批（默认记录错误并继续后续榜单）",
     )
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="run_leaderboard_batch.py",
+        description="批量实机打榜与进度查询统一入口（固定子命令模式，永不自动取消运行中的实机任务）。",
+    )
+    sub = p.add_subparsers(dest="command", required=True, metavar="<command>")
+
+    sub.add_parser(
+        "progress",
+        help="1 秒纯只读查询当前运行中实机请求的精简 JSON 进度，不触碰游戏与存档。",
+    )
+
+    p_plan_imp = sub.add_parser(
+        "plan-improved",
+        help="只读预看全部模拟突破榜的执行排序、历史墙钟与重试计划（不触碰游戏与存档）。",
+    )
+    _add_plan_options(p_plan_imp, allow_improved_filter=True)
+
+    p_plan = sub.add_parser(
+        "plan",
+        help="只读预看指定榜单的执行排序与重试计划（不触碰游戏与存档）。",
+    )
+    p_plan.add_argument("boards", nargs="+", help="一个或多个榜单名（支持 lb_maze 或 maze）。")
+    _add_plan_options(p_plan, allow_improved_filter=False)
+
+    p_run_imp = sub.add_parser(
+        "run-improved",
+        help="自动筛选并按最快优先顺序执行全部模拟突破榜的完整实机打榜。",
+    )
+    _add_plan_options(p_run_imp, allow_improved_filter=True)
+    _add_run_options(p_run_imp)
+
+    p_run = sub.add_parser(
+        "run",
+        help="按最快优先顺序执行指定榜单的完整实机打榜。",
+    )
+    p_run.add_argument("boards", nargs="+", help="一个或多个榜单名（支持 lb_maze 或 maze）。")
+    _add_plan_options(p_run, allow_improved_filter=False)
+    _add_run_options(p_run)
+
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    if args.live_progress:
+    if args.command == "progress":
         return print_live_progress()
 
-    excludes = {normalize_board_name(x) for x in args.exclude}
-    raw_boards = list(args.boards)
-    if args.all_improved:
-        raw_boards.extend(discover_improved_boards(args.min_gain_seconds, excludes))
-    if not raw_boards:
-        raise SystemExit("请提供至少一个榜单名称，或使用 --all-improved / --live-progress。")
+    plan_only = args.command in ("plan", "plan-improved")
+    if args.command in ("plan-improved", "run-improved"):
+        excludes = {normalize_board_name(x) for x in args.exclude}
+        raw_boards = discover_improved_boards(args.min_gain_seconds, excludes)
+    else:
+        excludes = set()
+        raw_boards = list(args.boards)
 
     # 去重保序并校验脚本存在
     boards: list[str] = []
@@ -552,7 +624,7 @@ def main(argv: list[str] | None = None) -> int:
         flush=True,
     )
 
-    if args.plan_only:
+    if plan_only:
         return 0
 
     # 启动前检查游戏状态（绝不打断正在运行的任务）
@@ -590,7 +662,12 @@ def main(argv: list[str] | None = None) -> int:
             attempt_no += 1
             if attempt_no > 1:
                 ensure_game_ready_for_sync()
-            res = run_single_async_attempt(b, args.wait_timeout)
+            res = run_single_async_attempt(
+                b,
+                args.wait_timeout,
+                heartbeat_timeout=args.heartbeat_timeout,
+                no_progress_timeout=args.no_progress_timeout,
+            )
             attempts.append(res)
             avg = res.get("average_game_seconds")
             awall = float(res["wall_seconds"])

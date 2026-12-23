@@ -73,108 +73,74 @@ python3 game_mcp/tools/refresh_gamesave_link.py
 
 ### `sync_leaderboard_scripts.py`
 
-同步榜单脚本。写入 `gamesave/` 时，在同一状态锁内检查空闲状态并完成复制，覆盖前自动备份到 `.codex/tmp/leaderboard-sync/<唯一编号>/`，由 `.codex` 回收工具按临时产物清理；缺少已有目标文件时拒绝新增。协议3及以上（当前4）要求 `idle` 且实时执行、打榜、结果页与后台保存字段（`executing`、`leaderboard_running`、`leaderboard_screen`、`saving`）均明确为 `false`；协议1/2（包括0.2.4）允许实时字段缺失，此时依赖 `idle`，已有忙碌标记仍会阻止覆盖。旧协议不能据此确认手动脚本是否运行，需先停止手动执行；同步期间不要手动启动脚本。活动请求、状态缺失或读取失败时均拒绝覆盖；协议3取结果后还需等模组刷新实时字段。`save2cur` 只读存档，不要求游戏空闲。默认只同步单个目标脚本：
+同步榜单脚本（固定子命令模式）。写入 `gamesave/` 时，在同一状态锁内检查空闲状态并完成复制，覆盖前自动备份到 `.codex/tmp/leaderboard-sync/<唯一编号>/`，缺少已有目标文件时拒绝新增。
 
 ```bash
-python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --script lb_hay_single
-```
-
-单榜部署覆盖目标脚本，并将两行启动代码写入存档中已有的 `test.py`。手动打榜使用 `lb_start.py`，通过 `--sync-lb-start` 单独同步面板。显式传 `--all` 则同步全部榜单脚本和人工面板。反向 `save2cur --all` 只回收榜单策略脚本。
-
-```bash
-python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --sync-lb-start
-python3 game_mcp/tools/sync_leaderboard_scripts.py cur2save --all
+python3 game_mcp/tools/sync_leaderboard_scripts.py push-script lb_hay_single
+python3 game_mcp/tools/sync_leaderboard_scripts.py push-start
+python3 game_mcp/tools/sync_leaderboard_scripts.py push-all
+python3 game_mcp/tools/sync_leaderboard_scripts.py pull-script lb_hay_single
+python3 game_mcp/tools/sync_leaderboard_scripts.py pull-all
 ```
 
 ### `run_real_game_script.py`
 
-启动或复用真实游戏，通过状态机请求模组执行目标脚本。模组侧运行没有时限，游戏侧按异步处理：**排行榜验证（`test`、`lb_start`、`lb_*`、任意调用 `leaderboard_run(...)` 的脚本，或携带 `--max-leaderboard-runs 0`）在底层 CLI 硬性强制异步，禁止 `--action run` 与文本同步等待模式**，必须先 `--action submit` 投递拿到 `request_id`，再按需用 `--action status` / `--action wait`（中断或超时绝不停止游戏内任务） / `--action result` 监控与收取。`--action run` 仅限非榜单短脚本的同步等待，并须给出 `--total-timeout`（到期客户端写 `stop_requested` 并收终态）。控制类操作省略 `--total-timeout` 时按300秒。`--max-leaderboard-runs`（短筛后自动停止）只在等待型入口生效：纯 `submit` 投递后没人监控，就不会自动停。运行请求需要协议4的模组（0.3.1）；保存时限使用 [SaveTimeoutSeconds](mod/README.zh-CN.md#配置)，模组侧兜底上限见 [MaxRunSeconds](mod/README.zh-CN.md#配置)。
+启动或复用真实游戏，通过状态机请求模组执行目标脚本（固定子命令模式，stdout 始终只输出一个 JSON，过程日志走 stderr）。**所有危险或切换语义的操作都拆分为独立子命令，所有可选参数均有安全默认值；除显式 `cancel` / `replace` / `force-*` 外，任何等待、超时或看门狗告警均绝不向游戏发送取消指令。**
 
 ```bash
-python3 game_mcp/tools/run_real_game_script.py --action submit --target-script test
-python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --max-leaderboard-runs 0 --total-timeout 600
+python3 game_mcp/tools/run_real_game_script.py health
+python3 game_mcp/tools/run_real_game_script.py prepare
+python3 game_mcp/tools/run_real_game_script.py submit
+python3 game_mcp/tools/run_real_game_script.py status
+python3 game_mcp/tools/run_real_game_script.py wait
+python3 game_mcp/tools/run_real_game_script.py result
+python3 game_mcp/tools/run_real_game_script.py cancel
+python3 game_mcp/tools/run_real_game_script.py quit
 ```
 
-默认流程：
-
-1. 手动安装模式启动或复用游戏进程；R2 profile 模式只连接已从 R2 启动的游戏
-2. 等待模组状态机进入可请求状态
-3. 写入 `requested`
-4. 运行中轮询 `LogOutput.log` 与状态机，避免高频读取游戏 `output.txt`
-5. 等待 `done / failed / superseded`；运行中通过游标读取新增日志行
-6. `done / failed` 后在文件事务中回读本次输出并确认终态；被新请求覆盖时退出，保留新请求状态
-
-模组与客户端通过独占创建的 `.lock` 文件协调请求 ID 分配、停止和终态确认。锁异常残留时先停止游戏和全部客户端，再移除残留锁。具体字段和自写客户端要求见 [文件协议](mod/README.zh-CN.md#文件协议)。
-
-AI 跑榜和探针显式指定 `--target-script test`。跑榜结束后用 JSON 回执的 `full_statistics=true` 核对官方完整统计。普通功能脚本可用 `--target-script` 直接指定自身入口。`--request-only` 只提交请求，默认拒绝覆盖活动请求；明确替换须加 `--replace`。终态不是活动请求，但覆盖前要求结果已归档，否则返回 `result_not_collected`；确实要丢弃旧结果时用 `--replace`。默认文本等待模式先等待 idle，超时或 Ctrl+C 会请求停止自己的任务并有限等待清理。
-
-AI调用推荐下述JSON接口。旧版文本提交及 Python `request_script_run()` 不建立完整请求回执；它们可用 `request_script_stop(state_path, request_id, reason)` 取消，再等待 `done/failed` 并调用 `acknowledge_terminal_state(state_path, request_id)`。不要直接写 JSON；旧 ID 无权停止或清除新请求。
-
-`--status-only` 在 requested/running/stop_requested 时默认跳过 `output.txt`；确认游戏不再写入才显式加 `--include-game-output`。有回执时按本次请求日志统计；缺少回执时只显示有限日志尾部，并标记无法提供完整统计。
-
-#### AI任务接口
-
-指定 `--action` 后，stdout只返回一个JSON对象，过程日志写入stderr。R2模式连接已启动的profile；`prepare`和`quit`需要支持协议2，其余控制命令需要支持协议3的模组DLL。
-
-```bash
-python3 game_mcp/tools/run_real_game_script.py --action health
-python3 game_mcp/tools/run_real_game_script.py --action prepare
-python3 game_mcp/tools/run_real_game_script.py --action submit --target-script test --idempotency-key cactus-candidate-01
-python3 game_mcp/tools/run_real_game_script.py --action status --request-id 123
-python3 game_mcp/tools/run_real_game_script.py --action wait --request-id 123 --total-timeout 90
-python3 game_mcp/tools/run_real_game_script.py --action cancel --request-id 123
-python3 game_mcp/tools/run_real_game_script.py --action result --request-id 123
-python3 game_mcp/tools/run_real_game_script.py --action quit
-```
-
-`123`替换为提交返回的 `request_id`；各操作按需调用。`--json` 默认动作为 `submit`（投递即返回）；要持续监控并收取结果，显式加 `--action run`。`--request-only --json` 与 `submit` 等价。
-
-| 操作 | 行为 |
+| 子命令 | 行为与安全边界 |
 | --- | --- |
-| `submit` | 立即返回ID，不持续监控，不接受 `--total-timeout`。遇忙返回 `busy`；活动请求只有显式 `--replace` 才能替换；终态可直接被新请求覆盖，但要求旧结果已归档 |
-| `status` | 查看指定ID或当前请求，不确认终态；活动期间不读 `output.txt` |
-| `wait` | 按ID监控、收取终态并回到idle；等待超时或中断只结束等待，可用相同ID继续 |
-| `cancel` | 仅停止匹配ID；随后用wait/result收取终态 |
-| `result` | 终态时读取三份输出，先留存结果再回到idle；已留存结果可重复读取 |
-| `run` | 仅限非榜单短脚本的提交并等待（排行榜验证底层已硬封禁）；客户端等待超时或中断会停止自己的请求并有限等待回收 |
-| `health` | 查询进程、状态、路径和有限日志中的模组版本；`workspace_ready=null`，不将文件存在当作工作区已就绪 |
-| `prepare` | 停止当前游戏执行、确认结果页并进入工作区；等待完成并回收，返回 `workspace_ready` |
-| `quit` | 停止、保存并正常退出游戏；等待完成并回收，再确认原进程退出，返回 `game_exited` |
-| `save` | 停止执行并等待保存确认；保存阶段只使用模组 `Advanced.SaveTimeoutSeconds` 配置 |
-| `play/stop/ok/list` | 进入工作区、停止程序、关闭结果页或读取窗口清单；`list` 的结果在 `result_text` |
-| `open/close/minimize/unminimize` | 用 `--target-script` 指定窗口；`open` 可用 `--code-file` 指定源码和 `--second-script` 指定停靠窗口 |
-| `dock` | 将 `--target-script` 窗口停靠到 `--second-script` 窗口链尾 |
-| `arrange` | **仅重排显式指定的脚本**（`--scripts a b ...` 或逗号分隔 `--target-script a,b`，可选 `--second-script` 停靠锚点）并将其一键全部折叠，不触碰工作区内其余窗口布局 |
-
-控制操作不运行存档脚本。已有活动外部请求时须显式加 `--replace`；终态不阻塞新请求，但要求旧结果已归档（先 `result`，或 `--replace` 明确丢弃）。手动执行没有外部请求ID时，prepare/quit直接停止它。保存失败或游戏确认窗口阻塞时返回失败；不默认选择未知弹窗。验收结束且近期不再使用游戏时调用quit。
-幂等键在同一状态目录内持久有效。相同键、命令、目标窗口、第二窗口、源码文件路径与输出路径复用原ID；参数不同返回 `idempotency_conflict`。所有提交类操作均可用 `--idempotency-key` 和 `--replace`，查询操作不接受它们。更换脚本内容或发起新一轮应使用新键。中断发生在回执写入与状态投递之间时返回 `submission_unknown`，不会自动重复启动。未提供键时，每次提交都是新请求。
-
-回执在状态文件旁的 `config/mlj.tfwr.oracle-runner.state.requests/`，不写Save0。`<id>.json`保存输出起点、增量查询游标及终态摘要，`<id>.result.json`保存含三份完整输出的终态报告，`key-<hash>.json`保存幂等索引，`0.json`预留递增ID。新版仍可读取旧版内嵌完整结果的回执。回执随请求累计，当前不自动清理。完整报告及摘要保存后才确认idle；确认失败可用同一ID重试result回收。旧客户端请求缺少起点，或监测到模组日志被替换/截断时，`output_complete=false`。被替换且尚未保存的请求标记 `superseded`，不读取新请求的输出。
-
-回执分别提供 `outcome`、`reason_code`、`completed_runs`、`average_game_seconds` 与 `full_statistics`。只将真实 `run=` 日志计入完成轮；`progress.prediction=true` 表示轮内估算。默认达到至少两轮且最近两轮差异不超过10%时主动停止，`reason_code=sample_limit`，不等于官方完整统计。要等待完整统计，设 `--max-leaderboard-runs 0`，并给足请求和等待超时。完成轮和汇总支持已有存档脚本的普通名称（如 `test`），按日志格式及请求 ID 归属识别。
-
-JSON任务接口的 stdout **默认精简输出**（保留控制面字段、末尾 10 行 `game_output_lines` 和末尾 5 行非 `item_snapshot` 的 `mod_output_lines`，单次响应 `< 1 KB` 避免截断）；需要展开完整尾部日志时显式传 `--full-logs`（条数由 `--status-lines` 控制，默认 80）。完整三份日志始终归档于 `result_path`。活动任务按保存的字节游标读取新增完整日志行，重复查询不从起点重读全日志；旧版文本 `--status-only` 保留原有行为。
+| `submit` | 异步投递（默认 `test`），立刻返回 `request_id`；遇运行中任务返回 `busy`，绝不覆盖 |
+| `replace` | 独立高危子命令：显式停止当前活动/未回收请求并异步投递新脚本（默认 `test`） |
+| `wait` | 纯只读等待当前或 `--request-id` 终态并归位 `idle`；内置 8 小时上限、3 分钟无心跳检测与 30 分钟无新完成轮检测，**任何超时/告警/中断仅退出客户端并回报现场，绝不取消游戏任务** |
+| `status` | 纯只读查看当前或 `--request-id` 状态，不回收、运行中不读 `output.txt` |
+| `result` | 终态收取三份完整输出并归档、归位 `idle` |
+| `cancel` | 唯一取消运行中脚本的子命令（默认当前活动请求，也可传 `--request-id`） |
+| `run-short` | 仅限非榜单短脚本的提交并等待（硬封禁 `test`/`lb_*` 及含 `leaderboard_run(` 的脚本；超时绝不取消任务） |
+| `health` | 纯只读查询进程、状态、路径与模组版本 |
+| `prepare` / `quit` | 空闲时准备进入工作区 / 保存并退出游戏；遇活动外部请求拒绝打断（返回 `busy`） |
+| `force-prepare` / `force-quit` | 显式强制停止当前外部请求后执行 `prepare` / `quit` |
+| `save` / `play` / `stop` / `ok` / `list` | 保存 / 进入工作区 / 停手动执行 / 关闭结果页 / 列出窗口清单（均不打断活动外部请求） |
+| `open` / `close` / `minimize` / `unminimize` / `dock` / `arrange` | 窗口管理（默认目标 `test`，`arrange` 仅按 `--scripts` 叠放并折叠指定窗口） |
 
 ### `run_leaderboard_batch.py`
 
-面向 AI 的统一实机打榜与进度查询入口——只需传入一个或多个榜单名（支持省略 `lb_` 前缀），或使用 `--all-improved` / `--live-progress`：
+面向 AI 的统一实机打榜与进度查询入口（固定子命令模式）：
 
 ```bash
-# 只读查看按历史实机墙钟从快到慢排序的执行计划与重试策略
-python3 game_mcp/tools/run_leaderboard_batch.py --all-improved --plan-only
+# 1 秒纯只读查看当前运行中实机请求的精简 JSON 进度
+python3 game_mcp/tools/run_leaderboard_batch.py progress
 
-# 1 秒查看当前运行中实机请求的精简 JSON 进度（已完成轮数、实时均速、已跑墙钟与预计剩余时间）
-python3 game_mcp/tools/run_leaderboard_batch.py --live-progress
+# 只读预看全部模拟突破榜或指定榜的执行排序与重试计划
+python3 game_mcp/tools/run_leaderboard_batch.py plan-improved
+python3 game_mcp/tools/run_leaderboard_batch.py plan lb_maze lb_ores
 
-# 按最快优先顺序自动执行一个或多个榜单的异步实机完整统计
-python3 game_mcp/tools/run_leaderboard_batch.py pyramids_single maze_single mushrooms_single
+# 执行全部突破榜或指定榜单的完整实机打榜（默认最快优先、8h 安全等待上限、永不自动取消）
+python3 game_mcp/tools/run_leaderboard_batch.py run-improved
+python3 game_mcp/tools/run_leaderboard_batch.py run lb_maze lb_ores
 ```
 
 - **最快实机优先**：默认 `--sort fastest` 按历史完整实机墙钟升序执行（`--sort input` 保持原序）。
 - **10 分钟快榜重跑预算**：单场 `< 10 分钟`（`--retry-threshold-seconds 600`）且实机均速未达 `leaderboard_progress.json` 模拟均值时，在 **10 分钟单榜预算**（`--retry-budget-seconds 600`）内自动重跑直至达标；单场 `≥ 10 分钟` 的榜严格仅跑 1 次。
 - **全流程安全封装**：检测到游戏正在运行会拒绝打断；仅在 `idle` 状态同步脚本；每榜完赛自动刷新 Steam 公开榜缓存，整批结束后自动同步 `lb_start.py` 到存档。
 
-`output_lines`、`outputs_truncated`标明展示截断，完整终态报告在 `result_path`；新版归档直接保存报告对象，旧版路径仍指向含 `result` 字段的回执。结果同时保留BepInEx与Unity日志。退出码0表示该操作正常结束，仍须检查 `outcome/full_statistics`；忙为3，执行或接口错误为5，参数解析错误为2。`submit`没有持续监控：调用者应及时wait，或自行有界监看并取消、回收。
+### `refresh_leaderboard_cache.py`
+
+```bash
+python3 game_mcp/tools/refresh_leaderboard_cache.py steam    # 通过本机 Steam SDK 只读刷新（可选 --script）
+python3 game_mcp/tools/refresh_leaderboard_cache.py web      # 通过公开网页接口刷新（可选 --script/--proxy）
+python3 game_mcp/tools/refresh_leaderboard_cache.py rebuild  # 纯离线重建进度总表、快照和 lb_start.py
+```
 
 ### 排行榜缓存
 

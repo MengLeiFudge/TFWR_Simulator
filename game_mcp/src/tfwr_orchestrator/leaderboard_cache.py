@@ -496,27 +496,52 @@ def write_atomic(path: Path, text: str) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="刷新TFWR常规及地下30榜，核对账号并重建进度文档和人工面板。")
-    parser.add_argument("--script", action="append", choices=tuple(BOARD_IDS), help="仅刷新指定榜，可重复；默认全部30榜。")
-    parser.add_argument("--limit", type=int, default=100, help="每榜前N名，默认100，范围1..1000。")
-    parser.add_argument("--offline", action="store_true", help="使用事实缓存及研究状态重建进度、公开快照和人工面板。")
-    parser.add_argument("--steam", action="store_true", help="通过游戏随附Steam SDK只读刷新；需要64位Windows Python及已登录的Steam客户端，无需启动游戏。")
-    parser.add_argument("--timeout", type=float, default=20, help="每次网络操作超时，默认20秒，范围(0,60]。")
-    parser.add_argument("--proxy", help="HTTP/HTTPS代理URL；省略时使用系统或环境代理。")
+def _add_cache_path_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--cache", default=str(LEADERBOARD_CACHE_PATH), help="公开事实JSON路径。")
     parser.add_argument("--progress", default=str(LEADERBOARD_PROGRESS_PATH), help="进度Markdown路径。")
     parser.add_argument("--snapshot", default=str(LEADERBOARD_SNAPSHOT_PATH), help="公开来源及账号查询日期Markdown路径。")
     parser.add_argument("--local-progress", default=str(LEADERBOARD_LOCAL_PROGRESS_PATH), help="本地模拟研究状态JSON路径。")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="refresh_leaderboard_cache.py",
+        description="刷新TFWR常规及地下30榜，核对账号并重建进度文档和人工面板（固定子命令模式）。",
+    )
+    subparsers = parser.add_subparsers(dest="mode", required=True, metavar="<command>")
+
+    p_web = subparsers.add_parser("web", help="通过公开网页接口联网刷新榜单缓存并重建文档与面板。")
+    p_web.add_argument("--script", action="append", choices=tuple(BOARD_IDS), help="仅刷新指定榜，可重复；省略默认全部30榜。")
+    p_web.add_argument("--limit", type=int, default=100, help="每榜前N名，默认100，范围1..1000。")
+    p_web.add_argument("--timeout", type=float, default=20, help="每次网络操作超时，默认20秒，范围(0,60]。")
+    p_web.add_argument("--proxy", default=None, help="HTTP/HTTPS代理URL；省略时使用系统或环境代理。")
+    _add_cache_path_args(p_web)
+
+    p_steam = subparsers.add_parser("steam", help="通过游戏随附Steam SDK只读刷新（需已登录Steam客户端，无需启动游戏）。")
+    p_steam.add_argument("--script", action="append", choices=tuple(BOARD_IDS), help="仅刷新指定榜，可重复；省略默认全部30榜。")
+    p_steam.add_argument("--limit", type=int, default=100, help="每榜前N名，默认100，范围1..1000。")
+    p_steam.add_argument("--timeout", type=float, default=20, help="每次网络操作超时，默认20秒，范围(0,60]。")
+    _add_cache_path_args(p_steam)
+
+    p_rebuild = subparsers.add_parser("rebuild", help="离线使用现有缓存及研究状态重建进度总表、公开快照和人工面板。")
+    _add_cache_path_args(p_rebuild)
+
     args = parser.parse_args(argv)
+    args.offline = args.mode == "rebuild"
+    args.steam = args.mode == "steam"
+    if not hasattr(args, "script"):
+        args.script = None
+    if not hasattr(args, "limit"):
+        args.limit = 100
+    if not hasattr(args, "timeout"):
+        args.timeout = 20.0
+    if not hasattr(args, "proxy"):
+        args.proxy = None
+
     if not 1 <= args.limit <= 1000:
         parser.error("--limit必须在1..1000。")
     if not math.isfinite(args.timeout) or not 0 < args.timeout <= 60:
         parser.error("--timeout必须是(0,60]内的有限秒数。")
-    if args.offline and (args.script or args.steam):
-        parser.error("--offline不接受--script或--steam；离线重建包含缓存中全部榜。")
-    if args.steam and args.proxy:
-        parser.error("--steam由Steam客户端联网，不接受--proxy。")
     if args.proxy and urlsplit(args.proxy).scheme not in {"http", "https"}:
         parser.error("--proxy必须是HTTP/HTTPS代理URL。")
     paths = [normalize_config_path(value) for value in (args.cache, args.progress, args.snapshot, args.local_progress)]
