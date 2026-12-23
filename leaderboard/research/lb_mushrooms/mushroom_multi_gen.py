@@ -483,20 +483,10 @@ def emit_2col_uncover(fn_name, gw, gh, c0, c1, st, is_block0=False):
     for idx, y in enumerate(ys):
         if idx > 0:
             body.append(f"    move({vdir1})")
-        if is_block0 or idx <= 1:
-            body.append("    while get_pos_z() >= top:")
-            body.append("        dig()")
-            body.append("    if get_pos_z(West) > top:")
-            body.append("        dig()")
-            body.append("    elif get_pos_z(East) > top:")
-            body.append("        dig()")
-        else:
-            body.append("    while get_pos_z() >= top:")
-            body.append("        dig()")
-            body.append("    if get_pos_z(West) > top:")
-            body.append("        dig()")
-            body.append("    elif get_pos_z(East) > top:")
-            body.append("        dig()")
+        if idx > 0:
+            body.append("    dig()")
+        body.append("    while get_pos_z() >= top:")
+        body.append("        dig()")
         sc = y * W + c0
         emit_read_cell(sc, "")
         emit_read_cell(sc - 1, "West")
@@ -508,13 +498,9 @@ def emit_2col_uncover(fn_name, gw, gh, c0, c1, st, is_block0=False):
     while cx != c1:
         cx += step_x
         body.append(f"    move({hdir})")
+        body.append("    dig()")
         body.append("    while get_pos_z() >= top:")
         body.append("        dig()")
-        if cx == c1:
-            body.append("    if get_pos_z(West) > top:")
-            body.append("        dig()")
-            body.append("    elif get_pos_z(East) > top:")
-            body.append("        dig()")
         sc = y_turn * W + cx
         emit_read_cell(sc, "")
         if cx == c1:
@@ -527,11 +513,8 @@ def emit_2col_uncover(fn_name, gw, gh, c0, c1, st, is_block0=False):
         if idx == 0:
             continue
         body.append(f"    move({vdir2})")
+        body.append("    dig()")
         body.append("    while get_pos_z() >= top:")
-        body.append("        dig()")
-        body.append("    if get_pos_z(West) > top:")
-        body.append("        dig()")
-        body.append("    elif get_pos_z(East) > top:")
         body.append("        dig()")
         sc = y * W + c1
         emit_read_cell(sc, "")
@@ -594,15 +577,15 @@ def build_table_getter_42():
         d_rows.append(dr)
         adj_rows.append([nb + 1 for _, nb in ADJ42[a]])
     return "\n".join([
+        f"T42_ROUTES = {fmt_tuple_2d_expr(r_rows, '    ', 'None')}",
+        f"T42_DIST = {fmt_tuple_2d_expr(d_rows, '    ', 'None')}",
+        f"T42_ADJ = {fmt_tuple_2d_expr(adj_rows, '    ', 'None')}",
+        f"T42_DB = {fmt_tuple_1d_expr(['None'] + [f'db42_{i}' for i in range(NCELLS)])}",
+        f"T42_R1 = {fmt_tuple_1d_expr(['None'] + [f'r1bf42_{i}' for i in range(NCELLS)])}",
+        f"T42_STK = {fmt_tuple_1d_expr(['None'] + [f'stk42_{i}' for i in range(NCELLS)])}",
+        "",
         "def get_tables_42():",
-        "    return (",
-        f"        {fmt_tuple_2d_expr(r_rows, '            ', 'None')},",
-        f"        {fmt_tuple_2d_expr(d_rows, '            ', 'None')},",
-        f"        {fmt_tuple_2d_expr(adj_rows, '            ', 'None')},",
-        f"        {fmt_tuple_1d_expr(['None'] + [f'db42_{i}' for i in range(NCELLS)])},",
-        f"        {fmt_tuple_1d_expr(['None'] + [f'r1bf42_{i}' for i in range(NCELLS)])},",
-        f"        {fmt_tuple_1d_expr(['None'] + [f'stk42_{i}' for i in range(NCELLS)])},",
-        "    )",
+        "    return (T42_ROUTES, T42_DIST, T42_ADJ, T42_DB, T42_R1, T42_STK)",
     ])
 
 

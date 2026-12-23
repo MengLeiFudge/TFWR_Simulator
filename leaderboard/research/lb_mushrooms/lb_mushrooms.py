@@ -46,6 +46,7 @@ def lb_mushrooms():
                     if num_drones() <= 1:
                         break
                 if num_items(Items.Mushroom) >= goal:
+                    clear()
                     return
             else:
                 while num_items(Items.Mushroom) < fgoal:
@@ -65,6 +66,7 @@ def lb_mushrooms():
             if num_drones() <= 1:
                 break
         if num_items(Items.Mushroom) >= goal:
+            clear()
             return
 
 
@@ -138,14 +140,29 @@ def jh_mush_r(slot, offset, check_goal, fgoal):
         launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
 
 
+def mk_jh_r(slot, span, check_goal, fgoal):
+    def child():
+        jh_spawn_recycled(slot, span, check_goal, fgoal)
+    return child
+
+
+def mk_jh_std(slot, span):
+    def child():
+        jh_spawn_std(slot, span)
+    return child
+
+
+def mk_sw_std(lo, span, top, bottom, deadline, check_goal, fgoal):
+    def child():
+        spawn_workers_std(lo, span, top, bottom, deadline, check_goal, fgoal)
+    return child
+
 def jh_spawn_recycled(slot, span, check_goal, fgoal):
     while span > 1:
         half = span // 2
         right_slot = slot + half
         right_span = span - half
-        def child():
-            jh_spawn_recycled(right_slot, right_span, check_goal, fgoal)
-        spawn_drone(child)
+        spawn_drone(mk_jh_r(right_slot, right_span, check_goal, fgoal))
         span = half
     if slot == 0:
         return
@@ -214,9 +231,7 @@ def jh_spawn_std(slot, span):
         half = span // 2
         right_slot = slot + half
         right_span = span - half
-        def child():
-            jh_spawn_std(right_slot, right_span)
-        spawn_drone(child)
+        spawn_drone(mk_jh_std(right_slot, right_span))
         span = half
     if slot == 0:
         return
@@ -256,41 +271,294 @@ def spawn_workers_std(lo, span, top, bottom, deadline, check_goal, fgoal):
         half = span // 2
         right_lo = lo + half
         right_span = span - half
-        def child():
-            spawn_workers_std(right_lo, right_span, top, bottom, deadline, check_goal, fgoal)
-        while spawn_drone(child) == None:
+        ch = mk_sw_std(right_lo, right_span, top, bottom, deadline, check_goal, fgoal)
+        while spawn_drone(ch) == None:
             continue
         span = half
     work_block(lo, top, bottom, deadline, check_goal, fgoal, lo == 0)
 
 
-def pair_loop_v12(cur, ready, deadline, check_goal, d0_fgoal,
-                  routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
     idle = 0
     scan_cur = 1
-    pk_init = ((((((None, 0), 0), 0), 0), 0), 0)
-    if check_goal:
-        if d0_fgoal:
-            u_init = ((None, 0), 0)
-        else:
-            u_init = ((((None, 0), 0), 0), 0)
-    elif d0_fgoal:
-        u_init = ((((None, 0), 0), 0), 0)
-    else:
-        u_init = ((((((((((((((((((((((((None, 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0)
-    u = u_init
+    pk_init = ((((None, 0), 0), 0), 0)
 
     while True:
-        if u:
-            u, _ = u
-        else:
-            if get_time() >= deadline:
-                break
-            if d0_fgoal:
-                if num_items(Items.Mushroom) >= d0_fgoal:
-                    break
-            u = u_init
+        if num_items(Items.Mushroom) >= fgoal:
+            break
+        if get_time() >= deadline:
+            break
+        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
+        nxt = db_fn[cur](ready)
+        if nxt:
+            cur = nxt
+            idle = 0
+            continue
 
+        # 3. Zero-buf in-place reverse scan 6-peek nearest-ready!
+        be = None
+        if ready:
+            drow = dist_m1[cur]
+            bda = 99
+            pk = pk_init
+            bi = -1
+            i = len(ready)
+            n = i
+            while i:
+                i -= 1
+                e = ready[i]
+                a1, b1, fd, vfn, dcf, daf, _ = e
+                if vfn():
+                    da = drow[a1]
+                    if da < bda:
+                        be = e
+                        bi = i
+                        ba1 = a1
+                        bb1 = b1
+                        bfd = fd
+                        bdcf = dcf
+                        bdaf = daf
+                        bda = da
+                        if not da:
+                            break
+                    pk, _ = pk
+                    if not pk:
+                        break
+                    continue
+                n -= 1
+                last = ready.pop()
+                if i < n:
+                    ready[i] = last
+                    if bi == n:
+                        bi = i
+
+        if be:
+            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> gamble stack (without popping `be`!)
+            if bda >= 2:
+                r1 = r1bf_fn[cur]()
+                if r1:
+                    nxt = exec_r1bf(r1, ready)
+                    if nxt:
+                        cur = nxt
+                        idle = 0
+                        continue
+                if not idle:
+                    se = stk_fn[cur]()
+                    if se:
+                        sa1, sb1, sd, _, sdcf, _, siaf = se
+                        if push(sd):
+                            siaf(sdcf(), ready)
+                            idle = 1
+                        else:
+                            fp(sa1, sb1, sd)
+                        continue
+            n -= 1
+            last = ready.pop()
+            if bi < n:
+                ready[bi] = last
+            routes[cur][ba1]()
+            cur = ba1
+            if push(bfd):
+                bdcf()
+                bdaf(bfd, ready)
+                idle = 0
+            else:
+                fp(ba1, bb1, bfd)
+            continue
+
+        # 4. Static 0t Ring-1 bridge & fusion recovery!
+        r1 = r1bf_fn[cur]()
+        if r1:
+            nxt = exec_r1bf(r1, ready)
+            if nxt:
+                cur = nxt
+                idle = 0
+                continue
+
+        # 5. Idle stack: cur -> Ring-1 stk -> scan_cur (42-cell unified; masked cells return None!)
+        if idle >= 36:
+            break
+        se = stk_fn[cur]()
+        if se:
+            sa1, sb1, sd, _, sdcf, _, siaf = se
+            if push(sd):
+                siaf(sdcf(), ready)
+                idle += 1
+            else:
+                fp(sa1, sb1, sd)
+            continue
+
+        for nb1 in adj_nb[cur]:
+            se = stk_fn[nb1]()
+            if se:
+                break
+        if not se:
+            tries = 42
+            while tries:
+                tries -= 1
+                a1 = scan_cur
+                scan_cur += 1
+                if scan_cur > 42:
+                    scan_cur = 1
+                se = stk_fn[a1]()
+                if se:
+                    break
+        if not se:
+            break
+        sa1, sb1, sd, _, sdcf, _, siaf = se
+        routes[cur][sa1]()
+        cur = sa1
+        if push(sd):
+            siaf(sdcf(), ready)
+            idle += 1
+        else:
+            fp(sa1, sb1, sd)
+
+
+
+def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+    idle = 0
+    scan_cur = 1
+    pk_init = ((((None, 0), 0), 0), 0)
+
+    while True:
+        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
+        nxt = db_fn[cur](ready)
+        if nxt:
+            cur = nxt
+            idle = 0
+            continue
+
+        # 3. Zero-buf in-place reverse scan 6-peek nearest-ready!
+        be = None
+        if ready:
+            drow = dist_m1[cur]
+            bda = 99
+            pk = pk_init
+            bi = -1
+            i = len(ready)
+            n = i
+            while i:
+                i -= 1
+                e = ready[i]
+                a1, b1, fd, vfn, dcf, daf, _ = e
+                if vfn():
+                    da = drow[a1]
+                    if da < bda:
+                        be = e
+                        bi = i
+                        ba1 = a1
+                        bb1 = b1
+                        bfd = fd
+                        bdcf = dcf
+                        bdaf = daf
+                        bda = da
+                        if not da:
+                            break
+                    pk, _ = pk
+                    if not pk:
+                        break
+                    continue
+                n -= 1
+                last = ready.pop()
+                if i < n:
+                    ready[i] = last
+                    if bi == n:
+                        bi = i
+
+        if be:
+            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> gamble stack (without popping `be`!)
+            if bda >= 2:
+                r1 = r1bf_fn[cur]()
+                if r1:
+                    nxt = exec_r1bf(r1, ready)
+                    if nxt:
+                        cur = nxt
+                        idle = 0
+                        continue
+                if not idle:
+                    se = stk_fn[cur]()
+                    if se:
+                        sa1, sb1, sd, _, sdcf, _, siaf = se
+                        if push(sd):
+                            siaf(sdcf(), ready)
+                            idle = 1
+                        else:
+                            fp(sa1, sb1, sd)
+                        continue
+            n -= 1
+            last = ready.pop()
+            if bi < n:
+                ready[bi] = last
+            routes[cur][ba1]()
+            cur = ba1
+            if push(bfd):
+                bdcf()
+                bdaf(bfd, ready)
+                idle = 0
+            else:
+                fp(ba1, bb1, bfd)
+            continue
+
+        # 4. Static 0t Ring-1 bridge & fusion recovery!
+        r1 = r1bf_fn[cur]()
+        if r1:
+            nxt = exec_r1bf(r1, ready)
+            if nxt:
+                cur = nxt
+                idle = 0
+                continue
+
+        # 5. Idle stack: cur -> Ring-1 stk -> scan_cur (42-cell unified; masked cells return None!)
+        if idle >= 36:
+            break
+        se = stk_fn[cur]()
+        if se:
+            sa1, sb1, sd, _, sdcf, _, siaf = se
+            if push(sd):
+                siaf(sdcf(), ready)
+                idle += 1
+            else:
+                fp(sa1, sb1, sd)
+            continue
+
+        for nb1 in adj_nb[cur]:
+            se = stk_fn[nb1]()
+            if se:
+                break
+        if not se:
+            tries = 42
+            while tries:
+                tries -= 1
+                a1 = scan_cur
+                scan_cur += 1
+                if scan_cur > 42:
+                    scan_cur = 1
+                se = stk_fn[a1]()
+                if se:
+                    break
+        if not se:
+            break
+        sa1, sb1, sd, _, sdcf, _, siaf = se
+        routes[cur][sa1]()
+        cur = sa1
+        if push(sd):
+            siaf(sdcf(), ready)
+            idle += 1
+        else:
+            fp(sa1, sb1, sd)
+
+
+
+def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+    idle = 0
+    scan_cur = 1
+    pk_init = ((((None, 0), 0), 0), 0)
+
+    while True:
+        if num_items(Items.Mushroom) >= fgoal:
+            clear()
+            return
         # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
         nxt = db_fn[cur](ready)
         if nxt:
@@ -431,8 +699,12 @@ def work_block(block, top, bottom, deadline, check_goal, fgoal, is_d0):
     ready = []
     cur = unc_fns[block](top, bottom, ready)
     routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn = get_tables_42()
-    pair_loop_v12(cur, ready, deadline, check_goal, d0_fgoal,
-                  routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
+    if check_goal:
+        pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
+    elif d0_fgoal:
+        pair_loop_d0(cur, ready, deadline, d0_fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
+    else:
+        pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
 
 
 #@mushroom_tables

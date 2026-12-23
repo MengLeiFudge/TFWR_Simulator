@@ -49,6 +49,7 @@ def lb_mushrooms():
                     if num_drones() <= 1:
                         break
                 if num_items(Items.Mushroom) >= goal:
+                    clear()
                     return
             else:
                 while num_items(Items.Mushroom) < fgoal:
@@ -68,6 +69,7 @@ def lb_mushrooms():
             if num_drones() <= 1:
                 break
         if num_items(Items.Mushroom) >= goal:
+            clear()
             return
 
 
@@ -141,14 +143,29 @@ def jh_mush_r(slot, offset, check_goal, fgoal):
         launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
 
 
+def mk_jh_r(slot, span, check_goal, fgoal):
+    def child():
+        jh_spawn_recycled(slot, span, check_goal, fgoal)
+    return child
+
+
+def mk_jh_std(slot, span):
+    def child():
+        jh_spawn_std(slot, span)
+    return child
+
+
+def mk_sw_std(lo, span, top, bottom, deadline, check_goal, fgoal):
+    def child():
+        spawn_workers_std(lo, span, top, bottom, deadline, check_goal, fgoal)
+    return child
+
 def jh_spawn_recycled(slot, span, check_goal, fgoal):
     while span > 1:
         half = span // 2
         right_slot = slot + half
         right_span = span - half
-        def child():
-            jh_spawn_recycled(right_slot, right_span, check_goal, fgoal)
-        spawn_drone(child)
+        spawn_drone(mk_jh_r(right_slot, right_span, check_goal, fgoal))
         span = half
     if slot == 0:
         return
@@ -217,9 +234,7 @@ def jh_spawn_std(slot, span):
         half = span // 2
         right_slot = slot + half
         right_span = span - half
-        def child():
-            jh_spawn_std(right_slot, right_span)
-        spawn_drone(child)
+        spawn_drone(mk_jh_std(right_slot, right_span))
         span = half
     if slot == 0:
         return
@@ -259,41 +274,294 @@ def spawn_workers_std(lo, span, top, bottom, deadline, check_goal, fgoal):
         half = span // 2
         right_lo = lo + half
         right_span = span - half
-        def child():
-            spawn_workers_std(right_lo, right_span, top, bottom, deadline, check_goal, fgoal)
-        while spawn_drone(child) == None:
+        ch = mk_sw_std(right_lo, right_span, top, bottom, deadline, check_goal, fgoal)
+        while spawn_drone(ch) == None:
             continue
         span = half
     work_block(lo, top, bottom, deadline, check_goal, fgoal, lo == 0)
 
 
-def pair_loop_v12(cur, ready, deadline, check_goal, d0_fgoal,
-                  routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
     idle = 0
     scan_cur = 1
-    pk_init = ((((((None, 0), 0), 0), 0), 0), 0)
-    if check_goal:
-        if d0_fgoal:
-            u_init = ((None, 0), 0)
-        else:
-            u_init = ((((None, 0), 0), 0), 0)
-    elif d0_fgoal:
-        u_init = ((((None, 0), 0), 0), 0)
-    else:
-        u_init = ((((((((((((((((((((((((None, 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0), 0)
-    u = u_init
+    pk_init = ((((None, 0), 0), 0), 0)
 
     while True:
-        if u:
-            u, _ = u
-        else:
-            if get_time() >= deadline:
-                break
-            if d0_fgoal:
-                if num_items(Items.Mushroom) >= d0_fgoal:
-                    break
-            u = u_init
+        if num_items(Items.Mushroom) >= fgoal:
+            break
+        if get_time() >= deadline:
+            break
+        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
+        nxt = db_fn[cur](ready)
+        if nxt:
+            cur = nxt
+            idle = 0
+            continue
 
+        # 3. Zero-buf in-place reverse scan 6-peek nearest-ready!
+        be = None
+        if ready:
+            drow = dist_m1[cur]
+            bda = 99
+            pk = pk_init
+            bi = -1
+            i = len(ready)
+            n = i
+            while i:
+                i -= 1
+                e = ready[i]
+                a1, b1, fd, vfn, dcf, daf, _ = e
+                if vfn():
+                    da = drow[a1]
+                    if da < bda:
+                        be = e
+                        bi = i
+                        ba1 = a1
+                        bb1 = b1
+                        bfd = fd
+                        bdcf = dcf
+                        bdaf = daf
+                        bda = da
+                        if not da:
+                            break
+                    pk, _ = pk
+                    if not pk:
+                        break
+                    continue
+                n -= 1
+                last = ready.pop()
+                if i < n:
+                    ready[i] = last
+                    if bi == n:
+                        bi = i
+
+        if be:
+            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> gamble stack (without popping `be`!)
+            if bda >= 2:
+                r1 = r1bf_fn[cur]()
+                if r1:
+                    nxt = exec_r1bf(r1, ready)
+                    if nxt:
+                        cur = nxt
+                        idle = 0
+                        continue
+                if not idle:
+                    se = stk_fn[cur]()
+                    if se:
+                        sa1, sb1, sd, _, sdcf, _, siaf = se
+                        if push(sd):
+                            siaf(sdcf(), ready)
+                            idle = 1
+                        else:
+                            fp(sa1, sb1, sd)
+                        continue
+            n -= 1
+            last = ready.pop()
+            if bi < n:
+                ready[bi] = last
+            routes[cur][ba1]()
+            cur = ba1
+            if push(bfd):
+                bdcf()
+                bdaf(bfd, ready)
+                idle = 0
+            else:
+                fp(ba1, bb1, bfd)
+            continue
+
+        # 4. Static 0t Ring-1 bridge & fusion recovery!
+        r1 = r1bf_fn[cur]()
+        if r1:
+            nxt = exec_r1bf(r1, ready)
+            if nxt:
+                cur = nxt
+                idle = 0
+                continue
+
+        # 5. Idle stack: cur -> Ring-1 stk -> scan_cur (42-cell unified; masked cells return None!)
+        if idle >= 36:
+            break
+        se = stk_fn[cur]()
+        if se:
+            sa1, sb1, sd, _, sdcf, _, siaf = se
+            if push(sd):
+                siaf(sdcf(), ready)
+                idle += 1
+            else:
+                fp(sa1, sb1, sd)
+            continue
+
+        for nb1 in adj_nb[cur]:
+            se = stk_fn[nb1]()
+            if se:
+                break
+        if not se:
+            tries = 42
+            while tries:
+                tries -= 1
+                a1 = scan_cur
+                scan_cur += 1
+                if scan_cur > 42:
+                    scan_cur = 1
+                se = stk_fn[a1]()
+                if se:
+                    break
+        if not se:
+            break
+        sa1, sb1, sd, _, sdcf, _, siaf = se
+        routes[cur][sa1]()
+        cur = sa1
+        if push(sd):
+            siaf(sdcf(), ready)
+            idle += 1
+        else:
+            fp(sa1, sb1, sd)
+
+
+
+def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+    idle = 0
+    scan_cur = 1
+    pk_init = ((((None, 0), 0), 0), 0)
+
+    while True:
+        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
+        nxt = db_fn[cur](ready)
+        if nxt:
+            cur = nxt
+            idle = 0
+            continue
+
+        # 3. Zero-buf in-place reverse scan 6-peek nearest-ready!
+        be = None
+        if ready:
+            drow = dist_m1[cur]
+            bda = 99
+            pk = pk_init
+            bi = -1
+            i = len(ready)
+            n = i
+            while i:
+                i -= 1
+                e = ready[i]
+                a1, b1, fd, vfn, dcf, daf, _ = e
+                if vfn():
+                    da = drow[a1]
+                    if da < bda:
+                        be = e
+                        bi = i
+                        ba1 = a1
+                        bb1 = b1
+                        bfd = fd
+                        bdcf = dcf
+                        bdaf = daf
+                        bda = da
+                        if not da:
+                            break
+                    pk, _ = pk
+                    if not pk:
+                        break
+                    continue
+                n -= 1
+                last = ready.pop()
+                if i < n:
+                    ready[i] = last
+                    if bi == n:
+                        bi = i
+
+        if be:
+            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> gamble stack (without popping `be`!)
+            if bda >= 2:
+                r1 = r1bf_fn[cur]()
+                if r1:
+                    nxt = exec_r1bf(r1, ready)
+                    if nxt:
+                        cur = nxt
+                        idle = 0
+                        continue
+                if not idle:
+                    se = stk_fn[cur]()
+                    if se:
+                        sa1, sb1, sd, _, sdcf, _, siaf = se
+                        if push(sd):
+                            siaf(sdcf(), ready)
+                            idle = 1
+                        else:
+                            fp(sa1, sb1, sd)
+                        continue
+            n -= 1
+            last = ready.pop()
+            if bi < n:
+                ready[bi] = last
+            routes[cur][ba1]()
+            cur = ba1
+            if push(bfd):
+                bdcf()
+                bdaf(bfd, ready)
+                idle = 0
+            else:
+                fp(ba1, bb1, bfd)
+            continue
+
+        # 4. Static 0t Ring-1 bridge & fusion recovery!
+        r1 = r1bf_fn[cur]()
+        if r1:
+            nxt = exec_r1bf(r1, ready)
+            if nxt:
+                cur = nxt
+                idle = 0
+                continue
+
+        # 5. Idle stack: cur -> Ring-1 stk -> scan_cur (42-cell unified; masked cells return None!)
+        if idle >= 36:
+            break
+        se = stk_fn[cur]()
+        if se:
+            sa1, sb1, sd, _, sdcf, _, siaf = se
+            if push(sd):
+                siaf(sdcf(), ready)
+                idle += 1
+            else:
+                fp(sa1, sb1, sd)
+            continue
+
+        for nb1 in adj_nb[cur]:
+            se = stk_fn[nb1]()
+            if se:
+                break
+        if not se:
+            tries = 42
+            while tries:
+                tries -= 1
+                a1 = scan_cur
+                scan_cur += 1
+                if scan_cur > 42:
+                    scan_cur = 1
+                se = stk_fn[a1]()
+                if se:
+                    break
+        if not se:
+            break
+        sa1, sb1, sd, _, sdcf, _, siaf = se
+        routes[cur][sa1]()
+        cur = sa1
+        if push(sd):
+            siaf(sdcf(), ready)
+            idle += 1
+        else:
+            fp(sa1, sb1, sd)
+
+
+
+def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+    idle = 0
+    scan_cur = 1
+    pk_init = ((((None, 0), 0), 0), 0)
+
+    while True:
+        if num_items(Items.Mushroom) >= fgoal:
+            clear()
+            return
         # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
         nxt = db_fn[cur](ready)
         if nxt:
@@ -434,8 +702,12 @@ def work_block(block, top, bottom, deadline, check_goal, fgoal, is_d0):
     ready = []
     cur = unc_fns[block](top, bottom, ready)
     routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn = get_tables_42()
-    pair_loop_v12(cur, ready, deadline, check_goal, d0_fgoal,
-                  routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
+    if check_goal:
+        pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
+    elif d0_fgoal:
+        pair_loop_d0(cur, ready, deadline, d0_fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
+    else:
+        pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
 
 
 BOT = 0
@@ -13217,10 +13489,6 @@ def uncover_block0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
     if c1 == None:
@@ -13234,11 +13502,8 @@ def uncover_block0(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -13253,11 +13518,8 @@ def uncover_block0(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -13272,11 +13534,8 @@ def uncover_block0(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -13291,11 +13550,8 @@ def uncover_block0(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -13310,11 +13566,8 @@ def uncover_block0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -13329,6 +13582,7 @@ def uncover_block0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z32 = get_pos_z() - bottom
@@ -13336,11 +13590,8 @@ def uncover_block0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(East)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
@@ -13355,11 +13606,8 @@ def uncover_block0(top, bottom, ready):
     if c34 == None:
         fix_nc(35, z34)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
@@ -13374,11 +13622,8 @@ def uncover_block0(top, bottom, ready):
     if c28 == None:
         fix_nc(29, z28)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
@@ -13393,11 +13638,8 @@ def uncover_block0(top, bottom, ready):
     if c22 == None:
         fix_nc(23, z22)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
@@ -13412,11 +13654,8 @@ def uncover_block0(top, bottom, ready):
     if c16 == None:
         fix_nc(17, z16)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
@@ -13431,11 +13670,8 @@ def uncover_block0(top, bottom, ready):
     if c10 == None:
         fix_nc(11, z10)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
@@ -13563,10 +13799,6 @@ def unc_5x6_1_3_1(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
     if c31 == None:
@@ -13580,11 +13812,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -13599,11 +13828,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -13618,11 +13844,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -13637,11 +13860,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -13656,11 +13876,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -13675,6 +13892,7 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
@@ -13682,11 +13900,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(East)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
@@ -13701,11 +13916,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c4 == None:
         fix_nc(5, z4)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
@@ -13720,11 +13932,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c10 == None:
         fix_nc(11, z10)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
@@ -13739,11 +13948,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c16 == None:
         fix_nc(17, z16)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
@@ -13758,11 +13964,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c22 == None:
         fix_nc(23, z22)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
@@ -13777,11 +13980,8 @@ def unc_5x6_1_3_1(top, bottom, ready):
     if c28 == None:
         fix_nc(29, z28)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
@@ -13909,10 +14109,6 @@ def unc_5x6_3_1_0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
     if c3 == None:
@@ -13926,11 +14122,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c4 == None:
         fix_nc(5, z4)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
@@ -13945,11 +14138,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c10 == None:
         fix_nc(11, z10)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
@@ -13964,11 +14154,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c16 == None:
         fix_nc(17, z16)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
@@ -13983,11 +14170,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c22 == None:
         fix_nc(23, z22)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
@@ -14002,11 +14186,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c28 == None:
         fix_nc(29, z28)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
@@ -14021,6 +14202,7 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c34 == None:
         fix_nc(35, z34)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z32 = get_pos_z() - bottom
@@ -14028,11 +14210,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(West)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -14047,11 +14226,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -14066,11 +14242,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -14085,11 +14258,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -14104,11 +14274,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -14123,11 +14290,8 @@ def unc_5x6_3_1_0(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -14255,10 +14419,6 @@ def unc_5x6_3_1_1(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
     if c33 == None:
@@ -14272,11 +14432,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c34 == None:
         fix_nc(35, z34)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
@@ -14291,11 +14448,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c28 == None:
         fix_nc(29, z28)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
@@ -14310,11 +14464,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c22 == None:
         fix_nc(23, z22)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
@@ -14329,11 +14480,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c16 == None:
         fix_nc(17, z16)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
@@ -14348,11 +14496,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c10 == None:
         fix_nc(11, z10)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
@@ -14367,6 +14512,7 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c4 == None:
         fix_nc(5, z4)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
@@ -14374,11 +14520,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(West)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -14393,11 +14536,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -14412,11 +14552,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -14431,11 +14568,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -14450,11 +14584,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -14469,11 +14600,8 @@ def unc_5x6_3_1_1(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -14601,10 +14729,6 @@ def unc_5x6_1_3_0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
     if c1 == None:
@@ -14618,11 +14742,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -14637,11 +14758,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -14656,11 +14774,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -14675,11 +14790,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -14694,11 +14806,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -14713,6 +14822,7 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z32 = get_pos_z() - bottom
@@ -14720,11 +14830,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(East)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
@@ -14739,11 +14846,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c34 == None:
         fix_nc(35, z34)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
@@ -14758,11 +14862,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c28 == None:
         fix_nc(29, z28)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
@@ -14777,11 +14878,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c22 == None:
         fix_nc(23, z22)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
@@ -14796,11 +14894,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c16 == None:
         fix_nc(17, z16)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
@@ -14815,11 +14910,8 @@ def unc_5x6_1_3_0(top, bottom, ready):
     if c10 == None:
         fix_nc(11, z10)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
@@ -14937,10 +15029,6 @@ def unc_5x7_1_3_1(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z37 = get_pos_z() - bottom
     c37 = measure()
     if c37 == None:
@@ -14954,11 +15042,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c38 == None:
         fix_nc(39, z38)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -14973,11 +15058,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -14992,11 +15074,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -15011,11 +15090,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -15030,11 +15106,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -15049,11 +15122,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -15068,6 +15138,7 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
@@ -15075,11 +15146,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(East)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
@@ -15094,11 +15162,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c4 == None:
         fix_nc(5, z4)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
@@ -15113,11 +15178,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c10 == None:
         fix_nc(11, z10)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
@@ -15132,11 +15194,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c16 == None:
         fix_nc(17, z16)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
@@ -15151,11 +15210,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c22 == None:
         fix_nc(23, z22)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
@@ -15170,11 +15226,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c28 == None:
         fix_nc(29, z28)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
@@ -15189,11 +15242,8 @@ def unc_5x7_1_3_1(top, bottom, ready):
     if c34 == None:
         fix_nc(35, z34)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z39 = get_pos_z() - bottom
     c39 = measure()
@@ -15311,10 +15361,6 @@ def unc_5x7_3_1_1(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z39 = get_pos_z() - bottom
     c39 = measure()
     if c39 == None:
@@ -15328,11 +15374,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c40 == None:
         fix_nc(41, z40)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
@@ -15347,11 +15390,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c34 == None:
         fix_nc(35, z34)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
@@ -15366,11 +15406,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c28 == None:
         fix_nc(29, z28)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
@@ -15385,11 +15422,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c22 == None:
         fix_nc(23, z22)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
@@ -15404,11 +15438,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c16 == None:
         fix_nc(17, z16)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
@@ -15423,11 +15454,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c10 == None:
         fix_nc(11, z10)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
@@ -15442,6 +15470,7 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c4 == None:
         fix_nc(5, z4)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
@@ -15449,11 +15478,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(West)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -15468,11 +15494,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -15487,11 +15510,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -15506,11 +15526,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -15525,11 +15542,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -15544,11 +15558,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -15563,11 +15574,8 @@ def unc_5x7_3_1_1(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z37 = get_pos_z() - bottom
     c37 = measure()
@@ -15695,10 +15703,6 @@ def unc_6x5_1_4_0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
     if c1 == None:
@@ -15712,11 +15716,8 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -15731,11 +15732,8 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -15750,11 +15748,8 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -15769,11 +15764,8 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -15788,6 +15780,7 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z26 = get_pos_z() - bottom
@@ -15795,6 +15788,7 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z27 = get_pos_z() - bottom
@@ -15802,11 +15796,8 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c27 == None:
         fix_nc(28, z27)
     move(East)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
@@ -15821,11 +15812,8 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c29 == None:
         fix_nc(30, z29)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
@@ -15840,11 +15828,8 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c23 == None:
         fix_nc(24, z23)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
@@ -15859,11 +15844,8 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c17 == None:
         fix_nc(18, z17)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
@@ -15878,11 +15860,8 @@ def unc_6x5_1_4_0(top, bottom, ready):
     if c11 == None:
         fix_nc(12, z11)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
@@ -16010,10 +15989,6 @@ def unc_6x5_1_4_1(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
     if c25 == None:
@@ -16027,11 +16002,8 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -16046,11 +16018,8 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -16065,11 +16034,8 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -16084,11 +16050,8 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -16103,6 +16066,7 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
@@ -16110,6 +16074,7 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z3 = get_pos_z() - bottom
@@ -16117,11 +16082,8 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c3 == None:
         fix_nc(4, z3)
     move(East)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
@@ -16136,11 +16098,8 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c5 == None:
         fix_nc(6, z5)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
@@ -16155,11 +16114,8 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c11 == None:
         fix_nc(12, z11)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
@@ -16174,11 +16130,8 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c17 == None:
         fix_nc(18, z17)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
@@ -16193,11 +16146,8 @@ def unc_6x5_1_4_1(top, bottom, ready):
     if c23 == None:
         fix_nc(24, z23)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
@@ -16325,10 +16275,6 @@ def unc_6x5_4_1_0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
     if c4 == None:
@@ -16342,11 +16288,8 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c5 == None:
         fix_nc(6, z5)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
@@ -16361,11 +16304,8 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c11 == None:
         fix_nc(12, z11)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
@@ -16380,11 +16320,8 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c17 == None:
         fix_nc(18, z17)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
@@ -16399,11 +16336,8 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c23 == None:
         fix_nc(24, z23)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
@@ -16418,6 +16352,7 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c29 == None:
         fix_nc(30, z29)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z27 = get_pos_z() - bottom
@@ -16425,6 +16360,7 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c27 == None:
         fix_nc(28, z27)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z26 = get_pos_z() - bottom
@@ -16432,11 +16368,8 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(West)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -16451,11 +16384,8 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -16470,11 +16400,8 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -16489,11 +16416,8 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -16508,11 +16432,8 @@ def unc_6x5_4_1_0(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -16630,10 +16551,6 @@ def unc_5x7_1_3_0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
     if c1 == None:
@@ -16647,11 +16564,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -16666,11 +16580,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -16685,11 +16596,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -16704,11 +16612,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -16723,11 +16628,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -16742,11 +16644,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z37 = get_pos_z() - bottom
     c37 = measure()
@@ -16761,6 +16660,7 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c38 == None:
         fix_nc(39, z38)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z38 = get_pos_z() - bottom
@@ -16768,11 +16668,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c38 == None:
         fix_nc(39, z38)
     move(East)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z39 = get_pos_z() - bottom
     c39 = measure()
@@ -16787,11 +16684,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c40 == None:
         fix_nc(41, z40)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
@@ -16806,11 +16700,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c34 == None:
         fix_nc(35, z34)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
@@ -16825,11 +16716,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c28 == None:
         fix_nc(29, z28)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
@@ -16844,11 +16732,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c22 == None:
         fix_nc(23, z22)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
@@ -16863,11 +16748,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c16 == None:
         fix_nc(17, z16)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
@@ -16882,11 +16764,8 @@ def unc_5x7_1_3_0(top, bottom, ready):
     if c10 == None:
         fix_nc(11, z10)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
@@ -17014,10 +16893,6 @@ def unc_6x5_4_1_1(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
     if c28 == None:
@@ -17031,11 +16906,8 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c29 == None:
         fix_nc(30, z29)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
@@ -17050,11 +16922,8 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c23 == None:
         fix_nc(24, z23)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
@@ -17069,11 +16938,8 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c17 == None:
         fix_nc(18, z17)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
@@ -17088,11 +16954,8 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c11 == None:
         fix_nc(12, z11)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
@@ -17107,6 +16970,7 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c5 == None:
         fix_nc(6, z5)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z3 = get_pos_z() - bottom
@@ -17114,6 +16978,7 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c3 == None:
         fix_nc(4, z3)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
@@ -17121,11 +16986,8 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(West)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -17140,11 +17002,8 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -17159,11 +17018,8 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -17178,11 +17034,8 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -17197,11 +17050,8 @@ def unc_6x5_4_1_1(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -17319,10 +17169,6 @@ def unc_5x7_3_1_0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z3 = get_pos_z() - bottom
     c3 = measure()
     if c3 == None:
@@ -17336,11 +17182,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c4 == None:
         fix_nc(5, z4)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z9 = get_pos_z() - bottom
     c9 = measure()
@@ -17355,11 +17198,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c10 == None:
         fix_nc(11, z10)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z15 = get_pos_z() - bottom
     c15 = measure()
@@ -17374,11 +17214,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c16 == None:
         fix_nc(17, z16)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z21 = get_pos_z() - bottom
     c21 = measure()
@@ -17393,11 +17230,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c22 == None:
         fix_nc(23, z22)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z27 = get_pos_z() - bottom
     c27 = measure()
@@ -17412,11 +17246,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c28 == None:
         fix_nc(29, z28)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z33 = get_pos_z() - bottom
     c33 = measure()
@@ -17431,11 +17262,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c34 == None:
         fix_nc(35, z34)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z39 = get_pos_z() - bottom
     c39 = measure()
@@ -17450,6 +17278,7 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c40 == None:
         fix_nc(41, z40)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z38 = get_pos_z() - bottom
@@ -17457,11 +17286,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c38 == None:
         fix_nc(39, z38)
     move(West)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z37 = get_pos_z() - bottom
     c37 = measure()
@@ -17476,11 +17302,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c38 == None:
         fix_nc(39, z38)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -17495,11 +17318,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -17514,11 +17334,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -17533,11 +17350,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -17552,11 +17366,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -17571,11 +17382,8 @@ def unc_5x7_3_1_0(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -17691,10 +17499,6 @@ def unc_6x6_1_4_0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
     if c1 == None:
@@ -17708,11 +17512,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -17727,11 +17528,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -17746,11 +17544,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -17765,11 +17560,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -17784,11 +17576,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -17803,6 +17592,7 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z32 = get_pos_z() - bottom
@@ -17810,6 +17600,7 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z33 = get_pos_z() - bottom
@@ -17817,11 +17608,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c33 == None:
         fix_nc(34, z33)
     move(East)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z34 = get_pos_z() - bottom
     c34 = measure()
@@ -17836,11 +17624,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c35 == None:
         fix_nc(36, z35)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
@@ -17855,11 +17640,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c29 == None:
         fix_nc(30, z29)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
@@ -17874,11 +17656,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c23 == None:
         fix_nc(24, z23)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
@@ -17893,11 +17672,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c17 == None:
         fix_nc(18, z17)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
@@ -17912,11 +17688,8 @@ def unc_6x6_1_4_0(top, bottom, ready):
     if c11 == None:
         fix_nc(12, z11)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
@@ -18032,10 +17805,6 @@ def unc_6x6_1_4_1(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
     if c31 == None:
@@ -18049,11 +17818,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -18068,11 +17834,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -18087,11 +17850,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -18106,11 +17866,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -18125,11 +17882,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -18144,6 +17898,7 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
@@ -18151,6 +17906,7 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(East)
+    dig()
     while get_pos_z() >= top:
         dig()
     z3 = get_pos_z() - bottom
@@ -18158,11 +17914,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c3 == None:
         fix_nc(4, z3)
     move(East)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
@@ -18177,11 +17930,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c5 == None:
         fix_nc(6, z5)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
@@ -18196,11 +17946,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c11 == None:
         fix_nc(12, z11)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
@@ -18215,11 +17962,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c17 == None:
         fix_nc(18, z17)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
@@ -18234,11 +17978,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c23 == None:
         fix_nc(24, z23)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
@@ -18253,11 +17994,8 @@ def unc_6x6_1_4_1(top, bottom, ready):
     if c29 == None:
         fix_nc(30, z29)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z34 = get_pos_z() - bottom
     c34 = measure()
@@ -18373,10 +18111,6 @@ def unc_6x6_4_1_0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
     if c4 == None:
@@ -18390,11 +18124,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c5 == None:
         fix_nc(6, z5)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
@@ -18409,11 +18140,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c11 == None:
         fix_nc(12, z11)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
@@ -18428,11 +18156,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c17 == None:
         fix_nc(18, z17)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
@@ -18447,11 +18172,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c23 == None:
         fix_nc(24, z23)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
@@ -18466,11 +18188,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c29 == None:
         fix_nc(30, z29)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z34 = get_pos_z() - bottom
     c34 = measure()
@@ -18485,6 +18204,7 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c35 == None:
         fix_nc(36, z35)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z33 = get_pos_z() - bottom
@@ -18492,6 +18212,7 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c33 == None:
         fix_nc(34, z33)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z32 = get_pos_z() - bottom
@@ -18499,11 +18220,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(West)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -18518,11 +18236,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c32 == None:
         fix_nc(33, z32)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -18537,11 +18252,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -18556,11 +18268,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -18575,11 +18284,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -18594,11 +18300,8 @@ def unc_6x6_4_1_0(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -18714,10 +18417,6 @@ def unc_6x6_4_1_1(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
-        dig()
     z34 = get_pos_z() - bottom
     c34 = measure()
     if c34 == None:
@@ -18731,11 +18430,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c35 == None:
         fix_nc(36, z35)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z28 = get_pos_z() - bottom
     c28 = measure()
@@ -18750,11 +18446,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c29 == None:
         fix_nc(30, z29)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z22 = get_pos_z() - bottom
     c22 = measure()
@@ -18769,11 +18462,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c23 == None:
         fix_nc(24, z23)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z16 = get_pos_z() - bottom
     c16 = measure()
@@ -18788,11 +18478,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c17 == None:
         fix_nc(18, z17)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z10 = get_pos_z() - bottom
     c10 = measure()
@@ -18807,11 +18494,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c11 == None:
         fix_nc(12, z11)
     move(South)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z4 = get_pos_z() - bottom
     c4 = measure()
@@ -18826,6 +18510,7 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c5 == None:
         fix_nc(6, z5)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z3 = get_pos_z() - bottom
@@ -18833,6 +18518,7 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c3 == None:
         fix_nc(4, z3)
     move(West)
+    dig()
     while get_pos_z() >= top:
         dig()
     z2 = get_pos_z() - bottom
@@ -18840,11 +18526,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(West)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z1 = get_pos_z() - bottom
     c1 = measure()
@@ -18859,11 +18542,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c2 == None:
         fix_nc(3, z2)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z7 = get_pos_z() - bottom
     c7 = measure()
@@ -18878,11 +18558,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c8 == None:
         fix_nc(9, z8)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z13 = get_pos_z() - bottom
     c13 = measure()
@@ -18897,11 +18574,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c14 == None:
         fix_nc(15, z14)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z19 = get_pos_z() - bottom
     c19 = measure()
@@ -18916,11 +18590,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c20 == None:
         fix_nc(21, z20)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z25 = get_pos_z() - bottom
     c25 = measure()
@@ -18935,11 +18606,8 @@ def unc_6x6_4_1_1(top, bottom, ready):
     if c26 == None:
         fix_nc(27, z26)
     move(North)
+    dig()
     while get_pos_z() >= top:
-        dig()
-    if get_pos_z(West) > top:
-        dig()
-    elif get_pos_z(East) > top:
         dig()
     z31 = get_pos_z() - bottom
     c31 = measure()
@@ -18970,147 +18638,147 @@ def get_slot_blocks():
     )
 
 
+T42_ROUTES = (
+    None,
+    (None, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_p5_p3, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_p5_p4, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_p4_p5, d_p5_p5, d_p0_p6, d_p1_p6, d_p2_p6, d_p3_p6, d_p4_p6, d_p5_p6),
+    (None, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_p4_p5, d_m1_p6, d_p0_p6, d_p1_p6, d_p2_p6, d_p3_p6, d_p4_p6),
+    (None, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_m2_p6, d_m1_p6, d_p0_p6, d_p1_p6, d_p2_p6, d_p3_p6),
+    (None, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_m3_p6, d_m2_p6, d_m1_p6, d_p0_p6, d_p1_p6, d_p2_p6),
+    (None, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_m4_p5, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_m4_p6, d_m3_p6, d_m2_p6, d_m1_p6, d_p0_p6, d_p1_p6),
+    (None, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_m5_p3, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_m5_p4, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_m5_p5, d_m4_p5, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_m5_p6, d_m4_p6, d_m3_p6, d_m2_p6, d_m1_p6, d_p0_p6),
+    (None, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_p5_p3, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_p5_p4, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_p4_p5, d_p5_p5),
+    (None, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_p4_p5),
+    (None, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5),
+    (None, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5),
+    (None, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_m4_p5, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5),
+    (None, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_m5_p3, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_m5_p4, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_m5_p5, d_m4_p5, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5),
+    (None, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_p5_p3, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_p5_p4),
+    (None, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4),
+    (None, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4),
+    (None, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4),
+    (None, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4),
+    (None, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_m5_p3, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_m5_p4, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4),
+    (None, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_p5_m3, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_p5_p3),
+    (None, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3),
+    (None, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3),
+    (None, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3),
+    (None, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3),
+    (None, d_m5_m3, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_m5_p3, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3),
+    (None, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_p5_m4, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_p5_m3, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2),
+    (None, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2),
+    (None, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2),
+    (None, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2),
+    (None, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2),
+    (None, d_m5_m4, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_m5_m3, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2),
+    (None, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_p4_m5, d_p5_m5, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_p5_m4, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_p5_m3, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1),
+    (None, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_p4_m5, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1),
+    (None, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1),
+    (None, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1),
+    (None, d_m4_m5, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1),
+    (None, d_m5_m5, d_m4_m5, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_m5_m4, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_m5_m3, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1),
+    (None, d_p0_m6, d_p1_m6, d_p2_m6, d_p3_m6, d_p4_m6, d_p5_m6, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_p4_m5, d_p5_m5, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_p5_m4, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_p5_m3, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0),
+    (None, d_m1_m6, d_p0_m6, d_p1_m6, d_p2_m6, d_p3_m6, d_p4_m6, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_p4_m5, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0),
+    (None, d_m2_m6, d_m1_m6, d_p0_m6, d_p1_m6, d_p2_m6, d_p3_m6, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0),
+    (None, d_m3_m6, d_m2_m6, d_m1_m6, d_p0_m6, d_p1_m6, d_p2_m6, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0),
+    (None, d_m4_m6, d_m3_m6, d_m2_m6, d_m1_m6, d_p0_m6, d_p1_m6, d_m4_m5, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0),
+    (None, d_m5_m6, d_m4_m6, d_m3_m6, d_m2_m6, d_m1_m6, d_p0_m6, d_m5_m5, d_m4_m5, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_m5_m4, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_m5_m3, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0),
+)
+T42_DIST = (
+    None,
+    (0, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8, 4, 5, 6, 7, 8, 9, 5, 6, 7, 8, 9, 10),
+    (0, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5, 3, 2, 3, 4, 5, 6, 4, 3, 4, 5, 6, 7, 5, 4, 5, 6, 7, 8, 6, 5, 6, 7, 8, 9),
+    (0, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 3, 4, 5, 5, 4, 3, 4, 5, 6, 6, 5, 4, 5, 6, 7, 7, 6, 5, 6, 7, 8),
+    (0, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3, 5, 4, 3, 2, 3, 4, 6, 5, 4, 3, 4, 5, 7, 6, 5, 4, 5, 6, 8, 7, 6, 5, 6, 7),
+    (0, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2, 6, 5, 4, 3, 2, 3, 7, 6, 5, 4, 3, 4, 8, 7, 6, 5, 4, 5, 9, 8, 7, 6, 5, 6),
+    (0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 8, 7, 6, 5, 4, 3, 9, 8, 7, 6, 5, 4, 10, 9, 8, 7, 6, 5),
+    (0, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8, 4, 5, 6, 7, 8, 9),
+    (0, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5, 3, 2, 3, 4, 5, 6, 4, 3, 4, 5, 6, 7, 5, 4, 5, 6, 7, 8),
+    (0, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 3, 4, 5, 5, 4, 3, 4, 5, 6, 6, 5, 4, 5, 6, 7),
+    (0, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3, 5, 4, 3, 2, 3, 4, 6, 5, 4, 3, 4, 5, 7, 6, 5, 4, 5, 6),
+    (0, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2, 6, 5, 4, 3, 2, 3, 7, 6, 5, 4, 3, 4, 8, 7, 6, 5, 4, 5),
+    (0, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 8, 7, 6, 5, 4, 3, 9, 8, 7, 6, 5, 4),
+    (0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8),
+    (0, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5, 3, 2, 3, 4, 5, 6, 4, 3, 4, 5, 6, 7),
+    (0, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 3, 4, 5, 5, 4, 3, 4, 5, 6),
+    (0, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3, 5, 4, 3, 2, 3, 4, 6, 5, 4, 3, 4, 5),
+    (0, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2, 6, 5, 4, 3, 2, 3, 7, 6, 5, 4, 3, 4),
+    (0, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 8, 7, 6, 5, 4, 3),
+    (0, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7),
+    (0, 3, 2, 3, 4, 5, 6, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5, 3, 2, 3, 4, 5, 6),
+    (0, 4, 3, 2, 3, 4, 5, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 3, 4, 5),
+    (0, 5, 4, 3, 2, 3, 4, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3, 5, 4, 3, 2, 3, 4),
+    (0, 6, 5, 4, 3, 2, 3, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2, 6, 5, 4, 3, 2, 3),
+    (0, 7, 6, 5, 4, 3, 2, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2),
+    (0, 3, 4, 5, 6, 7, 8, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6),
+    (0, 4, 3, 4, 5, 6, 7, 3, 2, 3, 4, 5, 6, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5),
+    (0, 5, 4, 3, 4, 5, 6, 4, 3, 2, 3, 4, 5, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4),
+    (0, 6, 5, 4, 3, 4, 5, 5, 4, 3, 2, 3, 4, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3),
+    (0, 7, 6, 5, 4, 3, 4, 6, 5, 4, 3, 2, 3, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2),
+    (0, 8, 7, 6, 5, 4, 3, 7, 6, 5, 4, 3, 2, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1),
+    (0, 4, 5, 6, 7, 8, 9, 3, 4, 5, 6, 7, 8, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5),
+    (0, 5, 4, 5, 6, 7, 8, 4, 3, 4, 5, 6, 7, 3, 2, 3, 4, 5, 6, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4),
+    (0, 6, 5, 4, 5, 6, 7, 5, 4, 3, 4, 5, 6, 4, 3, 2, 3, 4, 5, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3),
+    (0, 7, 6, 5, 4, 5, 6, 6, 5, 4, 3, 4, 5, 5, 4, 3, 2, 3, 4, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2),
+    (0, 8, 7, 6, 5, 4, 5, 7, 6, 5, 4, 3, 4, 6, 5, 4, 3, 2, 3, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1),
+    (0, 9, 8, 7, 6, 5, 4, 8, 7, 6, 5, 4, 3, 7, 6, 5, 4, 3, 2, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0),
+    (0, 5, 6, 7, 8, 9, 10, 4, 5, 6, 7, 8, 9, 3, 4, 5, 6, 7, 8, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4),
+    (0, 6, 5, 6, 7, 8, 9, 5, 4, 5, 6, 7, 8, 4, 3, 4, 5, 6, 7, 3, 2, 3, 4, 5, 6, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3),
+    (0, 7, 6, 5, 6, 7, 8, 6, 5, 4, 5, 6, 7, 5, 4, 3, 4, 5, 6, 4, 3, 2, 3, 4, 5, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2),
+    (0, 8, 7, 6, 5, 6, 7, 7, 6, 5, 4, 5, 6, 6, 5, 4, 3, 4, 5, 5, 4, 3, 2, 3, 4, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1),
+    (0, 9, 8, 7, 6, 5, 6, 8, 7, 6, 5, 4, 5, 7, 6, 5, 4, 3, 4, 6, 5, 4, 3, 2, 3, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0),
+    (0, 10, 9, 8, 7, 6, 5, 9, 8, 7, 6, 5, 4, 8, 7, 6, 5, 4, 3, 7, 6, 5, 4, 3, 2, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0),
+)
+T42_ADJ = (
+    None,
+    (7, 2),
+    (8, 3, 1),
+    (9, 4, 2),
+    (10, 5, 3),
+    (11, 6, 4),
+    (12, 5),
+    (13, 8, 1),
+    (14, 9, 2, 7),
+    (15, 10, 3, 8),
+    (16, 11, 4, 9),
+    (17, 12, 5, 10),
+    (18, 6, 11),
+    (19, 14, 7),
+    (20, 15, 8, 13),
+    (21, 16, 9, 14),
+    (22, 17, 10, 15),
+    (23, 18, 11, 16),
+    (24, 12, 17),
+    (25, 20, 13),
+    (26, 21, 14, 19),
+    (27, 22, 15, 20),
+    (28, 23, 16, 21),
+    (29, 24, 17, 22),
+    (30, 18, 23),
+    (31, 26, 19),
+    (32, 27, 20, 25),
+    (33, 28, 21, 26),
+    (34, 29, 22, 27),
+    (35, 30, 23, 28),
+    (36, 24, 29),
+    (37, 32, 25),
+    (38, 33, 26, 31),
+    (39, 34, 27, 32),
+    (40, 35, 28, 33),
+    (41, 36, 29, 34),
+    (42, 30, 35),
+    (38, 31),
+    (39, 32, 37),
+    (40, 33, 38),
+    (41, 34, 39),
+    (42, 35, 40),
+    (36, 41),
+)
+T42_DB = (None, db42_0, db42_1, db42_2, db42_3, db42_4, db42_5, db42_6, db42_7, db42_8, db42_9, db42_10, db42_11, db42_12, db42_13, db42_14, db42_15, db42_16, db42_17, db42_18, db42_19, db42_20, db42_21, db42_22, db42_23, db42_24, db42_25, db42_26, db42_27, db42_28, db42_29, db42_30, db42_31, db42_32, db42_33, db42_34, db42_35, db42_36, db42_37, db42_38, db42_39, db42_40, db42_41)
+T42_R1 = (None, r1bf42_0, r1bf42_1, r1bf42_2, r1bf42_3, r1bf42_4, r1bf42_5, r1bf42_6, r1bf42_7, r1bf42_8, r1bf42_9, r1bf42_10, r1bf42_11, r1bf42_12, r1bf42_13, r1bf42_14, r1bf42_15, r1bf42_16, r1bf42_17, r1bf42_18, r1bf42_19, r1bf42_20, r1bf42_21, r1bf42_22, r1bf42_23, r1bf42_24, r1bf42_25, r1bf42_26, r1bf42_27, r1bf42_28, r1bf42_29, r1bf42_30, r1bf42_31, r1bf42_32, r1bf42_33, r1bf42_34, r1bf42_35, r1bf42_36, r1bf42_37, r1bf42_38, r1bf42_39, r1bf42_40, r1bf42_41)
+T42_STK = (None, stk42_0, stk42_1, stk42_2, stk42_3, stk42_4, stk42_5, stk42_6, stk42_7, stk42_8, stk42_9, stk42_10, stk42_11, stk42_12, stk42_13, stk42_14, stk42_15, stk42_16, stk42_17, stk42_18, stk42_19, stk42_20, stk42_21, stk42_22, stk42_23, stk42_24, stk42_25, stk42_26, stk42_27, stk42_28, stk42_29, stk42_30, stk42_31, stk42_32, stk42_33, stk42_34, stk42_35, stk42_36, stk42_37, stk42_38, stk42_39, stk42_40, stk42_41)
+
 def get_tables_42():
-    return (
-        (
-            None,
-            (None, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_p5_p3, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_p5_p4, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_p4_p5, d_p5_p5, d_p0_p6, d_p1_p6, d_p2_p6, d_p3_p6, d_p4_p6, d_p5_p6),
-            (None, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_p4_p5, d_m1_p6, d_p0_p6, d_p1_p6, d_p2_p6, d_p3_p6, d_p4_p6),
-            (None, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_m2_p6, d_m1_p6, d_p0_p6, d_p1_p6, d_p2_p6, d_p3_p6),
-            (None, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_m3_p6, d_m2_p6, d_m1_p6, d_p0_p6, d_p1_p6, d_p2_p6),
-            (None, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_m4_p5, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_m4_p6, d_m3_p6, d_m2_p6, d_m1_p6, d_p0_p6, d_p1_p6),
-            (None, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_m5_p3, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_m5_p4, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_m5_p5, d_m4_p5, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_m5_p6, d_m4_p6, d_m3_p6, d_m2_p6, d_m1_p6, d_p0_p6),
-            (None, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_p5_p3, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_p5_p4, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_p4_p5, d_p5_p5),
-            (None, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5, d_p4_p5),
-            (None, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5, d_p3_p5),
-            (None, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5, d_p2_p5),
-            (None, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_m4_p5, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5, d_p1_p5),
-            (None, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_m5_p3, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_m5_p4, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_m5_p5, d_m4_p5, d_m3_p5, d_m2_p5, d_m1_p5, d_p0_p5),
-            (None, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_p5_p3, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4, d_p5_p4),
-            (None, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4, d_p4_p4),
-            (None, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4, d_p3_p4),
-            (None, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4, d_p2_p4),
-            (None, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4, d_p1_p4),
-            (None, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_m5_p3, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_m5_p4, d_m4_p4, d_m3_p4, d_m2_p4, d_m1_p4, d_p0_p4),
-            (None, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_p5_m3, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3, d_p5_p3),
-            (None, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3, d_p4_p3),
-            (None, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3, d_p3_p3),
-            (None, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3, d_p2_p3),
-            (None, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3, d_p1_p3),
-            (None, d_m5_m3, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_m5_p3, d_m4_p3, d_m3_p3, d_m2_p3, d_m1_p3, d_p0_p3),
-            (None, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_p5_m4, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_p5_m3, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2, d_p5_p2),
-            (None, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2, d_p4_p2),
-            (None, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2, d_p3_p2),
-            (None, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2, d_p2_p2),
-            (None, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2, d_p1_p2),
-            (None, d_m5_m4, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_m5_m3, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_m5_p2, d_m4_p2, d_m3_p2, d_m2_p2, d_m1_p2, d_p0_p2),
-            (None, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_p4_m5, d_p5_m5, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_p5_m4, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_p5_m3, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1, d_p5_p1),
-            (None, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_p4_m5, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1, d_p4_p1),
-            (None, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1, d_p3_p1),
-            (None, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1, d_p2_p1),
-            (None, d_m4_m5, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1, d_p1_p1),
-            (None, d_m5_m5, d_m4_m5, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_m5_m4, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_m5_m3, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_m5_p1, d_m4_p1, d_m3_p1, d_m2_p1, d_m1_p1, d_p0_p1),
-            (None, d_p0_m6, d_p1_m6, d_p2_m6, d_p3_m6, d_p4_m6, d_p5_m6, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_p4_m5, d_p5_m5, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_p5_m4, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_p5_m3, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_p5_m2, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_p5_m1, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0, d_p5_p0),
-            (None, d_m1_m6, d_p0_m6, d_p1_m6, d_p2_m6, d_p3_m6, d_p4_m6, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_p4_m5, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_p4_m4, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_p4_m3, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_p4_m2, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_p4_m1, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0, d_p4_p0),
-            (None, d_m2_m6, d_m1_m6, d_p0_m6, d_p1_m6, d_p2_m6, d_p3_m6, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_p3_m5, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_p3_m4, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_p3_m3, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_p3_m2, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_p3_m1, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0, d_p3_p0),
-            (None, d_m3_m6, d_m2_m6, d_m1_m6, d_p0_m6, d_p1_m6, d_p2_m6, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_p2_m5, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_p2_m4, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_p2_m3, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_p2_m2, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_p2_m1, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0, d_p2_p0),
-            (None, d_m4_m6, d_m3_m6, d_m2_m6, d_m1_m6, d_p0_m6, d_p1_m6, d_m4_m5, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_p1_m5, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_p1_m4, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_p1_m3, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_p1_m2, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_p1_m1, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0, d_p1_p0),
-            (None, d_m5_m6, d_m4_m6, d_m3_m6, d_m2_m6, d_m1_m6, d_p0_m6, d_m5_m5, d_m4_m5, d_m3_m5, d_m2_m5, d_m1_m5, d_p0_m5, d_m5_m4, d_m4_m4, d_m3_m4, d_m2_m4, d_m1_m4, d_p0_m4, d_m5_m3, d_m4_m3, d_m3_m3, d_m2_m3, d_m1_m3, d_p0_m3, d_m5_m2, d_m4_m2, d_m3_m2, d_m2_m2, d_m1_m2, d_p0_m2, d_m5_m1, d_m4_m1, d_m3_m1, d_m2_m1, d_m1_m1, d_p0_m1, d_m5_p0, d_m4_p0, d_m3_p0, d_m2_p0, d_m1_p0, d_p0_p0),
-        ),
-        (
-            None,
-            (0, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8, 4, 5, 6, 7, 8, 9, 5, 6, 7, 8, 9, 10),
-            (0, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5, 3, 2, 3, 4, 5, 6, 4, 3, 4, 5, 6, 7, 5, 4, 5, 6, 7, 8, 6, 5, 6, 7, 8, 9),
-            (0, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 3, 4, 5, 5, 4, 3, 4, 5, 6, 6, 5, 4, 5, 6, 7, 7, 6, 5, 6, 7, 8),
-            (0, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3, 5, 4, 3, 2, 3, 4, 6, 5, 4, 3, 4, 5, 7, 6, 5, 4, 5, 6, 8, 7, 6, 5, 6, 7),
-            (0, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2, 6, 5, 4, 3, 2, 3, 7, 6, 5, 4, 3, 4, 8, 7, 6, 5, 4, 5, 9, 8, 7, 6, 5, 6),
-            (0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 8, 7, 6, 5, 4, 3, 9, 8, 7, 6, 5, 4, 10, 9, 8, 7, 6, 5),
-            (0, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8, 4, 5, 6, 7, 8, 9),
-            (0, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5, 3, 2, 3, 4, 5, 6, 4, 3, 4, 5, 6, 7, 5, 4, 5, 6, 7, 8),
-            (0, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 3, 4, 5, 5, 4, 3, 4, 5, 6, 6, 5, 4, 5, 6, 7),
-            (0, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3, 5, 4, 3, 2, 3, 4, 6, 5, 4, 3, 4, 5, 7, 6, 5, 4, 5, 6),
-            (0, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2, 6, 5, 4, 3, 2, 3, 7, 6, 5, 4, 3, 4, 8, 7, 6, 5, 4, 5),
-            (0, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 8, 7, 6, 5, 4, 3, 9, 8, 7, 6, 5, 4),
-            (0, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7, 3, 4, 5, 6, 7, 8),
-            (0, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5, 3, 2, 3, 4, 5, 6, 4, 3, 4, 5, 6, 7),
-            (0, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 3, 4, 5, 5, 4, 3, 4, 5, 6),
-            (0, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3, 5, 4, 3, 2, 3, 4, 6, 5, 4, 3, 4, 5),
-            (0, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2, 6, 5, 4, 3, 2, 3, 7, 6, 5, 4, 3, 4),
-            (0, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2, 8, 7, 6, 5, 4, 3),
-            (0, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 2, 3, 4, 5, 6, 7),
-            (0, 3, 2, 3, 4, 5, 6, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5, 3, 2, 3, 4, 5, 6),
-            (0, 4, 3, 2, 3, 4, 5, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4, 4, 3, 2, 3, 4, 5),
-            (0, 5, 4, 3, 2, 3, 4, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3, 5, 4, 3, 2, 3, 4),
-            (0, 6, 5, 4, 3, 2, 3, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2, 6, 5, 4, 3, 2, 3),
-            (0, 7, 6, 5, 4, 3, 2, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1, 7, 6, 5, 4, 3, 2),
-            (0, 3, 4, 5, 6, 7, 8, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6),
-            (0, 4, 3, 4, 5, 6, 7, 3, 2, 3, 4, 5, 6, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4, 2, 1, 2, 3, 4, 5),
-            (0, 5, 4, 3, 4, 5, 6, 4, 3, 2, 3, 4, 5, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3, 3, 2, 1, 2, 3, 4),
-            (0, 6, 5, 4, 3, 4, 5, 5, 4, 3, 2, 3, 4, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 3),
-            (0, 7, 6, 5, 4, 3, 4, 6, 5, 4, 3, 2, 3, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1, 5, 4, 3, 2, 1, 2),
-            (0, 8, 7, 6, 5, 4, 3, 7, 6, 5, 4, 3, 2, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0, 6, 5, 4, 3, 2, 1),
-            (0, 4, 5, 6, 7, 8, 9, 3, 4, 5, 6, 7, 8, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 5),
-            (0, 5, 4, 5, 6, 7, 8, 4, 3, 4, 5, 6, 7, 3, 2, 3, 4, 5, 6, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3, 1, 0, 1, 2, 3, 4),
-            (0, 6, 5, 4, 5, 6, 7, 5, 4, 3, 4, 5, 6, 4, 3, 2, 3, 4, 5, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 3),
-            (0, 7, 6, 5, 4, 5, 6, 6, 5, 4, 3, 4, 5, 5, 4, 3, 2, 3, 4, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1, 3, 2, 1, 0, 1, 2),
-            (0, 8, 7, 6, 5, 4, 5, 7, 6, 5, 4, 3, 4, 6, 5, 4, 3, 2, 3, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0, 4, 3, 2, 1, 0, 1),
-            (0, 9, 8, 7, 6, 5, 4, 8, 7, 6, 5, 4, 3, 7, 6, 5, 4, 3, 2, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0, 5, 4, 3, 2, 1, 0),
-            (0, 5, 6, 7, 8, 9, 10, 4, 5, 6, 7, 8, 9, 3, 4, 5, 6, 7, 8, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 0, 1, 2, 3, 4, 5, 0, 0, 1, 2, 3, 4),
-            (0, 6, 5, 6, 7, 8, 9, 5, 4, 5, 6, 7, 8, 4, 3, 4, 5, 6, 7, 3, 2, 3, 4, 5, 6, 2, 1, 2, 3, 4, 5, 1, 0, 1, 2, 3, 4, 0, 0, 0, 1, 2, 3),
-            (0, 7, 6, 5, 6, 7, 8, 6, 5, 4, 5, 6, 7, 5, 4, 3, 4, 5, 6, 4, 3, 2, 3, 4, 5, 3, 2, 1, 2, 3, 4, 2, 1, 0, 1, 2, 3, 1, 0, 0, 0, 1, 2),
-            (0, 8, 7, 6, 5, 6, 7, 7, 6, 5, 4, 5, 6, 6, 5, 4, 3, 4, 5, 5, 4, 3, 2, 3, 4, 4, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0, 0, 0, 1),
-            (0, 9, 8, 7, 6, 5, 6, 8, 7, 6, 5, 4, 5, 7, 6, 5, 4, 3, 4, 6, 5, 4, 3, 2, 3, 5, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 1, 3, 2, 1, 0, 0, 0),
-            (0, 10, 9, 8, 7, 6, 5, 9, 8, 7, 6, 5, 4, 8, 7, 6, 5, 4, 3, 7, 6, 5, 4, 3, 2, 6, 5, 4, 3, 2, 1, 5, 4, 3, 2, 1, 0, 4, 3, 2, 1, 0, 0),
-        ),
-        (
-            None,
-            (7, 2),
-            (8, 3, 1),
-            (9, 4, 2),
-            (10, 5, 3),
-            (11, 6, 4),
-            (12, 5),
-            (13, 8, 1),
-            (14, 9, 2, 7),
-            (15, 10, 3, 8),
-            (16, 11, 4, 9),
-            (17, 12, 5, 10),
-            (18, 6, 11),
-            (19, 14, 7),
-            (20, 15, 8, 13),
-            (21, 16, 9, 14),
-            (22, 17, 10, 15),
-            (23, 18, 11, 16),
-            (24, 12, 17),
-            (25, 20, 13),
-            (26, 21, 14, 19),
-            (27, 22, 15, 20),
-            (28, 23, 16, 21),
-            (29, 24, 17, 22),
-            (30, 18, 23),
-            (31, 26, 19),
-            (32, 27, 20, 25),
-            (33, 28, 21, 26),
-            (34, 29, 22, 27),
-            (35, 30, 23, 28),
-            (36, 24, 29),
-            (37, 32, 25),
-            (38, 33, 26, 31),
-            (39, 34, 27, 32),
-            (40, 35, 28, 33),
-            (41, 36, 29, 34),
-            (42, 30, 35),
-            (38, 31),
-            (39, 32, 37),
-            (40, 33, 38),
-            (41, 34, 39),
-            (42, 35, 40),
-            (36, 41),
-        ),
-        (None, db42_0, db42_1, db42_2, db42_3, db42_4, db42_5, db42_6, db42_7, db42_8, db42_9, db42_10, db42_11, db42_12, db42_13, db42_14, db42_15, db42_16, db42_17, db42_18, db42_19, db42_20, db42_21, db42_22, db42_23, db42_24, db42_25, db42_26, db42_27, db42_28, db42_29, db42_30, db42_31, db42_32, db42_33, db42_34, db42_35, db42_36, db42_37, db42_38, db42_39, db42_40, db42_41),
-        (None, r1bf42_0, r1bf42_1, r1bf42_2, r1bf42_3, r1bf42_4, r1bf42_5, r1bf42_6, r1bf42_7, r1bf42_8, r1bf42_9, r1bf42_10, r1bf42_11, r1bf42_12, r1bf42_13, r1bf42_14, r1bf42_15, r1bf42_16, r1bf42_17, r1bf42_18, r1bf42_19, r1bf42_20, r1bf42_21, r1bf42_22, r1bf42_23, r1bf42_24, r1bf42_25, r1bf42_26, r1bf42_27, r1bf42_28, r1bf42_29, r1bf42_30, r1bf42_31, r1bf42_32, r1bf42_33, r1bf42_34, r1bf42_35, r1bf42_36, r1bf42_37, r1bf42_38, r1bf42_39, r1bf42_40, r1bf42_41),
-        (None, stk42_0, stk42_1, stk42_2, stk42_3, stk42_4, stk42_5, stk42_6, stk42_7, stk42_8, stk42_9, stk42_10, stk42_11, stk42_12, stk42_13, stk42_14, stk42_15, stk42_16, stk42_17, stk42_18, stk42_19, stk42_20, stk42_21, stk42_22, stk42_23, stk42_24, stk42_25, stk42_26, stk42_27, stk42_28, stk42_29, stk42_30, stk42_31, stk42_32, stk42_33, stk42_34, stk42_35, stk42_36, stk42_37, stk42_38, stk42_39, stk42_40, stk42_41),
-    )
+    return (T42_ROUTES, T42_DIST, T42_ADJ, T42_DB, T42_R1, T42_STK)
 
 
 if __name__ == "__main__":
