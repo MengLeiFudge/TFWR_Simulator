@@ -2,11 +2,12 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Only the six core documents below live in the `docs/` root directory. Record new findings in the appropriate document rather than creating dated, milestone, or single-run verification reports.
+Only the seven core documents below live in the `docs/` root directory. Record new findings in the appropriate document rather than creating dated, milestone, or single-run verification reports.
 
 | Document | Contents |
 | --- | --- |
 | [README.md](README.md) | Reading entry point and document ownership |
+| [tfwr-techniques.md](tfwr-techniques.md) | Comprehensive TFWR mechanics, tick-saving idioms, multi-drone sync, offline codegen, and per-mode strategy guide (Chinese) |
 | [architecture.md](architecture.md) | Module responsibilities, script classification, data flow, and directory boundaries |
 | [script-validation.md](script-validation.md) | Game syntax, local correctness and efficiency checks, and save-replacement requirements |
 | [script-rate-validation.md](script-rate-validation.md) | Resource-farming algorithms, rate methodology, adopted/rejected findings, and achievement conditions |

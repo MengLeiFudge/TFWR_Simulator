@@ -89,6 +89,7 @@
 | 主题 | 文档 |
 | --- | --- |
 | 使用说明与五层优化流程 | [README.md](README.md) · [README.zh-CN.md](README.zh-CN.md) |
+| 游戏机制与优化技巧手册 | [docs/tfwr-techniques.md](docs/tfwr-techniques.md) |
 | 模块分工与数据流 | [docs/architecture.md](docs/architecture.md) |
 | 语法、正确性与效率验收口径 | [docs/script-validation.md](docs/script-validation.md) |
 | 共用打榜方法、状态汇报与重置计价 | [leaderboard/README.md](leaderboard/README.md) |

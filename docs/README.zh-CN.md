@@ -2,11 +2,12 @@
 
 [English](README.md) | 简体中文
 
-`docs/`根目录仅保留以下六份核心文档。新增结论先更新所属文档，不新增日期、阶段或单次验证报告。
+`docs/`根目录仅保留以下七份核心文档。新增结论先更新所属文档，不新增日期、阶段或单次验证报告。
 
 | 文档 | 内容 |
 | --- | --- |
 | [README.md](README.zh-CN.md) | 阅读入口与文档归属 |
+| [tfwr-techniques.md](tfwr-techniques.md) | 游戏机制、解释器省 tick、多机同步、离线编译与全玩法优化技巧手册 |
 | [architecture.md](architecture.md) | 模块职责、脚本分类、数据流和目录边界 |
 | [script-validation.md](script-validation.md) | 游戏语法、本地正确性与效率、存档替换要求 |
 | [script-rate-validation.md](script-rate-validation.md) | 功能算法、速率口径、已采用／未采用结论及成就条件 |
