@@ -4,7 +4,15 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-The current script (v15) introduces a **ZeroTick 2-Bucket Dial `A*` + static mask-specialized expansion (`e_u_m`) + direct recursive chain walking (`s_u_v`)** paradigm, completely eliminating the `64×64` APSP matrix `D` and `add_edge_dist`. On 2026-12-16, vanilla C# `game_leaderboard_random` completed **160/160 rounds** (60-run `113.245s` + 100-run `114.006s` merged) with an unbiased mean of **1:53.721 (`113.721s`)**, winning **59/60** paired fixed seeds 1–60 with an average saving of **4.209 s** over v14. The previous live record (v14) is **1:56.450 (Steam #20, 62 rounds, request `629`, 2026-12-13)**; live verification awaits user authorization. [Current Script](../../scripts/lb_maze_single.py) · [Generator](maze_single_gen.py) · [Public Snapshot](../../status_snapshot.md)
+On 2026-12-23, **v16 (`q1`-deferred static `0t` `Δf=0` recursion + `0t` `kill_v()` + dead-end skip `v{u}=d{u}` + `0t` hot-swapped `scan_step`)** reduced the native C# adaptive random mean across **67/67 rounds** to **1:48.129** (`108.129s ± 2.861s`), with Rust adaptive random **67/67** at **1:48.967** (vs v15 `1:54.682`). Native C# paired fixed seeds won **20/20** on dev20 (**−2.924s**, `110.16→107.24s`), **20/20** on holdout20 (**−3.167s**, `111.32→108.16s`; combined **40/40 wins, mean −3.046s**), and **4/4** on C# 4-seed check (**−3.420s**); native AST `< 100,000` passed and `micro_audit` reported 0 HIGH/MEDIUM/LOW. The latest live record is v15's **1:49.631** (Steam **#16**, request `665`, 65 runs, 2026-12-16), queued for automatic live refresh. [Current Script](../../scripts/lb_maze_single.py) · [Generator](maze_single_gen.py) · [Public Snapshot](../../status_snapshot.md)
+
+**v16 Core Upgrades**
+
+- **`q1`-Deferred Static `0t` `Δf=0` Recursion (`global x{u}_{fd}; def x{u}_{fd}()`)**: Replaces `q0` bucket enqueue/iteration with direct static `Δf=0` recursion and defers `q1` closure until layer advance, fixing the 2-bucket Dial A* closed-on-enqueue suboptimality at net negative tick cost.
+- **`0t` `kill_v()` & Dead-End Skip `v{u} = d{u}`**: Eliminates reset overhead and skips leaf dead-ends with zero extra branching.
+- **`0t` Hot-Swapped `scan_step` & Tuned Wall-Scan Schedule**: Uses `scan_gap=4, scan_mod=2, mod2_until=270, ep_until=275` with `0t` function rebinding to cut wall-discovery lag.
+
+*(Historical v15 acceptance: 2026-12-16 vanilla C# random 160/160 rounds averaged **1:53.721** / `113.721s`; live request `665` 65 runs **1:49.631**.)*
 
 **Core Mechanics & L0 Physics Floor**
 
