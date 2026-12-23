@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "app_id": 2060160,
-  "last_attempt_at": "2026-12-22T21:59:03.804704+00:00",
+  "last_attempt_at": "2026-12-23T05:14:29.580930+00:00",
   "boards": [
     {
       "script": "lb_cactus",
@@ -3777,7 +3777,7 @@
     {
       "script": "lb_maze_single",
       "source": "https://steamcommunity.com/stats/2060160/leaderboards/17827402/",
-      "retrieved_at": "2026-12-22T14:33:15.421636+00:00",
+      "retrieved_at": "2026-12-23T05:12:38.228852+00:00",
       "total_entries": 930,
       "entries": [
         {
@@ -3818,11 +3818,11 @@
         },
         {
           "rank": 10,
-          "time_ms": 109383
+          "time_ms": 108480
         },
         {
           "rank": 11,
-          "time_ms": 109631
+          "time_ms": 109383
         },
         {
           "rank": 12,
@@ -3922,7 +3922,7 @@
         },
         {
           "rank": 36,
-          "time_ms": 124854
+          "time_ms": 124715
         },
         {
           "rank": 37,
@@ -4184,9 +4184,9 @@
       "limit": 100,
       "account": {
         "status": "listed",
-        "retrieved_at": "2026-12-22T14:33:15.421669+00:00",
-        "rank": 11,
-        "time_ms": 109631,
+        "retrieved_at": "2026-12-23T05:12:38.228883+00:00",
+        "rank": 10,
+        "time_ms": 108480,
         "identity": "d800321ca8f75334de6e2b0a422deefdb4d5e6b6d78fcf48006ea192a2c7d33b",
         "refresh_error": null
       },
@@ -9506,7 +9506,7 @@
     {
       "script": "lb_treasure_map",
       "source": "https://steamcommunity.com/stats/2060160/leaderboards/21469574/",
-      "retrieved_at": "2026-12-22T14:33:33.822082+00:00",
+      "retrieved_at": "2026-12-23T05:14:31.532562+00:00",
       "total_entries": 81,
       "entries": [
         {
@@ -9519,19 +9519,19 @@
         },
         {
           "rank": 3,
-          "time_ms": 21014
+          "time_ms": 20928
         },
         {
           "rank": 4,
-          "time_ms": 22076
+          "time_ms": 21014
         },
         {
           "rank": 5,
-          "time_ms": 23197
+          "time_ms": 21036
         },
         {
           "rank": 6,
-          "time_ms": 23344
+          "time_ms": 23197
         },
         {
           "rank": 7,
@@ -9837,9 +9837,9 @@
       "limit": 100,
       "account": {
         "status": "listed",
-        "retrieved_at": "2026-12-22T14:33:33.822114+00:00",
-        "rank": 4,
-        "time_ms": 22076,
+        "retrieved_at": "2026-12-23T05:14:31.532595+00:00",
+        "rank": 5,
+        "time_ms": 21036,
         "identity": "d800321ca8f75334de6e2b0a422deefdb4d5e6b6d78fcf48006ea192a2c7d33b",
         "refresh_error": null
       },
