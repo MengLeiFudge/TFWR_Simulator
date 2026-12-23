@@ -62,4 +62,17 @@
     <Error Condition="!Exists('$(TFWRBepInExRoot)/core/BepInEx.dll')" Text="未找到 BepInEx 5：$(TFWRBepInExRoot)。请通过 TFWRBepInExRoot 属性或 TFWR_BEPINEX_ROOT 环境变量指向 R2 profile 的 BepInEx 目录。" />
     <Error Condition="!Exists('$(TFWRManagedDir)')" Text="未找到 TFWR Managed 目录：$(TFWRManagedDir)。请通过 TFWRGameRoot 属性或 TFWR_GAME_ROOT 环境变量指向游戏安装目录。" />
   </Target>
+
+  <Target Name="PackageThunderstore" DependsOnTargets="Build">
+    <PropertyGroup>
+      <ThunderstoreStage>$(IntermediateOutputPath)thunderstore</ThunderstoreStage>
+      <ThunderstoreArchive>$(OutputPath)TFWR_FastWorkspace-$(Version).zip</ThunderstoreArchive>
+    </PropertyGroup>
+    <RemoveDir Directories="$(ThunderstoreStage)" />
+    <MakeDir Directories="$(ThunderstoreStage)/plugins/TFWRFastWorkspace" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ThunderstoreStage)/plugins/TFWRFastWorkspace" />
+    <Copy SourceFiles="manifest.json;README.md;CHANGELOG.md;icon.png;LICENSE" DestinationFolder="$(ThunderstoreStage)" />
+    <ZipDirectory SourceDirectory="$(ThunderstoreStage)" DestinationFile="$(ThunderstoreArchive)" Overwrite="true" />
+    <Message Importance="high" Text="R2 / Thunderstore 包：$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(ThunderstoreArchive)'))" />
+  </Target>
 </Project>

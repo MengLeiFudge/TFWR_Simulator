@@ -1,0 +1,9 @@
+{
+  "name": "TFWR_FastWorkspace",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/MengLeiFudge/TFWR_Simulator",
+  "description": "Eliminates workspace load freezes and massive RAM spikes when opening saves with many large scripts, without affecting gameplay or simulation.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305"
+  ]
+}
