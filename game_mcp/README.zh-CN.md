@@ -113,6 +113,29 @@ python3 game_mcp/tools/run_real_game_script.py quit
 | `save` / `play` / `stop` / `ok` / `list` | 保存 / 进入工作区 / 停手动执行 / 关闭结果页 / 列出窗口清单（均不打断活动外部请求） |
 | `open` / `close` / `minimize` / `unminimize` / `dock` / `arrange` | 窗口管理（默认目标 `test`，`arrange` 仅按 `--scripts` 叠放并折叠指定窗口） |
 
+### `run_real_game_queue.py`
+
+面向实机单通道独占执行的**声明式优先级队列**（固定子命令模式）：调用方随时声明要跑哪些榜（不碰 `Save0`、不撞 `busy`、自动去重），唯一消费者按**最快实机优先**串行完成「`idle` 校验 → 同步存档并自动备份 → `submit` → `wait` → 刷新公开榜缓存 → 同步 `lb_start.py`」。
+
+```bash
+# 随时声明要跑的榜单（自动去重，不碰游戏与存档）
+python3 game_mcp/tools/run_real_game_queue.py add lb_maze lb_mushrooms
+python3 game_mcp/tools/run_real_game_queue.py add-improved
+
+# 查看按最快实机排好序的待跑清单与历史
+python3 game_mcp/tools/run_real_game_queue.py list
+
+# 队尾挂上「全部跑完自动安全关游戏」（若由消费者经 Steam 自动启动游戏会自动登记）
+python3 game_mcp/tools/run_real_game_queue.py add-quit
+
+# 启动常驻消费者（空队待命）或一次性跑完并关游戏
+python3 game_mcp/tools/run_real_game_queue.py start
+python3 game_mcp/tools/run_real_game_queue.py drain
+
+# 柔和停队（等当前正在跑的榜自然跑完后退出，绝不中途取消）
+python3 game_mcp/tools/run_real_game_queue.py stop
+```
+
 ### `run_leaderboard_batch.py`
 
 面向 AI 的统一实机打榜与进度查询入口（固定子命令模式）：

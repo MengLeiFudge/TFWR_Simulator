@@ -205,6 +205,14 @@ def resolve_oracle_state_path(
     assert root is not None
     return root / "config" / ORACLE_STATE_FILE_NAME
 
+
+def resolve_oracle_queue_path(
+    game_root: str | Path | None = None, *, bepinex_root: str | Path | None = None
+) -> Path:
+    """实机声明式任务队列存放在 profile 状态文件旁，独立于 Save0。"""
+    state_path = resolve_oracle_state_path(game_root, bepinex_root=bepinex_root)
+    return state_path.with_name(f"{state_path.stem}.queue.json")
+
 def resolve_request_record_path(state_path: Path, request_id: int) -> Path:
     """客户端请求回执与结果存放在profile状态文件旁，独立于游戏Save0。"""
     return state_path.with_suffix('.requests') / f'{request_id}.json'

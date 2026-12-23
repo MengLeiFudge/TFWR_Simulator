@@ -113,6 +113,20 @@ python3 game_mcp/tools/run_real_game_script.py quit
 | `save` / `play` / `stop` / `ok` / `list` | Save / enter workspace / stop manual run / dismiss result dialog / list open windows |
 | `open` / `close` / `minimize` / `unminimize` / `dock` / `arrange` | Window management (defaults to `test`; `arrange` only touches `--scripts`) |
 
+### `run_real_game_queue.py`
+
+Declarative **fastest-first priority queue** for single-channel live game execution (locked-down subcommands). Any caller can declare boards at any time without touching `Save0` or colliding with `busy`; a single worker consumes declarations fastest-first (`idle check → backup & sync → submit → wait → refresh cache → sync lb_start.py`).
+
+```bash
+python3 game_mcp/tools/run_real_game_queue.py add lb_maze lb_mushrooms
+python3 game_mcp/tools/run_real_game_queue.py add-improved
+python3 game_mcp/tools/run_real_game_queue.py list
+python3 game_mcp/tools/run_real_game_queue.py add-quit
+python3 game_mcp/tools/run_real_game_queue.py start   # resident worker (auto-registers tail quit if it launches Steam)
+python3 game_mcp/tools/run_real_game_queue.py drain   # run all queued boards, then quit & exit
+python3 game_mcp/tools/run_real_game_queue.py stop    # graceful stop after current board finishes
+```
+
 ### `run_leaderboard_batch.py`
 
 Locked-down subcommand entrypoint for live leaderboard execution and progress checks:

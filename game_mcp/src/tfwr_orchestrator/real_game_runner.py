@@ -656,7 +656,10 @@ def launch_windows_game(exe_path: Path) -> tuple[int, bool]:
 
 
 def find_game_process_id(process_name: str = "TheFarmerWasReplaced.exe") -> int | None:
-    completed = subprocess.run(["tasklist.exe", "/FI", f"IMAGENAME eq {process_name}"], check=False, capture_output=True, timeout=5)
+    kwargs: dict[str, Any] = {"check": False, "capture_output": True, "timeout": 5}
+    if os.name == "nt":
+        kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+    completed = subprocess.run(["tasklist.exe", "/FI", f"IMAGENAME eq {process_name}"], **kwargs)
     if completed.returncode != 0:
         return None
     return extract_pid_from_tasklist_output(completed.stdout.decode("utf-8", errors="ignore"), process_name)
