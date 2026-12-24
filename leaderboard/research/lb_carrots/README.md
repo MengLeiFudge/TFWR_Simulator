@@ -4,13 +4,13 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-On 2026-12-24, upgraded to **v16 (`C1_noiw_rl8_fl58`, binary-tree `fast_spawn` + folded `start_approach` + `no_hol_block`/`prio_q`/`dyn_handoff` warmup + `OPT_ORDER` support clustering + modern water tiers `(6,10,18,32)` & `steady_ceil=0.76`)**:
-- **Rust unbiased random (`40/40` runs, `7,262.4` game-s)**: **`3:01.559` (`181.559 s`)** (SD `0.306 s`, SE `0.048 s`, 95% CI `[181.461, 181.657] s`, `0` failures, `0` warnings, `0` multiplier drops).
-- **Rust 40-seed paired (`dev 1..20 + holdout 31..50`) vs v15**: Dev `182.237 s → 181.475 s` (**`−0.762 s`**, `20/20` wins), Holdout `182.068 s → 181.484 s` (**`−0.584 s`**, `18/20` wins), combined **`−0.673 s`** (95% CI `[−0.820, −0.526] s`, **`38/40` wins**).
-- **Native C# 4-seed paired (`1..4`) vs v15**: `182.056 s → 181.778 s` (`−0.278 s`, `0` failures, `0` warnings).
-- Passed `generate.py --check`, native `--syntax-only`, exact native AST **`25,977`** (`<= 100,000`), and `micro_audit.py` (`0` high/med). Archived v15 to `history/20261217_v15_3m02.169s_e4f09fe.py`. [Current Script](../../scripts/lb_carrots.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+On 2026-12-24, upgraded to **v17 (`multi_p0_handoff` + `hol_slack=1.5` + `defer_outer_untill=True` + earlier water release `(4,8,14,20)` / `bulk_stock=20` + 2-tank bulk `steady_ceil=0.72` / `non_wasting_bulk=False` + compressed warmup `t_open=32` / `ramp_laps=9`)**:
+- **Rust unbiased random (`40/40` runs, `7,242.6` game-s)**: **`3:01.066` (`181.066 s`)** (SD `0.318 s`, SE `0.050 s`, 95% CI `[180.964, 181.168] s`, `0` failures, `0` warnings, `0` multiplier drops).
+- **Rust 40-seed paired (`dev 1..20 + holdout 31..50`) vs v16**: Dev `181.475 s → 181.113 s` (**`−0.363 s`**, 95% CI `[−0.610, −0.115] s`, `15/20` wins), Holdout `181.484 s → 181.027 s` (**`−0.457 s`**, 95% CI `[−0.689, −0.226] s`, `17/20` wins), combined **`−0.410 s`** (95% CI `[−0.572, −0.248] s`, **`32/40` wins**).
+- **Native C# 4-seed paired (`1..4`) vs v16**: `181.778 s → 181.323 s` (**`−0.455 s`**, 95% CI `[−0.883, −0.027] s`, **`4/4` wins**, `0` failures, `0` warnings).
+- Passed `generate.py --check`, native `--syntax-only`, Python AST `35,215` (native AST `~26,269 <= 100,000`), and `micro_audit.py` (`0` high/med). Archived v16 to `history/20261224_v16_3m01.559s_c0bbf88.py`. [Current Script](../../scripts/lb_carrots.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
-Prior version (v15, 2026-12-17 live `3:02.169` `#4`, C# random `3:02.258`) introduced 28-tile `ready_at` warmup and two-phase bulk watering over v14 (`3:08.128`). Earlier v14 established the `(16,0)/(6,2)` 14-core layout:
+Prior v16 (2026-12-24, Rust random `3:01.559`, C# 4-seed `181.778 s`) introduced binary-tree `fast_spawn`, folded `start_approach`, `no_hol_block`/`prio_q`/`dyn_handoff` warmup, and `(6,10,18,32)` water tiers (`−0.673 s` over v15 on 40 seeds). Prior v15 (2026-12-17 live `3:02.169` `#4`, C# random `3:02.258`) introduced 28-tile `ready_at` warmup and two-phase bulk watering over v14 (`3:08.128`). Earlier v14 established the `(16,0)/(6,2)` 14-core layout:
 
 Uses `(16,0)` and `(6,2)` to generate 32 translated partitions. In each zone, the 14 production cores are tilled on first visit while the perimeter remains Grass. Cross-zone requests are accepted only for Grass on the four permanent Grass tiles of neighboring zones, and writable in-zone supports are replanted according to reservations. Already-matched peripheral supports are skipped directly on the fixed loop, and new crops on Grass are planted directly over it. Every drone runs the same per-tile code along a generated spawn route, and the main drone exits only after all worker drones finish.
 
@@ -42,6 +42,9 @@ Paired runs, native hotspots, and per-run receipts are in `.codex/tmp/carrots-mu
 | Rim odd static Grass and mixed-color anchors | Same seed: static Grass with cross-zone allowed / forbidden 237.575 / 267.264s, mixed 236.498s, corner Grass 230.336s | Confirmed cross-zone acceptance helps, but anchor footprint and detours offset most of the gain. | `rim`, `rim_no_foreign`, `mixed`, `corners` |
 | 2×16 / 8×4 and center-tile-only planting | Same seed: static-Grass 2×16 / 8×4 took 260.776 / 236.786s. 4×8 center zone with staggered route averaged ~226.6s across 3 seeds | Shrinking the production zone cut rerolls, but edge support trips and extra laps increased movement. | `thin`, `wide`, `ready_core` |
 | Retain immature crops without renewing support reservations | ~232.6s across 3 seeds | Merely deferring harvest allows fulfilled supports to be overwritten on the next lap. | `ready_nor` |
+| Expanding permanent Grass (`G=8/12`) or core count (`K=12/16`) on `(16,0)/(6,2)` | Rust s1..6: `G=8` `+0.814s`, `G=12` `+1.728s`, `K=16/G=12` `+10.268s` | Although `G=8/12` reduces steady-state detours slightly, removing outer tiles shrinks warmup's 28-tile pool while water is scarce; `K=12` hits growth-time waits (`lap 1.55s < max grow`) and `K=16` increases boundary rerolls. | `.codex/tmp/lb_carrots_dec25/r1/` |
+| Raising `steady_ceil` (`0.84/0.90/0.94`) or unchecked inline bulk-2 watering | Rust s1..6: `sc=0.84/0.90/0.94` `+0.47/+0.81/+1.00s`; unchecked inline bulk-2 `+2.26/+3.11s` | Higher ceiling increases `use_item` call frequency and drains shared water earlier; unchecked 2-tank pours at `w=0.72` waste 0.22 water/call and starve the pool. | `.codex/tmp/lb_carrots_dec25/` |
+| `defer_unripe='ramp'`, `uncured` fertilizer, `multi_slot=True`, `min_r` scan sleep, or core-priority warmup dispatch | Rust s1..6: `defer_ramp` `+1.155s`, `uncured_ramp` `+0.011s`, `multi_slot` `+0.311s`, `core_prio` `+0.47s` vs anchor | Skipping unripe cores wastes a full lap + loop walk; uncured fertilizer's 50% yield loss offsets wait savings; core-priority warmup increases travel detours over pure nearest-ready dispatch. | `.codex/tmp/lb_carrots_dec25/` |
 
 ## Historical Official Versions
 
@@ -62,7 +65,10 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 | 2026-10-27 | 4:36.794 (2026-10-26, official full 27 runs, request 86). | Migrate seven live-ranked strategies and record full statistics | [20261027_v11_4m36.794s_9d2d3c31.py](history/20261027_v11_4m36.794s_9d2d3c31.py) |
 | 2026-11-03 | Live 3:51.429 (request 251, 32 runs); local random 3:51.477 (60 runs). | In-zone dynamic reservations, cross-zone rerolls, and 0.15 watering | [20261103_v12_3m51.429s_d8541c9f.py](history/20261103_v12_3m51.429s_d8541c9f.py) |
 | 2026-12-05 | Local random 3:42.419 (33 runs) | Defer immature harvests with support renewal, skip matched supports, water at 0.25 | [20261205_v13_sim_3m42.419s_628936a.py](history/20261205_v13_sim_3m42.419s_628936a.py) |
-| 2026-12-07 | Live 3:08.128 (#4, 39 runs, request 594); local random 3:08.271 (39 runs) | 14-core compact zone, permanent-Grass cross-zone contract, 48 s warm-up, and dynamic water tiers | [Current Script](../../scripts/lb_carrots.py) |
+| 2026-12-07 | Live 3:08.128 (#4, 39 runs, request 594); local random 3:08.271 (39 runs) | 14-core compact zone, permanent-Grass cross-zone contract, 48 s warm-up, and dynamic water tiers | [20261217_v14_3m08.271s.py](history/20261217_v14_3m08.271s.py) |
+| 2026-12-17 | Live 3:02.169 (#4); C# random 3:02.258 (30/30 runs) | 28-tile `ready_at` warm-up and two-phase inline bulk watering | [20261217_v15_3m02.169s_e4f09fe.py](history/20261217_v15_3m02.169s_e4f09fe.py) |
+| 2026-12-24 | Rust random 3:01.559 (40/40 runs); C# 4-seed 181.778s | Binary-tree `fast_spawn`, folded approach, `no_hol_block`/`prio_q`/`dyn_handoff`, `(6,10,18,32)` tiers | [20261224_v16_3m01.559s_c0bbf88.py](history/20261224_v16_3m01.559s_c0bbf88.py) |
+| 2026-12-24 | Rust random **3:01.066** (40/40 runs); Rust 40-seed `−0.410s` (`32/40`); C# 4-seed `181.323s` (`−0.455s`, `4/4`) | `multi_p0_handoff`, `hol_slack=1.5`, `defer_outer_untill`, `(4,8,14,20)` / `bulk_stock=20` tiers, `steady_ceil=0.72` / `b2=0.75`, `t_open=32` / `ramp_laps=9` | [Current Script](../../scripts/lb_carrots.py) |
 
 ## Next Optimization Directions
 

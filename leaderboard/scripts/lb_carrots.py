@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:01.559（2026-12-24 v16 C1_noiw_rl8_fl58 Rust 无偏随机 40/40 轮均值 181.559s，SD 0.306s，95% CI [181.461, 181.657]s，0 警告 0 掉倍；Rust 40 种子配对均省 -0.673s，38/40 胜；C# 4 种子 181.778s，-0.278s；AST 25,977）。
+# 完整轮时间：3:01.066（2026-12-24 v17 multi_p0_handoff+hol1.5+defer_untill+tiers4_8_14_20+sc72_nwbF+t32_rl9 Rust 无偏随机 40/40 轮均值 181.066s，SD 0.318s，95% CI [180.964, 181.168]s，0 警告 0 掉倍；Rust 40 种子配对均省 -0.410s，32/40 胜；C# 4 种子 181.323s，-0.455s，4/4 胜；Python AST 35,215 / 原生 AST ~26,269）。
 # 生成自：leaderboard/research/lb_carrots/carrots_multi_gen.py + leaderboard/research/lb_carrots/lb_carrots.py
 # 生成配置：leaderboard/research/lb_carrots/lb_carrots.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -35,7 +35,7 @@ def launch(r):
 def produce(x, y):
     build_decodes(x, y)
     warmup(build_warm_decode(x, y))
-    for _ in range(8):
+    for _ in range(9):
         sweep_ramp()
     sweep_fast(58)
     while not sweep_end():
@@ -44,30 +44,27 @@ def produce(x, y):
 
 def hydrate_ramp(water):
     stock = num_items(WATER)
-    if stock < 10:
-        if stock >= 6:
+    if stock < 8:
+        if stock >= 4:
             if water < 0.25:
                 use_item(WATER, 1)
                 return water + 0.25
-    elif stock < 18:
+    elif stock < 14:
         if water < 0.50:
             use_item(WATER, 1)
             return water + 0.25
-    elif stock < 32:
+    elif stock < 20:
         if water < 0.75:
             use_item(WATER, 1)
             return water + 0.25
-    elif stock < 32:
-        use_item(WATER, 1)
-        return water + 0.25
     else:
-        if water < 0.15:
+        if water < 0.25:
             use_item(WATER, 4)
             return 1.0
-        elif water < 0.4:
+        elif water < 0.5:
             use_item(WATER, 3)
             return 1.0
-        elif water < 0.65:
+        elif water < 0.75:
             use_item(WATER, 2)
             return 1.0
         else:
@@ -78,22 +75,22 @@ def hydrate_ramp(water):
 
 def hydrate_steady(water):
     stock = num_items(WATER)
-    if stock >= 32:
-        if water < 0.15:
+    if stock >= 20:
+        if water < 0.25:
             use_item(WATER, 4)
-        elif water < 0.4:
+        elif water < 0.5:
             use_item(WATER, 3)
-        elif water < 0.65:
+        elif water < 0.75:
             use_item(WATER, 2)
         else:
             use_item(WATER, 1)
-    elif stock >= 18:
+    elif stock >= 14:
         if water < 0.75:
             use_item(WATER, 1)
-    elif stock >= 10:
+    elif stock >= 8:
         if water < 0.50:
             use_item(WATER, 1)
-    elif stock >= 6:
+    elif stock >= 4:
         if water < 0.25:
             use_item(WATER, 1)
 
@@ -714,7 +711,7 @@ def sweep_fast(laps):
                 growing_17 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -734,7 +731,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -759,7 +756,7 @@ def sweep_fast(laps):
                 growing_16 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -779,7 +776,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -804,7 +801,7 @@ def sweep_fast(laps):
                 growing_10 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -824,7 +821,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -875,7 +872,7 @@ def sweep_fast(laps):
                 growing_9 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -895,7 +892,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -929,7 +926,7 @@ def sweep_fast(laps):
                 growing_31 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -949,7 +946,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1037,7 +1034,7 @@ def sweep_fast(laps):
                 growing_15 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1057,7 +1054,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1082,7 +1079,7 @@ def sweep_fast(laps):
                 growing_0 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1102,7 +1099,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1127,7 +1124,7 @@ def sweep_fast(laps):
                 growing_22 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1147,7 +1144,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1198,7 +1195,7 @@ def sweep_fast(laps):
                 growing_23 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1218,7 +1215,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1243,7 +1240,7 @@ def sweep_fast(laps):
                 growing_1 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1263,7 +1260,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1297,7 +1294,7 @@ def sweep_fast(laps):
                 growing_2 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1317,7 +1314,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1368,7 +1365,7 @@ def sweep_fast(laps):
                 growing_18 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1388,7 +1385,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1422,7 +1419,7 @@ def sweep_fast(laps):
                 growing_12 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1442,7 +1439,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1493,7 +1490,7 @@ def sweep_fast(laps):
                 growing_11 = 0
             else:
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -1513,7 +1510,7 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.76:
+                if w < 0.72:
                     hydrate_steady(w)
                 plant(CARROT)
                 while not decode_0[get_companion()]():
@@ -2158,7 +2155,7 @@ def ve_17():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2180,7 +2177,7 @@ def ve_17():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2259,7 +2256,7 @@ def ve_16():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2281,7 +2278,7 @@ def ve_16():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2360,7 +2357,7 @@ def ve_10():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2382,7 +2379,7 @@ def ve_10():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2461,7 +2458,7 @@ def ve_9():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2483,7 +2480,7 @@ def ve_9():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2562,7 +2559,7 @@ def ve_31():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2584,7 +2581,7 @@ def ve_31():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2663,7 +2660,7 @@ def ve_15():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2685,7 +2682,7 @@ def ve_15():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2764,7 +2761,7 @@ def ve_0():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2786,7 +2783,7 @@ def ve_0():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2865,7 +2862,7 @@ def ve_22():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2887,7 +2884,7 @@ def ve_22():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2966,7 +2963,7 @@ def ve_23():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -2988,7 +2985,7 @@ def ve_23():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3067,7 +3064,7 @@ def ve_1():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3089,7 +3086,7 @@ def ve_1():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3168,7 +3165,7 @@ def ve_2():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3190,7 +3187,7 @@ def ve_2():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3269,7 +3266,7 @@ def ve_18():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3291,7 +3288,7 @@ def ve_18():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3370,7 +3367,7 @@ def ve_12():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3392,7 +3389,7 @@ def ve_12():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3471,7 +3468,7 @@ def ve_11():
             return False
         else:
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3493,7 +3490,7 @@ def ve_11():
             if e != GRASS:
                 harvest()
             w = get_water()
-            if w < 0.76:
+            if w < 0.72:
                 hydrate_steady(w)
             plant(CARROT)
             while not decode_0[get_companion()]():
@@ -3506,126 +3503,224 @@ def ve_11():
 
 def visit_s_3(c):
     global entity_3
-    if entity_3 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_3
+    e = entity_3
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_3:
+            till()
+            soil_3 = False
+    else:
         plant(c)
     entity_3 = c
 
 
 def visit_s_6(c):
     global entity_6
-    if entity_6 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_6
+    e = entity_6
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_6:
+            till()
+            soil_6 = False
+    else:
         plant(c)
     entity_6 = c
 
 
 def visit_s_7(c):
     global entity_7
-    if entity_7 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_7
+    e = entity_7
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_7:
+            till()
+            soil_7 = False
+    else:
         plant(c)
     entity_7 = c
 
 
 def visit_s_8(c):
     global entity_8
-    if entity_8 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_8
+    e = entity_8
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_8:
+            till()
+            soil_8 = False
+    else:
         plant(c)
     entity_8 = c
 
 
 def visit_s_13(c):
     global entity_13
-    if entity_13 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_13
+    e = entity_13
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_13:
+            till()
+            soil_13 = False
+    else:
         plant(c)
     entity_13 = c
 
 
 def visit_s_14(c):
     global entity_14
-    if entity_14 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_14
+    e = entity_14
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_14:
+            till()
+            soil_14 = False
+    else:
         plant(c)
     entity_14 = c
 
 
 def visit_s_19(c):
     global entity_19
-    if entity_19 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_19
+    e = entity_19
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_19:
+            till()
+            soil_19 = False
+    else:
         plant(c)
     entity_19 = c
 
 
 def visit_s_21(c):
     global entity_21
-    if entity_21 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_21
+    e = entity_21
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_21:
+            till()
+            soil_21 = False
+    else:
         plant(c)
     entity_21 = c
 
 
 def visit_s_24(c):
     global entity_24
-    if entity_24 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_24
+    e = entity_24
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_24:
+            till()
+            soil_24 = False
+    else:
         plant(c)
     entity_24 = c
 
 
 def visit_s_25(c):
     global entity_25
-    if entity_25 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_25
+    e = entity_25
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_25:
+            till()
+            soil_25 = False
+    else:
         plant(c)
     entity_25 = c
 
 
 def visit_s_26(c):
     global entity_26
-    if entity_26 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_26
+    e = entity_26
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_26:
+            till()
+            soil_26 = False
+    else:
         plant(c)
     entity_26 = c
 
 
 def visit_s_27(c):
     global entity_27
-    if entity_27 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_27
+    e = entity_27
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_27:
+            till()
+            soil_27 = False
+    else:
         plant(c)
     entity_27 = c
 
 
 def visit_s_28(c):
     global entity_28
-    if entity_28 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_28
+    e = entity_28
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_28:
+            till()
+            soil_28 = False
+    else:
         plant(c)
     entity_28 = c
 
 
 def visit_s_30(c):
     global entity_30
-    if entity_30 != GRASS:
-        harvest()
-    if c != GRASS:
+    global soil_30
+    e = entity_30
+    if e:
+        if e != GRASS:
+            harvest()
+    if c == GRASS:
+        if soil_30:
+            till()
+            soil_30 = False
+    else:
         plant(c)
     entity_30 = c
 
@@ -4415,9 +4510,6 @@ def update_tile_ready(at, sowing_outer, finishing):
         if sowing_outer:
             w_ready[at] = 0
             return
-    if w_soil[at]:
-        w_ready[at] = 0
-        return
     w_ready[at] = 99999
 
 
@@ -4425,7 +4517,7 @@ def take_q(at, other, kind, gu_est):
     if other < 0:
         return other != -3
     if w_plants[other] == CARROT:
-        if w_gu[other] > gu_est + 0.0:
+        if w_gu[other] > gu_est + 1.5:
             return False
         next_site = other
         while next_site >= 0:
@@ -4448,7 +4540,7 @@ def take_q(at, other, kind, gu_est):
                     if w_plants[other] != kind:
                         w_ready[other] = 0
                     return True
-            if w_gu[q0] > gu_est + 0.0:
+            if w_gu[q0] > gu_est + 1.5:
                 return False
     q.append(at)
     if was_empty:
@@ -4494,65 +4586,76 @@ def warmup(decode_goal):
         if outer_stopped:
             if not finishing:
                 if not outer_live:
-                    if not outer_soil:
-                        finishing = True
-                        for ci in CORE_LIST:
-                            update_tile_ready(ci, False, True)
+                    finishing = True
+                    for ci in CORE_LIST:
+                        update_tile_ready(ci, False, True)
         if finishing:
-            p0 = 0
-            best_p0_val = 999999
-            for p_idx in range(14):
-                ci_p = CORE_LIST[p_idx]
-                if plants[ci_p] == CARROT:
-                    pv = growing_until[ci_p]
-                else:
-                    pv = 0
-                if pv < best_p0_val:
-                    best_p0_val = pv
-                    p0 = p_idx
-            ready_handoff = True
-            init_cwish = list(INIT_NONE)
-            init_swish = list(INIT_SWISH)
+            all_supp_ok = True
             for ci in CORE_LIST:
                 if plants[ci] == CARROT:
                     sp = companion[ci]
                     if sp >= 0:
-                        ck = comp_kind[ci]
-                        if plants[sp] != ck:
-                            ready_handoff = False
+                        if plants[sp] != comp_kind[ci]:
+                            all_supp_ok = False
                             break
-                        r_ci = (CORE_POS[ci] - p0) % 14
-                        cp_sp = CORE_POS[sp]
-                        if cp_sp >= 0:
-                            if (cp_sp - p0) % 14 < r_ci:
-                                if init_cwish[sp]:
-                                    if init_cwish[sp] != ck:
-                                        ready_handoff = False
+            if all_supp_ok:
+                best_p0 = -1
+                best_p0_val = 999999
+                best_cwish = None
+                best_swish = None
+                for p0 in range(14):
+                    ci_p = CORE_LIST[p0]
+                    if plants[ci_p] == CARROT:
+                        pv = growing_until[ci_p]
+                    else:
+                        pv = 0
+                    if pv >= best_p0_val:
+                        continue
+                    ok_p0 = True
+                    init_cwish = list(INIT_NONE)
+                    init_swish = list(INIT_SWISH)
+                    for ci in CORE_LIST:
+                        if plants[ci] == CARROT:
+                            sp = companion[ci]
+                            if sp >= 0:
+                                ck = comp_kind[ci]
+                                r_ci = (CORE_POS[ci] - p0) % 14
+                                cp_sp = CORE_POS[sp]
+                                if cp_sp >= 0:
+                                    if (cp_sp - p0) % 14 < r_ci:
+                                        if init_cwish[sp]:
+                                            if init_cwish[sp] != ck:
+                                                ok_p0 = False
+                                                break
+                                        init_cwish[sp] = ck
+                                else:
+                                    for sid, ed in SUPP_SLOTS_OF[sp]:
+                                        if (ed - p0) % 14 < r_ci:
+                                            if init_swish[sid]:
+                                                if init_swish[sid] != ck:
+                                                    ok_p0 = False
+                                                    break
+                                            init_swish[sid] = ck
+                                    if not ok_p0:
                                         break
-                                init_cwish[sp] = ck
-                        else:
-                            for sid, ed in SUPP_SLOTS_OF[sp]:
-                                if (ed - p0) % 14 < r_ci:
-                                    if init_swish[sid]:
-                                        if init_swish[sid] != ck:
-                                            ready_handoff = False
-                                            break
-                                    init_swish[sid] = ck
-                            if not ready_handoff:
-                                break
-            if ready_handoff:
-                for step in WARM_PATHS[cursor][CORE_LIST[p0]]:
-                    move(step)
-                resume_sweep(plants, soil, init_cwish, init_swish)
-                if p0 > 0:
-                    sweep_ramp_tail(p0)
-                return
+                    if ok_p0:
+                        best_p0 = p0
+                        best_p0_val = pv
+                        best_cwish = init_cwish
+                        best_swish = init_swish
+                if best_p0 >= 0:
+                    for step in WARM_PATHS[cursor][CORE_LIST[best_p0]]:
+                        move(step)
+                    resume_sweep(plants, soil, best_cwish, best_swish)
+                    if best_p0 > 0:
+                        sweep_ramp_tail(best_p0)
+                    return
         near = WARM_NEAR[cursor]
         chosen = -1
         while True:
             now = get_time()
             if not outer_stopped:
-                if now >= 36:
+                if now >= 32:
                     outer_stopped = True
                     sowing_outer = False
                     for oi in OUTER_LIST:
@@ -4633,12 +4736,6 @@ def warmup(decode_goal):
                     else:
                         ready_at[at] = 99999
                 else:
-                    if not WARM_CORE[at]:
-                        if soil[at]:
-                            till()
-                            soil[at] = False
-                            outer_soil -= 1
-                            plants[at] = GRASS
                     ready_at[at] = 99999
             else:
                 if WARM_CORE[at]:
@@ -4718,14 +4815,6 @@ def warmup(decode_goal):
             else:
                 ready_at[at] = 99999
         else:
-            if not WARM_CORE[at]:
-                if soil[at]:
-                    if kind and kind != GRASS:
-                        harvest()
-                    till()
-                    soil[at] = False
-                    outer_soil -= 1
-                    plants[at] = GRASS
             ready_at[at] = 99999
 
 
@@ -4787,19 +4876,33 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     global growing_11
     global soil_11
     global entity_3
+    global soil_3
     global entity_6
+    global soil_6
     global entity_7
+    global soil_7
     global entity_8
+    global soil_8
     global entity_13
+    global soil_13
     global entity_14
+    global soil_14
     global entity_19
+    global soil_19
     global entity_21
+    global soil_21
     global entity_24
+    global soil_24
     global entity_25
+    global soil_25
     global entity_26
+    global soil_26
     global entity_27
+    global soil_27
     global entity_28
+    global soil_28
     global entity_30
+    global soil_30
     global swish_0
     global sdir_0
     global swish_1
@@ -4941,19 +5044,33 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
         growing_11 = 0
         entity_11 = plants[11]
     entity_3 = plants[3]
+    soil_3 = soil[3]
     entity_6 = plants[6]
+    soil_6 = soil[6]
     entity_7 = plants[7]
+    soil_7 = soil[7]
     entity_8 = plants[8]
+    soil_8 = soil[8]
     entity_13 = plants[13]
+    soil_13 = soil[13]
     entity_14 = plants[14]
+    soil_14 = soil[14]
     entity_19 = plants[19]
+    soil_19 = soil[19]
     entity_21 = plants[21]
+    soil_21 = soil[21]
     entity_24 = plants[24]
+    soil_24 = soil[24]
     entity_25 = plants[25]
+    soil_25 = soil[25]
     entity_26 = plants[26]
+    soil_26 = soil[26]
     entity_27 = plants[27]
+    soil_27 = soil[27]
     entity_28 = plants[28]
+    soil_28 = soil[28]
     entity_30 = plants[30]
+    soil_30 = soil[30]
     swish_0 = init_swish[0]
     sdir_0 = False
     swish_1 = init_swish[1]
@@ -5683,19 +5800,33 @@ entity_11 = GRASS
 growing_11 = 0
 soil_11 = False
 entity_3 = GRASS
+soil_3 = False
 entity_6 = GRASS
+soil_6 = False
 entity_7 = GRASS
+soil_7 = False
 entity_8 = GRASS
+soil_8 = False
 entity_13 = GRASS
+soil_13 = False
 entity_14 = GRASS
+soil_14 = False
 entity_19 = GRASS
+soil_19 = False
 entity_21 = GRASS
+soil_21 = False
 entity_24 = GRASS
+soil_24 = False
 entity_25 = GRASS
+soil_25 = False
 entity_26 = GRASS
+soil_26 = False
 entity_27 = GRASS
+soil_27 = False
 entity_28 = GRASS
+soil_28 = False
 entity_30 = GRASS
+soil_30 = False
 swish_0 = None
 sdir_0 = False
 swish_1 = None
