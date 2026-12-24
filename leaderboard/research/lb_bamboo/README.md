@@ -4,18 +4,18 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-Current script: [lb_bamboo.py](../../scripts/lb_bamboo.py). Account public best **3:01.444 (#3)**, faster than the previous account record of 3:50.962 by 49.518 s.
+Current script: [lb_bamboo.py](../../scripts/lb_bamboo.py). Account public best **3:01.444 (#3)**, faster than the previous account record of 3:50.962 by 49.518 s; latest headless simulation reaches **2:56.904 (176.904 s, Rust unbiased random 8/8 mean)**, improving on `PairHybridV4` (`2:57.454`) by ~0.50–0.56 s (not yet run live).
 
 Public data sourced from the [Steam leaderboard](https://steamcommunity.com/stats/2060160/leaderboards/21488263/); fetch timestamp in [Public Snapshot](../../status_snapshot.md).
 
-32 drones each own one row and loop eastward, built on `WorldFeatures.cs` `bambooNoise` high-noise tile screening and water-budget optimization:
-1. **High-noise primary yield + unwatered byproduct**: Scans the entire row to identify ~50% `noise_term == 1` tiles (`measure == 5`, `f1=6, f2=11`) as primary producers and waters only those tiles, matching total water consumption to the 25.6 buckets/s supply; reserves 1 low-noise tile as an elevation shaft, while opportunistically screening the remaining ~480 non-shaft low-noise tiles for `f1=5` (`measure == 4`), where `2->5` takes only 3.00 s at zero water and harvests 16 units/plant/cycle of free byproduct with zero extra steps on the main loop.
-2. **Deferred rescreening + early pass-2 skip + optimal stage-13 cutoff**: Defers replanting of non-matching second-flower plants (`measure != 10`) until the `hover(1)` harvest pass to keep rows synchronized; skips the `hover(10)` pass on early low-water / high-unverified rows (`cycle <= 2, unverified*2 > num_good, new_lowest < 0.50`) to rescreen and water immediately; cuts third-flower plants at fixed `growth3 = 4` (stage 13, yielding `15.77` per stage vs. `15.33` at stage 14 and `15.58` at stage 12), completely eliminating all `measure()` calls during the `hover(10)` pass.
-3. **Intra-row lowest-water balancing + locked-row priority + cliff-free harvest timing + deadlock-safe `hover(0)`**: Watering uses `w_goal = min(new_lowest + 0.06, max_w)` (`max_w <= 0.85` to avoid over-watering slowing pass 3) and `min_tank = 4 + new_lowest * 26 + my_y * 0.35 - (8 if unverified == 0 else 0)`, raising the driest tiles first and prioritizing already-locked high-yield rows to prevent tank overflow and low-water warnings; pass 3 (`hover(1)`, free of flower-cutting cliff risk) uses mean-weighted water timing (`0.80*w_avg + 0.20*new_lowest`); switches to `hover(0)` full-root harvest at 485.5M inventory with a deadlock-prevention replant fallback.
+32 drones split into 16 parallel `2×32` row pairs (`PairHybridV5`), combining adaptive `1×32` vs. complementary `2×W` H/L closed-loop rectangles, deferred `m==2->4` low-noise conversion, and cycle-aware water allocation:
+1. **16-way `2×32` adaptive routing + deferred `m==2->4` conversion**: `scan_row_here()` stops immediately on `m == 5` or `m == 2`, shrinking the pair sync barrier by ~3–4 s; H-loops convert `m == 2` byproduct tiles to `m == 4` at `hover(17)` during the Cycle-0 growth wait, while L-loops unify all `m == 4` conversions in a single post-scan pass.
+2. **Cycle-aware water allocation (`water_plan_v5`)**: Separates loops by growth-limited vs. move-limited regimes — short H-rects (`n_steps <= 28`) unlock `cur_max` up to `0.87` once `tank >= 48` with lower gating (`1 + 38*low` / `30*low`), `1×32` H-rows stay anchored at `0.75..0.78`, and L-loops distinguish 3-pass growth-limited (`new_lowest < w_p1`, gate `8 + 38*low`) from 1-pass Pass-2-only (`w_p1 <= new_lowest < w_p2`, gate `28 + 68*low`) with a hard stop at `w_p2 = clamp((4/sweep - 1)*0.25 + 0.03, 0.26, 0.72)`.
+3. **Early pass-2 skip + endgame**: Retains the early `f2` lock window (`cycle <= 3`, `unverified * 4 > num_crop`, `new_lowest < 0.65`), 470M water cutoff, and 484M `hover(0)` root harvest with anti-deadlock replant fallback.
 
-2026-11-25 full acceptance (C# headless simulator `game_leaderboard_random`, `leaderboard_has_overrides=false`, `jobs=2`, report `.codex/tmp/bamboo/accept_bamboo.json`): 40/40 rounds passed, totaling 7251.661 game seconds, mean **3:01.292 (181.292 s)**, faster than current public live `3:50.962` by 49.670 s (reducing gap to `#1 2:48.856` from +36.5% to +7.4%, and beating `#3 3:04.628` by 3.336 s); passed `--syntax-only` with 1,288 Python AST nodes.
-
-2026-11-25 live request `573`: 40-round official full statistics averaged **3:01.444**, confirmed #3 on Steam.
+2026-12-24 L3 dual-backend verification (`--syntax-only` valid, 4,583 AST nodes, 0 failures, 0 warnings):
+- **Rust (`rust-tfwr-sim`)**: Dev seeds 1–20 paired **14/20 wins**, mean **-0.503 s** (`177.163` vs. `177.665 s`, 95% t-CI `[-1.017, +0.012] s`); independent holdout seeds 101–120 paired **13/20 wins**, mean **-0.520 s** (`177.234` vs. `177.754 s`, 95% t-CI `[-0.937, -0.103] s`; combined 40-seed 27/40 wins, `-0.511 s`); unbiased random 8/8 mean **2:56.904 (176.904 s)**, SD 0.528 s, SE 0.187 s, 95% CI `[176.462, 177.345] s`.
+- **C# (`csharp-native`)**: Fixed seeds 1–2 parity check **2/2 wins**, mean **-0.564 s** (`177.523` vs. `178.086 s`, 0 warnings).
 
 ## Eliminated and Unused Approaches
 
@@ -32,6 +32,8 @@ Public data sourced from the [Steam leaderboard](https://steamcommunity.com/stat
 | 5-pass dual-noise hybrid `4->5->8->10->1` | Theoretical ODE 204–230 s | 5 passes × 32-step movement floor reaches 5.65 s, lower throughput than 3-pass high-noise primary | Theoretical ODE check `ode_compare.py` |
 | Multi-drone third-flower rescreening `f3 == 14` | seeds 1..6 mean 191.55 s (vs. same baseline 191.12 s) | Rescreening adds extra `growth1=5` cycles and pass-3 time; net negative | Temporary variant `multi_v21` |
 | Endgame switching `growth3` back to 5 or `amt=2` batch watering | `growth3=4->5` 185.71 s; `amt=2` 183.54 s (vs. 182.23 s) | In high-water phase, `growth3=5` wait increase outweighs +4.5% yield gain; `amt=2` creates uneven inter-row water during low-water phase | Temporary variants `multi_v27` / `multi_v32` |
+| `4×32` local seam & `4×W`/`3×W` Hamiltonian block templates (`r2_goa_4x32`) | Rust seeds 1–2 `+2.257 s` slower (Stage 1 rejected); L1 steady-state only `+0.67%` | 4-row scan sync barrier, non-literal direction-list moves, and extra travel/planning overhead outweigh the modest steady-state template gain | `.codex/tmp/lb_bamboo_dec25/r2_goa_4x32.py` |
+| Standalone cycle-aware water table without deferred scan (`r1_gob_v1..v4`, `r3_gob_v6_only`) | Rust seeds 1–6 `+0.069 s` to `+0.841 s` slower | Unlocking `cur_max > 0.75` early or throttling `1×32` H-rows at `w=0.72` without fast-scan phase alignment increases clamping waste and delays ramp-up on dense-H seeds | `.codex/tmp/lb_bamboo_dec25/r1_gob_*`, `r3_gob_*` |
 
 ## Historical Official Versions
 
@@ -46,6 +48,9 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 | 2026-11-09 | Not obtained (unified flower-node stump-preserving batching; local target passed, see doc). | Unified bamboo flower nodes and stump-preserving batch cutting to reach within 2× of #1 | [20261109_v05_1455c1aa.py](history/20261109_v05_1455c1aa.py) |
 | 2026-11-09 | Not obtained (unified flower-node stump-preserving batching; not run live). | Matched vanilla parser syntax and fixed bamboo conditional expressions | [20261109_v06_be0e2c24.py](history/20261109_v06_be0e2c24.py) |
 | 2026-11-15 | Live 3:50.962 (#7, request535 32-round mean); local sim 3-seed mean 3:49.753 (seeds 1..6 mean 230.507 s). | 32-drone full-field `f1=5, f2=9` unified flower-node stumps, altitude-4 rescreening patrol, and per-cycle +0.1 watering | [20261115_v07_3m50.962s_f589e139.py](history/20261115_v07_3m50.962s_f589e139.py) |
+| 2026-11-25 | Live 3:01.444 (#3, request573 40-round mean); C# sim 40-round mean 3:01.292 (181.292 s). | 32-drone full-row high-noise primary `5->10->1` + unwatered `f1=5` byproduct + deferred rescreening + stage-13 cutoff | [20261217_v06_3m01.292s.py](history/20261217_v06_3m01.292s.py) |
+| 2026-12-17 | C# sim random 30/30 mean 2:59.862 (179.862 s, SD 0.622 s, 0 warnings); fixed seeds 1–12 paired 12/12 wins (-1.904 s). | Binary-tree spawn, atomic row water-tier gating, `num_good <= 11` low-noise `4->8->1` dual mode | [20261217_v08_2m59.862s.py](history/20261217_v08_2m59.862s.py) |
+| 2026-12-22 | C# sim random 30/30 mean 2:57.454 (177.454 s, SD 0.845 s, 0 warnings); Rust holdout seeds 101–120 20/20 wins (-2.191 s). | `PairHybridV4`: 16-way `2×32` adaptive routing (`1×32` vs. `2×W` complementary rects), monotonic water-tier gate, early pass-2 skip | [20261222_v09_2m57.454s.py](history/20261222_v09_2m57.454s.py) |
 
 ## Next Optimization Directions
 

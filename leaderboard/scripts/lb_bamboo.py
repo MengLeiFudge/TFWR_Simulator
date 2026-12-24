@@ -1,13 +1,11 @@
 from __builtins__ import *
-# 完整轮时间：2:57.454（2026-12-22 原版 C# 游戏随机 30/30 轮均值 177.454s，SD 0.845s，SE 0.154s，95% CI [177.138, 177.769]s，0 警告；C# 固定 seed 1–12 配对 11/12 胜，均省 1.883s；Rust 固定 seed 1–20 均省 1.899s [19/20]、留出 seed 101–120 均省 2.191s [20/20 全胜]、随机 30/30 轮均值 177.804s，0 警告）。
-# PairHybridV4 (16x Parallel 2x32 Adaptive Row-vs-HL-Rect Hybrid + Monotonic Water-Tier Gate + Early-Skip f2 Lock):
-# - Splits the 32x32 farm into 16 independent 2x32 row pairs (O(32) prefix-sum planning, ~0.04s VM).
-# - Each pair adaptively chooses between two 1x32 rows (fast literal move(East)) and a cyclic 2xW H-rect
-#   (len=14..36) + 2x(32-W) L-rect (sweep-capped L water, zero hover(17) in main loop, zero collisions).
-# - Monotonic water-tier gate eliminates wet-row (n_low < num_crop) starvation of dry rows during ramp-up
-#   and defers >0.75 overflow clamping until tank >= 75.
-# - Early-skip f2 lock (cycle <= 3, unverified*4 > num_crop, new_lowest < 0.65) accelerates early f2=11
-#   lock-in and watering ramp-up; endgame stops watering at 470M and switches to hover(0) at 484M.
+# 完整轮时间：2:56.904（2026-12-24 Rust 模拟随机 8/8 轮均值 176.904s，SD 0.528s，SE 0.187s，95% CI [176.462, 177.345]s，0 警告；Rust 固定 seed 1–20 配对 14/20 胜均省 0.503s [177.163 对 177.665s]，独立留出 seed 101–120 配对 13/20 胜均省 0.520s [95% t-CI -0.937..-0.103s，177.234 对 177.754s]；C# 固定 seed 1–2 交叉核验 2/2 胜均省 0.564s [177.523 对 178.086s]，0 警告）。
+# PairHybridV5 (16x Parallel 2x32 Adaptive Row-vs-HL-Rect Hybrid + Deferred m==2->4 Reroll + Cycle-Aware Water Allocation):
+# - Fast initial scan stops at m==5 or m==2 (cutting pair sync barrier ~3-4s); H-loops convert m==2 byproduct tiles
+#   to m==4 at hover(17) during Cycle-0 growth wait, while L-loops unify all m==4 conversions in one post-scan pass.
+# - Cycle-aware water allocation (water_plan_v5) splits loops by growth-limited vs move-limited regimes:
+#   short H-rects (len<=28) unlock cur_max up to 0.87 when tank>=48, 1x32 H-rows stay anchored at 0.75..0.78,
+#   L-loops prioritize 3-pass growth-limited (w<w_p1) over 1-pass Pass-2-only (w_p1<=w<w_p2) and stop at w_p2.
 
 
 def lb_bamboo():
@@ -52,8 +50,7 @@ def move_fly(tx, ty):
 def scan_row_here():
     row = []
     for _ in range(32):
-        if get_ground_type() != Grounds.Soil:
-            till()
+        till()
         plant(Entities.Bamboo)
         m = measure()
         while m != 5 and m != 2:
@@ -64,11 +61,6 @@ def scan_row_here():
             row.append(1)
         else:
             row.append(0)
-            harvest()
-            plant(Entities.Bamboo)
-            while measure() != 4:
-                harvest()
-                plant(Entities.Bamboo)
         move(East)
     return row
 
@@ -191,6 +183,58 @@ def run_pair(y0):
         run_rect_drone(y0, r0, r1, best_x0, best_W, True)
 
 
+
+def water_plan_v5(is_H, sweep, n_steps, new_lowest, n_low, num_crop, tank):
+    if is_H:
+        if n_steps <= 28:
+            cur_max = 0.75
+            if tank >= 48:
+                cur_max = 0.75 + (tank - 48) * 0.0032
+                if cur_max > 0.87:
+                    cur_max = 0.87
+            gate = 1 + new_lowest * 38
+            if n_low < num_crop:
+                gate = new_lowest * 30
+        else:
+            cur_max = 0.75
+            if tank >= 85:
+                cur_max = 0.75 + (tank - 85) * 0.002
+                if cur_max > 0.78:
+                    cur_max = 0.78
+            gate = 2 + new_lowest * 48
+            if n_low < num_crop:
+                gate = new_lowest * 40
+        if new_lowest < cur_max and tank >= n_low + gate:
+            wg = new_lowest + 0.08
+            if wg > cur_max:
+                wg = cur_max
+            return (True, wg, 4)
+        return (False, 0.0, 999999)
+    else:
+        w_p1 = (3.0 / sweep - 1.0) * 0.25
+        w_p2 = (4.0 / sweep - 1.0) * 0.25 + 0.03
+        if w_p2 > 0.72:
+            w_p2 = 0.72
+        elif w_p2 < 0.26:
+            w_p2 = 0.26
+        if new_lowest >= w_p2:
+            return (False, 0.0, 999999)
+        if new_lowest < w_p1:
+            gate = 8 + new_lowest * 38
+            if n_low < num_crop:
+                gate = 4 + new_lowest * 32
+        else:
+            gate = 28 + new_lowest * 68
+            if n_low < num_crop:
+                gate = 22 + new_lowest * 58
+        if tank >= n_low + gate:
+            wg = new_lowest + 0.08
+            if wg > w_p2:
+                wg = w_p2
+            return (True, wg, 8)
+        return (False, 0.0, 999999)
+
+
 def bamboo_wait(target):
     while get_time() + 1 < target:
         do_a_flip()
@@ -225,17 +269,30 @@ def run_fast_row_here(row, is_H_row):
     if get_entity_type() != None:
         harvest()
 
+    t_scan = get_time()
     if not is_H_row:
         hover(1)
         for k in range(32):
             move(East)
             tx = (well_x + 1 + k) % 32
-            if tx != well_x and row[tx] == 1:
+            if tx != well_x:
                 harvest()
                 plant(Entities.Bamboo)
                 while measure() != 4:
                     harvest()
                     plant(Entities.Bamboo)
+        t_scan = get_time()
+    else:
+        for k in range(32):
+            move(East)
+            tx = (well_x + 1 + k) % 32
+            if tx != well_x and not row[tx]:
+                harvest()
+                plant(Entities.Bamboo)
+                while measure() != 4:
+                    harvest()
+                    plant(Entities.Bamboo)
+                hover(17)
 
     is_crop = []
     state = []
@@ -285,7 +342,9 @@ def run_fast_row_here(row, is_H_row):
     sweep = 32 * 0.032922
     new_lowest = 0.0
     w_avg = 0.0
-    p3_end = get_time() - 2.0
+    p3_end = t_scan - 1.5
+    if not is_H_row:
+        p3_end = t_scan - 0.5
     growth1 = g1_rr
     n_low = num_crop
 
@@ -360,31 +419,10 @@ def run_fast_row_here(row, is_H_row):
         w_goal = 0.0
         min_tk = 999999
         if cur_b < 470000000:
-            if is_H_row:
-                cur_max = 0.75
-                if tank >= 75:
-                    cur_max = 0.75 + (tank - 75) * 0.003
-                    if cur_max > 0.80:
-                        cur_max = 0.80
-                w_goal = new_lowest + 0.08
-                if w_goal > cur_max:
-                    w_goal = cur_max
-                gate = 2 + new_lowest * 48
-                if n_low < num_crop:
-                    gate = new_lowest * 40
-                if new_lowest < cur_max and tank >= n_low + gate:
-                    do_row_water = True
-                min_tk = 4
-            else:
-                w_goal = new_lowest + 0.08
-                if w_goal > 0.76:
-                    w_goal = 0.76
-                gate = 16 + new_lowest * 52
-                if n_low < num_crop:
-                    gate = 12 + new_lowest * 44
-                if new_lowest < 0.76 and tank >= n_low + gate:
-                    do_row_water = True
-                min_tk = 8
+            wp = water_plan_v5(is_H_row, sweep, 32, new_lowest, n_low, num_crop, tank)
+            do_row_water = wp[0]
+            w_goal = wp[1]
+            min_tk = wp[2]
 
         next_lowest = 1.0
         w_sum = 0.0
@@ -520,6 +558,7 @@ def run_rect_drone(y0, r0, r1, x0, W, is_H):
         return
 
     sweep = n_steps * 0.032922
+    t_scan = get_time()
     if is_H:
         h1 = 5
         h2 = 10
@@ -529,7 +568,16 @@ def run_rect_drone(y0, r0, r1, x0, W, is_H):
         g1_rr = 5
         g2_steps = 5
         g3_steps = 4
-        p3_end = get_time() - 2.0
+        for k in range(n_steps):
+            move(dirs[k])
+            if not is_crop[k] and k < n_steps - 1:
+                harvest()
+                plant(Entities.Bamboo)
+                while measure() != 4:
+                    harvest()
+                    plant(Entities.Bamboo)
+                hover(17)
+        p3_end = t_scan - 1.5
     else:
         h1 = 4
         h2 = 8
@@ -544,17 +592,16 @@ def run_rect_drone(y0, r0, r1, x0, W, is_H):
             l_ceil = 0.76
         elif l_ceil < 0.35:
             l_ceil = 0.35
-        if has_conv:
-            hover(1)
-            for k in range(n_steps):
-                move(dirs[k])
-                if need_conv[k]:
+        hover(1)
+        for k in range(n_steps):
+            move(dirs[k])
+            if k < n_steps - 1:
+                harvest()
+                plant(Entities.Bamboo)
+                while measure() != 4:
                     harvest()
                     plant(Entities.Bamboo)
-                    while measure() != 4:
-                        harvest()
-                        plant(Entities.Bamboo)
-        p3_end = get_time() - 2.0
+        p3_end = get_time() - 0.5
 
     unverified = num_crop
     new_lowest = 0.0
@@ -633,31 +680,10 @@ def run_rect_drone(y0, r0, r1, x0, W, is_H):
         w_goal = 0.0
         min_tk = 999999
         if cur_b < 470000000:
-            if is_H:
-                cur_max = 0.75
-                if tank >= 75:
-                    cur_max = 0.75 + (tank - 75) * 0.003
-                    if cur_max > 0.80:
-                        cur_max = 0.80
-                w_goal = new_lowest + 0.08
-                if w_goal > cur_max:
-                    w_goal = cur_max
-                gate = 2 + new_lowest * 48
-                if n_low < num_crop:
-                    gate = new_lowest * 40
-                if new_lowest < cur_max and tank >= n_low + gate:
-                    do_row_water = True
-                min_tk = 4
-            else:
-                w_goal = new_lowest + 0.08
-                if w_goal > l_ceil:
-                    w_goal = l_ceil
-                gate = 16 + new_lowest * 52
-                if n_low < num_crop:
-                    gate = 12 + new_lowest * 44
-                if new_lowest < l_ceil and tank >= n_low + gate:
-                    do_row_water = True
-                min_tk = 8
+            wp = water_plan_v5(is_H, sweep, n_steps, new_lowest, n_low, num_crop, tank)
+            do_row_water = wp[0]
+            w_goal = wp[1]
+            min_tk = wp[2]
 
         next_lowest = 1.0
         w_sum = 0.0
