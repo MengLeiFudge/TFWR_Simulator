@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:24.152（2026-12-22 v18 Rust 随机 40 轮均值；C# 6 种子配对 3:32.968→3:24.335，-8.633s，6/6 胜；待实机）。
+# 完整轮时间：3:23.629（2026-12-24 G4_SL0_FL62 Rust 随机 40 轮均值，较 v18 省 -0.523s；Dev20 -0.418s 16/20 胜；Holdout20 -0.695s 18/20 胜；C# 4 种子 -0.516s 4/4 胜，0 失败 0 警告）。
 # 生成自：leaderboard/research/lb_wood/wood_multi_gen.py
 # 生成配置：leaderboard/research/lb_wood/lb_wood.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -42,7 +42,7 @@ def produce(x, y, owner):
     warmup(build_warm_decode(x, y), x, y, owner)
     for _ in range(10):
         sweep_ramp()
-    sweep_fast(64)
+    sweep_fast(62)
     while not sweep_end():
         continue
 
@@ -124,15 +124,16 @@ def sweep_ramp():
     global sblk_2_1
     global sblk_2_2
     global sblk_2_3
+    global sdir_2
     global swish_3
     global sblk_3_1
     global sblk_3_2
     global sblk_3_3
+    global sdir_3
     global swish_4
     global sblk_4_1
     global sblk_4_2
     global sblk_4_3
-    global sdir_4
     global swish_5
     global sblk_5_1
     global sblk_5_2
@@ -141,6 +142,7 @@ def sweep_ramp():
     global sblk_6_1
     global sblk_6_2
     global sblk_6_3
+    global sdir_6
     global swish_7
     global sblk_7_1
     global sblk_7_2
@@ -153,16 +155,15 @@ def sweep_ramp():
     global sblk_9_1
     global sblk_9_2
     global sblk_9_3
-    global sdir_9
     global swish_10
     global sblk_10_1
     global sblk_10_2
     global sblk_10_3
-    global sdir_10
     global swish_11
     global sblk_11_1
     global sblk_11_2
     global sblk_11_3
+    global sdir_11
     global swish_12
     global sblk_12_1
     global sblk_12_2
@@ -171,17 +172,14 @@ def sweep_ramp():
     global sblk_13_1
     global sblk_13_2
     global sblk_13_3
-    global sdir_13
     global swish_14
     global sblk_14_1
     global sblk_14_2
     global sblk_14_3
-    global sdir_14
     global swish_15
     global sblk_15_1
     global sblk_15_2
     global sblk_15_3
-    global sdir_15
     global swish_16
     global sblk_16_1
     global sblk_16_2
@@ -190,6 +188,7 @@ def sweep_ramp():
     global sblk_17_1
     global sblk_17_2
     global sblk_17_3
+    global sdir_17
     global swish_18
     global sblk_18_1
     global sblk_18_2
@@ -200,642 +199,876 @@ def sweep_ramp():
     global sblk_19_2
     global sblk_19_3
     global sdir_19
+    global swish_20
+    global sblk_20_1
+    global sblk_20_2
+    global sblk_20_3
+    global swish_21
+    global sblk_21_1
+    global sblk_21_2
+    global sblk_21_3
+    global swish_22
+    global sblk_22_1
+    global sblk_22_2
+    global sblk_22_3
+    global sdir_22
+    global swish_23
+    global sblk_23_1
+    global sblk_23_2
+    global sblk_23_3
+    global sdir_23
     vr_13()
-    if swish_11:
-        if swish_11 != entity_20:
+    if swish_14:
+        if swish_14 != entity_20:
             move(East)
-            visit_s_20(swish_11)
-            swish_11 = 0
-            sblk_11_1 = False
-            sblk_11_2 = False
-            sblk_11_3 = False
-            if swish_5:
-                if swish_5 != entity_12:
+            visit_s_20(swish_14)
+            swish_14 = 0
+            sblk_14_1 = False
+            sblk_14_2 = False
+            sblk_14_3 = False
+            if swish_9:
+                if swish_9 != entity_14:
                     move(West)
-                    move(South)
-                    visit_s_12(swish_5)
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+                    move(North)
+                    visit_s_14(swish_9)
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
                 else:
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
-                    move(South)
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
+                    move(North)
             else:
-                move(South)
+                move(North)
         else:
-            swish_11 = 0
-            sblk_11_1 = False
-            sblk_11_2 = False
-            sblk_11_3 = False
-            if swish_5:
-                if swish_5 != entity_12:
-                    move(South)
-                    visit_s_12(swish_5)
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+            swish_14 = 0
+            sblk_14_1 = False
+            sblk_14_2 = False
+            sblk_14_3 = False
+            if swish_9:
+                if swish_9 != entity_14:
+                    move(North)
+                    visit_s_14(swish_9)
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
                 else:
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
-                    move(South)
+                    move(North)
             else:
                 move(East)
-                move(South)
+                move(North)
     else:
-        if swish_5:
-            if swish_5 != entity_12:
-                move(South)
-                visit_s_12(swish_5)
-                swish_5 = 0
-                sblk_5_1 = False
-                sblk_5_2 = False
-                sblk_5_3 = False
+        if swish_9:
+            if swish_9 != entity_14:
+                move(North)
+                visit_s_14(swish_9)
+                swish_9 = 0
+                sblk_9_1 = False
+                sblk_9_2 = False
+                sblk_9_3 = False
                 move(East)
             else:
-                swish_5 = 0
-                sblk_5_1 = False
-                sblk_5_2 = False
-                sblk_5_3 = False
+                swish_9 = 0
+                sblk_9_1 = False
+                sblk_9_2 = False
+                sblk_9_3 = False
                 move(East)
-                move(South)
+                move(North)
         else:
             move(East)
-            move(South)
-    vr_19()
-    if swish_12:
-        if swish_12 != entity_20:
             move(North)
-            visit_s_20(swish_12)
-            swish_12 = 0
-            sblk_12_1 = False
-            sblk_12_2 = False
-            sblk_12_3 = False
-            move(North)
-        else:
-            swish_12 = 0
-            sblk_12_1 = False
-            sblk_12_2 = False
-            sblk_12_3 = False
-            move(North)
-            move(North)
-    else:
-        move(North)
-        move(North)
     vr_21()
-    if swish_16:
-        if swish_16 != entity_27:
+    if swish_20:
+        if swish_20 != entity_27:
             move(East)
-            visit_s_27(swish_16)
-            swish_16 = 0
-            sblk_16_1 = False
-            sblk_16_2 = False
-            sblk_16_3 = False
-            if sdir_14:
-                move(West)
-                move(North)
-                move(North)
-                visit_s_23(swish_14)
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
-                    move(South)
-                    visit_s_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                    move(South)
-            else:
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
+            visit_s_27(swish_20)
+            swish_20 = 0
+            sblk_20_1 = False
+            sblk_20_2 = False
+            sblk_20_3 = False
+            if swish_15:
+                if swish_15 != entity_20:
                     move(West)
-                    move(North)
-                    visit_s_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(North)
-        else:
-            swish_16 = 0
-            sblk_16_1 = False
-            sblk_16_2 = False
-            sblk_16_3 = False
-            if sdir_14:
-                move(North)
-                move(North)
-                visit_s_23(swish_14)
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
                     move(South)
-                    visit_s_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
+                    visit_s_20(swish_15)
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                 else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
+                    move(South)
+            else:
+                move(South)
+        else:
+            swish_20 = 0
+            sblk_20_1 = False
+            sblk_20_2 = False
+            sblk_20_3 = False
+            if swish_15:
+                if swish_15 != entity_20:
+                    move(South)
+                    visit_s_20(swish_15)
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
+                    move(East)
+                else:
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                     move(South)
             else:
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
-                    move(North)
-                    visit_s_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                    move(North)
+                move(East)
+                move(South)
     else:
-        if sdir_14:
-            move(North)
-            move(North)
-            visit_s_23(swish_14)
-            swish_14 = 0
-            sblk_14_1 = False
-            sblk_14_2 = False
-            sblk_14_3 = False
-            sdir_14 = False
-            if sdir_13:
+        if swish_15:
+            if swish_15 != entity_20:
                 move(South)
-                visit_s_22(swish_13)
-                swish_13 = 0
-                sblk_13_1 = False
-                sblk_13_2 = False
-                sblk_13_3 = False
-                sdir_13 = False
+                visit_s_20(swish_15)
+                swish_15 = 0
+                sblk_15_1 = False
+                sblk_15_2 = False
+                sblk_15_3 = False
                 move(East)
             else:
-                swish_13 = 0
-                sblk_13_1 = False
-                sblk_13_2 = False
-                sblk_13_3 = False
-                sdir_13 = False
+                swish_15 = 0
+                sblk_15_1 = False
+                sblk_15_2 = False
+                sblk_15_3 = False
                 move(East)
                 move(South)
         else:
-            swish_14 = 0
-            sblk_14_1 = False
-            sblk_14_2 = False
-            sblk_14_3 = False
-            sdir_14 = False
-            if sdir_13:
-                move(North)
-                visit_s_22(swish_13)
-                swish_13 = 0
-                sblk_13_1 = False
-                sblk_13_2 = False
-                sblk_13_3 = False
-                sdir_13 = False
-                move(East)
-            else:
-                swish_13 = 0
-                sblk_13_1 = False
-                sblk_13_2 = False
-                sblk_13_3 = False
-                sdir_13 = False
-                move(East)
-                move(North)
-    vr_28()
-    if sdir_19:
-        move(East)
-        move(South)
-        visit_s_31(swish_19)
-        swish_19 = 0
-        sblk_19_1 = False
-        sblk_19_2 = False
-        sblk_19_3 = False
-        sdir_19 = False
-        if swish_17:
-            if swish_17 != entity_27:
-                move(West)
-                visit_s_27(swish_17)
-                swish_17 = 0
-                sblk_17_1 = False
-                sblk_17_2 = False
-                sblk_17_3 = False
-                move(South)
-            else:
-                swish_17 = 0
-                sblk_17_1 = False
-                sblk_17_2 = False
-                sblk_17_3 = False
-                move(West)
-                move(South)
-        else:
-            move(West)
-            move(South)
-    else:
-        swish_19 = 0
-        sblk_19_1 = False
-        sblk_19_2 = False
-        sblk_19_3 = False
-        sdir_19 = False
-        if swish_17:
-            if swish_17 != entity_27:
-                move(South)
-                visit_s_27(swish_17)
-                swish_17 = 0
-                sblk_17_1 = False
-                sblk_17_2 = False
-                sblk_17_3 = False
-                move(South)
-            else:
-                swish_17 = 0
-                sblk_17_1 = False
-                sblk_17_2 = False
-                sblk_17_3 = False
-                move(South)
-                move(South)
-        else:
-            move(South)
+            move(East)
             move(South)
     vr_26()
-    if sdir_18:
-        move(East)
-        move(South)
-        visit_s_29(swish_18)
-        swish_18 = 0
-        sblk_18_1 = False
-        sblk_18_2 = False
-        sblk_18_3 = False
-        sdir_18 = False
-        if sdir_15:
-            move(West)
-            visit_s_25(swish_15)
-            swish_15 = 0
-            sblk_15_1 = False
-            sblk_15_2 = False
-            sblk_15_3 = False
-            sdir_15 = False
-            move(South)
-        else:
-            swish_15 = 0
-            sblk_15_1 = False
-            sblk_15_2 = False
-            sblk_15_3 = False
-            sdir_15 = False
-            move(West)
-            move(South)
-    else:
-        swish_18 = 0
-        sblk_18_1 = False
-        sblk_18_2 = False
-        sblk_18_3 = False
-        sdir_18 = False
-        if sdir_15:
-            move(South)
-            visit_s_25(swish_15)
-            swish_15 = 0
-            sblk_15_1 = False
-            sblk_15_2 = False
-            sblk_15_3 = False
-            sdir_15 = False
-            move(South)
-        else:
-            swish_15 = 0
-            sblk_15_1 = False
-            sblk_15_2 = False
-            sblk_15_3 = False
-            sdir_15 = False
-            move(South)
-            move(South)
-    vr_24()
-    if sdir_9:
-        move(West)
-        move(South)
-        visit_s_17(swish_9)
-        swish_9 = 0
-        sblk_9_1 = False
-        sblk_9_2 = False
-        sblk_9_3 = False
-        sdir_9 = False
-        if sdir_10:
-            move(North)
-            visit_s_18(swish_10)
-            swish_10 = 0
-            sblk_10_1 = False
-            sblk_10_2 = False
-            sblk_10_3 = False
-            sdir_10 = False
-            move(West)
-        else:
-            swish_10 = 0
-            sblk_10_1 = False
-            sblk_10_2 = False
-            sblk_10_3 = False
-            sdir_10 = False
-            move(West)
-            move(North)
-    else:
-        swish_9 = 0
-        sblk_9_1 = False
-        sblk_9_2 = False
-        sblk_9_3 = False
-        sdir_9 = False
-        if sdir_10:
-            move(West)
-            visit_s_18(swish_10)
-            swish_10 = 0
-            sblk_10_1 = False
-            sblk_10_2 = False
-            sblk_10_3 = False
-            sdir_10 = False
-            move(West)
-        else:
-            swish_10 = 0
-            sblk_10_1 = False
-            sblk_10_2 = False
-            sblk_10_3 = False
-            sdir_10 = False
-            move(West)
-            move(West)
-    vr_11()
-    if swish_6:
-        if swish_6 != entity_12:
-            move(North)
-            visit_s_12(swish_6)
-            swish_6 = 0
-            sblk_6_1 = False
-            sblk_6_2 = False
-            sblk_6_3 = False
-            if sdir_1:
-                move(West)
-                move(South)
-                visit_s_5(swish_1)
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(North)
-            else:
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(West)
-        else:
-            swish_6 = 0
-            sblk_6_1 = False
-            sblk_6_2 = False
-            sblk_6_3 = False
-            if sdir_1:
-                move(West)
-                visit_s_5(swish_1)
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(North)
-            else:
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(West)
-                move(North)
-    else:
-        if sdir_1:
-            move(West)
-            visit_s_5(swish_1)
-            swish_1 = 0
-            sblk_1_1 = False
-            sblk_1_2 = False
-            sblk_1_3 = False
-            sdir_1 = False
-            move(North)
-        else:
-            swish_1 = 0
-            sblk_1_1 = False
-            sblk_1_2 = False
-            sblk_1_3 = False
-            sdir_1 = False
-            move(West)
-            move(North)
-    vr_6()
-    if sdir_0:
-        move(West)
-        move(South)
-        visit_s_1(swish_0)
-        swish_0 = 0
-        sblk_0_1 = False
-        sblk_0_2 = False
-        sblk_0_3 = False
-        sdir_0 = False
-        if swish_2:
-            if swish_2 != entity_7:
-                move(East)
-                move(North)
-                move(North)
-                visit_s_7(swish_2)
-                swish_2 = 0
-                sblk_2_1 = False
-                sblk_2_2 = False
-                sblk_2_3 = False
-                move(West)
-            else:
-                swish_2 = 0
-                sblk_2_1 = False
-                sblk_2_2 = False
-                sblk_2_3 = False
-                move(North)
-                move(North)
-        else:
-            move(North)
-            move(North)
-    else:
-        swish_0 = 0
-        sblk_0_1 = False
-        sblk_0_2 = False
-        sblk_0_3 = False
-        sdir_0 = False
-        if swish_2:
-            if swish_2 != entity_7:
-                move(North)
-                visit_s_7(swish_2)
-                swish_2 = 0
-                sblk_2_1 = False
-                sblk_2_2 = False
-                sblk_2_3 = False
-                move(West)
-            else:
-                swish_2 = 0
-                sblk_2_1 = False
-                sblk_2_2 = False
-                sblk_2_3 = False
-                move(West)
-                move(North)
-        else:
-            move(West)
-            move(North)
-    vr_3()
-    if swish_3:
-        if swish_3 != entity_7:
-            move(East)
-            visit_s_7(swish_3)
-            swish_3 = 0
-            sblk_3_1 = False
-            sblk_3_2 = False
-            sblk_3_3 = False
-            move(North)
-        else:
-            swish_3 = 0
-            sblk_3_1 = False
-            sblk_3_2 = False
-            sblk_3_3 = False
-            move(East)
-            move(North)
-    else:
+    if sdir_23:
         move(East)
         move(North)
-    vr_8()
-    if swish_7:
-        if swish_7 != entity_14:
-            move(East)
-            visit_s_14(swish_7)
-            swish_7 = 0
-            sblk_7_1 = False
-            sblk_7_2 = False
-            sblk_7_3 = False
-            if sdir_4:
+        visit_s_31(swish_23)
+        swish_23 = 0
+        sblk_23_1 = False
+        sblk_23_2 = False
+        sblk_23_3 = False
+        sdir_23 = False
+        if swish_21:
+            if swish_21 != entity_27:
+                move(West)
+                visit_s_27(swish_21)
+                swish_21 = 0
+                sblk_21_1 = False
+                sblk_21_2 = False
+                sblk_21_3 = False
+                move(North)
+            else:
+                swish_21 = 0
+                sblk_21_1 = False
+                sblk_21_2 = False
+                sblk_21_3 = False
                 move(West)
                 move(North)
-                visit_s_9(swish_4)
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
+        else:
+            move(West)
+            move(North)
+    else:
+        swish_23 = 0
+        sblk_23_1 = False
+        sblk_23_2 = False
+        sblk_23_3 = False
+        sdir_23 = False
+        if swish_21:
+            if swish_21 != entity_27:
+                move(North)
+                visit_s_27(swish_21)
+                swish_21 = 0
+                sblk_21_1 = False
+                sblk_21_2 = False
+                sblk_21_3 = False
+                move(North)
+            else:
+                swish_21 = 0
+                sblk_21_1 = False
+                sblk_21_2 = False
+                sblk_21_3 = False
+                move(North)
+                move(North)
+        else:
+            move(North)
+            move(North)
+    vr_28()
+    if sdir_18:
+        move(West)
+        move(North)
+        visit_s_23(swish_18)
+        swish_18 = 0
+        sblk_18_1 = False
+        sblk_18_2 = False
+        sblk_18_3 = False
+        sdir_18 = False
+        if sdir_17:
+            move(South)
+            visit_s_22(swish_17)
+            swish_17 = 0
+            sblk_17_1 = False
+            sblk_17_2 = False
+            sblk_17_3 = False
+            sdir_17 = False
+            move(West)
+        else:
+            swish_17 = 0
+            sblk_17_1 = False
+            sblk_17_2 = False
+            sblk_17_3 = False
+            sdir_17 = False
+            move(West)
+            move(South)
+    else:
+        swish_18 = 0
+        sblk_18_1 = False
+        sblk_18_2 = False
+        sblk_18_3 = False
+        sdir_18 = False
+        if sdir_17:
+            move(West)
+            visit_s_22(swish_17)
+            swish_17 = 0
+            sblk_17_1 = False
+            sblk_17_2 = False
+            sblk_17_3 = False
+            sdir_17 = False
+            move(West)
+        else:
+            swish_17 = 0
+            sblk_17_1 = False
+            sblk_17_2 = False
+            sblk_17_3 = False
+            sdir_17 = False
+            move(West)
+            move(West)
+    vr_15()
+    if swish_10:
+        if swish_10 != entity_14:
+            move(South)
+            visit_s_14(swish_10)
+            swish_10 = 0
+            sblk_10_1 = False
+            sblk_10_2 = False
+            sblk_10_3 = False
+            if sdir_6:
+                move(West)
+                move(North)
+                visit_s_9(swish_6)
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(South)
+            else:
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(West)
+        else:
+            swish_10 = 0
+            sblk_10_1 = False
+            sblk_10_2 = False
+            sblk_10_3 = False
+            if sdir_6:
+                move(West)
+                visit_s_9(swish_6)
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(South)
+            else:
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(West)
+                move(South)
+    else:
+        if sdir_6:
+            move(West)
+            visit_s_9(swish_6)
+            swish_6 = 0
+            sblk_6_1 = False
+            sblk_6_2 = False
+            sblk_6_3 = False
+            sdir_6 = False
+            move(South)
+        else:
+            swish_6 = 0
+            sblk_6_1 = False
+            sblk_6_2 = False
+            sblk_6_3 = False
+            sdir_6 = False
+            move(West)
+            move(South)
+    vr_8()
+    if swish_4:
+        if swish_4 != entity_7:
+            move(South)
+            visit_s_7(swish_4)
+            swish_4 = 0
+            sblk_4_1 = False
+            sblk_4_2 = False
+            sblk_4_3 = False
+            if sdir_2:
+                move(West)
+                move(North)
+                visit_s_4(swish_2)
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(South)
+            else:
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(West)
+        else:
+            swish_4 = 0
+            sblk_4_1 = False
+            sblk_4_2 = False
+            sblk_4_3 = False
+            if sdir_2:
+                move(West)
+                visit_s_4(swish_2)
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(South)
+            else:
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(West)
+                move(South)
+    else:
+        if sdir_2:
+            move(West)
+            visit_s_4(swish_2)
+            swish_2 = 0
+            sblk_2_1 = False
+            sblk_2_2 = False
+            sblk_2_3 = False
+            sdir_2 = False
+            move(South)
+        else:
+            swish_2 = 0
+            sblk_2_1 = False
+            sblk_2_2 = False
+            sblk_2_3 = False
+            sdir_2 = False
+            move(West)
+            move(South)
+    vr_3()
+    if swish_5:
+        if swish_5 != entity_7:
+            move(East)
+            visit_s_7(swish_5)
+            swish_5 = 0
+            sblk_5_1 = False
+            sblk_5_2 = False
+            sblk_5_3 = False
+            if sdir_0:
+                move(West)
+                move(South)
+                move(South)
+                visit_s_1(swish_0)
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(North)
+                    visit_s_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(North)
+            else:
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(West)
+                    move(South)
+                    visit_s_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(South)
+        else:
+            swish_5 = 0
+            sblk_5_1 = False
+            sblk_5_2 = False
+            sblk_5_3 = False
+            if sdir_0:
+                move(South)
+                move(South)
+                visit_s_1(swish_0)
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(North)
+                    visit_s_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(North)
+            else:
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(South)
+                    visit_s_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(South)
+    else:
+        if sdir_0:
+            move(South)
+            move(South)
+            visit_s_1(swish_0)
+            swish_0 = 0
+            sblk_0_1 = False
+            sblk_0_2 = False
+            sblk_0_3 = False
+            sdir_0 = False
+            if sdir_1:
+                move(North)
+                visit_s_2(swish_1)
+                swish_1 = 0
+                sblk_1_1 = False
+                sblk_1_2 = False
+                sblk_1_3 = False
+                sdir_1 = False
                 move(East)
             else:
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
+                swish_1 = 0
+                sblk_1_1 = False
+                sblk_1_2 = False
+                sblk_1_3 = False
+                sdir_1 = False
+                move(East)
                 move(North)
+        else:
+            swish_0 = 0
+            sblk_0_1 = False
+            sblk_0_2 = False
+            sblk_0_3 = False
+            sdir_0 = False
+            if sdir_1:
+                move(South)
+                visit_s_2(swish_1)
+                swish_1 = 0
+                sblk_1_1 = False
+                sblk_1_2 = False
+                sblk_1_3 = False
+                sdir_1 = False
+                move(East)
+            else:
+                swish_1 = 0
+                sblk_1_1 = False
+                sblk_1_2 = False
+                sblk_1_3 = False
+                sdir_1 = False
+                move(East)
+                move(South)
+    vr_6()
+    if swish_7:
+        if swish_7 != entity_12:
+            move(East)
+            visit_s_12(swish_7)
+            swish_7 = 0
+            sblk_7_1 = False
+            sblk_7_2 = False
+            sblk_7_3 = False
+            if sdir_3:
+                move(West)
+                move(South)
+                visit_s_5(swish_3)
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+            else:
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(South)
         else:
             swish_7 = 0
             sblk_7_1 = False
             sblk_7_2 = False
             sblk_7_3 = False
-            if sdir_4:
-                move(North)
-                visit_s_9(swish_4)
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
+            if sdir_3:
+                move(South)
+                visit_s_5(swish_3)
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
                 move(East)
             else:
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+                move(South)
+    else:
+        if sdir_3:
+            move(South)
+            visit_s_5(swish_3)
+            swish_3 = 0
+            sblk_3_1 = False
+            sblk_3_2 = False
+            sblk_3_3 = False
+            sdir_3 = False
+            move(East)
+        else:
+            swish_3 = 0
+            sblk_3_1 = False
+            sblk_3_2 = False
+            sblk_3_3 = False
+            sdir_3 = False
+            move(East)
+            move(South)
+    vr_11()
+    if sdir_11:
+        move(East)
+        move(South)
+        visit_s_17(swish_11)
+        swish_11 = 0
+        sblk_11_1 = False
+        sblk_11_2 = False
+        sblk_11_3 = False
+        sdir_11 = False
+        if swish_12:
+            if swish_12 != entity_18:
+                move(North)
+                visit_s_18(swish_12)
+                swish_12 = 0
+                sblk_12_1 = False
+                sblk_12_2 = False
+                sblk_12_3 = False
+                move(East)
+            else:
+                swish_12 = 0
+                sblk_12_1 = False
+                sblk_12_2 = False
+                sblk_12_3 = False
                 move(East)
                 move(North)
-    else:
-        if sdir_4:
-            move(North)
-            visit_s_9(swish_4)
-            swish_4 = 0
-            sblk_4_1 = False
-            sblk_4_2 = False
-            sblk_4_3 = False
-            sdir_4 = False
-            move(East)
         else:
-            swish_4 = 0
-            sblk_4_1 = False
-            sblk_4_2 = False
-            sblk_4_3 = False
-            sdir_4 = False
             move(East)
             move(North)
-    vr_15()
-    if swish_8:
-        if swish_8 != entity_14:
-            move(South)
-            visit_s_14(swish_8)
-            swish_8 = 0
-            sblk_8_1 = False
-            sblk_8_2 = False
-            sblk_8_3 = False
-            move(South)
-        else:
-            swish_8 = 0
-            sblk_8_1 = False
-            sblk_8_2 = False
-            sblk_8_3 = False
-            move(South)
-            move(South)
     else:
-        move(South)
-        move(South)
+        swish_11 = 0
+        sblk_11_1 = False
+        sblk_11_2 = False
+        sblk_11_3 = False
+        sdir_11 = False
+        if swish_12:
+            if swish_12 != entity_18:
+                move(East)
+                visit_s_18(swish_12)
+                swish_12 = 0
+                sblk_12_1 = False
+                sblk_12_2 = False
+                sblk_12_3 = False
+                move(East)
+            else:
+                swish_12 = 0
+                sblk_12_1 = False
+                sblk_12_2 = False
+                sblk_12_3 = False
+                move(East)
+                move(East)
+        else:
+            move(East)
+            move(East)
+    vr_24()
+    if sdir_22:
+        move(East)
+        move(North)
+        visit_s_29(swish_22)
+        swish_22 = 0
+        sblk_22_1 = False
+        sblk_22_2 = False
+        sblk_22_3 = False
+        sdir_22 = False
+        if sdir_19:
+            move(West)
+            visit_s_25(swish_19)
+            swish_19 = 0
+            sblk_19_1 = False
+            sblk_19_2 = False
+            sblk_19_3 = False
+            sdir_19 = False
+            if swish_13:
+                if swish_13 != entity_18:
+                    move(West)
+                    move(South)
+                    visit_s_18(swish_13)
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(North)
+                else:
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(West)
+            else:
+                move(West)
+        else:
+            swish_19 = 0
+            sblk_19_1 = False
+            sblk_19_2 = False
+            sblk_19_3 = False
+            sdir_19 = False
+            if swish_13:
+                if swish_13 != entity_18:
+                    move(West)
+                    move(West)
+                    move(South)
+                    visit_s_18(swish_13)
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(North)
+                else:
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(West)
+                    move(West)
+            else:
+                move(West)
+                move(West)
+    else:
+        swish_22 = 0
+        sblk_22_1 = False
+        sblk_22_2 = False
+        sblk_22_3 = False
+        sdir_22 = False
+        if sdir_19:
+            move(North)
+            visit_s_25(swish_19)
+            swish_19 = 0
+            sblk_19_1 = False
+            sblk_19_2 = False
+            sblk_19_3 = False
+            sdir_19 = False
+            if swish_13:
+                if swish_13 != entity_18:
+                    move(West)
+                    move(South)
+                    visit_s_18(swish_13)
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(North)
+                else:
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(West)
+            else:
+                move(West)
+        else:
+            swish_19 = 0
+            sblk_19_1 = False
+            sblk_19_2 = False
+            sblk_19_3 = False
+            sdir_19 = False
+            if swish_13:
+                if swish_13 != entity_18:
+                    move(West)
+                    visit_s_18(swish_13)
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(North)
+                else:
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(West)
+                    move(North)
+            else:
+                move(West)
+                move(North)
+    vr_19()
+    if swish_16:
+        if swish_16 != entity_20:
+            move(North)
+            visit_s_20(swish_16)
+            swish_16 = 0
+            sblk_16_1 = False
+            sblk_16_2 = False
+            sblk_16_3 = False
+            if swish_8:
+                if swish_8 != entity_12:
+                    move(West)
+                    move(South)
+                    visit_s_12(swish_8)
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(North)
+                else:
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(West)
+            else:
+                move(West)
+        else:
+            swish_16 = 0
+            sblk_16_1 = False
+            sblk_16_2 = False
+            sblk_16_3 = False
+            if swish_8:
+                if swish_8 != entity_12:
+                    move(West)
+                    visit_s_12(swish_8)
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(North)
+                else:
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(West)
+                    move(North)
+            else:
+                move(West)
+                move(North)
+    else:
+        if swish_8:
+            if swish_8 != entity_12:
+                move(West)
+                visit_s_12(swish_8)
+                swish_8 = 0
+                sblk_8_1 = False
+                sblk_8_2 = False
+                sblk_8_3 = False
+                move(North)
+            else:
+                swish_8 = 0
+                sblk_8_1 = False
+                sblk_8_2 = False
+                sblk_8_3 = False
+                move(West)
+                move(North)
+        else:
+            move(West)
+            move(North)
 
 
 def sweep_ramp_tail(p0):
@@ -853,15 +1086,16 @@ def sweep_ramp_tail(p0):
     global sblk_2_1
     global sblk_2_2
     global sblk_2_3
+    global sdir_2
     global swish_3
     global sblk_3_1
     global sblk_3_2
     global sblk_3_3
+    global sdir_3
     global swish_4
     global sblk_4_1
     global sblk_4_2
     global sblk_4_3
-    global sdir_4
     global swish_5
     global sblk_5_1
     global sblk_5_2
@@ -870,6 +1104,7 @@ def sweep_ramp_tail(p0):
     global sblk_6_1
     global sblk_6_2
     global sblk_6_3
+    global sdir_6
     global swish_7
     global sblk_7_1
     global sblk_7_2
@@ -882,16 +1117,15 @@ def sweep_ramp_tail(p0):
     global sblk_9_1
     global sblk_9_2
     global sblk_9_3
-    global sdir_9
     global swish_10
     global sblk_10_1
     global sblk_10_2
     global sblk_10_3
-    global sdir_10
     global swish_11
     global sblk_11_1
     global sblk_11_2
     global sblk_11_3
+    global sdir_11
     global swish_12
     global sblk_12_1
     global sblk_12_2
@@ -900,17 +1134,14 @@ def sweep_ramp_tail(p0):
     global sblk_13_1
     global sblk_13_2
     global sblk_13_3
-    global sdir_13
     global swish_14
     global sblk_14_1
     global sblk_14_2
     global sblk_14_3
-    global sdir_14
     global swish_15
     global sblk_15_1
     global sblk_15_2
     global sblk_15_3
-    global sdir_15
     global swish_16
     global sblk_16_1
     global sblk_16_2
@@ -919,6 +1150,7 @@ def sweep_ramp_tail(p0):
     global sblk_17_1
     global sblk_17_2
     global sblk_17_3
+    global sdir_17
     global swish_18
     global sblk_18_1
     global sblk_18_2
@@ -929,344 +1161,249 @@ def sweep_ramp_tail(p0):
     global sblk_19_2
     global sblk_19_3
     global sdir_19
+    global swish_20
+    global sblk_20_1
+    global sblk_20_2
+    global sblk_20_3
+    global swish_21
+    global sblk_21_1
+    global sblk_21_2
+    global sblk_21_3
+    global swish_22
+    global sblk_22_1
+    global sblk_22_2
+    global sblk_22_3
+    global sdir_22
+    global swish_23
+    global sblk_23_1
+    global sblk_23_2
+    global sblk_23_3
+    global sdir_23
     if p0 <= 0:
         vr_13()
-        if swish_11:
-            if swish_11 != entity_20:
+        if swish_14:
+            if swish_14 != entity_20:
                 move(East)
-                visit_s_20(swish_11)
-                swish_11 = 0
-                sblk_11_1 = False
-                sblk_11_2 = False
-                sblk_11_3 = False
-                if swish_5:
-                    if swish_5 != entity_12:
+                visit_s_20(swish_14)
+                swish_14 = 0
+                sblk_14_1 = False
+                sblk_14_2 = False
+                sblk_14_3 = False
+                if swish_9:
+                    if swish_9 != entity_14:
                         move(West)
-                        move(South)
-                        visit_s_12(swish_5)
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                        move(North)
+                        visit_s_14(swish_9)
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
                         move(East)
                     else:
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
+                        move(North)
+                else:
+                    move(North)
+            else:
+                swish_14 = 0
+                sblk_14_1 = False
+                sblk_14_2 = False
+                sblk_14_3 = False
+                if swish_9:
+                    if swish_9 != entity_14:
+                        move(North)
+                        visit_s_14(swish_9)
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
+                        move(East)
+                    else:
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
+                        move(East)
+                        move(North)
+                else:
+                    move(East)
+                    move(North)
+        else:
+            if swish_9:
+                if swish_9 != entity_14:
+                    move(North)
+                    visit_s_14(swish_9)
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
+                    move(East)
+                else:
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
+                    move(East)
+                    move(North)
+            else:
+                move(East)
+                move(North)
+    if p0 <= 1:
+        vr_21()
+        if swish_20:
+            if swish_20 != entity_27:
+                move(East)
+                visit_s_27(swish_20)
+                swish_20 = 0
+                sblk_20_1 = False
+                sblk_20_2 = False
+                sblk_20_3 = False
+                if swish_15:
+                    if swish_15 != entity_20:
+                        move(West)
+                        move(South)
+                        visit_s_20(swish_15)
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
+                        move(East)
+                    else:
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
                         move(South)
                 else:
                     move(South)
             else:
-                swish_11 = 0
-                sblk_11_1 = False
-                sblk_11_2 = False
-                sblk_11_3 = False
-                if swish_5:
-                    if swish_5 != entity_12:
+                swish_20 = 0
+                sblk_20_1 = False
+                sblk_20_2 = False
+                sblk_20_3 = False
+                if swish_15:
+                    if swish_15 != entity_20:
                         move(South)
-                        visit_s_12(swish_5)
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                        visit_s_20(swish_15)
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
                         move(East)
                     else:
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
                         move(East)
                         move(South)
                 else:
                     move(East)
                     move(South)
         else:
-            if swish_5:
-                if swish_5 != entity_12:
+            if swish_15:
+                if swish_15 != entity_20:
                     move(South)
-                    visit_s_12(swish_5)
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+                    visit_s_20(swish_15)
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                 else:
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                     move(South)
             else:
                 move(East)
                 move(South)
-    if p0 <= 1:
-        vr_19()
-        if swish_12:
-            if swish_12 != entity_20:
-                move(North)
-                visit_s_20(swish_12)
-                swish_12 = 0
-                sblk_12_1 = False
-                sblk_12_2 = False
-                sblk_12_3 = False
-                move(North)
-            else:
-                swish_12 = 0
-                sblk_12_1 = False
-                sblk_12_2 = False
-                sblk_12_3 = False
-                move(North)
-                move(North)
-        else:
-            move(North)
-            move(North)
     if p0 <= 2:
-        vr_21()
-        if swish_16:
-            if swish_16 != entity_27:
-                move(East)
-                visit_s_27(swish_16)
-                swish_16 = 0
-                sblk_16_1 = False
-                sblk_16_2 = False
-                sblk_16_3 = False
-                if sdir_14:
+        vr_26()
+        if sdir_23:
+            move(East)
+            move(North)
+            visit_s_31(swish_23)
+            swish_23 = 0
+            sblk_23_1 = False
+            sblk_23_2 = False
+            sblk_23_3 = False
+            sdir_23 = False
+            if swish_21:
+                if swish_21 != entity_27:
+                    move(West)
+                    visit_s_27(swish_21)
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(North)
+                else:
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
                     move(West)
                     move(North)
-                    move(North)
-                    visit_s_23(swish_14)
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
-                        move(South)
-                        visit_s_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                        move(South)
-                else:
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
-                        move(West)
-                        move(North)
-                        visit_s_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(North)
             else:
-                swish_16 = 0
-                sblk_16_1 = False
-                sblk_16_2 = False
-                sblk_16_3 = False
-                if sdir_14:
-                    move(North)
-                    move(North)
-                    visit_s_23(swish_14)
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
-                        move(South)
-                        visit_s_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                        move(South)
-                else:
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
-                        move(North)
-                        visit_s_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                        move(North)
+                move(West)
+                move(North)
         else:
-            if sdir_14:
-                move(North)
-                move(North)
-                visit_s_23(swish_14)
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
-                    move(South)
-                    visit_s_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
+            swish_23 = 0
+            sblk_23_1 = False
+            sblk_23_2 = False
+            sblk_23_3 = False
+            sdir_23 = False
+            if swish_21:
+                if swish_21 != entity_27:
+                    move(North)
+                    visit_s_27(swish_21)
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(North)
                 else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                    move(South)
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(North)
+                    move(North)
             else:
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
-                    move(North)
-                    visit_s_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                    move(North)
+                move(North)
+                move(North)
     if p0 <= 3:
         vr_28()
-        if sdir_19:
-            move(East)
-            move(South)
-            visit_s_31(swish_19)
-            swish_19 = 0
-            sblk_19_1 = False
-            sblk_19_2 = False
-            sblk_19_3 = False
-            sdir_19 = False
-            if swish_17:
-                if swish_17 != entity_27:
-                    move(West)
-                    visit_s_27(swish_17)
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(South)
-                else:
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(West)
-                    move(South)
-            else:
-                move(West)
-                move(South)
-        else:
-            swish_19 = 0
-            sblk_19_1 = False
-            sblk_19_2 = False
-            sblk_19_3 = False
-            sdir_19 = False
-            if swish_17:
-                if swish_17 != entity_27:
-                    move(South)
-                    visit_s_27(swish_17)
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(South)
-                else:
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(South)
-                    move(South)
-            else:
-                move(South)
-                move(South)
-    if p0 <= 4:
-        vr_26()
         if sdir_18:
-            move(East)
-            move(South)
-            visit_s_29(swish_18)
+            move(West)
+            move(North)
+            visit_s_23(swish_18)
             swish_18 = 0
             sblk_18_1 = False
             sblk_18_2 = False
             sblk_18_3 = False
             sdir_18 = False
-            if sdir_15:
-                move(West)
-                visit_s_25(swish_15)
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
+            if sdir_17:
                 move(South)
+                visit_s_22(swish_17)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
             else:
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
                 move(West)
                 move(South)
         else:
@@ -1275,307 +1412,636 @@ def sweep_ramp_tail(p0):
             sblk_18_2 = False
             sblk_18_3 = False
             sdir_18 = False
-            if sdir_15:
+            if sdir_17:
+                move(West)
+                visit_s_22(swish_17)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
+            else:
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
+                move(West)
+    if p0 <= 4:
+        vr_15()
+        if swish_10:
+            if swish_10 != entity_14:
                 move(South)
-                visit_s_25(swish_15)
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
+                visit_s_14(swish_10)
+                swish_10 = 0
+                sblk_10_1 = False
+                sblk_10_2 = False
+                sblk_10_3 = False
+                if sdir_6:
+                    move(West)
+                    move(North)
+                    visit_s_9(swish_6)
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(South)
+                else:
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(West)
+            else:
+                swish_10 = 0
+                sblk_10_1 = False
+                sblk_10_2 = False
+                sblk_10_3 = False
+                if sdir_6:
+                    move(West)
+                    visit_s_9(swish_6)
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(South)
+                else:
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(West)
+                    move(South)
+        else:
+            if sdir_6:
+                move(West)
+                visit_s_9(swish_6)
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
                 move(South)
             else:
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
-                move(South)
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(West)
                 move(South)
     if p0 <= 5:
-        vr_24()
-        if sdir_9:
-            move(West)
-            move(South)
-            visit_s_17(swish_9)
-            swish_9 = 0
-            sblk_9_1 = False
-            sblk_9_2 = False
-            sblk_9_3 = False
-            sdir_9 = False
-            if sdir_10:
-                move(North)
-                visit_s_18(swish_10)
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
+        vr_8()
+        if swish_4:
+            if swish_4 != entity_7:
+                move(South)
+                visit_s_7(swish_4)
+                swish_4 = 0
+                sblk_4_1 = False
+                sblk_4_2 = False
+                sblk_4_3 = False
+                if sdir_2:
+                    move(West)
+                    move(North)
+                    visit_s_4(swish_2)
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(South)
+                else:
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(West)
             else:
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-                move(North)
-        else:
-            swish_9 = 0
-            sblk_9_1 = False
-            sblk_9_2 = False
-            sblk_9_3 = False
-            sdir_9 = False
-            if sdir_10:
-                move(West)
-                visit_s_18(swish_10)
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-            else:
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-                move(West)
-    if p0 <= 6:
-        vr_11()
-        if swish_6:
-            if swish_6 != entity_12:
-                move(North)
-                visit_s_12(swish_6)
-                swish_6 = 0
-                sblk_6_1 = False
-                sblk_6_2 = False
-                sblk_6_3 = False
-                if sdir_1:
+                swish_4 = 0
+                sblk_4_1 = False
+                sblk_4_2 = False
+                sblk_4_3 = False
+                if sdir_2:
+                    move(West)
+                    visit_s_4(swish_2)
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(South)
+                else:
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
                     move(West)
                     move(South)
-                    visit_s_5(swish_1)
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(North)
-                else:
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(West)
-            else:
-                swish_6 = 0
-                sblk_6_1 = False
-                sblk_6_2 = False
-                sblk_6_3 = False
-                if sdir_1:
-                    move(West)
-                    visit_s_5(swish_1)
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(North)
-                else:
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(West)
-                    move(North)
         else:
-            if sdir_1:
+            if sdir_2:
                 move(West)
-                visit_s_5(swish_1)
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(North)
+                visit_s_4(swish_2)
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(South)
             else:
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
                 move(West)
-                move(North)
+                move(South)
+    if p0 <= 6:
+        vr_3()
+        if swish_5:
+            if swish_5 != entity_7:
+                move(East)
+                visit_s_7(swish_5)
+                swish_5 = 0
+                sblk_5_1 = False
+                sblk_5_2 = False
+                sblk_5_3 = False
+                if sdir_0:
+                    move(West)
+                    move(South)
+                    move(South)
+                    visit_s_1(swish_0)
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(North)
+                        visit_s_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                        move(North)
+                else:
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(West)
+                        move(South)
+                        visit_s_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(South)
+            else:
+                swish_5 = 0
+                sblk_5_1 = False
+                sblk_5_2 = False
+                sblk_5_3 = False
+                if sdir_0:
+                    move(South)
+                    move(South)
+                    visit_s_1(swish_0)
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(North)
+                        visit_s_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                        move(North)
+                else:
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(South)
+                        visit_s_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                        move(South)
+        else:
+            if sdir_0:
+                move(South)
+                move(South)
+                visit_s_1(swish_0)
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(North)
+                    visit_s_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(North)
+            else:
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(South)
+                    visit_s_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(South)
     if p0 <= 7:
         vr_6()
-        if sdir_0:
-            move(West)
+        if swish_7:
+            if swish_7 != entity_12:
+                move(East)
+                visit_s_12(swish_7)
+                swish_7 = 0
+                sblk_7_1 = False
+                sblk_7_2 = False
+                sblk_7_3 = False
+                if sdir_3:
+                    move(West)
+                    move(South)
+                    visit_s_5(swish_3)
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(East)
+                else:
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(South)
+            else:
+                swish_7 = 0
+                sblk_7_1 = False
+                sblk_7_2 = False
+                sblk_7_3 = False
+                if sdir_3:
+                    move(South)
+                    visit_s_5(swish_3)
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(East)
+                else:
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(East)
+                    move(South)
+        else:
+            if sdir_3:
+                move(South)
+                visit_s_5(swish_3)
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+            else:
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+                move(South)
+    if p0 <= 8:
+        vr_11()
+        if sdir_11:
+            move(East)
             move(South)
-            visit_s_1(swish_0)
-            swish_0 = 0
-            sblk_0_1 = False
-            sblk_0_2 = False
-            sblk_0_3 = False
-            sdir_0 = False
-            if swish_2:
-                if swish_2 != entity_7:
+            visit_s_17(swish_11)
+            swish_11 = 0
+            sblk_11_1 = False
+            sblk_11_2 = False
+            sblk_11_3 = False
+            sdir_11 = False
+            if swish_12:
+                if swish_12 != entity_18:
+                    move(North)
+                    visit_s_18(swish_12)
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                else:
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
                     move(East)
                     move(North)
-                    move(North)
-                    visit_s_7(swish_2)
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(West)
-                else:
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(North)
-                    move(North)
             else:
-                move(North)
+                move(East)
                 move(North)
         else:
-            swish_0 = 0
-            sblk_0_1 = False
-            sblk_0_2 = False
-            sblk_0_3 = False
-            sdir_0 = False
-            if swish_2:
-                if swish_2 != entity_7:
-                    move(North)
-                    visit_s_7(swish_2)
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(West)
+            swish_11 = 0
+            sblk_11_1 = False
+            sblk_11_2 = False
+            sblk_11_3 = False
+            sdir_11 = False
+            if swish_12:
+                if swish_12 != entity_18:
+                    move(East)
+                    visit_s_18(swish_12)
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
                 else:
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                    move(East)
+            else:
+                move(East)
+                move(East)
+    if p0 <= 9:
+        vr_24()
+        if sdir_22:
+            move(East)
+            move(North)
+            visit_s_29(swish_22)
+            swish_22 = 0
+            sblk_22_1 = False
+            sblk_22_2 = False
+            sblk_22_3 = False
+            sdir_22 = False
+            if sdir_19:
+                move(West)
+                visit_s_25(swish_19)
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        move(South)
+                        visit_s_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                else:
+                    move(West)
+            else:
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        move(West)
+                        move(South)
+                        visit_s_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                        move(West)
+                else:
+                    move(West)
+                    move(West)
+        else:
+            swish_22 = 0
+            sblk_22_1 = False
+            sblk_22_2 = False
+            sblk_22_3 = False
+            sdir_22 = False
+            if sdir_19:
+                move(North)
+                visit_s_25(swish_19)
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        move(South)
+                        visit_s_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                else:
+                    move(West)
+            else:
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        visit_s_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                        move(North)
+                else:
+                    move(West)
+                    move(North)
+    if p0 <= 10:
+        vr_19()
+        if swish_16:
+            if swish_16 != entity_20:
+                move(North)
+                visit_s_20(swish_16)
+                swish_16 = 0
+                sblk_16_1 = False
+                sblk_16_2 = False
+                sblk_16_3 = False
+                if swish_8:
+                    if swish_8 != entity_12:
+                        move(West)
+                        move(South)
+                        visit_s_12(swish_8)
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(North)
+                    else:
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(West)
+                else:
+                    move(West)
+            else:
+                swish_16 = 0
+                sblk_16_1 = False
+                sblk_16_2 = False
+                sblk_16_3 = False
+                if swish_8:
+                    if swish_8 != entity_12:
+                        move(West)
+                        visit_s_12(swish_8)
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(North)
+                    else:
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(West)
+                        move(North)
+                else:
+                    move(West)
+                    move(North)
+        else:
+            if swish_8:
+                if swish_8 != entity_12:
+                    move(West)
+                    visit_s_12(swish_8)
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(North)
+                else:
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
                     move(West)
                     move(North)
             else:
                 move(West)
                 move(North)
-    if p0 <= 8:
-        vr_3()
-        if swish_3:
-            if swish_3 != entity_7:
-                move(East)
-                visit_s_7(swish_3)
-                swish_3 = 0
-                sblk_3_1 = False
-                sblk_3_2 = False
-                sblk_3_3 = False
-                move(North)
-            else:
-                swish_3 = 0
-                sblk_3_1 = False
-                sblk_3_2 = False
-                sblk_3_3 = False
-                move(East)
-                move(North)
-        else:
-            move(East)
-            move(North)
-    if p0 <= 9:
-        vr_8()
-        if swish_7:
-            if swish_7 != entity_14:
-                move(East)
-                visit_s_14(swish_7)
-                swish_7 = 0
-                sblk_7_1 = False
-                sblk_7_2 = False
-                sblk_7_3 = False
-                if sdir_4:
-                    move(West)
-                    move(North)
-                    visit_s_9(swish_4)
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(East)
-                else:
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(North)
-            else:
-                swish_7 = 0
-                sblk_7_1 = False
-                sblk_7_2 = False
-                sblk_7_3 = False
-                if sdir_4:
-                    move(North)
-                    visit_s_9(swish_4)
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(East)
-                else:
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(East)
-                    move(North)
-        else:
-            if sdir_4:
-                move(North)
-                visit_s_9(swish_4)
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
-                move(East)
-            else:
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
-                move(East)
-                move(North)
-    if p0 <= 10:
-        vr_15()
-        if swish_8:
-            if swish_8 != entity_14:
-                move(South)
-                visit_s_14(swish_8)
-                swish_8 = 0
-                sblk_8_1 = False
-                sblk_8_2 = False
-                sblk_8_3 = False
-                move(South)
-            else:
-                swish_8 = 0
-                sblk_8_1 = False
-                sblk_8_2 = False
-                sblk_8_3 = False
-                move(South)
-                move(South)
-        else:
-            move(South)
-            move(South)
 
 
 def sweep_fast(laps):
@@ -1585,56 +2051,56 @@ def sweep_fast(laps):
     global blocked_13_2
     global entity_13
     global growing_13
-    global wish_19
-    global blocked_19_1
-    global blocked_19_2
-    global entity_19
-    global growing_19
     global wish_21
     global blocked_21_1
     global blocked_21_2
     global entity_21
     global growing_21
-    global wish_28
-    global blocked_28_1
-    global blocked_28_2
-    global entity_28
-    global growing_28
     global wish_26
     global blocked_26_1
     global blocked_26_2
     global entity_26
     global growing_26
-    global wish_24
-    global blocked_24_1
-    global blocked_24_2
-    global entity_24
-    global growing_24
-    global wish_11
-    global blocked_11_1
-    global blocked_11_2
-    global entity_11
-    global growing_11
-    global wish_6
-    global blocked_6_1
-    global blocked_6_2
-    global entity_6
-    global growing_6
-    global wish_3
-    global blocked_3_1
-    global blocked_3_2
-    global entity_3
-    global growing_3
-    global wish_8
-    global blocked_8_1
-    global blocked_8_2
-    global entity_8
-    global growing_8
+    global wish_28
+    global blocked_28_1
+    global blocked_28_2
+    global entity_28
+    global growing_28
     global wish_15
     global blocked_15_1
     global blocked_15_2
     global entity_15
     global growing_15
+    global wish_8
+    global blocked_8_1
+    global blocked_8_2
+    global entity_8
+    global growing_8
+    global wish_3
+    global blocked_3_1
+    global blocked_3_2
+    global entity_3
+    global growing_3
+    global wish_6
+    global blocked_6_1
+    global blocked_6_2
+    global entity_6
+    global growing_6
+    global wish_11
+    global blocked_11_1
+    global blocked_11_2
+    global entity_11
+    global growing_11
+    global wish_24
+    global blocked_24_1
+    global blocked_24_2
+    global entity_24
+    global growing_24
+    global wish_19
+    global blocked_19_1
+    global blocked_19_2
+    global entity_19
+    global growing_19
     global swish_0
     global sblk_0_1
     global sblk_0_2
@@ -1649,15 +2115,16 @@ def sweep_fast(laps):
     global sblk_2_1
     global sblk_2_2
     global sblk_2_3
+    global sdir_2
     global swish_3
     global sblk_3_1
     global sblk_3_2
     global sblk_3_3
+    global sdir_3
     global swish_4
     global sblk_4_1
     global sblk_4_2
     global sblk_4_3
-    global sdir_4
     global swish_5
     global sblk_5_1
     global sblk_5_2
@@ -1666,6 +2133,7 @@ def sweep_fast(laps):
     global sblk_6_1
     global sblk_6_2
     global sblk_6_3
+    global sdir_6
     global swish_7
     global sblk_7_1
     global sblk_7_2
@@ -1678,16 +2146,15 @@ def sweep_fast(laps):
     global sblk_9_1
     global sblk_9_2
     global sblk_9_3
-    global sdir_9
     global swish_10
     global sblk_10_1
     global sblk_10_2
     global sblk_10_3
-    global sdir_10
     global swish_11
     global sblk_11_1
     global sblk_11_2
     global sblk_11_3
+    global sdir_11
     global swish_12
     global sblk_12_1
     global sblk_12_2
@@ -1696,17 +2163,14 @@ def sweep_fast(laps):
     global sblk_13_1
     global sblk_13_2
     global sblk_13_3
-    global sdir_13
     global swish_14
     global sblk_14_1
     global sblk_14_2
     global sblk_14_3
-    global sdir_14
     global swish_15
     global sblk_15_1
     global sblk_15_2
     global sblk_15_3
-    global sdir_15
     global swish_16
     global sblk_16_1
     global sblk_16_2
@@ -1715,6 +2179,7 @@ def sweep_fast(laps):
     global sblk_17_1
     global sblk_17_2
     global sblk_17_3
+    global sdir_17
     global swish_18
     global sblk_18_1
     global sblk_18_2
@@ -1725,6 +2190,24 @@ def sweep_fast(laps):
     global sblk_19_2
     global sblk_19_3
     global sdir_19
+    global swish_20
+    global sblk_20_1
+    global sblk_20_2
+    global sblk_20_3
+    global swish_21
+    global sblk_21_1
+    global sblk_21_2
+    global sblk_21_3
+    global swish_22
+    global sblk_22_1
+    global sblk_22_2
+    global sblk_22_3
+    global sdir_22
+    global swish_23
+    global sblk_23_1
+    global sblk_23_2
+    global sblk_23_3
+    global sdir_23
     for _ in range(laps // 2):
         hay_low = num_items(HAY) < 131072
         if growing_13:
@@ -1787,155 +2270,76 @@ def sweep_fast(laps):
                     plant(TREE)
                 growing_13 = 1
                 entity_13 = 1
-        if swish_11:
-            if swish_11 != entity_20:
+        if swish_14:
+            if swish_14 != entity_20:
                 move(East)
-                visit_sf_20(swish_11)
-                swish_11 = 0
-                sblk_11_1 = False
-                sblk_11_2 = False
-                sblk_11_3 = False
-                if swish_5:
-                    if swish_5 != entity_12:
+                visit_sf_20(swish_14)
+                swish_14 = 0
+                sblk_14_1 = False
+                sblk_14_2 = False
+                sblk_14_3 = False
+                if swish_9:
+                    if swish_9 != entity_14:
                         move(West)
-                        move(South)
-                        visit_sf_12(swish_5)
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                        move(North)
+                        visit_sf_14(swish_9)
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
                         move(East)
                     else:
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
-                        move(South)
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
+                        move(North)
                 else:
-                    move(South)
+                    move(North)
             else:
-                swish_11 = 0
-                sblk_11_1 = False
-                sblk_11_2 = False
-                sblk_11_3 = False
-                if swish_5:
-                    if swish_5 != entity_12:
-                        move(South)
-                        visit_sf_12(swish_5)
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                swish_14 = 0
+                sblk_14_1 = False
+                sblk_14_2 = False
+                sblk_14_3 = False
+                if swish_9:
+                    if swish_9 != entity_14:
+                        move(North)
+                        visit_sf_14(swish_9)
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
                         move(East)
                     else:
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
                         move(East)
-                        move(South)
+                        move(North)
                 else:
                     move(East)
-                    move(South)
+                    move(North)
         else:
-            if swish_5:
-                if swish_5 != entity_12:
-                    move(South)
-                    visit_sf_12(swish_5)
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+            if swish_9:
+                if swish_9 != entity_14:
+                    move(North)
+                    visit_sf_14(swish_9)
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
                 else:
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
-                    move(South)
+                    move(North)
             else:
                 move(East)
-                move(South)
-        if growing_19:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_19
-            if c:
-                wish_19 = 0
-                blocked_19_1 = False
-                blocked_19_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_19 = c
-                growing_19 = 0
-            else:
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_1[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_19
-            e = entity_19
-            if c:
-                wish_19 = 0
-                blocked_19_1 = False
-                blocked_19_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_19 = 2
-                elif e == 2:
-                    harvest()
-                    entity_19 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_1[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_19 = 1
-                entity_19 = 1
-        if swish_12:
-            if swish_12 != entity_20:
                 move(North)
-                visit_sf_20(swish_12)
-                swish_12 = 0
-                sblk_12_1 = False
-                sblk_12_2 = False
-                sblk_12_3 = False
-                move(North)
-            else:
-                swish_12 = 0
-                sblk_12_1 = False
-                sblk_12_2 = False
-                sblk_12_3 = False
-                move(North)
-                move(North)
-        else:
-            move(North)
-            move(North)
         if growing_21:
             if not can_harvest():
                 w = get_water()
@@ -1965,7 +2369,7 @@ def sweep_fast(laps):
                     if num_items(WATER) >= 4:
                         use_item(WATER, 1)
                 plant(TREE)
-                while not decode_2[get_companion()]():
+                while not decode_1[get_companion()]():
                     harvest()
                     plant(TREE)
         else:
@@ -1991,285 +2395,80 @@ def sweep_fast(laps):
                     if num_items(WATER) >= 4:
                         use_item(WATER, 1)
                 plant(TREE)
-                while not decode_2[get_companion()]():
+                while not decode_1[get_companion()]():
                     harvest()
                     plant(TREE)
                 growing_21 = 1
                 entity_21 = 1
-        if swish_16:
-            if swish_16 != entity_27:
+        if swish_20:
+            if swish_20 != entity_27:
                 move(East)
-                visit_sf_27(swish_16)
-                swish_16 = 0
-                sblk_16_1 = False
-                sblk_16_2 = False
-                sblk_16_3 = False
-                if sdir_14:
-                    move(West)
-                    move(North)
-                    move(North)
-                    visit_sf_23(swish_14)
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
-                        move(South)
-                        visit_sf_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                        move(South)
-                else:
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
+                visit_sf_27(swish_20)
+                swish_20 = 0
+                sblk_20_1 = False
+                sblk_20_2 = False
+                sblk_20_3 = False
+                if swish_15:
+                    if swish_15 != entity_20:
                         move(West)
-                        move(North)
-                        visit_sf_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(North)
-            else:
-                swish_16 = 0
-                sblk_16_1 = False
-                sblk_16_2 = False
-                sblk_16_3 = False
-                if sdir_14:
-                    move(North)
-                    move(North)
-                    visit_sf_23(swish_14)
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
                         move(South)
-                        visit_sf_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
+                        visit_sf_20(swish_15)
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
                         move(East)
                     else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
+                        move(South)
+                else:
+                    move(South)
+            else:
+                swish_20 = 0
+                sblk_20_1 = False
+                sblk_20_2 = False
+                sblk_20_3 = False
+                if swish_15:
+                    if swish_15 != entity_20:
+                        move(South)
+                        visit_sf_20(swish_15)
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
+                        move(East)
+                    else:
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
                         move(East)
                         move(South)
                 else:
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
-                        move(North)
-                        visit_sf_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                        move(North)
+                    move(East)
+                    move(South)
         else:
-            if sdir_14:
-                move(North)
-                move(North)
-                visit_sf_23(swish_14)
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
+            if swish_15:
+                if swish_15 != entity_20:
                     move(South)
-                    visit_sf_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
+                    visit_sf_20(swish_15)
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                 else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                     move(South)
             else:
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
-                    move(North)
-                    visit_sf_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                    move(North)
-        if growing_28:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_28
-            if c:
-                wish_28 = 0
-                blocked_28_1 = False
-                blocked_28_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_28 = c
-                growing_28 = 0
-            else:
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_3[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_28
-            e = entity_28
-            if c:
-                wish_28 = 0
-                blocked_28_1 = False
-                blocked_28_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_28 = 2
-                elif e == 2:
-                    harvest()
-                    entity_28 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_3[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_28 = 1
-                entity_28 = 1
-        if sdir_19:
-            move(East)
-            move(South)
-            visit_sf_31(swish_19)
-            swish_19 = 0
-            sblk_19_1 = False
-            sblk_19_2 = False
-            sblk_19_3 = False
-            sdir_19 = False
-            if swish_17:
-                if swish_17 != entity_27:
-                    move(West)
-                    visit_sf_27(swish_17)
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(South)
-                else:
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(West)
-                    move(South)
-            else:
-                move(West)
-                move(South)
-        else:
-            swish_19 = 0
-            sblk_19_1 = False
-            sblk_19_2 = False
-            sblk_19_3 = False
-            sdir_19 = False
-            if swish_17:
-                if swish_17 != entity_27:
-                    move(South)
-                    visit_sf_27(swish_17)
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(South)
-                else:
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(South)
-                    move(South)
-            else:
-                move(South)
+                move(East)
                 move(South)
         if growing_26:
             if not can_harvest():
@@ -2331,484 +2530,60 @@ def sweep_fast(laps):
                     plant(TREE)
                 growing_26 = 1
                 entity_26 = 1
-        if sdir_18:
-            move(East)
-            move(South)
-            visit_sf_29(swish_18)
-            swish_18 = 0
-            sblk_18_1 = False
-            sblk_18_2 = False
-            sblk_18_3 = False
-            sdir_18 = False
-            if sdir_15:
-                move(West)
-                visit_sf_25(swish_15)
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
-                move(South)
-            else:
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
-                move(West)
-                move(South)
-        else:
-            swish_18 = 0
-            sblk_18_1 = False
-            sblk_18_2 = False
-            sblk_18_3 = False
-            sdir_18 = False
-            if sdir_15:
-                move(South)
-                visit_sf_25(swish_15)
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
-                move(South)
-            else:
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
-                move(South)
-                move(South)
-        if growing_24:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_24
-            if c:
-                wish_24 = 0
-                blocked_24_1 = False
-                blocked_24_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_24 = c
-                growing_24 = 0
-            else:
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_2[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_24
-            e = entity_24
-            if c:
-                wish_24 = 0
-                blocked_24_1 = False
-                blocked_24_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_24 = 2
-                elif e == 2:
-                    harvest()
-                    entity_24 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_2[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_24 = 1
-                entity_24 = 1
-        if sdir_9:
-            move(West)
-            move(South)
-            visit_sf_17(swish_9)
-            swish_9 = 0
-            sblk_9_1 = False
-            sblk_9_2 = False
-            sblk_9_3 = False
-            sdir_9 = False
-            if sdir_10:
-                move(North)
-                visit_sf_18(swish_10)
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-            else:
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-                move(North)
-        else:
-            swish_9 = 0
-            sblk_9_1 = False
-            sblk_9_2 = False
-            sblk_9_3 = False
-            sdir_9 = False
-            if sdir_10:
-                move(West)
-                visit_sf_18(swish_10)
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-            else:
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-                move(West)
-        if growing_11:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_11
-            if c:
-                wish_11 = 0
-                blocked_11_1 = False
-                blocked_11_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_11 = c
-                growing_11 = 0
-            else:
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_2[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_11
-            e = entity_11
-            if c:
-                wish_11 = 0
-                blocked_11_1 = False
-                blocked_11_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_11 = 2
-                elif e == 2:
-                    harvest()
-                    entity_11 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_2[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_11 = 1
-                entity_11 = 1
-        if swish_6:
-            if swish_6 != entity_12:
-                move(North)
-                visit_sf_12(swish_6)
-                swish_6 = 0
-                sblk_6_1 = False
-                sblk_6_2 = False
-                sblk_6_3 = False
-                if sdir_1:
-                    move(West)
-                    move(South)
-                    visit_sf_5(swish_1)
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(North)
-                else:
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(West)
-            else:
-                swish_6 = 0
-                sblk_6_1 = False
-                sblk_6_2 = False
-                sblk_6_3 = False
-                if sdir_1:
-                    move(West)
-                    visit_sf_5(swish_1)
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(North)
-                else:
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(West)
-                    move(North)
-        else:
-            if sdir_1:
-                move(West)
-                visit_sf_5(swish_1)
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(North)
-            else:
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(West)
-                move(North)
-        if growing_6:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_6
-            if c:
-                wish_6 = 0
-                blocked_6_1 = False
-                blocked_6_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_6 = c
-                growing_6 = 0
-            else:
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_0[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_6
-            e = entity_6
-            if c:
-                wish_6 = 0
-                blocked_6_1 = False
-                blocked_6_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_6 = 2
-                elif e == 2:
-                    harvest()
-                    entity_6 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_0[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_6 = 1
-                entity_6 = 1
-        if sdir_0:
-            move(West)
-            move(South)
-            visit_sf_1(swish_0)
-            swish_0 = 0
-            sblk_0_1 = False
-            sblk_0_2 = False
-            sblk_0_3 = False
-            sdir_0 = False
-            if swish_2:
-                if swish_2 != entity_7:
-                    move(East)
-                    move(North)
-                    move(North)
-                    visit_sf_7(swish_2)
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(West)
-                else:
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(North)
-                    move(North)
-            else:
-                move(North)
-                move(North)
-        else:
-            swish_0 = 0
-            sblk_0_1 = False
-            sblk_0_2 = False
-            sblk_0_3 = False
-            sdir_0 = False
-            if swish_2:
-                if swish_2 != entity_7:
-                    move(North)
-                    visit_sf_7(swish_2)
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(West)
-                else:
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(West)
-                    move(North)
-            else:
-                move(West)
-                move(North)
-        if growing_3:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_3
-            if c:
-                wish_3 = 0
-                blocked_3_1 = False
-                blocked_3_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_3 = c
-                growing_3 = 0
-            else:
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_3[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_3
-            e = entity_3
-            if c:
-                wish_3 = 0
-                blocked_3_1 = False
-                blocked_3_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_3 = 2
-                elif e == 2:
-                    harvest()
-                    entity_3 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                if get_water() < 0.8:
-                    if num_items(WATER) >= 4:
-                        use_item(WATER, 1)
-                plant(TREE)
-                while not decode_3[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_3 = 1
-                entity_3 = 1
-        if swish_3:
-            if swish_3 != entity_7:
-                move(East)
-                visit_sf_7(swish_3)
-                swish_3 = 0
-                sblk_3_1 = False
-                sblk_3_2 = False
-                sblk_3_3 = False
-                move(North)
-            else:
-                swish_3 = 0
-                sblk_3_1 = False
-                sblk_3_2 = False
-                sblk_3_3 = False
-                move(East)
-                move(North)
-        else:
+        if sdir_23:
             move(East)
             move(North)
-        if growing_8:
+            visit_sf_31(swish_23)
+            swish_23 = 0
+            sblk_23_1 = False
+            sblk_23_2 = False
+            sblk_23_3 = False
+            sdir_23 = False
+            if swish_21:
+                if swish_21 != entity_27:
+                    move(West)
+                    visit_sf_27(swish_21)
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(North)
+                else:
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(West)
+                    move(North)
+            else:
+                move(West)
+                move(North)
+        else:
+            swish_23 = 0
+            sblk_23_1 = False
+            sblk_23_2 = False
+            sblk_23_3 = False
+            sdir_23 = False
+            if swish_21:
+                if swish_21 != entity_27:
+                    move(North)
+                    visit_sf_27(swish_21)
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(North)
+                else:
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(North)
+                    move(North)
+            else:
+                move(North)
+                move(North)
+        if growing_28:
             if not can_harvest():
                 w = get_water()
                 if w < 0.82:
@@ -2823,37 +2598,37 @@ def sweep_fast(laps):
                     while not can_harvest():
                         continue
             harvest()
-            c = wish_8
+            c = wish_28
             if c:
-                wish_8 = 0
-                blocked_8_1 = False
-                blocked_8_2 = False
+                wish_28 = 0
+                blocked_28_1 = False
+                blocked_28_2 = False
                 if c == 2:
                     plant(BUSH)
-                entity_8 = c
-                growing_8 = 0
+                entity_28 = c
+                growing_28 = 0
             else:
                 if get_water() < 0.8:
                     if num_items(WATER) >= 4:
                         use_item(WATER, 1)
                 plant(TREE)
-                while not decode_0[get_companion()]():
+                while not decode_3[get_companion()]():
                     harvest()
                     plant(TREE)
         else:
-            c = wish_8
-            e = entity_8
+            c = wish_28
+            e = entity_28
             if c:
-                wish_8 = 0
-                blocked_8_1 = False
-                blocked_8_2 = False
+                wish_28 = 0
+                blocked_28_1 = False
+                blocked_28_2 = False
                 if c == 2:
                     if e != 2:
                         plant(BUSH)
-                        entity_8 = 2
+                        entity_28 = 2
                 elif e == 2:
                     harvest()
-                    entity_8 = 1
+                    entity_28 = 1
             else:
                 if e == 2:
                     harvest()
@@ -2863,76 +2638,60 @@ def sweep_fast(laps):
                     if num_items(WATER) >= 4:
                         use_item(WATER, 1)
                 plant(TREE)
-                while not decode_0[get_companion()]():
+                while not decode_3[get_companion()]():
                     harvest()
                     plant(TREE)
-                growing_8 = 1
-                entity_8 = 1
-        if swish_7:
-            if swish_7 != entity_14:
-                move(East)
-                visit_sf_14(swish_7)
-                swish_7 = 0
-                sblk_7_1 = False
-                sblk_7_2 = False
-                sblk_7_3 = False
-                if sdir_4:
-                    move(West)
-                    move(North)
-                    visit_sf_9(swish_4)
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(East)
-                else:
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(North)
+                growing_28 = 1
+                entity_28 = 1
+        if sdir_18:
+            move(West)
+            move(North)
+            visit_sf_23(swish_18)
+            swish_18 = 0
+            sblk_18_1 = False
+            sblk_18_2 = False
+            sblk_18_3 = False
+            sdir_18 = False
+            if sdir_17:
+                move(South)
+                visit_sf_22(swish_17)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
             else:
-                swish_7 = 0
-                sblk_7_1 = False
-                sblk_7_2 = False
-                sblk_7_3 = False
-                if sdir_4:
-                    move(North)
-                    visit_sf_9(swish_4)
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(East)
-                else:
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(East)
-                    move(North)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
+                move(South)
         else:
-            if sdir_4:
-                move(North)
-                visit_sf_9(swish_4)
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
-                move(East)
+            swish_18 = 0
+            sblk_18_1 = False
+            sblk_18_2 = False
+            sblk_18_3 = False
+            sdir_18 = False
+            if sdir_17:
+                move(West)
+                visit_sf_22(swish_17)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
             else:
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
-                move(East)
-                move(North)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
+                move(West)
         if growing_15:
             if not can_harvest():
                 w = get_water()
@@ -2962,7 +2721,7 @@ def sweep_fast(laps):
                     if num_items(WATER) >= 4:
                         use_item(WATER, 1)
                 plant(TREE)
-                while not decode_4[get_companion()]():
+                while not decode_3[get_companion()]():
                     harvest()
                     plant(TREE)
         else:
@@ -2988,30 +2747,970 @@ def sweep_fast(laps):
                     if num_items(WATER) >= 4:
                         use_item(WATER, 1)
                 plant(TREE)
-                while not decode_4[get_companion()]():
+                while not decode_3[get_companion()]():
                     harvest()
                     plant(TREE)
                 growing_15 = 1
                 entity_15 = 1
-        if swish_8:
-            if swish_8 != entity_14:
+        if swish_10:
+            if swish_10 != entity_14:
                 move(South)
-                visit_sf_14(swish_8)
-                swish_8 = 0
-                sblk_8_1 = False
-                sblk_8_2 = False
-                sblk_8_3 = False
+                visit_sf_14(swish_10)
+                swish_10 = 0
+                sblk_10_1 = False
+                sblk_10_2 = False
+                sblk_10_3 = False
+                if sdir_6:
+                    move(West)
+                    move(North)
+                    visit_sf_9(swish_6)
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(South)
+                else:
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(West)
+            else:
+                swish_10 = 0
+                sblk_10_1 = False
+                sblk_10_2 = False
+                sblk_10_3 = False
+                if sdir_6:
+                    move(West)
+                    visit_sf_9(swish_6)
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(South)
+                else:
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(West)
+                    move(South)
+        else:
+            if sdir_6:
+                move(West)
+                visit_sf_9(swish_6)
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
                 move(South)
             else:
-                swish_8 = 0
-                sblk_8_1 = False
-                sblk_8_2 = False
-                sblk_8_3 = False
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(West)
                 move(South)
-                move(South)
+        if growing_8:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_8
+            if c:
+                wish_8 = 0
+                blocked_8_1 = False
+                blocked_8_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_8 = c
+                growing_8 = 0
+            else:
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_4[get_companion()]():
+                    harvest()
+                    plant(TREE)
         else:
+            c = wish_8
+            e = entity_8
+            if c:
+                wish_8 = 0
+                blocked_8_1 = False
+                blocked_8_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_8 = 2
+                elif e == 2:
+                    harvest()
+                    entity_8 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_4[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_8 = 1
+                entity_8 = 1
+        if swish_4:
+            if swish_4 != entity_7:
+                move(South)
+                visit_sf_7(swish_4)
+                swish_4 = 0
+                sblk_4_1 = False
+                sblk_4_2 = False
+                sblk_4_3 = False
+                if sdir_2:
+                    move(West)
+                    move(North)
+                    visit_sf_4(swish_2)
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(South)
+                else:
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(West)
+            else:
+                swish_4 = 0
+                sblk_4_1 = False
+                sblk_4_2 = False
+                sblk_4_3 = False
+                if sdir_2:
+                    move(West)
+                    visit_sf_4(swish_2)
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(South)
+                else:
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(West)
+                    move(South)
+        else:
+            if sdir_2:
+                move(West)
+                visit_sf_4(swish_2)
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(South)
+            else:
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(West)
+                move(South)
+        if growing_3:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_3
+            if c:
+                wish_3 = 0
+                blocked_3_1 = False
+                blocked_3_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_3 = c
+                growing_3 = 0
+            else:
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_5[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_3
+            e = entity_3
+            if c:
+                wish_3 = 0
+                blocked_3_1 = False
+                blocked_3_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_3 = 2
+                elif e == 2:
+                    harvest()
+                    entity_3 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_5[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_3 = 1
+                entity_3 = 1
+        if swish_5:
+            if swish_5 != entity_7:
+                move(East)
+                visit_sf_7(swish_5)
+                swish_5 = 0
+                sblk_5_1 = False
+                sblk_5_2 = False
+                sblk_5_3 = False
+                if sdir_0:
+                    move(West)
+                    move(South)
+                    move(South)
+                    visit_sf_1(swish_0)
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(North)
+                        visit_sf_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                        move(North)
+                else:
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(West)
+                        move(South)
+                        visit_sf_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(South)
+            else:
+                swish_5 = 0
+                sblk_5_1 = False
+                sblk_5_2 = False
+                sblk_5_3 = False
+                if sdir_0:
+                    move(South)
+                    move(South)
+                    visit_sf_1(swish_0)
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(North)
+                        visit_sf_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                        move(North)
+                else:
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(South)
+                        visit_sf_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                        move(South)
+        else:
+            if sdir_0:
+                move(South)
+                move(South)
+                visit_sf_1(swish_0)
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(North)
+                    visit_sf_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(North)
+            else:
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(South)
+                    visit_sf_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(South)
+        if growing_6:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_6
+            if c:
+                wish_6 = 0
+                blocked_6_1 = False
+                blocked_6_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_6 = c
+                growing_6 = 0
+            else:
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_4[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_6
+            e = entity_6
+            if c:
+                wish_6 = 0
+                blocked_6_1 = False
+                blocked_6_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_6 = 2
+                elif e == 2:
+                    harvest()
+                    entity_6 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_4[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_6 = 1
+                entity_6 = 1
+        if swish_7:
+            if swish_7 != entity_12:
+                move(East)
+                visit_sf_12(swish_7)
+                swish_7 = 0
+                sblk_7_1 = False
+                sblk_7_2 = False
+                sblk_7_3 = False
+                if sdir_3:
+                    move(West)
+                    move(South)
+                    visit_sf_5(swish_3)
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(East)
+                else:
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(South)
+            else:
+                swish_7 = 0
+                sblk_7_1 = False
+                sblk_7_2 = False
+                sblk_7_3 = False
+                if sdir_3:
+                    move(South)
+                    visit_sf_5(swish_3)
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(East)
+                else:
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(East)
+                    move(South)
+        else:
+            if sdir_3:
+                move(South)
+                visit_sf_5(swish_3)
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+            else:
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+                move(South)
+        if growing_11:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_11
+            if c:
+                wish_11 = 0
+                blocked_11_1 = False
+                blocked_11_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_11 = c
+                growing_11 = 0
+            else:
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_6[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_11
+            e = entity_11
+            if c:
+                wish_11 = 0
+                blocked_11_1 = False
+                blocked_11_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_11 = 2
+                elif e == 2:
+                    harvest()
+                    entity_11 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_6[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_11 = 1
+                entity_11 = 1
+        if sdir_11:
+            move(East)
             move(South)
-            move(South)
+            visit_sf_17(swish_11)
+            swish_11 = 0
+            sblk_11_1 = False
+            sblk_11_2 = False
+            sblk_11_3 = False
+            sdir_11 = False
+            if swish_12:
+                if swish_12 != entity_18:
+                    move(North)
+                    visit_sf_18(swish_12)
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                else:
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                    move(North)
+            else:
+                move(East)
+                move(North)
+        else:
+            swish_11 = 0
+            sblk_11_1 = False
+            sblk_11_2 = False
+            sblk_11_3 = False
+            sdir_11 = False
+            if swish_12:
+                if swish_12 != entity_18:
+                    move(East)
+                    visit_sf_18(swish_12)
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                else:
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                    move(East)
+            else:
+                move(East)
+                move(East)
+        if growing_24:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_24
+            if c:
+                wish_24 = 0
+                blocked_24_1 = False
+                blocked_24_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_24 = c
+                growing_24 = 0
+            else:
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_7[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_24
+            e = entity_24
+            if c:
+                wish_24 = 0
+                blocked_24_1 = False
+                blocked_24_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_24 = 2
+                elif e == 2:
+                    harvest()
+                    entity_24 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_7[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_24 = 1
+                entity_24 = 1
+        if sdir_22:
+            move(East)
+            move(North)
+            visit_sf_29(swish_22)
+            swish_22 = 0
+            sblk_22_1 = False
+            sblk_22_2 = False
+            sblk_22_3 = False
+            sdir_22 = False
+            if sdir_19:
+                move(West)
+                visit_sf_25(swish_19)
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        move(South)
+                        visit_sf_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                else:
+                    move(West)
+            else:
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        move(West)
+                        move(South)
+                        visit_sf_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                        move(West)
+                else:
+                    move(West)
+                    move(West)
+        else:
+            swish_22 = 0
+            sblk_22_1 = False
+            sblk_22_2 = False
+            sblk_22_3 = False
+            sdir_22 = False
+            if sdir_19:
+                move(North)
+                visit_sf_25(swish_19)
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        move(South)
+                        visit_sf_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                else:
+                    move(West)
+            else:
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        visit_sf_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                        move(North)
+                else:
+                    move(West)
+                    move(North)
+        if growing_19:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_19
+            if c:
+                wish_19 = 0
+                blocked_19_1 = False
+                blocked_19_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_19 = c
+                growing_19 = 0
+            else:
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_6[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_19
+            e = entity_19
+            if c:
+                wish_19 = 0
+                blocked_19_1 = False
+                blocked_19_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_19 = 2
+                elif e == 2:
+                    harvest()
+                    entity_19 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                if get_water() < 0.8:
+                    if num_items(WATER) >= 4:
+                        use_item(WATER, 1)
+                plant(TREE)
+                while not decode_6[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_19 = 1
+                entity_19 = 1
+        if swish_16:
+            if swish_16 != entity_20:
+                move(North)
+                visit_sf_20(swish_16)
+                swish_16 = 0
+                sblk_16_1 = False
+                sblk_16_2 = False
+                sblk_16_3 = False
+                if swish_8:
+                    if swish_8 != entity_12:
+                        move(West)
+                        move(South)
+                        visit_sf_12(swish_8)
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(North)
+                    else:
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(West)
+                else:
+                    move(West)
+            else:
+                swish_16 = 0
+                sblk_16_1 = False
+                sblk_16_2 = False
+                sblk_16_3 = False
+                if swish_8:
+                    if swish_8 != entity_12:
+                        move(West)
+                        visit_sf_12(swish_8)
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(North)
+                    else:
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(West)
+                        move(North)
+                else:
+                    move(West)
+                    move(North)
+        else:
+            if swish_8:
+                if swish_8 != entity_12:
+                    move(West)
+                    visit_sf_12(swish_8)
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(North)
+                else:
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(West)
+                    move(North)
+            else:
+                move(West)
+                move(North)
         if growing_13:
             if not can_harvest():
                 w = get_water()
@@ -3066,149 +3765,76 @@ def sweep_fast(laps):
                     plant(TREE)
                 growing_13 = 1
                 entity_13 = 1
-        if swish_11:
-            if swish_11 != entity_20:
+        if swish_14:
+            if swish_14 != entity_20:
                 move(East)
-                visit_sf_20(swish_11)
-                swish_11 = 0
-                sblk_11_1 = False
-                sblk_11_2 = False
-                sblk_11_3 = False
-                if swish_5:
-                    if swish_5 != entity_12:
+                visit_sf_20(swish_14)
+                swish_14 = 0
+                sblk_14_1 = False
+                sblk_14_2 = False
+                sblk_14_3 = False
+                if swish_9:
+                    if swish_9 != entity_14:
                         move(West)
-                        move(South)
-                        visit_sf_12(swish_5)
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                        move(North)
+                        visit_sf_14(swish_9)
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
                         move(East)
                     else:
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
-                        move(South)
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
+                        move(North)
                 else:
-                    move(South)
+                    move(North)
             else:
-                swish_11 = 0
-                sblk_11_1 = False
-                sblk_11_2 = False
-                sblk_11_3 = False
-                if swish_5:
-                    if swish_5 != entity_12:
-                        move(South)
-                        visit_sf_12(swish_5)
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                swish_14 = 0
+                sblk_14_1 = False
+                sblk_14_2 = False
+                sblk_14_3 = False
+                if swish_9:
+                    if swish_9 != entity_14:
+                        move(North)
+                        visit_sf_14(swish_9)
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
                         move(East)
                     else:
-                        swish_5 = 0
-                        sblk_5_1 = False
-                        sblk_5_2 = False
-                        sblk_5_3 = False
+                        swish_9 = 0
+                        sblk_9_1 = False
+                        sblk_9_2 = False
+                        sblk_9_3 = False
                         move(East)
-                        move(South)
+                        move(North)
                 else:
                     move(East)
-                    move(South)
+                    move(North)
         else:
-            if swish_5:
-                if swish_5 != entity_12:
-                    move(South)
-                    visit_sf_12(swish_5)
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+            if swish_9:
+                if swish_9 != entity_14:
+                    move(North)
+                    visit_sf_14(swish_9)
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
                 else:
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
-                    move(South)
+                    move(North)
             else:
                 move(East)
-                move(South)
-        if growing_19:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_19
-            if c:
-                wish_19 = 0
-                blocked_19_1 = False
-                blocked_19_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_19 = c
-                growing_19 = 0
-            else:
-                plant(TREE)
-                while not decode_1[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_19
-            e = entity_19
-            if c:
-                wish_19 = 0
-                blocked_19_1 = False
-                blocked_19_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_19 = 2
-                elif e == 2:
-                    harvest()
-                    entity_19 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                plant(TREE)
-                while not decode_1[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_19 = 1
-                entity_19 = 1
-        if swish_12:
-            if swish_12 != entity_20:
                 move(North)
-                visit_sf_20(swish_12)
-                swish_12 = 0
-                sblk_12_1 = False
-                sblk_12_2 = False
-                sblk_12_3 = False
-                move(North)
-            else:
-                swish_12 = 0
-                sblk_12_1 = False
-                sblk_12_2 = False
-                sblk_12_3 = False
-                move(North)
-                move(North)
-        else:
-            move(North)
-            move(North)
         if growing_21:
             if not can_harvest():
                 w = get_water()
@@ -3235,7 +3861,7 @@ def sweep_fast(laps):
                 growing_21 = 0
             else:
                 plant(TREE)
-                while not decode_2[get_companion()]():
+                while not decode_1[get_companion()]():
                     harvest()
                     plant(TREE)
         else:
@@ -3258,279 +3884,80 @@ def sweep_fast(laps):
                 elif hay_low:
                     harvest()
                 plant(TREE)
-                while not decode_2[get_companion()]():
+                while not decode_1[get_companion()]():
                     harvest()
                     plant(TREE)
                 growing_21 = 1
                 entity_21 = 1
-        if swish_16:
-            if swish_16 != entity_27:
+        if swish_20:
+            if swish_20 != entity_27:
                 move(East)
-                visit_sf_27(swish_16)
-                swish_16 = 0
-                sblk_16_1 = False
-                sblk_16_2 = False
-                sblk_16_3 = False
-                if sdir_14:
-                    move(West)
-                    move(North)
-                    move(North)
-                    visit_sf_23(swish_14)
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
-                        move(South)
-                        visit_sf_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                        move(South)
-                else:
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
+                visit_sf_27(swish_20)
+                swish_20 = 0
+                sblk_20_1 = False
+                sblk_20_2 = False
+                sblk_20_3 = False
+                if swish_15:
+                    if swish_15 != entity_20:
                         move(West)
-                        move(North)
-                        visit_sf_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(North)
-            else:
-                swish_16 = 0
-                sblk_16_1 = False
-                sblk_16_2 = False
-                sblk_16_3 = False
-                if sdir_14:
-                    move(North)
-                    move(North)
-                    visit_sf_23(swish_14)
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
                         move(South)
-                        visit_sf_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
+                        visit_sf_20(swish_15)
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
                         move(East)
                     else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
+                        move(South)
+                else:
+                    move(South)
+            else:
+                swish_20 = 0
+                sblk_20_1 = False
+                sblk_20_2 = False
+                sblk_20_3 = False
+                if swish_15:
+                    if swish_15 != entity_20:
+                        move(South)
+                        visit_sf_20(swish_15)
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
+                        move(East)
+                    else:
+                        swish_15 = 0
+                        sblk_15_1 = False
+                        sblk_15_2 = False
+                        sblk_15_3 = False
                         move(East)
                         move(South)
                 else:
-                    swish_14 = 0
-                    sblk_14_1 = False
-                    sblk_14_2 = False
-                    sblk_14_3 = False
-                    sdir_14 = False
-                    if sdir_13:
-                        move(North)
-                        visit_sf_22(swish_13)
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                    else:
-                        swish_13 = 0
-                        sblk_13_1 = False
-                        sblk_13_2 = False
-                        sblk_13_3 = False
-                        sdir_13 = False
-                        move(East)
-                        move(North)
+                    move(East)
+                    move(South)
         else:
-            if sdir_14:
-                move(North)
-                move(North)
-                visit_sf_23(swish_14)
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
+            if swish_15:
+                if swish_15 != entity_20:
                     move(South)
-                    visit_sf_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
+                    visit_sf_20(swish_15)
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                 else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                     move(South)
             else:
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
-                    move(North)
-                    visit_sf_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                    move(North)
-        if growing_28:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_28
-            if c:
-                wish_28 = 0
-                blocked_28_1 = False
-                blocked_28_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_28 = c
-                growing_28 = 0
-            else:
-                plant(TREE)
-                while not decode_3[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_28
-            e = entity_28
-            if c:
-                wish_28 = 0
-                blocked_28_1 = False
-                blocked_28_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_28 = 2
-                elif e == 2:
-                    harvest()
-                    entity_28 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                plant(TREE)
-                while not decode_3[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_28 = 1
-                entity_28 = 1
-        if sdir_19:
-            move(East)
-            move(South)
-            visit_sf_31(swish_19)
-            swish_19 = 0
-            sblk_19_1 = False
-            sblk_19_2 = False
-            sblk_19_3 = False
-            sdir_19 = False
-            if swish_17:
-                if swish_17 != entity_27:
-                    move(West)
-                    visit_sf_27(swish_17)
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(South)
-                else:
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(West)
-                    move(South)
-            else:
-                move(West)
-                move(South)
-        else:
-            swish_19 = 0
-            sblk_19_1 = False
-            sblk_19_2 = False
-            sblk_19_3 = False
-            sdir_19 = False
-            if swish_17:
-                if swish_17 != entity_27:
-                    move(South)
-                    visit_sf_27(swish_17)
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(South)
-                else:
-                    swish_17 = 0
-                    sblk_17_1 = False
-                    sblk_17_2 = False
-                    sblk_17_3 = False
-                    move(South)
-                    move(South)
-            else:
-                move(South)
+                move(East)
                 move(South)
         if growing_26:
             if not can_harvest():
@@ -3586,460 +4013,60 @@ def sweep_fast(laps):
                     plant(TREE)
                 growing_26 = 1
                 entity_26 = 1
-        if sdir_18:
-            move(East)
-            move(South)
-            visit_sf_29(swish_18)
-            swish_18 = 0
-            sblk_18_1 = False
-            sblk_18_2 = False
-            sblk_18_3 = False
-            sdir_18 = False
-            if sdir_15:
-                move(West)
-                visit_sf_25(swish_15)
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
-                move(South)
-            else:
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
-                move(West)
-                move(South)
-        else:
-            swish_18 = 0
-            sblk_18_1 = False
-            sblk_18_2 = False
-            sblk_18_3 = False
-            sdir_18 = False
-            if sdir_15:
-                move(South)
-                visit_sf_25(swish_15)
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
-                move(South)
-            else:
-                swish_15 = 0
-                sblk_15_1 = False
-                sblk_15_2 = False
-                sblk_15_3 = False
-                sdir_15 = False
-                move(South)
-                move(South)
-        if growing_24:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_24
-            if c:
-                wish_24 = 0
-                blocked_24_1 = False
-                blocked_24_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_24 = c
-                growing_24 = 0
-            else:
-                plant(TREE)
-                while not decode_2[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_24
-            e = entity_24
-            if c:
-                wish_24 = 0
-                blocked_24_1 = False
-                blocked_24_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_24 = 2
-                elif e == 2:
-                    harvest()
-                    entity_24 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                plant(TREE)
-                while not decode_2[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_24 = 1
-                entity_24 = 1
-        if sdir_9:
-            move(West)
-            move(South)
-            visit_sf_17(swish_9)
-            swish_9 = 0
-            sblk_9_1 = False
-            sblk_9_2 = False
-            sblk_9_3 = False
-            sdir_9 = False
-            if sdir_10:
-                move(North)
-                visit_sf_18(swish_10)
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-            else:
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-                move(North)
-        else:
-            swish_9 = 0
-            sblk_9_1 = False
-            sblk_9_2 = False
-            sblk_9_3 = False
-            sdir_9 = False
-            if sdir_10:
-                move(West)
-                visit_sf_18(swish_10)
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-            else:
-                swish_10 = 0
-                sblk_10_1 = False
-                sblk_10_2 = False
-                sblk_10_3 = False
-                sdir_10 = False
-                move(West)
-                move(West)
-        if growing_11:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_11
-            if c:
-                wish_11 = 0
-                blocked_11_1 = False
-                blocked_11_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_11 = c
-                growing_11 = 0
-            else:
-                plant(TREE)
-                while not decode_2[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_11
-            e = entity_11
-            if c:
-                wish_11 = 0
-                blocked_11_1 = False
-                blocked_11_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_11 = 2
-                elif e == 2:
-                    harvest()
-                    entity_11 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                plant(TREE)
-                while not decode_2[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_11 = 1
-                entity_11 = 1
-        if swish_6:
-            if swish_6 != entity_12:
-                move(North)
-                visit_sf_12(swish_6)
-                swish_6 = 0
-                sblk_6_1 = False
-                sblk_6_2 = False
-                sblk_6_3 = False
-                if sdir_1:
-                    move(West)
-                    move(South)
-                    visit_sf_5(swish_1)
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(North)
-                else:
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(West)
-            else:
-                swish_6 = 0
-                sblk_6_1 = False
-                sblk_6_2 = False
-                sblk_6_3 = False
-                if sdir_1:
-                    move(West)
-                    visit_sf_5(swish_1)
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(North)
-                else:
-                    swish_1 = 0
-                    sblk_1_1 = False
-                    sblk_1_2 = False
-                    sblk_1_3 = False
-                    sdir_1 = False
-                    move(West)
-                    move(North)
-        else:
-            if sdir_1:
-                move(West)
-                visit_sf_5(swish_1)
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(North)
-            else:
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(West)
-                move(North)
-        if growing_6:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_6
-            if c:
-                wish_6 = 0
-                blocked_6_1 = False
-                blocked_6_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_6 = c
-                growing_6 = 0
-            else:
-                plant(TREE)
-                while not decode_0[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_6
-            e = entity_6
-            if c:
-                wish_6 = 0
-                blocked_6_1 = False
-                blocked_6_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_6 = 2
-                elif e == 2:
-                    harvest()
-                    entity_6 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                plant(TREE)
-                while not decode_0[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_6 = 1
-                entity_6 = 1
-        if sdir_0:
-            move(West)
-            move(South)
-            visit_sf_1(swish_0)
-            swish_0 = 0
-            sblk_0_1 = False
-            sblk_0_2 = False
-            sblk_0_3 = False
-            sdir_0 = False
-            if swish_2:
-                if swish_2 != entity_7:
-                    move(East)
-                    move(North)
-                    move(North)
-                    visit_sf_7(swish_2)
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(West)
-                else:
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(North)
-                    move(North)
-            else:
-                move(North)
-                move(North)
-        else:
-            swish_0 = 0
-            sblk_0_1 = False
-            sblk_0_2 = False
-            sblk_0_3 = False
-            sdir_0 = False
-            if swish_2:
-                if swish_2 != entity_7:
-                    move(North)
-                    visit_sf_7(swish_2)
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(West)
-                else:
-                    swish_2 = 0
-                    sblk_2_1 = False
-                    sblk_2_2 = False
-                    sblk_2_3 = False
-                    move(West)
-                    move(North)
-            else:
-                move(West)
-                move(North)
-        if growing_3:
-            if not can_harvest():
-                w = get_water()
-                if w < 0.82:
-                    if num_items(WEIRD):
-                        if num_items(FERT) >= 2:
-                            if use_item(FERT):
-                                use_item(WEIRD)
-                if not can_harvest():
-                    if w < 0.9:
-                        if num_items(WATER) >= 4:
-                            use_item(WATER, 1)
-                    while not can_harvest():
-                        continue
-            harvest()
-            c = wish_3
-            if c:
-                wish_3 = 0
-                blocked_3_1 = False
-                blocked_3_2 = False
-                if c == 2:
-                    plant(BUSH)
-                entity_3 = c
-                growing_3 = 0
-            else:
-                plant(TREE)
-                while not decode_3[get_companion()]():
-                    harvest()
-                    plant(TREE)
-        else:
-            c = wish_3
-            e = entity_3
-            if c:
-                wish_3 = 0
-                blocked_3_1 = False
-                blocked_3_2 = False
-                if c == 2:
-                    if e != 2:
-                        plant(BUSH)
-                        entity_3 = 2
-                elif e == 2:
-                    harvest()
-                    entity_3 = 1
-            else:
-                if e == 2:
-                    harvest()
-                elif hay_low:
-                    harvest()
-                plant(TREE)
-                while not decode_3[get_companion()]():
-                    harvest()
-                    plant(TREE)
-                growing_3 = 1
-                entity_3 = 1
-        if swish_3:
-            if swish_3 != entity_7:
-                move(East)
-                visit_sf_7(swish_3)
-                swish_3 = 0
-                sblk_3_1 = False
-                sblk_3_2 = False
-                sblk_3_3 = False
-                move(North)
-            else:
-                swish_3 = 0
-                sblk_3_1 = False
-                sblk_3_2 = False
-                sblk_3_3 = False
-                move(East)
-                move(North)
-        else:
+        if sdir_23:
             move(East)
             move(North)
-        if growing_8:
+            visit_sf_31(swish_23)
+            swish_23 = 0
+            sblk_23_1 = False
+            sblk_23_2 = False
+            sblk_23_3 = False
+            sdir_23 = False
+            if swish_21:
+                if swish_21 != entity_27:
+                    move(West)
+                    visit_sf_27(swish_21)
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(North)
+                else:
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(West)
+                    move(North)
+            else:
+                move(West)
+                move(North)
+        else:
+            swish_23 = 0
+            sblk_23_1 = False
+            sblk_23_2 = False
+            sblk_23_3 = False
+            sdir_23 = False
+            if swish_21:
+                if swish_21 != entity_27:
+                    move(North)
+                    visit_sf_27(swish_21)
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(North)
+                else:
+                    swish_21 = 0
+                    sblk_21_1 = False
+                    sblk_21_2 = False
+                    sblk_21_3 = False
+                    move(North)
+                    move(North)
+            else:
+                move(North)
+                move(North)
+        if growing_28:
             if not can_harvest():
                 w = get_water()
                 if w < 0.82:
@@ -4054,110 +4081,94 @@ def sweep_fast(laps):
                     while not can_harvest():
                         continue
             harvest()
-            c = wish_8
+            c = wish_28
             if c:
-                wish_8 = 0
-                blocked_8_1 = False
-                blocked_8_2 = False
+                wish_28 = 0
+                blocked_28_1 = False
+                blocked_28_2 = False
                 if c == 2:
                     plant(BUSH)
-                entity_8 = c
-                growing_8 = 0
+                entity_28 = c
+                growing_28 = 0
             else:
                 plant(TREE)
-                while not decode_0[get_companion()]():
+                while not decode_3[get_companion()]():
                     harvest()
                     plant(TREE)
         else:
-            c = wish_8
-            e = entity_8
+            c = wish_28
+            e = entity_28
             if c:
-                wish_8 = 0
-                blocked_8_1 = False
-                blocked_8_2 = False
+                wish_28 = 0
+                blocked_28_1 = False
+                blocked_28_2 = False
                 if c == 2:
                     if e != 2:
                         plant(BUSH)
-                        entity_8 = 2
+                        entity_28 = 2
                 elif e == 2:
                     harvest()
-                    entity_8 = 1
+                    entity_28 = 1
             else:
                 if e == 2:
                     harvest()
                 elif hay_low:
                     harvest()
                 plant(TREE)
-                while not decode_0[get_companion()]():
+                while not decode_3[get_companion()]():
                     harvest()
                     plant(TREE)
-                growing_8 = 1
-                entity_8 = 1
-        if swish_7:
-            if swish_7 != entity_14:
-                move(East)
-                visit_sf_14(swish_7)
-                swish_7 = 0
-                sblk_7_1 = False
-                sblk_7_2 = False
-                sblk_7_3 = False
-                if sdir_4:
-                    move(West)
-                    move(North)
-                    visit_sf_9(swish_4)
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(East)
-                else:
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(North)
+                growing_28 = 1
+                entity_28 = 1
+        if sdir_18:
+            move(West)
+            move(North)
+            visit_sf_23(swish_18)
+            swish_18 = 0
+            sblk_18_1 = False
+            sblk_18_2 = False
+            sblk_18_3 = False
+            sdir_18 = False
+            if sdir_17:
+                move(South)
+                visit_sf_22(swish_17)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
             else:
-                swish_7 = 0
-                sblk_7_1 = False
-                sblk_7_2 = False
-                sblk_7_3 = False
-                if sdir_4:
-                    move(North)
-                    visit_sf_9(swish_4)
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(East)
-                else:
-                    swish_4 = 0
-                    sblk_4_1 = False
-                    sblk_4_2 = False
-                    sblk_4_3 = False
-                    sdir_4 = False
-                    move(East)
-                    move(North)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
+                move(South)
         else:
-            if sdir_4:
-                move(North)
-                visit_sf_9(swish_4)
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
-                move(East)
+            swish_18 = 0
+            sblk_18_1 = False
+            sblk_18_2 = False
+            sblk_18_3 = False
+            sdir_18 = False
+            if sdir_17:
+                move(West)
+                visit_sf_22(swish_17)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
             else:
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
-                move(East)
-                move(North)
+                swish_17 = 0
+                sblk_17_1 = False
+                sblk_17_2 = False
+                sblk_17_3 = False
+                sdir_17 = False
+                move(West)
+                move(West)
         if growing_15:
             if not can_harvest():
                 w = get_water()
@@ -4184,7 +4195,7 @@ def sweep_fast(laps):
                 growing_15 = 0
             else:
                 plant(TREE)
-                while not decode_4[get_companion()]():
+                while not decode_3[get_companion()]():
                     harvest()
                     plant(TREE)
         else:
@@ -4207,30 +4218,934 @@ def sweep_fast(laps):
                 elif hay_low:
                     harvest()
                 plant(TREE)
-                while not decode_4[get_companion()]():
+                while not decode_3[get_companion()]():
                     harvest()
                     plant(TREE)
                 growing_15 = 1
                 entity_15 = 1
-        if swish_8:
-            if swish_8 != entity_14:
+        if swish_10:
+            if swish_10 != entity_14:
                 move(South)
-                visit_sf_14(swish_8)
-                swish_8 = 0
-                sblk_8_1 = False
-                sblk_8_2 = False
-                sblk_8_3 = False
+                visit_sf_14(swish_10)
+                swish_10 = 0
+                sblk_10_1 = False
+                sblk_10_2 = False
+                sblk_10_3 = False
+                if sdir_6:
+                    move(West)
+                    move(North)
+                    visit_sf_9(swish_6)
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(South)
+                else:
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(West)
+            else:
+                swish_10 = 0
+                sblk_10_1 = False
+                sblk_10_2 = False
+                sblk_10_3 = False
+                if sdir_6:
+                    move(West)
+                    visit_sf_9(swish_6)
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(South)
+                else:
+                    swish_6 = 0
+                    sblk_6_1 = False
+                    sblk_6_2 = False
+                    sblk_6_3 = False
+                    sdir_6 = False
+                    move(West)
+                    move(South)
+        else:
+            if sdir_6:
+                move(West)
+                visit_sf_9(swish_6)
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
                 move(South)
             else:
-                swish_8 = 0
-                sblk_8_1 = False
-                sblk_8_2 = False
-                sblk_8_3 = False
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(West)
                 move(South)
-                move(South)
+        if growing_8:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_8
+            if c:
+                wish_8 = 0
+                blocked_8_1 = False
+                blocked_8_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_8 = c
+                growing_8 = 0
+            else:
+                plant(TREE)
+                while not decode_4[get_companion()]():
+                    harvest()
+                    plant(TREE)
         else:
+            c = wish_8
+            e = entity_8
+            if c:
+                wish_8 = 0
+                blocked_8_1 = False
+                blocked_8_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_8 = 2
+                elif e == 2:
+                    harvest()
+                    entity_8 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                plant(TREE)
+                while not decode_4[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_8 = 1
+                entity_8 = 1
+        if swish_4:
+            if swish_4 != entity_7:
+                move(South)
+                visit_sf_7(swish_4)
+                swish_4 = 0
+                sblk_4_1 = False
+                sblk_4_2 = False
+                sblk_4_3 = False
+                if sdir_2:
+                    move(West)
+                    move(North)
+                    visit_sf_4(swish_2)
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(South)
+                else:
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(West)
+            else:
+                swish_4 = 0
+                sblk_4_1 = False
+                sblk_4_2 = False
+                sblk_4_3 = False
+                if sdir_2:
+                    move(West)
+                    visit_sf_4(swish_2)
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(South)
+                else:
+                    swish_2 = 0
+                    sblk_2_1 = False
+                    sblk_2_2 = False
+                    sblk_2_3 = False
+                    sdir_2 = False
+                    move(West)
+                    move(South)
+        else:
+            if sdir_2:
+                move(West)
+                visit_sf_4(swish_2)
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(South)
+            else:
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(West)
+                move(South)
+        if growing_3:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_3
+            if c:
+                wish_3 = 0
+                blocked_3_1 = False
+                blocked_3_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_3 = c
+                growing_3 = 0
+            else:
+                plant(TREE)
+                while not decode_5[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_3
+            e = entity_3
+            if c:
+                wish_3 = 0
+                blocked_3_1 = False
+                blocked_3_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_3 = 2
+                elif e == 2:
+                    harvest()
+                    entity_3 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                plant(TREE)
+                while not decode_5[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_3 = 1
+                entity_3 = 1
+        if swish_5:
+            if swish_5 != entity_7:
+                move(East)
+                visit_sf_7(swish_5)
+                swish_5 = 0
+                sblk_5_1 = False
+                sblk_5_2 = False
+                sblk_5_3 = False
+                if sdir_0:
+                    move(West)
+                    move(South)
+                    move(South)
+                    visit_sf_1(swish_0)
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(North)
+                        visit_sf_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                        move(North)
+                else:
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(West)
+                        move(South)
+                        visit_sf_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(South)
+            else:
+                swish_5 = 0
+                sblk_5_1 = False
+                sblk_5_2 = False
+                sblk_5_3 = False
+                if sdir_0:
+                    move(South)
+                    move(South)
+                    visit_sf_1(swish_0)
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(North)
+                        visit_sf_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                        move(North)
+                else:
+                    swish_0 = 0
+                    sblk_0_1 = False
+                    sblk_0_2 = False
+                    sblk_0_3 = False
+                    sdir_0 = False
+                    if sdir_1:
+                        move(South)
+                        visit_sf_2(swish_1)
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                    else:
+                        swish_1 = 0
+                        sblk_1_1 = False
+                        sblk_1_2 = False
+                        sblk_1_3 = False
+                        sdir_1 = False
+                        move(East)
+                        move(South)
+        else:
+            if sdir_0:
+                move(South)
+                move(South)
+                visit_sf_1(swish_0)
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(North)
+                    visit_sf_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(North)
+            else:
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(South)
+                    visit_sf_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(South)
+        if growing_6:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_6
+            if c:
+                wish_6 = 0
+                blocked_6_1 = False
+                blocked_6_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_6 = c
+                growing_6 = 0
+            else:
+                plant(TREE)
+                while not decode_4[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_6
+            e = entity_6
+            if c:
+                wish_6 = 0
+                blocked_6_1 = False
+                blocked_6_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_6 = 2
+                elif e == 2:
+                    harvest()
+                    entity_6 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                plant(TREE)
+                while not decode_4[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_6 = 1
+                entity_6 = 1
+        if swish_7:
+            if swish_7 != entity_12:
+                move(East)
+                visit_sf_12(swish_7)
+                swish_7 = 0
+                sblk_7_1 = False
+                sblk_7_2 = False
+                sblk_7_3 = False
+                if sdir_3:
+                    move(West)
+                    move(South)
+                    visit_sf_5(swish_3)
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(East)
+                else:
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(South)
+            else:
+                swish_7 = 0
+                sblk_7_1 = False
+                sblk_7_2 = False
+                sblk_7_3 = False
+                if sdir_3:
+                    move(South)
+                    visit_sf_5(swish_3)
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(East)
+                else:
+                    swish_3 = 0
+                    sblk_3_1 = False
+                    sblk_3_2 = False
+                    sblk_3_3 = False
+                    sdir_3 = False
+                    move(East)
+                    move(South)
+        else:
+            if sdir_3:
+                move(South)
+                visit_sf_5(swish_3)
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+            else:
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+                move(South)
+        if growing_11:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_11
+            if c:
+                wish_11 = 0
+                blocked_11_1 = False
+                blocked_11_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_11 = c
+                growing_11 = 0
+            else:
+                plant(TREE)
+                while not decode_6[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_11
+            e = entity_11
+            if c:
+                wish_11 = 0
+                blocked_11_1 = False
+                blocked_11_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_11 = 2
+                elif e == 2:
+                    harvest()
+                    entity_11 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                plant(TREE)
+                while not decode_6[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_11 = 1
+                entity_11 = 1
+        if sdir_11:
+            move(East)
             move(South)
-            move(South)
+            visit_sf_17(swish_11)
+            swish_11 = 0
+            sblk_11_1 = False
+            sblk_11_2 = False
+            sblk_11_3 = False
+            sdir_11 = False
+            if swish_12:
+                if swish_12 != entity_18:
+                    move(North)
+                    visit_sf_18(swish_12)
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                else:
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                    move(North)
+            else:
+                move(East)
+                move(North)
+        else:
+            swish_11 = 0
+            sblk_11_1 = False
+            sblk_11_2 = False
+            sblk_11_3 = False
+            sdir_11 = False
+            if swish_12:
+                if swish_12 != entity_18:
+                    move(East)
+                    visit_sf_18(swish_12)
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                else:
+                    swish_12 = 0
+                    sblk_12_1 = False
+                    sblk_12_2 = False
+                    sblk_12_3 = False
+                    move(East)
+                    move(East)
+            else:
+                move(East)
+                move(East)
+        if growing_24:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_24
+            if c:
+                wish_24 = 0
+                blocked_24_1 = False
+                blocked_24_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_24 = c
+                growing_24 = 0
+            else:
+                plant(TREE)
+                while not decode_7[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_24
+            e = entity_24
+            if c:
+                wish_24 = 0
+                blocked_24_1 = False
+                blocked_24_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_24 = 2
+                elif e == 2:
+                    harvest()
+                    entity_24 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                plant(TREE)
+                while not decode_7[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_24 = 1
+                entity_24 = 1
+        if sdir_22:
+            move(East)
+            move(North)
+            visit_sf_29(swish_22)
+            swish_22 = 0
+            sblk_22_1 = False
+            sblk_22_2 = False
+            sblk_22_3 = False
+            sdir_22 = False
+            if sdir_19:
+                move(West)
+                visit_sf_25(swish_19)
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        move(South)
+                        visit_sf_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                else:
+                    move(West)
+            else:
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        move(West)
+                        move(South)
+                        visit_sf_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                        move(West)
+                else:
+                    move(West)
+                    move(West)
+        else:
+            swish_22 = 0
+            sblk_22_1 = False
+            sblk_22_2 = False
+            sblk_22_3 = False
+            sdir_22 = False
+            if sdir_19:
+                move(North)
+                visit_sf_25(swish_19)
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        move(South)
+                        visit_sf_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                else:
+                    move(West)
+            else:
+                swish_19 = 0
+                sblk_19_1 = False
+                sblk_19_2 = False
+                sblk_19_3 = False
+                sdir_19 = False
+                if swish_13:
+                    if swish_13 != entity_18:
+                        move(West)
+                        visit_sf_18(swish_13)
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(North)
+                    else:
+                        swish_13 = 0
+                        sblk_13_1 = False
+                        sblk_13_2 = False
+                        sblk_13_3 = False
+                        move(West)
+                        move(North)
+                else:
+                    move(West)
+                    move(North)
+        if growing_19:
+            if not can_harvest():
+                w = get_water()
+                if w < 0.82:
+                    if num_items(WEIRD):
+                        if num_items(FERT) >= 2:
+                            if use_item(FERT):
+                                use_item(WEIRD)
+                if not can_harvest():
+                    if w < 0.9:
+                        if num_items(WATER) >= 4:
+                            use_item(WATER, 1)
+                    while not can_harvest():
+                        continue
+            harvest()
+            c = wish_19
+            if c:
+                wish_19 = 0
+                blocked_19_1 = False
+                blocked_19_2 = False
+                if c == 2:
+                    plant(BUSH)
+                entity_19 = c
+                growing_19 = 0
+            else:
+                plant(TREE)
+                while not decode_6[get_companion()]():
+                    harvest()
+                    plant(TREE)
+        else:
+            c = wish_19
+            e = entity_19
+            if c:
+                wish_19 = 0
+                blocked_19_1 = False
+                blocked_19_2 = False
+                if c == 2:
+                    if e != 2:
+                        plant(BUSH)
+                        entity_19 = 2
+                elif e == 2:
+                    harvest()
+                    entity_19 = 1
+            else:
+                if e == 2:
+                    harvest()
+                elif hay_low:
+                    harvest()
+                plant(TREE)
+                while not decode_6[get_companion()]():
+                    harvest()
+                    plant(TREE)
+                growing_19 = 1
+                entity_19 = 1
+        if swish_16:
+            if swish_16 != entity_20:
+                move(North)
+                visit_sf_20(swish_16)
+                swish_16 = 0
+                sblk_16_1 = False
+                sblk_16_2 = False
+                sblk_16_3 = False
+                if swish_8:
+                    if swish_8 != entity_12:
+                        move(West)
+                        move(South)
+                        visit_sf_12(swish_8)
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(North)
+                    else:
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(West)
+                else:
+                    move(West)
+            else:
+                swish_16 = 0
+                sblk_16_1 = False
+                sblk_16_2 = False
+                sblk_16_3 = False
+                if swish_8:
+                    if swish_8 != entity_12:
+                        move(West)
+                        visit_sf_12(swish_8)
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(North)
+                    else:
+                        swish_8 = 0
+                        sblk_8_1 = False
+                        sblk_8_2 = False
+                        sblk_8_3 = False
+                        move(West)
+                        move(North)
+                else:
+                    move(West)
+                    move(North)
+        else:
+            if swish_8:
+                if swish_8 != entity_12:
+                    move(West)
+                    visit_sf_12(swish_8)
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(North)
+                else:
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(West)
+                    move(North)
+            else:
+                move(West)
+                move(North)
     hay_low = True
 
 
@@ -4249,15 +5164,16 @@ def sweep_end():
     global sblk_2_1
     global sblk_2_2
     global sblk_2_3
+    global sdir_2
     global swish_3
     global sblk_3_1
     global sblk_3_2
     global sblk_3_3
+    global sdir_3
     global swish_4
     global sblk_4_1
     global sblk_4_2
     global sblk_4_3
-    global sdir_4
     global swish_5
     global sblk_5_1
     global sblk_5_2
@@ -4266,6 +5182,7 @@ def sweep_end():
     global sblk_6_1
     global sblk_6_2
     global sblk_6_3
+    global sdir_6
     global swish_7
     global sblk_7_1
     global sblk_7_2
@@ -4278,16 +5195,15 @@ def sweep_end():
     global sblk_9_1
     global sblk_9_2
     global sblk_9_3
-    global sdir_9
     global swish_10
     global sblk_10_1
     global sblk_10_2
     global sblk_10_3
-    global sdir_10
     global swish_11
     global sblk_11_1
     global sblk_11_2
     global sblk_11_3
+    global sdir_11
     global swish_12
     global sblk_12_1
     global sblk_12_2
@@ -4296,17 +5212,14 @@ def sweep_end():
     global sblk_13_1
     global sblk_13_2
     global sblk_13_3
-    global sdir_13
     global swish_14
     global sblk_14_1
     global sblk_14_2
     global sblk_14_3
-    global sdir_14
     global swish_15
     global sblk_15_1
     global sblk_15_2
     global sblk_15_3
-    global sdir_15
     global swish_16
     global sblk_16_1
     global sblk_16_2
@@ -4315,6 +5228,7 @@ def sweep_end():
     global sblk_17_1
     global sblk_17_2
     global sblk_17_3
+    global sdir_17
     global swish_18
     global sblk_18_1
     global sblk_18_2
@@ -4325,653 +5239,887 @@ def sweep_end():
     global sblk_19_2
     global sblk_19_3
     global sdir_19
+    global swish_20
+    global sblk_20_1
+    global sblk_20_2
+    global sblk_20_3
+    global swish_21
+    global sblk_21_1
+    global sblk_21_2
+    global sblk_21_3
+    global swish_22
+    global sblk_22_1
+    global sblk_22_2
+    global sblk_22_3
+    global sdir_22
+    global swish_23
+    global sblk_23_1
+    global sblk_23_2
+    global sblk_23_3
+    global sdir_23
     if ve_13():
         return True
-    if swish_11:
-        if swish_11 != entity_20:
+    if swish_14:
+        if swish_14 != entity_20:
             move(East)
-            visit_sf_20(swish_11)
-            swish_11 = 0
-            sblk_11_1 = False
-            sblk_11_2 = False
-            sblk_11_3 = False
-            if swish_5:
-                if swish_5 != entity_12:
+            visit_sf_20(swish_14)
+            swish_14 = 0
+            sblk_14_1 = False
+            sblk_14_2 = False
+            sblk_14_3 = False
+            if swish_9:
+                if swish_9 != entity_14:
                     move(West)
-                    move(South)
-                    visit_sf_12(swish_5)
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+                    move(North)
+                    visit_sf_14(swish_9)
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
                 else:
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
-                    move(South)
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
+                    move(North)
             else:
-                move(South)
+                move(North)
         else:
-            swish_11 = 0
-            sblk_11_1 = False
-            sblk_11_2 = False
-            sblk_11_3 = False
-            if swish_5:
-                if swish_5 != entity_12:
-                    move(South)
-                    visit_sf_12(swish_5)
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+            swish_14 = 0
+            sblk_14_1 = False
+            sblk_14_2 = False
+            sblk_14_3 = False
+            if swish_9:
+                if swish_9 != entity_14:
+                    move(North)
+                    visit_sf_14(swish_9)
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
                 else:
-                    swish_5 = 0
-                    sblk_5_1 = False
-                    sblk_5_2 = False
-                    sblk_5_3 = False
+                    swish_9 = 0
+                    sblk_9_1 = False
+                    sblk_9_2 = False
+                    sblk_9_3 = False
                     move(East)
-                    move(South)
+                    move(North)
             else:
                 move(East)
-                move(South)
+                move(North)
     else:
-        if swish_5:
-            if swish_5 != entity_12:
-                move(South)
-                visit_sf_12(swish_5)
-                swish_5 = 0
-                sblk_5_1 = False
-                sblk_5_2 = False
-                sblk_5_3 = False
+        if swish_9:
+            if swish_9 != entity_14:
+                move(North)
+                visit_sf_14(swish_9)
+                swish_9 = 0
+                sblk_9_1 = False
+                sblk_9_2 = False
+                sblk_9_3 = False
                 move(East)
             else:
-                swish_5 = 0
-                sblk_5_1 = False
-                sblk_5_2 = False
-                sblk_5_3 = False
+                swish_9 = 0
+                sblk_9_1 = False
+                sblk_9_2 = False
+                sblk_9_3 = False
                 move(East)
-                move(South)
+                move(North)
         else:
             move(East)
-            move(South)
-    if ve_19():
-        return True
-    if swish_12:
-        if swish_12 != entity_20:
             move(North)
-            visit_sf_20(swish_12)
-            swish_12 = 0
-            sblk_12_1 = False
-            sblk_12_2 = False
-            sblk_12_3 = False
-            move(North)
-        else:
-            swish_12 = 0
-            sblk_12_1 = False
-            sblk_12_2 = False
-            sblk_12_3 = False
-            move(North)
-            move(North)
-    else:
-        move(North)
-        move(North)
     if ve_21():
         return True
-    if swish_16:
-        if swish_16 != entity_27:
+    if swish_20:
+        if swish_20 != entity_27:
             move(East)
-            visit_sf_27(swish_16)
-            swish_16 = 0
-            sblk_16_1 = False
-            sblk_16_2 = False
-            sblk_16_3 = False
-            if sdir_14:
-                move(West)
-                move(North)
-                move(North)
-                visit_sf_23(swish_14)
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
-                    move(South)
-                    visit_sf_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                    move(South)
-            else:
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
+            visit_sf_27(swish_20)
+            swish_20 = 0
+            sblk_20_1 = False
+            sblk_20_2 = False
+            sblk_20_3 = False
+            if swish_15:
+                if swish_15 != entity_20:
                     move(West)
-                    move(North)
-                    visit_sf_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(North)
-        else:
-            swish_16 = 0
-            sblk_16_1 = False
-            sblk_16_2 = False
-            sblk_16_3 = False
-            if sdir_14:
-                move(North)
-                move(North)
-                visit_sf_23(swish_14)
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
                     move(South)
-                    visit_sf_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
+                    visit_sf_20(swish_15)
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                 else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
+                    move(South)
+            else:
+                move(South)
+        else:
+            swish_20 = 0
+            sblk_20_1 = False
+            sblk_20_2 = False
+            sblk_20_3 = False
+            if swish_15:
+                if swish_15 != entity_20:
+                    move(South)
+                    visit_sf_20(swish_15)
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
+                    move(East)
+                else:
+                    swish_15 = 0
+                    sblk_15_1 = False
+                    sblk_15_2 = False
+                    sblk_15_3 = False
                     move(East)
                     move(South)
             else:
-                swish_14 = 0
-                sblk_14_1 = False
-                sblk_14_2 = False
-                sblk_14_3 = False
-                sdir_14 = False
-                if sdir_13:
-                    move(North)
-                    visit_sf_22(swish_13)
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                else:
-                    swish_13 = 0
-                    sblk_13_1 = False
-                    sblk_13_2 = False
-                    sblk_13_3 = False
-                    sdir_13 = False
-                    move(East)
-                    move(North)
+                move(East)
+                move(South)
     else:
-        if sdir_14:
-            move(North)
-            move(North)
-            visit_sf_23(swish_14)
-            swish_14 = 0
-            sblk_14_1 = False
-            sblk_14_2 = False
-            sblk_14_3 = False
-            sdir_14 = False
-            if sdir_13:
+        if swish_15:
+            if swish_15 != entity_20:
                 move(South)
-                visit_sf_22(swish_13)
-                swish_13 = 0
-                sblk_13_1 = False
-                sblk_13_2 = False
-                sblk_13_3 = False
-                sdir_13 = False
+                visit_sf_20(swish_15)
+                swish_15 = 0
+                sblk_15_1 = False
+                sblk_15_2 = False
+                sblk_15_3 = False
                 move(East)
             else:
-                swish_13 = 0
-                sblk_13_1 = False
-                sblk_13_2 = False
-                sblk_13_3 = False
-                sdir_13 = False
+                swish_15 = 0
+                sblk_15_1 = False
+                sblk_15_2 = False
+                sblk_15_3 = False
                 move(East)
                 move(South)
         else:
-            swish_14 = 0
-            sblk_14_1 = False
-            sblk_14_2 = False
-            sblk_14_3 = False
-            sdir_14 = False
-            if sdir_13:
-                move(North)
-                visit_sf_22(swish_13)
-                swish_13 = 0
-                sblk_13_1 = False
-                sblk_13_2 = False
-                sblk_13_3 = False
-                sdir_13 = False
-                move(East)
-            else:
-                swish_13 = 0
-                sblk_13_1 = False
-                sblk_13_2 = False
-                sblk_13_3 = False
-                sdir_13 = False
-                move(East)
-                move(North)
-    if ve_28():
-        return True
-    if sdir_19:
-        move(East)
-        move(South)
-        visit_sf_31(swish_19)
-        swish_19 = 0
-        sblk_19_1 = False
-        sblk_19_2 = False
-        sblk_19_3 = False
-        sdir_19 = False
-        if swish_17:
-            if swish_17 != entity_27:
-                move(West)
-                visit_sf_27(swish_17)
-                swish_17 = 0
-                sblk_17_1 = False
-                sblk_17_2 = False
-                sblk_17_3 = False
-                move(South)
-            else:
-                swish_17 = 0
-                sblk_17_1 = False
-                sblk_17_2 = False
-                sblk_17_3 = False
-                move(West)
-                move(South)
-        else:
-            move(West)
-            move(South)
-    else:
-        swish_19 = 0
-        sblk_19_1 = False
-        sblk_19_2 = False
-        sblk_19_3 = False
-        sdir_19 = False
-        if swish_17:
-            if swish_17 != entity_27:
-                move(South)
-                visit_sf_27(swish_17)
-                swish_17 = 0
-                sblk_17_1 = False
-                sblk_17_2 = False
-                sblk_17_3 = False
-                move(South)
-            else:
-                swish_17 = 0
-                sblk_17_1 = False
-                sblk_17_2 = False
-                sblk_17_3 = False
-                move(South)
-                move(South)
-        else:
-            move(South)
+            move(East)
             move(South)
     if ve_26():
         return True
-    if sdir_18:
-        move(East)
-        move(South)
-        visit_sf_29(swish_18)
-        swish_18 = 0
-        sblk_18_1 = False
-        sblk_18_2 = False
-        sblk_18_3 = False
-        sdir_18 = False
-        if sdir_15:
-            move(West)
-            visit_sf_25(swish_15)
-            swish_15 = 0
-            sblk_15_1 = False
-            sblk_15_2 = False
-            sblk_15_3 = False
-            sdir_15 = False
-            move(South)
-        else:
-            swish_15 = 0
-            sblk_15_1 = False
-            sblk_15_2 = False
-            sblk_15_3 = False
-            sdir_15 = False
-            move(West)
-            move(South)
-    else:
-        swish_18 = 0
-        sblk_18_1 = False
-        sblk_18_2 = False
-        sblk_18_3 = False
-        sdir_18 = False
-        if sdir_15:
-            move(South)
-            visit_sf_25(swish_15)
-            swish_15 = 0
-            sblk_15_1 = False
-            sblk_15_2 = False
-            sblk_15_3 = False
-            sdir_15 = False
-            move(South)
-        else:
-            swish_15 = 0
-            sblk_15_1 = False
-            sblk_15_2 = False
-            sblk_15_3 = False
-            sdir_15 = False
-            move(South)
-            move(South)
-    if ve_24():
-        return True
-    if sdir_9:
-        move(West)
-        move(South)
-        visit_sf_17(swish_9)
-        swish_9 = 0
-        sblk_9_1 = False
-        sblk_9_2 = False
-        sblk_9_3 = False
-        sdir_9 = False
-        if sdir_10:
-            move(North)
-            visit_sf_18(swish_10)
-            swish_10 = 0
-            sblk_10_1 = False
-            sblk_10_2 = False
-            sblk_10_3 = False
-            sdir_10 = False
-            move(West)
-        else:
-            swish_10 = 0
-            sblk_10_1 = False
-            sblk_10_2 = False
-            sblk_10_3 = False
-            sdir_10 = False
-            move(West)
-            move(North)
-    else:
-        swish_9 = 0
-        sblk_9_1 = False
-        sblk_9_2 = False
-        sblk_9_3 = False
-        sdir_9 = False
-        if sdir_10:
-            move(West)
-            visit_sf_18(swish_10)
-            swish_10 = 0
-            sblk_10_1 = False
-            sblk_10_2 = False
-            sblk_10_3 = False
-            sdir_10 = False
-            move(West)
-        else:
-            swish_10 = 0
-            sblk_10_1 = False
-            sblk_10_2 = False
-            sblk_10_3 = False
-            sdir_10 = False
-            move(West)
-            move(West)
-    if ve_11():
-        return True
-    if swish_6:
-        if swish_6 != entity_12:
-            move(North)
-            visit_sf_12(swish_6)
-            swish_6 = 0
-            sblk_6_1 = False
-            sblk_6_2 = False
-            sblk_6_3 = False
-            if sdir_1:
-                move(West)
-                move(South)
-                visit_sf_5(swish_1)
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(North)
-            else:
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(West)
-        else:
-            swish_6 = 0
-            sblk_6_1 = False
-            sblk_6_2 = False
-            sblk_6_3 = False
-            if sdir_1:
-                move(West)
-                visit_sf_5(swish_1)
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(North)
-            else:
-                swish_1 = 0
-                sblk_1_1 = False
-                sblk_1_2 = False
-                sblk_1_3 = False
-                sdir_1 = False
-                move(West)
-                move(North)
-    else:
-        if sdir_1:
-            move(West)
-            visit_sf_5(swish_1)
-            swish_1 = 0
-            sblk_1_1 = False
-            sblk_1_2 = False
-            sblk_1_3 = False
-            sdir_1 = False
-            move(North)
-        else:
-            swish_1 = 0
-            sblk_1_1 = False
-            sblk_1_2 = False
-            sblk_1_3 = False
-            sdir_1 = False
-            move(West)
-            move(North)
-    if ve_6():
-        return True
-    if sdir_0:
-        move(West)
-        move(South)
-        visit_sf_1(swish_0)
-        swish_0 = 0
-        sblk_0_1 = False
-        sblk_0_2 = False
-        sblk_0_3 = False
-        sdir_0 = False
-        if swish_2:
-            if swish_2 != entity_7:
-                move(East)
-                move(North)
-                move(North)
-                visit_sf_7(swish_2)
-                swish_2 = 0
-                sblk_2_1 = False
-                sblk_2_2 = False
-                sblk_2_3 = False
-                move(West)
-            else:
-                swish_2 = 0
-                sblk_2_1 = False
-                sblk_2_2 = False
-                sblk_2_3 = False
-                move(North)
-                move(North)
-        else:
-            move(North)
-            move(North)
-    else:
-        swish_0 = 0
-        sblk_0_1 = False
-        sblk_0_2 = False
-        sblk_0_3 = False
-        sdir_0 = False
-        if swish_2:
-            if swish_2 != entity_7:
-                move(North)
-                visit_sf_7(swish_2)
-                swish_2 = 0
-                sblk_2_1 = False
-                sblk_2_2 = False
-                sblk_2_3 = False
-                move(West)
-            else:
-                swish_2 = 0
-                sblk_2_1 = False
-                sblk_2_2 = False
-                sblk_2_3 = False
-                move(West)
-                move(North)
-        else:
-            move(West)
-            move(North)
-    if ve_3():
-        return True
-    if swish_3:
-        if swish_3 != entity_7:
-            move(East)
-            visit_sf_7(swish_3)
-            swish_3 = 0
-            sblk_3_1 = False
-            sblk_3_2 = False
-            sblk_3_3 = False
-            move(North)
-        else:
-            swish_3 = 0
-            sblk_3_1 = False
-            sblk_3_2 = False
-            sblk_3_3 = False
-            move(East)
-            move(North)
-    else:
+    if sdir_23:
         move(East)
         move(North)
-    if ve_8():
-        return True
-    if swish_7:
-        if swish_7 != entity_14:
-            move(East)
-            visit_sf_14(swish_7)
-            swish_7 = 0
-            sblk_7_1 = False
-            sblk_7_2 = False
-            sblk_7_3 = False
-            if sdir_4:
+        visit_sf_31(swish_23)
+        swish_23 = 0
+        sblk_23_1 = False
+        sblk_23_2 = False
+        sblk_23_3 = False
+        sdir_23 = False
+        if swish_21:
+            if swish_21 != entity_27:
+                move(West)
+                visit_sf_27(swish_21)
+                swish_21 = 0
+                sblk_21_1 = False
+                sblk_21_2 = False
+                sblk_21_3 = False
+                move(North)
+            else:
+                swish_21 = 0
+                sblk_21_1 = False
+                sblk_21_2 = False
+                sblk_21_3 = False
                 move(West)
                 move(North)
-                visit_sf_9(swish_4)
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
+        else:
+            move(West)
+            move(North)
+    else:
+        swish_23 = 0
+        sblk_23_1 = False
+        sblk_23_2 = False
+        sblk_23_3 = False
+        sdir_23 = False
+        if swish_21:
+            if swish_21 != entity_27:
+                move(North)
+                visit_sf_27(swish_21)
+                swish_21 = 0
+                sblk_21_1 = False
+                sblk_21_2 = False
+                sblk_21_3 = False
+                move(North)
+            else:
+                swish_21 = 0
+                sblk_21_1 = False
+                sblk_21_2 = False
+                sblk_21_3 = False
+                move(North)
+                move(North)
+        else:
+            move(North)
+            move(North)
+    if ve_28():
+        return True
+    if sdir_18:
+        move(West)
+        move(North)
+        visit_sf_23(swish_18)
+        swish_18 = 0
+        sblk_18_1 = False
+        sblk_18_2 = False
+        sblk_18_3 = False
+        sdir_18 = False
+        if sdir_17:
+            move(South)
+            visit_sf_22(swish_17)
+            swish_17 = 0
+            sblk_17_1 = False
+            sblk_17_2 = False
+            sblk_17_3 = False
+            sdir_17 = False
+            move(West)
+        else:
+            swish_17 = 0
+            sblk_17_1 = False
+            sblk_17_2 = False
+            sblk_17_3 = False
+            sdir_17 = False
+            move(West)
+            move(South)
+    else:
+        swish_18 = 0
+        sblk_18_1 = False
+        sblk_18_2 = False
+        sblk_18_3 = False
+        sdir_18 = False
+        if sdir_17:
+            move(West)
+            visit_sf_22(swish_17)
+            swish_17 = 0
+            sblk_17_1 = False
+            sblk_17_2 = False
+            sblk_17_3 = False
+            sdir_17 = False
+            move(West)
+        else:
+            swish_17 = 0
+            sblk_17_1 = False
+            sblk_17_2 = False
+            sblk_17_3 = False
+            sdir_17 = False
+            move(West)
+            move(West)
+    if ve_15():
+        return True
+    if swish_10:
+        if swish_10 != entity_14:
+            move(South)
+            visit_sf_14(swish_10)
+            swish_10 = 0
+            sblk_10_1 = False
+            sblk_10_2 = False
+            sblk_10_3 = False
+            if sdir_6:
+                move(West)
+                move(North)
+                visit_sf_9(swish_6)
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(South)
+            else:
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(West)
+        else:
+            swish_10 = 0
+            sblk_10_1 = False
+            sblk_10_2 = False
+            sblk_10_3 = False
+            if sdir_6:
+                move(West)
+                visit_sf_9(swish_6)
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(South)
+            else:
+                swish_6 = 0
+                sblk_6_1 = False
+                sblk_6_2 = False
+                sblk_6_3 = False
+                sdir_6 = False
+                move(West)
+                move(South)
+    else:
+        if sdir_6:
+            move(West)
+            visit_sf_9(swish_6)
+            swish_6 = 0
+            sblk_6_1 = False
+            sblk_6_2 = False
+            sblk_6_3 = False
+            sdir_6 = False
+            move(South)
+        else:
+            swish_6 = 0
+            sblk_6_1 = False
+            sblk_6_2 = False
+            sblk_6_3 = False
+            sdir_6 = False
+            move(West)
+            move(South)
+    if ve_8():
+        return True
+    if swish_4:
+        if swish_4 != entity_7:
+            move(South)
+            visit_sf_7(swish_4)
+            swish_4 = 0
+            sblk_4_1 = False
+            sblk_4_2 = False
+            sblk_4_3 = False
+            if sdir_2:
+                move(West)
+                move(North)
+                visit_sf_4(swish_2)
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(South)
+            else:
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(West)
+        else:
+            swish_4 = 0
+            sblk_4_1 = False
+            sblk_4_2 = False
+            sblk_4_3 = False
+            if sdir_2:
+                move(West)
+                visit_sf_4(swish_2)
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(South)
+            else:
+                swish_2 = 0
+                sblk_2_1 = False
+                sblk_2_2 = False
+                sblk_2_3 = False
+                sdir_2 = False
+                move(West)
+                move(South)
+    else:
+        if sdir_2:
+            move(West)
+            visit_sf_4(swish_2)
+            swish_2 = 0
+            sblk_2_1 = False
+            sblk_2_2 = False
+            sblk_2_3 = False
+            sdir_2 = False
+            move(South)
+        else:
+            swish_2 = 0
+            sblk_2_1 = False
+            sblk_2_2 = False
+            sblk_2_3 = False
+            sdir_2 = False
+            move(West)
+            move(South)
+    if ve_3():
+        return True
+    if swish_5:
+        if swish_5 != entity_7:
+            move(East)
+            visit_sf_7(swish_5)
+            swish_5 = 0
+            sblk_5_1 = False
+            sblk_5_2 = False
+            sblk_5_3 = False
+            if sdir_0:
+                move(West)
+                move(South)
+                move(South)
+                visit_sf_1(swish_0)
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(North)
+                    visit_sf_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(North)
+            else:
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(West)
+                    move(South)
+                    visit_sf_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(South)
+        else:
+            swish_5 = 0
+            sblk_5_1 = False
+            sblk_5_2 = False
+            sblk_5_3 = False
+            if sdir_0:
+                move(South)
+                move(South)
+                visit_sf_1(swish_0)
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(North)
+                    visit_sf_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(North)
+            else:
+                swish_0 = 0
+                sblk_0_1 = False
+                sblk_0_2 = False
+                sblk_0_3 = False
+                sdir_0 = False
+                if sdir_1:
+                    move(South)
+                    visit_sf_2(swish_1)
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                else:
+                    swish_1 = 0
+                    sblk_1_1 = False
+                    sblk_1_2 = False
+                    sblk_1_3 = False
+                    sdir_1 = False
+                    move(East)
+                    move(South)
+    else:
+        if sdir_0:
+            move(South)
+            move(South)
+            visit_sf_1(swish_0)
+            swish_0 = 0
+            sblk_0_1 = False
+            sblk_0_2 = False
+            sblk_0_3 = False
+            sdir_0 = False
+            if sdir_1:
+                move(North)
+                visit_sf_2(swish_1)
+                swish_1 = 0
+                sblk_1_1 = False
+                sblk_1_2 = False
+                sblk_1_3 = False
+                sdir_1 = False
                 move(East)
             else:
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
+                swish_1 = 0
+                sblk_1_1 = False
+                sblk_1_2 = False
+                sblk_1_3 = False
+                sdir_1 = False
+                move(East)
                 move(North)
+        else:
+            swish_0 = 0
+            sblk_0_1 = False
+            sblk_0_2 = False
+            sblk_0_3 = False
+            sdir_0 = False
+            if sdir_1:
+                move(South)
+                visit_sf_2(swish_1)
+                swish_1 = 0
+                sblk_1_1 = False
+                sblk_1_2 = False
+                sblk_1_3 = False
+                sdir_1 = False
+                move(East)
+            else:
+                swish_1 = 0
+                sblk_1_1 = False
+                sblk_1_2 = False
+                sblk_1_3 = False
+                sdir_1 = False
+                move(East)
+                move(South)
+    if ve_6():
+        return True
+    if swish_7:
+        if swish_7 != entity_12:
+            move(East)
+            visit_sf_12(swish_7)
+            swish_7 = 0
+            sblk_7_1 = False
+            sblk_7_2 = False
+            sblk_7_3 = False
+            if sdir_3:
+                move(West)
+                move(South)
+                visit_sf_5(swish_3)
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+            else:
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(South)
         else:
             swish_7 = 0
             sblk_7_1 = False
             sblk_7_2 = False
             sblk_7_3 = False
-            if sdir_4:
-                move(North)
-                visit_sf_9(swish_4)
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
+            if sdir_3:
+                move(South)
+                visit_sf_5(swish_3)
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
                 move(East)
             else:
-                swish_4 = 0
-                sblk_4_1 = False
-                sblk_4_2 = False
-                sblk_4_3 = False
-                sdir_4 = False
+                swish_3 = 0
+                sblk_3_1 = False
+                sblk_3_2 = False
+                sblk_3_3 = False
+                sdir_3 = False
+                move(East)
+                move(South)
+    else:
+        if sdir_3:
+            move(South)
+            visit_sf_5(swish_3)
+            swish_3 = 0
+            sblk_3_1 = False
+            sblk_3_2 = False
+            sblk_3_3 = False
+            sdir_3 = False
+            move(East)
+        else:
+            swish_3 = 0
+            sblk_3_1 = False
+            sblk_3_2 = False
+            sblk_3_3 = False
+            sdir_3 = False
+            move(East)
+            move(South)
+    if ve_11():
+        return True
+    if sdir_11:
+        move(East)
+        move(South)
+        visit_sf_17(swish_11)
+        swish_11 = 0
+        sblk_11_1 = False
+        sblk_11_2 = False
+        sblk_11_3 = False
+        sdir_11 = False
+        if swish_12:
+            if swish_12 != entity_18:
+                move(North)
+                visit_sf_18(swish_12)
+                swish_12 = 0
+                sblk_12_1 = False
+                sblk_12_2 = False
+                sblk_12_3 = False
+                move(East)
+            else:
+                swish_12 = 0
+                sblk_12_1 = False
+                sblk_12_2 = False
+                sblk_12_3 = False
                 move(East)
                 move(North)
-    else:
-        if sdir_4:
-            move(North)
-            visit_sf_9(swish_4)
-            swish_4 = 0
-            sblk_4_1 = False
-            sblk_4_2 = False
-            sblk_4_3 = False
-            sdir_4 = False
-            move(East)
         else:
-            swish_4 = 0
-            sblk_4_1 = False
-            sblk_4_2 = False
-            sblk_4_3 = False
-            sdir_4 = False
             move(East)
             move(North)
-    if ve_15():
+    else:
+        swish_11 = 0
+        sblk_11_1 = False
+        sblk_11_2 = False
+        sblk_11_3 = False
+        sdir_11 = False
+        if swish_12:
+            if swish_12 != entity_18:
+                move(East)
+                visit_sf_18(swish_12)
+                swish_12 = 0
+                sblk_12_1 = False
+                sblk_12_2 = False
+                sblk_12_3 = False
+                move(East)
+            else:
+                swish_12 = 0
+                sblk_12_1 = False
+                sblk_12_2 = False
+                sblk_12_3 = False
+                move(East)
+                move(East)
+        else:
+            move(East)
+            move(East)
+    if ve_24():
         return True
-    if swish_8:
-        if swish_8 != entity_14:
-            move(South)
-            visit_sf_14(swish_8)
-            swish_8 = 0
-            sblk_8_1 = False
-            sblk_8_2 = False
-            sblk_8_3 = False
-            move(South)
+    if sdir_22:
+        move(East)
+        move(North)
+        visit_sf_29(swish_22)
+        swish_22 = 0
+        sblk_22_1 = False
+        sblk_22_2 = False
+        sblk_22_3 = False
+        sdir_22 = False
+        if sdir_19:
+            move(West)
+            visit_sf_25(swish_19)
+            swish_19 = 0
+            sblk_19_1 = False
+            sblk_19_2 = False
+            sblk_19_3 = False
+            sdir_19 = False
+            if swish_13:
+                if swish_13 != entity_18:
+                    move(West)
+                    move(South)
+                    visit_sf_18(swish_13)
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(North)
+                else:
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(West)
+            else:
+                move(West)
         else:
-            swish_8 = 0
-            sblk_8_1 = False
-            sblk_8_2 = False
-            sblk_8_3 = False
-            move(South)
-            move(South)
+            swish_19 = 0
+            sblk_19_1 = False
+            sblk_19_2 = False
+            sblk_19_3 = False
+            sdir_19 = False
+            if swish_13:
+                if swish_13 != entity_18:
+                    move(West)
+                    move(West)
+                    move(South)
+                    visit_sf_18(swish_13)
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(North)
+                else:
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(West)
+                    move(West)
+            else:
+                move(West)
+                move(West)
     else:
-        move(South)
-        move(South)
+        swish_22 = 0
+        sblk_22_1 = False
+        sblk_22_2 = False
+        sblk_22_3 = False
+        sdir_22 = False
+        if sdir_19:
+            move(North)
+            visit_sf_25(swish_19)
+            swish_19 = 0
+            sblk_19_1 = False
+            sblk_19_2 = False
+            sblk_19_3 = False
+            sdir_19 = False
+            if swish_13:
+                if swish_13 != entity_18:
+                    move(West)
+                    move(South)
+                    visit_sf_18(swish_13)
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(North)
+                else:
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(West)
+            else:
+                move(West)
+        else:
+            swish_19 = 0
+            sblk_19_1 = False
+            sblk_19_2 = False
+            sblk_19_3 = False
+            sdir_19 = False
+            if swish_13:
+                if swish_13 != entity_18:
+                    move(West)
+                    visit_sf_18(swish_13)
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(North)
+                else:
+                    swish_13 = 0
+                    sblk_13_1 = False
+                    sblk_13_2 = False
+                    sblk_13_3 = False
+                    move(West)
+                    move(North)
+            else:
+                move(West)
+                move(North)
+    if ve_19():
+        return True
+    if swish_16:
+        if swish_16 != entity_20:
+            move(North)
+            visit_sf_20(swish_16)
+            swish_16 = 0
+            sblk_16_1 = False
+            sblk_16_2 = False
+            sblk_16_3 = False
+            if swish_8:
+                if swish_8 != entity_12:
+                    move(West)
+                    move(South)
+                    visit_sf_12(swish_8)
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(North)
+                else:
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(West)
+            else:
+                move(West)
+        else:
+            swish_16 = 0
+            sblk_16_1 = False
+            sblk_16_2 = False
+            sblk_16_3 = False
+            if swish_8:
+                if swish_8 != entity_12:
+                    move(West)
+                    visit_sf_12(swish_8)
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(North)
+                else:
+                    swish_8 = 0
+                    sblk_8_1 = False
+                    sblk_8_2 = False
+                    sblk_8_3 = False
+                    move(West)
+                    move(North)
+            else:
+                move(West)
+                move(North)
+    else:
+        if swish_8:
+            if swish_8 != entity_12:
+                move(West)
+                visit_sf_12(swish_8)
+                swish_8 = 0
+                sblk_8_1 = False
+                sblk_8_2 = False
+                sblk_8_3 = False
+                move(North)
+            else:
+                swish_8 = 0
+                sblk_8_1 = False
+                sblk_8_2 = False
+                sblk_8_3 = False
+                move(West)
+                move(North)
+        else:
+            move(West)
+            move(North)
     return False
 
 
@@ -4981,6 +6129,9 @@ def build_decodes(x, y):
     global decode_2
     global decode_3
     global decode_4
+    global decode_5
+    global decode_6
+    global decode_7
     x_5 = (x + (-5)) % 32
     x_6 = (x + (-4)) % 32
     x_7 = (x + (-3)) % 32
@@ -5079,6 +6230,341 @@ def build_decodes(x, y):
     p_73 = (x_15, y_10)
     p_74 = (x_15, y_12)
     decode_0 = {
+        (Entities.Grass, p_6): reuse_grass,
+        (Entities.Bush, p_6): reject,
+        (Entities.Carrot, p_6): reject,
+        (Entities.Grass, p_11): claim_s_1_1,
+        (Entities.Bush, p_11): claim_s_1_2,
+        (Entities.Carrot, p_11): claim_s_1_3,
+        (Entities.Grass, p_12): claim_c_3_1,
+        (Entities.Bush, p_12): claim_c_3_2,
+        (Entities.Carrot, p_12): reject,
+        (Entities.Grass, p_13): claim_s_2_1,
+        (Entities.Bush, p_13): claim_s_2_2,
+        (Entities.Carrot, p_13): claim_s_2_3,
+        (Entities.Grass, p_18): claim_s_3_1,
+        (Entities.Bush, p_18): claim_s_3_2,
+        (Entities.Carrot, p_18): claim_s_3_3,
+        (Entities.Grass, p_19): claim_c_6_1,
+        (Entities.Bush, p_19): claim_c_6_2,
+        (Entities.Carrot, p_19): reject,
+        (Entities.Grass, p_20): claim_s_5_1,
+        (Entities.Bush, p_20): claim_s_5_2,
+        (Entities.Carrot, p_20): claim_s_5_3,
+        (Entities.Grass, p_21): claim_c_8_1,
+        (Entities.Bush, p_21): claim_c_8_2,
+        (Entities.Carrot, p_21): reject,
+        (Entities.Grass, p_22): claim_s_6_1,
+        (Entities.Bush, p_22): claim_s_6_2,
+        (Entities.Carrot, p_22): claim_s_6_3,
+        (Entities.Grass, p_27): reuse_grass,
+        (Entities.Bush, p_27): reject,
+        (Entities.Carrot, p_27): reject,
+        (Entities.Grass, p_28): claim_c_11_1,
+        (Entities.Bush, p_28): claim_c_11_2,
+        (Entities.Carrot, p_28): reject,
+        (Entities.Grass, p_29): claim_s_8_1,
+        (Entities.Bush, p_29): claim_s_8_2,
+        (Entities.Carrot, p_29): claim_s_8_3,
+        (Entities.Grass, p_31): claim_s_10_1,
+        (Entities.Bush, p_31): claim_s_10_2,
+        (Entities.Carrot, p_31): claim_s_10_3,
+        (Entities.Grass, p_32): claim_c_15_1,
+        (Entities.Bush, p_32): claim_c_15_2,
+        (Entities.Carrot, p_32): reject,
+        (Entities.Grass, p_33): reuse_grass,
+        (Entities.Bush, p_33): reject,
+        (Entities.Carrot, p_33): reject,
+        (Entities.Grass, p_38): claim_s_13_1,
+        (Entities.Bush, p_38): claim_s_13_2,
+        (Entities.Carrot, p_38): claim_s_13_3,
+        (Entities.Grass, p_39): claim_c_19_1,
+        (Entities.Bush, p_39): claim_c_19_2,
+        (Entities.Carrot, p_39): reject,
+        (Entities.Grass, p_40): claim_s_16_1,
+        (Entities.Bush, p_40): claim_s_16_2,
+        (Entities.Carrot, p_40): claim_s_16_3,
+        (Entities.Grass, p_41): claim_c_21_1,
+        (Entities.Bush, p_41): claim_c_21_2,
+        (Entities.Carrot, p_41): reject,
+        (Entities.Grass, p_42): claim_s_17_1,
+        (Entities.Bush, p_42): claim_s_17_2,
+        (Entities.Carrot, p_42): claim_s_17_3,
+        (Entities.Grass, p_49): claim_s_19_1,
+        (Entities.Bush, p_49): claim_s_19_2,
+        (Entities.Carrot, p_49): claim_s_19_3,
+        (Entities.Grass, p_50): claim_c_26_1,
+        (Entities.Bush, p_50): claim_c_26_2,
+        (Entities.Carrot, p_50): reject,
+        (Entities.Grass, p_51): claim_s_21_1,
+        (Entities.Bush, p_51): claim_s_21_2,
+        (Entities.Carrot, p_51): claim_s_21_3,
+        (Entities.Grass, p_60): reuse_grass,
+        (Entities.Bush, p_60): reject,
+        (Entities.Carrot, p_60): reject,
+    }
+    decode_1 = {
+        (Entities.Grass, p_13): claim_s_2_1,
+        (Entities.Bush, p_13): claim_s_2_2,
+        (Entities.Carrot, p_13): claim_s_2_3,
+        (Entities.Grass, p_20): claim_s_5_1,
+        (Entities.Bush, p_20): claim_s_5_2,
+        (Entities.Carrot, p_20): claim_s_5_3,
+        (Entities.Grass, p_21): claim_c_8_1,
+        (Entities.Bush, p_21): claim_c_8_2,
+        (Entities.Carrot, p_21): reject,
+        (Entities.Grass, p_22): claim_s_6_1,
+        (Entities.Bush, p_22): claim_s_6_2,
+        (Entities.Carrot, p_22): claim_s_6_3,
+        (Entities.Grass, p_29): claim_s_8_1,
+        (Entities.Bush, p_29): claim_s_8_2,
+        (Entities.Carrot, p_29): claim_s_8_3,
+        (Entities.Grass, p_30): claim_c_13_1,
+        (Entities.Bush, p_30): claim_c_13_2,
+        (Entities.Carrot, p_30): reject,
+        (Entities.Grass, p_31): claim_s_9_1,
+        (Entities.Bush, p_31): claim_s_9_2,
+        (Entities.Carrot, p_31): claim_s_9_3,
+        (Entities.Grass, p_32): claim_c_15_1,
+        (Entities.Bush, p_32): claim_c_15_2,
+        (Entities.Carrot, p_32): reject,
+        (Entities.Grass, p_33): reuse_grass,
+        (Entities.Bush, p_33): reject,
+        (Entities.Carrot, p_33): reject,
+        (Entities.Grass, p_38): claim_s_13_1,
+        (Entities.Bush, p_38): claim_s_13_2,
+        (Entities.Carrot, p_38): claim_s_13_3,
+        (Entities.Grass, p_39): claim_c_19_1,
+        (Entities.Bush, p_39): claim_c_19_2,
+        (Entities.Carrot, p_39): reject,
+        (Entities.Grass, p_40): claim_s_14_1,
+        (Entities.Bush, p_40): claim_s_14_2,
+        (Entities.Carrot, p_40): claim_s_14_3,
+        (Entities.Grass, p_42): claim_s_17_1,
+        (Entities.Bush, p_42): claim_s_17_2,
+        (Entities.Carrot, p_42): claim_s_17_3,
+        (Entities.Grass, p_43): claim_s_18_1,
+        (Entities.Bush, p_43): claim_s_18_2,
+        (Entities.Carrot, p_43): claim_s_18_3,
+        (Entities.Grass, p_44): reject,
+        (Entities.Bush, p_44): reject,
+        (Entities.Carrot, p_44): reject,
+        (Entities.Grass, p_49): claim_s_19_1,
+        (Entities.Bush, p_49): claim_s_19_2,
+        (Entities.Carrot, p_49): claim_s_19_3,
+        (Entities.Grass, p_50): claim_c_26_1,
+        (Entities.Bush, p_50): claim_c_26_2,
+        (Entities.Carrot, p_50): reject,
+        (Entities.Grass, p_51): claim_s_21_1,
+        (Entities.Bush, p_51): claim_s_21_2,
+        (Entities.Carrot, p_51): claim_s_21_3,
+        (Entities.Grass, p_52): claim_c_28_1,
+        (Entities.Bush, p_52): claim_c_28_2,
+        (Entities.Carrot, p_52): reject,
+        (Entities.Grass, p_53): reuse_grass,
+        (Entities.Bush, p_53): reject,
+        (Entities.Carrot, p_53): reject,
+        (Entities.Grass, p_60): reuse_grass,
+        (Entities.Bush, p_60): reject,
+        (Entities.Carrot, p_60): reject,
+        (Entities.Grass, p_61): claim_s_23_1,
+        (Entities.Bush, p_61): claim_s_23_2,
+        (Entities.Carrot, p_61): claim_s_23_3,
+        (Entities.Grass, p_62): reuse_grass,
+        (Entities.Bush, p_62): reject,
+        (Entities.Carrot, p_62): reject,
+        (Entities.Grass, p_69): reject,
+        (Entities.Bush, p_69): reject,
+        (Entities.Carrot, p_69): reject,
+    }
+    decode_2 = {
+        (Entities.Grass, p_20): claim_s_5_1,
+        (Entities.Bush, p_20): claim_s_5_2,
+        (Entities.Carrot, p_20): claim_s_5_3,
+        (Entities.Grass, p_29): claim_s_8_1,
+        (Entities.Bush, p_29): claim_s_8_2,
+        (Entities.Carrot, p_29): claim_s_8_3,
+        (Entities.Grass, p_30): claim_c_13_1,
+        (Entities.Bush, p_30): claim_c_13_2,
+        (Entities.Carrot, p_30): reject,
+        (Entities.Grass, p_31): claim_s_9_1,
+        (Entities.Bush, p_31): claim_s_9_2,
+        (Entities.Carrot, p_31): claim_s_9_3,
+        (Entities.Grass, p_38): claim_s_13_1,
+        (Entities.Bush, p_38): claim_s_13_2,
+        (Entities.Carrot, p_38): claim_s_13_3,
+        (Entities.Grass, p_39): claim_c_19_1,
+        (Entities.Bush, p_39): claim_c_19_2,
+        (Entities.Carrot, p_39): reject,
+        (Entities.Grass, p_40): claim_s_15_1,
+        (Entities.Bush, p_40): claim_s_15_2,
+        (Entities.Carrot, p_40): claim_s_15_3,
+        (Entities.Grass, p_41): claim_c_21_1,
+        (Entities.Bush, p_41): claim_c_21_2,
+        (Entities.Carrot, p_41): reject,
+        (Entities.Grass, p_42): claim_s_17_1,
+        (Entities.Bush, p_42): claim_s_17_2,
+        (Entities.Carrot, p_42): claim_s_17_3,
+        (Entities.Grass, p_47): reject,
+        (Entities.Bush, p_47): reject,
+        (Entities.Carrot, p_47): reject,
+        (Entities.Grass, p_48): claim_c_24_1,
+        (Entities.Bush, p_48): claim_c_24_2,
+        (Entities.Carrot, p_48): reject,
+        (Entities.Grass, p_49): claim_s_19_1,
+        (Entities.Bush, p_49): claim_s_19_2,
+        (Entities.Carrot, p_49): claim_s_19_3,
+        (Entities.Grass, p_51): claim_s_20_1,
+        (Entities.Bush, p_51): claim_s_20_2,
+        (Entities.Carrot, p_51): claim_s_20_3,
+        (Entities.Grass, p_52): claim_c_28_1,
+        (Entities.Bush, p_52): claim_c_28_2,
+        (Entities.Carrot, p_52): reject,
+        (Entities.Grass, p_53): reuse_grass,
+        (Entities.Bush, p_53): reject,
+        (Entities.Carrot, p_53): reject,
+        (Entities.Grass, p_58): reject,
+        (Entities.Bush, p_58): reject,
+        (Entities.Carrot, p_58): reject,
+        (Entities.Grass, p_59): claim_s_22_1,
+        (Entities.Bush, p_59): claim_s_22_2,
+        (Entities.Carrot, p_59): claim_s_22_3,
+        (Entities.Grass, p_60): reuse_grass,
+        (Entities.Bush, p_60): reject,
+        (Entities.Carrot, p_60): reject,
+        (Entities.Grass, p_61): claim_s_23_1,
+        (Entities.Bush, p_61): claim_s_23_2,
+        (Entities.Carrot, p_61): claim_s_23_3,
+        (Entities.Grass, p_62): reuse_grass,
+        (Entities.Bush, p_62): reject,
+        (Entities.Carrot, p_62): reject,
+        (Entities.Grass, p_67): reuse_grass,
+        (Entities.Bush, p_67): reject,
+        (Entities.Carrot, p_67): reject,
+        (Entities.Grass, p_68): reject,
+        (Entities.Bush, p_68): reject,
+        (Entities.Carrot, p_68): reject,
+        (Entities.Grass, p_69): reject,
+        (Entities.Bush, p_69): reject,
+        (Entities.Carrot, p_69): reject,
+        (Entities.Grass, p_73): reject,
+        (Entities.Bush, p_73): reject,
+        (Entities.Carrot, p_73): reject,
+    }
+    decode_3 = {
+        (Entities.Grass, p_8): reject,
+        (Entities.Bush, p_8): reject,
+        (Entities.Carrot, p_8): reject,
+        (Entities.Grass, p_13): claim_s_2_1,
+        (Entities.Bush, p_13): claim_s_2_2,
+        (Entities.Carrot, p_13): claim_s_2_3,
+        (Entities.Grass, p_14): reject,
+        (Entities.Bush, p_14): reject,
+        (Entities.Carrot, p_14): reject,
+        (Entities.Grass, p_15): reject,
+        (Entities.Bush, p_15): reject,
+        (Entities.Carrot, p_15): reject,
+        (Entities.Grass, p_20): claim_s_5_1,
+        (Entities.Bush, p_20): claim_s_5_2,
+        (Entities.Carrot, p_20): claim_s_5_3,
+        (Entities.Grass, p_21): claim_c_8_1,
+        (Entities.Bush, p_21): claim_c_8_2,
+        (Entities.Carrot, p_21): reject,
+        (Entities.Grass, p_22): claim_s_6_1,
+        (Entities.Bush, p_22): claim_s_6_2,
+        (Entities.Carrot, p_22): claim_s_6_3,
+        (Entities.Grass, p_23): reject,
+        (Entities.Bush, p_23): reject,
+        (Entities.Carrot, p_23): reject,
+        (Entities.Grass, p_24): reuse_grass,
+        (Entities.Bush, p_24): reject,
+        (Entities.Carrot, p_24): reject,
+        (Entities.Grass, p_29): claim_s_8_1,
+        (Entities.Bush, p_29): claim_s_8_2,
+        (Entities.Carrot, p_29): claim_s_8_3,
+        (Entities.Grass, p_30): claim_c_13_1,
+        (Entities.Bush, p_30): claim_c_13_2,
+        (Entities.Carrot, p_30): reject,
+        (Entities.Grass, p_31): claim_s_9_1,
+        (Entities.Bush, p_31): claim_s_9_2,
+        (Entities.Carrot, p_31): claim_s_9_3,
+        (Entities.Grass, p_32): claim_c_15_1,
+        (Entities.Bush, p_32): claim_c_15_2,
+        (Entities.Carrot, p_32): reject,
+        (Entities.Grass, p_33): reuse_grass,
+        (Entities.Bush, p_33): reject,
+        (Entities.Carrot, p_33): reject,
+        (Entities.Grass, p_34): reject,
+        (Entities.Bush, p_34): reject,
+        (Entities.Carrot, p_34): reject,
+        (Entities.Grass, p_35): reject,
+        (Entities.Bush, p_35): reject,
+        (Entities.Carrot, p_35): reject,
+        (Entities.Grass, p_40): claim_s_15_1,
+        (Entities.Bush, p_40): claim_s_15_2,
+        (Entities.Carrot, p_40): claim_s_15_3,
+        (Entities.Grass, p_41): claim_c_21_1,
+        (Entities.Bush, p_41): claim_c_21_2,
+        (Entities.Carrot, p_41): reject,
+        (Entities.Grass, p_42): claim_s_17_1,
+        (Entities.Bush, p_42): claim_s_17_2,
+        (Entities.Carrot, p_42): claim_s_17_3,
+        (Entities.Grass, p_43): claim_s_18_1,
+        (Entities.Bush, p_43): claim_s_18_2,
+        (Entities.Carrot, p_43): claim_s_18_3,
+        (Entities.Grass, p_44): reject,
+        (Entities.Bush, p_44): reject,
+        (Entities.Carrot, p_44): reject,
+        (Entities.Grass, p_49): claim_s_19_1,
+        (Entities.Bush, p_49): claim_s_19_2,
+        (Entities.Carrot, p_49): claim_s_19_3,
+        (Entities.Grass, p_50): claim_c_26_1,
+        (Entities.Bush, p_50): claim_c_26_2,
+        (Entities.Carrot, p_50): reject,
+        (Entities.Grass, p_51): claim_s_21_1,
+        (Entities.Bush, p_51): claim_s_21_2,
+        (Entities.Carrot, p_51): claim_s_21_3,
+        (Entities.Grass, p_52): claim_c_28_1,
+        (Entities.Bush, p_52): claim_c_28_2,
+        (Entities.Carrot, p_52): reject,
+        (Entities.Grass, p_53): reuse_grass,
+        (Entities.Bush, p_53): reject,
+        (Entities.Carrot, p_53): reject,
+        (Entities.Grass, p_54): reject,
+        (Entities.Bush, p_54): reject,
+        (Entities.Carrot, p_54): reject,
+        (Entities.Grass, p_55): reject,
+        (Entities.Bush, p_55): reject,
+        (Entities.Carrot, p_55): reject,
+        (Entities.Grass, p_60): reuse_grass,
+        (Entities.Bush, p_60): reject,
+        (Entities.Carrot, p_60): reject,
+        (Entities.Grass, p_61): claim_s_23_1,
+        (Entities.Bush, p_61): claim_s_23_2,
+        (Entities.Carrot, p_61): claim_s_23_3,
+        (Entities.Grass, p_62): reuse_grass,
+        (Entities.Bush, p_62): reject,
+        (Entities.Carrot, p_62): reject,
+        (Entities.Grass, p_63): reject,
+        (Entities.Bush, p_63): reject,
+        (Entities.Carrot, p_63): reject,
+        (Entities.Grass, p_64): reject,
+        (Entities.Bush, p_64): reject,
+        (Entities.Carrot, p_64): reject,
+        (Entities.Grass, p_69): reject,
+        (Entities.Bush, p_69): reject,
+        (Entities.Carrot, p_69): reject,
+        (Entities.Grass, p_70): reject,
+        (Entities.Bush, p_70): reject,
+        (Entities.Carrot, p_70): reject,
+        (Entities.Grass, p_71): reject,
+        (Entities.Bush, p_71): reject,
+        (Entities.Carrot, p_71): reject,
+        (Entities.Grass, p_74): reject,
+        (Entities.Bush, p_74): reject,
+        (Entities.Carrot, p_74): reject,
+    }
+    decode_4 = {
         (Entities.Grass, p_1): reject,
         (Entities.Bush, p_1): reject,
         (Entities.Carrot, p_1): reject,
@@ -5106,15 +6592,15 @@ def build_decodes(x, y):
         (Entities.Grass, p_10): claim_s_0_1,
         (Entities.Bush, p_10): claim_s_0_2,
         (Entities.Carrot, p_10): claim_s_0_3,
-        (Entities.Grass, p_11): reuse_grass,
-        (Entities.Bush, p_11): reject,
-        (Entities.Carrot, p_11): reject,
+        (Entities.Grass, p_11): claim_s_1_1,
+        (Entities.Bush, p_11): claim_s_1_2,
+        (Entities.Carrot, p_11): claim_s_1_3,
         (Entities.Grass, p_12): claim_c_3_1,
         (Entities.Bush, p_12): claim_c_3_2,
         (Entities.Carrot, p_12): reject,
-        (Entities.Grass, p_13): reuse_grass,
-        (Entities.Bush, p_13): reject,
-        (Entities.Carrot, p_13): reject,
+        (Entities.Grass, p_13): claim_s_2_1,
+        (Entities.Bush, p_13): claim_s_2_2,
+        (Entities.Carrot, p_13): claim_s_2_3,
         (Entities.Grass, p_14): reject,
         (Entities.Bush, p_14): reject,
         (Entities.Carrot, p_14): reject,
@@ -5127,21 +6613,21 @@ def build_decodes(x, y):
         (Entities.Grass, p_17): reject,
         (Entities.Bush, p_17): reject,
         (Entities.Carrot, p_17): reject,
-        (Entities.Grass, p_18): claim_s_1_1,
-        (Entities.Bush, p_18): claim_s_1_2,
-        (Entities.Carrot, p_18): claim_s_1_3,
+        (Entities.Grass, p_18): claim_s_3_1,
+        (Entities.Bush, p_18): claim_s_3_2,
+        (Entities.Carrot, p_18): claim_s_3_3,
         (Entities.Grass, p_19): claim_c_6_1,
         (Entities.Bush, p_19): claim_c_6_2,
         (Entities.Carrot, p_19): reject,
-        (Entities.Grass, p_20): claim_s_3_1,
-        (Entities.Bush, p_20): claim_s_3_2,
-        (Entities.Carrot, p_20): claim_s_3_3,
+        (Entities.Grass, p_20): claim_s_5_1,
+        (Entities.Bush, p_20): claim_s_5_2,
+        (Entities.Carrot, p_20): claim_s_5_3,
         (Entities.Grass, p_21): claim_c_8_1,
         (Entities.Bush, p_21): claim_c_8_2,
         (Entities.Carrot, p_21): reject,
-        (Entities.Grass, p_22): claim_s_4_1,
-        (Entities.Bush, p_22): claim_s_4_2,
-        (Entities.Carrot, p_22): claim_s_4_3,
+        (Entities.Grass, p_22): claim_s_6_1,
+        (Entities.Bush, p_22): claim_s_6_2,
+        (Entities.Carrot, p_22): claim_s_6_3,
         (Entities.Grass, p_23): reject,
         (Entities.Bush, p_23): reject,
         (Entities.Carrot, p_23): reject,
@@ -5154,285 +6640,44 @@ def build_decodes(x, y):
         (Entities.Grass, p_28): claim_c_11_1,
         (Entities.Bush, p_28): claim_c_11_2,
         (Entities.Carrot, p_28): reject,
-        (Entities.Grass, p_29): claim_s_6_1,
-        (Entities.Bush, p_29): claim_s_6_2,
-        (Entities.Carrot, p_29): claim_s_6_3,
+        (Entities.Grass, p_29): claim_s_8_1,
+        (Entities.Bush, p_29): claim_s_8_2,
+        (Entities.Carrot, p_29): claim_s_8_3,
         (Entities.Grass, p_30): claim_c_13_1,
         (Entities.Bush, p_30): claim_c_13_2,
         (Entities.Carrot, p_30): reject,
-        (Entities.Grass, p_31): claim_s_8_1,
-        (Entities.Bush, p_31): claim_s_8_2,
-        (Entities.Carrot, p_31): claim_s_8_3,
+        (Entities.Grass, p_31): claim_s_10_1,
+        (Entities.Bush, p_31): claim_s_10_2,
+        (Entities.Carrot, p_31): claim_s_10_3,
         (Entities.Grass, p_32): claim_c_15_1,
         (Entities.Bush, p_32): claim_c_15_2,
         (Entities.Carrot, p_32): reject,
         (Entities.Grass, p_33): reuse_grass,
         (Entities.Bush, p_33): reject,
         (Entities.Carrot, p_33): reject,
-        (Entities.Grass, p_38): claim_s_10_1,
-        (Entities.Bush, p_38): claim_s_10_2,
-        (Entities.Carrot, p_38): claim_s_10_3,
+        (Entities.Grass, p_38): claim_s_13_1,
+        (Entities.Bush, p_38): claim_s_13_2,
+        (Entities.Carrot, p_38): claim_s_13_3,
         (Entities.Grass, p_39): claim_c_19_1,
         (Entities.Bush, p_39): claim_c_19_2,
         (Entities.Carrot, p_39): reject,
-        (Entities.Grass, p_40): claim_s_12_1,
-        (Entities.Bush, p_40): claim_s_12_2,
-        (Entities.Carrot, p_40): claim_s_12_3,
+        (Entities.Grass, p_40): claim_s_15_1,
+        (Entities.Bush, p_40): claim_s_15_2,
+        (Entities.Carrot, p_40): claim_s_15_3,
         (Entities.Grass, p_41): claim_c_21_1,
         (Entities.Bush, p_41): claim_c_21_2,
         (Entities.Carrot, p_41): reject,
-        (Entities.Grass, p_42): claim_s_13_1,
-        (Entities.Bush, p_42): claim_s_13_2,
-        (Entities.Carrot, p_42): claim_s_13_3,
-        (Entities.Grass, p_49): claim_s_15_1,
-        (Entities.Bush, p_49): claim_s_15_2,
-        (Entities.Carrot, p_49): claim_s_15_3,
-        (Entities.Grass, p_50): claim_c_26_1,
-        (Entities.Bush, p_50): claim_c_26_2,
-        (Entities.Carrot, p_50): reject,
-        (Entities.Grass, p_51): claim_s_17_1,
-        (Entities.Bush, p_51): claim_s_17_2,
-        (Entities.Carrot, p_51): claim_s_17_3,
-        (Entities.Grass, p_60): reuse_grass,
-        (Entities.Bush, p_60): reject,
-        (Entities.Carrot, p_60): reject,
+        (Entities.Grass, p_42): claim_s_17_1,
+        (Entities.Bush, p_42): claim_s_17_2,
+        (Entities.Carrot, p_42): claim_s_17_3,
+        (Entities.Grass, p_49): claim_s_19_1,
+        (Entities.Bush, p_49): claim_s_19_2,
+        (Entities.Carrot, p_49): claim_s_19_3,
+        (Entities.Grass, p_51): claim_s_21_1,
+        (Entities.Bush, p_51): claim_s_21_2,
+        (Entities.Carrot, p_51): claim_s_21_3,
     }
-    decode_1 = {
-        (Entities.Grass, p_11): reuse_grass,
-        (Entities.Bush, p_11): reject,
-        (Entities.Carrot, p_11): reject,
-        (Entities.Grass, p_18): claim_s_1_1,
-        (Entities.Bush, p_18): claim_s_1_2,
-        (Entities.Carrot, p_18): claim_s_1_3,
-        (Entities.Grass, p_19): claim_c_6_1,
-        (Entities.Bush, p_19): claim_c_6_2,
-        (Entities.Carrot, p_19): reject,
-        (Entities.Grass, p_20): claim_s_3_1,
-        (Entities.Bush, p_20): claim_s_3_2,
-        (Entities.Carrot, p_20): claim_s_3_3,
-        (Entities.Grass, p_27): reuse_grass,
-        (Entities.Bush, p_27): reject,
-        (Entities.Carrot, p_27): reject,
-        (Entities.Grass, p_28): claim_c_11_1,
-        (Entities.Bush, p_28): claim_c_11_2,
-        (Entities.Carrot, p_28): reject,
-        (Entities.Grass, p_29): claim_s_5_1,
-        (Entities.Bush, p_29): claim_s_5_2,
-        (Entities.Carrot, p_29): claim_s_5_3,
-        (Entities.Grass, p_30): claim_c_13_1,
-        (Entities.Bush, p_30): claim_c_13_2,
-        (Entities.Carrot, p_30): reject,
-        (Entities.Grass, p_31): claim_s_8_1,
-        (Entities.Bush, p_31): claim_s_8_2,
-        (Entities.Carrot, p_31): claim_s_8_3,
-        (Entities.Grass, p_36): reuse_grass,
-        (Entities.Bush, p_36): reject,
-        (Entities.Carrot, p_36): reject,
-        (Entities.Grass, p_37): claim_s_9_1,
-        (Entities.Bush, p_37): claim_s_9_2,
-        (Entities.Carrot, p_37): claim_s_9_3,
-        (Entities.Grass, p_38): claim_s_10_1,
-        (Entities.Bush, p_38): claim_s_10_2,
-        (Entities.Carrot, p_38): claim_s_10_3,
-        (Entities.Grass, p_40): claim_s_11_1,
-        (Entities.Bush, p_40): claim_s_11_2,
-        (Entities.Carrot, p_40): claim_s_11_3,
-        (Entities.Grass, p_41): claim_c_21_1,
-        (Entities.Bush, p_41): claim_c_21_2,
-        (Entities.Carrot, p_41): reject,
-        (Entities.Grass, p_42): claim_s_13_1,
-        (Entities.Bush, p_42): claim_s_13_2,
-        (Entities.Carrot, p_42): claim_s_13_3,
-        (Entities.Grass, p_47): reuse_grass,
-        (Entities.Bush, p_47): reject,
-        (Entities.Carrot, p_47): reject,
-        (Entities.Grass, p_48): claim_c_24_1,
-        (Entities.Bush, p_48): claim_c_24_2,
-        (Entities.Carrot, p_48): reject,
-        (Entities.Grass, p_49): claim_s_15_1,
-        (Entities.Bush, p_49): claim_s_15_2,
-        (Entities.Carrot, p_49): claim_s_15_3,
-        (Entities.Grass, p_50): claim_c_26_1,
-        (Entities.Bush, p_50): claim_c_26_2,
-        (Entities.Carrot, p_50): reject,
-        (Entities.Grass, p_51): claim_s_17_1,
-        (Entities.Bush, p_51): claim_s_17_2,
-        (Entities.Carrot, p_51): claim_s_17_3,
-        (Entities.Grass, p_58): reject,
-        (Entities.Bush, p_58): reject,
-        (Entities.Carrot, p_58): reject,
-        (Entities.Grass, p_59): claim_s_18_1,
-        (Entities.Bush, p_59): claim_s_18_2,
-        (Entities.Carrot, p_59): claim_s_18_3,
-        (Entities.Grass, p_60): reuse_grass,
-        (Entities.Bush, p_60): reject,
-        (Entities.Carrot, p_60): reject,
-        (Entities.Grass, p_67): reuse_grass,
-        (Entities.Bush, p_67): reject,
-        (Entities.Carrot, p_67): reject,
-    }
-    decode_2 = {
-        (Entities.Grass, p_4): reuse_grass,
-        (Entities.Bush, p_4): reject,
-        (Entities.Carrot, p_4): reject,
-        (Entities.Grass, p_9): reuse_grass,
-        (Entities.Bush, p_9): reject,
-        (Entities.Carrot, p_9): reject,
-        (Entities.Grass, p_10): claim_s_0_1,
-        (Entities.Bush, p_10): claim_s_0_2,
-        (Entities.Carrot, p_10): claim_s_0_3,
-        (Entities.Grass, p_11): reuse_grass,
-        (Entities.Bush, p_11): reject,
-        (Entities.Carrot, p_11): reject,
-        (Entities.Grass, p_13): reuse_grass,
-        (Entities.Bush, p_13): reject,
-        (Entities.Carrot, p_13): reject,
-        (Entities.Grass, p_16): reject,
-        (Entities.Bush, p_16): reject,
-        (Entities.Carrot, p_16): reject,
-        (Entities.Grass, p_17): reject,
-        (Entities.Bush, p_17): reject,
-        (Entities.Carrot, p_17): reject,
-        (Entities.Grass, p_18): claim_s_1_1,
-        (Entities.Bush, p_18): claim_s_1_2,
-        (Entities.Carrot, p_18): claim_s_1_3,
-        (Entities.Grass, p_19): claim_c_6_1,
-        (Entities.Bush, p_19): claim_c_6_2,
-        (Entities.Carrot, p_19): reject,
-        (Entities.Grass, p_20): claim_s_3_1,
-        (Entities.Bush, p_20): claim_s_3_2,
-        (Entities.Carrot, p_20): claim_s_3_3,
-        (Entities.Grass, p_21): claim_c_8_1,
-        (Entities.Bush, p_21): claim_c_8_2,
-        (Entities.Carrot, p_21): reject,
-        (Entities.Grass, p_22): claim_s_4_1,
-        (Entities.Bush, p_22): claim_s_4_2,
-        (Entities.Carrot, p_22): claim_s_4_3,
-        (Entities.Grass, p_25): reject,
-        (Entities.Bush, p_25): reject,
-        (Entities.Carrot, p_25): reject,
-        (Entities.Grass, p_26): reject,
-        (Entities.Bush, p_26): reject,
-        (Entities.Carrot, p_26): reject,
-        (Entities.Grass, p_27): reuse_grass,
-        (Entities.Bush, p_27): reject,
-        (Entities.Carrot, p_27): reject,
-        (Entities.Grass, p_28): claim_c_11_1,
-        (Entities.Bush, p_28): claim_c_11_2,
-        (Entities.Carrot, p_28): reject,
-        (Entities.Grass, p_29): claim_s_5_1,
-        (Entities.Bush, p_29): claim_s_5_2,
-        (Entities.Carrot, p_29): claim_s_5_3,
-        (Entities.Grass, p_30): claim_c_13_1,
-        (Entities.Bush, p_30): claim_c_13_2,
-        (Entities.Carrot, p_30): reject,
-        (Entities.Grass, p_31): claim_s_8_1,
-        (Entities.Bush, p_31): claim_s_8_2,
-        (Entities.Carrot, p_31): claim_s_8_3,
-        (Entities.Grass, p_32): claim_c_15_1,
-        (Entities.Bush, p_32): claim_c_15_2,
-        (Entities.Carrot, p_32): reject,
-        (Entities.Grass, p_33): reuse_grass,
-        (Entities.Bush, p_33): reject,
-        (Entities.Carrot, p_33): reject,
-        (Entities.Grass, p_36): reuse_grass,
-        (Entities.Bush, p_36): reject,
-        (Entities.Carrot, p_36): reject,
-        (Entities.Grass, p_37): claim_s_9_1,
-        (Entities.Bush, p_37): claim_s_9_2,
-        (Entities.Carrot, p_37): claim_s_9_3,
-        (Entities.Grass, p_38): claim_s_10_1,
-        (Entities.Bush, p_38): claim_s_10_2,
-        (Entities.Carrot, p_38): claim_s_10_3,
-        (Entities.Grass, p_39): claim_c_19_1,
-        (Entities.Bush, p_39): claim_c_19_2,
-        (Entities.Carrot, p_39): reject,
-        (Entities.Grass, p_40): claim_s_12_1,
-        (Entities.Bush, p_40): claim_s_12_2,
-        (Entities.Carrot, p_40): claim_s_12_3,
-        (Entities.Grass, p_41): claim_c_21_1,
-        (Entities.Bush, p_41): claim_c_21_2,
-        (Entities.Carrot, p_41): reject,
-        (Entities.Grass, p_42): claim_s_13_1,
-        (Entities.Bush, p_42): claim_s_13_2,
-        (Entities.Carrot, p_42): claim_s_13_3,
-        (Entities.Grass, p_43): claim_s_14_1,
-        (Entities.Bush, p_43): claim_s_14_2,
-        (Entities.Carrot, p_43): claim_s_14_3,
-        (Entities.Grass, p_44): reject,
-        (Entities.Bush, p_44): reject,
-        (Entities.Carrot, p_44): reject,
-        (Entities.Grass, p_45): reuse_grass,
-        (Entities.Bush, p_45): reject,
-        (Entities.Carrot, p_45): reject,
-        (Entities.Grass, p_46): reject,
-        (Entities.Bush, p_46): reject,
-        (Entities.Carrot, p_46): reject,
-        (Entities.Grass, p_47): reuse_grass,
-        (Entities.Bush, p_47): reject,
-        (Entities.Carrot, p_47): reject,
-        (Entities.Grass, p_48): claim_c_24_1,
-        (Entities.Bush, p_48): claim_c_24_2,
-        (Entities.Carrot, p_48): reject,
-        (Entities.Grass, p_49): claim_s_15_1,
-        (Entities.Bush, p_49): claim_s_15_2,
-        (Entities.Carrot, p_49): claim_s_15_3,
-        (Entities.Grass, p_50): claim_c_26_1,
-        (Entities.Bush, p_50): claim_c_26_2,
-        (Entities.Carrot, p_50): reject,
-        (Entities.Grass, p_51): claim_s_17_1,
-        (Entities.Bush, p_51): claim_s_17_2,
-        (Entities.Carrot, p_51): claim_s_17_3,
-        (Entities.Grass, p_52): claim_c_28_1,
-        (Entities.Bush, p_52): claim_c_28_2,
-        (Entities.Carrot, p_52): reject,
-        (Entities.Grass, p_53): reuse_grass,
-        (Entities.Bush, p_53): reject,
-        (Entities.Carrot, p_53): reject,
-        (Entities.Grass, p_56): reject,
-        (Entities.Bush, p_56): reject,
-        (Entities.Carrot, p_56): reject,
-        (Entities.Grass, p_57): reject,
-        (Entities.Bush, p_57): reject,
-        (Entities.Carrot, p_57): reject,
-        (Entities.Grass, p_58): reject,
-        (Entities.Bush, p_58): reject,
-        (Entities.Carrot, p_58): reject,
-        (Entities.Grass, p_59): claim_s_18_1,
-        (Entities.Bush, p_59): claim_s_18_2,
-        (Entities.Carrot, p_59): claim_s_18_3,
-        (Entities.Grass, p_60): reuse_grass,
-        (Entities.Bush, p_60): reject,
-        (Entities.Carrot, p_60): reject,
-        (Entities.Grass, p_61): claim_s_19_1,
-        (Entities.Bush, p_61): claim_s_19_2,
-        (Entities.Carrot, p_61): claim_s_19_3,
-        (Entities.Grass, p_62): reuse_grass,
-        (Entities.Bush, p_62): reject,
-        (Entities.Carrot, p_62): reject,
-        (Entities.Grass, p_65): reject,
-        (Entities.Bush, p_65): reject,
-        (Entities.Carrot, p_65): reject,
-        (Entities.Grass, p_66): reject,
-        (Entities.Bush, p_66): reject,
-        (Entities.Carrot, p_66): reject,
-        (Entities.Grass, p_67): reuse_grass,
-        (Entities.Bush, p_67): reject,
-        (Entities.Carrot, p_67): reject,
-        (Entities.Grass, p_68): reject,
-        (Entities.Bush, p_68): reject,
-        (Entities.Carrot, p_68): reject,
-        (Entities.Grass, p_69): reuse_grass,
-        (Entities.Bush, p_69): reject,
-        (Entities.Carrot, p_69): reject,
-        (Entities.Grass, p_72): reject,
-        (Entities.Bush, p_72): reject,
-        (Entities.Carrot, p_72): reject,
-        (Entities.Grass, p_73): reject,
-        (Entities.Bush, p_73): reject,
-        (Entities.Carrot, p_73): reject,
-    }
-    decode_3 = {
+    decode_5 = {
         (Entities.Grass, p_0): reject,
         (Entities.Bush, p_0): reject,
         (Entities.Carrot, p_0): reject,
@@ -5466,182 +6711,217 @@ def build_decodes(x, y):
         (Entities.Grass, p_10): claim_s_0_1,
         (Entities.Bush, p_10): claim_s_0_2,
         (Entities.Carrot, p_10): claim_s_0_3,
-        (Entities.Grass, p_11): reuse_grass,
-        (Entities.Bush, p_11): reject,
-        (Entities.Carrot, p_11): reject,
-        (Entities.Grass, p_13): reuse_grass,
-        (Entities.Bush, p_13): reject,
-        (Entities.Carrot, p_13): reject,
+        (Entities.Grass, p_11): claim_s_1_1,
+        (Entities.Bush, p_11): claim_s_1_2,
+        (Entities.Carrot, p_11): claim_s_1_3,
+        (Entities.Grass, p_13): claim_s_2_1,
+        (Entities.Bush, p_13): claim_s_2_2,
+        (Entities.Carrot, p_13): claim_s_2_3,
         (Entities.Grass, p_14): reject,
         (Entities.Bush, p_14): reject,
         (Entities.Carrot, p_14): reject,
         (Entities.Grass, p_15): reject,
         (Entities.Bush, p_15): reject,
         (Entities.Carrot, p_15): reject,
-        (Entities.Grass, p_18): claim_s_1_1,
-        (Entities.Bush, p_18): claim_s_1_2,
-        (Entities.Carrot, p_18): claim_s_1_3,
+        (Entities.Grass, p_18): claim_s_3_1,
+        (Entities.Bush, p_18): claim_s_3_2,
+        (Entities.Carrot, p_18): claim_s_3_3,
         (Entities.Grass, p_19): claim_c_6_1,
         (Entities.Bush, p_19): claim_c_6_2,
         (Entities.Carrot, p_19): reject,
-        (Entities.Grass, p_20): claim_s_2_1,
-        (Entities.Bush, p_20): claim_s_2_2,
-        (Entities.Carrot, p_20): claim_s_2_3,
+        (Entities.Grass, p_20): claim_s_4_1,
+        (Entities.Bush, p_20): claim_s_4_2,
+        (Entities.Carrot, p_20): claim_s_4_3,
         (Entities.Grass, p_21): claim_c_8_1,
         (Entities.Bush, p_21): claim_c_8_2,
         (Entities.Carrot, p_21): reject,
-        (Entities.Grass, p_22): claim_s_4_1,
-        (Entities.Bush, p_22): claim_s_4_2,
-        (Entities.Carrot, p_22): claim_s_4_3,
-        (Entities.Grass, p_29): claim_s_6_1,
-        (Entities.Bush, p_29): claim_s_6_2,
-        (Entities.Carrot, p_29): claim_s_6_3,
+        (Entities.Grass, p_22): claim_s_6_1,
+        (Entities.Bush, p_22): claim_s_6_2,
+        (Entities.Carrot, p_22): claim_s_6_3,
+        (Entities.Grass, p_29): claim_s_8_1,
+        (Entities.Bush, p_29): claim_s_8_2,
+        (Entities.Carrot, p_29): claim_s_8_3,
         (Entities.Grass, p_30): claim_c_13_1,
         (Entities.Bush, p_30): claim_c_13_2,
         (Entities.Carrot, p_30): reject,
-        (Entities.Grass, p_31): claim_s_8_1,
-        (Entities.Bush, p_31): claim_s_8_2,
-        (Entities.Carrot, p_31): claim_s_8_3,
-        (Entities.Grass, p_32): claim_c_15_1,
-        (Entities.Bush, p_32): claim_c_15_2,
-        (Entities.Carrot, p_32): reject,
-        (Entities.Grass, p_33): reuse_grass,
-        (Entities.Bush, p_33): reject,
-        (Entities.Carrot, p_33): reject,
-        (Entities.Grass, p_40): claim_s_12_1,
-        (Entities.Bush, p_40): claim_s_12_2,
-        (Entities.Carrot, p_40): claim_s_12_3,
+        (Entities.Grass, p_31): claim_s_10_1,
+        (Entities.Bush, p_31): claim_s_10_2,
+        (Entities.Carrot, p_31): claim_s_10_3,
+        (Entities.Grass, p_40): claim_s_15_1,
+        (Entities.Bush, p_40): claim_s_15_2,
+        (Entities.Carrot, p_40): claim_s_15_3,
+    }
+    decode_6 = {
+        (Entities.Grass, p_4): reuse_grass,
+        (Entities.Bush, p_4): reject,
+        (Entities.Carrot, p_4): reject,
+        (Entities.Grass, p_9): reuse_grass,
+        (Entities.Bush, p_9): reject,
+        (Entities.Carrot, p_9): reject,
+        (Entities.Grass, p_10): claim_s_0_1,
+        (Entities.Bush, p_10): claim_s_0_2,
+        (Entities.Carrot, p_10): claim_s_0_3,
+        (Entities.Grass, p_11): claim_s_1_1,
+        (Entities.Bush, p_11): claim_s_1_2,
+        (Entities.Carrot, p_11): claim_s_1_3,
+        (Entities.Grass, p_16): reject,
+        (Entities.Bush, p_16): reject,
+        (Entities.Carrot, p_16): reject,
+        (Entities.Grass, p_17): reject,
+        (Entities.Bush, p_17): reject,
+        (Entities.Carrot, p_17): reject,
+        (Entities.Grass, p_18): claim_s_3_1,
+        (Entities.Bush, p_18): claim_s_3_2,
+        (Entities.Carrot, p_18): claim_s_3_3,
+        (Entities.Grass, p_19): claim_c_6_1,
+        (Entities.Bush, p_19): claim_c_6_2,
+        (Entities.Carrot, p_19): reject,
+        (Entities.Grass, p_20): claim_s_5_1,
+        (Entities.Bush, p_20): claim_s_5_2,
+        (Entities.Carrot, p_20): claim_s_5_3,
+        (Entities.Grass, p_25): reject,
+        (Entities.Bush, p_25): reject,
+        (Entities.Carrot, p_25): reject,
+        (Entities.Grass, p_26): reject,
+        (Entities.Bush, p_26): reject,
+        (Entities.Carrot, p_26): reject,
+        (Entities.Grass, p_27): reuse_grass,
+        (Entities.Bush, p_27): reject,
+        (Entities.Carrot, p_27): reject,
+        (Entities.Grass, p_28): claim_c_11_1,
+        (Entities.Bush, p_28): claim_c_11_2,
+        (Entities.Carrot, p_28): reject,
+        (Entities.Grass, p_29): claim_s_7_1,
+        (Entities.Bush, p_29): claim_s_7_2,
+        (Entities.Carrot, p_29): claim_s_7_3,
+        (Entities.Grass, p_30): claim_c_13_1,
+        (Entities.Bush, p_30): claim_c_13_2,
+        (Entities.Carrot, p_30): reject,
+        (Entities.Grass, p_31): claim_s_10_1,
+        (Entities.Bush, p_31): claim_s_10_2,
+        (Entities.Carrot, p_31): claim_s_10_3,
+        (Entities.Grass, p_36): reuse_grass,
+        (Entities.Bush, p_36): reject,
+        (Entities.Carrot, p_36): reject,
+        (Entities.Grass, p_37): claim_s_11_1,
+        (Entities.Bush, p_37): claim_s_11_2,
+        (Entities.Carrot, p_37): claim_s_11_3,
+        (Entities.Grass, p_38): claim_s_13_1,
+        (Entities.Bush, p_38): claim_s_13_2,
+        (Entities.Carrot, p_38): claim_s_13_3,
+        (Entities.Grass, p_39): claim_c_19_1,
+        (Entities.Bush, p_39): claim_c_19_2,
+        (Entities.Carrot, p_39): reject,
+        (Entities.Grass, p_40): claim_s_15_1,
+        (Entities.Bush, p_40): claim_s_15_2,
+        (Entities.Carrot, p_40): claim_s_15_3,
         (Entities.Grass, p_41): claim_c_21_1,
         (Entities.Bush, p_41): claim_c_21_2,
         (Entities.Carrot, p_41): reject,
-        (Entities.Grass, p_42): claim_s_13_1,
-        (Entities.Bush, p_42): claim_s_13_2,
-        (Entities.Carrot, p_42): claim_s_13_3,
-        (Entities.Grass, p_43): claim_s_14_1,
-        (Entities.Bush, p_43): claim_s_14_2,
-        (Entities.Carrot, p_43): claim_s_14_3,
-        (Entities.Grass, p_44): reject,
-        (Entities.Bush, p_44): reject,
-        (Entities.Carrot, p_44): reject,
-        (Entities.Grass, p_49): claim_s_15_1,
-        (Entities.Bush, p_49): claim_s_15_2,
-        (Entities.Carrot, p_49): claim_s_15_3,
+        (Entities.Grass, p_42): claim_s_17_1,
+        (Entities.Bush, p_42): claim_s_17_2,
+        (Entities.Carrot, p_42): claim_s_17_3,
+        (Entities.Grass, p_47): reject,
+        (Entities.Bush, p_47): reject,
+        (Entities.Carrot, p_47): reject,
+        (Entities.Grass, p_48): claim_c_24_1,
+        (Entities.Bush, p_48): claim_c_24_2,
+        (Entities.Carrot, p_48): reject,
+        (Entities.Grass, p_49): claim_s_19_1,
+        (Entities.Bush, p_49): claim_s_19_2,
+        (Entities.Carrot, p_49): claim_s_19_3,
         (Entities.Grass, p_50): claim_c_26_1,
         (Entities.Bush, p_50): claim_c_26_2,
         (Entities.Carrot, p_50): reject,
-        (Entities.Grass, p_51): claim_s_16_1,
-        (Entities.Bush, p_51): claim_s_16_2,
-        (Entities.Carrot, p_51): claim_s_16_3,
-        (Entities.Grass, p_53): reuse_grass,
-        (Entities.Bush, p_53): reject,
-        (Entities.Carrot, p_53): reject,
-        (Entities.Grass, p_54): reject,
-        (Entities.Bush, p_54): reject,
-        (Entities.Carrot, p_54): reject,
-        (Entities.Grass, p_55): reject,
-        (Entities.Bush, p_55): reject,
-        (Entities.Carrot, p_55): reject,
+        (Entities.Grass, p_51): claim_s_21_1,
+        (Entities.Bush, p_51): claim_s_21_2,
+        (Entities.Carrot, p_51): claim_s_21_3,
+        (Entities.Grass, p_58): reject,
+        (Entities.Bush, p_58): reject,
+        (Entities.Carrot, p_58): reject,
+        (Entities.Grass, p_59): claim_s_22_1,
+        (Entities.Bush, p_59): claim_s_22_2,
+        (Entities.Carrot, p_59): claim_s_22_3,
         (Entities.Grass, p_60): reuse_grass,
         (Entities.Bush, p_60): reject,
         (Entities.Carrot, p_60): reject,
-        (Entities.Grass, p_61): claim_s_19_1,
-        (Entities.Bush, p_61): claim_s_19_2,
-        (Entities.Carrot, p_61): claim_s_19_3,
-        (Entities.Grass, p_62): reuse_grass,
-        (Entities.Bush, p_62): reject,
-        (Entities.Carrot, p_62): reject,
-        (Entities.Grass, p_63): reject,
-        (Entities.Bush, p_63): reject,
-        (Entities.Carrot, p_63): reject,
-        (Entities.Grass, p_64): reject,
-        (Entities.Bush, p_64): reject,
-        (Entities.Carrot, p_64): reject,
-        (Entities.Grass, p_69): reuse_grass,
-        (Entities.Bush, p_69): reject,
-        (Entities.Carrot, p_69): reject,
-        (Entities.Grass, p_70): reject,
-        (Entities.Bush, p_70): reject,
-        (Entities.Carrot, p_70): reject,
-        (Entities.Grass, p_71): reuse_grass,
-        (Entities.Bush, p_71): reject,
-        (Entities.Carrot, p_71): reject,
-        (Entities.Grass, p_74): reject,
-        (Entities.Bush, p_74): reject,
-        (Entities.Carrot, p_74): reject,
+        (Entities.Grass, p_67): reuse_grass,
+        (Entities.Bush, p_67): reject,
+        (Entities.Carrot, p_67): reject,
     }
-    decode_4 = {
-        (Entities.Grass, p_8): reject,
-        (Entities.Bush, p_8): reject,
-        (Entities.Carrot, p_8): reject,
-        (Entities.Grass, p_13): reuse_grass,
-        (Entities.Bush, p_13): reject,
-        (Entities.Carrot, p_13): reject,
-        (Entities.Grass, p_14): reject,
-        (Entities.Bush, p_14): reject,
-        (Entities.Carrot, p_14): reject,
-        (Entities.Grass, p_15): reject,
-        (Entities.Bush, p_15): reject,
-        (Entities.Carrot, p_15): reject,
-        (Entities.Grass, p_20): claim_s_3_1,
-        (Entities.Bush, p_20): claim_s_3_2,
-        (Entities.Carrot, p_20): claim_s_3_3,
-        (Entities.Grass, p_21): claim_c_8_1,
-        (Entities.Bush, p_21): claim_c_8_2,
-        (Entities.Carrot, p_21): reject,
-        (Entities.Grass, p_22): claim_s_4_1,
-        (Entities.Bush, p_22): claim_s_4_2,
-        (Entities.Carrot, p_22): claim_s_4_3,
-        (Entities.Grass, p_23): reject,
-        (Entities.Bush, p_23): reject,
-        (Entities.Carrot, p_23): reject,
-        (Entities.Grass, p_24): reuse_grass,
-        (Entities.Bush, p_24): reject,
-        (Entities.Carrot, p_24): reject,
-        (Entities.Grass, p_29): claim_s_6_1,
-        (Entities.Bush, p_29): claim_s_6_2,
-        (Entities.Carrot, p_29): claim_s_6_3,
-        (Entities.Grass, p_30): claim_c_13_1,
-        (Entities.Bush, p_30): claim_c_13_2,
-        (Entities.Carrot, p_30): reject,
-        (Entities.Grass, p_31): claim_s_7_1,
-        (Entities.Bush, p_31): claim_s_7_2,
-        (Entities.Carrot, p_31): claim_s_7_3,
-        (Entities.Grass, p_33): reuse_grass,
-        (Entities.Bush, p_33): reject,
-        (Entities.Carrot, p_33): reject,
-        (Entities.Grass, p_34): reject,
-        (Entities.Bush, p_34): reject,
-        (Entities.Carrot, p_34): reject,
-        (Entities.Grass, p_35): reuse_grass,
-        (Entities.Bush, p_35): reject,
-        (Entities.Carrot, p_35): reject,
-        (Entities.Grass, p_40): claim_s_12_1,
-        (Entities.Bush, p_40): claim_s_12_2,
-        (Entities.Carrot, p_40): claim_s_12_3,
-        (Entities.Grass, p_41): claim_c_21_1,
-        (Entities.Bush, p_41): claim_c_21_2,
-        (Entities.Carrot, p_41): reject,
-        (Entities.Grass, p_42): claim_s_13_1,
-        (Entities.Bush, p_42): claim_s_13_2,
-        (Entities.Carrot, p_42): claim_s_13_3,
-        (Entities.Grass, p_43): claim_s_14_1,
-        (Entities.Bush, p_43): claim_s_14_2,
-        (Entities.Carrot, p_43): claim_s_14_3,
-        (Entities.Grass, p_44): reject,
-        (Entities.Bush, p_44): reject,
-        (Entities.Carrot, p_44): reject,
-        (Entities.Grass, p_51): claim_s_17_1,
-        (Entities.Bush, p_51): claim_s_17_2,
-        (Entities.Carrot, p_51): claim_s_17_3,
-        (Entities.Grass, p_52): claim_c_28_1,
-        (Entities.Bush, p_52): claim_c_28_2,
-        (Entities.Carrot, p_52): reject,
-        (Entities.Grass, p_53): reuse_grass,
-        (Entities.Bush, p_53): reject,
-        (Entities.Carrot, p_53): reject,
-        (Entities.Grass, p_62): reuse_grass,
-        (Entities.Bush, p_62): reject,
-        (Entities.Carrot, p_62): reject,
+    decode_7 = {
+        (Entities.Grass, p_18): claim_s_3_1,
+        (Entities.Bush, p_18): claim_s_3_2,
+        (Entities.Carrot, p_18): claim_s_3_3,
+        (Entities.Grass, p_27): reuse_grass,
+        (Entities.Bush, p_27): reject,
+        (Entities.Carrot, p_27): reject,
+        (Entities.Grass, p_28): claim_c_11_1,
+        (Entities.Bush, p_28): claim_c_11_2,
+        (Entities.Carrot, p_28): reject,
+        (Entities.Grass, p_29): claim_s_7_1,
+        (Entities.Bush, p_29): claim_s_7_2,
+        (Entities.Carrot, p_29): claim_s_7_3,
+        (Entities.Grass, p_36): reuse_grass,
+        (Entities.Bush, p_36): reject,
+        (Entities.Carrot, p_36): reject,
+        (Entities.Grass, p_37): claim_s_11_1,
+        (Entities.Bush, p_37): claim_s_11_2,
+        (Entities.Carrot, p_37): claim_s_11_3,
+        (Entities.Grass, p_38): claim_s_12_1,
+        (Entities.Bush, p_38): claim_s_12_2,
+        (Entities.Carrot, p_38): claim_s_12_3,
+        (Entities.Grass, p_39): claim_c_19_1,
+        (Entities.Bush, p_39): claim_c_19_2,
+        (Entities.Carrot, p_39): reject,
+        (Entities.Grass, p_40): claim_s_15_1,
+        (Entities.Bush, p_40): claim_s_15_2,
+        (Entities.Carrot, p_40): claim_s_15_3,
+        (Entities.Grass, p_45): reject,
+        (Entities.Bush, p_45): reject,
+        (Entities.Carrot, p_45): reject,
+        (Entities.Grass, p_46): reject,
+        (Entities.Bush, p_46): reject,
+        (Entities.Carrot, p_46): reject,
+        (Entities.Grass, p_47): reject,
+        (Entities.Bush, p_47): reject,
+        (Entities.Carrot, p_47): reject,
+        (Entities.Grass, p_49): claim_s_19_1,
+        (Entities.Bush, p_49): claim_s_19_2,
+        (Entities.Carrot, p_49): claim_s_19_3,
+        (Entities.Grass, p_50): claim_c_26_1,
+        (Entities.Bush, p_50): claim_c_26_2,
+        (Entities.Carrot, p_50): reject,
+        (Entities.Grass, p_51): claim_s_21_1,
+        (Entities.Bush, p_51): claim_s_21_2,
+        (Entities.Carrot, p_51): claim_s_21_3,
+        (Entities.Grass, p_56): reject,
+        (Entities.Bush, p_56): reject,
+        (Entities.Carrot, p_56): reject,
+        (Entities.Grass, p_57): reject,
+        (Entities.Bush, p_57): reject,
+        (Entities.Carrot, p_57): reject,
+        (Entities.Grass, p_58): reject,
+        (Entities.Bush, p_58): reject,
+        (Entities.Carrot, p_58): reject,
+        (Entities.Grass, p_59): claim_s_22_1,
+        (Entities.Bush, p_59): claim_s_22_2,
+        (Entities.Carrot, p_59): claim_s_22_3,
+        (Entities.Grass, p_60): reuse_grass,
+        (Entities.Bush, p_60): reject,
+        (Entities.Carrot, p_60): reject,
+        (Entities.Grass, p_65): reject,
+        (Entities.Bush, p_65): reject,
+        (Entities.Carrot, p_65): reject,
+        (Entities.Grass, p_66): reject,
+        (Entities.Bush, p_66): reject,
+        (Entities.Carrot, p_66): reject,
+        (Entities.Grass, p_67): reuse_grass,
+        (Entities.Bush, p_67): reject,
+        (Entities.Carrot, p_67): reject,
+        (Entities.Grass, p_72): reject,
+        (Entities.Bush, p_72): reject,
+        (Entities.Carrot, p_72): reject,
     }
 
 
@@ -5776,137 +7056,6 @@ def ve_13():
     return False
 
 
-def vr_19():
-    global wish_19
-    global blocked_19_1
-    global blocked_19_2
-    global entity_19
-    global growing_19
-    if growing_19:
-        if not can_harvest():
-            if num_items(WEIRD):
-                if num_items(FERT) >= 2:
-                    if use_item(FERT):
-                        use_item(WEIRD)
-            if not can_harvest():
-                w = get_water()
-                if w < 0.9:
-                    hydrate_ramp(w)
-                while not can_harvest():
-                    continue
-        harvest()
-        c = wish_19
-        if c:
-            wish_19 = 0
-            blocked_19_1 = False
-            blocked_19_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_19 = c
-            growing_19 = 0
-        else:
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_1[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_19
-        e = entity_19
-        if c:
-            wish_19 = 0
-            blocked_19_1 = False
-            blocked_19_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_19 = 2
-            elif e == 2:
-                harvest()
-                entity_19 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_1[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_19 = 1
-            entity_19 = 1
-
-
-def ve_19():
-    global wish_19
-    global blocked_19_1
-    global blocked_19_2
-    global entity_19
-    global growing_19
-    if num_items(WOOD) >= 10000000000:
-        clear()
-        return True
-    if growing_19:
-        if not can_harvest():
-            if get_water() < 0.9:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            while not can_harvest():
-                continue
-        harvest()
-        c = wish_19
-        if c:
-            wish_19 = 0
-            blocked_19_1 = False
-            blocked_19_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_19 = c
-            growing_19 = 0
-        else:
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_1[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_19
-        e = entity_19
-        if c:
-            wish_19 = 0
-            blocked_19_1 = False
-            blocked_19_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_19 = 2
-            elif e == 2:
-                harvest()
-                entity_19 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_1[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_19 = 1
-            entity_19 = 1
-    return False
-
-
 def vr_21():
     global wish_21
     global blocked_21_1
@@ -5940,7 +7089,7 @@ def vr_21():
             if w < 0.9:
                 hydrate_ramp(w)
             plant(TREE)
-            while not decode_2[get_companion()]():
+            while not decode_1[get_companion()]():
                 harvest()
                 plant(TREE)
     else:
@@ -5966,7 +7115,7 @@ def vr_21():
             if w < 0.9:
                 hydrate_ramp(w)
             plant(TREE)
-            while not decode_2[get_companion()]():
+            while not decode_1[get_companion()]():
                 harvest()
                 plant(TREE)
             growing_21 = 1
@@ -6004,7 +7153,7 @@ def ve_21():
                 if num_items(WATER) >= 4:
                     use_item(WATER, 1)
             plant(TREE)
-            while not decode_2[get_companion()]():
+            while not decode_1[get_companion()]():
                 harvest()
                 plant(TREE)
     else:
@@ -6030,142 +7179,11 @@ def ve_21():
                 if num_items(WATER) >= 4:
                     use_item(WATER, 1)
             plant(TREE)
-            while not decode_2[get_companion()]():
+            while not decode_1[get_companion()]():
                 harvest()
                 plant(TREE)
             growing_21 = 1
             entity_21 = 1
-    return False
-
-
-def vr_28():
-    global wish_28
-    global blocked_28_1
-    global blocked_28_2
-    global entity_28
-    global growing_28
-    if growing_28:
-        if not can_harvest():
-            if num_items(WEIRD):
-                if num_items(FERT) >= 2:
-                    if use_item(FERT):
-                        use_item(WEIRD)
-            if not can_harvest():
-                w = get_water()
-                if w < 0.9:
-                    hydrate_ramp(w)
-                while not can_harvest():
-                    continue
-        harvest()
-        c = wish_28
-        if c:
-            wish_28 = 0
-            blocked_28_1 = False
-            blocked_28_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_28 = c
-            growing_28 = 0
-        else:
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_3[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_28
-        e = entity_28
-        if c:
-            wish_28 = 0
-            blocked_28_1 = False
-            blocked_28_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_28 = 2
-            elif e == 2:
-                harvest()
-                entity_28 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_3[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_28 = 1
-            entity_28 = 1
-
-
-def ve_28():
-    global wish_28
-    global blocked_28_1
-    global blocked_28_2
-    global entity_28
-    global growing_28
-    if num_items(WOOD) >= 10000000000:
-        clear()
-        return True
-    if growing_28:
-        if not can_harvest():
-            if get_water() < 0.9:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            while not can_harvest():
-                continue
-        harvest()
-        c = wish_28
-        if c:
-            wish_28 = 0
-            blocked_28_1 = False
-            blocked_28_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_28 = c
-            growing_28 = 0
-        else:
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_3[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_28
-        e = entity_28
-        if c:
-            wish_28 = 0
-            blocked_28_1 = False
-            blocked_28_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_28 = 2
-            elif e == 2:
-                harvest()
-                entity_28 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_3[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_28 = 1
-            entity_28 = 1
     return False
 
 
@@ -6300,13 +7318,13 @@ def ve_26():
     return False
 
 
-def vr_24():
-    global wish_24
-    global blocked_24_1
-    global blocked_24_2
-    global entity_24
-    global growing_24
-    if growing_24:
+def vr_28():
+    global wish_28
+    global blocked_28_1
+    global blocked_28_2
+    global entity_28
+    global growing_28
+    if growing_28:
         if not can_harvest():
             if num_items(WEIRD):
                 if num_items(FERT) >= 2:
@@ -6319,408 +7337,15 @@ def vr_24():
                 while not can_harvest():
                     continue
         harvest()
-        c = wish_24
+        c = wish_28
         if c:
-            wish_24 = 0
-            blocked_24_1 = False
-            blocked_24_2 = False
+            wish_28 = 0
+            blocked_28_1 = False
+            blocked_28_2 = False
             if c == 2:
                 plant(BUSH)
-            entity_24 = c
-            growing_24 = 0
-        else:
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_2[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_24
-        e = entity_24
-        if c:
-            wish_24 = 0
-            blocked_24_1 = False
-            blocked_24_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_24 = 2
-            elif e == 2:
-                harvest()
-                entity_24 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_2[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_24 = 1
-            entity_24 = 1
-
-
-def ve_24():
-    global wish_24
-    global blocked_24_1
-    global blocked_24_2
-    global entity_24
-    global growing_24
-    if num_items(WOOD) >= 10000000000:
-        clear()
-        return True
-    if growing_24:
-        if not can_harvest():
-            if get_water() < 0.9:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            while not can_harvest():
-                continue
-        harvest()
-        c = wish_24
-        if c:
-            wish_24 = 0
-            blocked_24_1 = False
-            blocked_24_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_24 = c
-            growing_24 = 0
-        else:
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_2[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_24
-        e = entity_24
-        if c:
-            wish_24 = 0
-            blocked_24_1 = False
-            blocked_24_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_24 = 2
-            elif e == 2:
-                harvest()
-                entity_24 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_2[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_24 = 1
-            entity_24 = 1
-    return False
-
-
-def vr_11():
-    global wish_11
-    global blocked_11_1
-    global blocked_11_2
-    global entity_11
-    global growing_11
-    if growing_11:
-        if not can_harvest():
-            if num_items(WEIRD):
-                if num_items(FERT) >= 2:
-                    if use_item(FERT):
-                        use_item(WEIRD)
-            if not can_harvest():
-                w = get_water()
-                if w < 0.9:
-                    hydrate_ramp(w)
-                while not can_harvest():
-                    continue
-        harvest()
-        c = wish_11
-        if c:
-            wish_11 = 0
-            blocked_11_1 = False
-            blocked_11_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_11 = c
-            growing_11 = 0
-        else:
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_2[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_11
-        e = entity_11
-        if c:
-            wish_11 = 0
-            blocked_11_1 = False
-            blocked_11_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_11 = 2
-            elif e == 2:
-                harvest()
-                entity_11 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_2[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_11 = 1
-            entity_11 = 1
-
-
-def ve_11():
-    global wish_11
-    global blocked_11_1
-    global blocked_11_2
-    global entity_11
-    global growing_11
-    if num_items(WOOD) >= 10000000000:
-        clear()
-        return True
-    if growing_11:
-        if not can_harvest():
-            if get_water() < 0.9:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            while not can_harvest():
-                continue
-        harvest()
-        c = wish_11
-        if c:
-            wish_11 = 0
-            blocked_11_1 = False
-            blocked_11_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_11 = c
-            growing_11 = 0
-        else:
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_2[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_11
-        e = entity_11
-        if c:
-            wish_11 = 0
-            blocked_11_1 = False
-            blocked_11_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_11 = 2
-            elif e == 2:
-                harvest()
-                entity_11 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_2[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_11 = 1
-            entity_11 = 1
-    return False
-
-
-def vr_6():
-    global wish_6
-    global blocked_6_1
-    global blocked_6_2
-    global entity_6
-    global growing_6
-    if growing_6:
-        if not can_harvest():
-            if num_items(WEIRD):
-                if num_items(FERT) >= 2:
-                    if use_item(FERT):
-                        use_item(WEIRD)
-            if not can_harvest():
-                w = get_water()
-                if w < 0.9:
-                    hydrate_ramp(w)
-                while not can_harvest():
-                    continue
-        harvest()
-        c = wish_6
-        if c:
-            wish_6 = 0
-            blocked_6_1 = False
-            blocked_6_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_6 = c
-            growing_6 = 0
-        else:
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_0[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_6
-        e = entity_6
-        if c:
-            wish_6 = 0
-            blocked_6_1 = False
-            blocked_6_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_6 = 2
-            elif e == 2:
-                harvest()
-                entity_6 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_0[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_6 = 1
-            entity_6 = 1
-
-
-def ve_6():
-    global wish_6
-    global blocked_6_1
-    global blocked_6_2
-    global entity_6
-    global growing_6
-    if num_items(WOOD) >= 10000000000:
-        clear()
-        return True
-    if growing_6:
-        if not can_harvest():
-            if get_water() < 0.9:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            while not can_harvest():
-                continue
-        harvest()
-        c = wish_6
-        if c:
-            wish_6 = 0
-            blocked_6_1 = False
-            blocked_6_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_6 = c
-            growing_6 = 0
-        else:
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_0[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_6
-        e = entity_6
-        if c:
-            wish_6 = 0
-            blocked_6_1 = False
-            blocked_6_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_6 = 2
-            elif e == 2:
-                harvest()
-                entity_6 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_0[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_6 = 1
-            entity_6 = 1
-    return False
-
-
-def vr_3():
-    global wish_3
-    global blocked_3_1
-    global blocked_3_2
-    global entity_3
-    global growing_3
-    if growing_3:
-        if not can_harvest():
-            if num_items(WEIRD):
-                if num_items(FERT) >= 2:
-                    if use_item(FERT):
-                        use_item(WEIRD)
-            if not can_harvest():
-                w = get_water()
-                if w < 0.9:
-                    hydrate_ramp(w)
-                while not can_harvest():
-                    continue
-        harvest()
-        c = wish_3
-        if c:
-            wish_3 = 0
-            blocked_3_1 = False
-            blocked_3_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_3 = c
-            growing_3 = 0
+            entity_28 = c
+            growing_28 = 0
         else:
             w = get_water()
             if w < 0.9:
@@ -6730,19 +7355,19 @@ def vr_3():
                 harvest()
                 plant(TREE)
     else:
-        c = wish_3
-        e = entity_3
+        c = wish_28
+        e = entity_28
         if c:
-            wish_3 = 0
-            blocked_3_1 = False
-            blocked_3_2 = False
+            wish_28 = 0
+            blocked_28_1 = False
+            blocked_28_2 = False
             if c == 2:
                 if e != 2:
                     plant(BUSH)
-                    entity_3 = 2
+                    entity_28 = 2
             elif e == 2:
                 harvest()
-                entity_3 = 1
+                entity_28 = 1
         else:
             if e == 2:
                 harvest()
@@ -6755,20 +7380,20 @@ def vr_3():
             while not decode_3[get_companion()]():
                 harvest()
                 plant(TREE)
-            growing_3 = 1
-            entity_3 = 1
+            growing_28 = 1
+            entity_28 = 1
 
 
-def ve_3():
-    global wish_3
-    global blocked_3_1
-    global blocked_3_2
-    global entity_3
-    global growing_3
+def ve_28():
+    global wish_28
+    global blocked_28_1
+    global blocked_28_2
+    global entity_28
+    global growing_28
     if num_items(WOOD) >= 10000000000:
         clear()
         return True
-    if growing_3:
+    if growing_28:
         if not can_harvest():
             if get_water() < 0.9:
                 if num_items(WATER) >= 4:
@@ -6776,15 +7401,15 @@ def ve_3():
             while not can_harvest():
                 continue
         harvest()
-        c = wish_3
+        c = wish_28
         if c:
-            wish_3 = 0
-            blocked_3_1 = False
-            blocked_3_2 = False
+            wish_28 = 0
+            blocked_28_1 = False
+            blocked_28_2 = False
             if c == 2:
                 plant(BUSH)
-            entity_3 = c
-            growing_3 = 0
+            entity_28 = c
+            growing_28 = 0
         else:
             if get_water() < 0.8:
                 if num_items(WATER) >= 4:
@@ -6794,19 +7419,19 @@ def ve_3():
                 harvest()
                 plant(TREE)
     else:
-        c = wish_3
-        e = entity_3
+        c = wish_28
+        e = entity_28
         if c:
-            wish_3 = 0
-            blocked_3_1 = False
-            blocked_3_2 = False
+            wish_28 = 0
+            blocked_28_1 = False
+            blocked_28_2 = False
             if c == 2:
                 if e != 2:
                     plant(BUSH)
-                    entity_3 = 2
+                    entity_28 = 2
             elif e == 2:
                 harvest()
-                entity_3 = 1
+                entity_28 = 1
         else:
             if e == 2:
                 harvest()
@@ -6819,139 +7444,8 @@ def ve_3():
             while not decode_3[get_companion()]():
                 harvest()
                 plant(TREE)
-            growing_3 = 1
-            entity_3 = 1
-    return False
-
-
-def vr_8():
-    global wish_8
-    global blocked_8_1
-    global blocked_8_2
-    global entity_8
-    global growing_8
-    if growing_8:
-        if not can_harvest():
-            if num_items(WEIRD):
-                if num_items(FERT) >= 2:
-                    if use_item(FERT):
-                        use_item(WEIRD)
-            if not can_harvest():
-                w = get_water()
-                if w < 0.9:
-                    hydrate_ramp(w)
-                while not can_harvest():
-                    continue
-        harvest()
-        c = wish_8
-        if c:
-            wish_8 = 0
-            blocked_8_1 = False
-            blocked_8_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_8 = c
-            growing_8 = 0
-        else:
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_0[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_8
-        e = entity_8
-        if c:
-            wish_8 = 0
-            blocked_8_1 = False
-            blocked_8_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_8 = 2
-            elif e == 2:
-                harvest()
-                entity_8 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            w = get_water()
-            if w < 0.9:
-                hydrate_ramp(w)
-            plant(TREE)
-            while not decode_0[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_8 = 1
-            entity_8 = 1
-
-
-def ve_8():
-    global wish_8
-    global blocked_8_1
-    global blocked_8_2
-    global entity_8
-    global growing_8
-    if num_items(WOOD) >= 10000000000:
-        clear()
-        return True
-    if growing_8:
-        if not can_harvest():
-            if get_water() < 0.9:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            while not can_harvest():
-                continue
-        harvest()
-        c = wish_8
-        if c:
-            wish_8 = 0
-            blocked_8_1 = False
-            blocked_8_2 = False
-            if c == 2:
-                plant(BUSH)
-            entity_8 = c
-            growing_8 = 0
-        else:
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_0[get_companion()]():
-                harvest()
-                plant(TREE)
-    else:
-        c = wish_8
-        e = entity_8
-        if c:
-            wish_8 = 0
-            blocked_8_1 = False
-            blocked_8_2 = False
-            if c == 2:
-                if e != 2:
-                    plant(BUSH)
-                    entity_8 = 2
-            elif e == 2:
-                harvest()
-                entity_8 = 1
-        else:
-            if e == 2:
-                harvest()
-            elif num_items(HAY) < 131072:
-                harvest()
-            if get_water() < 0.8:
-                if num_items(WATER) >= 4:
-                    use_item(WATER, 1)
-            plant(TREE)
-            while not decode_0[get_companion()]():
-                harvest()
-                plant(TREE)
-            growing_8 = 1
-            entity_8 = 1
+            growing_28 = 1
+            entity_28 = 1
     return False
 
 
@@ -6988,7 +7482,7 @@ def vr_15():
             if w < 0.9:
                 hydrate_ramp(w)
             plant(TREE)
-            while not decode_4[get_companion()]():
+            while not decode_3[get_companion()]():
                 harvest()
                 plant(TREE)
     else:
@@ -7014,7 +7508,7 @@ def vr_15():
             if w < 0.9:
                 hydrate_ramp(w)
             plant(TREE)
-            while not decode_4[get_companion()]():
+            while not decode_3[get_companion()]():
                 harvest()
                 plant(TREE)
             growing_15 = 1
@@ -7052,7 +7546,7 @@ def ve_15():
                 if num_items(WATER) >= 4:
                     use_item(WATER, 1)
             plant(TREE)
-            while not decode_4[get_companion()]():
+            while not decode_3[get_companion()]():
                 harvest()
                 plant(TREE)
     else:
@@ -7078,11 +7572,797 @@ def ve_15():
                 if num_items(WATER) >= 4:
                     use_item(WATER, 1)
             plant(TREE)
-            while not decode_4[get_companion()]():
+            while not decode_3[get_companion()]():
                 harvest()
                 plant(TREE)
             growing_15 = 1
             entity_15 = 1
+    return False
+
+
+def vr_8():
+    global wish_8
+    global blocked_8_1
+    global blocked_8_2
+    global entity_8
+    global growing_8
+    if growing_8:
+        if not can_harvest():
+            if num_items(WEIRD):
+                if num_items(FERT) >= 2:
+                    if use_item(FERT):
+                        use_item(WEIRD)
+            if not can_harvest():
+                w = get_water()
+                if w < 0.9:
+                    hydrate_ramp(w)
+                while not can_harvest():
+                    continue
+        harvest()
+        c = wish_8
+        if c:
+            wish_8 = 0
+            blocked_8_1 = False
+            blocked_8_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_8 = c
+            growing_8 = 0
+        else:
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_4[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_8
+        e = entity_8
+        if c:
+            wish_8 = 0
+            blocked_8_1 = False
+            blocked_8_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_8 = 2
+            elif e == 2:
+                harvest()
+                entity_8 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_4[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_8 = 1
+            entity_8 = 1
+
+
+def ve_8():
+    global wish_8
+    global blocked_8_1
+    global blocked_8_2
+    global entity_8
+    global growing_8
+    if num_items(WOOD) >= 10000000000:
+        clear()
+        return True
+    if growing_8:
+        if not can_harvest():
+            if get_water() < 0.9:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            while not can_harvest():
+                continue
+        harvest()
+        c = wish_8
+        if c:
+            wish_8 = 0
+            blocked_8_1 = False
+            blocked_8_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_8 = c
+            growing_8 = 0
+        else:
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_4[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_8
+        e = entity_8
+        if c:
+            wish_8 = 0
+            blocked_8_1 = False
+            blocked_8_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_8 = 2
+            elif e == 2:
+                harvest()
+                entity_8 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_4[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_8 = 1
+            entity_8 = 1
+    return False
+
+
+def vr_3():
+    global wish_3
+    global blocked_3_1
+    global blocked_3_2
+    global entity_3
+    global growing_3
+    if growing_3:
+        if not can_harvest():
+            if num_items(WEIRD):
+                if num_items(FERT) >= 2:
+                    if use_item(FERT):
+                        use_item(WEIRD)
+            if not can_harvest():
+                w = get_water()
+                if w < 0.9:
+                    hydrate_ramp(w)
+                while not can_harvest():
+                    continue
+        harvest()
+        c = wish_3
+        if c:
+            wish_3 = 0
+            blocked_3_1 = False
+            blocked_3_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_3 = c
+            growing_3 = 0
+        else:
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_5[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_3
+        e = entity_3
+        if c:
+            wish_3 = 0
+            blocked_3_1 = False
+            blocked_3_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_3 = 2
+            elif e == 2:
+                harvest()
+                entity_3 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_5[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_3 = 1
+            entity_3 = 1
+
+
+def ve_3():
+    global wish_3
+    global blocked_3_1
+    global blocked_3_2
+    global entity_3
+    global growing_3
+    if num_items(WOOD) >= 10000000000:
+        clear()
+        return True
+    if growing_3:
+        if not can_harvest():
+            if get_water() < 0.9:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            while not can_harvest():
+                continue
+        harvest()
+        c = wish_3
+        if c:
+            wish_3 = 0
+            blocked_3_1 = False
+            blocked_3_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_3 = c
+            growing_3 = 0
+        else:
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_5[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_3
+        e = entity_3
+        if c:
+            wish_3 = 0
+            blocked_3_1 = False
+            blocked_3_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_3 = 2
+            elif e == 2:
+                harvest()
+                entity_3 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_5[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_3 = 1
+            entity_3 = 1
+    return False
+
+
+def vr_6():
+    global wish_6
+    global blocked_6_1
+    global blocked_6_2
+    global entity_6
+    global growing_6
+    if growing_6:
+        if not can_harvest():
+            if num_items(WEIRD):
+                if num_items(FERT) >= 2:
+                    if use_item(FERT):
+                        use_item(WEIRD)
+            if not can_harvest():
+                w = get_water()
+                if w < 0.9:
+                    hydrate_ramp(w)
+                while not can_harvest():
+                    continue
+        harvest()
+        c = wish_6
+        if c:
+            wish_6 = 0
+            blocked_6_1 = False
+            blocked_6_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_6 = c
+            growing_6 = 0
+        else:
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_4[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_6
+        e = entity_6
+        if c:
+            wish_6 = 0
+            blocked_6_1 = False
+            blocked_6_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_6 = 2
+            elif e == 2:
+                harvest()
+                entity_6 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_4[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_6 = 1
+            entity_6 = 1
+
+
+def ve_6():
+    global wish_6
+    global blocked_6_1
+    global blocked_6_2
+    global entity_6
+    global growing_6
+    if num_items(WOOD) >= 10000000000:
+        clear()
+        return True
+    if growing_6:
+        if not can_harvest():
+            if get_water() < 0.9:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            while not can_harvest():
+                continue
+        harvest()
+        c = wish_6
+        if c:
+            wish_6 = 0
+            blocked_6_1 = False
+            blocked_6_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_6 = c
+            growing_6 = 0
+        else:
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_4[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_6
+        e = entity_6
+        if c:
+            wish_6 = 0
+            blocked_6_1 = False
+            blocked_6_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_6 = 2
+            elif e == 2:
+                harvest()
+                entity_6 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_4[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_6 = 1
+            entity_6 = 1
+    return False
+
+
+def vr_11():
+    global wish_11
+    global blocked_11_1
+    global blocked_11_2
+    global entity_11
+    global growing_11
+    if growing_11:
+        if not can_harvest():
+            if num_items(WEIRD):
+                if num_items(FERT) >= 2:
+                    if use_item(FERT):
+                        use_item(WEIRD)
+            if not can_harvest():
+                w = get_water()
+                if w < 0.9:
+                    hydrate_ramp(w)
+                while not can_harvest():
+                    continue
+        harvest()
+        c = wish_11
+        if c:
+            wish_11 = 0
+            blocked_11_1 = False
+            blocked_11_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_11 = c
+            growing_11 = 0
+        else:
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_6[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_11
+        e = entity_11
+        if c:
+            wish_11 = 0
+            blocked_11_1 = False
+            blocked_11_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_11 = 2
+            elif e == 2:
+                harvest()
+                entity_11 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_6[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_11 = 1
+            entity_11 = 1
+
+
+def ve_11():
+    global wish_11
+    global blocked_11_1
+    global blocked_11_2
+    global entity_11
+    global growing_11
+    if num_items(WOOD) >= 10000000000:
+        clear()
+        return True
+    if growing_11:
+        if not can_harvest():
+            if get_water() < 0.9:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            while not can_harvest():
+                continue
+        harvest()
+        c = wish_11
+        if c:
+            wish_11 = 0
+            blocked_11_1 = False
+            blocked_11_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_11 = c
+            growing_11 = 0
+        else:
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_6[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_11
+        e = entity_11
+        if c:
+            wish_11 = 0
+            blocked_11_1 = False
+            blocked_11_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_11 = 2
+            elif e == 2:
+                harvest()
+                entity_11 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_6[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_11 = 1
+            entity_11 = 1
+    return False
+
+
+def vr_24():
+    global wish_24
+    global blocked_24_1
+    global blocked_24_2
+    global entity_24
+    global growing_24
+    if growing_24:
+        if not can_harvest():
+            if num_items(WEIRD):
+                if num_items(FERT) >= 2:
+                    if use_item(FERT):
+                        use_item(WEIRD)
+            if not can_harvest():
+                w = get_water()
+                if w < 0.9:
+                    hydrate_ramp(w)
+                while not can_harvest():
+                    continue
+        harvest()
+        c = wish_24
+        if c:
+            wish_24 = 0
+            blocked_24_1 = False
+            blocked_24_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_24 = c
+            growing_24 = 0
+        else:
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_7[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_24
+        e = entity_24
+        if c:
+            wish_24 = 0
+            blocked_24_1 = False
+            blocked_24_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_24 = 2
+            elif e == 2:
+                harvest()
+                entity_24 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_7[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_24 = 1
+            entity_24 = 1
+
+
+def ve_24():
+    global wish_24
+    global blocked_24_1
+    global blocked_24_2
+    global entity_24
+    global growing_24
+    if num_items(WOOD) >= 10000000000:
+        clear()
+        return True
+    if growing_24:
+        if not can_harvest():
+            if get_water() < 0.9:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            while not can_harvest():
+                continue
+        harvest()
+        c = wish_24
+        if c:
+            wish_24 = 0
+            blocked_24_1 = False
+            blocked_24_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_24 = c
+            growing_24 = 0
+        else:
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_7[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_24
+        e = entity_24
+        if c:
+            wish_24 = 0
+            blocked_24_1 = False
+            blocked_24_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_24 = 2
+            elif e == 2:
+                harvest()
+                entity_24 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_7[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_24 = 1
+            entity_24 = 1
+    return False
+
+
+def vr_19():
+    global wish_19
+    global blocked_19_1
+    global blocked_19_2
+    global entity_19
+    global growing_19
+    if growing_19:
+        if not can_harvest():
+            if num_items(WEIRD):
+                if num_items(FERT) >= 2:
+                    if use_item(FERT):
+                        use_item(WEIRD)
+            if not can_harvest():
+                w = get_water()
+                if w < 0.9:
+                    hydrate_ramp(w)
+                while not can_harvest():
+                    continue
+        harvest()
+        c = wish_19
+        if c:
+            wish_19 = 0
+            blocked_19_1 = False
+            blocked_19_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_19 = c
+            growing_19 = 0
+        else:
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_6[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_19
+        e = entity_19
+        if c:
+            wish_19 = 0
+            blocked_19_1 = False
+            blocked_19_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_19 = 2
+            elif e == 2:
+                harvest()
+                entity_19 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            w = get_water()
+            if w < 0.9:
+                hydrate_ramp(w)
+            plant(TREE)
+            while not decode_6[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_19 = 1
+            entity_19 = 1
+
+
+def ve_19():
+    global wish_19
+    global blocked_19_1
+    global blocked_19_2
+    global entity_19
+    global growing_19
+    if num_items(WOOD) >= 10000000000:
+        clear()
+        return True
+    if growing_19:
+        if not can_harvest():
+            if get_water() < 0.9:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            while not can_harvest():
+                continue
+        harvest()
+        c = wish_19
+        if c:
+            wish_19 = 0
+            blocked_19_1 = False
+            blocked_19_2 = False
+            if c == 2:
+                plant(BUSH)
+            entity_19 = c
+            growing_19 = 0
+        else:
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_6[get_companion()]():
+                harvest()
+                plant(TREE)
+    else:
+        c = wish_19
+        e = entity_19
+        if c:
+            wish_19 = 0
+            blocked_19_1 = False
+            blocked_19_2 = False
+            if c == 2:
+                if e != 2:
+                    plant(BUSH)
+                    entity_19 = 2
+            elif e == 2:
+                harvest()
+                entity_19 = 1
+        else:
+            if e == 2:
+                harvest()
+            elif num_items(HAY) < 131072:
+                harvest()
+            if get_water() < 0.8:
+                if num_items(WATER) >= 4:
+                    use_item(WATER, 1)
+            plant(TREE)
+            while not decode_6[get_companion()]():
+                harvest()
+                plant(TREE)
+            growing_19 = 1
+            entity_19 = 1
     return False
 
 
@@ -7149,6 +8429,136 @@ def visit_sf_1(c):
         if c == 2:
             plant(BUSH)
     entity_1 = c
+
+
+def visit_s_2(c):
+    global entity_2
+    global soil_2
+    e = entity_2
+    if c == 3:
+        if num_items(HAY) >= carrot_hay_reserve and num_items(WOOD) >= carrot_wood_reserve:
+            if not soil_2:
+                till()
+                soil_2 = True
+            elif e:
+                harvest()
+            plant(CARROT)
+            entity_2 = 3
+            return
+        c = 2
+        if e == 2:
+            return
+    if c == 1 and soil_2:
+        till()
+        soil_2 = False
+    else:
+        if e > 1:
+            harvest()
+        if c == 2:
+            plant(BUSH)
+    entity_2 = c
+
+
+def visit_sf_2(c):
+    global entity_2
+    global soil_2
+    e = entity_2
+    if c == 3:
+        if not hay_low:
+            if not soil_2:
+                till()
+                soil_2 = True
+            else:
+                harvest()
+            plant(CARROT)
+            entity_2 = 3
+            return
+        if num_items(HAY) >= carrot_hay_reserve:
+            if not soil_2:
+                till()
+                soil_2 = True
+            else:
+                harvest()
+            plant(CARROT)
+            entity_2 = 3
+            return
+        c = 2
+        if e == 2:
+            return
+    if c == 1 and soil_2:
+        till()
+        soil_2 = False
+    else:
+        if e > 1:
+            harvest()
+        if c == 2:
+            plant(BUSH)
+    entity_2 = c
+
+
+def visit_s_4(c):
+    global entity_4
+    global soil_4
+    e = entity_4
+    if c == 3:
+        if num_items(HAY) >= carrot_hay_reserve and num_items(WOOD) >= carrot_wood_reserve:
+            if not soil_4:
+                till()
+                soil_4 = True
+            elif e:
+                harvest()
+            plant(CARROT)
+            entity_4 = 3
+            return
+        c = 2
+        if e == 2:
+            return
+    if c == 1 and soil_4:
+        till()
+        soil_4 = False
+    else:
+        if e > 1:
+            harvest()
+        if c == 2:
+            plant(BUSH)
+    entity_4 = c
+
+
+def visit_sf_4(c):
+    global entity_4
+    global soil_4
+    e = entity_4
+    if c == 3:
+        if not hay_low:
+            if not soil_4:
+                till()
+                soil_4 = True
+            else:
+                harvest()
+            plant(CARROT)
+            entity_4 = 3
+            return
+        if num_items(HAY) >= carrot_hay_reserve:
+            if not soil_4:
+                till()
+                soil_4 = True
+            else:
+                harvest()
+            plant(CARROT)
+            entity_4 = 3
+            return
+        c = 2
+        if e == 2:
+            return
+    if c == 1 and soil_4:
+        till()
+        soil_4 = False
+    else:
+        if e > 1:
+            harvest()
+        if c == 2:
+            plant(BUSH)
+    entity_4 = c
 
 
 def visit_s_5(c):
@@ -8081,26 +9491,6 @@ def claim_c_13_2():
     return 1
 
 
-def claim_c_19_1():
-    global wish_19
-    global blocked_19_2
-    if blocked_19_1:
-        return 0
-    wish_19 = 1
-    blocked_19_2 = True
-    return 1
-
-
-def claim_c_19_2():
-    global wish_19
-    global blocked_19_1
-    if blocked_19_2:
-        return 0
-    wish_19 = 2
-    blocked_19_1 = True
-    return 1
-
-
 def claim_c_21_1():
     global wish_21
     global blocked_21_2
@@ -8118,26 +9508,6 @@ def claim_c_21_2():
         return 0
     wish_21 = 2
     blocked_21_1 = True
-    return 1
-
-
-def claim_c_28_1():
-    global wish_28
-    global blocked_28_2
-    if blocked_28_1:
-        return 0
-    wish_28 = 1
-    blocked_28_2 = True
-    return 1
-
-
-def claim_c_28_2():
-    global wish_28
-    global blocked_28_1
-    if blocked_28_2:
-        return 0
-    wish_28 = 2
-    blocked_28_1 = True
     return 1
 
 
@@ -8161,83 +9531,43 @@ def claim_c_26_2():
     return 1
 
 
-def claim_c_24_1():
-    global wish_24
-    global blocked_24_2
-    if blocked_24_1:
+def claim_c_28_1():
+    global wish_28
+    global blocked_28_2
+    if blocked_28_1:
         return 0
-    wish_24 = 1
-    blocked_24_2 = True
+    wish_28 = 1
+    blocked_28_2 = True
     return 1
 
 
-def claim_c_24_2():
-    global wish_24
-    global blocked_24_1
-    if blocked_24_2:
+def claim_c_28_2():
+    global wish_28
+    global blocked_28_1
+    if blocked_28_2:
         return 0
-    wish_24 = 2
-    blocked_24_1 = True
+    wish_28 = 2
+    blocked_28_1 = True
     return 1
 
 
-def claim_c_11_1():
-    global wish_11
-    global blocked_11_2
-    if blocked_11_1:
+def claim_c_15_1():
+    global wish_15
+    global blocked_15_2
+    if blocked_15_1:
         return 0
-    wish_11 = 1
-    blocked_11_2 = True
+    wish_15 = 1
+    blocked_15_2 = True
     return 1
 
 
-def claim_c_11_2():
-    global wish_11
-    global blocked_11_1
-    if blocked_11_2:
+def claim_c_15_2():
+    global wish_15
+    global blocked_15_1
+    if blocked_15_2:
         return 0
-    wish_11 = 2
-    blocked_11_1 = True
-    return 1
-
-
-def claim_c_6_1():
-    global wish_6
-    global blocked_6_2
-    if blocked_6_1:
-        return 0
-    wish_6 = 1
-    blocked_6_2 = True
-    return 1
-
-
-def claim_c_6_2():
-    global wish_6
-    global blocked_6_1
-    if blocked_6_2:
-        return 0
-    wish_6 = 2
-    blocked_6_1 = True
-    return 1
-
-
-def claim_c_3_1():
-    global wish_3
-    global blocked_3_2
-    if blocked_3_1:
-        return 0
-    wish_3 = 1
-    blocked_3_2 = True
-    return 1
-
-
-def claim_c_3_2():
-    global wish_3
-    global blocked_3_1
-    if blocked_3_2:
-        return 0
-    wish_3 = 2
-    blocked_3_1 = True
+    wish_15 = 2
+    blocked_15_1 = True
     return 1
 
 
@@ -8261,23 +9591,103 @@ def claim_c_8_2():
     return 1
 
 
-def claim_c_15_1():
-    global wish_15
-    global blocked_15_2
-    if blocked_15_1:
+def claim_c_3_1():
+    global wish_3
+    global blocked_3_2
+    if blocked_3_1:
         return 0
-    wish_15 = 1
-    blocked_15_2 = True
+    wish_3 = 1
+    blocked_3_2 = True
     return 1
 
 
-def claim_c_15_2():
-    global wish_15
-    global blocked_15_1
-    if blocked_15_2:
+def claim_c_3_2():
+    global wish_3
+    global blocked_3_1
+    if blocked_3_2:
         return 0
-    wish_15 = 2
-    blocked_15_1 = True
+    wish_3 = 2
+    blocked_3_1 = True
+    return 1
+
+
+def claim_c_6_1():
+    global wish_6
+    global blocked_6_2
+    if blocked_6_1:
+        return 0
+    wish_6 = 1
+    blocked_6_2 = True
+    return 1
+
+
+def claim_c_6_2():
+    global wish_6
+    global blocked_6_1
+    if blocked_6_2:
+        return 0
+    wish_6 = 2
+    blocked_6_1 = True
+    return 1
+
+
+def claim_c_11_1():
+    global wish_11
+    global blocked_11_2
+    if blocked_11_1:
+        return 0
+    wish_11 = 1
+    blocked_11_2 = True
+    return 1
+
+
+def claim_c_11_2():
+    global wish_11
+    global blocked_11_1
+    if blocked_11_2:
+        return 0
+    wish_11 = 2
+    blocked_11_1 = True
+    return 1
+
+
+def claim_c_24_1():
+    global wish_24
+    global blocked_24_2
+    if blocked_24_1:
+        return 0
+    wish_24 = 1
+    blocked_24_2 = True
+    return 1
+
+
+def claim_c_24_2():
+    global wish_24
+    global blocked_24_1
+    if blocked_24_2:
+        return 0
+    wish_24 = 2
+    blocked_24_1 = True
+    return 1
+
+
+def claim_c_19_1():
+    global wish_19
+    global blocked_19_2
+    if blocked_19_1:
+        return 0
+    wish_19 = 1
+    blocked_19_2 = True
+    return 1
+
+
+def claim_c_19_2():
+    global wish_19
+    global blocked_19_1
+    if blocked_19_2:
+        return 0
+    wish_19 = 2
+    blocked_19_1 = True
     return 1
 
 
@@ -8331,7 +9741,7 @@ def claim_s_1_1():
     if sblk_1_1:
         return 0
     swish_1 = 1
-    sdir_1 = entity_5 != 1
+    sdir_1 = entity_2 != 1
     sblk_1_2 = True
     sblk_1_3 = True
     return 1
@@ -8345,7 +9755,7 @@ def claim_s_1_2():
     if sblk_1_2:
         return 0
     swish_1 = 2
-    sdir_1 = entity_5 != 2
+    sdir_1 = entity_2 != 2
     sblk_1_1 = True
     sblk_1_3 = True
     return 1
@@ -8359,7 +9769,7 @@ def claim_s_1_3():
     if sblk_1_3:
         return 0
     swish_1 = 3
-    sdir_1 = entity_5 != 3
+    sdir_1 = entity_2 != 3
     sblk_1_1 = True
     sblk_1_2 = True
     return 1
@@ -8369,9 +9779,11 @@ def claim_s_2_1():
     global swish_2
     global sblk_2_2
     global sblk_2_3
+    global sdir_2
     if sblk_2_1:
         return 0
     swish_2 = 1
+    sdir_2 = entity_4 != 1
     sblk_2_2 = True
     sblk_2_3 = True
     return 1
@@ -8381,9 +9793,11 @@ def claim_s_2_2():
     global swish_2
     global sblk_2_1
     global sblk_2_3
+    global sdir_2
     if sblk_2_2:
         return 0
     swish_2 = 2
+    sdir_2 = entity_4 != 2
     sblk_2_1 = True
     sblk_2_3 = True
     return 1
@@ -8393,9 +9807,11 @@ def claim_s_2_3():
     global swish_2
     global sblk_2_1
     global sblk_2_2
+    global sdir_2
     if sblk_2_3:
         return 0
     swish_2 = 3
+    sdir_2 = entity_4 != 3
     sblk_2_1 = True
     sblk_2_2 = True
     return 1
@@ -8405,9 +9821,11 @@ def claim_s_3_1():
     global swish_3
     global sblk_3_2
     global sblk_3_3
+    global sdir_3
     if sblk_3_1:
         return 0
     swish_3 = 1
+    sdir_3 = entity_5 != 1
     sblk_3_2 = True
     sblk_3_3 = True
     return 1
@@ -8417,9 +9835,11 @@ def claim_s_3_2():
     global swish_3
     global sblk_3_1
     global sblk_3_3
+    global sdir_3
     if sblk_3_2:
         return 0
     swish_3 = 2
+    sdir_3 = entity_5 != 2
     sblk_3_1 = True
     sblk_3_3 = True
     return 1
@@ -8429,9 +9849,11 @@ def claim_s_3_3():
     global swish_3
     global sblk_3_1
     global sblk_3_2
+    global sdir_3
     if sblk_3_3:
         return 0
     swish_3 = 3
+    sdir_3 = entity_5 != 3
     sblk_3_1 = True
     sblk_3_2 = True
     return 1
@@ -8441,11 +9863,9 @@ def claim_s_4_1():
     global swish_4
     global sblk_4_2
     global sblk_4_3
-    global sdir_4
     if sblk_4_1:
         return 0
     swish_4 = 1
-    sdir_4 = entity_9 != 1
     sblk_4_2 = True
     sblk_4_3 = True
     return 1
@@ -8455,11 +9875,9 @@ def claim_s_4_2():
     global swish_4
     global sblk_4_1
     global sblk_4_3
-    global sdir_4
     if sblk_4_2:
         return 0
     swish_4 = 2
-    sdir_4 = entity_9 != 2
     sblk_4_1 = True
     sblk_4_3 = True
     return 1
@@ -8469,11 +9887,9 @@ def claim_s_4_3():
     global swish_4
     global sblk_4_1
     global sblk_4_2
-    global sdir_4
     if sblk_4_3:
         return 0
     swish_4 = 3
-    sdir_4 = entity_9 != 3
     sblk_4_1 = True
     sblk_4_2 = True
     return 1
@@ -8519,9 +9935,11 @@ def claim_s_6_1():
     global swish_6
     global sblk_6_2
     global sblk_6_3
+    global sdir_6
     if sblk_6_1:
         return 0
     swish_6 = 1
+    sdir_6 = entity_9 != 1
     sblk_6_2 = True
     sblk_6_3 = True
     return 1
@@ -8531,9 +9949,11 @@ def claim_s_6_2():
     global swish_6
     global sblk_6_1
     global sblk_6_3
+    global sdir_6
     if sblk_6_2:
         return 0
     swish_6 = 2
+    sdir_6 = entity_9 != 2
     sblk_6_1 = True
     sblk_6_3 = True
     return 1
@@ -8543,9 +9963,11 @@ def claim_s_6_3():
     global swish_6
     global sblk_6_1
     global sblk_6_2
+    global sdir_6
     if sblk_6_3:
         return 0
     swish_6 = 3
+    sdir_6 = entity_9 != 3
     sblk_6_1 = True
     sblk_6_2 = True
     return 1
@@ -8627,11 +10049,9 @@ def claim_s_9_1():
     global swish_9
     global sblk_9_2
     global sblk_9_3
-    global sdir_9
     if sblk_9_1:
         return 0
     swish_9 = 1
-    sdir_9 = entity_17 != 1
     sblk_9_2 = True
     sblk_9_3 = True
     return 1
@@ -8641,11 +10061,9 @@ def claim_s_9_2():
     global swish_9
     global sblk_9_1
     global sblk_9_3
-    global sdir_9
     if sblk_9_2:
         return 0
     swish_9 = 2
-    sdir_9 = entity_17 != 2
     sblk_9_1 = True
     sblk_9_3 = True
     return 1
@@ -8655,11 +10073,9 @@ def claim_s_9_3():
     global swish_9
     global sblk_9_1
     global sblk_9_2
-    global sdir_9
     if sblk_9_3:
         return 0
     swish_9 = 3
-    sdir_9 = entity_17 != 3
     sblk_9_1 = True
     sblk_9_2 = True
     return 1
@@ -8669,11 +10085,9 @@ def claim_s_10_1():
     global swish_10
     global sblk_10_2
     global sblk_10_3
-    global sdir_10
     if sblk_10_1:
         return 0
     swish_10 = 1
-    sdir_10 = entity_18 != 1
     sblk_10_2 = True
     sblk_10_3 = True
     return 1
@@ -8683,11 +10097,9 @@ def claim_s_10_2():
     global swish_10
     global sblk_10_1
     global sblk_10_3
-    global sdir_10
     if sblk_10_2:
         return 0
     swish_10 = 2
-    sdir_10 = entity_18 != 2
     sblk_10_1 = True
     sblk_10_3 = True
     return 1
@@ -8697,11 +10109,9 @@ def claim_s_10_3():
     global swish_10
     global sblk_10_1
     global sblk_10_2
-    global sdir_10
     if sblk_10_3:
         return 0
     swish_10 = 3
-    sdir_10 = entity_18 != 3
     sblk_10_1 = True
     sblk_10_2 = True
     return 1
@@ -8711,9 +10121,11 @@ def claim_s_11_1():
     global swish_11
     global sblk_11_2
     global sblk_11_3
+    global sdir_11
     if sblk_11_1:
         return 0
     swish_11 = 1
+    sdir_11 = entity_17 != 1
     sblk_11_2 = True
     sblk_11_3 = True
     return 1
@@ -8723,9 +10135,11 @@ def claim_s_11_2():
     global swish_11
     global sblk_11_1
     global sblk_11_3
+    global sdir_11
     if sblk_11_2:
         return 0
     swish_11 = 2
+    sdir_11 = entity_17 != 2
     sblk_11_1 = True
     sblk_11_3 = True
     return 1
@@ -8735,9 +10149,11 @@ def claim_s_11_3():
     global swish_11
     global sblk_11_1
     global sblk_11_2
+    global sdir_11
     if sblk_11_3:
         return 0
     swish_11 = 3
+    sdir_11 = entity_17 != 3
     sblk_11_1 = True
     sblk_11_2 = True
     return 1
@@ -8783,11 +10199,9 @@ def claim_s_13_1():
     global swish_13
     global sblk_13_2
     global sblk_13_3
-    global sdir_13
     if sblk_13_1:
         return 0
     swish_13 = 1
-    sdir_13 = entity_22 != 1
     sblk_13_2 = True
     sblk_13_3 = True
     return 1
@@ -8797,11 +10211,9 @@ def claim_s_13_2():
     global swish_13
     global sblk_13_1
     global sblk_13_3
-    global sdir_13
     if sblk_13_2:
         return 0
     swish_13 = 2
-    sdir_13 = entity_22 != 2
     sblk_13_1 = True
     sblk_13_3 = True
     return 1
@@ -8811,11 +10223,9 @@ def claim_s_13_3():
     global swish_13
     global sblk_13_1
     global sblk_13_2
-    global sdir_13
     if sblk_13_3:
         return 0
     swish_13 = 3
-    sdir_13 = entity_22 != 3
     sblk_13_1 = True
     sblk_13_2 = True
     return 1
@@ -8825,11 +10235,9 @@ def claim_s_14_1():
     global swish_14
     global sblk_14_2
     global sblk_14_3
-    global sdir_14
     if sblk_14_1:
         return 0
     swish_14 = 1
-    sdir_14 = entity_23 != 1
     sblk_14_2 = True
     sblk_14_3 = True
     return 1
@@ -8839,11 +10247,9 @@ def claim_s_14_2():
     global swish_14
     global sblk_14_1
     global sblk_14_3
-    global sdir_14
     if sblk_14_2:
         return 0
     swish_14 = 2
-    sdir_14 = entity_23 != 2
     sblk_14_1 = True
     sblk_14_3 = True
     return 1
@@ -8853,11 +10259,9 @@ def claim_s_14_3():
     global swish_14
     global sblk_14_1
     global sblk_14_2
-    global sdir_14
     if sblk_14_3:
         return 0
     swish_14 = 3
-    sdir_14 = entity_23 != 3
     sblk_14_1 = True
     sblk_14_2 = True
     return 1
@@ -8867,11 +10271,9 @@ def claim_s_15_1():
     global swish_15
     global sblk_15_2
     global sblk_15_3
-    global sdir_15
     if sblk_15_1:
         return 0
     swish_15 = 1
-    sdir_15 = entity_25 != 1
     sblk_15_2 = True
     sblk_15_3 = True
     return 1
@@ -8881,11 +10283,9 @@ def claim_s_15_2():
     global swish_15
     global sblk_15_1
     global sblk_15_3
-    global sdir_15
     if sblk_15_2:
         return 0
     swish_15 = 2
-    sdir_15 = entity_25 != 2
     sblk_15_1 = True
     sblk_15_3 = True
     return 1
@@ -8895,11 +10295,9 @@ def claim_s_15_3():
     global swish_15
     global sblk_15_1
     global sblk_15_2
-    global sdir_15
     if sblk_15_3:
         return 0
     swish_15 = 3
-    sdir_15 = entity_25 != 3
     sblk_15_1 = True
     sblk_15_2 = True
     return 1
@@ -8945,9 +10343,11 @@ def claim_s_17_1():
     global swish_17
     global sblk_17_2
     global sblk_17_3
+    global sdir_17
     if sblk_17_1:
         return 0
     swish_17 = 1
+    sdir_17 = entity_22 != 1
     sblk_17_2 = True
     sblk_17_3 = True
     return 1
@@ -8957,9 +10357,11 @@ def claim_s_17_2():
     global swish_17
     global sblk_17_1
     global sblk_17_3
+    global sdir_17
     if sblk_17_2:
         return 0
     swish_17 = 2
+    sdir_17 = entity_22 != 2
     sblk_17_1 = True
     sblk_17_3 = True
     return 1
@@ -8969,9 +10371,11 @@ def claim_s_17_3():
     global swish_17
     global sblk_17_1
     global sblk_17_2
+    global sdir_17
     if sblk_17_3:
         return 0
     swish_17 = 3
+    sdir_17 = entity_22 != 3
     sblk_17_1 = True
     sblk_17_2 = True
     return 1
@@ -8985,7 +10389,7 @@ def claim_s_18_1():
     if sblk_18_1:
         return 0
     swish_18 = 1
-    sdir_18 = entity_29 != 1
+    sdir_18 = entity_23 != 1
     sblk_18_2 = True
     sblk_18_3 = True
     return 1
@@ -8999,7 +10403,7 @@ def claim_s_18_2():
     if sblk_18_2:
         return 0
     swish_18 = 2
-    sdir_18 = entity_29 != 2
+    sdir_18 = entity_23 != 2
     sblk_18_1 = True
     sblk_18_3 = True
     return 1
@@ -9013,7 +10417,7 @@ def claim_s_18_3():
     if sblk_18_3:
         return 0
     swish_18 = 3
-    sdir_18 = entity_29 != 3
+    sdir_18 = entity_23 != 3
     sblk_18_1 = True
     sblk_18_2 = True
     return 1
@@ -9027,7 +10431,7 @@ def claim_s_19_1():
     if sblk_19_1:
         return 0
     swish_19 = 1
-    sdir_19 = entity_31 != 1
+    sdir_19 = entity_25 != 1
     sblk_19_2 = True
     sblk_19_3 = True
     return 1
@@ -9041,7 +10445,7 @@ def claim_s_19_2():
     if sblk_19_2:
         return 0
     swish_19 = 2
-    sdir_19 = entity_31 != 2
+    sdir_19 = entity_25 != 2
     sblk_19_1 = True
     sblk_19_3 = True
     return 1
@@ -9055,9 +10459,165 @@ def claim_s_19_3():
     if sblk_19_3:
         return 0
     swish_19 = 3
-    sdir_19 = entity_31 != 3
+    sdir_19 = entity_25 != 3
     sblk_19_1 = True
     sblk_19_2 = True
+    return 1
+
+
+def claim_s_20_1():
+    global swish_20
+    global sblk_20_2
+    global sblk_20_3
+    if sblk_20_1:
+        return 0
+    swish_20 = 1
+    sblk_20_2 = True
+    sblk_20_3 = True
+    return 1
+
+
+def claim_s_20_2():
+    global swish_20
+    global sblk_20_1
+    global sblk_20_3
+    if sblk_20_2:
+        return 0
+    swish_20 = 2
+    sblk_20_1 = True
+    sblk_20_3 = True
+    return 1
+
+
+def claim_s_20_3():
+    global swish_20
+    global sblk_20_1
+    global sblk_20_2
+    if sblk_20_3:
+        return 0
+    swish_20 = 3
+    sblk_20_1 = True
+    sblk_20_2 = True
+    return 1
+
+
+def claim_s_21_1():
+    global swish_21
+    global sblk_21_2
+    global sblk_21_3
+    if sblk_21_1:
+        return 0
+    swish_21 = 1
+    sblk_21_2 = True
+    sblk_21_3 = True
+    return 1
+
+
+def claim_s_21_2():
+    global swish_21
+    global sblk_21_1
+    global sblk_21_3
+    if sblk_21_2:
+        return 0
+    swish_21 = 2
+    sblk_21_1 = True
+    sblk_21_3 = True
+    return 1
+
+
+def claim_s_21_3():
+    global swish_21
+    global sblk_21_1
+    global sblk_21_2
+    if sblk_21_3:
+        return 0
+    swish_21 = 3
+    sblk_21_1 = True
+    sblk_21_2 = True
+    return 1
+
+
+def claim_s_22_1():
+    global swish_22
+    global sblk_22_2
+    global sblk_22_3
+    global sdir_22
+    if sblk_22_1:
+        return 0
+    swish_22 = 1
+    sdir_22 = entity_29 != 1
+    sblk_22_2 = True
+    sblk_22_3 = True
+    return 1
+
+
+def claim_s_22_2():
+    global swish_22
+    global sblk_22_1
+    global sblk_22_3
+    global sdir_22
+    if sblk_22_2:
+        return 0
+    swish_22 = 2
+    sdir_22 = entity_29 != 2
+    sblk_22_1 = True
+    sblk_22_3 = True
+    return 1
+
+
+def claim_s_22_3():
+    global swish_22
+    global sblk_22_1
+    global sblk_22_2
+    global sdir_22
+    if sblk_22_3:
+        return 0
+    swish_22 = 3
+    sdir_22 = entity_29 != 3
+    sblk_22_1 = True
+    sblk_22_2 = True
+    return 1
+
+
+def claim_s_23_1():
+    global swish_23
+    global sblk_23_2
+    global sblk_23_3
+    global sdir_23
+    if sblk_23_1:
+        return 0
+    swish_23 = 1
+    sdir_23 = entity_31 != 1
+    sblk_23_2 = True
+    sblk_23_3 = True
+    return 1
+
+
+def claim_s_23_2():
+    global swish_23
+    global sblk_23_1
+    global sblk_23_3
+    global sdir_23
+    if sblk_23_2:
+        return 0
+    swish_23 = 2
+    sdir_23 = entity_31 != 2
+    sblk_23_1 = True
+    sblk_23_3 = True
+    return 1
+
+
+def claim_s_23_3():
+    global swish_23
+    global sblk_23_1
+    global sblk_23_2
+    global sdir_23
+    if sblk_23_3:
+        return 0
+    swish_23 = 3
+    sdir_23 = entity_31 != 3
+    sblk_23_1 = True
+    sblk_23_2 = True
     return 1
 
 
@@ -9265,7 +10825,7 @@ def warmup(decode_goal, wx, wy, owner):
                     p0 = p_idx
             ready_handoff = True
             init_cwish = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-            init_swish = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            init_swish = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             for ci in CORE_LIST:
                 if plants[ci] == 4:
                     sp = companion[ci]
@@ -9559,58 +11119,62 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     global blocked_13_2
     global entity_13
     global growing_13
-    global wish_19
-    global blocked_19_1
-    global blocked_19_2
-    global entity_19
-    global growing_19
     global wish_21
     global blocked_21_1
     global blocked_21_2
     global entity_21
     global growing_21
-    global wish_28
-    global blocked_28_1
-    global blocked_28_2
-    global entity_28
-    global growing_28
     global wish_26
     global blocked_26_1
     global blocked_26_2
     global entity_26
     global growing_26
-    global wish_24
-    global blocked_24_1
-    global blocked_24_2
-    global entity_24
-    global growing_24
-    global wish_11
-    global blocked_11_1
-    global blocked_11_2
-    global entity_11
-    global growing_11
-    global wish_6
-    global blocked_6_1
-    global blocked_6_2
-    global entity_6
-    global growing_6
-    global wish_3
-    global blocked_3_1
-    global blocked_3_2
-    global entity_3
-    global growing_3
-    global wish_8
-    global blocked_8_1
-    global blocked_8_2
-    global entity_8
-    global growing_8
+    global wish_28
+    global blocked_28_1
+    global blocked_28_2
+    global entity_28
+    global growing_28
     global wish_15
     global blocked_15_1
     global blocked_15_2
     global entity_15
     global growing_15
+    global wish_8
+    global blocked_8_1
+    global blocked_8_2
+    global entity_8
+    global growing_8
+    global wish_3
+    global blocked_3_1
+    global blocked_3_2
+    global entity_3
+    global growing_3
+    global wish_6
+    global blocked_6_1
+    global blocked_6_2
+    global entity_6
+    global growing_6
+    global wish_11
+    global blocked_11_1
+    global blocked_11_2
+    global entity_11
+    global growing_11
+    global wish_24
+    global blocked_24_1
+    global blocked_24_2
+    global entity_24
+    global growing_24
+    global wish_19
+    global blocked_19_1
+    global blocked_19_2
+    global entity_19
+    global growing_19
     global entity_1
     global soil_1
+    global entity_2
+    global soil_2
+    global entity_4
+    global soil_4
     global entity_5
     global soil_5
     global entity_7
@@ -9653,15 +11217,16 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     global sblk_2_1
     global sblk_2_2
     global sblk_2_3
+    global sdir_2
     global swish_3
     global sblk_3_1
     global sblk_3_2
     global sblk_3_3
+    global sdir_3
     global swish_4
     global sblk_4_1
     global sblk_4_2
     global sblk_4_3
-    global sdir_4
     global swish_5
     global sblk_5_1
     global sblk_5_2
@@ -9670,6 +11235,7 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     global sblk_6_1
     global sblk_6_2
     global sblk_6_3
+    global sdir_6
     global swish_7
     global sblk_7_1
     global sblk_7_2
@@ -9682,16 +11248,15 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     global sblk_9_1
     global sblk_9_2
     global sblk_9_3
-    global sdir_9
     global swish_10
     global sblk_10_1
     global sblk_10_2
     global sblk_10_3
-    global sdir_10
     global swish_11
     global sblk_11_1
     global sblk_11_2
     global sblk_11_3
+    global sdir_11
     global swish_12
     global sblk_12_1
     global sblk_12_2
@@ -9700,17 +11265,14 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     global sblk_13_1
     global sblk_13_2
     global sblk_13_3
-    global sdir_13
     global swish_14
     global sblk_14_1
     global sblk_14_2
     global sblk_14_3
-    global sdir_14
     global swish_15
     global sblk_15_1
     global sblk_15_2
     global sblk_15_3
-    global sdir_15
     global swish_16
     global sblk_16_1
     global sblk_16_2
@@ -9719,6 +11281,7 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     global sblk_17_1
     global sblk_17_2
     global sblk_17_3
+    global sdir_17
     global swish_18
     global sblk_18_1
     global sblk_18_2
@@ -9729,6 +11292,24 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     global sblk_19_2
     global sblk_19_3
     global sdir_19
+    global swish_20
+    global sblk_20_1
+    global sblk_20_2
+    global sblk_20_3
+    global swish_21
+    global sblk_21_1
+    global sblk_21_2
+    global sblk_21_3
+    global swish_22
+    global sblk_22_1
+    global sblk_22_2
+    global sblk_22_3
+    global sdir_22
+    global swish_23
+    global sblk_23_1
+    global sblk_23_2
+    global sblk_23_3
+    global sdir_23
     w = init_cwish[13]
     wish_13 = w
     blocked_13_1 = (w != 0) and (w != 1)
@@ -9739,16 +11320,6 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     else:
         growing_13 = 0
         entity_13 = plants[13]
-    w = init_cwish[19]
-    wish_19 = w
-    blocked_19_1 = (w != 0) and (w != 1)
-    blocked_19_2 = (w != 0) and (w != 2)
-    if plants[19] == 4:
-        growing_19 = 1
-        entity_19 = 1
-    else:
-        growing_19 = 0
-        entity_19 = plants[19]
     w = init_cwish[21]
     wish_21 = w
     blocked_21_1 = (w != 0) and (w != 1)
@@ -9759,16 +11330,6 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     else:
         growing_21 = 0
         entity_21 = plants[21]
-    w = init_cwish[28]
-    wish_28 = w
-    blocked_28_1 = (w != 0) and (w != 1)
-    blocked_28_2 = (w != 0) and (w != 2)
-    if plants[28] == 4:
-        growing_28 = 1
-        entity_28 = 1
-    else:
-        growing_28 = 0
-        entity_28 = plants[28]
     w = init_cwish[26]
     wish_26 = w
     blocked_26_1 = (w != 0) and (w != 1)
@@ -9779,56 +11340,16 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     else:
         growing_26 = 0
         entity_26 = plants[26]
-    w = init_cwish[24]
-    wish_24 = w
-    blocked_24_1 = (w != 0) and (w != 1)
-    blocked_24_2 = (w != 0) and (w != 2)
-    if plants[24] == 4:
-        growing_24 = 1
-        entity_24 = 1
+    w = init_cwish[28]
+    wish_28 = w
+    blocked_28_1 = (w != 0) and (w != 1)
+    blocked_28_2 = (w != 0) and (w != 2)
+    if plants[28] == 4:
+        growing_28 = 1
+        entity_28 = 1
     else:
-        growing_24 = 0
-        entity_24 = plants[24]
-    w = init_cwish[11]
-    wish_11 = w
-    blocked_11_1 = (w != 0) and (w != 1)
-    blocked_11_2 = (w != 0) and (w != 2)
-    if plants[11] == 4:
-        growing_11 = 1
-        entity_11 = 1
-    else:
-        growing_11 = 0
-        entity_11 = plants[11]
-    w = init_cwish[6]
-    wish_6 = w
-    blocked_6_1 = (w != 0) and (w != 1)
-    blocked_6_2 = (w != 0) and (w != 2)
-    if plants[6] == 4:
-        growing_6 = 1
-        entity_6 = 1
-    else:
-        growing_6 = 0
-        entity_6 = plants[6]
-    w = init_cwish[3]
-    wish_3 = w
-    blocked_3_1 = (w != 0) and (w != 1)
-    blocked_3_2 = (w != 0) and (w != 2)
-    if plants[3] == 4:
-        growing_3 = 1
-        entity_3 = 1
-    else:
-        growing_3 = 0
-        entity_3 = plants[3]
-    w = init_cwish[8]
-    wish_8 = w
-    blocked_8_1 = (w != 0) and (w != 1)
-    blocked_8_2 = (w != 0) and (w != 2)
-    if plants[8] == 4:
-        growing_8 = 1
-        entity_8 = 1
-    else:
-        growing_8 = 0
-        entity_8 = plants[8]
+        growing_28 = 0
+        entity_28 = plants[28]
     w = init_cwish[15]
     wish_15 = w
     blocked_15_1 = (w != 0) and (w != 1)
@@ -9839,8 +11360,72 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     else:
         growing_15 = 0
         entity_15 = plants[15]
+    w = init_cwish[8]
+    wish_8 = w
+    blocked_8_1 = (w != 0) and (w != 1)
+    blocked_8_2 = (w != 0) and (w != 2)
+    if plants[8] == 4:
+        growing_8 = 1
+        entity_8 = 1
+    else:
+        growing_8 = 0
+        entity_8 = plants[8]
+    w = init_cwish[3]
+    wish_3 = w
+    blocked_3_1 = (w != 0) and (w != 1)
+    blocked_3_2 = (w != 0) and (w != 2)
+    if plants[3] == 4:
+        growing_3 = 1
+        entity_3 = 1
+    else:
+        growing_3 = 0
+        entity_3 = plants[3]
+    w = init_cwish[6]
+    wish_6 = w
+    blocked_6_1 = (w != 0) and (w != 1)
+    blocked_6_2 = (w != 0) and (w != 2)
+    if plants[6] == 4:
+        growing_6 = 1
+        entity_6 = 1
+    else:
+        growing_6 = 0
+        entity_6 = plants[6]
+    w = init_cwish[11]
+    wish_11 = w
+    blocked_11_1 = (w != 0) and (w != 1)
+    blocked_11_2 = (w != 0) and (w != 2)
+    if plants[11] == 4:
+        growing_11 = 1
+        entity_11 = 1
+    else:
+        growing_11 = 0
+        entity_11 = plants[11]
+    w = init_cwish[24]
+    wish_24 = w
+    blocked_24_1 = (w != 0) and (w != 1)
+    blocked_24_2 = (w != 0) and (w != 2)
+    if plants[24] == 4:
+        growing_24 = 1
+        entity_24 = 1
+    else:
+        growing_24 = 0
+        entity_24 = plants[24]
+    w = init_cwish[19]
+    wish_19 = w
+    blocked_19_1 = (w != 0) and (w != 1)
+    blocked_19_2 = (w != 0) and (w != 2)
+    if plants[19] == 4:
+        growing_19 = 1
+        entity_19 = 1
+    else:
+        growing_19 = 0
+        entity_19 = plants[19]
     entity_1 = plants[1]
     soil_1 = soil[1]
+    entity_2 = plants[2]
+    soil_2 = soil[2]
+    entity_4 = plants[4]
+    soil_4 = soil[4]
     entity_5 = plants[5]
     soil_5 = soil[5]
     entity_7 = plants[7]
@@ -9886,17 +11471,18 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     sblk_2_1 = (w != 0) and (w != 1)
     sblk_2_2 = (w != 0) and (w != 2)
     sblk_2_3 = (w != 0) and (w != 3)
+    sdir_2 = False
     w = init_swish[3]
     swish_3 = w
     sblk_3_1 = (w != 0) and (w != 1)
     sblk_3_2 = (w != 0) and (w != 2)
     sblk_3_3 = (w != 0) and (w != 3)
+    sdir_3 = False
     w = init_swish[4]
     swish_4 = w
     sblk_4_1 = (w != 0) and (w != 1)
     sblk_4_2 = (w != 0) and (w != 2)
     sblk_4_3 = (w != 0) and (w != 3)
-    sdir_4 = False
     w = init_swish[5]
     swish_5 = w
     sblk_5_1 = (w != 0) and (w != 1)
@@ -9907,6 +11493,7 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     sblk_6_1 = (w != 0) and (w != 1)
     sblk_6_2 = (w != 0) and (w != 2)
     sblk_6_3 = (w != 0) and (w != 3)
+    sdir_6 = False
     w = init_swish[7]
     swish_7 = w
     sblk_7_1 = (w != 0) and (w != 1)
@@ -9922,18 +11509,17 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     sblk_9_1 = (w != 0) and (w != 1)
     sblk_9_2 = (w != 0) and (w != 2)
     sblk_9_3 = (w != 0) and (w != 3)
-    sdir_9 = False
     w = init_swish[10]
     swish_10 = w
     sblk_10_1 = (w != 0) and (w != 1)
     sblk_10_2 = (w != 0) and (w != 2)
     sblk_10_3 = (w != 0) and (w != 3)
-    sdir_10 = False
     w = init_swish[11]
     swish_11 = w
     sblk_11_1 = (w != 0) and (w != 1)
     sblk_11_2 = (w != 0) and (w != 2)
     sblk_11_3 = (w != 0) and (w != 3)
+    sdir_11 = False
     w = init_swish[12]
     swish_12 = w
     sblk_12_1 = (w != 0) and (w != 1)
@@ -9944,19 +11530,16 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     sblk_13_1 = (w != 0) and (w != 1)
     sblk_13_2 = (w != 0) and (w != 2)
     sblk_13_3 = (w != 0) and (w != 3)
-    sdir_13 = False
     w = init_swish[14]
     swish_14 = w
     sblk_14_1 = (w != 0) and (w != 1)
     sblk_14_2 = (w != 0) and (w != 2)
     sblk_14_3 = (w != 0) and (w != 3)
-    sdir_14 = False
     w = init_swish[15]
     swish_15 = w
     sblk_15_1 = (w != 0) and (w != 1)
     sblk_15_2 = (w != 0) and (w != 2)
     sblk_15_3 = (w != 0) and (w != 3)
-    sdir_15 = False
     w = init_swish[16]
     swish_16 = w
     sblk_16_1 = (w != 0) and (w != 1)
@@ -9967,6 +11550,7 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     sblk_17_1 = (w != 0) and (w != 1)
     sblk_17_2 = (w != 0) and (w != 2)
     sblk_17_3 = (w != 0) and (w != 3)
+    sdir_17 = False
     w = init_swish[18]
     swish_18 = w
     sblk_18_1 = (w != 0) and (w != 1)
@@ -9979,6 +11563,28 @@ def resume_sweep(plants, soil, init_cwish, init_swish):
     sblk_19_2 = (w != 0) and (w != 2)
     sblk_19_3 = (w != 0) and (w != 3)
     sdir_19 = False
+    w = init_swish[20]
+    swish_20 = w
+    sblk_20_1 = (w != 0) and (w != 1)
+    sblk_20_2 = (w != 0) and (w != 2)
+    sblk_20_3 = (w != 0) and (w != 3)
+    w = init_swish[21]
+    swish_21 = w
+    sblk_21_1 = (w != 0) and (w != 1)
+    sblk_21_2 = (w != 0) and (w != 2)
+    sblk_21_3 = (w != 0) and (w != 3)
+    w = init_swish[22]
+    swish_22 = w
+    sblk_22_1 = (w != 0) and (w != 1)
+    sblk_22_2 = (w != 0) and (w != 2)
+    sblk_22_3 = (w != 0) and (w != 3)
+    sdir_22 = False
+    w = init_swish[23]
+    swish_23 = w
+    sblk_23_1 = (w != 0) and (w != 1)
+    sblk_23_2 = (w != 0) and (w != 2)
+    sblk_23_3 = (w != 0) and (w != 3)
+    sdir_23 = False
 
 
 def build_warm_decode(x, y):
@@ -10152,15 +11758,15 @@ def build_warm_decode(x, y):
         (Entities.Grass, p_17): (1, 1),
         (Entities.Bush, p_17): (1, 2),
         (Entities.Carrot, p_17): (1, 3),
-        (Entities.Grass, p_18): (-1, 1),
-        (Entities.Bush, p_18): (-3, 2),
-        (Entities.Carrot, p_18): (-3, 3),
+        (Entities.Grass, p_18): (2, 1),
+        (Entities.Bush, p_18): (2, 2),
+        (Entities.Carrot, p_18): (2, 3),
         (Entities.Grass, p_19): (3, 1),
         (Entities.Bush, p_19): (3, 2),
         (Entities.Carrot, p_19): (-3, 3),
-        (Entities.Grass, p_20): (-1, 1),
-        (Entities.Bush, p_20): (-3, 2),
-        (Entities.Carrot, p_20): (-3, 3),
+        (Entities.Grass, p_20): (4, 1),
+        (Entities.Bush, p_20): (4, 2),
+        (Entities.Carrot, p_20): (4, 3),
         (Entities.Grass, p_21): (-3, 1),
         (Entities.Bush, p_21): (-3, 2),
         (Entities.Carrot, p_21): (-3, 3),
@@ -10224,7 +11830,7 @@ def build_warm_decode(x, y):
         (Entities.Grass, p_41): (-3, 1),
         (Entities.Bush, p_41): (-3, 2),
         (Entities.Carrot, p_41): (-3, 3),
-        (Entities.Grass, p_42): (-2, 1),
+        (Entities.Grass, p_42): (-3, 1),
         (Entities.Bush, p_42): (-3, 2),
         (Entities.Carrot, p_42): (-3, 3),
         (Entities.Grass, p_43): (-2, 1),
@@ -10266,13 +11872,13 @@ def build_warm_decode(x, y):
         (Entities.Grass, p_55): (-3, 1),
         (Entities.Bush, p_55): (-3, 2),
         (Entities.Carrot, p_55): (-3, 3),
-        (Entities.Grass, p_56): (-2, 1),
+        (Entities.Grass, p_56): (-3, 1),
         (Entities.Bush, p_56): (-3, 2),
         (Entities.Carrot, p_56): (-3, 3),
         (Entities.Grass, p_57): (-3, 1),
         (Entities.Bush, p_57): (-3, 2),
         (Entities.Carrot, p_57): (-3, 3),
-        (Entities.Grass, p_58): (-2, 1),
+        (Entities.Grass, p_58): (-3, 1),
         (Entities.Bush, p_58): (-3, 2),
         (Entities.Carrot, p_58): (-3, 3),
         (Entities.Grass, p_59): (24, 1),
@@ -10338,13 +11944,13 @@ def build_warm_decode(x, y):
         (Entities.Grass, p_79): (-3, 1),
         (Entities.Bush, p_79): (-3, 2),
         (Entities.Carrot, p_79): (-3, 3),
-        (Entities.Grass, p_80): (-2, 1),
+        (Entities.Grass, p_80): (-3, 1),
         (Entities.Bush, p_80): (-3, 2),
         (Entities.Carrot, p_80): (-3, 3),
         (Entities.Grass, p_81): (-3, 1),
         (Entities.Bush, p_81): (-3, 2),
         (Entities.Carrot, p_81): (-3, 3),
-        (Entities.Grass, p_82): (-2, 1),
+        (Entities.Grass, p_82): (-3, 1),
         (Entities.Bush, p_82): (-3, 2),
         (Entities.Carrot, p_82): (-3, 3),
         (Entities.Grass, p_83): (-3, 1),
@@ -10521,38 +12127,38 @@ WARM_PATHS = (
     (path_114, path_111, path_110, path_109, path_106, path_104, path_103, path_102, path_98, path_99, path_96, path_95, path_94, path_93, path_88, path_89, path_90, path_86, path_85, path_84, path_83, path_77, path_78, path_79, path_73, path_72, path_71, path_64, path_65, path_59, path_58, path_0),
 )
 WARM_NEAR = (
-    (3, 7, 1, 6, 8, 13, 5, 9, 12, 14, 20, 11, 15, 19, 21, 26, 18, 22, 25, 27, 17, 23, 24, 28, 29, 31),
-    (1, 5, 3, 6, 11, 7, 12, 18, 8, 13, 17, 19, 24, 9, 14, 20, 25, 15, 21, 26, 29, 22, 27, 23, 28, 31),
-    (1, 3, 6, 5, 7, 12, 8, 11, 13, 19, 9, 14, 18, 20, 25, 15, 17, 21, 24, 26, 29, 22, 27, 23, 28, 31),
-    (3, 7, 1, 6, 8, 13, 5, 9, 12, 14, 20, 11, 15, 19, 21, 26, 18, 22, 25, 27, 17, 23, 24, 28, 29, 31),
-    (3, 8, 7, 9, 14, 1, 6, 13, 15, 21, 5, 12, 20, 22, 27, 11, 19, 23, 26, 28, 31, 18, 25, 17, 24, 29),
-    (5, 1, 6, 11, 7, 12, 18, 3, 8, 13, 17, 19, 24, 9, 14, 20, 25, 15, 21, 26, 29, 22, 27, 23, 28, 31),
-    (6, 5, 7, 12, 1, 3, 8, 11, 13, 19, 9, 14, 18, 20, 25, 15, 17, 21, 24, 26, 29, 22, 27, 23, 28, 31),
-    (7, 3, 6, 8, 13, 5, 9, 12, 14, 20, 1, 11, 15, 19, 21, 26, 18, 22, 25, 27, 17, 23, 24, 28, 29, 31),
-    (8, 7, 9, 14, 3, 6, 13, 15, 21, 5, 12, 20, 22, 27, 1, 11, 19, 23, 26, 28, 31, 18, 25, 17, 24, 29),
-    (9, 8, 15, 7, 14, 22, 3, 6, 13, 21, 23, 28, 5, 12, 20, 27, 1, 11, 19, 26, 31, 18, 25, 17, 24, 29),
-    (11, 17, 5, 12, 18, 1, 6, 13, 19, 24, 7, 14, 20, 25, 3, 8, 15, 21, 26, 29, 9, 22, 27, 23, 28, 31),
-    (11, 5, 12, 18, 1, 6, 13, 17, 19, 24, 7, 14, 20, 25, 3, 8, 15, 21, 26, 29, 9, 22, 27, 23, 28, 31),
-    (12, 6, 11, 13, 19, 5, 7, 14, 18, 20, 25, 1, 3, 8, 15, 17, 21, 24, 26, 29, 9, 22, 27, 23, 28, 31),
-    (13, 7, 12, 14, 20, 3, 6, 8, 11, 15, 19, 21, 26, 5, 9, 18, 22, 25, 27, 1, 17, 23, 24, 28, 29, 31),
-    (14, 8, 13, 15, 21, 7, 9, 12, 20, 22, 27, 3, 6, 11, 19, 23, 26, 28, 31, 5, 18, 25, 1, 17, 24, 29),
-    (15, 9, 14, 22, 8, 13, 21, 23, 28, 7, 12, 20, 27, 3, 6, 11, 19, 26, 31, 5, 18, 25, 1, 17, 24, 29),
-    (15, 23, 9, 14, 22, 8, 13, 21, 28, 7, 12, 20, 27, 3, 6, 11, 19, 26, 31, 5, 18, 25, 1, 17, 24, 29),
-    (17, 18, 11, 19, 24, 5, 12, 20, 25, 1, 6, 13, 21, 26, 29, 7, 14, 22, 27, 3, 8, 15, 23, 28, 31, 9),
-    (18, 11, 17, 19, 24, 5, 12, 20, 25, 1, 6, 13, 21, 26, 29, 7, 14, 22, 27, 3, 8, 15, 23, 28, 31, 9),
-    (19, 12, 18, 20, 25, 6, 11, 13, 17, 21, 24, 26, 29, 5, 7, 14, 22, 27, 1, 3, 8, 15, 23, 28, 31, 9),
-    (20, 13, 19, 21, 26, 7, 12, 14, 18, 22, 25, 27, 3, 6, 8, 11, 15, 17, 23, 24, 28, 29, 31, 5, 9, 1),
-    (21, 14, 20, 22, 27, 8, 13, 15, 19, 23, 26, 28, 31, 7, 9, 12, 18, 25, 3, 6, 11, 17, 24, 29, 5, 1),
-    (22, 15, 21, 23, 28, 9, 14, 20, 27, 8, 13, 19, 26, 31, 7, 12, 18, 25, 3, 6, 11, 17, 24, 29, 5, 1),
-    (23, 22, 15, 21, 28, 9, 14, 20, 27, 8, 13, 19, 26, 31, 7, 12, 18, 25, 3, 6, 11, 17, 24, 29, 5, 1),
-    (24, 18, 25, 11, 17, 19, 26, 29, 5, 12, 20, 27, 1, 6, 13, 21, 28, 31, 7, 14, 22, 3, 8, 15, 23, 9),
-    (25, 19, 24, 26, 29, 12, 18, 20, 27, 6, 11, 13, 17, 21, 28, 31, 5, 7, 14, 22, 1, 3, 8, 15, 23, 9),
-    (26, 20, 25, 27, 13, 19, 21, 24, 28, 29, 31, 7, 12, 14, 18, 22, 3, 6, 8, 11, 15, 17, 23, 5, 9, 1),
-    (27, 21, 26, 28, 31, 14, 20, 22, 25, 8, 13, 15, 19, 23, 24, 29, 7, 9, 12, 18, 3, 6, 11, 17, 5, 1),
-    (28, 22, 27, 15, 21, 23, 26, 31, 9, 14, 20, 25, 8, 13, 19, 24, 29, 7, 12, 18, 3, 6, 11, 17, 5, 1),
-    (29, 25, 19, 24, 26, 31, 12, 18, 20, 27, 6, 11, 13, 17, 21, 28, 5, 7, 14, 22, 1, 3, 8, 15, 23, 9),
-    (26, 29, 31, 20, 25, 27, 13, 19, 21, 24, 28, 7, 12, 14, 18, 22, 3, 6, 8, 11, 15, 17, 23, 5, 9, 1),
-    (31, 27, 21, 26, 28, 29, 14, 20, 22, 25, 8, 13, 15, 19, 23, 24, 7, 9, 12, 18, 3, 6, 11, 17, 5, 1),
+    (3, 2, 4, 7, 1, 6, 8, 13, 5, 9, 12, 14, 20, 11, 15, 19, 21, 26, 18, 22, 25, 27, 17, 23, 24, 28, 29, 31),
+    (1, 2, 5, 3, 6, 11, 4, 7, 12, 18, 8, 13, 17, 19, 24, 9, 14, 20, 25, 15, 21, 26, 29, 22, 27, 23, 28, 31),
+    (2, 1, 3, 6, 4, 5, 7, 12, 8, 11, 13, 19, 9, 14, 18, 20, 25, 15, 17, 21, 24, 26, 29, 22, 27, 23, 28, 31),
+    (3, 2, 4, 7, 1, 6, 8, 13, 5, 9, 12, 14, 20, 11, 15, 19, 21, 26, 18, 22, 25, 27, 17, 23, 24, 28, 29, 31),
+    (4, 3, 8, 2, 7, 9, 14, 1, 6, 13, 15, 21, 5, 12, 20, 22, 27, 11, 19, 23, 26, 28, 31, 18, 25, 17, 24, 29),
+    (5, 1, 6, 11, 2, 7, 12, 18, 3, 8, 13, 17, 19, 24, 4, 9, 14, 20, 25, 15, 21, 26, 29, 22, 27, 23, 28, 31),
+    (6, 2, 5, 7, 12, 1, 3, 8, 11, 13, 19, 4, 9, 14, 18, 20, 25, 15, 17, 21, 24, 26, 29, 22, 27, 23, 28, 31),
+    (7, 3, 6, 8, 13, 2, 4, 5, 9, 12, 14, 20, 1, 11, 15, 19, 21, 26, 18, 22, 25, 27, 17, 23, 24, 28, 29, 31),
+    (8, 4, 7, 9, 14, 3, 6, 13, 15, 21, 2, 5, 12, 20, 22, 27, 1, 11, 19, 23, 26, 28, 31, 18, 25, 17, 24, 29),
+    (9, 8, 15, 4, 7, 14, 22, 3, 6, 13, 21, 23, 28, 2, 5, 12, 20, 27, 1, 11, 19, 26, 31, 18, 25, 17, 24, 29),
+    (11, 17, 5, 12, 18, 1, 6, 13, 19, 24, 2, 7, 14, 20, 25, 3, 8, 15, 21, 26, 29, 4, 9, 22, 27, 23, 28, 31),
+    (11, 5, 12, 18, 1, 6, 13, 17, 19, 24, 2, 7, 14, 20, 25, 3, 8, 15, 21, 26, 29, 4, 9, 22, 27, 23, 28, 31),
+    (12, 6, 11, 13, 19, 2, 5, 7, 14, 18, 20, 25, 1, 3, 8, 15, 17, 21, 24, 26, 29, 4, 9, 22, 27, 23, 28, 31),
+    (13, 7, 12, 14, 20, 3, 6, 8, 11, 15, 19, 21, 26, 2, 4, 5, 9, 18, 22, 25, 27, 1, 17, 23, 24, 28, 29, 31),
+    (14, 8, 13, 15, 21, 4, 7, 9, 12, 20, 22, 27, 3, 6, 11, 19, 23, 26, 28, 31, 2, 5, 18, 25, 1, 17, 24, 29),
+    (15, 9, 14, 22, 8, 13, 21, 23, 28, 4, 7, 12, 20, 27, 3, 6, 11, 19, 26, 31, 2, 5, 18, 25, 1, 17, 24, 29),
+    (15, 23, 9, 14, 22, 8, 13, 21, 28, 4, 7, 12, 20, 27, 3, 6, 11, 19, 26, 31, 2, 5, 18, 25, 1, 17, 24, 29),
+    (17, 18, 11, 19, 24, 5, 12, 20, 25, 1, 6, 13, 21, 26, 29, 2, 7, 14, 22, 27, 3, 8, 15, 23, 28, 31, 4, 9),
+    (18, 11, 17, 19, 24, 5, 12, 20, 25, 1, 6, 13, 21, 26, 29, 2, 7, 14, 22, 27, 3, 8, 15, 23, 28, 31, 4, 9),
+    (19, 12, 18, 20, 25, 6, 11, 13, 17, 21, 24, 26, 29, 2, 5, 7, 14, 22, 27, 1, 3, 8, 15, 23, 28, 31, 4, 9),
+    (20, 13, 19, 21, 26, 7, 12, 14, 18, 22, 25, 27, 3, 6, 8, 11, 15, 17, 23, 24, 28, 29, 31, 2, 4, 5, 9, 1),
+    (21, 14, 20, 22, 27, 8, 13, 15, 19, 23, 26, 28, 31, 4, 7, 9, 12, 18, 25, 3, 6, 11, 17, 24, 29, 2, 5, 1),
+    (22, 15, 21, 23, 28, 9, 14, 20, 27, 8, 13, 19, 26, 31, 4, 7, 12, 18, 25, 3, 6, 11, 17, 24, 29, 2, 5, 1),
+    (23, 22, 15, 21, 28, 9, 14, 20, 27, 8, 13, 19, 26, 31, 4, 7, 12, 18, 25, 3, 6, 11, 17, 24, 29, 2, 5, 1),
+    (24, 18, 25, 11, 17, 19, 26, 29, 5, 12, 20, 27, 1, 6, 13, 21, 28, 31, 2, 7, 14, 22, 3, 8, 15, 23, 4, 9),
+    (25, 19, 24, 26, 29, 12, 18, 20, 27, 6, 11, 13, 17, 21, 28, 31, 2, 5, 7, 14, 22, 1, 3, 8, 15, 23, 4, 9),
+    (26, 20, 25, 27, 13, 19, 21, 24, 28, 29, 31, 7, 12, 14, 18, 22, 3, 6, 8, 11, 15, 17, 23, 2, 4, 5, 9, 1),
+    (27, 21, 26, 28, 31, 14, 20, 22, 25, 8, 13, 15, 19, 23, 24, 29, 4, 7, 9, 12, 18, 3, 6, 11, 17, 2, 5, 1),
+    (28, 22, 27, 15, 21, 23, 26, 31, 9, 14, 20, 25, 8, 13, 19, 24, 29, 4, 7, 12, 18, 3, 6, 11, 17, 2, 5, 1),
+    (29, 25, 19, 24, 26, 31, 12, 18, 20, 27, 6, 11, 13, 17, 21, 28, 2, 5, 7, 14, 22, 1, 3, 8, 15, 23, 4, 9),
+    (26, 29, 31, 20, 25, 27, 13, 19, 21, 24, 28, 7, 12, 14, 18, 22, 3, 6, 8, 11, 15, 17, 23, 2, 4, 5, 9, 1),
+    (31, 27, 21, 26, 28, 29, 14, 20, 22, 25, 8, 13, 15, 19, 23, 24, 4, 7, 9, 12, 18, 3, 6, 11, 17, 2, 5, 1),
 )
 WARM_NEAR_CORE = (
     (3, 6, 8, 13, 11, 15, 19, 21, 26, 24, 28),
@@ -10590,13 +12196,13 @@ WARM_NEAR_CORE = (
 )
 WARM_CORE = (False, False, False, True, False, False, True, False, True, False, False, True, False, True, False, True, False, False, False, True, False, True, False, False, True, False, True, False, True, False, False, False)
 WARM_TREE = (False, True, False, True, False, False, True, False, True, False, False, True, False, True, False, True, False, True, False, True, False, True, False, True, True, False, True, False, True, True, False, True)
-CORE_LIST = (13, 19, 21, 28, 26, 24, 11, 6, 3, 8, 15)
+CORE_LIST = (13, 21, 26, 28, 15, 8, 3, 6, 11, 24, 19)
 OUTER_TREE_LIST = (1, 17, 23, 29, 31)
-OUTER_SUPP_LIST = (1, 5, 7, 9, 12, 14, 17, 18, 20, 22, 23, 25, 27, 29, 31)
-CORE_POS = (-1, -1, -1, 8, -1, -1, 7, -1, 9, -1, -1, 6, -1, 0, -1, 10, -1, -1, -1, 1, -1, 2, -1, -1, 5, -1, 4, -1, 3, -1, -1, -1)
-SUPP_SLOTS_OF = ((), ((0, 7),), (), (), (), ((1, 6),), (), ((2, 7), (3, 8)), (), ((4, 9),), (), (), ((5, 0), (6, 6)), (), ((7, 9), (8, 10)), (), (), ((9, 5),), ((10, 5),), (), ((11, 0), (12, 1)), (), ((13, 2),), ((14, 2),), (), ((15, 4),), (), ((16, 2), (17, 3)), (), ((18, 4),), (), ((19, 3),))
+OUTER_SUPP_LIST = (1, 2, 4, 5, 7, 9, 12, 14, 17, 18, 20, 22, 23, 25, 27, 29, 31)
+CORE_POS = (-1, -1, -1, 6, -1, -1, 7, -1, 5, -1, -1, 8, -1, 0, -1, 4, -1, -1, -1, 10, -1, 1, -1, -1, 9, -1, 2, -1, 3, -1, -1, -1)
+SUPP_SLOTS_OF = ((), ((0, 6),), ((1, 6),), (), ((2, 5),), ((3, 7),), (), ((4, 5), (5, 6)), (), ((6, 4),), (), (), ((7, 7), (8, 10)), (), ((9, 0), (10, 4)), (), (), ((11, 8),), ((12, 8), (13, 9)), (), ((14, 0), (15, 1), (16, 10)), (), ((17, 3),), ((18, 3),), (), ((19, 9),), (), ((20, 1), (21, 2)), (), ((22, 9),), (), ((23, 2),))
 START_APPROACH = ()
-WAVE0_ORDER = (13, 19, 21, 28, 26, 24, 11, 6, 3, 8, 15, 23, 31, 29, 17, 1)
+WAVE0_ORDER = (13, 21, 26, 28, 15, 8, 3, 6, 11, 24, 19, 17, 1, 29, 31, 23)
 
 
 ORIGINS = ((0, 0), (2, 6), (4, 28), (6, 2), (26, 30), (28, 4), (30, 26), (2, 22), (10, 30), (22, 2), (30, 10), (0, 16), (4, 12), (8, 8), (8, 24), (12, 4), (16, 0), (20, 28), (24, 8), (24, 24), (28, 20), (6, 18), (14, 26), (18, 6), (26, 14), (10, 14), (12, 20), (14, 10), (18, 22), (20, 12), (22, 18), (16, 16))
@@ -10641,6 +12247,9 @@ decode_1 = None
 decode_2 = None
 decode_3 = None
 decode_4 = None
+decode_5 = None
+decode_6 = None
+decode_7 = None
 carrot_hay_reserve = 0
 carrot_wood_reserve = 0
 hay_low = True
@@ -10649,58 +12258,62 @@ wish_13 = 0
 blocked_13_1 = False
 blocked_13_2 = False
 growing_13 = 0
-entity_19 = 1
-wish_19 = 0
-blocked_19_1 = False
-blocked_19_2 = False
-growing_19 = 0
 entity_21 = 1
 wish_21 = 0
 blocked_21_1 = False
 blocked_21_2 = False
 growing_21 = 0
-entity_28 = 1
-wish_28 = 0
-blocked_28_1 = False
-blocked_28_2 = False
-growing_28 = 0
 entity_26 = 1
 wish_26 = 0
 blocked_26_1 = False
 blocked_26_2 = False
 growing_26 = 0
-entity_24 = 1
-wish_24 = 0
-blocked_24_1 = False
-blocked_24_2 = False
-growing_24 = 0
-entity_11 = 1
-wish_11 = 0
-blocked_11_1 = False
-blocked_11_2 = False
-growing_11 = 0
-entity_6 = 1
-wish_6 = 0
-blocked_6_1 = False
-blocked_6_2 = False
-growing_6 = 0
-entity_3 = 1
-wish_3 = 0
-blocked_3_1 = False
-blocked_3_2 = False
-growing_3 = 0
-entity_8 = 1
-wish_8 = 0
-blocked_8_1 = False
-blocked_8_2 = False
-growing_8 = 0
+entity_28 = 1
+wish_28 = 0
+blocked_28_1 = False
+blocked_28_2 = False
+growing_28 = 0
 entity_15 = 1
 wish_15 = 0
 blocked_15_1 = False
 blocked_15_2 = False
 growing_15 = 0
+entity_8 = 1
+wish_8 = 0
+blocked_8_1 = False
+blocked_8_2 = False
+growing_8 = 0
+entity_3 = 1
+wish_3 = 0
+blocked_3_1 = False
+blocked_3_2 = False
+growing_3 = 0
+entity_6 = 1
+wish_6 = 0
+blocked_6_1 = False
+blocked_6_2 = False
+growing_6 = 0
+entity_11 = 1
+wish_11 = 0
+blocked_11_1 = False
+blocked_11_2 = False
+growing_11 = 0
+entity_24 = 1
+wish_24 = 0
+blocked_24_1 = False
+blocked_24_2 = False
+growing_24 = 0
+entity_19 = 1
+wish_19 = 0
+blocked_19_1 = False
+blocked_19_2 = False
+growing_19 = 0
 entity_1 = 1
 soil_1 = False
+entity_2 = 1
+soil_2 = False
+entity_4 = 1
+soil_4 = False
 entity_5 = 1
 soil_5 = False
 entity_7 = 1
@@ -10743,15 +12356,16 @@ swish_2 = 0
 sblk_2_1 = False
 sblk_2_2 = False
 sblk_2_3 = False
+sdir_2 = False
 swish_3 = 0
 sblk_3_1 = False
 sblk_3_2 = False
 sblk_3_3 = False
+sdir_3 = False
 swish_4 = 0
 sblk_4_1 = False
 sblk_4_2 = False
 sblk_4_3 = False
-sdir_4 = False
 swish_5 = 0
 sblk_5_1 = False
 sblk_5_2 = False
@@ -10760,6 +12374,7 @@ swish_6 = 0
 sblk_6_1 = False
 sblk_6_2 = False
 sblk_6_3 = False
+sdir_6 = False
 swish_7 = 0
 sblk_7_1 = False
 sblk_7_2 = False
@@ -10772,16 +12387,15 @@ swish_9 = 0
 sblk_9_1 = False
 sblk_9_2 = False
 sblk_9_3 = False
-sdir_9 = False
 swish_10 = 0
 sblk_10_1 = False
 sblk_10_2 = False
 sblk_10_3 = False
-sdir_10 = False
 swish_11 = 0
 sblk_11_1 = False
 sblk_11_2 = False
 sblk_11_3 = False
+sdir_11 = False
 swish_12 = 0
 sblk_12_1 = False
 sblk_12_2 = False
@@ -10790,17 +12404,14 @@ swish_13 = 0
 sblk_13_1 = False
 sblk_13_2 = False
 sblk_13_3 = False
-sdir_13 = False
 swish_14 = 0
 sblk_14_1 = False
 sblk_14_2 = False
 sblk_14_3 = False
-sdir_14 = False
 swish_15 = 0
 sblk_15_1 = False
 sblk_15_2 = False
 sblk_15_3 = False
-sdir_15 = False
 swish_16 = 0
 sblk_16_1 = False
 sblk_16_2 = False
@@ -10809,6 +12420,7 @@ swish_17 = 0
 sblk_17_1 = False
 sblk_17_2 = False
 sblk_17_3 = False
+sdir_17 = False
 swish_18 = 0
 sblk_18_1 = False
 sblk_18_2 = False
@@ -10819,6 +12431,24 @@ sblk_19_1 = False
 sblk_19_2 = False
 sblk_19_3 = False
 sdir_19 = False
+swish_20 = 0
+sblk_20_1 = False
+sblk_20_2 = False
+sblk_20_3 = False
+swish_21 = 0
+sblk_21_1 = False
+sblk_21_2 = False
+sblk_21_3 = False
+swish_22 = 0
+sblk_22_1 = False
+sblk_22_2 = False
+sblk_22_3 = False
+sdir_22 = False
+swish_23 = 0
+sblk_23_1 = False
+sblk_23_2 = False
+sblk_23_3 = False
+sdir_23 = False
 
 
 if __name__ == "__main__":
