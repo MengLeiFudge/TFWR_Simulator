@@ -1,8 +1,8 @@
 from __builtins__ import *
-# 完整轮时间：5:55.739（Rust 20 轮 game_leaderboard_random 无偏随机均值 355.739s，SD 22.132s，95% 区间 5:45.381–6:06.097，范围 5:30.000–7:06.913，20/20 达标 0 警告，2026-12-22；Rust 固定 seed 1..20 配对 -33.840s 20/20 胜，独立留出 seed 101..116 配对 -49.918s 16/16 胜，C# 原生 seed 1..2 配对 394.373→359.432s / -34.941s 2/2 胜；较当前实机 #1 391.704s 预计再省 ~36 秒）。
-# v11: Zero-planning 31-drone parallel fused eroded-dig + swapped-slice (nw-1-wi) chessboard repair
-# + Decoupled Phase 3 (16 r0 + 15 pure scan + Host center half-strip) + 30-drone stride-4 rays
-# + Zero-copy (lo, hi) tree dispatch everywhere + Full 59-cell floor-1 W=29 mining & starvation guard + w_min=19.
+# 完整轮时间：5:09.155（Rust 20 轮 game_leaderboard_random 无偏随机均值 309.155s，SD 16.276s，95% 区间 5:01.538–5:16.773，范围 4:49.482–5:52.255，20/20 达标 0 警告，2026-12-24；Rust Dev seed 1..10 配对 316.621→304.277s / -12.345s 10/10 胜，独立留出 seed 101..110 配对 318.411→307.708s / -10.703s 10/10 胜，额外压测 seed 201..220 20/20 达标 0 警告，C# 原生 seed 1..2 配对 318.098→311.267s / -6.832s 2/2 胜）。
+# v13: Race-free fused 32-drone shaft->ray tree (eliminates all 6 levels of spawn_rays & miss-chunk shaft respawns)
+# + Host binomial root dispatch [16,8,4,2,1] for Phase 3 & Phase 4 (cuts 1 serial spawn level per phase)
+# + v12 ray-end r0 takeover + free r=1 peek + alternating stop markers (0.35s) + closed-form O(N/nw) Phase 4 planner + 32-drone 5x5 unlock.
 
 
 def lb_pyramids():
@@ -28,8 +28,8 @@ def lb_pyramids():
     chunk_top = 0
 
     while num_items(Power) < 150000:
-        hit = False
-        while not hit:
+        ray_raw = None
+        while ray_raw == None:
             if need_clear or chunk_top <= -max_depth:
                 clear()
                 chunk_top = 0
@@ -42,36 +42,41 @@ def lb_pyramids():
                     move(N)
                 need_clear = False
             start_d = -chunk_top
-            pyramid_shaft_tree(0, 32, start_d, max_depth)
-            cur_z = get_pos_z()
-            cur_d = -cur_z
-            if cur_d >= max_depth:
+            ray_raw = pyramid_shaft_and_rays(0, 32, start_d, max_depth, px, py)
+            if ray_raw == None:
                 need_clear = True
-                continue
-            chunk_top = -16 * (cur_d // 16)
-            r_mod = cur_d % 16
-            g_now = get_ground_type()
-            if g_now == Sand and r_mod <= 1:
-                hit = True
-            elif r_mod == 1 and g_now == Dirt:
-                dig()
-                g2 = get_ground_type()
-                if g2 == Sand:
-                    hit = True
-                elif g2 == Dirt:
-                    dig()
-                    if get_ground_type() == Sand:
-                        hit = True
-                if not hit:
-                    chunk_top -= 16
-            else:
-                chunk_top -= 16
 
         z_center = get_pos_z()
+        for it in ray_raw:
+            if it[0] == 4:
+                z_center = it[1]
+                chunk_top = it[2]
+                break
         chunk_bot = chunk_top - 15
 
-        # Phase 2: Binary-tree 24-drone domino relay 4-ray localization (Host stays at (px, py)).
-        res_e, res_w, res_n, res_s = pyramid_run_all_rays(px, py, z_center, chunk_bot, chunk_top)
+        best_rs = [0, 0, 0, 0]
+        end_cs = [px, px, py, py]
+        last_oks = [(px, py, z_center), (px, py, z_center), (px, py, z_center), (px, py, z_center)]
+        r0_hs = [None, None, None, None]
+        for it in ray_raw:
+            did = it[0]
+            if did < 4:
+                rr = it[1]
+                ec = it[2]
+                lok, rh = it[3]
+                if rr > best_rs[did]:
+                    best_rs[did] = rr
+                    end_cs[did] = ec
+                if lok[0] >= 0:
+                    prev_ok = last_oks[did]
+                    if prev_ok[0] < 0 or abs(lok[0] - px) + abs(lok[1] - py) > abs(prev_ok[0] - px) + abs(prev_ok[1] - py):
+                        last_oks[did] = lok
+                if rh != None:
+                    r0_hs[did] = rh
+        res_e = (end_cs[0], last_oks[0], r0_hs[0])
+        res_w = (end_cs[1], last_oks[1], r0_hs[1])
+        res_n = (end_cs[2], last_oks[2], r0_hs[2])
+        res_s = (end_cs[3], last_oks[3], r0_hs[3])
 
         x1 = res_e[0]
         x0 = res_w[0]
@@ -112,7 +117,18 @@ def lb_pyramids():
         cs_s = (res_s[1][1] != y0 or res_s[1][2] != floor + 1)
         phase3_jobs, host_spec, active_r0 = pyramid_build_phase3_jobs(x0, x1, y0, y1, px, py, cs_e, cs_w, cs_n, cs_s, ray_r0_list)
         r0_deadline = get_time() + 3.0
-        h_p3 = spawn_drone(pyramid_dispatch_phase3, phase3_jobs, 0, len(phase3_jobs), cx, cy, floor, H, r0_deadline)
+        p3_hs = []
+        p3_pos = 0
+        p3_rem = len(phase3_jobs)
+        for p3_ch in [16, 8, 4, 2, 1]:
+            while p3_rem >= p3_ch:
+                hp = spawn_drone(pyramid_dispatch_phase3, phase3_jobs, p3_pos, p3_pos + p3_ch, cx, cy, floor, H, r0_deadline)
+                if hp != None:
+                    p3_hs.append((True, hp))
+                else:
+                    p3_hs.append((False, pyramid_dispatch_phase3(phase3_jobs, p3_pos, p3_pos + p3_ch, cx, cy, floor, H, r0_deadline)))
+                p3_pos += p3_ch
+                p3_rem -= p3_ch
         pyramid_move_30(cx, cy)
         if get_entity_type() != Sunflower:
             tz_c = floor + H
@@ -122,11 +138,14 @@ def lb_pyramids():
         if host_spec != None:
             host_er = pyramid_run_phase3_worker((0, None, host_spec), cx, cy, floor, H, r0_deadline)
             pyramid_move_30(cx, cy)
-        if h_p3 == None:
-            eroded_all = pyramid_dispatch_phase3(phase3_jobs, 0, len(phase3_jobs), cx, cy, floor, H, r0_deadline)
-            pyramid_move_30(cx, cy)
-        else:
-            eroded_all = wait_for(h_p3)
+        eroded_all = []
+        for is_h, hp in p3_hs:
+            if is_h:
+                part_er = wait_for(hp)
+            else:
+                part_er = hp
+            for ep in part_er:
+                eroded_all.append(ep)
         for ep in host_er:
             eroded_all.append(ep)
         for hh in active_r0:
@@ -253,13 +272,23 @@ def lb_pyramids():
                     for wi in range(nw):
                         worker_jobs.append((ci, wi, nw, dn))
 
-                if len(worker_jobs) > 0 and get_entity_type() != Sunflower:
+                n_wj = len(worker_jobs)
+                if n_wj > 0 and get_entity_type() != Sunflower:
                     deadline = get_time() + 15
-                    h_rep = spawn_drone(pyramid_dispatch_repair_v8, worker_jobs, 0, len(worker_jobs), int_eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline)
-                    if h_rep == None:
-                        pyramid_dispatch_repair_v8(worker_jobs, 0, len(worker_jobs), int_eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline)
-                    else:
-                        wait_for(h_rep)
+                    rep_hs = []
+                    pos = 0
+                    rem_sz = n_wj
+                    for chunk in [16, 8, 4, 2, 1]:
+                        while rem_sz >= chunk:
+                            hc = spawn_drone(pyramid_dispatch_repair_v8, worker_jobs, pos, pos + chunk, int_eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline)
+                            if hc != None:
+                                rep_hs.append(hc)
+                            else:
+                                pyramid_dispatch_repair_v8(worker_jobs, pos, pos + chunk, int_eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline)
+                            pos += chunk
+                            rem_sz -= chunk
+                    for hc in rep_hs:
+                        wait_for(hc)
                 pyramid_move_30(cx, cy)
                 if get_entity_type() != Sunflower and get_pos_z() < floor + H:
                     place(Sand)
@@ -286,41 +315,103 @@ def lb_pyramids():
     quick_print("pyramids_done", True, towers, get_time(), num_items(Power))
 
 
-def pyramid_shaft_tree(lo, hi, start_d, max_d):
+def pyramid_shaft_and_rays(lo, hi, start_d, max_d, px, py):
     if hi - lo > 1:
         mid = (lo + hi) // 2
-        h = spawn_drone(pyramid_shaft_tree, mid, hi, start_d, max_d)
-        pyramid_shaft_tree(lo, mid, start_d, max_d)
-        if h != None:
-            wait_for(h)
-        return
+        h = spawn_drone(pyramid_shaft_and_rays, mid, hi, start_d, max_d, px, py)
+        left = pyramid_shaft_and_rays(lo, mid, start_d, max_d, px, py)
+        if h == None:
+            right = pyramid_shaft_and_rays(mid, hi, start_d, max_d, px, py)
+        else:
+            right = wait_for(h)
+        if left == None:
+            return right
+        if right != None:
+            for item in right:
+                left.append(item)
+        return left
     Sand = Grounds.Sand
     Dirt = Grounds.Dirt
     w = lo
     cur_d = -get_pos_z()
-    # Precompute my next target depth my_d == w (mod 32) and next chunk boundary chk_d >= start_d!
     my_d = (cur_d // 32) * 32 + w
     if my_d < cur_d:
         my_d += 32
     chk_d = start_d
-    if cur_d > chk_d + 1:
-        chk_d = ((cur_d - 2) // 16 + 1) * 16
+    if cur_d > chk_d + 3:
+        chk_d = ((cur_d - 4) // 16 + 1) * 16
     prev_d = -1
     stall = 0
+    hit_z = 0
+    hit_chunk_top = 0
+    hit = False
+    in_probe = False
+    sand_wait = 0
     while True:
         d = -get_pos_z()
         if d >= max_d:
-            return
+            return None
         if d >= chk_d:
             if d == chk_d:
-                if get_ground_type() == Sand and -get_pos_z() == d:
-                    return
+                g = get_ground_type()
+                if -get_pos_z() != d:
+                    continue
+                if g == Sand:
+                    hit = True
+                    hit_z = -d
+                    hit_chunk_top = -chk_d
+                    break
             elif d == chk_d + 1:
                 g = get_ground_type()
-                if (g == Sand or g == Dirt) and -get_pos_z() == d:
-                    return
+                if -get_pos_z() != d:
+                    continue
+                if g == Sand:
+                    hit = True
+                    hit_z = -d
+                    hit_chunk_top = -chk_d
+                    break
+                if g == Dirt:
+                    in_probe = True
+                    if not w:
+                        dig()
+                    continue
+            elif d == chk_d + 2 or d == chk_d + 3:
+                g = get_ground_type()
+                if -get_pos_z() != d:
+                    continue
+                if in_probe:
+                    if g == Sand:
+                        hit = True
+                        hit_z = -d
+                        hit_chunk_top = -chk_d
+                        break
+                    if g == Dirt:
+                        if not w:
+                            dig()
+                        continue
+                    # Dirt probe missed (Rock/Limestone at chk_d+2/3): w==0 advances past chk_d+3
+                    if not w:
+                        while -get_pos_z() < chk_d + 4:
+                            dig()
+                    in_probe = False
+                    chk_d += 16
+                    continue
+                elif g == Sand and d != my_d:
+                    # Catch any worker that was in dig cooldown during chk_d+1 Dirt probe
+                    sand_wait += 1
+                    if sand_wait >= 12:
+                        hit = True
+                        hit_z = -d
+                        hit_chunk_top = -chk_d
+                        break
+                    continue
+                else:
+                    sand_wait = 0
             else:
-                chk_d = ((d - 2) // 16 + 1) * 16
+                in_probe = False
+                sand_wait = 0
+                chk_d = ((d - 4) // 16 + 1) * 16
+                continue
         if d >= my_d:
             if d == my_d:
                 dig()
@@ -346,82 +437,62 @@ def pyramid_shaft_tree(lo, hi, start_d, max_d):
                 prev_d = d
                 stall = 0
 
+    if not hit:
+        return None
+    if w == 0:
+        return [(4, hit_z, hit_chunk_top, None)]
+    if w == 31:
+        return []
 
-def pyramid_run_all_rays(px, py, z_center, chunk_bot, chunk_top):
-    # Host spawns h_ew (depth 1 -> E,W at depth 2!) and h_ns (depth 2 -> N,S at depth 3!) while staying at (px, py)!
-    ew_specs = [(1, 0, East, West), (-1, 0, West, East)]
-    ns_specs = [(0, 1, North, South), (0, -1, South, North)]
-    h_ew = spawn_drone(pyramid_dispatch_rays, ew_specs, 0, 2, px, py, z_center, chunk_bot, chunk_top)
-    h_ns = spawn_drone(pyramid_dispatch_rays, ns_specs, 0, 2, px, py, z_center, chunk_bot, chunk_top)
-    if h_ew == None:
-        ew = pyramid_dispatch_rays(ew_specs, 0, 2, px, py, z_center, chunk_bot, chunk_top)
-    else:
-        ew = wait_for(h_ew)
-    if h_ns == None:
-        ns = pyramid_dispatch_rays(ns_specs, 0, 2, px, py, z_center, chunk_bot, chunk_top)
-    else:
-        ns = wait_for(h_ns)
-    return ew[0], ew[1], ns[0], ns[1]
-
-
-def pyramid_dispatch_rays(specs, lo, hi, px, py, z_center, chunk_bot, chunk_top):
-    if hi - lo == 1:
-        dx, dy, d, back = specs[lo]
-        return [pyramid_ray_team(px, py, z_center, dx, dy, d, back, chunk_bot, chunk_top)]
-    mid = (lo + hi) // 2
-    h = spawn_drone(pyramid_dispatch_rays, specs, mid, hi, px, py, z_center, chunk_bot, chunk_top)
-    left = pyramid_dispatch_rays(specs, lo, mid, px, py, z_center, chunk_bot, chunk_top)
-    if h == None:
-        right = pyramid_dispatch_rays(specs, mid, hi, px, py, z_center, chunk_bot, chunk_top)
-    else:
-        right = wait_for(h)
-    for item in right:
-        left.append(item)
-    return left
-
-
-def pyramid_ray_team(sx, sy, z_start, dx, dy, direction, back, chunk_bot, chunk_top):
-    if (dx < 0 and sx <= 14) or (dx > 0 and sx >= 15):
-        roles = [(0, 1), (0, 0), (1, 0), (1, 1), (2, 0), (2, 1)]
-        stride = 3
-    else:
-        roles = [(0, 1), (0, 0), (1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (3, 1)]
+    chunk_bot = hit_chunk_top - 15
+    e_short = (px >= 15)
+    e_cnt = 6
+    w_cnt = 8
+    if not e_short:
+        e_cnt = 8
+        w_cnt = 6
+    idx = w - 1
+    if idx < e_cnt:
+        dir_id = 0
+        dx = 1
+        dy = 0
+        direction = East
+        back = West
+        stride = e_cnt // 2
+        local = idx
+    elif idx < e_cnt + w_cnt:
+        dir_id = 1
+        dx = -1
+        dy = 0
+        direction = West
+        back = East
+        stride = w_cnt // 2
+        local = idx - e_cnt
+    elif idx < e_cnt + w_cnt + 8:
+        dir_id = 2
+        dx = 0
+        dy = 1
+        direction = North
+        back = South
         stride = 4
-    results = pyramid_dispatch_ray_workers(roles, 0, len(roles), sx, sy, z_start, dx, dy, direction, back, chunk_bot, chunk_top, stride)
-    best_r = 0
-    end_coord = sx
-    if dy:
-        end_coord = sy
-    last_ok = (sx, sy, z_start)
-    r0_handles = None
-    for res in results:
-        if res != None:
-            rr, ec, lok, rh = res
-            if rr > best_r:
-                best_r = rr
-                end_coord = ec
-            if lok[0] >= 0:
-                if last_ok[0] < 0 or abs(lok[0] - sx) + abs(lok[1] - sy) > abs(last_ok[0] - sx) + abs(last_ok[1] - sy):
-                    last_ok = lok
-            if rh != None:
-                r0_handles = rh
-    return (end_coord, last_ok, r0_handles)
-
-
-def pyramid_dispatch_ray_workers(roles, lo, hi, sx, sy, z_start, dx, dy, direction, back, chunk_bot, chunk_top, stride):
-    if hi - lo == 1:
-        slot, role = roles[lo]
-        return [pyramid_ray_worker(sx, sy, z_start, dx, dy, direction, back, chunk_bot, chunk_top, slot, role, stride)]
-    mid = (lo + hi) // 2
-    h = spawn_drone(pyramid_dispatch_ray_workers, roles, mid, hi, sx, sy, z_start, dx, dy, direction, back, chunk_bot, chunk_top, stride)
-    left = pyramid_dispatch_ray_workers(roles, lo, mid, sx, sy, z_start, dx, dy, direction, back, chunk_bot, chunk_top, stride)
-    if h == None:
-        right = pyramid_dispatch_ray_workers(roles, mid, hi, sx, sy, z_start, dx, dy, direction, back, chunk_bot, chunk_top, stride)
+        local = idx - e_cnt - w_cnt
     else:
-        right = wait_for(h)
-    for item in right:
-        left.append(item)
-    return left
+        dir_id = 3
+        dx = 0
+        dy = -1
+        direction = South
+        back = North
+        stride = 4
+        local = idx - e_cnt - w_cnt - 8
+
+    slot = local // 2
+    role = local % 2
+    if slot == 0:
+        role = 1 - role
+    res = pyramid_ray_worker(px, py, hit_z, dx, dy, direction, back, chunk_bot, hit_chunk_top, slot, role, stride)
+    if res == None:
+        return []
+    return [(dir_id, res[0], res[1], (res[2], res[3]))]
 
 
 def pyramid_ray_r0_walker(sx, sy, d, back, dx, dy, r0_tz, in_dir, in_dx, in_dy):
