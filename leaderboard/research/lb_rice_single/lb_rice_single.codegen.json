@@ -2,12 +2,10 @@
   "generator": "leaderboard/research/lb_rice_single/rice_single_gen.py",
   "output": "leaderboard/scripts/lb_rice_single.py",
   "params": {
-    "retop_b3_count": 13,
-    "b6_water_from": 10,
-    "check_all_a2": true,
-    "b2_check_head": 8,
-    "b3_check_from": 32,
-    "time": "2:17.441（Steam #1，2026-12-16 请求 647，53 轮完整统计均值，墙钟 9.7s；原版 C# 游戏随机 60 轮均值 2:17.389）。"
+    "retop_b4_count": 11,
+    "b7_replant": 3,
+    "b8_replant": 5,
+    "time": "2:13.467（2026-12-24 v06 Torus-22 9带 Rust 随机 55 轮均值，95% CI ±0.122s 严格低于新 #1 2:14.808；C# 8 种子 2:13.766，1000 种子零掉产；待实机）。"
   },
   "command": [
     "python3",
@@ -15,9 +13,9 @@
     "leaderboard/research/lb_rice_single/lb_rice_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "09f5ece508201c73344e59222f04504708500a1f2124178ea0cc1139b9a87fa2",
-    "params_sha256": "7613e9074b664612411c87d439b9e85139be7c3541762248825f69fac798a4d7",
+    "generator_sha256": "29e23711fc16de423cd34e0d0762c386068979f01824899190330986135d8cae",
+    "params_sha256": "18e931c997c18ae8273bae6f73f5cd94288e4c3bbb657ba4084fd118120bd82d",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "4f8607a989b882084b2bcdab4ecf99c1e28d721e2f44ff3abbc9044aa1c5f414"
+    "output_sha256": "82ea2a39fcf1b94e5b3a33e2dbdc5a1585375e7c00c835acf81facc383290eda"
   }
 }

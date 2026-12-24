@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：2:17.441（Steam #1，2026-12-16 请求 647，53 轮完整统计均值，墙钟 9.7s；原版 C# 游戏随机 60 轮均值 2:17.389）。
+# 完整轮时间：2:13.467（2026-12-24 v06 Torus-22 9带 Rust 随机 55 轮均值，95% CI ±0.122s 严格低于新 #1 2:14.808；C# 8 种子 2:13.766，1000 种子零掉产；待实机）。
 # 生成自：leaderboard/research/lb_rice_single/rice_single_gen.py
 # 生成配置：leaderboard/research/lb_rice_single/lb_rice_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -26,6 +26,30 @@ def lb_rice_single():
     while not plant(Rice):
         dig()
     use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
     move(East)
     while not plant(Rice):
         dig()
@@ -50,27 +74,15 @@ def lb_rice_single():
     while not plant(Rice):
         dig()
     use_item(Water, 4)
-    move(North)
+    move(West)
     while not plant(Rice):
         dig()
     use_item(Water, 4)
-    move(East)
+    move(West)
     while not plant(Rice):
         dig()
     use_item(Water, 4)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
+    move(West)
     while not plant(Rice):
         dig()
     use_item(Water, 4)
@@ -78,199 +90,7 @@ def lb_rice_single():
     while not plant(Rice):
         dig()
     use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
+    move(West)
     while not plant(Rice):
         dig()
     use_item(Water, 4)
@@ -291,114 +111,42 @@ def lb_rice_single():
         dig()
     use_item(Water, 4)
     move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 4)
-    move(South)
     while not can_harvest():
         continue
     harvest()
@@ -437,159 +185,291 @@ def lb_rice_single():
     move(North)
     while not can_harvest():
         continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
     harvest()
     dig()
     plant(Rice)
     move(West)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
     move(East)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(East)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(South)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(South)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(South)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(South)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(South)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(West)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
     move(North)
     harvest()
-    dig()
-    plant(Rice)
     move(North)
     harvest()
-    dig()
-    plant(Rice)
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
     move(North)
     harvest()
-    dig()
-    plant(Rice)
     move(North)
     harvest()
-    dig()
-    plant(Rice)
     move(East)
     harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
     move(East)
     harvest()
-    dig()
-    plant(Rice)
     move(East)
     harvest()
-    dig()
-    plant(Rice)
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(North)
+    harvest()
+    move(North)
+    harvest()
+    move(North)
+    harvest()
+    move(West)
+    harvest()
     move(South)
     harvest()
-    dig()
-    plant(Rice)
     move(South)
     harvest()
-    dig()
-    plant(Rice)
+    move(West)
+    harvest()
+    move(North)
+    harvest()
+    move(West)
+    harvest()
     move(South)
     harvest()
-    dig()
-    plant(Rice)
+    move(West)
+    harvest()
+    move(North)
+    harvest()
+    move(West)
+    harvest()
     move(South)
     harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
     move(West)
     harvest()
     move(North)
@@ -612,6 +492,26 @@ def lb_rice_single():
     harvest()
     move(South)
     harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(South)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(North)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
     move(South)
     harvest()
     move(South)
@@ -628,122 +528,19 @@ def lb_rice_single():
     harvest()
     move(West)
     harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(North)
+    move(West)
     harvest()
     move(West)
     harvest()
     move(West)
     harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
     move(South)
     harvest()
     move(South)
     harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(East)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    _band_plain(Rice)
-    _band_plain(Rice)
+    _band_early(Rice)
+    _band_early(Rice)
+    _band_early(Rice)
     clear()
     dig()
     dig()
@@ -762,233 +559,66 @@ def lb_rice_single():
     dig()
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
-    move(East)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
+    use_item(Water, 4)
     move(North)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
-    move(North)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
+    use_item(Water, 4)
     move(East)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
+    use_item(Water, 4)
     move(East)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
+    use_item(Water, 4)
     move(East)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
+    use_item(Water, 4)
     move(East)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
+    use_item(Water, 4)
     move(East)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
-    move(South)
+    use_item(Water, 4)
+    move(East)
     while not plant(Rice):
         dig()
-    move(South)
+    use_item(Water, 4)
+    move(North)
     while not plant(Rice):
         dig()
-    move(South)
+    use_item(Water, 4)
+    move(North)
     while not plant(Rice):
         dig()
-    move(South)
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    use_item(Water, 4)
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
     while not plant(Rice):
         dig()
     move(South)
     while not plant(Rice):
         dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(North)
+    move(West)
     while not plant(Rice):
         dig()
     move(West)
@@ -1004,87 +634,42 @@ def lb_rice_single():
     while not plant(Rice):
         dig()
     move(North)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
     while not can_harvest():
         continue
     harvest()
@@ -1123,159 +708,249 @@ def lb_rice_single():
     move(North)
     while not can_harvest():
         continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
     harvest()
     dig()
     plant(Rice)
     move(West)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
     move(East)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
     move(North)
     harvest()
-    dig()
-    plant(Rice)
     move(North)
     harvest()
-    dig()
-    plant(Rice)
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
     move(North)
     harvest()
-    dig()
-    plant(Rice)
     move(North)
     harvest()
-    dig()
-    plant(Rice)
     move(East)
     harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
     move(East)
     harvest()
-    dig()
-    plant(Rice)
     move(East)
     harvest()
-    dig()
-    plant(Rice)
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(North)
+    harvest()
+    move(North)
+    harvest()
+    move(North)
+    harvest()
+    move(West)
+    harvest()
     move(South)
     harvest()
-    dig()
-    plant(Rice)
     move(South)
     harvest()
-    dig()
-    plant(Rice)
+    move(West)
+    harvest()
+    move(North)
+    harvest()
+    move(West)
+    harvest()
     move(South)
     harvest()
-    dig()
-    plant(Rice)
+    move(West)
+    harvest()
+    move(North)
+    harvest()
+    move(West)
+    harvest()
     move(South)
     harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
     move(West)
     harvest()
     move(North)
@@ -1298,6 +973,26 @@ def lb_rice_single():
     harvest()
     move(South)
     harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(South)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(North)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
     move(South)
     harvest()
     move(South)
@@ -1314,121 +1009,18 @@ def lb_rice_single():
     harvest()
     move(West)
     harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(North)
+    move(West)
     harvest()
     move(West)
     harvest()
     move(West)
     harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
     move(South)
     harvest()
     move(South)
     harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(East)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    _band_plain(Rice)
+    _band_late(Rice)
+    _band_late(Rice)
     clear()
     dig()
     dig()
@@ -1447,6 +1039,24 @@ def lb_rice_single():
     dig()
     while not plant(Rice):
         dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
     move(East)
     while not plant(Rice):
         dig()
@@ -1465,202 +1075,19 @@ def lb_rice_single():
     move(North)
     while not plant(Rice):
         dig()
-    move(North)
+    move(West)
     while not plant(Rice):
         dig()
-    move(East)
+    move(West)
     while not plant(Rice):
         dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
+    move(West)
     while not plant(Rice):
         dig()
     move(South)
     while not plant(Rice):
         dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(North)
+    move(West)
     while not plant(Rice):
         dig()
     move(West)
@@ -1676,87 +1103,42 @@ def lb_rice_single():
     while not plant(Rice):
         dig()
     move(North)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
     while not can_harvest():
         continue
     harvest()
@@ -1798,6 +1180,54 @@ def lb_rice_single():
     harvest()
     dig()
     plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(North)
     while not can_harvest():
         continue
@@ -1805,242 +1235,214 @@ def lb_rice_single():
     dig()
     plant(Rice)
     move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
     move(North)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
     move(West)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
     move(West)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
     move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
+    while not plant(Rice):
+        dig()
     move(West)
-    harvest()
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
     move(North)
-    harvest()
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
     move(North)
-    harvest()
+    while not plant(Rice):
+        dig()
     move(North)
-    harvest()
+    while not plant(Rice):
+        dig()
     move(North)
-    harvest()
-    move(West)
-    harvest()
-    move(West)
-    harvest()
-    move(West)
-    harvest()
-    move(West)
-    harvest()
-    move(West)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(West)
-    harvest()
-    move(West)
-    harvest()
-    move(West)
-    harvest()
+    while not plant(Rice):
+        dig()
     move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
     harvest()
     move(East)
+    while not can_harvest():
+        continue
     harvest()
     move(East)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
+    while not can_harvest():
+        continue
     harvest()
     move(East)
+    while not can_harvest():
+        continue
     harvest()
     move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
+    while not can_harvest():
+        continue
     harvest()
     move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
     harvest()
     move(West)
-    harvest()
-    move(West)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
-    harvest()
-    move(East)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(South)
-    harvest()
-    move(South)
     while not can_harvest():
         continue
     harvest()
@@ -2052,11 +1454,135 @@ def lb_rice_single():
     while not can_harvest():
         continue
     harvest()
-    move(South)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
     while not can_harvest():
         continue
     harvest()
     move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    harvest()
+    move(South)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(North)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
     while not can_harvest():
         continue
     harvest()
@@ -2082,6 +1608,24 @@ def lb_rice_single():
     dig()
     while not plant(Rice):
         dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
     move(East)
     while not plant(Rice):
         dig()
@@ -2100,6 +1644,168 @@ def lb_rice_single():
     move(North)
     while not plant(Rice):
         dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not plant(Rice):
+        dig()
     move(North)
     while not plant(Rice):
         dig()
@@ -2112,43 +1818,183 @@ def lb_rice_single():
     move(East)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
     move(East)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
     move(East)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
-    move(South)
-    while not plant(Rice):
-        dig()
-    use_item(Water, 3)
     move(East)
     while not plant(Rice):
         dig()
-    use_item(Water, 3)
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
     move(East)
     while not can_harvest():
         continue
@@ -2169,6 +2015,54 @@ def lb_rice_single():
     while not can_harvest():
         continue
     harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
     move(North)
     while not can_harvest():
         continue
@@ -2181,47 +2075,95 @@ def lb_rice_single():
     while not can_harvest():
         continue
     harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    harvest()
+    move(South)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(North)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
     move(East)
     while not can_harvest():
         continue
     harvest()
     move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
     while not can_harvest():
         continue
     harvest()
@@ -2231,7 +2173,7 @@ def lb_rice_single():
     harvest()
 
 
-def _band_plain(Rice):
+def _band_early(Rice):
     clear()
     dig()
     dig()
@@ -2250,6 +2192,24 @@ def _band_plain(Rice):
     dig()
     while not plant(Rice):
         dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
     move(East)
     while not plant(Rice):
         dig()
@@ -2268,202 +2228,19 @@ def _band_plain(Rice):
     move(North)
     while not plant(Rice):
         dig()
-    move(North)
+    move(West)
     while not plant(Rice):
         dig()
-    move(East)
+    move(West)
     while not plant(Rice):
         dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
+    move(West)
     while not plant(Rice):
         dig()
     move(South)
     while not plant(Rice):
         dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(East)
-    while not plant(Rice):
-        dig()
-    move(North)
+    move(West)
     while not plant(Rice):
         dig()
     move(West)
@@ -2479,87 +2256,42 @@ def _band_plain(Rice):
     while not plant(Rice):
         dig()
     move(North)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
-    move(North)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
     move(East)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
-    while not plant(Rice):
-        dig()
-    move(South)
     while not can_harvest():
         continue
     harvest()
@@ -2598,159 +2330,249 @@ def _band_plain(Rice):
     move(North)
     while not can_harvest():
         continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    while not can_harvest():
-        continue
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
     harvest()
     dig()
     plant(Rice)
     move(West)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
-    harvest()
-    dig()
-    plant(Rice)
-    move(North)
+    while not can_harvest():
+        continue
     harvest()
     dig()
     plant(Rice)
     move(East)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
     move(East)
-    harvest()
-    dig()
-    plant(Rice)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
     move(North)
     harvest()
-    dig()
-    plant(Rice)
     move(North)
     harvest()
-    dig()
-    plant(Rice)
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
     move(North)
     harvest()
-    dig()
-    plant(Rice)
     move(North)
     harvest()
-    dig()
-    plant(Rice)
     move(East)
     harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
     move(East)
     harvest()
-    dig()
-    plant(Rice)
     move(East)
     harvest()
-    dig()
-    plant(Rice)
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(North)
+    harvest()
+    move(North)
+    harvest()
+    move(North)
+    harvest()
+    move(West)
+    harvest()
     move(South)
     harvest()
-    dig()
-    plant(Rice)
     move(South)
     harvest()
-    dig()
-    plant(Rice)
+    move(West)
+    harvest()
+    move(North)
+    harvest()
+    move(West)
+    harvest()
     move(South)
     harvest()
-    dig()
-    plant(Rice)
+    move(West)
+    harvest()
+    move(North)
+    harvest()
+    move(West)
+    harvest()
     move(South)
     harvest()
-    dig()
-    plant(Rice)
-    move(South)
-    harvest()
-    dig()
-    plant(Rice)
     move(West)
     harvest()
     move(North)
@@ -2773,6 +2595,26 @@ def _band_plain(Rice):
     harvest()
     move(South)
     harvest()
+    move(West)
+    harvest()
+    move(West)
+    harvest()
+    move(South)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(North)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
     move(South)
     harvest()
     move(South)
@@ -2789,47 +2631,541 @@ def _band_plain(Rice):
     harvest()
     move(West)
     harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(North)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(East)
-    harvest()
-    move(North)
+    move(West)
     harvest()
     move(West)
     harvest()
     move(West)
     harvest()
+    move(South)
+    harvest()
+    move(South)
+    harvest()
+
+
+def _band_late(Rice):
+    clear()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    dig()
+    while not plant(Rice):
+        dig()
     move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    dig()
+    plant(Rice)
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(East)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(South)
+    while not plant(Rice):
+        dig()
+    move(West)
+    while not plant(Rice):
+        dig()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(East)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(North)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(South)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    while not can_harvest():
+        continue
+    harvest()
+    move(West)
+    harvest()
+    move(South)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
+    harvest()
+    move(East)
     harvest()
     move(North)
     harvest()
-    move(North)
+    move(East)
     harvest()
-    move(North)
-    harvest()
-    move(North)
+    move(East)
     harvest()
     move(East)
     harvest()
@@ -2841,67 +3177,23 @@ def _band_plain(Rice):
     harvest()
     move(South)
     harvest()
-    move(East)
+    move(South)
     harvest()
-    move(North)
+    move(West)
     harvest()
-    move(North)
+    move(West)
     harvest()
-    move(North)
+    move(West)
     harvest()
-    move(North)
+    move(West)
     harvest()
-    move(East)
+    move(West)
+    harvest()
+    move(West)
     harvest()
     move(South)
     harvest()
     move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(East)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
-    harvest()
-    move(South)
-    while not can_harvest():
-        continue
     harvest()
 
 
