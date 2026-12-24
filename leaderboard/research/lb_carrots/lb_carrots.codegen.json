@@ -3,16 +3,35 @@
   "template": "leaderboard/research/lb_carrots/lb_carrots.py",
   "output": "leaderboard/scripts/lb_carrots.py",
   "params": {
-    "mode": "wave5_ready_bulk",
-    "t_open": 36,
-    "est_factor": 6.0,
-    "retry_bump": 0.2,
-    "ramp_laps": 12,
-    "fast_laps": 38,
-    "steady_ceil": 0.75,
+    "fast_spawn": true,
+    "fold_start_approach": true,
+    "defer_decodes": false,
+    "wave0_mode": "none",
+    "no_hol_block": true,
+    "hol_slack": 0.0,
+    "prio_q": true,
+    "dyn_handoff": true,
+    "idle_water": "none",
+    "order_fwd_near": true,
+    "est_factor": 5.7,
+    "retry_bump": 0.16,
     "defer_outer_untill": false,
-    "order_fwd_near": false,
-    "finish": "3:02.258（2026-12-17 原版 C# 游戏随机 30/30 轮均值 182.258s，SD 0.375s，95% CI [182.117, 182.398]s，0 警告；固定 seed 1–12 配对 12/12 全胜，均省 5.836s）。"
+    "no_bool_op": true,
+    "water_tiers": [
+      6,
+      10,
+      18,
+      32
+    ],
+    "bulk_stock": 32,
+    "non_wasting_bulk": true,
+    "no_t3_trap": true,
+    "steady_ceil": 0.76,
+    "inline_fast_water": false,
+    "ramp_laps": 8,
+    "fast_laps": 58,
+    "t_open": 36,
+    "finish": "3:01.559（2026-12-24 v16 C1_noiw_rl8_fl58 Rust 无偏随机 40/40 轮均值 181.559s，SD 0.306s，95% CI [181.461, 181.657]s，0 警告 0 掉倍；Rust 40 种子配对均省 -0.673s，38/40 胜；C# 4 种子 181.778s，-0.278s；AST 25,977）。"
   },
   "command": [
     "python3",
@@ -21,9 +40,9 @@
   ],
   "fingerprints": {
     "template_sha256": "1bd73ba81260a128b14c1a6210f2c0f3dbf7d67778514bd56f5cf7cd13a8e5a8",
-    "generator_sha256": "09db2dc951ad528b94b6e1acba02e2f7905be47b7038b98bfb2d0a79c23c3519",
-    "params_sha256": "cb5781ddc57fa57d3868161952df4ef9523aff568f0e05fa914dea0f45a4c200",
+    "generator_sha256": "a5bd69896b3c51577c71172fb515ddbde7518242986cd876ed80f17e693bb862",
+    "params_sha256": "13291b75b33a08bc04dd08d031bf0ddc8b07eb6a92f602714bf74673452a0208",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "dd8b9915a9fcfb4754c7920c9f9447fab9c56c2dbd95ebb3e4096ffb3a92ec40"
+    "output_sha256": "c0bbf88e28d1b81c4653c35f73c364b0c33d0ce09c5f849a57190dd6d861c1aa"
   }
 }

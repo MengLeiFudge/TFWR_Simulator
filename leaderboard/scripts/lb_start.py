@@ -22,8 +22,8 @@ from __builtins__ import *
 # 榜单：#1 3:39.665（+3.4%） | #3 3:41.404（+2.6%） | #10 3:52.651（-2.3%）
 
 # leaderboard_run(Leaderboards.Carrots, "lb_carrots", 10000)
-# 目标：num_items(Items.Carrot) >= 2_000_000_000 | 我方：实机 3:02.169（#4） / 模拟 3:02.258
-# 榜单：#1 2:57.968（+2.4%） | #3 2:59.411（+1.5%） | #10 3:18.401（-8.2%）
+# 目标：num_items(Items.Carrot) >= 2_000_000_000 | 我方：实机 3:02.169（#4） / 模拟 3:01.559
+# 榜单：#1 2:57.968（+2.0%） | #3 2:59.411（+1.2%） | #10 3:18.401（-8.5%）
 
 # leaderboard_run(Leaderboards.Pumpkins_Single, "lb_pumpkins_single", 10000)
 # 目标：num_items(Items.Pumpkin) >= 10_000_000 | 我方：实机 6:01.079（#3） / 模拟 6:01.635

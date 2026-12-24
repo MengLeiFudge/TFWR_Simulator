@@ -4,7 +4,13 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-The current script's official full live-game run scored **3:08.128 (#4 / 714, 2026-12-08, 39/39 runs, request 594, wall time 510.79s, 0 errors)**, with a local native game-random mean of **3:08.271** (**34.148 s** faster than `628936a` at **3:42.419**). The live run updated the account's best record (previously **3:51.310 #19**, a net speedup of **43.182 s**). [Current Script](../../scripts/lb_carrots.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+On 2026-12-24, upgraded to **v16 (`C1_noiw_rl8_fl58`, binary-tree `fast_spawn` + folded `start_approach` + `no_hol_block`/`prio_q`/`dyn_handoff` warmup + `OPT_ORDER` support clustering + modern water tiers `(6,10,18,32)` & `steady_ceil=0.76`)**:
+- **Rust unbiased random (`40/40` runs, `7,262.4` game-s)**: **`3:01.559` (`181.559 s`)** (SD `0.306 s`, SE `0.048 s`, 95% CI `[181.461, 181.657] s`, `0` failures, `0` warnings, `0` multiplier drops).
+- **Rust 40-seed paired (`dev 1..20 + holdout 31..50`) vs v15**: Dev `182.237 s → 181.475 s` (**`−0.762 s`**, `20/20` wins), Holdout `182.068 s → 181.484 s` (**`−0.584 s`**, `18/20` wins), combined **`−0.673 s`** (95% CI `[−0.820, −0.526] s`, **`38/40` wins**).
+- **Native C# 4-seed paired (`1..4`) vs v15**: `182.056 s → 181.778 s` (`−0.278 s`, `0` failures, `0` warnings).
+- Passed `generate.py --check`, native `--syntax-only`, exact native AST **`25,977`** (`<= 100,000`), and `micro_audit.py` (`0` high/med). Archived v15 to `history/20261217_v15_3m02.169s_e4f09fe.py`. [Current Script](../../scripts/lb_carrots.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+
+Prior version (v15, 2026-12-17 live `3:02.169` `#4`, C# random `3:02.258`) introduced 28-tile `ready_at` warmup and two-phase bulk watering over v14 (`3:08.128`). Earlier v14 established the `(16,0)/(6,2)` 14-core layout:
 
 Uses `(16,0)` and `(6,2)` to generate 32 translated partitions. In each zone, the 14 production cores are tilled on first visit while the perimeter remains Grass. Cross-zone requests are accepted only for Grass on the four permanent Grass tiles of neighboring zones, and writable in-zone supports are replanted according to reservations. Already-matched peripheral supports are skipped directly on the fixed loop, and new crops on Grass are planted directly over it. Every drone runs the same per-tile code along a generated spawn route, and the main drone exits only after all worker drones finish.
 

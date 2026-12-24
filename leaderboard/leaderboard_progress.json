@@ -57,9 +57,9 @@
     },
     "lb_carrots": {
       "label": "胡萝卜·多机",
-      "simulation_seconds": 182.257525341,
-      "simulation_basis": "2026-12-17 原版构建 26732695，默认游戏随机固定抽样 30/30 轮，累计 5467.726 游戏秒。均值 182.258 秒（3:02.258），SD 0.375 秒，SE 0.069 秒，95% 区间 [182.117, 182.398] 秒，墙钟 153.51 秒。零失败、零警告、零丢输出，micro_audit 0 遗漏。固定 seed 1–12 配对 188.003→182.167 秒（12/12 全胜，均省 5.836 秒，95% t-CI [-6.191, -5.481]s）。核心改动：28 格单数组 ready_at q_list 暖机（t=36s）+ 双阶段批量浇水（12 圈爬坡 <0.90 → 38 圈内联展开 sweep_fast <0.75）+ 无 wait_for clear() 即时终结。报告 .codex/tmp/subagent_wave5/carrots/l3_v3_rand30.json。",
-      "evidence": "lb_carrots.md"
+      "simulation_seconds": 181.559,
+      "simulation_basis": "2026-12-24 v16（C1_noiw_rl8_fl58，二分树 fast_spawn + 折叠进场 + no_hol_block/prio_q/dyn_handoff 暖机 + OPT_ORDER 聚类 + 现代四档水阈）Rust 无偏随机 40/40 轮（7,262.4 游戏秒，0 失败、0 警告、0 掉倍）均值 3:01.559（181.559 秒，SD 0.306 秒，95% CI [181.461, 181.657] 秒）；Rust Dev 20 省 -0.762 秒（20/20）、留出 20 省 -0.584 秒（18/20）、合 40 种子省 -0.673 秒（38/40）；原版 C# 4 种子 182.056→181.778 秒（-0.278 秒，0 警告）；AST 25,977，generate.py --check、C# --syntax-only 与 micro_audit 全过。",
+      "evidence": "research/lb_carrots/README.md"
     },
     "lb_pumpkins_single": {
       "label": "南瓜·单机",

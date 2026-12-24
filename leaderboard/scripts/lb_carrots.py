@@ -1,91 +1,101 @@
 from __builtins__ import *
-# 完整轮时间：3:02.258（2026-12-17 原版 C# 游戏随机 30/30 轮均值 182.258s，SD 0.375s，95% CI [182.117, 182.398]s，0 警告；固定 seed 1–12 配对 12/12 全胜，均省 5.836s）。
+# 完整轮时间：3:01.559（2026-12-24 v16 C1_noiw_rl8_fl58 Rust 无偏随机 40/40 轮均值 181.559s，SD 0.306s，95% CI [181.461, 181.657]s，0 警告 0 掉倍；Rust 40 种子配对均省 -0.673s，38/40 胜；C# 4 种子 181.778s，-0.278s；AST 25,977）。
 # 生成自：leaderboard/research/lb_carrots/carrots_multi_gen.py + leaderboard/research/lb_carrots/lb_carrots.py
 # 生成配置：leaderboard/research/lb_carrots/lb_carrots.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
-# Wave 5: 28-tile ready_at q_list open (t=36s, est=6.0, retry=0.2)
-#   + two-regime bulk water (ramp 12L -> inlined fast 38L ceil=0.75) + clear()
-#   + defer_outer_untill=False, order_fwd_near=False
+
+
+GRASS = Entities.Grass
+BUSH = Entities.Bush
+TREE = Entities.Tree
+CARROT = Entities.Carrot
+WATER = Items.Water
+FERT = Items.Fertilizer
+WEIRD = Items.Weird_Substance
+CARROT_ITEM = Items.Carrot
 
 
 def lb_carrots():
-    launch(0)
+    launch(32)
 
 
-def launch(owner):
-    for direction in APPROACH[owner]:
+def launch(r):
+    lo = r // 64
+    hi = r % 64
+    while lo + 1 < hi:
+        mid = (lo + hi) // 2
+        spawn_drone(launch, mid * 64 + hi)
+        hi = mid
+    for direction in APPROACH[lo]:
         move(direction)
-    for child in CHILDREN[owner]:
-        spawn_drone(launch, child)
-    x, y = ORIGINS[owner]
+    x, y = ORIGINS[lo]
     produce(x, y)
 
 
 def produce(x, y):
-    global decode
-    decode = build_decode(x, y)
+    build_decodes(x, y)
     warmup(build_warm_decode(x, y))
-    for _ in range(12):
+    for _ in range(8):
         sweep_ramp()
-    sweep_fast(38)
+    sweep_fast(58)
     while not sweep_end():
         continue
 
 
 def hydrate_ramp(water):
-    stock = num_items(Items.Water)
-    if stock < 12:
-        if stock >= 9 and water < 0.25:
-            use_item(Items.Water, 1)
-            return water + 0.25
-    elif stock < 24:
+    stock = num_items(WATER)
+    if stock < 10:
+        if stock >= 6:
+            if water < 0.25:
+                use_item(WATER, 1)
+                return water + 0.25
+    elif stock < 18:
         if water < 0.50:
-            use_item(Items.Water, 1)
+            use_item(WATER, 1)
             return water + 0.25
-    elif stock < 48:
+    elif stock < 32:
         if water < 0.75:
-            use_item(Items.Water, 1)
+            use_item(WATER, 1)
             return water + 0.25
-    elif stock < 84:
-        use_item(Items.Water, 1)
+    elif stock < 32:
+        use_item(WATER, 1)
         return water + 0.25
     else:
-        if water < 0.25:
-            use_item(Items.Water, 4)
+        if water < 0.15:
+            use_item(WATER, 4)
             return 1.0
-        elif water < 0.50:
-            use_item(Items.Water, 3)
+        elif water < 0.4:
+            use_item(WATER, 3)
             return 1.0
-        elif water < 0.75:
-            use_item(Items.Water, 2)
+        elif water < 0.65:
+            use_item(WATER, 2)
             return 1.0
         else:
-            use_item(Items.Water, 1)
+            use_item(WATER, 1)
             return 1.0
     return water
 
 
 def hydrate_steady(water):
-    stock = num_items(Items.Water)
-    if stock >= 84:
-        if water < 0.25:
-            use_item(Items.Water, 4)
-        elif water < 0.50:
-            use_item(Items.Water, 3)
-        elif water < 0.75:
-            use_item(Items.Water, 2)
+    stock = num_items(WATER)
+    if stock >= 32:
+        if water < 0.15:
+            use_item(WATER, 4)
+        elif water < 0.4:
+            use_item(WATER, 3)
+        elif water < 0.65:
+            use_item(WATER, 2)
         else:
-            use_item(Items.Water, 1)
-    elif stock >= 48:
-        use_item(Items.Water, 1)
-    elif stock >= 24:
+            use_item(WATER, 1)
+    elif stock >= 18:
         if water < 0.75:
-            use_item(Items.Water, 1)
-    elif stock >= 12:
+            use_item(WATER, 1)
+    elif stock >= 10:
         if water < 0.50:
-            use_item(Items.Water, 1)
-    elif stock >= 9 and water < 0.25:
-        use_item(Items.Water, 1)
+            use_item(WATER, 1)
+    elif stock >= 6:
+        if water < 0.25:
+            use_item(WATER, 1)
 
 
 def reject():
@@ -96,224 +106,523 @@ def reuse_grass():
     return 1
 
 
-def cross_grass():
-    return 1
-
-
 def sweep_ramp():
-    global wish_26
-    global wish_25
-    global wish_8
-    global wish_30
-    global wish_14
-    global wish_21
-    global wish_6
-    global wish_7
-    global wish_24
-    global wish_3
-    global wish_19
-    global wish_13
-    global wish_28
-    global wish_27
+    global swish_0
+    global sdir_0
+    global swish_1
+    global sdir_1
+    global swish_2
+    global sdir_2
+    global swish_3
+    global sdir_3
+    global swish_4
+    global sdir_4
+    global swish_5
+    global sdir_5
+    global swish_6
+    global sdir_6
+    global swish_7
+    global sdir_7
+    global swish_8
+    global sdir_8
+    global swish_9
+    global sdir_9
+    global swish_10
+    global sdir_10
+    global swish_11
+    global sdir_11
+    global swish_12
+    global sdir_12
+    global swish_13
+    global sdir_13
     vr_17()
     move(West)
     vr_16()
     move(North)
     vr_10()
-    if dirty_26:
+    if sdir_10:
         move(North)
-        visit_s_26()
-        if dirty_25:
+        visit_s_26(swish_10)
+        swish_10 = None
+        sdir_10 = False
+        if sdir_9:
             move(West)
-            visit_s_25()
+            visit_s_25(swish_9)
+            swish_9 = None
+            sdir_9 = False
             move(South)
-            vr_9()
         else:
-            wish_25 = None
+            swish_9 = None
             move(West)
             move(South)
-            vr_9()
     else:
-        wish_26 = None
-        if dirty_25:
+        swish_10 = None
+        if sdir_9:
             move(West)
             move(North)
-            visit_s_25()
+            visit_s_25(swish_9)
+            swish_9 = None
+            sdir_9 = False
             move(South)
-            vr_9()
         else:
-            wish_25 = None
+            swish_9 = None
             move(West)
-            vr_9()
-    if dirty_8:
+    vr_9()
+    if sdir_3:
         move(West)
-        visit_s_8()
+        visit_s_8(swish_3)
+        swish_3 = None
+        sdir_3 = False
         move(East)
         move(South)
-        vr_31()
     else:
-        wish_8 = None
+        swish_3 = None
         move(South)
-        vr_31()
-    if dirty_30:
+    vr_31()
+    if sdir_13:
         move(West)
-        visit_s_30()
-        if dirty_14:
+        visit_s_30(swish_13)
+        swish_13 = None
+        sdir_13 = False
+        if sdir_5:
             move(South)
-            visit_s_14()
-            if dirty_21:
+            visit_s_14(swish_5)
+            swish_5 = None
+            sdir_5 = False
+            if sdir_7:
                 move(East)
                 move(South)
-                visit_s_21()
+                visit_s_21(swish_7)
+                swish_7 = None
+                sdir_7 = False
                 move(North)
-                vr_15()
             else:
-                wish_21 = None
+                swish_7 = None
                 move(East)
-                vr_15()
         else:
-            wish_14 = None
-            if dirty_21:
+            swish_5 = None
+            if sdir_7:
                 move(East)
                 move(South)
                 move(South)
-                visit_s_21()
+                visit_s_21(swish_7)
+                swish_7 = None
+                sdir_7 = False
                 move(North)
-                vr_15()
             else:
-                wish_21 = None
+                swish_7 = None
                 move(East)
                 move(South)
-                vr_15()
     else:
-        wish_30 = None
-        if dirty_14:
+        swish_13 = None
+        if sdir_5:
             move(West)
             move(South)
-            visit_s_14()
-            if dirty_21:
+            visit_s_14(swish_5)
+            swish_5 = None
+            sdir_5 = False
+            if sdir_7:
                 move(East)
                 move(South)
-                visit_s_21()
+                visit_s_21(swish_7)
+                swish_7 = None
+                sdir_7 = False
                 move(North)
-                vr_15()
             else:
-                wish_21 = None
+                swish_7 = None
                 move(East)
-                vr_15()
         else:
-            wish_14 = None
-            if dirty_21:
+            swish_5 = None
+            if sdir_7:
                 move(South)
                 move(South)
-                visit_s_21()
+                visit_s_21(swish_7)
+                swish_7 = None
+                sdir_7 = False
                 move(North)
-                vr_15()
             else:
-                wish_21 = None
+                swish_7 = None
                 move(South)
-                vr_15()
+    vr_15()
     move(East)
     vr_0()
     move(South)
     vr_22()
-    if dirty_6:
+    if sdir_1:
         move(South)
-        visit_s_6()
-        if dirty_7:
+        visit_s_6(swish_1)
+        swish_1 = None
+        sdir_1 = False
+        if sdir_2:
             move(East)
-            visit_s_7()
+            visit_s_7(swish_2)
+            swish_2 = None
+            sdir_2 = False
             move(North)
-            vr_23()
         else:
-            wish_7 = None
+            swish_2 = None
             move(East)
             move(North)
-            vr_23()
     else:
-        wish_6 = None
-        if dirty_7:
+        swish_1 = None
+        if sdir_2:
             move(East)
             move(South)
-            visit_s_7()
+            visit_s_7(swish_2)
+            swish_2 = None
+            sdir_2 = False
             move(North)
-            vr_23()
         else:
-            wish_7 = None
+            swish_2 = None
             move(East)
-            vr_23()
+    vr_23()
     move(North)
     vr_1()
-    if dirty_24:
+    if sdir_8:
         move(East)
         move(South)
-        visit_s_24()
+        visit_s_24(swish_8)
+        swish_8 = None
+        sdir_8 = False
         move(North)
-        vr_2()
     else:
-        wish_24 = None
+        swish_8 = None
         move(East)
-        vr_2()
-    if dirty_3:
+    vr_2()
+    if sdir_0:
         move(East)
-        visit_s_3()
-        if dirty_19:
+        visit_s_3(swish_0)
+        swish_0 = None
+        sdir_0 = False
+        if sdir_6:
             move(North)
-            visit_s_19()
+            visit_s_19(swish_6)
+            swish_6 = None
+            sdir_6 = False
             move(West)
-            vr_18()
         else:
-            wish_19 = None
+            swish_6 = None
             move(West)
             move(North)
-            vr_18()
     else:
-        wish_3 = None
-        if dirty_19:
+        swish_0 = None
+        if sdir_6:
             move(East)
             move(North)
-            visit_s_19()
+            visit_s_19(swish_6)
+            swish_6 = None
+            sdir_6 = False
             move(West)
-            vr_18()
         else:
-            wish_19 = None
+            swish_6 = None
             move(North)
-            vr_18()
-    if dirty_13:
+    vr_18()
+    if sdir_4:
         move(East)
         move(North)
-        visit_s_13()
-        if dirty_28:
-            move(West)
-            move(North)
-            visit_s_28()
-            move(South)
-            vr_12()
-        else:
-            wish_28 = None
-            move(West)
-            vr_12()
+        visit_s_13(swish_4)
+        swish_4 = None
+        sdir_4 = False
+        move(West)
     else:
-        wish_13 = None
-        if dirty_28:
-            move(North)
-            move(North)
-            visit_s_28()
-            move(South)
-            vr_12()
-        else:
-            wish_28 = None
-            move(North)
-            vr_12()
-    move(West)
-    vr_11()
-    if dirty_27:
+        swish_4 = None
         move(North)
-        visit_s_27()
-        move(South)
-        move(South)
+    vr_12()
+    if sdir_12:
+        move(North)
+        visit_s_28(swish_12)
+        swish_12 = None
+        sdir_12 = False
+        if sdir_11:
+            move(West)
+            visit_s_27(swish_11)
+            swish_11 = None
+            sdir_11 = False
+            move(South)
+        else:
+            swish_11 = None
+            move(West)
+            move(South)
     else:
-        wish_27 = None
+        swish_12 = None
+        if sdir_11:
+            move(West)
+            move(North)
+            visit_s_27(swish_11)
+            swish_11 = None
+            sdir_11 = False
+            move(South)
+        else:
+            swish_11 = None
+            move(West)
+    vr_11()
+    move(South)
+
+
+def sweep_ramp_tail(p0):
+    global swish_0
+    global sdir_0
+    global swish_1
+    global sdir_1
+    global swish_2
+    global sdir_2
+    global swish_3
+    global sdir_3
+    global swish_4
+    global sdir_4
+    global swish_5
+    global sdir_5
+    global swish_6
+    global sdir_6
+    global swish_7
+    global sdir_7
+    global swish_8
+    global sdir_8
+    global swish_9
+    global sdir_9
+    global swish_10
+    global sdir_10
+    global swish_11
+    global sdir_11
+    global swish_12
+    global sdir_12
+    global swish_13
+    global sdir_13
+    if p0 <= 0:
+        vr_17()
+        move(West)
+    if p0 <= 1:
+        vr_16()
+        move(North)
+    if p0 <= 2:
+        vr_10()
+        if sdir_10:
+            move(North)
+            visit_s_26(swish_10)
+            swish_10 = None
+            sdir_10 = False
+            if sdir_9:
+                move(West)
+                visit_s_25(swish_9)
+                swish_9 = None
+                sdir_9 = False
+                move(South)
+            else:
+                swish_9 = None
+                move(West)
+                move(South)
+        else:
+            swish_10 = None
+            if sdir_9:
+                move(West)
+                move(North)
+                visit_s_25(swish_9)
+                swish_9 = None
+                sdir_9 = False
+                move(South)
+            else:
+                swish_9 = None
+                move(West)
+    if p0 <= 3:
+        vr_9()
+        if sdir_3:
+            move(West)
+            visit_s_8(swish_3)
+            swish_3 = None
+            sdir_3 = False
+            move(East)
+            move(South)
+        else:
+            swish_3 = None
+            move(South)
+    if p0 <= 4:
+        vr_31()
+        if sdir_13:
+            move(West)
+            visit_s_30(swish_13)
+            swish_13 = None
+            sdir_13 = False
+            if sdir_5:
+                move(South)
+                visit_s_14(swish_5)
+                swish_5 = None
+                sdir_5 = False
+                if sdir_7:
+                    move(East)
+                    move(South)
+                    visit_s_21(swish_7)
+                    swish_7 = None
+                    sdir_7 = False
+                    move(North)
+                else:
+                    swish_7 = None
+                    move(East)
+            else:
+                swish_5 = None
+                if sdir_7:
+                    move(East)
+                    move(South)
+                    move(South)
+                    visit_s_21(swish_7)
+                    swish_7 = None
+                    sdir_7 = False
+                    move(North)
+                else:
+                    swish_7 = None
+                    move(East)
+                    move(South)
+        else:
+            swish_13 = None
+            if sdir_5:
+                move(West)
+                move(South)
+                visit_s_14(swish_5)
+                swish_5 = None
+                sdir_5 = False
+                if sdir_7:
+                    move(East)
+                    move(South)
+                    visit_s_21(swish_7)
+                    swish_7 = None
+                    sdir_7 = False
+                    move(North)
+                else:
+                    swish_7 = None
+                    move(East)
+            else:
+                swish_5 = None
+                if sdir_7:
+                    move(South)
+                    move(South)
+                    visit_s_21(swish_7)
+                    swish_7 = None
+                    sdir_7 = False
+                    move(North)
+                else:
+                    swish_7 = None
+                    move(South)
+    if p0 <= 5:
+        vr_15()
+        move(East)
+    if p0 <= 6:
+        vr_0()
+        move(South)
+    if p0 <= 7:
+        vr_22()
+        if sdir_1:
+            move(South)
+            visit_s_6(swish_1)
+            swish_1 = None
+            sdir_1 = False
+            if sdir_2:
+                move(East)
+                visit_s_7(swish_2)
+                swish_2 = None
+                sdir_2 = False
+                move(North)
+            else:
+                swish_2 = None
+                move(East)
+                move(North)
+        else:
+            swish_1 = None
+            if sdir_2:
+                move(East)
+                move(South)
+                visit_s_7(swish_2)
+                swish_2 = None
+                sdir_2 = False
+                move(North)
+            else:
+                swish_2 = None
+                move(East)
+    if p0 <= 8:
+        vr_23()
+        move(North)
+    if p0 <= 9:
+        vr_1()
+        if sdir_8:
+            move(East)
+            move(South)
+            visit_s_24(swish_8)
+            swish_8 = None
+            sdir_8 = False
+            move(North)
+        else:
+            swish_8 = None
+            move(East)
+    if p0 <= 10:
+        vr_2()
+        if sdir_0:
+            move(East)
+            visit_s_3(swish_0)
+            swish_0 = None
+            sdir_0 = False
+            if sdir_6:
+                move(North)
+                visit_s_19(swish_6)
+                swish_6 = None
+                sdir_6 = False
+                move(West)
+            else:
+                swish_6 = None
+                move(West)
+                move(North)
+        else:
+            swish_0 = None
+            if sdir_6:
+                move(East)
+                move(North)
+                visit_s_19(swish_6)
+                swish_6 = None
+                sdir_6 = False
+                move(West)
+            else:
+                swish_6 = None
+                move(North)
+    if p0 <= 11:
+        vr_18()
+        if sdir_4:
+            move(East)
+            move(North)
+            visit_s_13(swish_4)
+            swish_4 = None
+            sdir_4 = False
+            move(West)
+        else:
+            swish_4 = None
+            move(North)
+    if p0 <= 12:
+        vr_12()
+        if sdir_12:
+            move(North)
+            visit_s_28(swish_12)
+            swish_12 = None
+            sdir_12 = False
+            if sdir_11:
+                move(West)
+                visit_s_27(swish_11)
+                swish_11 = None
+                sdir_11 = False
+                move(South)
+            else:
+                swish_11 = None
+                move(West)
+                move(South)
+        else:
+            swish_12 = None
+            if sdir_11:
+                move(West)
+                move(North)
+                visit_s_27(swish_11)
+                swish_11 = None
+                sdir_11 = False
+                move(South)
+            else:
+                swish_11 = None
+                move(West)
+    if p0 <= 13:
+        vr_11()
         move(South)
 
 
@@ -327,18 +636,12 @@ def sweep_fast(laps):
     global wish_10
     global entity_10
     global growing_10
-    global wish_26
-    global wish_25
     global wish_9
     global entity_9
     global growing_9
-    global wish_8
     global wish_31
     global entity_31
     global growing_31
-    global wish_30
-    global wish_14
-    global wish_21
     global wish_15
     global entity_15
     global growing_15
@@ -348,37 +651,57 @@ def sweep_fast(laps):
     global wish_22
     global entity_22
     global growing_22
-    global wish_6
-    global wish_7
     global wish_23
     global entity_23
     global growing_23
     global wish_1
     global entity_1
     global growing_1
-    global wish_24
     global wish_2
     global entity_2
     global growing_2
-    global wish_3
-    global wish_19
     global wish_18
     global entity_18
     global growing_18
-    global wish_13
-    global wish_28
     global wish_12
     global entity_12
     global growing_12
     global wish_11
     global entity_11
     global growing_11
-    global wish_27
+    global swish_0
+    global sdir_0
+    global swish_1
+    global sdir_1
+    global swish_2
+    global sdir_2
+    global swish_3
+    global sdir_3
+    global swish_4
+    global sdir_4
+    global swish_5
+    global sdir_5
+    global swish_6
+    global sdir_6
+    global swish_7
+    global sdir_7
+    global swish_8
+    global sdir_8
+    global swish_9
+    global sdir_9
+    global swish_10
+    global sdir_10
+    global swish_11
+    global sdir_11
+    global swish_12
+    global sdir_12
+    global swish_13
+    global sdir_13
     for _ in range(laps):
         if growing_17:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -391,10 +714,10 @@ def sweep_fast(laps):
                 growing_17 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -411,10 +734,10 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_17 = 1
@@ -423,7 +746,7 @@ def sweep_fast(laps):
         if growing_16:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -436,10 +759,10 @@ def sweep_fast(laps):
                 growing_16 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -456,10 +779,10 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_16 = 1
@@ -468,7 +791,7 @@ def sweep_fast(laps):
         if growing_10:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -481,10 +804,10 @@ def sweep_fast(laps):
                 growing_10 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -501,39 +824,45 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_10 = 1
                 entity_10 = None
-        if dirty_26:
+        if sdir_10:
             move(North)
-            visit_s_26()
-            if dirty_25:
+            visit_s_26(swish_10)
+            swish_10 = None
+            sdir_10 = False
+            if sdir_9:
                 move(West)
-                visit_s_25()
+                visit_s_25(swish_9)
+                swish_9 = None
+                sdir_9 = False
                 move(South)
             else:
-                wish_25 = None
+                swish_9 = None
                 move(West)
                 move(South)
         else:
-            wish_26 = None
-            if dirty_25:
+            swish_10 = None
+            if sdir_9:
                 move(West)
                 move(North)
-                visit_s_25()
+                visit_s_25(swish_9)
+                swish_9 = None
+                sdir_9 = False
                 move(South)
             else:
-                wish_25 = None
+                swish_9 = None
                 move(West)
         if growing_9:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -546,10 +875,10 @@ def sweep_fast(laps):
                 growing_9 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -566,26 +895,28 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_9 = 1
                 entity_9 = None
-        if dirty_8:
+        if sdir_3:
             move(West)
-            visit_s_8()
+            visit_s_8(swish_3)
+            swish_3 = None
+            sdir_3 = False
             move(East)
             move(South)
         else:
-            wish_8 = None
+            swish_3 = None
             move(South)
         if growing_31:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -598,10 +929,10 @@ def sweep_fast(laps):
                 growing_31 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -618,68 +949,82 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_31 = 1
                 entity_31 = None
-        if dirty_30:
+        if sdir_13:
             move(West)
-            visit_s_30()
-            if dirty_14:
+            visit_s_30(swish_13)
+            swish_13 = None
+            sdir_13 = False
+            if sdir_5:
                 move(South)
-                visit_s_14()
-                if dirty_21:
+                visit_s_14(swish_5)
+                swish_5 = None
+                sdir_5 = False
+                if sdir_7:
                     move(East)
                     move(South)
-                    visit_s_21()
+                    visit_s_21(swish_7)
+                    swish_7 = None
+                    sdir_7 = False
                     move(North)
                 else:
-                    wish_21 = None
+                    swish_7 = None
                     move(East)
             else:
-                wish_14 = None
-                if dirty_21:
+                swish_5 = None
+                if sdir_7:
                     move(East)
                     move(South)
                     move(South)
-                    visit_s_21()
+                    visit_s_21(swish_7)
+                    swish_7 = None
+                    sdir_7 = False
                     move(North)
                 else:
-                    wish_21 = None
+                    swish_7 = None
                     move(East)
                     move(South)
         else:
-            wish_30 = None
-            if dirty_14:
+            swish_13 = None
+            if sdir_5:
                 move(West)
                 move(South)
-                visit_s_14()
-                if dirty_21:
+                visit_s_14(swish_5)
+                swish_5 = None
+                sdir_5 = False
+                if sdir_7:
                     move(East)
                     move(South)
-                    visit_s_21()
+                    visit_s_21(swish_7)
+                    swish_7 = None
+                    sdir_7 = False
                     move(North)
                 else:
-                    wish_21 = None
+                    swish_7 = None
                     move(East)
             else:
-                wish_14 = None
-                if dirty_21:
+                swish_5 = None
+                if sdir_7:
                     move(South)
                     move(South)
-                    visit_s_21()
+                    visit_s_21(swish_7)
+                    swish_7 = None
+                    sdir_7 = False
                     move(North)
                 else:
-                    wish_21 = None
+                    swish_7 = None
                     move(South)
         if growing_15:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -692,10 +1037,10 @@ def sweep_fast(laps):
                 growing_15 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -712,10 +1057,10 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_15 = 1
@@ -724,7 +1069,7 @@ def sweep_fast(laps):
         if growing_0:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -737,10 +1082,10 @@ def sweep_fast(laps):
                 growing_0 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -757,10 +1102,10 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_0 = 1
@@ -769,7 +1114,7 @@ def sweep_fast(laps):
         if growing_22:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -782,10 +1127,10 @@ def sweep_fast(laps):
                 growing_22 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -802,39 +1147,45 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_22 = 1
                 entity_22 = None
-        if dirty_6:
+        if sdir_1:
             move(South)
-            visit_s_6()
-            if dirty_7:
+            visit_s_6(swish_1)
+            swish_1 = None
+            sdir_1 = False
+            if sdir_2:
                 move(East)
-                visit_s_7()
+                visit_s_7(swish_2)
+                swish_2 = None
+                sdir_2 = False
                 move(North)
             else:
-                wish_7 = None
+                swish_2 = None
                 move(East)
                 move(North)
         else:
-            wish_6 = None
-            if dirty_7:
+            swish_1 = None
+            if sdir_2:
                 move(East)
                 move(South)
-                visit_s_7()
+                visit_s_7(swish_2)
+                swish_2 = None
+                sdir_2 = False
                 move(North)
             else:
-                wish_7 = None
+                swish_2 = None
                 move(East)
         if growing_23:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -847,10 +1198,10 @@ def sweep_fast(laps):
                 growing_23 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -867,10 +1218,10 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_23 = 1
@@ -879,7 +1230,7 @@ def sweep_fast(laps):
         if growing_1:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -892,10 +1243,10 @@ def sweep_fast(laps):
                 growing_1 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -912,26 +1263,28 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_1 = 1
                 entity_1 = None
-        if dirty_24:
+        if sdir_8:
             move(East)
             move(South)
-            visit_s_24()
+            visit_s_24(swish_8)
+            swish_8 = None
+            sdir_8 = False
             move(North)
         else:
-            wish_24 = None
+            swish_8 = None
             move(East)
         if growing_2:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -944,10 +1297,10 @@ def sweep_fast(laps):
                 growing_2 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -964,39 +1317,45 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_2 = 1
                 entity_2 = None
-        if dirty_3:
+        if sdir_0:
             move(East)
-            visit_s_3()
-            if dirty_19:
+            visit_s_3(swish_0)
+            swish_0 = None
+            sdir_0 = False
+            if sdir_6:
                 move(North)
-                visit_s_19()
+                visit_s_19(swish_6)
+                swish_6 = None
+                sdir_6 = False
                 move(West)
             else:
-                wish_19 = None
+                swish_6 = None
                 move(West)
                 move(North)
         else:
-            wish_3 = None
-            if dirty_19:
+            swish_0 = None
+            if sdir_6:
                 move(East)
                 move(North)
-                visit_s_19()
+                visit_s_19(swish_6)
+                swish_6 = None
+                sdir_6 = False
                 move(West)
             else:
-                wish_19 = None
+                swish_6 = None
                 move(North)
         if growing_18:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -1009,10 +1368,10 @@ def sweep_fast(laps):
                 growing_18 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -1029,40 +1388,28 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_18 = 1
                 entity_18 = None
-        if dirty_13:
+        if sdir_4:
             move(East)
             move(North)
-            visit_s_13()
-            if dirty_28:
-                move(West)
-                move(North)
-                visit_s_28()
-                move(South)
-            else:
-                wish_28 = None
-                move(West)
+            visit_s_13(swish_4)
+            swish_4 = None
+            sdir_4 = False
+            move(West)
         else:
-            wish_13 = None
-            if dirty_28:
-                move(North)
-                move(North)
-                visit_s_28()
-                move(South)
-            else:
-                wish_28 = None
-                move(North)
+            swish_4 = None
+            move(North)
         if growing_12:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -1075,10 +1422,10 @@ def sweep_fast(laps):
                 growing_12 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -1095,19 +1442,45 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_12 = 1
                 entity_12 = None
-        move(West)
+        if sdir_12:
+            move(North)
+            visit_s_28(swish_12)
+            swish_12 = None
+            sdir_12 = False
+            if sdir_11:
+                move(West)
+                visit_s_27(swish_11)
+                swish_11 = None
+                sdir_11 = False
+                move(South)
+            else:
+                swish_11 = None
+                move(West)
+                move(South)
+        else:
+            swish_12 = None
+            if sdir_11:
+                move(West)
+                move(North)
+                visit_s_27(swish_11)
+                swish_11 = None
+                sdir_11 = False
+                move(South)
+            else:
+                swish_11 = None
+                move(West)
         if growing_11:
             if not can_harvest():
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     hydrate_steady(w)
                 while not can_harvest():
                     continue
@@ -1120,10 +1493,10 @@ def sweep_fast(laps):
                 growing_11 = 0
             else:
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
         else:
@@ -1140,39 +1513,46 @@ def sweep_fast(laps):
                 if e != GRASS:
                     harvest()
                 w = get_water()
-                if w < 0.75:
+                if w < 0.76:
                     hydrate_steady(w)
                 plant(CARROT)
-                while not decode[get_companion()]():
+                while not decode_0[get_companion()]():
                     harvest()
                     plant(CARROT)
                 growing_11 = 1
                 entity_11 = None
-        if dirty_27:
-            move(North)
-            visit_s_27()
-            move(South)
-            move(South)
-        else:
-            wish_27 = None
-            move(South)
+        move(South)
 
 
 def sweep_end():
-    global wish_26
-    global wish_25
-    global wish_8
-    global wish_30
-    global wish_14
-    global wish_21
-    global wish_6
-    global wish_7
-    global wish_24
-    global wish_3
-    global wish_19
-    global wish_13
-    global wish_28
-    global wish_27
+    global swish_0
+    global sdir_0
+    global swish_1
+    global sdir_1
+    global swish_2
+    global sdir_2
+    global swish_3
+    global sdir_3
+    global swish_4
+    global sdir_4
+    global swish_5
+    global sdir_5
+    global swish_6
+    global sdir_6
+    global swish_7
+    global sdir_7
+    global swish_8
+    global sdir_8
+    global swish_9
+    global sdir_9
+    global swish_10
+    global sdir_10
+    global swish_11
+    global sdir_11
+    global swish_12
+    global sdir_12
+    global swish_13
+    global sdir_13
     if ve_17():
         return True
     move(West)
@@ -1181,326 +1561,328 @@ def sweep_end():
     move(North)
     if ve_10():
         return True
-    if dirty_26:
+    if sdir_10:
         move(North)
-        visit_s_26()
-        if dirty_25:
+        visit_s_26(swish_10)
+        swish_10 = None
+        sdir_10 = False
+        if sdir_9:
             move(West)
-            visit_s_25()
+            visit_s_25(swish_9)
+            swish_9 = None
+            sdir_9 = False
             move(South)
-            if ve_9():
-                return True
         else:
-            wish_25 = None
+            swish_9 = None
             move(West)
             move(South)
-            if ve_9():
-                return True
     else:
-        wish_26 = None
-        if dirty_25:
+        swish_10 = None
+        if sdir_9:
             move(West)
             move(North)
-            visit_s_25()
+            visit_s_25(swish_9)
+            swish_9 = None
+            sdir_9 = False
             move(South)
-            if ve_9():
-                return True
         else:
-            wish_25 = None
+            swish_9 = None
             move(West)
-            if ve_9():
-                return True
-    if dirty_8:
+    if ve_9():
+        return True
+    if sdir_3:
         move(West)
-        visit_s_8()
+        visit_s_8(swish_3)
+        swish_3 = None
+        sdir_3 = False
         move(East)
         move(South)
-        if ve_31():
-            return True
     else:
-        wish_8 = None
+        swish_3 = None
         move(South)
-        if ve_31():
-            return True
-    if dirty_30:
+    if ve_31():
+        return True
+    if sdir_13:
         move(West)
-        visit_s_30()
-        if dirty_14:
+        visit_s_30(swish_13)
+        swish_13 = None
+        sdir_13 = False
+        if sdir_5:
             move(South)
-            visit_s_14()
-            if dirty_21:
+            visit_s_14(swish_5)
+            swish_5 = None
+            sdir_5 = False
+            if sdir_7:
                 move(East)
                 move(South)
-                visit_s_21()
+                visit_s_21(swish_7)
+                swish_7 = None
+                sdir_7 = False
                 move(North)
-                if ve_15():
-                    return True
             else:
-                wish_21 = None
+                swish_7 = None
                 move(East)
-                if ve_15():
-                    return True
         else:
-            wish_14 = None
-            if dirty_21:
+            swish_5 = None
+            if sdir_7:
                 move(East)
                 move(South)
                 move(South)
-                visit_s_21()
+                visit_s_21(swish_7)
+                swish_7 = None
+                sdir_7 = False
                 move(North)
-                if ve_15():
-                    return True
             else:
-                wish_21 = None
+                swish_7 = None
                 move(East)
                 move(South)
-                if ve_15():
-                    return True
     else:
-        wish_30 = None
-        if dirty_14:
+        swish_13 = None
+        if sdir_5:
             move(West)
             move(South)
-            visit_s_14()
-            if dirty_21:
+            visit_s_14(swish_5)
+            swish_5 = None
+            sdir_5 = False
+            if sdir_7:
                 move(East)
                 move(South)
-                visit_s_21()
+                visit_s_21(swish_7)
+                swish_7 = None
+                sdir_7 = False
                 move(North)
-                if ve_15():
-                    return True
             else:
-                wish_21 = None
+                swish_7 = None
                 move(East)
-                if ve_15():
-                    return True
         else:
-            wish_14 = None
-            if dirty_21:
+            swish_5 = None
+            if sdir_7:
                 move(South)
                 move(South)
-                visit_s_21()
+                visit_s_21(swish_7)
+                swish_7 = None
+                sdir_7 = False
                 move(North)
-                if ve_15():
-                    return True
             else:
-                wish_21 = None
+                swish_7 = None
                 move(South)
-                if ve_15():
-                    return True
+    if ve_15():
+        return True
     move(East)
     if ve_0():
         return True
     move(South)
     if ve_22():
         return True
-    if dirty_6:
+    if sdir_1:
         move(South)
-        visit_s_6()
-        if dirty_7:
+        visit_s_6(swish_1)
+        swish_1 = None
+        sdir_1 = False
+        if sdir_2:
             move(East)
-            visit_s_7()
+            visit_s_7(swish_2)
+            swish_2 = None
+            sdir_2 = False
             move(North)
-            if ve_23():
-                return True
         else:
-            wish_7 = None
+            swish_2 = None
             move(East)
             move(North)
-            if ve_23():
-                return True
     else:
-        wish_6 = None
-        if dirty_7:
+        swish_1 = None
+        if sdir_2:
             move(East)
             move(South)
-            visit_s_7()
+            visit_s_7(swish_2)
+            swish_2 = None
+            sdir_2 = False
             move(North)
-            if ve_23():
-                return True
         else:
-            wish_7 = None
+            swish_2 = None
             move(East)
-            if ve_23():
-                return True
+    if ve_23():
+        return True
     move(North)
     if ve_1():
         return True
-    if dirty_24:
+    if sdir_8:
         move(East)
         move(South)
-        visit_s_24()
+        visit_s_24(swish_8)
+        swish_8 = None
+        sdir_8 = False
         move(North)
-        if ve_2():
-            return True
     else:
-        wish_24 = None
+        swish_8 = None
         move(East)
-        if ve_2():
-            return True
-    if dirty_3:
+    if ve_2():
+        return True
+    if sdir_0:
         move(East)
-        visit_s_3()
-        if dirty_19:
+        visit_s_3(swish_0)
+        swish_0 = None
+        sdir_0 = False
+        if sdir_6:
             move(North)
-            visit_s_19()
+            visit_s_19(swish_6)
+            swish_6 = None
+            sdir_6 = False
             move(West)
-            if ve_18():
-                return True
         else:
-            wish_19 = None
+            swish_6 = None
             move(West)
             move(North)
-            if ve_18():
-                return True
     else:
-        wish_3 = None
-        if dirty_19:
+        swish_0 = None
+        if sdir_6:
             move(East)
             move(North)
-            visit_s_19()
+            visit_s_19(swish_6)
+            swish_6 = None
+            sdir_6 = False
             move(West)
-            if ve_18():
-                return True
         else:
-            wish_19 = None
+            swish_6 = None
             move(North)
-            if ve_18():
-                return True
-    if dirty_13:
+    if ve_18():
+        return True
+    if sdir_4:
         move(East)
         move(North)
-        visit_s_13()
-        if dirty_28:
-            move(West)
-            move(North)
-            visit_s_28()
-            move(South)
-            if ve_12():
-                return True
-        else:
-            wish_28 = None
-            move(West)
-            if ve_12():
-                return True
+        visit_s_13(swish_4)
+        swish_4 = None
+        sdir_4 = False
+        move(West)
     else:
-        wish_13 = None
-        if dirty_28:
-            move(North)
-            move(North)
-            visit_s_28()
+        swish_4 = None
+        move(North)
+    if ve_12():
+        return True
+    if sdir_12:
+        move(North)
+        visit_s_28(swish_12)
+        swish_12 = None
+        sdir_12 = False
+        if sdir_11:
+            move(West)
+            visit_s_27(swish_11)
+            swish_11 = None
+            sdir_11 = False
             move(South)
-            if ve_12():
-                return True
         else:
-            wish_28 = None
+            swish_11 = None
+            move(West)
+            move(South)
+    else:
+        swish_12 = None
+        if sdir_11:
+            move(West)
             move(North)
-            if ve_12():
-                return True
-    move(West)
+            visit_s_27(swish_11)
+            swish_11 = None
+            sdir_11 = False
+            move(South)
+        else:
+            swish_11 = None
+            move(West)
     if ve_11():
         return True
-    if dirty_27:
-        move(North)
-        visit_s_27()
-        move(South)
-        move(South)
-    else:
-        wish_27 = None
-        move(South)
+    move(South)
     return False
 
 
-def build_decode(x, y):
-    x_4 = (x + (-4)) % 32
-    x_5 = (x + (-3)) % 32
-    x_6 = (x + (-2)) % 32
-    x_7 = (x + (-1)) % 32
-    x_8 = (x + (0)) % 32
-    x_9 = (x + (1)) % 32
-    x_10 = (x + (2)) % 32
-    x_11 = (x + (3)) % 32
-    x_12 = (x + (4)) % 32
-    x_13 = (x + (5)) % 32
-    y_4 = (y + (-4)) % 32
-    y_5 = (y + (-3)) % 32
-    y_6 = (y + (-2)) % 32
-    y_7 = (y + (-1)) % 32
-    y_8 = (y + (0)) % 32
-    y_9 = (y + (1)) % 32
-    y_10 = (y + (2)) % 32
-    y_11 = (y + (3)) % 32
-    y_12 = (y + (4)) % 32
-    y_13 = (y + (5)) % 32
-    p_0 = (x_4, y_8)
-    p_1 = (x_4, y_9)
-    p_2 = (x_4, y_10)
-    p_3 = (x_5, y_7)
-    p_4 = (x_5, y_8)
-    p_5 = (x_5, y_9)
-    p_6 = (x_5, y_10)
-    p_7 = (x_5, y_11)
-    p_8 = (x_6, y_6)
-    p_9 = (x_6, y_7)
-    p_10 = (x_6, y_8)
-    p_11 = (x_6, y_9)
-    p_12 = (x_6, y_10)
-    p_13 = (x_6, y_11)
-    p_14 = (x_6, y_12)
-    p_15 = (x_7, y_5)
-    p_16 = (x_7, y_6)
-    p_17 = (x_7, y_7)
-    p_18 = (x_7, y_8)
-    p_19 = (x_7, y_9)
-    p_20 = (x_7, y_10)
-    p_21 = (x_7, y_11)
-    p_22 = (x_7, y_12)
-    p_23 = (x_7, y_13)
-    p_24 = (x_8, y_4)
-    p_25 = (x_8, y_5)
-    p_26 = (x_8, y_6)
-    p_27 = (x_8, y_7)
-    p_28 = (x_8, y_8)
-    p_29 = (x_8, y_9)
-    p_30 = (x_8, y_10)
-    p_31 = (x_8, y_11)
-    p_32 = (x_8, y_12)
-    p_33 = (x_8, y_13)
-    p_34 = (x_9, y_4)
-    p_35 = (x_9, y_5)
-    p_36 = (x_9, y_6)
-    p_37 = (x_9, y_7)
-    p_38 = (x_9, y_8)
-    p_39 = (x_9, y_9)
-    p_40 = (x_9, y_10)
-    p_41 = (x_9, y_11)
-    p_42 = (x_9, y_12)
-    p_43 = (x_9, y_13)
-    p_44 = (x_10, y_5)
-    p_45 = (x_10, y_6)
-    p_46 = (x_10, y_7)
-    p_47 = (x_10, y_8)
-    p_48 = (x_10, y_9)
-    p_49 = (x_10, y_10)
-    p_50 = (x_10, y_11)
-    p_51 = (x_10, y_12)
-    p_52 = (x_10, y_13)
-    p_53 = (x_11, y_6)
-    p_54 = (x_11, y_7)
-    p_55 = (x_11, y_8)
-    p_56 = (x_11, y_9)
-    p_57 = (x_11, y_10)
-    p_58 = (x_11, y_11)
-    p_59 = (x_11, y_12)
-    p_60 = (x_12, y_7)
-    p_61 = (x_12, y_8)
-    p_62 = (x_12, y_9)
-    p_63 = (x_12, y_10)
-    p_64 = (x_12, y_11)
-    p_65 = (x_13, y_8)
-    p_66 = (x_13, y_9)
-    p_67 = (x_13, y_10)
-    return {
+def build_decodes(x, y):
+    global decode_0
+    x_6 = (x + (-4)) % 32
+    x_7 = (x + (-3)) % 32
+    x_8 = (x + (-2)) % 32
+    x_9 = (x + (-1)) % 32
+    x_10 = (x + (0)) % 32
+    x_11 = (x + (1)) % 32
+    x_12 = (x + (2)) % 32
+    x_13 = (x + (3)) % 32
+    x_14 = (x + (4)) % 32
+    x_15 = (x + (5)) % 32
+    y_6 = (y + (-4)) % 32
+    y_7 = (y + (-3)) % 32
+    y_8 = (y + (-2)) % 32
+    y_9 = (y + (-1)) % 32
+    y_10 = (y + (0)) % 32
+    y_11 = (y + (1)) % 32
+    y_12 = (y + (2)) % 32
+    y_13 = (y + (3)) % 32
+    y_14 = (y + (4)) % 32
+    y_15 = (y + (5)) % 32
+    p_0 = (x_6, y_10)
+    p_1 = (x_6, y_11)
+    p_2 = (x_6, y_12)
+    p_3 = (x_7, y_9)
+    p_4 = (x_7, y_10)
+    p_5 = (x_7, y_11)
+    p_6 = (x_7, y_12)
+    p_7 = (x_7, y_13)
+    p_8 = (x_8, y_8)
+    p_9 = (x_8, y_9)
+    p_10 = (x_8, y_10)
+    p_11 = (x_8, y_11)
+    p_12 = (x_8, y_12)
+    p_13 = (x_8, y_13)
+    p_14 = (x_8, y_14)
+    p_15 = (x_9, y_7)
+    p_16 = (x_9, y_8)
+    p_17 = (x_9, y_9)
+    p_18 = (x_9, y_10)
+    p_19 = (x_9, y_11)
+    p_20 = (x_9, y_12)
+    p_21 = (x_9, y_13)
+    p_22 = (x_9, y_14)
+    p_23 = (x_9, y_15)
+    p_24 = (x_10, y_6)
+    p_25 = (x_10, y_7)
+    p_26 = (x_10, y_8)
+    p_27 = (x_10, y_9)
+    p_28 = (x_10, y_10)
+    p_29 = (x_10, y_11)
+    p_30 = (x_10, y_12)
+    p_31 = (x_10, y_13)
+    p_32 = (x_10, y_14)
+    p_33 = (x_10, y_15)
+    p_34 = (x_11, y_6)
+    p_35 = (x_11, y_7)
+    p_36 = (x_11, y_8)
+    p_37 = (x_11, y_9)
+    p_38 = (x_11, y_10)
+    p_39 = (x_11, y_11)
+    p_40 = (x_11, y_12)
+    p_41 = (x_11, y_13)
+    p_42 = (x_11, y_14)
+    p_43 = (x_11, y_15)
+    p_44 = (x_12, y_7)
+    p_45 = (x_12, y_8)
+    p_46 = (x_12, y_9)
+    p_47 = (x_12, y_10)
+    p_48 = (x_12, y_11)
+    p_49 = (x_12, y_12)
+    p_50 = (x_12, y_13)
+    p_51 = (x_12, y_14)
+    p_52 = (x_12, y_15)
+    p_53 = (x_13, y_8)
+    p_54 = (x_13, y_9)
+    p_55 = (x_13, y_10)
+    p_56 = (x_13, y_11)
+    p_57 = (x_13, y_12)
+    p_58 = (x_13, y_13)
+    p_59 = (x_13, y_14)
+    p_60 = (x_14, y_9)
+    p_61 = (x_14, y_10)
+    p_62 = (x_14, y_11)
+    p_63 = (x_14, y_12)
+    p_64 = (x_14, y_13)
+    p_65 = (x_15, y_10)
+    p_66 = (x_15, y_11)
+    p_67 = (x_15, y_12)
+    decode_0 = {
         (Entities.Grass, p_0): reject,
         (Entities.Bush, p_0): reject,
         (Entities.Tree, p_0): reject,
@@ -1525,21 +1907,21 @@ def build_decode(x, y):
         (Entities.Grass, p_7): reject,
         (Entities.Bush, p_7): reject,
         (Entities.Tree, p_7): reject,
-        (Entities.Grass, p_8): cross_grass,
+        (Entities.Grass, p_8): reuse_grass,
         (Entities.Bush, p_8): reject,
         (Entities.Tree, p_8): reject,
         (Entities.Grass, p_9): reuse_grass,
         (Entities.Bush, p_9): reject,
         (Entities.Tree, p_9): reject,
-        (Entities.Grass, p_10): claim_14_grass,
-        (Entities.Bush, p_10): claim_14_bush,
-        (Entities.Tree, p_10): claim_14_tree,
-        (Entities.Grass, p_11): claim_30_grass,
-        (Entities.Bush, p_11): claim_30_bush,
-        (Entities.Tree, p_11): claim_30_tree,
-        (Entities.Grass, p_12): claim_8_grass,
-        (Entities.Bush, p_12): claim_8_bush,
-        (Entities.Tree, p_12): claim_8_tree,
+        (Entities.Grass, p_10): claim_s_5_grass,
+        (Entities.Bush, p_10): claim_s_5_bush,
+        (Entities.Tree, p_10): claim_s_5_tree,
+        (Entities.Grass, p_11): claim_s_13_grass,
+        (Entities.Bush, p_11): claim_s_13_bush,
+        (Entities.Tree, p_11): claim_s_13_tree,
+        (Entities.Grass, p_12): claim_s_3_grass,
+        (Entities.Bush, p_12): claim_s_3_bush,
+        (Entities.Tree, p_12): claim_s_3_tree,
         (Entities.Grass, p_13): reject,
         (Entities.Bush, p_13): reject,
         (Entities.Tree, p_13): reject,
@@ -1552,21 +1934,21 @@ def build_decode(x, y):
         (Entities.Grass, p_16): reuse_grass,
         (Entities.Bush, p_16): reject,
         (Entities.Tree, p_16): reject,
-        (Entities.Grass, p_17): claim_21_grass,
-        (Entities.Bush, p_17): claim_21_bush,
-        (Entities.Tree, p_17): claim_21_tree,
-        (Entities.Grass, p_18): claim_15_grass,
-        (Entities.Bush, p_18): claim_15_bush,
-        (Entities.Tree, p_18): claim_15_tree,
-        (Entities.Grass, p_19): claim_31_grass,
-        (Entities.Bush, p_19): claim_31_bush,
-        (Entities.Tree, p_19): claim_31_tree,
-        (Entities.Grass, p_20): claim_9_grass,
-        (Entities.Bush, p_20): claim_9_bush,
-        (Entities.Tree, p_20): claim_9_tree,
-        (Entities.Grass, p_21): claim_25_grass,
-        (Entities.Bush, p_21): claim_25_bush,
-        (Entities.Tree, p_21): claim_25_tree,
+        (Entities.Grass, p_17): claim_s_7_grass,
+        (Entities.Bush, p_17): claim_s_7_bush,
+        (Entities.Tree, p_17): claim_s_7_tree,
+        (Entities.Grass, p_18): claim_c_15_grass,
+        (Entities.Bush, p_18): claim_c_15_bush,
+        (Entities.Tree, p_18): claim_c_15_tree,
+        (Entities.Grass, p_19): claim_c_31_grass,
+        (Entities.Bush, p_19): claim_c_31_bush,
+        (Entities.Tree, p_19): claim_c_31_tree,
+        (Entities.Grass, p_20): claim_c_9_grass,
+        (Entities.Bush, p_20): claim_c_9_bush,
+        (Entities.Tree, p_20): claim_c_9_tree,
+        (Entities.Grass, p_21): claim_s_9_grass,
+        (Entities.Bush, p_21): claim_s_9_bush,
+        (Entities.Tree, p_21): claim_s_9_tree,
         (Entities.Grass, p_22): reject,
         (Entities.Bush, p_22): reject,
         (Entities.Tree, p_22): reject,
@@ -1579,55 +1961,55 @@ def build_decode(x, y):
         (Entities.Grass, p_25): reject,
         (Entities.Bush, p_25): reject,
         (Entities.Tree, p_25): reject,
-        (Entities.Grass, p_26): claim_6_grass,
-        (Entities.Bush, p_26): claim_6_bush,
-        (Entities.Tree, p_26): claim_6_tree,
-        (Entities.Grass, p_27): claim_22_grass,
-        (Entities.Bush, p_27): claim_22_bush,
-        (Entities.Tree, p_27): claim_22_tree,
-        (Entities.Grass, p_28): claim_0_grass,
-        (Entities.Bush, p_28): claim_0_bush,
-        (Entities.Tree, p_28): claim_0_tree,
-        (Entities.Grass, p_29): claim_16_grass,
-        (Entities.Bush, p_29): claim_16_bush,
-        (Entities.Tree, p_29): claim_16_tree,
-        (Entities.Grass, p_30): claim_10_grass,
-        (Entities.Bush, p_30): claim_10_bush,
-        (Entities.Tree, p_30): claim_10_tree,
-        (Entities.Grass, p_31): claim_26_grass,
-        (Entities.Bush, p_31): claim_26_bush,
-        (Entities.Tree, p_31): claim_26_tree,
+        (Entities.Grass, p_26): claim_s_1_grass,
+        (Entities.Bush, p_26): claim_s_1_bush,
+        (Entities.Tree, p_26): claim_s_1_tree,
+        (Entities.Grass, p_27): claim_c_22_grass,
+        (Entities.Bush, p_27): claim_c_22_bush,
+        (Entities.Tree, p_27): claim_c_22_tree,
+        (Entities.Grass, p_28): claim_c_0_grass,
+        (Entities.Bush, p_28): claim_c_0_bush,
+        (Entities.Tree, p_28): claim_c_0_tree,
+        (Entities.Grass, p_29): claim_c_16_grass,
+        (Entities.Bush, p_29): claim_c_16_bush,
+        (Entities.Tree, p_29): claim_c_16_tree,
+        (Entities.Grass, p_30): claim_c_10_grass,
+        (Entities.Bush, p_30): claim_c_10_bush,
+        (Entities.Tree, p_30): claim_c_10_tree,
+        (Entities.Grass, p_31): claim_s_10_grass,
+        (Entities.Bush, p_31): claim_s_10_bush,
+        (Entities.Tree, p_31): claim_s_10_tree,
         (Entities.Grass, p_32): reuse_grass,
         (Entities.Bush, p_32): reject,
         (Entities.Tree, p_32): reject,
-        (Entities.Grass, p_33): cross_grass,
+        (Entities.Grass, p_33): reuse_grass,
         (Entities.Bush, p_33): reject,
         (Entities.Tree, p_33): reject,
         (Entities.Grass, p_34): reject,
         (Entities.Bush, p_34): reject,
         (Entities.Tree, p_34): reject,
-        (Entities.Grass, p_35): cross_grass,
+        (Entities.Grass, p_35): reuse_grass,
         (Entities.Bush, p_35): reject,
         (Entities.Tree, p_35): reject,
-        (Entities.Grass, p_36): claim_7_grass,
-        (Entities.Bush, p_36): claim_7_bush,
-        (Entities.Tree, p_36): claim_7_tree,
-        (Entities.Grass, p_37): claim_23_grass,
-        (Entities.Bush, p_37): claim_23_bush,
-        (Entities.Tree, p_37): claim_23_tree,
-        (Entities.Grass, p_38): claim_1_grass,
-        (Entities.Bush, p_38): claim_1_bush,
-        (Entities.Tree, p_38): claim_1_tree,
-        (Entities.Grass, p_39): claim_17_grass,
-        (Entities.Bush, p_39): claim_17_bush,
-        (Entities.Tree, p_39): claim_17_tree,
-        (Entities.Grass, p_40): claim_11_grass,
-        (Entities.Bush, p_40): claim_11_bush,
-        (Entities.Tree, p_40): claim_11_tree,
-        (Entities.Grass, p_41): claim_27_grass,
-        (Entities.Bush, p_41): claim_27_bush,
-        (Entities.Tree, p_41): claim_27_tree,
-        (Entities.Grass, p_42): cross_grass,
+        (Entities.Grass, p_36): claim_s_2_grass,
+        (Entities.Bush, p_36): claim_s_2_bush,
+        (Entities.Tree, p_36): claim_s_2_tree,
+        (Entities.Grass, p_37): claim_c_23_grass,
+        (Entities.Bush, p_37): claim_c_23_bush,
+        (Entities.Tree, p_37): claim_c_23_tree,
+        (Entities.Grass, p_38): claim_c_1_grass,
+        (Entities.Bush, p_38): claim_c_1_bush,
+        (Entities.Tree, p_38): claim_c_1_tree,
+        (Entities.Grass, p_39): claim_c_17_grass,
+        (Entities.Bush, p_39): claim_c_17_bush,
+        (Entities.Tree, p_39): claim_c_17_tree,
+        (Entities.Grass, p_40): claim_c_11_grass,
+        (Entities.Bush, p_40): claim_c_11_bush,
+        (Entities.Tree, p_40): claim_c_11_tree,
+        (Entities.Grass, p_41): claim_s_11_grass,
+        (Entities.Bush, p_41): claim_s_11_bush,
+        (Entities.Tree, p_41): claim_s_11_tree,
+        (Entities.Grass, p_42): reuse_grass,
         (Entities.Bush, p_42): reject,
         (Entities.Tree, p_42): reject,
         (Entities.Grass, p_43): reject,
@@ -1639,21 +2021,21 @@ def build_decode(x, y):
         (Entities.Grass, p_45): reject,
         (Entities.Bush, p_45): reject,
         (Entities.Tree, p_45): reject,
-        (Entities.Grass, p_46): claim_24_grass,
-        (Entities.Bush, p_46): claim_24_bush,
-        (Entities.Tree, p_46): claim_24_tree,
-        (Entities.Grass, p_47): claim_2_grass,
-        (Entities.Bush, p_47): claim_2_bush,
-        (Entities.Tree, p_47): claim_2_tree,
-        (Entities.Grass, p_48): claim_18_grass,
-        (Entities.Bush, p_48): claim_18_bush,
-        (Entities.Tree, p_48): claim_18_tree,
-        (Entities.Grass, p_49): claim_12_grass,
-        (Entities.Bush, p_49): claim_12_bush,
-        (Entities.Tree, p_49): claim_12_tree,
-        (Entities.Grass, p_50): claim_28_grass,
-        (Entities.Bush, p_50): claim_28_bush,
-        (Entities.Tree, p_50): claim_28_tree,
+        (Entities.Grass, p_46): claim_s_8_grass,
+        (Entities.Bush, p_46): claim_s_8_bush,
+        (Entities.Tree, p_46): claim_s_8_tree,
+        (Entities.Grass, p_47): claim_c_2_grass,
+        (Entities.Bush, p_47): claim_c_2_bush,
+        (Entities.Tree, p_47): claim_c_2_tree,
+        (Entities.Grass, p_48): claim_c_18_grass,
+        (Entities.Bush, p_48): claim_c_18_bush,
+        (Entities.Tree, p_48): claim_c_18_tree,
+        (Entities.Grass, p_49): claim_c_12_grass,
+        (Entities.Bush, p_49): claim_c_12_bush,
+        (Entities.Tree, p_49): claim_c_12_tree,
+        (Entities.Grass, p_50): claim_s_12_grass,
+        (Entities.Bush, p_50): claim_s_12_bush,
+        (Entities.Tree, p_50): claim_s_12_tree,
         (Entities.Grass, p_51): reject,
         (Entities.Bush, p_51): reject,
         (Entities.Tree, p_51): reject,
@@ -1666,16 +2048,16 @@ def build_decode(x, y):
         (Entities.Grass, p_54): reject,
         (Entities.Bush, p_54): reject,
         (Entities.Tree, p_54): reject,
-        (Entities.Grass, p_55): claim_3_grass,
-        (Entities.Bush, p_55): claim_3_bush,
-        (Entities.Tree, p_55): claim_3_tree,
-        (Entities.Grass, p_56): claim_19_grass,
-        (Entities.Bush, p_56): claim_19_bush,
-        (Entities.Tree, p_56): claim_19_tree,
-        (Entities.Grass, p_57): claim_13_grass,
-        (Entities.Bush, p_57): claim_13_bush,
-        (Entities.Tree, p_57): claim_13_tree,
-        (Entities.Grass, p_58): cross_grass,
+        (Entities.Grass, p_55): claim_s_0_grass,
+        (Entities.Bush, p_55): claim_s_0_bush,
+        (Entities.Tree, p_55): claim_s_0_tree,
+        (Entities.Grass, p_56): claim_s_6_grass,
+        (Entities.Bush, p_56): claim_s_6_bush,
+        (Entities.Tree, p_56): claim_s_6_tree,
+        (Entities.Grass, p_57): claim_s_4_grass,
+        (Entities.Bush, p_57): claim_s_4_bush,
+        (Entities.Tree, p_57): claim_s_4_tree,
+        (Entities.Grass, p_58): reuse_grass,
         (Entities.Bush, p_58): reject,
         (Entities.Tree, p_58): reject,
         (Entities.Grass, p_59): reject,
@@ -1684,10 +2066,10 @@ def build_decode(x, y):
         (Entities.Grass, p_60): reject,
         (Entities.Bush, p_60): reject,
         (Entities.Tree, p_60): reject,
-        (Entities.Grass, p_61): cross_grass,
+        (Entities.Grass, p_61): reuse_grass,
         (Entities.Bush, p_61): reject,
         (Entities.Tree, p_61): reject,
-        (Entities.Grass, p_62): cross_grass,
+        (Entities.Grass, p_62): reuse_grass,
         (Entities.Bush, p_62): reject,
         (Entities.Tree, p_62): reject,
         (Entities.Grass, p_63): reject,
@@ -1696,7 +2078,7 @@ def build_decode(x, y):
         (Entities.Grass, p_64): reject,
         (Entities.Bush, p_64): reject,
         (Entities.Tree, p_64): reject,
-        (Entities.Grass, p_65): cross_grass,
+        (Entities.Grass, p_65): reuse_grass,
         (Entities.Bush, p_65): reject,
         (Entities.Tree, p_65): reject,
         (Entities.Grass, p_66): reject,
@@ -1717,7 +2099,7 @@ def vr_17():
     if growing_17:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -1731,19 +2113,21 @@ def vr_17():
     if c:
         wish_17 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_17 = c
         growing_17 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_17 = 1
@@ -1754,13 +2138,13 @@ def ve_17():
     global wish_17
     global entity_17
     global growing_17
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_17:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -1771,6 +2155,15 @@ def ve_17():
             plant(c)
             entity_17 = c
             growing_17 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_17
@@ -1783,18 +2176,19 @@ def ve_17():
                 plant(c)
                 entity_17 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_17 = 1
-    entity_17 = None
-    return False
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_17 = 1
+            entity_17 = None
+            return False
 
 
 def vr_16():
@@ -1806,7 +2200,7 @@ def vr_16():
     if growing_16:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -1820,19 +2214,21 @@ def vr_16():
     if c:
         wish_16 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_16 = c
         growing_16 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_16 = 1
@@ -1843,13 +2239,13 @@ def ve_16():
     global wish_16
     global entity_16
     global growing_16
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_16:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -1860,6 +2256,15 @@ def ve_16():
             plant(c)
             entity_16 = c
             growing_16 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_16
@@ -1872,18 +2277,19 @@ def ve_16():
                 plant(c)
                 entity_16 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_16 = 1
-    entity_16 = None
-    return False
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_16 = 1
+            entity_16 = None
+            return False
 
 
 def vr_10():
@@ -1895,7 +2301,7 @@ def vr_10():
     if growing_10:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -1909,19 +2315,21 @@ def vr_10():
     if c:
         wish_10 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_10 = c
         growing_10 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_10 = 1
@@ -1932,13 +2340,13 @@ def ve_10():
     global wish_10
     global entity_10
     global growing_10
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_10:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -1949,6 +2357,15 @@ def ve_10():
             plant(c)
             entity_10 = c
             growing_10 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_10
@@ -1961,46 +2378,19 @@ def ve_10():
                 plant(c)
                 entity_10 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_10 = 1
-    entity_10 = None
-    return False
-
-
-def visit_s_26():
-    global wish_26
-    global entity_26
-    global dirty_26
-    c = wish_26
-    wish_26 = None
-    dirty_26 = False
-    if entity_26 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_26 = c
-
-
-def visit_s_25():
-    global wish_25
-    global entity_25
-    global dirty_25
-    c = wish_25
-    wish_25 = None
-    dirty_25 = False
-    if entity_25 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_25 = c
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_10 = 1
+            entity_10 = None
+            return False
 
 
 def vr_9():
@@ -2012,7 +2402,7 @@ def vr_9():
     if growing_9:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2026,19 +2416,21 @@ def vr_9():
     if c:
         wish_9 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_9 = c
         growing_9 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_9 = 1
@@ -2049,13 +2441,13 @@ def ve_9():
     global wish_9
     global entity_9
     global growing_9
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_9:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -2066,6 +2458,15 @@ def ve_9():
             plant(c)
             entity_9 = c
             growing_9 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_9
@@ -2078,32 +2479,19 @@ def ve_9():
                 plant(c)
                 entity_9 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_9 = 1
-    entity_9 = None
-    return False
-
-
-def visit_s_8():
-    global wish_8
-    global entity_8
-    global dirty_8
-    c = wish_8
-    wish_8 = None
-    dirty_8 = False
-    if entity_8 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_8 = c
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_9 = 1
+            entity_9 = None
+            return False
 
 
 def vr_31():
@@ -2115,7 +2503,7 @@ def vr_31():
     if growing_31:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2129,19 +2517,21 @@ def vr_31():
     if c:
         wish_31 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_31 = c
         growing_31 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_31 = 1
@@ -2152,13 +2542,13 @@ def ve_31():
     global wish_31
     global entity_31
     global growing_31
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_31:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -2169,6 +2559,15 @@ def ve_31():
             plant(c)
             entity_31 = c
             growing_31 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_31
@@ -2181,60 +2580,19 @@ def ve_31():
                 plant(c)
                 entity_31 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_31 = 1
-    entity_31 = None
-    return False
-
-
-def visit_s_30():
-    global wish_30
-    global entity_30
-    global dirty_30
-    c = wish_30
-    wish_30 = None
-    dirty_30 = False
-    if entity_30 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_30 = c
-
-
-def visit_s_14():
-    global wish_14
-    global entity_14
-    global dirty_14
-    c = wish_14
-    wish_14 = None
-    dirty_14 = False
-    if entity_14 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_14 = c
-
-
-def visit_s_21():
-    global wish_21
-    global entity_21
-    global dirty_21
-    c = wish_21
-    wish_21 = None
-    dirty_21 = False
-    if entity_21 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_21 = c
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_31 = 1
+            entity_31 = None
+            return False
 
 
 def vr_15():
@@ -2246,7 +2604,7 @@ def vr_15():
     if growing_15:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2260,19 +2618,21 @@ def vr_15():
     if c:
         wish_15 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_15 = c
         growing_15 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_15 = 1
@@ -2283,13 +2643,13 @@ def ve_15():
     global wish_15
     global entity_15
     global growing_15
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_15:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -2300,6 +2660,15 @@ def ve_15():
             plant(c)
             entity_15 = c
             growing_15 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_15
@@ -2312,18 +2681,19 @@ def ve_15():
                 plant(c)
                 entity_15 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_15 = 1
-    entity_15 = None
-    return False
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_15 = 1
+            entity_15 = None
+            return False
 
 
 def vr_0():
@@ -2335,7 +2705,7 @@ def vr_0():
     if growing_0:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2349,19 +2719,21 @@ def vr_0():
     if c:
         wish_0 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_0 = c
         growing_0 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_0 = 1
@@ -2372,13 +2744,13 @@ def ve_0():
     global wish_0
     global entity_0
     global growing_0
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_0:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -2389,6 +2761,15 @@ def ve_0():
             plant(c)
             entity_0 = c
             growing_0 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_0
@@ -2401,18 +2782,19 @@ def ve_0():
                 plant(c)
                 entity_0 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_0 = 1
-    entity_0 = None
-    return False
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_0 = 1
+            entity_0 = None
+            return False
 
 
 def vr_22():
@@ -2424,7 +2806,7 @@ def vr_22():
     if growing_22:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2438,19 +2820,21 @@ def vr_22():
     if c:
         wish_22 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_22 = c
         growing_22 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_22 = 1
@@ -2461,13 +2845,13 @@ def ve_22():
     global wish_22
     global entity_22
     global growing_22
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_22:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -2478,6 +2862,15 @@ def ve_22():
             plant(c)
             entity_22 = c
             growing_22 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_22
@@ -2490,46 +2883,19 @@ def ve_22():
                 plant(c)
                 entity_22 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_22 = 1
-    entity_22 = None
-    return False
-
-
-def visit_s_6():
-    global wish_6
-    global entity_6
-    global dirty_6
-    c = wish_6
-    wish_6 = None
-    dirty_6 = False
-    if entity_6 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_6 = c
-
-
-def visit_s_7():
-    global wish_7
-    global entity_7
-    global dirty_7
-    c = wish_7
-    wish_7 = None
-    dirty_7 = False
-    if entity_7 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_7 = c
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_22 = 1
+            entity_22 = None
+            return False
 
 
 def vr_23():
@@ -2541,7 +2907,7 @@ def vr_23():
     if growing_23:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2555,19 +2921,21 @@ def vr_23():
     if c:
         wish_23 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_23 = c
         growing_23 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_23 = 1
@@ -2578,13 +2946,13 @@ def ve_23():
     global wish_23
     global entity_23
     global growing_23
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_23:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -2595,6 +2963,15 @@ def ve_23():
             plant(c)
             entity_23 = c
             growing_23 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_23
@@ -2607,18 +2984,19 @@ def ve_23():
                 plant(c)
                 entity_23 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_23 = 1
-    entity_23 = None
-    return False
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_23 = 1
+            entity_23 = None
+            return False
 
 
 def vr_1():
@@ -2630,7 +3008,7 @@ def vr_1():
     if growing_1:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2644,19 +3022,21 @@ def vr_1():
     if c:
         wish_1 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_1 = c
         growing_1 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_1 = 1
@@ -2667,13 +3047,13 @@ def ve_1():
     global wish_1
     global entity_1
     global growing_1
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_1:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -2684,6 +3064,15 @@ def ve_1():
             plant(c)
             entity_1 = c
             growing_1 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_1
@@ -2696,32 +3085,19 @@ def ve_1():
                 plant(c)
                 entity_1 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_1 = 1
-    entity_1 = None
-    return False
-
-
-def visit_s_24():
-    global wish_24
-    global entity_24
-    global dirty_24
-    c = wish_24
-    wish_24 = None
-    dirty_24 = False
-    if entity_24 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_24 = c
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_1 = 1
+            entity_1 = None
+            return False
 
 
 def vr_2():
@@ -2733,7 +3109,7 @@ def vr_2():
     if growing_2:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2747,19 +3123,21 @@ def vr_2():
     if c:
         wish_2 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_2 = c
         growing_2 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_2 = 1
@@ -2770,13 +3148,13 @@ def ve_2():
     global wish_2
     global entity_2
     global growing_2
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_2:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -2787,6 +3165,15 @@ def ve_2():
             plant(c)
             entity_2 = c
             growing_2 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_2
@@ -2799,46 +3186,19 @@ def ve_2():
                 plant(c)
                 entity_2 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_2 = 1
-    entity_2 = None
-    return False
-
-
-def visit_s_3():
-    global wish_3
-    global entity_3
-    global dirty_3
-    c = wish_3
-    wish_3 = None
-    dirty_3 = False
-    if entity_3 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_3 = c
-
-
-def visit_s_19():
-    global wish_19
-    global entity_19
-    global dirty_19
-    c = wish_19
-    wish_19 = None
-    dirty_19 = False
-    if entity_19 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_19 = c
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_2 = 1
+            entity_2 = None
+            return False
 
 
 def vr_18():
@@ -2850,7 +3210,7 @@ def vr_18():
     if growing_18:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2864,19 +3224,21 @@ def vr_18():
     if c:
         wish_18 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_18 = c
         growing_18 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_18 = 1
@@ -2887,13 +3249,13 @@ def ve_18():
     global wish_18
     global entity_18
     global growing_18
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_18:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -2904,6 +3266,15 @@ def ve_18():
             plant(c)
             entity_18 = c
             growing_18 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_18
@@ -2916,46 +3287,19 @@ def ve_18():
                 plant(c)
                 entity_18 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_18 = 1
-    entity_18 = None
-    return False
-
-
-def visit_s_13():
-    global wish_13
-    global entity_13
-    global dirty_13
-    c = wish_13
-    wish_13 = None
-    dirty_13 = False
-    if entity_13 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_13 = c
-
-
-def visit_s_28():
-    global wish_28
-    global entity_28
-    global dirty_28
-    c = wish_28
-    wish_28 = None
-    dirty_28 = False
-    if entity_28 != GRASS:
-        harvest()
-    if c != GRASS:
-        plant(c)
-    entity_28 = c
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_18 = 1
+            entity_18 = None
+            return False
 
 
 def vr_12():
@@ -2967,7 +3311,7 @@ def vr_12():
     if growing_12:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -2981,19 +3325,21 @@ def vr_12():
     if c:
         wish_12 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_12 = c
         growing_12 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_12 = 1
@@ -3004,13 +3350,13 @@ def ve_12():
     global wish_12
     global entity_12
     global growing_12
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_12:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -3021,6 +3367,15 @@ def ve_12():
             plant(c)
             entity_12 = c
             growing_12 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_12
@@ -3033,18 +3388,19 @@ def ve_12():
                 plant(c)
                 entity_12 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
-        harvest()
-        plant(CARROT)
-    growing_12 = 1
-    entity_12 = None
-    return False
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_12 = 1
+            entity_12 = None
+            return False
 
 
 def vr_11():
@@ -3056,7 +3412,7 @@ def vr_11():
     if growing_11:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_ramp(w)
             while not can_harvest():
                 continue
@@ -3070,19 +3426,21 @@ def vr_11():
     if c:
         wish_11 = None
         if e != c:
-            if e and e != GRASS:
-                harvest()
+            if e:
+                if e != GRASS:
+                    harvest()
             plant(c)
         entity_11 = c
         growing_11 = 0
         return
-    if e and e != GRASS:
-        harvest()
+    if e:
+        if e != GRASS:
+            harvest()
     w = get_water()
-    if w < 0.90:
+    if w < 0.9:
         hydrate_ramp(w)
     plant(CARROT)
-    while not decode[get_companion()]():
+    while not decode_0[get_companion()]():
         harvest()
         plant(CARROT)
     growing_11 = 1
@@ -3093,13 +3451,13 @@ def ve_11():
     global wish_11
     global entity_11
     global growing_11
-    if num_items(Items.Carrot) >= 2000000000:
+    if num_items(CARROT_ITEM) >= 2000000000:
         clear()
         return True
     if growing_11:
         if not can_harvest():
             w = get_water()
-            if w < 0.90:
+            if w < 0.9:
                 hydrate_steady(w)
             while not can_harvest():
                 continue
@@ -3110,6 +3468,15 @@ def ve_11():
             plant(c)
             entity_11 = c
             growing_11 = 0
+            return False
+        else:
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
             return False
     else:
         c = wish_11
@@ -3122,27 +3489,122 @@ def ve_11():
                 plant(c)
                 entity_11 = c
             return False
-        if e != GRASS:
-            harvest()
-    w = get_water()
-    if w < 0.75:
-        hydrate_steady(w)
-    plant(CARROT)
-    while not decode[get_companion()]():
+        else:
+            if e != GRASS:
+                harvest()
+            w = get_water()
+            if w < 0.76:
+                hydrate_steady(w)
+            plant(CARROT)
+            while not decode_0[get_companion()]():
+                harvest()
+                plant(CARROT)
+            growing_11 = 1
+            entity_11 = None
+            return False
+
+
+def visit_s_3(c):
+    global entity_3
+    if entity_3 != GRASS:
         harvest()
-        plant(CARROT)
-    growing_11 = 1
-    entity_11 = None
-    return False
+    if c != GRASS:
+        plant(c)
+    entity_3 = c
 
 
-def visit_s_27():
-    global wish_27
+def visit_s_6(c):
+    global entity_6
+    if entity_6 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_6 = c
+
+
+def visit_s_7(c):
+    global entity_7
+    if entity_7 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_7 = c
+
+
+def visit_s_8(c):
+    global entity_8
+    if entity_8 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_8 = c
+
+
+def visit_s_13(c):
+    global entity_13
+    if entity_13 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_13 = c
+
+
+def visit_s_14(c):
+    global entity_14
+    if entity_14 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_14 = c
+
+
+def visit_s_19(c):
+    global entity_19
+    if entity_19 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_19 = c
+
+
+def visit_s_21(c):
+    global entity_21
+    if entity_21 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_21 = c
+
+
+def visit_s_24(c):
+    global entity_24
+    if entity_24 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_24 = c
+
+
+def visit_s_25(c):
+    global entity_25
+    if entity_25 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_25 = c
+
+
+def visit_s_26(c):
+    global entity_26
+    if entity_26 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_26 = c
+
+
+def visit_s_27(c):
     global entity_27
-    global dirty_27
-    c = wish_27
-    wish_27 = None
-    dirty_27 = False
     if entity_27 != GRASS:
         harvest()
     if c != GRASS:
@@ -3150,12 +3612,25 @@ def visit_s_27():
     entity_27 = c
 
 
-GRASS = Entities.Grass
-BUSH = Entities.Bush
-TREE = Entities.Tree
+def visit_s_28(c):
+    global entity_28
+    if entity_28 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_28 = c
 
 
-def claim_17_grass():
+def visit_s_30(c):
+    global entity_30
+    if entity_30 != GRASS:
+        harvest()
+    if c != GRASS:
+        plant(c)
+    entity_30 = c
+
+
+def claim_c_17_grass():
     global wish_17
     if wish_17:
         return wish_17 == GRASS
@@ -3163,7 +3638,7 @@ def claim_17_grass():
     return 1
 
 
-def claim_17_bush():
+def claim_c_17_bush():
     global wish_17
     if wish_17:
         return wish_17 == BUSH
@@ -3171,7 +3646,7 @@ def claim_17_bush():
     return 1
 
 
-def claim_17_tree():
+def claim_c_17_tree():
     global wish_17
     if wish_17:
         return wish_17 == TREE
@@ -3179,7 +3654,7 @@ def claim_17_tree():
     return 1
 
 
-def claim_16_grass():
+def claim_c_16_grass():
     global wish_16
     if wish_16:
         return wish_16 == GRASS
@@ -3187,7 +3662,7 @@ def claim_16_grass():
     return 1
 
 
-def claim_16_bush():
+def claim_c_16_bush():
     global wish_16
     if wish_16:
         return wish_16 == BUSH
@@ -3195,7 +3670,7 @@ def claim_16_bush():
     return 1
 
 
-def claim_16_tree():
+def claim_c_16_tree():
     global wish_16
     if wish_16:
         return wish_16 == TREE
@@ -3203,7 +3678,7 @@ def claim_16_tree():
     return 1
 
 
-def claim_10_grass():
+def claim_c_10_grass():
     global wish_10
     if wish_10:
         return wish_10 == GRASS
@@ -3211,7 +3686,7 @@ def claim_10_grass():
     return 1
 
 
-def claim_10_bush():
+def claim_c_10_bush():
     global wish_10
     if wish_10:
         return wish_10 == BUSH
@@ -3219,7 +3694,7 @@ def claim_10_bush():
     return 1
 
 
-def claim_10_tree():
+def claim_c_10_tree():
     global wish_10
     if wish_10:
         return wish_10 == TREE
@@ -3227,67 +3702,7 @@ def claim_10_tree():
     return 1
 
 
-def claim_26_grass():
-    global wish_26
-    global dirty_26
-    if wish_26:
-        return wish_26 == GRASS
-    wish_26 = GRASS
-    dirty_26 = entity_26 != GRASS
-    return 1
-
-
-def claim_26_bush():
-    global wish_26
-    global dirty_26
-    if wish_26:
-        return wish_26 == BUSH
-    wish_26 = BUSH
-    dirty_26 = entity_26 != BUSH
-    return 1
-
-
-def claim_26_tree():
-    global wish_26
-    global dirty_26
-    if wish_26:
-        return wish_26 == TREE
-    wish_26 = TREE
-    dirty_26 = entity_26 != TREE
-    return 1
-
-
-def claim_25_grass():
-    global wish_25
-    global dirty_25
-    if wish_25:
-        return wish_25 == GRASS
-    wish_25 = GRASS
-    dirty_25 = entity_25 != GRASS
-    return 1
-
-
-def claim_25_bush():
-    global wish_25
-    global dirty_25
-    if wish_25:
-        return wish_25 == BUSH
-    wish_25 = BUSH
-    dirty_25 = entity_25 != BUSH
-    return 1
-
-
-def claim_25_tree():
-    global wish_25
-    global dirty_25
-    if wish_25:
-        return wish_25 == TREE
-    wish_25 = TREE
-    dirty_25 = entity_25 != TREE
-    return 1
-
-
-def claim_9_grass():
+def claim_c_9_grass():
     global wish_9
     if wish_9:
         return wish_9 == GRASS
@@ -3295,7 +3710,7 @@ def claim_9_grass():
     return 1
 
 
-def claim_9_bush():
+def claim_c_9_bush():
     global wish_9
     if wish_9:
         return wish_9 == BUSH
@@ -3303,7 +3718,7 @@ def claim_9_bush():
     return 1
 
 
-def claim_9_tree():
+def claim_c_9_tree():
     global wish_9
     if wish_9:
         return wish_9 == TREE
@@ -3311,37 +3726,7 @@ def claim_9_tree():
     return 1
 
 
-def claim_8_grass():
-    global wish_8
-    global dirty_8
-    if wish_8:
-        return wish_8 == GRASS
-    wish_8 = GRASS
-    dirty_8 = entity_8 != GRASS
-    return 1
-
-
-def claim_8_bush():
-    global wish_8
-    global dirty_8
-    if wish_8:
-        return wish_8 == BUSH
-    wish_8 = BUSH
-    dirty_8 = entity_8 != BUSH
-    return 1
-
-
-def claim_8_tree():
-    global wish_8
-    global dirty_8
-    if wish_8:
-        return wish_8 == TREE
-    wish_8 = TREE
-    dirty_8 = entity_8 != TREE
-    return 1
-
-
-def claim_31_grass():
+def claim_c_31_grass():
     global wish_31
     if wish_31:
         return wish_31 == GRASS
@@ -3349,7 +3734,7 @@ def claim_31_grass():
     return 1
 
 
-def claim_31_bush():
+def claim_c_31_bush():
     global wish_31
     if wish_31:
         return wish_31 == BUSH
@@ -3357,7 +3742,7 @@ def claim_31_bush():
     return 1
 
 
-def claim_31_tree():
+def claim_c_31_tree():
     global wish_31
     if wish_31:
         return wish_31 == TREE
@@ -3365,97 +3750,7 @@ def claim_31_tree():
     return 1
 
 
-def claim_30_grass():
-    global wish_30
-    global dirty_30
-    if wish_30:
-        return wish_30 == GRASS
-    wish_30 = GRASS
-    dirty_30 = entity_30 != GRASS
-    return 1
-
-
-def claim_30_bush():
-    global wish_30
-    global dirty_30
-    if wish_30:
-        return wish_30 == BUSH
-    wish_30 = BUSH
-    dirty_30 = entity_30 != BUSH
-    return 1
-
-
-def claim_30_tree():
-    global wish_30
-    global dirty_30
-    if wish_30:
-        return wish_30 == TREE
-    wish_30 = TREE
-    dirty_30 = entity_30 != TREE
-    return 1
-
-
-def claim_14_grass():
-    global wish_14
-    global dirty_14
-    if wish_14:
-        return wish_14 == GRASS
-    wish_14 = GRASS
-    dirty_14 = entity_14 != GRASS
-    return 1
-
-
-def claim_14_bush():
-    global wish_14
-    global dirty_14
-    if wish_14:
-        return wish_14 == BUSH
-    wish_14 = BUSH
-    dirty_14 = entity_14 != BUSH
-    return 1
-
-
-def claim_14_tree():
-    global wish_14
-    global dirty_14
-    if wish_14:
-        return wish_14 == TREE
-    wish_14 = TREE
-    dirty_14 = entity_14 != TREE
-    return 1
-
-
-def claim_21_grass():
-    global wish_21
-    global dirty_21
-    if wish_21:
-        return wish_21 == GRASS
-    wish_21 = GRASS
-    dirty_21 = entity_21 != GRASS
-    return 1
-
-
-def claim_21_bush():
-    global wish_21
-    global dirty_21
-    if wish_21:
-        return wish_21 == BUSH
-    wish_21 = BUSH
-    dirty_21 = entity_21 != BUSH
-    return 1
-
-
-def claim_21_tree():
-    global wish_21
-    global dirty_21
-    if wish_21:
-        return wish_21 == TREE
-    wish_21 = TREE
-    dirty_21 = entity_21 != TREE
-    return 1
-
-
-def claim_15_grass():
+def claim_c_15_grass():
     global wish_15
     if wish_15:
         return wish_15 == GRASS
@@ -3463,7 +3758,7 @@ def claim_15_grass():
     return 1
 
 
-def claim_15_bush():
+def claim_c_15_bush():
     global wish_15
     if wish_15:
         return wish_15 == BUSH
@@ -3471,7 +3766,7 @@ def claim_15_bush():
     return 1
 
 
-def claim_15_tree():
+def claim_c_15_tree():
     global wish_15
     if wish_15:
         return wish_15 == TREE
@@ -3479,7 +3774,7 @@ def claim_15_tree():
     return 1
 
 
-def claim_0_grass():
+def claim_c_0_grass():
     global wish_0
     if wish_0:
         return wish_0 == GRASS
@@ -3487,7 +3782,7 @@ def claim_0_grass():
     return 1
 
 
-def claim_0_bush():
+def claim_c_0_bush():
     global wish_0
     if wish_0:
         return wish_0 == BUSH
@@ -3495,7 +3790,7 @@ def claim_0_bush():
     return 1
 
 
-def claim_0_tree():
+def claim_c_0_tree():
     global wish_0
     if wish_0:
         return wish_0 == TREE
@@ -3503,7 +3798,7 @@ def claim_0_tree():
     return 1
 
 
-def claim_22_grass():
+def claim_c_22_grass():
     global wish_22
     if wish_22:
         return wish_22 == GRASS
@@ -3511,7 +3806,7 @@ def claim_22_grass():
     return 1
 
 
-def claim_22_bush():
+def claim_c_22_bush():
     global wish_22
     if wish_22:
         return wish_22 == BUSH
@@ -3519,7 +3814,7 @@ def claim_22_bush():
     return 1
 
 
-def claim_22_tree():
+def claim_c_22_tree():
     global wish_22
     if wish_22:
         return wish_22 == TREE
@@ -3527,67 +3822,7 @@ def claim_22_tree():
     return 1
 
 
-def claim_6_grass():
-    global wish_6
-    global dirty_6
-    if wish_6:
-        return wish_6 == GRASS
-    wish_6 = GRASS
-    dirty_6 = entity_6 != GRASS
-    return 1
-
-
-def claim_6_bush():
-    global wish_6
-    global dirty_6
-    if wish_6:
-        return wish_6 == BUSH
-    wish_6 = BUSH
-    dirty_6 = entity_6 != BUSH
-    return 1
-
-
-def claim_6_tree():
-    global wish_6
-    global dirty_6
-    if wish_6:
-        return wish_6 == TREE
-    wish_6 = TREE
-    dirty_6 = entity_6 != TREE
-    return 1
-
-
-def claim_7_grass():
-    global wish_7
-    global dirty_7
-    if wish_7:
-        return wish_7 == GRASS
-    wish_7 = GRASS
-    dirty_7 = entity_7 != GRASS
-    return 1
-
-
-def claim_7_bush():
-    global wish_7
-    global dirty_7
-    if wish_7:
-        return wish_7 == BUSH
-    wish_7 = BUSH
-    dirty_7 = entity_7 != BUSH
-    return 1
-
-
-def claim_7_tree():
-    global wish_7
-    global dirty_7
-    if wish_7:
-        return wish_7 == TREE
-    wish_7 = TREE
-    dirty_7 = entity_7 != TREE
-    return 1
-
-
-def claim_23_grass():
+def claim_c_23_grass():
     global wish_23
     if wish_23:
         return wish_23 == GRASS
@@ -3595,7 +3830,7 @@ def claim_23_grass():
     return 1
 
 
-def claim_23_bush():
+def claim_c_23_bush():
     global wish_23
     if wish_23:
         return wish_23 == BUSH
@@ -3603,7 +3838,7 @@ def claim_23_bush():
     return 1
 
 
-def claim_23_tree():
+def claim_c_23_tree():
     global wish_23
     if wish_23:
         return wish_23 == TREE
@@ -3611,7 +3846,7 @@ def claim_23_tree():
     return 1
 
 
-def claim_1_grass():
+def claim_c_1_grass():
     global wish_1
     if wish_1:
         return wish_1 == GRASS
@@ -3619,7 +3854,7 @@ def claim_1_grass():
     return 1
 
 
-def claim_1_bush():
+def claim_c_1_bush():
     global wish_1
     if wish_1:
         return wish_1 == BUSH
@@ -3627,7 +3862,7 @@ def claim_1_bush():
     return 1
 
 
-def claim_1_tree():
+def claim_c_1_tree():
     global wish_1
     if wish_1:
         return wish_1 == TREE
@@ -3635,37 +3870,7 @@ def claim_1_tree():
     return 1
 
 
-def claim_24_grass():
-    global wish_24
-    global dirty_24
-    if wish_24:
-        return wish_24 == GRASS
-    wish_24 = GRASS
-    dirty_24 = entity_24 != GRASS
-    return 1
-
-
-def claim_24_bush():
-    global wish_24
-    global dirty_24
-    if wish_24:
-        return wish_24 == BUSH
-    wish_24 = BUSH
-    dirty_24 = entity_24 != BUSH
-    return 1
-
-
-def claim_24_tree():
-    global wish_24
-    global dirty_24
-    if wish_24:
-        return wish_24 == TREE
-    wish_24 = TREE
-    dirty_24 = entity_24 != TREE
-    return 1
-
-
-def claim_2_grass():
+def claim_c_2_grass():
     global wish_2
     if wish_2:
         return wish_2 == GRASS
@@ -3673,7 +3878,7 @@ def claim_2_grass():
     return 1
 
 
-def claim_2_bush():
+def claim_c_2_bush():
     global wish_2
     if wish_2:
         return wish_2 == BUSH
@@ -3681,7 +3886,7 @@ def claim_2_bush():
     return 1
 
 
-def claim_2_tree():
+def claim_c_2_tree():
     global wish_2
     if wish_2:
         return wish_2 == TREE
@@ -3689,67 +3894,7 @@ def claim_2_tree():
     return 1
 
 
-def claim_3_grass():
-    global wish_3
-    global dirty_3
-    if wish_3:
-        return wish_3 == GRASS
-    wish_3 = GRASS
-    dirty_3 = entity_3 != GRASS
-    return 1
-
-
-def claim_3_bush():
-    global wish_3
-    global dirty_3
-    if wish_3:
-        return wish_3 == BUSH
-    wish_3 = BUSH
-    dirty_3 = entity_3 != BUSH
-    return 1
-
-
-def claim_3_tree():
-    global wish_3
-    global dirty_3
-    if wish_3:
-        return wish_3 == TREE
-    wish_3 = TREE
-    dirty_3 = entity_3 != TREE
-    return 1
-
-
-def claim_19_grass():
-    global wish_19
-    global dirty_19
-    if wish_19:
-        return wish_19 == GRASS
-    wish_19 = GRASS
-    dirty_19 = entity_19 != GRASS
-    return 1
-
-
-def claim_19_bush():
-    global wish_19
-    global dirty_19
-    if wish_19:
-        return wish_19 == BUSH
-    wish_19 = BUSH
-    dirty_19 = entity_19 != BUSH
-    return 1
-
-
-def claim_19_tree():
-    global wish_19
-    global dirty_19
-    if wish_19:
-        return wish_19 == TREE
-    wish_19 = TREE
-    dirty_19 = entity_19 != TREE
-    return 1
-
-
-def claim_18_grass():
+def claim_c_18_grass():
     global wish_18
     if wish_18:
         return wish_18 == GRASS
@@ -3757,7 +3902,7 @@ def claim_18_grass():
     return 1
 
 
-def claim_18_bush():
+def claim_c_18_bush():
     global wish_18
     if wish_18:
         return wish_18 == BUSH
@@ -3765,7 +3910,7 @@ def claim_18_bush():
     return 1
 
 
-def claim_18_tree():
+def claim_c_18_tree():
     global wish_18
     if wish_18:
         return wish_18 == TREE
@@ -3773,67 +3918,7 @@ def claim_18_tree():
     return 1
 
 
-def claim_13_grass():
-    global wish_13
-    global dirty_13
-    if wish_13:
-        return wish_13 == GRASS
-    wish_13 = GRASS
-    dirty_13 = entity_13 != GRASS
-    return 1
-
-
-def claim_13_bush():
-    global wish_13
-    global dirty_13
-    if wish_13:
-        return wish_13 == BUSH
-    wish_13 = BUSH
-    dirty_13 = entity_13 != BUSH
-    return 1
-
-
-def claim_13_tree():
-    global wish_13
-    global dirty_13
-    if wish_13:
-        return wish_13 == TREE
-    wish_13 = TREE
-    dirty_13 = entity_13 != TREE
-    return 1
-
-
-def claim_28_grass():
-    global wish_28
-    global dirty_28
-    if wish_28:
-        return wish_28 == GRASS
-    wish_28 = GRASS
-    dirty_28 = entity_28 != GRASS
-    return 1
-
-
-def claim_28_bush():
-    global wish_28
-    global dirty_28
-    if wish_28:
-        return wish_28 == BUSH
-    wish_28 = BUSH
-    dirty_28 = entity_28 != BUSH
-    return 1
-
-
-def claim_28_tree():
-    global wish_28
-    global dirty_28
-    if wish_28:
-        return wish_28 == TREE
-    wish_28 = TREE
-    dirty_28 = entity_28 != TREE
-    return 1
-
-
-def claim_12_grass():
+def claim_c_12_grass():
     global wish_12
     if wish_12:
         return wish_12 == GRASS
@@ -3841,7 +3926,7 @@ def claim_12_grass():
     return 1
 
 
-def claim_12_bush():
+def claim_c_12_bush():
     global wish_12
     if wish_12:
         return wish_12 == BUSH
@@ -3849,7 +3934,7 @@ def claim_12_bush():
     return 1
 
 
-def claim_12_tree():
+def claim_c_12_tree():
     global wish_12
     if wish_12:
         return wish_12 == TREE
@@ -3857,7 +3942,7 @@ def claim_12_tree():
     return 1
 
 
-def claim_11_grass():
+def claim_c_11_grass():
     global wish_11
     if wish_11:
         return wish_11 == GRASS
@@ -3865,7 +3950,7 @@ def claim_11_grass():
     return 1
 
 
-def claim_11_bush():
+def claim_c_11_bush():
     global wish_11
     if wish_11:
         return wish_11 == BUSH
@@ -3873,7 +3958,7 @@ def claim_11_bush():
     return 1
 
 
-def claim_11_tree():
+def claim_c_11_tree():
     global wish_11
     if wish_11:
         return wish_11 == TREE
@@ -3881,37 +3966,424 @@ def claim_11_tree():
     return 1
 
 
-def claim_27_grass():
-    global wish_27
-    global dirty_27
-    if wish_27:
-        return wish_27 == GRASS
-    wish_27 = GRASS
-    dirty_27 = entity_27 != GRASS
+def claim_s_0_grass():
+    global swish_0
+    global sdir_0
+    if swish_0:
+        return swish_0 == GRASS
+    swish_0 = GRASS
+    sdir_0 = entity_3 != GRASS
     return 1
 
 
-def claim_27_bush():
-    global wish_27
-    global dirty_27
-    if wish_27:
-        return wish_27 == BUSH
-    wish_27 = BUSH
-    dirty_27 = entity_27 != BUSH
+def claim_s_0_bush():
+    global swish_0
+    global sdir_0
+    if swish_0:
+        return swish_0 == BUSH
+    swish_0 = BUSH
+    sdir_0 = entity_3 != BUSH
     return 1
 
 
-def claim_27_tree():
-    global wish_27
-    global dirty_27
-    if wish_27:
-        return wish_27 == TREE
-    wish_27 = TREE
-    dirty_27 = entity_27 != TREE
+def claim_s_0_tree():
+    global swish_0
+    global sdir_0
+    if swish_0:
+        return swish_0 == TREE
+    swish_0 = TREE
+    sdir_0 = entity_3 != TREE
     return 1
 
 
-CARROT = Entities.Carrot
+def claim_s_1_grass():
+    global swish_1
+    global sdir_1
+    if swish_1:
+        return swish_1 == GRASS
+    swish_1 = GRASS
+    sdir_1 = entity_6 != GRASS
+    return 1
+
+
+def claim_s_1_bush():
+    global swish_1
+    global sdir_1
+    if swish_1:
+        return swish_1 == BUSH
+    swish_1 = BUSH
+    sdir_1 = entity_6 != BUSH
+    return 1
+
+
+def claim_s_1_tree():
+    global swish_1
+    global sdir_1
+    if swish_1:
+        return swish_1 == TREE
+    swish_1 = TREE
+    sdir_1 = entity_6 != TREE
+    return 1
+
+
+def claim_s_2_grass():
+    global swish_2
+    global sdir_2
+    if swish_2:
+        return swish_2 == GRASS
+    swish_2 = GRASS
+    sdir_2 = entity_7 != GRASS
+    return 1
+
+
+def claim_s_2_bush():
+    global swish_2
+    global sdir_2
+    if swish_2:
+        return swish_2 == BUSH
+    swish_2 = BUSH
+    sdir_2 = entity_7 != BUSH
+    return 1
+
+
+def claim_s_2_tree():
+    global swish_2
+    global sdir_2
+    if swish_2:
+        return swish_2 == TREE
+    swish_2 = TREE
+    sdir_2 = entity_7 != TREE
+    return 1
+
+
+def claim_s_3_grass():
+    global swish_3
+    global sdir_3
+    if swish_3:
+        return swish_3 == GRASS
+    swish_3 = GRASS
+    sdir_3 = entity_8 != GRASS
+    return 1
+
+
+def claim_s_3_bush():
+    global swish_3
+    global sdir_3
+    if swish_3:
+        return swish_3 == BUSH
+    swish_3 = BUSH
+    sdir_3 = entity_8 != BUSH
+    return 1
+
+
+def claim_s_3_tree():
+    global swish_3
+    global sdir_3
+    if swish_3:
+        return swish_3 == TREE
+    swish_3 = TREE
+    sdir_3 = entity_8 != TREE
+    return 1
+
+
+def claim_s_4_grass():
+    global swish_4
+    global sdir_4
+    if swish_4:
+        return swish_4 == GRASS
+    swish_4 = GRASS
+    sdir_4 = entity_13 != GRASS
+    return 1
+
+
+def claim_s_4_bush():
+    global swish_4
+    global sdir_4
+    if swish_4:
+        return swish_4 == BUSH
+    swish_4 = BUSH
+    sdir_4 = entity_13 != BUSH
+    return 1
+
+
+def claim_s_4_tree():
+    global swish_4
+    global sdir_4
+    if swish_4:
+        return swish_4 == TREE
+    swish_4 = TREE
+    sdir_4 = entity_13 != TREE
+    return 1
+
+
+def claim_s_5_grass():
+    global swish_5
+    global sdir_5
+    if swish_5:
+        return swish_5 == GRASS
+    swish_5 = GRASS
+    sdir_5 = entity_14 != GRASS
+    return 1
+
+
+def claim_s_5_bush():
+    global swish_5
+    global sdir_5
+    if swish_5:
+        return swish_5 == BUSH
+    swish_5 = BUSH
+    sdir_5 = entity_14 != BUSH
+    return 1
+
+
+def claim_s_5_tree():
+    global swish_5
+    global sdir_5
+    if swish_5:
+        return swish_5 == TREE
+    swish_5 = TREE
+    sdir_5 = entity_14 != TREE
+    return 1
+
+
+def claim_s_6_grass():
+    global swish_6
+    global sdir_6
+    if swish_6:
+        return swish_6 == GRASS
+    swish_6 = GRASS
+    sdir_6 = entity_19 != GRASS
+    return 1
+
+
+def claim_s_6_bush():
+    global swish_6
+    global sdir_6
+    if swish_6:
+        return swish_6 == BUSH
+    swish_6 = BUSH
+    sdir_6 = entity_19 != BUSH
+    return 1
+
+
+def claim_s_6_tree():
+    global swish_6
+    global sdir_6
+    if swish_6:
+        return swish_6 == TREE
+    swish_6 = TREE
+    sdir_6 = entity_19 != TREE
+    return 1
+
+
+def claim_s_7_grass():
+    global swish_7
+    global sdir_7
+    if swish_7:
+        return swish_7 == GRASS
+    swish_7 = GRASS
+    sdir_7 = entity_21 != GRASS
+    return 1
+
+
+def claim_s_7_bush():
+    global swish_7
+    global sdir_7
+    if swish_7:
+        return swish_7 == BUSH
+    swish_7 = BUSH
+    sdir_7 = entity_21 != BUSH
+    return 1
+
+
+def claim_s_7_tree():
+    global swish_7
+    global sdir_7
+    if swish_7:
+        return swish_7 == TREE
+    swish_7 = TREE
+    sdir_7 = entity_21 != TREE
+    return 1
+
+
+def claim_s_8_grass():
+    global swish_8
+    global sdir_8
+    if swish_8:
+        return swish_8 == GRASS
+    swish_8 = GRASS
+    sdir_8 = entity_24 != GRASS
+    return 1
+
+
+def claim_s_8_bush():
+    global swish_8
+    global sdir_8
+    if swish_8:
+        return swish_8 == BUSH
+    swish_8 = BUSH
+    sdir_8 = entity_24 != BUSH
+    return 1
+
+
+def claim_s_8_tree():
+    global swish_8
+    global sdir_8
+    if swish_8:
+        return swish_8 == TREE
+    swish_8 = TREE
+    sdir_8 = entity_24 != TREE
+    return 1
+
+
+def claim_s_9_grass():
+    global swish_9
+    global sdir_9
+    if swish_9:
+        return swish_9 == GRASS
+    swish_9 = GRASS
+    sdir_9 = entity_25 != GRASS
+    return 1
+
+
+def claim_s_9_bush():
+    global swish_9
+    global sdir_9
+    if swish_9:
+        return swish_9 == BUSH
+    swish_9 = BUSH
+    sdir_9 = entity_25 != BUSH
+    return 1
+
+
+def claim_s_9_tree():
+    global swish_9
+    global sdir_9
+    if swish_9:
+        return swish_9 == TREE
+    swish_9 = TREE
+    sdir_9 = entity_25 != TREE
+    return 1
+
+
+def claim_s_10_grass():
+    global swish_10
+    global sdir_10
+    if swish_10:
+        return swish_10 == GRASS
+    swish_10 = GRASS
+    sdir_10 = entity_26 != GRASS
+    return 1
+
+
+def claim_s_10_bush():
+    global swish_10
+    global sdir_10
+    if swish_10:
+        return swish_10 == BUSH
+    swish_10 = BUSH
+    sdir_10 = entity_26 != BUSH
+    return 1
+
+
+def claim_s_10_tree():
+    global swish_10
+    global sdir_10
+    if swish_10:
+        return swish_10 == TREE
+    swish_10 = TREE
+    sdir_10 = entity_26 != TREE
+    return 1
+
+
+def claim_s_11_grass():
+    global swish_11
+    global sdir_11
+    if swish_11:
+        return swish_11 == GRASS
+    swish_11 = GRASS
+    sdir_11 = entity_27 != GRASS
+    return 1
+
+
+def claim_s_11_bush():
+    global swish_11
+    global sdir_11
+    if swish_11:
+        return swish_11 == BUSH
+    swish_11 = BUSH
+    sdir_11 = entity_27 != BUSH
+    return 1
+
+
+def claim_s_11_tree():
+    global swish_11
+    global sdir_11
+    if swish_11:
+        return swish_11 == TREE
+    swish_11 = TREE
+    sdir_11 = entity_27 != TREE
+    return 1
+
+
+def claim_s_12_grass():
+    global swish_12
+    global sdir_12
+    if swish_12:
+        return swish_12 == GRASS
+    swish_12 = GRASS
+    sdir_12 = entity_28 != GRASS
+    return 1
+
+
+def claim_s_12_bush():
+    global swish_12
+    global sdir_12
+    if swish_12:
+        return swish_12 == BUSH
+    swish_12 = BUSH
+    sdir_12 = entity_28 != BUSH
+    return 1
+
+
+def claim_s_12_tree():
+    global swish_12
+    global sdir_12
+    if swish_12:
+        return swish_12 == TREE
+    swish_12 = TREE
+    sdir_12 = entity_28 != TREE
+    return 1
+
+
+def claim_s_13_grass():
+    global swish_13
+    global sdir_13
+    if swish_13:
+        return swish_13 == GRASS
+    swish_13 = GRASS
+    sdir_13 = entity_30 != GRASS
+    return 1
+
+
+def claim_s_13_bush():
+    global swish_13
+    global sdir_13
+    if swish_13:
+        return swish_13 == BUSH
+    swish_13 = BUSH
+    sdir_13 = entity_30 != BUSH
+    return 1
+
+
+def claim_s_13_tree():
+    global swish_13
+    global sdir_13
+    if swish_13:
+        return swish_13 == TREE
+    swish_13 = TREE
+    sdir_13 = entity_30 != TREE
+    return 1
 
 
 w_q = None
@@ -3920,6 +4392,7 @@ w_plants = None
 w_soil = None
 w_comp = None
 w_ready = None
+w_gu = None
 
 
 def update_tile_ready(at, sowing_outer, finishing):
@@ -3938,18 +4411,22 @@ def update_tile_ready(at, sowing_outer, finishing):
         else:
             w_ready[at] = 0
         return
-    if sowing_outer:
+    if WARM_OUTER[at]:
+        if sowing_outer:
+            w_ready[at] = 0
+            return
+    if w_soil[at]:
         w_ready[at] = 0
-    elif w_soil[at]:
-        w_ready[at] = 0
-    else:
-        w_ready[at] = 99999
+        return
+    w_ready[at] = 99999
 
 
-def take_q(at, other, kind):
+def take_q(at, other, kind, gu_est):
     if other < 0:
         return other != -3
     if w_plants[other] == CARROT:
+        if w_gu[other] > gu_est + 0.0:
+            return False
         next_site = other
         while next_site >= 0:
             if next_site == at:
@@ -3959,12 +4436,27 @@ def take_q(at, other, kind):
             next_site = w_comp[next_site]
     q = w_q[other]
     was_empty = not q
+    if not was_empty:
+        q0 = q[0]
+        if w_ck[q0] != kind:
+            if w_plants[other] != CARROT:
+                if gu_est + 0.3 < w_gu[q0]:
+                    for wc in q:
+                        if w_ck[wc] != kind:
+                            w_ready[wc] = 99999
+                    q.insert(0, at)
+                    if w_plants[other] != kind:
+                        w_ready[other] = 0
+                    return True
+            if w_gu[q0] > gu_est + 0.0:
+                return False
     q.append(at)
-    if was_empty and w_plants[other] != CARROT:
-        if w_plants[other] != kind:
-            w_ready[other] = 0
-        else:
-            w_ready[other] = 99999
+    if was_empty:
+        if w_plants[other] != CARROT:
+            if w_plants[other] != kind:
+                w_ready[other] = 0
+            else:
+                w_ready[other] = 99999
     return True
 
 
@@ -3975,38 +4467,52 @@ def warmup(decode_goal):
     global w_soil
     global w_comp
     global w_ready
+    global w_gu
     q_list = []
     for _ in range(32):
         q_list.append([])
-    comp_kind = [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
-    growing_until = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-    plants = [GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS]
-    soil = [False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]
-    companion = [-3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3]
-    ready_at = [0, 0, 0, 0, 99999, 99999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99999, 0, 0, 0, 0, 0, 0, 0, 0, 99999, 0, 0]
+    comp_kind = list(INIT_NONE)
+    growing_until = list(INIT_ZERO)
+    plants = list(INIT_GRASS)
+    soil = list(INIT_FALSE)
+    companion = list(INIT_UNSET)
+    ready_at = list(INIT_READY)
     w_q = q_list
     w_ck = comp_kind
     w_plants = plants
     w_soil = soil
     w_comp = companion
     w_ready = ready_at
+    w_gu = growing_until
     cursor = 17
-    for step in START_APPROACH:
-        move(step)
     outer_live = 0
     outer_soil = 0
     outer_stopped = False
     finishing = False
     sowing_outer = True
     while True:
-        if outer_stopped and not finishing:
-            if not outer_live and not outer_soil:
-                finishing = True
-                for ci in CORE_LIST:
-                    update_tile_ready(ci, False, True)
+        if outer_stopped:
+            if not finishing:
+                if not outer_live:
+                    if not outer_soil:
+                        finishing = True
+                        for ci in CORE_LIST:
+                            update_tile_ready(ci, False, True)
         if finishing:
+            p0 = 0
+            best_p0_val = 999999
+            for p_idx in range(14):
+                ci_p = CORE_LIST[p_idx]
+                if plants[ci_p] == CARROT:
+                    pv = growing_until[ci_p]
+                else:
+                    pv = 0
+                if pv < best_p0_val:
+                    best_p0_val = pv
+                    p0 = p_idx
             ready_handoff = True
-            init_wish = [None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None]
+            init_cwish = list(INIT_NONE)
+            init_swish = list(INIT_SWISH)
             for ci in CORE_LIST:
                 if plants[ci] == CARROT:
                     sp = companion[ci]
@@ -4015,26 +4521,43 @@ def warmup(decode_goal):
                         if plants[sp] != ck:
                             ready_handoff = False
                             break
-                        if ORD_POS[sp] < ORD_POS[ci]:
-                            if init_wish[sp] and init_wish[sp] != ck:
-                                ready_handoff = False
+                        r_ci = (CORE_POS[ci] - p0) % 14
+                        cp_sp = CORE_POS[sp]
+                        if cp_sp >= 0:
+                            if (cp_sp - p0) % 14 < r_ci:
+                                if init_cwish[sp]:
+                                    if init_cwish[sp] != ck:
+                                        ready_handoff = False
+                                        break
+                                init_cwish[sp] = ck
+                        else:
+                            for sid, ed in SUPP_SLOTS_OF[sp]:
+                                if (ed - p0) % 14 < r_ci:
+                                    if init_swish[sid]:
+                                        if init_swish[sid] != ck:
+                                            ready_handoff = False
+                                            break
+                                    init_swish[sid] = ck
+                            if not ready_handoff:
                                 break
-                            init_wish[sp] = ck
             if ready_handoff:
-                for step in WARM_PATHS[cursor][17]:
+                for step in WARM_PATHS[cursor][CORE_LIST[p0]]:
                     move(step)
-                resume_sweep(plants, soil, init_wish)
+                resume_sweep(plants, soil, init_cwish, init_swish)
+                if p0 > 0:
+                    sweep_ramp_tail(p0)
                 return
         near = WARM_NEAR[cursor]
         chosen = -1
         while True:
             now = get_time()
-            if not outer_stopped and now >= 36:
-                outer_stopped = True
-                sowing_outer = False
-                for oi in OUTER_LIST:
-                    update_tile_ready(oi, False, False)
-                break
+            if not outer_stopped:
+                if now >= 36:
+                    outer_stopped = True
+                    sowing_outer = False
+                    for oi in OUTER_LIST:
+                        update_tile_ready(oi, False, False)
+                    break
             for at in near:
                 if ready_at[at] <= now:
                     chosen = at
@@ -4079,18 +4602,20 @@ def warmup(decode_goal):
                         else:
                             ready_at[waiting_c] = 99999
                     ready_at[at] = 99999
-                elif (WARM_CORE[at] and not finishing) or (not WARM_CORE[at] and sowing_outer):
+                elif (WARM_CORE[at] and not finishing) or (WARM_OUTER[at] and sowing_outer):
                     if WARM_CORE[at]:
                         w = get_water()
-                        if w < 0.90:
+                        if w < 0.9:
                             w = hydrate_ramp(w)
                             if w > 1.0:
                                 w = 1.0
                     else:
                         w = 0
                     plant(CARROT)
+                    dur = 5.7 / (1 + 4 * w)
+                    gu_est = get_time() + dur
                     sp2, k2 = decode_goal[get_companion()]
-                    while not take_q(at, sp2, k2):
+                    while not take_q(at, sp2, k2, gu_est):
                         harvest()
                         plant(CARROT)
                         sp2, k2 = decode_goal[get_companion()]
@@ -4099,25 +4624,30 @@ def warmup(decode_goal):
                     comp_kind[at] = k2
                     if not WARM_CORE[at]:
                         outer_live += 1
-                    gu = get_time() + 6.0 / (1 + 4 * w)
+                    gu = get_time() + dur
                     growing_until[at] = gu
-                    if sp2 < 0 or plants[sp2] == k2:
+                    if sp2 < 0:
+                        ready_at[at] = gu
+                    elif plants[sp2] == k2:
                         ready_at[at] = gu
                     else:
                         ready_at[at] = 99999
                 else:
-                    if not WARM_CORE[at] and soil[at]:
-                        till()
-                        soil[at] = False
-                        outer_soil -= 1
-                        plants[at] = GRASS
+                    if not WARM_CORE[at]:
+                        if soil[at]:
+                            till()
+                            soil[at] = False
+                            outer_soil -= 1
+                            plants[at] = GRASS
                     ready_at[at] = 99999
             else:
                 if WARM_CORE[at]:
                     w = get_water()
-                    if w < 0.90:
-                        hydrate_ramp(w)
-                gu = get_time() + 0.2
+                    if w < 0.9:
+                        w = hydrate_ramp(w)
+                        if w > 1.0:
+                            w = 1.0
+                gu = get_time() + 0.16
                 growing_until[at] = gu
                 ready_at[at] = gu
         elif q:
@@ -4150,7 +4680,7 @@ def warmup(decode_goal):
                 else:
                     ready_at[waiting_c] = 99999
             ready_at[at] = 99999
-        elif (WARM_CORE[at] and not finishing) or (not WARM_CORE[at] and sowing_outer):
+        elif (WARM_CORE[at] and not finishing) or (WARM_OUTER[at] and sowing_outer):
             if not soil[at]:
                 till()
                 soil[at] = True
@@ -4160,15 +4690,17 @@ def warmup(decode_goal):
                 harvest()
             if WARM_CORE[at]:
                 w = get_water()
-                if w < 0.90:
+                if w < 0.9:
                     w = hydrate_ramp(w)
                     if w > 1.0:
                         w = 1.0
             else:
                 w = 0
             plant(CARROT)
+            dur = 5.7 / (1 + 4 * w)
+            gu_est = get_time() + dur
             sp2, k2 = decode_goal[get_companion()]
-            while not take_q(at, sp2, k2):
+            while not take_q(at, sp2, k2, gu_est):
                 harvest()
                 plant(CARROT)
                 sp2, k2 = decode_goal[get_companion()]
@@ -4177,24 +4709,27 @@ def warmup(decode_goal):
             comp_kind[at] = k2
             if not WARM_CORE[at]:
                 outer_live += 1
-            gu = get_time() + 6.0 / (1 + 4 * w)
+            gu = get_time() + dur
             growing_until[at] = gu
-            if sp2 < 0 or plants[sp2] == k2:
+            if sp2 < 0:
+                ready_at[at] = gu
+            elif plants[sp2] == k2:
                 ready_at[at] = gu
             else:
                 ready_at[at] = 99999
         else:
-            if not WARM_CORE[at] and soil[at]:
-                if kind and kind != GRASS:
-                    harvest()
-                till()
-                soil[at] = False
-                outer_soil -= 1
-                plants[at] = GRASS
+            if not WARM_CORE[at]:
+                if soil[at]:
+                    if kind and kind != GRASS:
+                        harvest()
+                    till()
+                    soil[at] = False
+                    outer_soil -= 1
+                    plants[at] = GRASS
             ready_at[at] = 99999
 
 
-def resume_sweep(plants, soil, init_wish):
+def resume_sweep(plants, soil, init_cwish, init_swish):
     global entity_17
     global wish_17
     global growing_17
@@ -4207,32 +4742,14 @@ def resume_sweep(plants, soil, init_wish):
     global wish_10
     global growing_10
     global soil_10
-    global entity_26
-    global wish_26
-    global dirty_26
-    global entity_25
-    global wish_25
-    global dirty_25
     global entity_9
     global wish_9
     global growing_9
     global soil_9
-    global entity_8
-    global wish_8
-    global dirty_8
     global entity_31
     global wish_31
     global growing_31
     global soil_31
-    global entity_30
-    global wish_30
-    global dirty_30
-    global entity_14
-    global wish_14
-    global dirty_14
-    global entity_21
-    global wish_21
-    global dirty_21
     global entity_15
     global wish_15
     global growing_15
@@ -4245,12 +4762,6 @@ def resume_sweep(plants, soil, init_wish):
     global wish_22
     global growing_22
     global soil_22
-    global entity_6
-    global wish_6
-    global dirty_6
-    global entity_7
-    global wish_7
-    global dirty_7
     global entity_23
     global wish_23
     global growing_23
@@ -4259,29 +4770,14 @@ def resume_sweep(plants, soil, init_wish):
     global wish_1
     global growing_1
     global soil_1
-    global entity_24
-    global wish_24
-    global dirty_24
     global entity_2
     global wish_2
     global growing_2
     global soil_2
-    global entity_3
-    global wish_3
-    global dirty_3
-    global entity_19
-    global wish_19
-    global dirty_19
     global entity_18
     global wish_18
     global growing_18
     global soil_18
-    global entity_13
-    global wish_13
-    global dirty_13
-    global entity_28
-    global wish_28
-    global dirty_28
     global entity_12
     global wish_12
     global growing_12
@@ -4290,10 +4786,49 @@ def resume_sweep(plants, soil, init_wish):
     global wish_11
     global growing_11
     global soil_11
+    global entity_3
+    global entity_6
+    global entity_7
+    global entity_8
+    global entity_13
+    global entity_14
+    global entity_19
+    global entity_21
+    global entity_24
+    global entity_25
+    global entity_26
     global entity_27
-    global wish_27
-    global dirty_27
-    wish_17 = init_wish[17]
+    global entity_28
+    global entity_30
+    global swish_0
+    global sdir_0
+    global swish_1
+    global sdir_1
+    global swish_2
+    global sdir_2
+    global swish_3
+    global sdir_3
+    global swish_4
+    global sdir_4
+    global swish_5
+    global sdir_5
+    global swish_6
+    global sdir_6
+    global swish_7
+    global sdir_7
+    global swish_8
+    global sdir_8
+    global swish_9
+    global sdir_9
+    global swish_10
+    global sdir_10
+    global swish_11
+    global sdir_11
+    global swish_12
+    global sdir_12
+    global swish_13
+    global sdir_13
+    wish_17 = init_cwish[17]
     soil_17 = soil[17]
     if plants[17] == CARROT:
         growing_17 = 1
@@ -4301,7 +4836,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_17 = 0
         entity_17 = plants[17]
-    wish_16 = init_wish[16]
+    wish_16 = init_cwish[16]
     soil_16 = soil[16]
     if plants[16] == CARROT:
         growing_16 = 1
@@ -4309,7 +4844,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_16 = 0
         entity_16 = plants[16]
-    wish_10 = init_wish[10]
+    wish_10 = init_cwish[10]
     soil_10 = soil[10]
     if plants[10] == CARROT:
         growing_10 = 1
@@ -4317,13 +4852,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_10 = 0
         entity_10 = plants[10]
-    wish_26 = init_wish[26]
-    entity_26 = plants[26]
-    dirty_26 = False
-    wish_25 = init_wish[25]
-    entity_25 = plants[25]
-    dirty_25 = False
-    wish_9 = init_wish[9]
+    wish_9 = init_cwish[9]
     soil_9 = soil[9]
     if plants[9] == CARROT:
         growing_9 = 1
@@ -4331,10 +4860,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_9 = 0
         entity_9 = plants[9]
-    wish_8 = init_wish[8]
-    entity_8 = plants[8]
-    dirty_8 = False
-    wish_31 = init_wish[31]
+    wish_31 = init_cwish[31]
     soil_31 = soil[31]
     if plants[31] == CARROT:
         growing_31 = 1
@@ -4342,16 +4868,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_31 = 0
         entity_31 = plants[31]
-    wish_30 = init_wish[30]
-    entity_30 = plants[30]
-    dirty_30 = False
-    wish_14 = init_wish[14]
-    entity_14 = plants[14]
-    dirty_14 = False
-    wish_21 = init_wish[21]
-    entity_21 = plants[21]
-    dirty_21 = False
-    wish_15 = init_wish[15]
+    wish_15 = init_cwish[15]
     soil_15 = soil[15]
     if plants[15] == CARROT:
         growing_15 = 1
@@ -4359,7 +4876,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_15 = 0
         entity_15 = plants[15]
-    wish_0 = init_wish[0]
+    wish_0 = init_cwish[0]
     soil_0 = soil[0]
     if plants[0] == CARROT:
         growing_0 = 1
@@ -4367,7 +4884,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_0 = 0
         entity_0 = plants[0]
-    wish_22 = init_wish[22]
+    wish_22 = init_cwish[22]
     soil_22 = soil[22]
     if plants[22] == CARROT:
         growing_22 = 1
@@ -4375,13 +4892,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_22 = 0
         entity_22 = plants[22]
-    wish_6 = init_wish[6]
-    entity_6 = plants[6]
-    dirty_6 = False
-    wish_7 = init_wish[7]
-    entity_7 = plants[7]
-    dirty_7 = False
-    wish_23 = init_wish[23]
+    wish_23 = init_cwish[23]
     soil_23 = soil[23]
     if plants[23] == CARROT:
         growing_23 = 1
@@ -4389,7 +4900,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_23 = 0
         entity_23 = plants[23]
-    wish_1 = init_wish[1]
+    wish_1 = init_cwish[1]
     soil_1 = soil[1]
     if plants[1] == CARROT:
         growing_1 = 1
@@ -4397,10 +4908,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_1 = 0
         entity_1 = plants[1]
-    wish_24 = init_wish[24]
-    entity_24 = plants[24]
-    dirty_24 = False
-    wish_2 = init_wish[2]
+    wish_2 = init_cwish[2]
     soil_2 = soil[2]
     if plants[2] == CARROT:
         growing_2 = 1
@@ -4408,13 +4916,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_2 = 0
         entity_2 = plants[2]
-    wish_3 = init_wish[3]
-    entity_3 = plants[3]
-    dirty_3 = False
-    wish_19 = init_wish[19]
-    entity_19 = plants[19]
-    dirty_19 = False
-    wish_18 = init_wish[18]
+    wish_18 = init_cwish[18]
     soil_18 = soil[18]
     if plants[18] == CARROT:
         growing_18 = 1
@@ -4422,13 +4924,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_18 = 0
         entity_18 = plants[18]
-    wish_13 = init_wish[13]
-    entity_13 = plants[13]
-    dirty_13 = False
-    wish_28 = init_wish[28]
-    entity_28 = plants[28]
-    dirty_28 = False
-    wish_12 = init_wish[12]
+    wish_12 = init_cwish[12]
     soil_12 = soil[12]
     if plants[12] == CARROT:
         growing_12 = 1
@@ -4436,7 +4932,7 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_12 = 0
         entity_12 = plants[12]
-    wish_11 = init_wish[11]
+    wish_11 = init_cwish[11]
     soil_11 = soil[11]
     if plants[11] == CARROT:
         growing_11 = 1
@@ -4444,9 +4940,48 @@ def resume_sweep(plants, soil, init_wish):
     else:
         growing_11 = 0
         entity_11 = plants[11]
-    wish_27 = init_wish[27]
+    entity_3 = plants[3]
+    entity_6 = plants[6]
+    entity_7 = plants[7]
+    entity_8 = plants[8]
+    entity_13 = plants[13]
+    entity_14 = plants[14]
+    entity_19 = plants[19]
+    entity_21 = plants[21]
+    entity_24 = plants[24]
+    entity_25 = plants[25]
+    entity_26 = plants[26]
     entity_27 = plants[27]
-    dirty_27 = False
+    entity_28 = plants[28]
+    entity_30 = plants[30]
+    swish_0 = init_swish[0]
+    sdir_0 = False
+    swish_1 = init_swish[1]
+    sdir_1 = False
+    swish_2 = init_swish[2]
+    sdir_2 = False
+    swish_3 = init_swish[3]
+    sdir_3 = False
+    swish_4 = init_swish[4]
+    sdir_4 = False
+    swish_5 = init_swish[5]
+    sdir_5 = False
+    swish_6 = init_swish[6]
+    sdir_6 = False
+    swish_7 = init_swish[7]
+    sdir_7 = False
+    swish_8 = init_swish[8]
+    sdir_8 = False
+    swish_9 = init_swish[9]
+    sdir_9 = False
+    swish_10 = init_swish[10]
+    sdir_10 = False
+    swish_11 = init_swish[11]
+    sdir_11 = False
+    swish_12 = init_swish[12]
+    sdir_12 = False
+    swish_13 = init_swish[13]
+    sdir_13 = False
 
 
 def build_warm_decode(x, y):
@@ -4854,6 +5389,13 @@ def build_warm_decode(x, y):
     }
 
 
+INIT_NONE = (None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None, None)
+INIT_ZERO = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+INIT_GRASS = (GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS, GRASS)
+INIT_FALSE = (False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False)
+INIT_UNSET = (-3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3, -3)
+INIT_READY = (0, 0, 0, 0, 99999, 99999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 99999, 0, 0, 0, 0, 0, 0, 0, 0, 99999, 0, 0)
+INIT_SWISH = (None, None, None, None, None, None, None, None, None, None, None, None, None, None)
 path_0 = ()
 path_1 = (East, )
 path_2 = (East, East, )
@@ -5004,84 +5546,86 @@ WARM_PATHS = (
     (path_46, path_35, path_26, path_18, path_42, path_60, path_48, path_37, path_65, path_52, path_40, path_30, path_21, path_14, path_71, path_58, path_1, path_2, path_3, path_4, path_72, path_59, path_47, path_36, path_27, path_53, path_41, path_31, path_22, path_77, path_64, path_0),
 )
 WARM_NEAR = (
-    (0, 1, 15, 16, 22, 2, 6, 10, 14, 17, 21, 23, 31, 3, 7, 9, 11, 18, 24, 26, 30, 8, 12, 19, 25, 27, 13, 28),
-    (1, 0, 2, 17, 23, 3, 7, 11, 15, 16, 18, 22, 24, 6, 10, 12, 14, 19, 21, 27, 31, 9, 13, 26, 28, 30, 8, 25),
-    (2, 1, 3, 18, 24, 0, 12, 17, 19, 23, 7, 11, 13, 15, 16, 22, 28, 6, 10, 14, 21, 27, 31, 9, 26, 30, 8, 25),
-    (3, 2, 19, 1, 13, 18, 24, 0, 12, 17, 23, 7, 11, 15, 16, 22, 28, 6, 10, 14, 21, 27, 31, 9, 26, 30, 8, 25),
-    (26, 10, 25, 27, 9, 11, 16, 28, 0, 8, 12, 17, 31, 1, 13, 15, 18, 22, 30, 2, 6, 14, 19, 21, 23, 3, 7, 24),
-    (6, 21, 7, 15, 22, 0, 14, 23, 31, 1, 9, 16, 24, 30, 2, 8, 10, 17, 25, 3, 11, 18, 26, 12, 19, 27, 13, 28),
-    (6, 7, 22, 0, 21, 23, 1, 15, 16, 24, 2, 10, 14, 17, 31, 3, 9, 11, 18, 26, 30, 8, 12, 19, 25, 27, 13, 28),
-    (7, 6, 23, 1, 22, 24, 0, 2, 17, 21, 3, 11, 15, 16, 18, 10, 12, 14, 19, 27, 31, 9, 13, 26, 28, 30, 8, 25),
-    (8, 9, 30, 10, 14, 25, 31, 11, 15, 16, 26, 0, 12, 17, 21, 27, 1, 13, 18, 22, 28, 2, 6, 19, 23, 3, 7, 24),
-    (9, 8, 10, 25, 31, 11, 15, 16, 26, 30, 0, 12, 14, 17, 21, 27, 1, 13, 18, 22, 28, 2, 6, 19, 23, 3, 7, 24),
-    (10, 9, 11, 16, 26, 0, 8, 12, 17, 25, 27, 31, 1, 13, 15, 18, 22, 28, 30, 2, 6, 14, 19, 21, 23, 3, 7, 24),
-    (11, 10, 12, 17, 27, 1, 9, 13, 16, 18, 26, 28, 0, 2, 8, 19, 23, 25, 31, 3, 7, 15, 22, 24, 30, 6, 14, 21),
-    (12, 11, 13, 18, 28, 2, 10, 17, 19, 27, 1, 3, 9, 16, 24, 26, 0, 8, 23, 25, 31, 7, 15, 22, 30, 6, 14, 21),
-    (13, 12, 19, 3, 11, 18, 28, 2, 10, 17, 27, 1, 9, 16, 24, 26, 0, 8, 23, 25, 31, 7, 15, 22, 30, 6, 14, 21),
-    (14, 15, 30, 0, 8, 21, 31, 1, 9, 16, 22, 2, 6, 10, 17, 23, 25, 3, 7, 11, 18, 24, 26, 12, 19, 27, 13, 28),
-    (15, 0, 14, 21, 31, 1, 9, 16, 22, 30, 2, 6, 8, 10, 17, 23, 25, 3, 7, 11, 18, 24, 26, 12, 19, 27, 13, 28),
-    (16, 0, 10, 17, 31, 1, 9, 11, 15, 18, 22, 26, 30, 2, 6, 8, 12, 14, 19, 21, 23, 25, 27, 3, 7, 13, 24, 28),
-    (17, 1, 11, 16, 18, 0, 2, 10, 12, 19, 23, 27, 31, 3, 7, 9, 13, 15, 22, 24, 26, 28, 30, 6, 8, 14, 21, 25),
-    (18, 2, 12, 17, 19, 1, 3, 11, 13, 16, 24, 28, 0, 10, 23, 27, 31, 7, 9, 15, 22, 26, 30, 6, 8, 14, 21, 25),
-    (19, 3, 13, 18, 2, 12, 17, 1, 11, 16, 24, 28, 0, 10, 23, 27, 31, 7, 9, 15, 22, 26, 30, 6, 8, 14, 21, 25),
-    (14, 21, 15, 22, 30, 0, 6, 8, 23, 31, 1, 7, 9, 16, 24, 2, 10, 17, 25, 3, 11, 18, 26, 12, 19, 27, 13, 28),
-    (21, 15, 22, 0, 6, 14, 23, 31, 1, 7, 9, 16, 24, 30, 2, 8, 10, 17, 25, 3, 11, 18, 26, 12, 19, 27, 13, 28),
-    (22, 0, 6, 21, 23, 1, 7, 15, 16, 24, 2, 10, 14, 17, 31, 3, 9, 11, 18, 26, 30, 8, 12, 19, 25, 27, 13, 28),
-    (23, 1, 7, 22, 24, 0, 2, 6, 17, 21, 3, 11, 15, 16, 18, 10, 12, 14, 19, 27, 31, 9, 13, 26, 28, 30, 8, 25),
-    (24, 2, 23, 1, 3, 7, 18, 22, 0, 6, 12, 17, 19, 21, 11, 13, 15, 16, 28, 10, 14, 27, 31, 9, 26, 30, 8, 25),
-    (25, 9, 26, 8, 10, 27, 31, 11, 15, 16, 28, 30, 0, 12, 14, 17, 21, 1, 13, 18, 22, 2, 6, 19, 23, 3, 7, 24),
-    (26, 10, 25, 27, 9, 11, 16, 28, 0, 8, 12, 17, 31, 1, 13, 15, 18, 22, 30, 2, 6, 14, 19, 21, 23, 3, 7, 24),
-    (27, 11, 26, 28, 10, 12, 17, 25, 1, 9, 13, 16, 18, 0, 2, 8, 19, 23, 31, 3, 7, 15, 22, 24, 30, 6, 14, 21),
-    (28, 12, 27, 11, 13, 18, 26, 2, 10, 17, 19, 25, 1, 3, 9, 16, 24, 0, 8, 23, 31, 7, 15, 22, 30, 6, 14, 21),
-    (30, 8, 14, 31, 9, 15, 16, 0, 10, 17, 21, 25, 1, 11, 18, 22, 26, 2, 6, 12, 19, 23, 27, 3, 7, 13, 24, 28),
-    (30, 8, 14, 31, 9, 15, 16, 0, 10, 17, 21, 25, 1, 11, 18, 22, 26, 2, 6, 12, 19, 23, 27, 3, 7, 13, 24, 28),
-    (31, 9, 15, 16, 30, 0, 8, 10, 14, 17, 21, 25, 1, 11, 18, 22, 26, 2, 6, 12, 19, 23, 27, 3, 7, 13, 24, 28),
+    (0, 22, 1, 16, 15, 6, 23, 2, 17, 10, 31, 14, 21, 7, 24, 3, 18, 11, 26, 9, 30, 19, 12, 27, 25, 8, 13, 28),
+    (1, 2, 17, 0, 23, 24, 3, 18, 11, 16, 15, 22, 7, 19, 12, 27, 10, 31, 14, 21, 6, 13, 28, 26, 9, 30, 25, 8),
+    (2, 3, 18, 1, 24, 19, 12, 17, 0, 23, 13, 28, 11, 16, 15, 22, 7, 27, 10, 31, 14, 21, 6, 26, 9, 30, 25, 8),
+    (3, 19, 2, 18, 13, 1, 24, 12, 17, 0, 23, 28, 11, 16, 15, 22, 7, 27, 10, 31, 14, 21, 6, 26, 9, 30, 25, 8),
+    (26, 10, 25, 27, 16, 9, 28, 11, 17, 8, 31, 0, 12, 30, 15, 22, 1, 18, 13, 14, 21, 6, 23, 2, 19, 7, 24, 3),
+    (21, 6, 15, 22, 7, 31, 14, 0, 23, 16, 9, 30, 1, 24, 17, 10, 25, 8, 2, 26, 3, 18, 11, 19, 12, 27, 13, 28),
+    (6, 7, 22, 23, 21, 0, 1, 24, 16, 15, 2, 17, 10, 31, 14, 3, 18, 11, 26, 9, 30, 19, 12, 27, 25, 8, 13, 28),
+    (7, 23, 6, 1, 24, 22, 2, 17, 21, 0, 3, 18, 11, 16, 15, 19, 12, 27, 10, 31, 14, 13, 28, 26, 9, 30, 25, 8),
+    (8, 30, 9, 31, 14, 10, 25, 15, 11, 16, 26, 21, 0, 12, 27, 17, 22, 1, 18, 13, 28, 6, 23, 2, 19, 7, 24, 3),
+    (9, 8, 31, 10, 25, 30, 15, 11, 16, 26, 14, 21, 0, 12, 27, 17, 22, 1, 18, 13, 28, 6, 23, 2, 19, 7, 24, 3),
+    (10, 26, 9, 11, 16, 25, 8, 31, 0, 12, 27, 17, 30, 15, 22, 1, 18, 13, 28, 14, 21, 6, 23, 2, 19, 7, 24, 3),
+    (11, 17, 10, 12, 27, 16, 26, 9, 1, 18, 13, 28, 25, 8, 31, 0, 23, 2, 19, 30, 15, 22, 7, 24, 3, 14, 21, 6),
+    (12, 28, 11, 18, 13, 27, 17, 10, 2, 19, 16, 26, 9, 1, 24, 3, 25, 8, 31, 0, 23, 30, 15, 22, 7, 14, 21, 6),
+    (13, 12, 19, 28, 11, 3, 18, 27, 17, 10, 2, 16, 26, 9, 1, 24, 25, 8, 31, 0, 23, 30, 15, 22, 7, 14, 21, 6),
+    (14, 15, 30, 21, 0, 8, 31, 22, 1, 16, 9, 6, 23, 2, 17, 10, 25, 7, 24, 3, 18, 11, 26, 19, 12, 27, 13, 28),
+    (15, 0, 31, 14, 21, 22, 1, 16, 9, 30, 6, 23, 2, 17, 10, 25, 8, 7, 24, 3, 18, 11, 26, 19, 12, 27, 13, 28),
+    (16, 10, 31, 0, 17, 26, 9, 30, 15, 22, 1, 18, 11, 25, 8, 14, 21, 6, 23, 2, 19, 12, 27, 7, 24, 3, 13, 28),
+    (17, 16, 1, 18, 11, 10, 31, 0, 23, 2, 19, 12, 27, 26, 9, 30, 15, 22, 7, 24, 3, 13, 28, 25, 8, 14, 21, 6),
+    (18, 12, 17, 2, 19, 13, 28, 11, 16, 1, 24, 3, 27, 10, 31, 0, 23, 26, 9, 30, 15, 22, 7, 25, 8, 14, 21, 6),
+    (19, 18, 13, 3, 12, 17, 2, 28, 11, 16, 1, 24, 27, 10, 31, 0, 23, 26, 9, 30, 15, 22, 7, 25, 8, 14, 21, 6),
+    (14, 21, 30, 15, 22, 8, 31, 0, 6, 23, 16, 9, 7, 1, 24, 17, 10, 25, 2, 26, 3, 18, 11, 19, 12, 27, 13, 28),
+    (21, 15, 22, 0, 6, 23, 31, 14, 7, 1, 24, 16, 9, 30, 2, 17, 10, 25, 8, 3, 18, 11, 26, 19, 12, 27, 13, 28),
+    (22, 6, 23, 21, 0, 7, 1, 24, 16, 15, 2, 17, 10, 31, 14, 3, 18, 11, 26, 9, 30, 19, 12, 27, 25, 8, 13, 28),
+    (23, 1, 24, 22, 7, 2, 17, 21, 0, 6, 3, 18, 11, 16, 15, 19, 12, 27, 10, 31, 14, 13, 28, 26, 9, 30, 25, 8),
+    (24, 2, 23, 3, 18, 22, 7, 1, 19, 12, 17, 21, 0, 6, 13, 28, 11, 16, 15, 27, 10, 31, 14, 26, 9, 30, 25, 8),
+    (25, 9, 26, 8, 31, 27, 10, 30, 15, 28, 11, 16, 14, 21, 0, 12, 17, 22, 1, 18, 13, 6, 23, 2, 19, 7, 24, 3),
+    (26, 25, 27, 10, 9, 28, 11, 16, 8, 31, 0, 12, 17, 30, 15, 22, 1, 18, 13, 14, 21, 6, 23, 2, 19, 7, 24, 3),
+    (27, 11, 26, 28, 17, 10, 25, 12, 16, 9, 1, 18, 13, 8, 31, 0, 23, 2, 19, 30, 15, 22, 7, 24, 3, 14, 21, 6),
+    (28, 27, 12, 11, 26, 18, 13, 17, 10, 25, 2, 19, 16, 9, 1, 24, 3, 8, 31, 0, 23, 30, 15, 22, 7, 14, 21, 6),
+    (30, 8, 31, 14, 16, 9, 15, 17, 10, 25, 21, 0, 26, 22, 1, 18, 11, 6, 23, 2, 19, 12, 27, 7, 24, 3, 13, 28),
+    (30, 14, 8, 31, 15, 16, 9, 21, 0, 17, 10, 25, 22, 1, 18, 11, 26, 6, 23, 2, 19, 12, 27, 7, 24, 3, 13, 28),
+    (31, 30, 15, 16, 9, 14, 21, 0, 17, 10, 25, 8, 22, 1, 18, 11, 26, 6, 23, 2, 19, 12, 27, 7, 24, 3, 13, 28),
 )
 WARM_CORE = (True, True, True, False, False, False, False, False, False, True, True, True, True, False, False, True, True, True, True, False, False, False, True, True, False, False, False, False, False, False, False, True)
+WARM_OUTER = (False, False, False, True, False, False, True, True, True, False, False, False, False, True, True, False, False, False, False, True, False, True, False, False, True, True, True, True, True, False, True, False)
 CORE_LIST = (17, 16, 10, 9, 31, 15, 0, 22, 23, 1, 2, 18, 12, 11)
-OUTER_LIST = (26, 25, 8, 30, 14, 21, 6, 7, 24, 3, 19, 13, 28, 27)
-ORD_POS = (12, 17, 19, 20, 99, 99, 14, 15, 6, 5, 2, 26, 25, 23, 9, 11, 1, 0, 22, 21, 99, 10, 13, 16, 18, 4, 3, 27, 24, 99, 8, 7)
+OUTER_LIST = (3, 6, 7, 8, 13, 14, 19, 21, 24, 25, 26, 27, 28, 30)
+CORE_POS = (6, 9, 10, -1, -1, -1, -1, -1, -1, 3, 2, 13, 12, -1, -1, 5, 1, 0, 11, -1, -1, -1, 7, 8, -1, -1, -1, -1, -1, -1, -1, 4)
+SUPP_SLOTS_OF = ((), (), (), ((0, 10),), (), (), ((1, 7),), ((2, 7),), ((3, 3),), (), (), (), (), ((4, 11),), ((5, 4),), (), (), (), (), ((6, 10),), (), ((7, 4),), (), (), ((8, 9),), ((9, 2),), ((10, 2),), ((11, 12),), ((12, 12),), (), ((13, 4),), ())
 START_APPROACH = (East, North, )
 
 
 ORIGINS = ((0, 0), (2, 6), (4, 28), (6, 2), (26, 30), (28, 4), (30, 26), (2, 22), (10, 30), (22, 2), (30, 10), (0, 16), (4, 12), (8, 8), (8, 24), (12, 4), (16, 0), (20, 28), (24, 8), (24, 24), (28, 20), (6, 18), (14, 26), (18, 6), (26, 14), (10, 14), (12, 20), (14, 10), (18, 22), (20, 12), (22, 18), (16, 16))
-CHILDREN = ((1, 2), (3, 5), (6, 7), (8, 13), (17,), (4, 9), (19, 20), (11, 14), (15, 16), (18, 23), (), (10, 21), (), (12, 25), (22, 26), (27,), (), (), (29,), (28, 30), (24,), (), (), (), (), (), (), (), (31,), (), (), ())
 APPROACH = (
-    (),
-    (East, East, North, North, North, North, North, North, ),
-    (East, East, East, East, South, South, South, South, ),
-    (East, East, East, East, South, South, South, South, ),
-    (West, West, South, South, South, South, South, South, ),
-    (West, West, West, West, West, West, South, South, ),
-    (West, West, West, West, West, West, South, South, ),
-    (West, West, South, South, South, South, South, South, ),
-    (East, East, East, East, South, South, South, South, ),
-    (West, West, West, West, West, West, South, South, ),
-    (West, West, South, South, South, South, South, South, ),
-    (West, West, South, South, South, South, South, South, ),
-    (West, West, West, West, North, North, North, North, ),
-    (East, East, North, North, North, North, North, North, ),
-    (East, East, East, East, East, East, North, North, ),
-    (East, East, North, North, North, North, North, North, ),
-    (East, East, East, East, East, East, North, North, ),
-    (West, West, West, West, West, West, South, South, ),
-    (East, East, North, North, North, North, North, North, ),
-    (West, West, West, West, West, West, South, South, ),
-    (West, West, South, South, South, South, South, South, ),
-    (East, East, East, East, East, East, North, North, ),
-    (East, East, East, East, East, East, North, North, ),
-    (West, West, West, West, North, North, North, North, ),
-    (West, West, South, South, South, South, South, South, ),
-    (East, East, North, North, North, North, North, North, ),
-    (East, East, East, East, South, South, South, South, ),
-    (East, East, North, North, North, North, North, North, ),
-    (West, West, West, West, West, West, South, South, ),
-    (West, West, West, West, North, North, North, North, ),
-    (West, West, South, South, South, South, South, South, ),
-    (West, West, South, South, South, South, South, South, ),
+    (East, North, ),
+    (East, East, East, North, North, North, North, North, North, North, ),
+    (East, East, East, East, East, South, South, South, ),
+    (East, East, East, East, East, East, East, North, North, North, ),
+    (West, West, West, West, West, South, ),
+    (West, West, West, North, North, North, North, North, ),
+    (West, South, South, South, South, South, ),
+    (East, East, East, South, South, South, South, South, South, South, South, South, ),
+    (East, East, East, East, East, East, East, East, East, East, East, South, ),
+    (West, West, West, West, West, West, West, West, West, North, North, North, ),
+    (West, North, North, North, North, North, North, North, North, North, North, North, ),
+    (East, South, South, South, South, South, South, South, South, South, South, South, South, South, South, South, ),
+    (East, East, East, East, East, North, North, North, North, North, North, North, North, North, North, North, North, North, ),
+    (East, East, East, East, East, East, East, East, East, North, North, North, North, North, North, North, North, North, ),
+    (East, East, East, East, East, East, East, East, East, South, South, South, South, South, South, South, ),
+    (East, East, East, East, East, East, East, East, East, East, East, East, East, North, North, North, North, North, ),
+    (West, West, West, West, West, West, West, West, West, West, West, West, West, West, West, North, ),
+    (West, West, West, West, West, West, West, West, West, West, West, South, South, South, ),
+    (West, West, West, West, West, West, West, North, North, North, North, North, North, North, North, North, ),
+    (West, West, West, West, West, West, West, South, South, South, South, South, South, South, ),
+    (West, West, West, South, South, South, South, South, South, South, South, South, South, South, ),
+    (East, East, East, East, East, East, East, South, South, South, South, South, South, South, South, South, South, South, South, South, ),
+    (East, East, East, East, East, East, East, East, East, East, East, East, East, East, East, South, South, South, South, South, ),
+    (West, West, West, West, West, West, West, West, West, West, West, West, West, North, North, North, North, North, North, North, ),
+    (West, West, West, West, West, North, North, North, North, North, North, North, North, North, North, North, North, North, North, North, ),
+    (East, East, East, East, East, East, East, East, East, East, East, North, North, North, North, North, North, North, North, North, North, North, North, North, North, North, ),
+    (East, East, East, East, East, East, East, East, East, East, East, East, East, South, South, South, South, South, South, South, South, South, South, South, ),
+    (East, East, East, East, East, East, East, East, East, East, East, East, East, East, East, North, North, North, North, North, North, North, North, North, North, North, ),
+    (West, West, West, West, West, West, West, West, West, West, West, West, West, South, South, South, South, South, South, South, South, South, ),
+    (West, West, West, West, West, West, West, West, West, West, West, North, North, North, North, North, North, North, North, North, North, North, North, North, ),
+    (West, West, West, West, West, West, West, West, West, South, South, South, South, South, South, South, South, South, South, South, South, South, ),
+    (West, West, West, West, West, West, West, West, West, West, West, West, West, West, West, South, South, South, South, South, South, South, South, South, South, South, South, South, South, South, ),
 )
 
 
+decode_0 = None
 wish_17 = None
 entity_17 = GRASS
 growing_17 = 0
@@ -5094,32 +5638,14 @@ wish_10 = None
 entity_10 = GRASS
 growing_10 = 0
 soil_10 = False
-wish_26 = None
-entity_26 = GRASS
-dirty_26 = False
-wish_25 = None
-entity_25 = GRASS
-dirty_25 = False
 wish_9 = None
 entity_9 = GRASS
 growing_9 = 0
 soil_9 = False
-wish_8 = None
-entity_8 = GRASS
-dirty_8 = False
 wish_31 = None
 entity_31 = GRASS
 growing_31 = 0
 soil_31 = False
-wish_30 = None
-entity_30 = GRASS
-dirty_30 = False
-wish_14 = None
-entity_14 = GRASS
-dirty_14 = False
-wish_21 = None
-entity_21 = GRASS
-dirty_21 = False
 wish_15 = None
 entity_15 = GRASS
 growing_15 = 0
@@ -5132,12 +5658,6 @@ wish_22 = None
 entity_22 = GRASS
 growing_22 = 0
 soil_22 = False
-wish_6 = None
-entity_6 = GRASS
-dirty_6 = False
-wish_7 = None
-entity_7 = GRASS
-dirty_7 = False
 wish_23 = None
 entity_23 = GRASS
 growing_23 = 0
@@ -5146,29 +5666,14 @@ wish_1 = None
 entity_1 = GRASS
 growing_1 = 0
 soil_1 = False
-wish_24 = None
-entity_24 = GRASS
-dirty_24 = False
 wish_2 = None
 entity_2 = GRASS
 growing_2 = 0
 soil_2 = False
-wish_3 = None
-entity_3 = GRASS
-dirty_3 = False
-wish_19 = None
-entity_19 = GRASS
-dirty_19 = False
 wish_18 = None
 entity_18 = GRASS
 growing_18 = 0
 soil_18 = False
-wish_13 = None
-entity_13 = GRASS
-dirty_13 = False
-wish_28 = None
-entity_28 = GRASS
-dirty_28 = False
 wish_12 = None
 entity_12 = GRASS
 growing_12 = 0
@@ -5177,9 +5682,48 @@ wish_11 = None
 entity_11 = GRASS
 growing_11 = 0
 soil_11 = False
-wish_27 = None
+entity_3 = GRASS
+entity_6 = GRASS
+entity_7 = GRASS
+entity_8 = GRASS
+entity_13 = GRASS
+entity_14 = GRASS
+entity_19 = GRASS
+entity_21 = GRASS
+entity_24 = GRASS
+entity_25 = GRASS
+entity_26 = GRASS
 entity_27 = GRASS
-dirty_27 = False
+entity_28 = GRASS
+entity_30 = GRASS
+swish_0 = None
+sdir_0 = False
+swish_1 = None
+sdir_1 = False
+swish_2 = None
+sdir_2 = False
+swish_3 = None
+sdir_3 = False
+swish_4 = None
+sdir_4 = False
+swish_5 = None
+sdir_5 = False
+swish_6 = None
+sdir_6 = False
+swish_7 = None
+sdir_7 = False
+swish_8 = None
+sdir_8 = False
+swish_9 = None
+sdir_9 = False
+swish_10 = None
+sdir_10 = False
+swish_11 = None
+sdir_11 = False
+swish_12 = None
+sdir_12 = False
+swish_13 = None
+sdir_13 = False
 
 
 if __name__ == "__main__":
