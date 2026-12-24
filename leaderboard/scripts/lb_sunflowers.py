@@ -1,9 +1,9 @@
 from __builtins__ import *
-# 完整轮时间：2:17.589（原版 C# 游戏随机，30 轮，SD 0.264s，16 种子配对 -1.744s 16/16 胜，2026-12-17）。
-# 1. Boot carry-over: record 4 boot plants' petals; in C0 retain still-present 7..13 plants (skip harvest+replant, inherit growth, run capacity checks); leftover 14/15 follow original path.
-# 2. C0 sow deadline trimmed 4.85s -> 4.60s; C4-C12 sow window trimmed -0.12s (3.45s -> 3.33s), keeping rd=0.54 / wc=2800.
-# 3. Safe cutoff abandon: pull invalid/late plant only when get_time() < harvest_start - need (harvest + rem tiles + move to first b15 target + VM margin); otherwise keep tracked in buckets (0 leaked plants).
-# 4. Micro-audit clean: 0 findings (not cycle / not n_pts / _ = None wait / bare boot harvest).
+# 完整轮时间：2:17.402（Rust 游戏随机 30/30 轮，vs v16 2:17.600 省 -0.199s；固定 seed 1..32 配对 29/32 胜 -0.276s；C# 2-seed 配对 -0.279s，0 警告，2026-12-25）。
+# 1. Post-plant 9-rank 2-endpoint DP (runs during existing wait window before harvest_start) chooses forward/reverse traversal per rank to minimize cross-rank travel and end-of-wave corner return.
+# 2. Wet-wave rank slot tightened safely under DP: C4-C12 rd 0.54s -> 0.53s (keeping dry C0-C3 at 0.54s); C0 extra trimmed 0.40s -> 0.20s.
+# 3. Early growth-borrowing cap raised 0.45s -> 1.20s (C0-C4 free growth slack) to reduce premature cutoff abandons at zero wave-clock cost.
+# 4. Inherits v16 boot carry-over, safe cutoff abandon (0 leaked plants), and race-free staggered fertilizer rescue.
 
 
 def lb_sunflowers():
@@ -68,10 +68,11 @@ def sunflower_worker(owner, began):
         if not cycle:
             sowing = 4.60
             growth = growth_tbl[0]
-            extra = 0.40
+            extra = 0.20
         else:
             if cycle >= 4 and cycle < 13:
                 sowing = 3.33
+                rd = 0.53
             else:
                 sowing = 3.45
             if cycle < 14:
@@ -112,8 +113,8 @@ def sunflower_worker(owner, began):
         borrow = growth - 0.40
         if borrow < 0.0:
             borrow = 0.0
-        elif borrow > 0.45:
-            borrow = 0.45
+        elif borrow > 1.20:
+            borrow = 1.20
         eff_cut_end = sow_end + borrow
 
         phases = [0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -235,6 +236,55 @@ def sunflower_worker(owner, began):
                             use_item(Items.Water, amt)
             cutoff += 0.078
 
+        dp_rev = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+        dp_p0 = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+        dp_p1 = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+        prev_e0 = current
+        prev_e1 = current
+        c0 = 0
+        c1 = 0
+        prev_r = -1
+        for rank in range(8, -1, -1):
+            pts = buckets[rank]
+            if pts:
+                s0 = pts[0]
+                s1 = pts[-1]
+                if prev_r < 0:
+                    c0 = d_mat[current][s0]
+                    c1 = d_mat[current][s1]
+                else:
+                    d00 = c0 + d_mat[prev_e0][s0]
+                    d10 = c1 + d_mat[prev_e1][s0]
+                    if d00 <= d10:
+                        nc0 = d00
+                        dp_p0[rank] = 0
+                    else:
+                        nc0 = d10
+                        dp_p0[rank] = 1
+                    d01 = c0 + d_mat[prev_e0][s1]
+                    d11 = c1 + d_mat[prev_e1][s1]
+                    if d01 <= d11:
+                        nc1 = d01
+                        dp_p1[rank] = 0
+                    else:
+                        nc1 = d11
+                        dp_p1[rank] = 1
+                    c0 = nc0
+                    c1 = nc1
+                prev_e0 = s1
+                prev_e1 = s0
+                prev_r = rank
+        if prev_r >= 0:
+            st = 0
+            if c1 + min(d_mat[prev_e1][0], d_mat[prev_e1][31]) < c0 + min(d_mat[prev_e0][0], d_mat[prev_e0][31]):
+                st = 1
+            for rank in range(0, 9):
+                if buckets[rank]:
+                    dp_rev[rank] = st
+                    if st:
+                        st = dp_p1[rank]
+                    else:
+                        st = dp_p0[rank]
         stage_end = harvest_start
         finish = cycle >= 10 and num_items(Items.Power) >= 91000
         fert_thr = (owner + cycle * 7) % 32
@@ -245,8 +295,7 @@ def sunflower_worker(owner, began):
             stage_end += duration
             positions = buckets[rank]
             if positions:
-                row_d = d_mat[current]
-                if row_d[positions[0]] > row_d[positions[-1]]:
+                if dp_rev[rank]:
                     positions = positions[::-1]
                 current = sunflower_local(positions[0], current)
                 sunflower_wait(stage_end - duration)
