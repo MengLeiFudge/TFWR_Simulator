@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：1:03.678（2026-12-23 v10 Rust 自适应随机 114 轮均值，95% CI [63.378, 63.977]s 低于 #1；待实机）。
+# 完整轮时间：1:02.451（2026-12-24 v11 Rust 自适应随机 116 轮均值，95% CI [62.200, 62.703]s 严格低于新 #1 62.798s；待实机）。
 
 
 def lb_ores():
@@ -61,12 +61,12 @@ def lb_ores():
             q_stop = cur_q + rem_q // 2
             t_clear = cycle_start + 9.2
             t_min_adapt = cycle_start + 7.5
-        elif cycle == 4 and rem_q >= 7050 and rem_q <= 7650:
-            t_clear = cycle_start + 11.2
-            t_min_adapt = cycle_start + 9.0
+        elif cycle == 4 and rem_q >= 6900 and rem_q <= 7700:
+            t_clear = cycle_start + 11.1
+            t_min_adapt = cycle_start + 8.9
         else:
-            t_clear = cycle_start + 10.7
-            t_min_adapt = cycle_start + 8.0
+            t_clear = cycle_start + 10.3
+            t_min_adapt = cycle_start + 7.8
         ok = ore_launch(0, workers, order, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_clear, t_min_adapt, 24, deadline, True)
         if not ok:
             quick_print("ores_failed", "cycle", cycle)
@@ -552,6 +552,8 @@ def ore_worker(wid, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_
 
 
 def ore_approach_target(tx, ty, tz, size, stop_goal, t_chk, t_min_adapt, min_active, gq, gi, gc, iq):
+    gd = Grounds.Dirt
+    ib = Items.Block
     cx = get_pos_x()
     cy = get_pos_y()
     dx_nw = abs(tx - cx)
@@ -607,20 +609,40 @@ def ore_approach_target(tx, ty, tz, size, stop_goal, t_chk, t_min_adapt, min_act
             ry -= 1
             z_next = get_pos_z(dy_d)
         z_here = get_pos_z()
-        if z_here > -32:
-            if z_here <= -20:
-                if z_next > -31:
-                    if z_next - z_here >= 2:
-                        gn = get_ground_type(d)
-                        if gn != gi:
-                            if gn != gq:
-                                if gn != gc:
-                                    if stop_goal:
-                                        if num_items(iq) >= stop_goal:
-                                            clear()
-                                            return 1
-                                    if not dig():
-                                        return 0
+        if z_here <= -32:
+            if z_next >= z_here + 3:
+                if z_next > tz - (rx + ry):
+                    gn = get_ground_type(d)
+                    if gn != gi:
+                        if gn != gq:
+                            if gn != gc:
+                                gh = get_ground_type()
+                                if gh != gq:
+                                    if gh != gi:
+                                        if gh != gc:
+                                            if num_items(ib) >= 1:
+                                                if stop_goal:
+                                                    if num_items(iq) >= stop_goal:
+                                                        clear()
+                                                        return 1
+                                                if place(gd):
+                                                    if get_pos_z() == z_here + 1:
+                                                        if get_ground_type() == gd:
+                                                            if not dig():
+                                                                return 0
+        elif z_here <= -20:
+            if z_next > -31:
+                if z_next - z_here >= 2:
+                    gn = get_ground_type(d)
+                    if gn != gi:
+                        if gn != gq:
+                            if gn != gc:
+                                if stop_goal:
+                                    if num_items(iq) >= stop_goal:
+                                        clear()
+                                        return 1
+                                if not dig():
+                                    return 0
         if not move(d):
             return 0
     if rx:
@@ -630,14 +652,89 @@ def ore_approach_target(tx, ty, tz, size, stop_goal, t_chk, t_min_adapt, min_act
     z_next = get_pos_z(d)
     z_here = get_pos_z()
     if z_here <= -32:
-        if z_here >= tz and ((z_next <= -32 and z_next - z_here >= 2) or (z_next > -32 and z_next - 3 * z_here >= 66)):
-            gn = get_ground_type(d)
-            if gn != gi and gn != gq and gn != gc:
-                if stop_goal and num_items(iq) >= stop_goal:
-                    clear()
-                    return 1
-                if not dig():
-                    return 0
+        gn = get_ground_type(d)
+        if gn != gi:
+            if gn != gq:
+                if gn != gc:
+                    if z_here < tz:
+                        gap = tz - z_here
+                        if gap <= 10:
+                            if z_next > tz:
+                                if z_next <= -32:
+                                    val = (z_next - tz) * 5
+                                else:
+                                    val = (-32 - tz) * 5 + (z_next + 32) * 2
+                                if val > gap + 1:
+                                    gh = get_ground_type()
+                                    if gh != gq:
+                                        if gh != gi:
+                                            if gh != gc:
+                                                if num_items(ib) >= gap:
+                                                    if stop_goal:
+                                                        if num_items(iq) >= stop_goal:
+                                                            clear()
+                                                            return 1
+                                                    zp_cur = z_here
+                                                    placed_ok = True
+                                                    for _ in range(gap):
+                                                        if not place(gd):
+                                                            placed_ok = False
+                                                            break
+                                                        zn_cur = get_pos_z()
+                                                        if zn_cur != zp_cur + 1:
+                                                            placed_ok = False
+                                                            break
+                                                        zp_cur = zn_cur
+                                                    if placed_ok:
+                                                        if get_pos_z() == tz:
+                                                            if get_ground_type() == gd:
+                                                                if not dig():
+                                                                    return 0
+                    elif z_here == -32:
+                        if z_next >= -30:
+                            gh = get_ground_type()
+                            hp = get_hardness()
+                            if hp >= 4:
+                                if z_next >= -29:
+                                    if gh != gq:
+                                        if gh != gi:
+                                            if gh != gc:
+                                                if num_items(ib) >= 1:
+                                                    if stop_goal:
+                                                        if num_items(iq) >= stop_goal:
+                                                            clear()
+                                                            return 1
+                                                    if place(gd):
+                                                        if get_pos_z() == -31:
+                                                            if get_ground_type() == gd:
+                                                                if not dig():
+                                                                    return 0
+                            else:
+                                if stop_goal:
+                                    if num_items(iq) >= stop_goal:
+                                        clear()
+                                        return 1
+                                if not dig():
+                                    return 0
+                    elif (z_next <= -32 and z_next - z_here >= 2) or (z_next > -32 and z_next - 3 * z_here >= 66):
+                        gh = get_ground_type()
+                        if z_next - z_here >= 3 and gh != gq and gh != gi and gh != gc and get_hardness() >= 9 and num_items(ib) >= 1:
+                            if stop_goal:
+                                if num_items(iq) >= stop_goal:
+                                    clear()
+                                    return 1
+                            if place(gd):
+                                if get_pos_z() == z_here + 1:
+                                    if get_ground_type() == gd:
+                                        if not dig():
+                                            return 0
+                        else:
+                            if stop_goal:
+                                if num_items(iq) >= stop_goal:
+                                    clear()
+                                    return 1
+                            if not dig():
+                                return 0
     elif z_here <= -20 and z_next > -31 and z_next - z_here >= 2:
         gn = get_ground_type(d)
         if gn != gi and gn != gq and gn != gc:
