@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：原版 C# 随机模拟 2:43.291（2026-12-22，60/60 轮，SD 11.185s；固定 48 种子配对均省 3.353s，38/48 更快）；Rust 随机模拟 2:43.171（60/60 轮，SD 9.705s；独立留出 60 种子配对均省 4.722s，52/60 更快）；本版尚无完整实机成绩。
+# 完整轮时间：Rust 固定 120 种子配对（s1..120）2:43.076（较上版 2:43.486 均省 0.4105s，95% t-CI [-0.6970, -0.1240]s，96/120 更快；独立留出 s31..60 -0.5210s、s61..120 -0.4340s）；Rust 随机模拟 2:42.442（30/30 轮）/ 2:43.528（60/60 轮，SD 9.993s）；原版 C# 2 种子复核均省 0.5731s（2/2 更快）；本版尚无完整实机成绩。
 
 def lb_bamboo_single():
     clear()
@@ -28,14 +28,8 @@ def lb_bamboo_single():
             if m == 5:
                 good[gid] = True
                 good_ids.append(gid)
-                if y:
+                if y >= 4:
                     use_item(Items.Water, 4)
-                else:
-                    w_avail = num_items(Items.Water) // 1
-                    if w_avail >= 4:
-                        use_item(Items.Water, 4)
-                    elif w_avail > 0:
-                        use_item(Items.Water, w_avail)
             if step < 7:
                 move(mv)
                 x += dx_s
@@ -611,7 +605,7 @@ def lb_bamboo_single():
     g_h12 = num_good * 18432
     g_h13 = num_good * 21632
     g_h14 = num_good * 25088
-    wstop_hi = goal - num_good * 40000
+    wstop_hi = goal - num_good * 50000
     wstop_lo = goal - num_good * 60000
     chk_thr = goal - num_good * 32000
 
