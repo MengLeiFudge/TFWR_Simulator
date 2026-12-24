@@ -1,4 +1,4 @@
-"""Generator for lb_pumpkins v15 (balanced 7x7 ribid + fwdC shortcut + 6x6 merge-only ribid + hybrid FIFO/NN finish).
+"""Generator for lb_pumpkins v16 (7x7/8x8 zero-return lane-switching Pass 2 + finish BOUND_DT zero-move retirement + free owner seam pre-positioning).
 
 Produces standalone vanilla-TFWR-Python scripts via leaderboard/research/generate.py
 and lb_pumpkins.codegen.json.
@@ -80,7 +80,7 @@ def rib_cycle(size):
 
 
 def rib_cycle_7(lane):
-    """Balanced 7x7 ribid half-cycles: 25 cells for owner (lane 0), 24 cells for aux (lane 1)."""
+    """Balanced 7x7 half-cycles: 25 cells for owner (lane 0), 24 cells for aux (lane 1)."""
     if lane == 0:
         return [
             (2, 6), (2, 5), (2, 4),
@@ -197,9 +197,55 @@ def build_uturn_table(points):
     return table
 
 
-def compile_routes(sizes, rib_sizes, rib6_merge):
+def build_lane_pair_table(points, paths):
+    """Build disjoint consecutive horizontal row-pairs (a, a+1) for zero-return lane-switching Pass 2."""
+    n = len(points)
+    pairs = []
+    used = set()
+    i = 0
+    while i + 1 < n:
+        ax, ay = points[i]
+        bx, by = points[i + 1]
+        if ay == by and abs(ax - bx) == 1 and i not in used and (i + 1) not in used:
+            pairs.append((i, i + 1))
+            used.add(i)
+            used.add(i + 1)
+            i += 2
+        else:
+            i += 1
+
+    pair_of = {}
+    for a, b in pairs:
+        pair_of[a] = (a, b)
+        pair_of[b] = (a, b)
+
+    table = [None] * n
+    for a, b in pairs:
+        nxt_raw = (b + 1) % n
+        nxt_pair = pair_of.get(nxt_raw)
+        for cur, other in ((a, b), (b, a)):
+            cx, cy = points[cur]
+            ox, oy = points[other]
+            dir_co = direction(ox - cx, oy - cy)
+
+            def best_move(src):
+                if nxt_pair is not None:
+                    best = min(nxt_pair, key=lambda t: len(paths[src][t]))
+                else:
+                    best = nxt_raw
+                p = paths[src][best]
+                dirs = [d for _, d in p]
+                assert 1 <= len(dirs) <= 2, f'path {points[src]}->{points[best]} len {len(dirs)}'
+                return best, dirs[0], (dirs[1] if len(dirs) == 2 else 'None')
+
+            ns, s1, s2 = best_move(cur)
+            no, o1, o2 = best_move(other)
+            table[cur] = (other, dir_co, ns, s1, s2, no, o1, o2, 1 if cur == a else 0)
+    return table, pair_of
+
+
+def compile_routes(sizes, lane_sizes, rib6_merge):
     shapes = [(size, lane, route_data(size, lane)) for size in sizes for lane in (0, 1)]
-    # Verify exact partition for each size
     for s_idx, size in enumerate(sizes):
         left = set(shapes[2 * s_idx][2])
         right = set(shapes[2 * s_idx + 1][2])
@@ -251,38 +297,18 @@ def compile_routes(sizes, rib_sizes, rib6_merge):
             rows.append(unpack(row))
         lines.append(f'H{i} = ' + unpack(rows))
 
-        is_rib = size in rib_sizes
+        is_lane = size in lane_sizes
         is_rib6_m = (size == 6 and rib6_merge)
-        if is_rib:
-            uturn = build_uturn_table(points)
-            need_bound = {idx for u in uturn if u is not None for idx in (u[0], u[1])}
+        if is_lane:
+            ptable, pair_of = build_lane_pair_table(points, paths)
+            need_bound = set(pair_of.keys())
             u_entries = []
-            for a, u in enumerate(uturn):
-                if u is None:
+            for entry in ptable:
+                if entry is None:
                     u_entries.append('None')
                 else:
-                    b, c, d, dir_ab, dir_ad, dir_dc, dir_cd = u
-                    if not is2:
-                        e = (d + 1) % n
-                        f = (d + 2) % n
-                        cx, cy = points[c]
-                        ex, ey = points[e]
-                        fx, fy = points[f]
-                        dx, dy = points[d]
-                        if (
-                            abs(cx - fx) + abs(cy - fy) == 1
-                            and abs(fx - ex) + abs(fy - ey) == 1
-                            and abs(dx - ex) + abs(dy - ey) == 1
-                        ):
-                            need_bound.add(e)
-                            dcf = direction(fx - cx, fy - cy)
-                            dfe = direction(ex - fx, ey - fy)
-                            def_ = direction(fx - ex, fy - ey)
-                            u_entries.append(
-                                f'({b}, {c}, {d}, {dir_ab}, {dir_ad}, {dir_dc}, {dir_cd}, {e}, {f}, {dcf}, {dfe}, {def_})'
-                            )
-                            continue
-                    u_entries.append(f'({b}, {c}, {d}, {dir_ab}, {dir_ad}, {dir_dc}, {dir_cd}, -1, -1, None, None, None)')
+                    other, dir_co, ns, s1, s2, no, o1, o2, is_first = entry
+                    u_entries.append(f'({other}, {dir_co}, {ns}, {s1}, {s2}, {no}, {o1}, {o2}, {is_first})')
             lines.append(f'U{i} = ' + unpack(u_entries))
         elif is_rib6_m:
             uturn = build_uturn_table(points)
@@ -305,14 +331,14 @@ def compile_routes(sizes, rib_sizes, rib6_merge):
 
         chunk = 8 if n in (24, 32) else (6 if n == 18 else 5)
         for j in range(n):
-            if is_rib:
+            if is_lane:
                 lines.append(f'def sow_{i}_{j}(bounds):')
             else:
                 lines.append(f'def sow_{i}_{j}():')
             current = j
             for _ in range(chunk):
                 a, b, nxt = steps[current]
-                if is_rib and current in need_bound:
+                if is_lane and current in need_bound:
                     lines.append(f'    bounds[{current}] = BOUND_DT[get_water() * {BOUND_BUCKETS}] + get_time()')
                 lines.extend(['    plant(PUMPKIN)', f'    move({a})'])
                 if b != 'None':
@@ -356,18 +382,6 @@ def dispatch(lo, hi):
     wait_for(child)
 
 
-def cross_help(other_rank, points, pos, size, look, back, dx):
-    x, y = points[pos]
-    x += dx
-    if x >= 0:
-        if x < size:
-            if other_rank[x + size * y] >= 0:
-                if get_entity_type(look) == DEAD:
-                    move(look)
-                    plant(PUMPKIN)
-                    move(back)
-
-
 def get_w():
     t = get_time()
     if t >= 68:
@@ -392,9 +406,20 @@ def work(job):
     while True:
         pos = half(own, pos, cold, w, s, child)
         if pos >= 0:
-            if s == 6:
-                if not has_finished(child):
-                    cross_help(aux[2], points, pos, s, East, West, 1)
+            if not has_finished(child):
+                cx, cy = points[pos]
+                entry = FIRST[own_id // 2][cy]
+                own_rank = own[2]
+                while cx + 1 < entry:
+                    if has_finished(child):
+                        break
+                    nx = cx + 1
+                    np = own_rank[nx + s * cy]
+                    if np < 0:
+                        break
+                    move(East)
+                    cx = nx
+                    pos = np
         right = wait_for(child)
         if pos < 0:
             return
@@ -419,8 +444,6 @@ def assist(distance, route, pos, cold, w, s, other_rank, wait_harv):
             continue
     pos = half(route, pos, cold, w, s, None)
     if pos >= 0:
-        if s == 6:
-            cross_help(other_rank, route[0], pos, s, West, East, -1)
         return True
     return False
 
@@ -466,8 +489,8 @@ def half(route, pos, cold, w, s, child):
     n = len(points)
     wave_t0 = get_time()
     pending = []
+    bounds = {}
     if s != 6:
-        bounds = {}
         if cold:
             for i in range(n):
                 till()
@@ -491,145 +514,122 @@ def half(route, pos, cold, w, s, child):
             for i in range(3):
                 pos = warm[pos](bounds)
         rem = n
+        last_single = -1
+        p0 = uturn[pos]
+        if p0 != None:
+            if not p0[8]:
+                if not can_harvest():
+                    if get_entity_type() == DEAD:
+                        plant(PUMPKIN)
+                        if get_water() < w:
+                            if num_items(Items.Water) >= WATER_RESERVE:
+                                use_item(Items.Water)
+                        bounds[pos] = BOUND_DT[get_water() * 64] + get_time()
+                    elif get_water() < w:
+                        if num_items(Items.Water) >= WATER_RESERVE:
+                            use_item(Items.Water)
+                    pending.append(pos)
+                last_single = p0[0]
+                if is2:
+                    step, extra, pos = steps[pos]
+                    move(step)
+                    if extra:
+                        move(extra)
+                else:
+                    step, pos = steps[pos]
+                    move(step)
+                rem -= 1
         while rem:
             a_ripe = can_harvest()
             if not a_ripe:
                 if get_entity_type() == DEAD:
                     plant(PUMPKIN)
-                if get_water() < w:
+                    if get_water() < w:
+                        if num_items(Items.Water) >= WATER_RESERVE:
+                            use_item(Items.Water)
+                    bounds[pos] = BOUND_DT[get_water() * 64] + get_time()
+                elif get_water() < w:
                     if num_items(Items.Water) >= WATER_RESERVE:
                         use_item(Items.Water)
                 pending.append(pos)
             u = uturn[pos]
             if u != None:
-                if rem >= 4:
-                    b, c, d, dir_ab, dir_ad, dir_dc, dir_cd, e_idx, f_idx, dir_cf, dir_fe, dir_ef = u
+                if rem >= 2:
+                    other, dir_co, ns, s1, s2, no, o1, o2, is_f = u
                     now = get_time()
-                    b_ok = False
-                    if now >= bounds[b]:
-                        if measure(dir_ab) != None:
-                            b_ok = True
-                    elif a_ripe:
-                        mb = measure(dir_ab)
-                        if mb != None:
-                            if mb == measure():
-                                b_ok = True
-                    if b_ok:
-                        move(dir_ad)
-                        pos = d
-                        d_ripe = can_harvest()
-                        if not d_ripe:
-                            if get_entity_type() == DEAD:
-                                plant(PUMPKIN)
+                    mo = measure(dir_co)
+                    other_ok = False
+                    if mo != None:
+                        if now >= bounds[other]:
+                            other_ok = True
+                        elif a_ripe:
+                            if mo == measure():
+                                other_ok = True
+                    if other_ok:
+                        if rem > 2:
+                            if rem == 3:
+                                if last_single >= 0:
+                                    app, near, lk = paths[pos][last_single]
+                                    if app:
+                                        JUMPS[app]()
+                                    if lk:
+                                        move(lk)
+                                    pos = last_single
+                                    rem -= 2
+                                    continue
+                            move(s1)
+                            if s2:
+                                move(s2)
+                            pos = ns
+                    else:
+                        move(dir_co)
+                        pos = other
+                        if mo == None:
+                            plant(PUMPKIN)
                             if get_water() < w:
                                 if num_items(Items.Water) >= WATER_RESERVE:
                                     use_item(Items.Water)
-                            pending.append(pos)
-                        now = get_time()
-                        c_ok = False
-                        c_dead = False
-                        if now >= bounds[c]:
-                            if measure(dir_dc) != None:
-                                c_ok = True
-                            else:
-                                c_dead = True
-                        elif d_ripe:
-                            mc = measure(dir_dc)
-                            if mc == None:
-                                c_dead = True
-                            elif mc == measure():
-                                c_ok = True
-                        if not c_ok:
-                            move(dir_dc)
-                            if c_dead:
+                            bounds[other] = BOUND_DT[get_water() * 64] + get_time()
+                            pending.append(other)
+                        elif not can_harvest():
+                            if get_entity_type() == DEAD:
                                 plant(PUMPKIN)
                                 if get_water() < w:
                                     if num_items(Items.Water) >= WATER_RESERVE:
                                         use_item(Items.Water)
-                                pending.append(c)
-                            elif not can_harvest():
-                                if get_entity_type() == DEAD:
-                                    plant(PUMPKIN)
-                                if get_water() < w:
-                                    if num_items(Items.Water) >= WATER_RESERVE:
-                                        use_item(Items.Water)
-                                pending.append(c)
-                            if rem >= 6:
-                                if e_idx >= 0:
-                                    move(dir_cf)
-                                    pos = f_idx
-                                    f_ripe = can_harvest()
-                                    if not f_ripe:
-                                        if get_entity_type() == DEAD:
-                                            plant(PUMPKIN)
-                                        if get_water() < w:
-                                            if num_items(Items.Water) >= WATER_RESERVE:
-                                                use_item(Items.Water)
-                                        pending.append(f_idx)
-                                    now = get_time()
-                                    e_ok = False
-                                    e_dead = False
-                                    if now >= bounds[e_idx]:
-                                        if measure(dir_fe) != None:
-                                            e_ok = True
-                                        else:
-                                            e_dead = True
-                                    elif f_ripe:
-                                        me = measure(dir_fe)
-                                        if me == None:
-                                            e_dead = True
-                                        elif me == measure():
-                                            e_ok = True
-                                    if not e_ok:
-                                        move(dir_fe)
-                                        if e_dead:
-                                            plant(PUMPKIN)
-                                            if get_water() < w:
-                                                if num_items(Items.Water) >= WATER_RESERVE:
-                                                    use_item(Items.Water)
-                                            pending.append(e_idx)
-                                        elif not can_harvest():
-                                            if get_entity_type() == DEAD:
-                                                plant(PUMPKIN)
-                                            if get_water() < w:
-                                                if num_items(Items.Water) >= WATER_RESERVE:
-                                                    use_item(Items.Water)
-                                            pending.append(e_idx)
-                                        if rem > 6:
-                                            move(dir_ef)
-                                            step, pos = steps[f_idx]
-                                            move(step)
-                                        else:
-                                            pos = e_idx
-                                    elif rem > 6:
-                                        step, pos = steps[f_idx]
-                                        move(step)
-                                    rem -= 6
+                                bounds[other] = BOUND_DT[get_water() * 64] + get_time()
+                            elif get_water() < w:
+                                if num_items(Items.Water) >= WATER_RESERVE:
+                                    use_item(Items.Water)
+                            pending.append(other)
+                        if rem > 2:
+                            if rem == 3:
+                                if last_single >= 0:
+                                    app, near, lk = paths[pos][last_single]
+                                    if app:
+                                        JUMPS[app]()
+                                    if lk:
+                                        move(lk)
+                                    pos = last_single
+                                    rem -= 2
                                     continue
-                            if rem > 4:
-                                move(dir_cd)
-                                if is2:
-                                    step, extra, pos = steps[d]
-                                    move(step)
-                                    if extra:
-                                        move(extra)
-                                else:
-                                    step, pos = steps[d]
-                                    move(step)
-                            else:
-                                pos = c
-                        elif rem > 4:
-                            if is2:
-                                step, extra, pos = steps[d]
-                                move(step)
-                                if extra:
-                                    move(extra)
-                            else:
-                                step, pos = steps[d]
-                                move(step)
-                        rem -= 4
-                        continue
+                            move(o1)
+                            if o2:
+                                move(o2)
+                            pos = no
+                    rem -= 2
+                    continue
             if rem > 1:
+                if rem == 2:
+                    if last_single >= 0:
+                        app, near, lk = paths[pos][last_single]
+                        if app:
+                            JUMPS[app]()
+                        if lk:
+                            move(lk)
+                        pos = last_single
+                        rem -= 1
+                        continue
                 if is2:
                     step, extra, pos = steps[pos]
                     move(step)
@@ -655,7 +655,9 @@ def half(route, pos, cold, w, s, child):
             if not a_ripe:
                 if get_entity_type() == DEAD:
                     plant(PUMPKIN)
-                if get_water() < w:
+                    wet(w)
+                    bounds[pos] = BOUND_DT[get_water() * 64] + get_time()
+                elif get_water() < w:
                     if num_items(Items.Water) >= WATER_RESERVE:
                         use_item(Items.Water)
                 pending.append(pos)
@@ -720,10 +722,10 @@ def half(route, pos, cold, w, s, child):
                 step, pos = steps[pos]
                 move(step)
             rem -= 1
-    return finish(pos, pending, paths, dist, w, s, child, wave_t0)
+    return finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0)
 
 
-def finish(pos, pending, paths, dist, w, s, child, wave_t0):
+def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
     active = len(pending)
     checks = 0
     while active:
@@ -741,8 +743,12 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                 JUMPS[approach]()
             pos = near
             if look:
+                now = get_time()
                 ml = measure(look)
                 if ml != None:
+                    if target in bounds:
+                        if now >= bounds[target]:
+                            return pos
                     if ml == measure():
                         return pos
                     move(look)
@@ -762,6 +768,7 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                     JUMPS[approach]()
                 pos = near
                 if look:
+                    now = get_time()
                     ml = measure(look)
                     if ml == None:
                         move(look)
@@ -771,10 +778,15 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                             wet_tail()
                         else:
                             wet(w)
+                        bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                         if active == 1:
                             return settle_last(target, w, s, child, wave_t0)
                         rest.append(target)
                         continue
+                    if target in bounds:
+                        if now >= bounds[target]:
+                            active -= 1
+                            continue
                     if ml == measure():
                         active -= 1
                         continue
@@ -791,6 +803,7 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                         wet_tail()
                     else:
                         wet(w)
+                    bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                 rest.append(target)
         else:
             todo = {}
@@ -814,6 +827,7 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                     JUMPS[approach]()
                 pos = near
                 if look:
+                    now = get_time()
                     ml = measure(look)
                     if ml == None:
                         move(look)
@@ -823,10 +837,15 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                             wet_tail()
                         else:
                             wet(w)
+                        bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                         if active == 1:
                             return settle_last(target, w, s, child, wave_t0)
                         rest.append(target)
                         continue
+                    if target in bounds:
+                        if now >= bounds[target]:
+                            active -= 1
+                            continue
                     if ml == measure():
                         active -= 1
                         continue
@@ -843,6 +862,7 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                         wet_tail()
                     else:
                         wet(w)
+                    bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                 rest.append(target)
         pending = rest
     return pos
@@ -942,9 +962,9 @@ def check_vanilla_tfwr_syntax(source, filename='<generated>'):
     return sum(1 for _ in ast.walk(tree))
 
 
-def generate_script(blocks=DEFAULT_BLOCKS, rib_sizes=(7, 8), rib6_merge=True, note='v15'):
+def generate_script(blocks=DEFAULT_BLOCKS, lane_sizes=(7, 8), rib6_merge=True, note='v16'):
     blocks = checked_blocks(tuple(map(tuple, blocks)))
-    rib_sizes = tuple(sorted(set(rib_sizes)))
+    lane_sizes = tuple(sorted(set(lane_sizes)))
     sizes = sorted({size for _, _, size in blocks})
     ids = {size: i for i, size in enumerate(sizes)}
     jobs = tuple((x, y, size, 2 * ids[size], 2 * ids[size] + 1) for x, y, size in blocks)
@@ -962,7 +982,7 @@ def generate_script(blocks=DEFAULT_BLOCKS, rib_sizes=(7, 8), rib6_merge=True, no
         f'FIRST = {tuple(first)}',
         f'BOUND_DT = {bound_dt}',
         CONSTANTS,
-        compile_routes(sizes, rib_sizes, rib6_merge),
+        compile_routes(sizes, lane_sizes, rib6_merge),
         BODY,
     ])
     ast_nodes = check_vanilla_tfwr_syntax(source, note)
@@ -973,17 +993,17 @@ def generate_script(blocks=DEFAULT_BLOCKS, rib_sizes=(7, 8), rib6_merge=True, no
 
 def generate(params, template=None):
     blocks = params.get('blocks', DEFAULT_BLOCKS)
-    rib_sizes = tuple(params.get('rib_sizes', (7, 8)))
+    lane_sizes = tuple(params.get('lane_sizes', params.get('rib_sizes', (7, 8))))
     rib6_merge = bool(params.get('rib6_merge', True))
-    note = params.get('time', 'v15 验收中')
-    source, _ = generate_script(blocks=blocks, rib_sizes=rib_sizes, rib6_merge=rib6_merge, note=note)
+    note = params.get('time', 'v16 验收中')
+    source, _ = generate_script(blocks=blocks, lane_sizes=lane_sizes, rib6_merge=rib6_merge, note=note)
     return source + '\n'
 
 
 def main():
     out_dir = Path(__file__).resolve().parent
-    src, nodes = generate_script(DEFAULT_BLOCKS, rib_sizes=(7, 8), rib6_merge=True, note='v15 standalone')
-    out_path = out_dir / 'pk_v15_preview.py'
+    src, nodes = generate_script(DEFAULT_BLOCKS, lane_sizes=(7, 8), rib6_merge=True, note='v16 standalone')
+    out_path = out_dir / 'pk_v16_preview.py'
     out_path.write_text(src, encoding='utf-8')
     print(f'Wrote {out_path.name}: {len(src.splitlines())} lines, {nodes} AST nodes')
 

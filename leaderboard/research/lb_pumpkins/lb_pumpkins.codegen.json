@@ -2,8 +2,8 @@
   "generator": "leaderboard/research/lb_pumpkins/pumpkin_multi_gen.py",
   "output": "leaderboard/scripts/lb_pumpkins.py",
   "params": {
-    "time": "5:51.822（2026-12-22 v15 Rust 随机 40 轮均值；C# 4 种子配对 5:54.546→5:52.136，-2.410s，4/4 胜；待实机）。",
-    "rib_sizes": [
+    "time": "5:50.916（2026-12-24 v16 Rust 随机 30 轮均值；固定 1-30/101-130 共 60 对 -0.630s 36/60 胜，C# 4 种子配对 5:52.136→5:49.869，-2.268s，3/4 胜；待实机）",
+    "lane_sizes": [
       7,
       8
     ],
@@ -97,9 +97,9 @@
     "leaderboard/research/lb_pumpkins/lb_pumpkins.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "5e083e5936ad9520712170865fa044b7683d6bf94ffc84c428e47b20d639d832",
-    "params_sha256": "16019ea1cba96d684c62f5b5844dd85fd8029fd181f75b2d22f5db442609b17b",
+    "generator_sha256": "a8d91a6ac2c05a257f239470288cfd627f808fde0d331357fdb27d26aa92b1c2",
+    "params_sha256": "4ea57cea6e5becbafae6871eca30c02c39f5c47baa4686358ecd326c4e6c10e4",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "e3109359827b6a618d0b2a7418b85a57f14f9f50511b63828d234774d3419985"
+    "output_sha256": "ca2b08f7cfe1e65ccb8236118199ebcf86ac6fb59a701099d61eaf12930d0bb0"
   }
 }

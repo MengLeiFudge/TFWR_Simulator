@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：5:51.822（2026-12-22 v15 Rust 随机 40 轮均值；C# 4 种子配对 5:54.546→5:52.136，-2.410s，4/4 胜；待实机）。。
+# 完整轮时间：5:50.916（2026-12-24 v16 Rust 随机 30 轮均值；固定 1-30/101-130 共 60 对 -0.630s 36/60 胜，C# 4 种子配对 5:52.136→5:49.869，-2.268s，3/4 胜；待实机）。
 # 生成自：leaderboard/research/lb_pumpkins/pumpkin_multi_gen.py
 # 生成配置：leaderboard/research/lb_pumpkins/lb_pumpkins.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -572,7 +572,7 @@ P2 = ((2, 6), (2, 5), (2, 4), (2, 3), (3, 3), (3, 2), (2, 2), (2, 1), (3, 1), (3
 S2 = ((South, None, 1), (South, None, 2), (South, None, 3), (East, None, 4), (South, None, 5), (West, None, 6), (South, None, 7), (East, None, 8), (South, None, 9), (West, None, 10), (West, None, 11), (West, None, 12), (North, None, 13), (East, None, 14), (North, None, 15), (West, None, 16), (North, None, 17), (East, None, 18), (North, None, 19), (West, None, 20), (North, None, 21), (East, None, 22), (North, None, 23), (West, None, 24), (East, East, 0), )
 R2 = (12, 11, 10, 9, -1, -1, -1, 13, 14, 7, 8, -1, -1, -1, 16, 15, 6, 5, -1, -1, -1, 17, 18, 3, 4, -1, -1, -1, 20, 19, 2, -1, -1, -1, -1, 21, 22, 1, -1, -1, -1, -1, 24, 23, 0, -1, -1, -1, -1)
 H2 = (((0, 0, None), (0, 0, South), (13, 1, South), (14, 2, South), (19, 3, East), (37, 4, South), (19, 3, South), (20, 6, South), (38, 5, South), (39, 8, South), (25, 7, South), (40, 10, West), (41, 11, West), (26, 14, West), (25, 7, West), (20, 6, West), (27, 15, West), (28, 18, West), (19, 3, West), (14, 2, West), (29, 19, West), (30, 22, West), (13, 1, West), (0, 0, West), (31, 23, West), ), ((0, 1, North), (0, 1, None), (0, 1, South), (13, 2, South), (14, 3, East), (42, 4, South), (14, 3, South), (19, 6, South), (43, 5, South), (44, 8, South), (20, 7, South), (25, 10, West), (26, 11, West), (27, 14, West), (20, 7, West), (19, 6, West), (28, 15, West), (29, 18, West), (14, 3, West), (13, 2, West), (30, 19, West), (31, 22, West), (0, 1, West), (1, 0, West), (32, 23, West), ), ((1, 1, North), (0, 2, North), (0, 2, None), (0, 2, South), (13, 3, East), (45, 4, South), (13, 3, South), (14, 6, South), (46, 5, South), (47, 8, South), (19, 7, South), (20, 10, West), (27, 11, West), (28, 14, West), (19, 7, West), (14, 6, West), (29, 15, West), (30, 18, West), (13, 3, West), (0, 2, West), (31, 19, West), (32, 22, West), (1, 1, West), (2, 0, West), (33, 23, West), ), ((2, 1, North), (1, 2, North), (0, 3, North), (0, 3, None), (0, 3, East), (11, 4, South), (0, 3, South), (13, 6, South), (15, 5, South), (17, 8, South), (14, 7, South), (19, 10, West), (28, 11, West), (29, 14, West), (14, 7, West), (13, 6, West), (30, 15, West), (31, 18, West), (0, 3, West), (1, 2, West), (32, 19, West), (33, 22, West), (2, 1, West), (3, 0, West), (34, 23, West), ), ((48, 1, North), (49, 2, North), (31, 3, North), (0, 4, West), (0, 4, None), (0, 4, South), (13, 5, West), (14, 8, West), (13, 5, South), (14, 8, South), (19, 9, West), (28, 10, West), (50, 11, West), (51, 14, West), (29, 7, West), (30, 6, West), (52, 15, West), (53, 18, West), (31, 3, West), (49, 2, West), (54, 19, West), (55, 22, West), (48, 1, West), (56, 0, West), (57, 23, West), ), ((58, 1, North), (59, 2, North), (32, 3, North), (1, 4, West), (0, 5, North), (0, 5, None), (0, 5, West), (13, 8, West), (0, 5, South), (13, 8, South), (14, 9, West), (29, 10, West), (51, 11, West), (52, 14, West), (30, 7, West), (31, 6, West), (53, 15, West), (60, 18, West), (32, 3, West), (59, 2, West), (61, 19, West), (62, 22, West), (58, 1, West), (63, 0, West), (64, 23, West), ), ((3, 1, North), (2, 2, North), (1, 3, North), (0, 6, North), (1, 3, East), (0, 6, East), (0, 6, None), (0, 6, South), (11, 5, South), (15, 8, South), (13, 7, South), (14, 10, West), (29, 11, West), (30, 14, West), (13, 7, West), (0, 6, West), (31, 15, West), (32, 18, West), (1, 3, West), (2, 2, West), (33, 19, West), (34, 22, West), (3, 1, West), (4, 0, West), (35, 23, West), ), ((4, 1, North), (3, 2, North), (2, 3, North), (1, 6, North), (2, 3, East), (1, 6, East), (0, 7, North), (0, 7, None), (0, 7, East), (11, 8, South), (0, 7, South), (13, 10, West), (30, 11, West), (31, 14, West), (0, 7, West), (1, 6, West), (32, 15, West), (33, 18, West), (2, 3, West), (3, 2, West), (34, 19, West), (35, 22, West), (4, 1, West), (5, 0, West), (36, 23, West), ), ((65, 1, North), (66, 2, North), (33, 3, North), (2, 4, West), (1, 5, North), (0, 8, North), (1, 5, West), (0, 8, West), (0, 8, None), (0, 8, South), (13, 9, West), (30, 10, West), (52, 11, West), (53, 14, West), (31, 7, West), (32, 6, West), (60, 15, West), (67, 18, West), (33, 3, West), (66, 2, West), (68, 19, West), (69, 22, West), (65, 1, West), (70, 0, West), (71, 23, West), ), ((72, 1, North), (73, 2, North), (34, 3, North), (3, 4, West), (2, 5, North), (1, 8, North), (2, 5, West), (1, 8, West), (0, 9, North), (0, 9, None), (0, 9, West), (31, 10, West), (53, 11, West), (60, 14, West), (32, 7, West), (33, 6, West), (67, 15, West), (74, 18, West), (34, 3, West), (73, 2, West), (75, 19, West), (76, 22, West), (72, 1, West), (77, 0, West), (78, 23, West), ), ((5, 1, North), (4, 2, North), (3, 3, North), (2, 6, North), (3, 3, East), (2, 6, East), (1, 7, North), (0, 10, North), (1, 7, East), (0, 10, East), (0, 10, None), (0, 10, West), (31, 11, West), (32, 14, West), (1, 7, West), (2, 6, West), (33, 15, West), (34, 18, West), (3, 3, West), (4, 2, West), (35, 19, West), (36, 22, West), (5, 1, West), (79, 0, West), (80, 23, West), ), ((79, 23, East), (5, 22, East), (4, 19, East), (3, 18, East), (8, 3, East), (9, 6, East), (2, 15, East), (1, 14, East), (10, 7, East), (11, 10, East), (0, 11, East), (0, 11, None), (0, 11, West), (1, 14, West), (0, 11, North), (1, 14, North), (2, 15, West), (3, 18, West), (2, 15, North), (3, 18, North), (4, 19, West), (5, 22, West), (4, 19, North), (5, 22, North), (79, 23, West), ), ((81, 23, East), (6, 22, East), (7, 19, East), (8, 18, East), (82, 3, East), (83, 6, East), (9, 15, East), (10, 14, East), (84, 7, East), (12, 10, East), (11, 11, East), (0, 12, East), (0, 12, None), (0, 12, North), (1, 13, East), (2, 16, East), (1, 13, North), (2, 16, North), (3, 17, East), (4, 20, East), (3, 17, North), (4, 20, North), (5, 21, East), (79, 24, East), (5, 21, North), ), ((6, 23, East), (7, 22, East), (8, 19, East), (9, 18, East), (83, 3, East), (84, 6, East), (10, 15, East), (11, 14, East), (12, 7, East), (85, 8, South), (12, 7, South), (11, 14, South), (0, 13, South), (0, 13, None), (0, 13, East), (1, 16, East), (0, 13, North), (1, 16, North), (2, 17, East), (3, 20, East), (2, 17, North), (3, 20, North), (4, 21, East), (5, 24, East), (4, 21, North), ), ((5, 23, East), (4, 22, East), (3, 19, East), (2, 18, East), (9, 3, East), (10, 6, East), (1, 15, East), (0, 14, East), (11, 7, East), (12, 8, South), (11, 7, South), (0, 14, South), (13, 11, West), (0, 14, West), (0, 14, None), (0, 14, North), (1, 15, West), (2, 18, West), (1, 15, North), (2, 18, North), (3, 19, West), (4, 22, West), (3, 19, North), (4, 22, North), (5, 23, West), ), ((4, 23, East), (3, 22, East), (2, 19, East), (1, 18, East), (10, 3, East), (11, 6, East), (0, 15, East), (11, 6, South), (12, 5, South), (16, 8, South), (15, 7, South), (13, 14, South), (14, 11, West), (13, 14, West), (0, 15, South), (0, 15, None), (0, 15, West), (1, 18, West), (0, 15, North), (1, 18, North), (2, 19, West), (3, 22, West), (2, 19, North), (3, 22, North), (4, 23, West), ), ((7, 23, East), (8, 22, East), (9, 19, East), (10, 18, East), (84, 3, East), (12, 6, East), (11, 15, East), (12, 6, South), (85, 5, South), (86, 8, South), (16, 7, South), (15, 14, South), (13, 13, South), (0, 16, South), (11, 15, South), (0, 16, East), (0, 16, None), (0, 16, North), (1, 17, East), (2, 20, East), (1, 17, North), (2, 20, North), (3, 21, East), (4, 24, East), (3, 21, North), ), ((8, 23, East), (9, 22, East), (10, 19, East), (11, 18, East), (12, 3, East), (85, 4, South), (12, 3, South), (16, 6, South), (86, 5, South), (87, 8, South), (18, 7, South), (17, 14, South), (14, 13, South), (13, 16, South), (15, 15, South), (11, 18, South), (0, 17, South), (0, 17, None), (0, 17, East), (1, 20, East), (0, 17, North), (1, 20, North), (2, 21, East), (3, 24, East), (2, 21, North), ), ((3, 23, East), (2, 22, East), (1, 19, East), (0, 18, East), (11, 3, East), (12, 4, South), (11, 3, South), (15, 6, South), (16, 5, South), (18, 8, South), (17, 7, South), (14, 14, South), (19, 11, West), (14, 14, West), (13, 15, South), (0, 18, South), (13, 15, West), (0, 18, West), (0, 18, None), (0, 18, North), (1, 19, West), (2, 22, West), (1, 19, North), (2, 22, North), (3, 23, West), ), ((2, 23, East), (1, 22, East), (0, 19, East), (11, 2, South), (15, 3, East), (88, 4, South), (15, 3, South), (17, 6, South), (89, 5, South), (90, 8, South), (21, 7, South), (19, 14, South), (20, 11, West), (19, 14, West), (14, 15, South), (13, 18, South), (14, 15, West), (13, 18, West), (0, 19, South), (0, 19, None), (0, 19, West), (1, 22, West), (0, 19, North), (1, 22, North), (2, 23, West), ), ((9, 23, East), (10, 22, East), (11, 19, East), (12, 2, South), (16, 3, East), (91, 4, South), (16, 3, South), (18, 6, South), (92, 5, South), (93, 8, South), (22, 7, South), (21, 14, South), (19, 13, South), (14, 16, South), (17, 15, South), (15, 18, South), (13, 17, South), (0, 20, South), (11, 19, South), (0, 20, East), (0, 20, None), (0, 20, North), (1, 21, East), (2, 24, East), (1, 21, North), ), ((10, 23, East), (11, 22, East), (12, 1, South), (16, 2, South), (18, 3, East), (94, 4, South), (18, 3, South), (22, 6, South), (95, 5, South), (96, 8, South), (24, 7, South), (23, 14, South), (20, 13, South), (19, 16, South), (21, 15, South), (17, 18, South), (14, 17, South), (13, 20, South), (15, 19, South), (11, 22, South), (0, 21, South), (0, 21, None), (0, 21, East), (1, 24, East), (0, 21, North), ), ((1, 23, East), (0, 22, East), (11, 1, South), (15, 2, South), (17, 3, East), (97, 4, South), (17, 3, South), (21, 6, South), (98, 5, South), (99, 8, South), (23, 7, South), (20, 14, South), (25, 11, West), (20, 14, West), (19, 15, South), (14, 18, South), (19, 15, West), (14, 18, West), (13, 19, South), (0, 22, South), (13, 19, West), (0, 22, West), (0, 22, None), (0, 22, North), (1, 23, West), ), ((0, 23, East), (11, 0, South), (15, 1, South), (17, 2, South), (21, 3, East), (100, 4, South), (21, 3, South), (23, 6, South), (101, 5, South), (102, 8, South), (103, 7, South), (25, 14, South), (40, 11, West), (25, 14, West), (20, 15, South), (19, 18, South), (20, 15, West), (19, 18, West), (14, 19, South), (13, 22, South), (14, 19, West), (13, 22, West), (0, 23, South), (0, 23, None), (0, 23, West), ), ((11, 23, East), (12, 0, South), (16, 1, South), (18, 2, South), (22, 3, East), (104, 4, South), (22, 3, South), (24, 6, South), (105, 5, South), (106, 8, South), (107, 7, South), (103, 14, South), (25, 13, South), (20, 16, South), (23, 15, South), (21, 18, South), (19, 17, South), (14, 20, South), (17, 19, South), (15, 22, South), (13, 21, South), (0, 24, South), (11, 23, South), (0, 24, East), (0, 24, None), ), )
-U2 = (None, None, None, (4, 5, 6, East, South, East, West, -1, -1, None, None, None), None, (6, 7, 8, West, South, West, East, -1, -1, None, None, None), None, (8, 9, 10, East, South, East, West, -1, -1, None, None, None), None, None, None, (12, 13, 14, West, North, West, East, -1, -1, None, None, None), None, (14, 15, 16, East, North, East, West, -1, -1, None, None, None), None, (16, 17, 18, West, North, West, East, -1, -1, None, None, None), None, (18, 19, 20, East, North, East, West, -1, -1, None, None, None), None, (20, 21, 22, West, North, West, East, -1, -1, None, None, None), None, (22, 23, 24, East, North, East, West, -1, -1, None, None, None), None, None, None, )
+U2 = (None, None, None, (4, East, 6, South, None, 5, South, None, 1), (3, West, 5, South, None, 6, South, None, 0), (6, West, 8, South, None, 7, South, None, 1), (5, East, 7, South, None, 8, South, None, 0), (8, East, 10, South, None, 9, South, None, 1), (7, West, 9, South, None, 10, South, None, 0), (10, West, 11, West, West, 11, West, None, 1), (9, East, 11, West, None, 11, West, West, 0), (12, West, 14, North, None, 13, North, None, 1), (11, East, 13, North, None, 14, North, None, 0), (14, East, 16, North, None, 15, North, None, 1), (13, West, 15, North, None, 16, North, None, 0), (16, West, 18, North, None, 17, North, None, 1), (15, East, 17, North, None, 18, North, None, 0), (18, East, 20, North, None, 19, North, None, 1), (17, West, 19, North, None, 20, North, None, 0), (20, West, 22, North, None, 21, North, None, 1), (19, East, 21, North, None, 22, North, None, 0), (22, East, 24, North, None, 23, North, None, 1), (21, West, 23, North, None, 24, North, None, 0), (24, West, 0, East, None, 0, East, East, 1), (23, East, 0, East, East, 0, East, None, 0), )
 D2 = ((99, 1, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2), (1, 99, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3), (2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4), (3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5), (4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6), (5, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6), (5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (6, 5, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8), (7, 6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 8, 9), (6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8), (7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6), (5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5), (6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4), (5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3), (4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4), (3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3), (4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2), (3, 2, 3, 4, 5, 6, 5, 6, 7, 8, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1), (2, 1, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2), (1, 2, 3, 4, 5, 6, 5, 6, 7, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1), (2, 3, 4, 5, 6, 7, 6, 7, 8, 9, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99), )
 def sow_2_0(bounds):
     plant(PUMPKIN)
@@ -581,6 +581,7 @@ def sow_2_0(bounds):
     move(South)
     plant(PUMPKIN)
     move(South)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -593,6 +594,7 @@ def sow_2_1(bounds):
     move(South)
     plant(PUMPKIN)
     move(South)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -606,6 +608,7 @@ def sow_2_1(bounds):
 def sow_2_2(bounds):
     plant(PUMPKIN)
     move(South)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -620,6 +623,7 @@ def sow_2_2(bounds):
     return 7
 
 def sow_2_3(bounds):
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -685,6 +689,7 @@ def sow_2_6(bounds):
     bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 11
@@ -699,8 +704,10 @@ def sow_2_7(bounds):
     bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 12
@@ -712,8 +719,10 @@ def sow_2_8(bounds):
     bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
@@ -725,8 +734,10 @@ def sow_2_9(bounds):
     bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
@@ -738,8 +749,10 @@ def sow_2_9(bounds):
     return 14
 
 def sow_2_10(bounds):
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
@@ -754,6 +767,7 @@ def sow_2_10(bounds):
     return 15
 
 def sow_2_11(bounds):
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
@@ -927,6 +941,7 @@ def sow_2_20(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[24] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     move(East)
@@ -942,6 +957,7 @@ def sow_2_21(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[24] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     move(East)
@@ -956,6 +972,7 @@ def sow_2_22(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[24] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     move(East)
@@ -969,6 +986,7 @@ def sow_2_23(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[24] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     move(East)
@@ -981,6 +999,7 @@ def sow_2_23(bounds):
     return 3
 
 def sow_2_24(bounds):
+    bounds[24] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     move(East)
@@ -990,6 +1009,7 @@ def sow_2_24(bounds):
     move(South)
     plant(PUMPKIN)
     move(South)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 4
@@ -999,7 +1019,7 @@ P3 = ((4, 0), (4, 1), (4, 2), (4, 3), (4, 4), (3, 4), (3, 5), (3, 6), (4, 6), (4
 S3 = ((North, 1), (North, 2), (North, 3), (North, 4), (West, 5), (North, 6), (North, 7), (East, 8), (South, 9), (East, 10), (North, 11), (East, 12), (South, 13), (South, 14), (West, 15), (South, 16), (East, 17), (South, 18), (West, 19), (South, 20), (East, 21), (South, 22), (West, 23), (West, 0), )
 R3 = (-1, -1, -1, -1, 0, 23, 22, -1, -1, -1, -1, 1, 20, 21, -1, -1, -1, -1, 2, 19, 18, -1, -1, -1, -1, 3, 16, 17, -1, -1, -1, 5, 4, 15, 14, -1, -1, -1, 6, 9, 10, 13, -1, -1, -1, 7, 8, 11, 12)
 H3 = (((0, 0, None), (0, 0, North), (1, 1, North), (2, 2, North), (3, 3, North), (4, 4, West), (5, 9, West), (79, 8, West), (5, 9, North), (4, 4, North), (5, 9, East), (79, 8, East), (81, 11, East), (6, 10, East), (7, 15, East), (4, 4, East), (3, 3, East), (8, 16, East), (9, 19, East), (2, 2, East), (1, 1, East), (10, 20, East), (11, 23, East), (0, 0, East), ), ((0, 1, South), (0, 1, None), (0, 1, North), (1, 2, North), (2, 3, North), (3, 4, West), (4, 9, West), (5, 8, West), (4, 9, North), (3, 4, North), (4, 9, East), (5, 8, East), (6, 11, East), (7, 10, East), (8, 15, East), (3, 4, East), (2, 3, East), (9, 16, East), (10, 19, East), (1, 2, East), (0, 1, East), (11, 20, East), (12, 21, South), (11, 20, South), ), ((13, 1, South), (0, 2, South), (0, 2, None), (0, 2, North), (1, 3, North), (2, 4, West), (3, 9, West), (4, 8, West), (3, 9, North), (2, 4, North), (3, 9, East), (4, 8, East), (7, 11, East), (8, 10, East), (9, 15, East), (2, 4, East), (1, 3, East), (10, 16, East), (11, 19, East), (0, 2, East), (11, 19, South), (12, 18, South), (16, 21, South), (15, 20, South), ), ((14, 1, South), (13, 2, South), (0, 3, South), (0, 3, None), (0, 3, North), (1, 4, West), (2, 9, West), (3, 8, West), (2, 9, North), (1, 4, North), (2, 9, East), (3, 8, East), (8, 11, East), (9, 10, East), (10, 15, East), (1, 4, East), (0, 3, East), (11, 16, East), (12, 17, South), (11, 16, South), (15, 19, South), (16, 18, South), (18, 21, South), (17, 20, South), ), ((19, 1, South), (14, 2, South), (13, 3, South), (0, 4, South), (0, 4, None), (0, 4, West), (1, 9, West), (2, 8, West), (1, 9, North), (0, 4, North), (1, 9, East), (2, 8, East), (9, 11, East), (10, 10, East), (11, 15, East), (0, 4, East), (11, 15, South), (12, 14, South), (16, 17, South), (15, 16, South), (17, 19, South), (18, 18, South), (22, 21, South), (21, 20, South), ), ((21, 1, South), (17, 2, South), (15, 3, South), (11, 4, South), (0, 5, East), (0, 5, None), (0, 5, North), (1, 6, North), (2, 7, East), (1, 6, East), (10, 9, East), (9, 8, East), (83, 11, East), (84, 10, East), (12, 15, East), (11, 4, East), (12, 15, South), (85, 14, South), (86, 17, South), (16, 16, South), (18, 19, South), (87, 18, South), (108, 21, South), (22, 20, South), ), ((23, 1, South), (21, 2, South), (17, 3, South), (15, 4, South), (11, 9, South), (0, 6, South), (0, 6, None), (0, 6, North), (1, 7, East), (0, 6, East), (11, 9, East), (10, 8, East), (84, 11, East), (12, 10, East), (85, 13, South), (12, 10, South), (16, 15, South), (86, 14, South), (87, 17, South), (18, 16, South), (22, 19, South), (108, 18, South), (109, 21, South), (24, 20, South), ), ((103, 1, South), (23, 2, South), (21, 3, South), (17, 4, South), (15, 9, South), (13, 6, South), (0, 7, South), (0, 7, None), (0, 7, East), (11, 8, South), (12, 11, South), (11, 8, East), (12, 11, East), (85, 12, South), (86, 13, South), (16, 10, South), (18, 15, South), (87, 14, South), (108, 17, South), (22, 16, South), (24, 19, South), (109, 18, South), (110, 21, South), (107, 20, South), ), ((25, 1, South), (20, 2, South), (19, 3, South), (14, 4, South), (13, 9, South), (14, 4, West), (13, 9, West), (0, 8, West), (0, 8, None), (0, 8, South), (11, 11, South), (0, 8, East), (11, 11, East), (12, 12, South), (16, 13, South), (15, 10, South), (17, 15, South), (18, 14, South), (22, 17, South), (21, 16, South), (23, 19, South), (24, 18, South), (107, 21, South), (103, 20, South), ), ((20, 1, South), (19, 2, South), (14, 3, South), (13, 4, South), (0, 9, South), (13, 4, West), (0, 9, West), (1, 8, West), (0, 9, North), (0, 9, None), (0, 9, East), (1, 8, East), (10, 11, East), (11, 10, East), (12, 13, South), (11, 10, South), (15, 15, South), (16, 14, South), (18, 17, South), (17, 16, South), (21, 19, South), (22, 18, South), (24, 21, South), (23, 20, South), ), ((25, 23, West), (20, 20, West), (19, 19, West), (14, 16, West), (13, 15, West), (30, 4, West), (31, 9, West), (32, 8, West), (1, 11, West), (0, 10, West), (0, 10, None), (0, 10, North), (1, 11, East), (0, 10, East), (11, 13, South), (0, 10, South), (13, 15, South), (15, 14, South), (17, 17, South), (14, 16, South), (19, 19, South), (21, 18, South), (23, 21, South), (20, 20, South), ), ((40, 23, West), (25, 20, West), (20, 19, West), (19, 16, West), (14, 15, West), (29, 4, West), (30, 9, West), (31, 8, West), (0, 11, West), (13, 10, West), (0, 11, South), (0, 11, None), (0, 11, East), (11, 12, South), (15, 13, South), (13, 10, South), (14, 15, South), (17, 14, South), (21, 17, South), (19, 16, South), (20, 19, South), (23, 18, South), (103, 21, South), (25, 20, South), ), ((41, 23, West), (26, 20, West), (27, 19, West), (28, 16, West), (29, 15, West), (51, 4, West), (52, 9, West), (53, 8, West), (31, 11, West), (30, 10, West), (13, 13, West), (0, 12, West), (0, 12, None), (0, 12, South), (13, 13, South), (14, 14, West), (19, 17, West), (14, 14, South), (19, 17, South), (20, 18, West), (25, 21, West), (20, 18, South), (25, 21, South), (40, 22, West), ), ((26, 23, West), (27, 20, West), (28, 19, West), (29, 16, West), (30, 15, West), (52, 4, West), (53, 9, West), (60, 8, West), (32, 11, West), (31, 10, West), (0, 13, West), (1, 12, West), (0, 13, North), (0, 13, None), (0, 13, South), (13, 14, West), (14, 17, West), (13, 14, South), (14, 17, South), (19, 18, West), (20, 21, West), (19, 18, South), (20, 21, South), (25, 22, West), ), ((27, 23, West), (28, 20, West), (29, 19, West), (30, 16, West), (31, 15, West), (53, 4, West), (60, 9, West), (67, 8, West), (33, 11, West), (32, 10, West), (1, 13, West), (2, 12, West), (1, 13, North), (0, 14, North), (0, 14, None), (0, 14, West), (13, 17, West), (0, 14, South), (13, 17, South), (14, 18, West), (19, 21, West), (14, 18, South), (19, 21, South), (20, 22, West), ), ((20, 23, West), (19, 20, West), (14, 19, West), (13, 16, West), (0, 15, West), (31, 4, West), (32, 9, West), (33, 8, West), (2, 11, West), (1, 10, West), (0, 15, North), (1, 10, North), (2, 11, East), (1, 10, East), (0, 15, East), (0, 15, None), (0, 15, South), (11, 14, South), (15, 17, South), (13, 16, South), (14, 19, South), (17, 18, South), (21, 21, South), (19, 20, South), ), ((19, 23, West), (14, 20, West), (13, 19, West), (0, 16, West), (1, 15, West), (32, 4, West), (33, 9, West), (34, 8, West), (3, 11, West), (2, 10, West), (1, 15, North), (2, 10, North), (3, 11, East), (2, 10, East), (1, 15, East), (0, 16, North), (0, 16, None), (0, 16, East), (11, 17, South), (0, 16, South), (13, 19, South), (15, 18, South), (17, 21, South), (14, 20, South), ), ((28, 23, West), (29, 20, West), (30, 19, West), (31, 16, West), (32, 15, West), (60, 4, West), (67, 9, West), (74, 8, West), (34, 11, West), (33, 10, West), (2, 13, West), (3, 12, West), (2, 13, North), (1, 14, North), (0, 17, North), (1, 14, West), (0, 17, West), (0, 17, None), (0, 17, South), (13, 18, West), (14, 21, West), (13, 18, South), (14, 21, South), (19, 22, West), ), ((29, 23, West), (30, 20, West), (31, 19, West), (32, 16, West), (33, 15, West), (67, 4, West), (74, 9, West), (111, 8, West), (35, 11, West), (34, 10, West), (3, 13, West), (4, 12, West), (3, 13, North), (2, 14, North), (1, 17, North), (2, 14, West), (1, 17, West), (0, 18, North), (0, 18, None), (0, 18, West), (13, 21, West), (0, 18, South), (13, 21, South), (14, 22, West), ), ((14, 23, West), (13, 20, West), (0, 19, West), (1, 16, West), (2, 15, West), (33, 4, West), (34, 9, West), (35, 8, West), (4, 11, West), (3, 10, West), (2, 15, North), (3, 10, North), (4, 11, East), (3, 10, East), (2, 15, East), (1, 16, North), (0, 19, North), (1, 16, East), (0, 19, East), (0, 19, None), (0, 19, South), (11, 18, South), (15, 21, South), (13, 20, South), ), ((13, 23, West), (0, 20, West), (1, 19, West), (2, 16, West), (3, 15, West), (34, 4, West), (35, 9, West), (36, 8, West), (5, 11, West), (4, 10, West), (3, 15, North), (4, 10, North), (5, 11, East), (4, 10, East), (3, 15, East), (2, 16, North), (1, 19, North), (2, 16, East), (1, 19, East), (0, 20, North), (0, 20, None), (0, 20, East), (11, 21, South), (0, 20, South), ), ((30, 23, West), (31, 20, West), (32, 19, West), (33, 16, West), (34, 15, West), (74, 4, West), (111, 9, West), (112, 8, West), (36, 11, West), (35, 10, West), (4, 13, West), (5, 12, West), (4, 13, North), (3, 14, North), (2, 17, North), (3, 14, West), (2, 17, West), (1, 18, North), (0, 21, North), (1, 18, West), (0, 21, West), (0, 21, None), (0, 21, South), (13, 22, West), ), ((31, 23, West), (32, 20, West), (33, 19, West), (34, 16, West), (35, 15, West), (111, 4, West), (112, 9, West), (113, 8, West), (80, 11, West), (36, 10, West), (5, 13, West), (79, 12, West), (5, 13, North), (4, 14, North), (3, 17, North), (4, 14, West), (3, 17, West), (2, 18, North), (1, 21, North), (2, 18, West), (1, 21, West), (0, 22, North), (0, 22, None), (0, 22, West), ), ((0, 23, West), (1, 20, West), (2, 19, West), (3, 16, West), (4, 15, West), (35, 4, West), (36, 9, West), (80, 8, West), (79, 11, West), (5, 10, West), (4, 15, North), (5, 10, North), (79, 11, East), (5, 10, East), (4, 15, East), (3, 16, North), (2, 19, North), (3, 16, East), (2, 19, East), (1, 20, North), (0, 23, North), (1, 20, East), (0, 23, East), (0, 23, None), ), )
-U3 = (None, None, None, None, None, None, (7, 8, 9, North, East, North, South, 10, 11, East, South, North), None, (9, 10, 11, South, East, South, North, 12, 13, East, North, South), None, (11, 12, 13, North, East, North, South, -1, -1, None, None, None), None, None, None, (15, 16, 17, West, South, West, East, 18, 19, South, East, West), None, (17, 18, 19, East, South, East, West, 20, 21, South, West, East), None, (19, 20, 21, West, South, West, East, 22, 23, South, East, West), None, (21, 22, 23, East, South, East, West, -1, -1, None, None, None), None, None, None, )
+U3 = (None, None, None, None, (5, West, 6, North, West, 6, North, None, 1), (4, East, 6, North, None, 6, North, West, 0), None, (8, East, 9, East, South, 9, South, None, 1), (7, West, 9, South, None, 9, East, South, 0), (10, East, 11, North, East, 11, North, None, 1), (9, West, 11, North, None, 11, North, East, 0), (12, East, 13, East, South, 13, South, None, 1), (11, West, 13, South, None, 13, East, South, 0), None, (15, West, 17, South, None, 16, South, None, 1), (14, East, 16, South, None, 17, South, None, 0), (17, East, 19, South, None, 18, South, None, 1), (16, West, 18, South, None, 19, South, None, 0), (19, West, 21, South, None, 20, South, None, 1), (18, East, 20, South, None, 21, South, None, 0), (21, East, 23, South, None, 22, South, None, 1), (20, West, 22, South, None, 23, South, None, 0), (23, West, 0, West, West, 0, West, None, 1), (22, East, 0, West, None, 0, West, West, 0), )
 D3 = ((99, 1, 2, 3, 4, 5, 6, 7, 6, 5, 6, 7, 8, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1), (1, 99, 1, 2, 3, 4, 5, 6, 5, 4, 5, 6, 7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2), (2, 1, 99, 1, 2, 3, 4, 5, 4, 3, 4, 5, 6, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3), (3, 2, 1, 99, 1, 2, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4), (4, 3, 2, 1, 99, 1, 2, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (5, 4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 5, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (7, 6, 5, 4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8), (6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (5, 4, 3, 2, 1, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 5, 4, 3, 2, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (8, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (7, 6, 5, 4, 3, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6), (6, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5), (5, 4, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4), (4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3), (5, 4, 3, 2, 3, 4, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4), (4, 3, 2, 3, 4, 5, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3), (3, 2, 1, 2, 3, 4, 5, 6, 5, 4, 3, 4, 5, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2), (2, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 5, 6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1), (3, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2), (2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1), (1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 6, 7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99), )
 def sow_3_0(bounds):
     plant(PUMPKIN)
@@ -1010,8 +1030,10 @@ def sow_3_0(bounds):
     move(North)
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     plant(PUMPKIN)
@@ -1028,8 +1050,10 @@ def sow_3_1(bounds):
     move(North)
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     plant(PUMPKIN)
@@ -1047,8 +1071,10 @@ def sow_3_2(bounds):
     move(North)
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     plant(PUMPKIN)
@@ -1067,8 +1093,10 @@ def sow_3_2(bounds):
 def sow_3_3(bounds):
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     plant(PUMPKIN)
@@ -1088,8 +1116,10 @@ def sow_3_3(bounds):
     return 11
 
 def sow_3_4(bounds):
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     plant(PUMPKIN)
@@ -1112,6 +1142,7 @@ def sow_3_4(bounds):
     return 12
 
 def sow_3_5(bounds):
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     plant(PUMPKIN)
@@ -1182,6 +1213,7 @@ def sow_3_7(bounds):
     move(South)
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 15
@@ -1204,6 +1236,7 @@ def sow_3_8(bounds):
     move(South)
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[15] = BOUND_DT[get_water() * 64] + get_time()
@@ -1226,6 +1259,7 @@ def sow_3_9(bounds):
     move(South)
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[15] = BOUND_DT[get_water() * 64] + get_time()
@@ -1248,6 +1282,7 @@ def sow_3_10(bounds):
     move(South)
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[15] = BOUND_DT[get_water() * 64] + get_time()
@@ -1270,6 +1305,7 @@ def sow_3_11(bounds):
     move(South)
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[15] = BOUND_DT[get_water() * 64] + get_time()
@@ -1292,6 +1328,7 @@ def sow_3_12(bounds):
     move(South)
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[15] = BOUND_DT[get_water() * 64] + get_time()
@@ -1314,6 +1351,7 @@ def sow_3_12(bounds):
 def sow_3_13(bounds):
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[15] = BOUND_DT[get_water() * 64] + get_time()
@@ -1337,6 +1375,7 @@ def sow_3_13(bounds):
     return 21
 
 def sow_3_14(bounds):
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[15] = BOUND_DT[get_water() * 64] + get_time()
@@ -1411,6 +1450,7 @@ def sow_3_16(bounds):
     bounds[22] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 0
@@ -1434,6 +1474,7 @@ def sow_3_17(bounds):
     bounds[22] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     plant(PUMPKIN)
@@ -1456,6 +1497,7 @@ def sow_3_18(bounds):
     bounds[22] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     plant(PUMPKIN)
@@ -1477,6 +1519,7 @@ def sow_3_19(bounds):
     bounds[22] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     plant(PUMPKIN)
@@ -1497,6 +1540,7 @@ def sow_3_20(bounds):
     bounds[22] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     plant(PUMPKIN)
@@ -1516,6 +1560,7 @@ def sow_3_21(bounds):
     bounds[22] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     plant(PUMPKIN)
@@ -1526,6 +1571,7 @@ def sow_3_21(bounds):
     move(North)
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 5
@@ -1534,6 +1580,7 @@ def sow_3_22(bounds):
     bounds[22] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     plant(PUMPKIN)
@@ -1544,13 +1591,16 @@ def sow_3_22(bounds):
     move(North)
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 6
 
 def sow_3_23(bounds):
+    bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     plant(PUMPKIN)
@@ -1561,8 +1611,10 @@ def sow_3_23(bounds):
     move(North)
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     plant(PUMPKIN)
@@ -1574,9 +1626,10 @@ P4 = ((1, 0), (0, 0), (0, 1), (1, 1), (1, 2), (0, 2), (0, 3), (1, 3), (1, 4), (0
 S4 = ((West, 1), (North, 2), (East, 3), (North, 4), (West, 5), (North, 6), (East, 7), (North, 8), (West, 9), (North, 10), (East, 11), (North, 12), (West, 13), (North, 14), (East, 15), (East, 16), (East, 17), (South, 18), (West, 19), (South, 20), (East, 21), (South, 22), (West, 23), (South, 24), (East, 25), (South, 26), (West, 27), (South, 28), (East, 29), (South, 30), (West, 31), (West, 0), )
 R4 = (1, 0, 31, 30, -1, -1, -1, -1, 2, 3, 28, 29, -1, -1, -1, -1, 5, 4, 27, 26, -1, -1, -1, -1, 6, 7, 24, 25, -1, -1, -1, -1, 9, 8, 23, 22, -1, -1, -1, -1, 10, 11, 20, 21, -1, -1, -1, -1, 13, 12, 19, 18, -1, -1, -1, -1, 14, 15, 16, 17, -1, -1, -1, -1)
 H4 = (((0, 0, None), (0, 0, West), (1, 3, West), (0, 0, North), (1, 3, North), (2, 4, West), (3, 7, West), (2, 4, North), (3, 7, North), (4, 8, West), (5, 11, West), (4, 8, North), (5, 11, North), (79, 12, West), (114, 15, West), (79, 12, North), (114, 15, East), (115, 16, East), (81, 19, East), (79, 12, East), (5, 11, East), (6, 20, East), (7, 23, East), (4, 8, East), (3, 7, East), (8, 24, East), (9, 27, East), (2, 4, East), (1, 3, East), (10, 28, East), (11, 31, East), (0, 0, East), ), ((0, 1, East), (0, 1, None), (0, 1, North), (1, 2, East), (2, 5, East), (1, 2, North), (2, 5, North), (3, 6, East), (4, 9, East), (3, 6, North), (4, 9, North), (5, 10, East), (79, 13, East), (5, 10, North), (79, 13, North), (114, 14, East), (115, 15, East), (116, 16, East), (117, 19, East), (81, 12, East), (6, 11, East), (118, 20, East), (119, 23, East), (7, 8, East), (8, 7, East), (82, 24, East), (83, 27, East), (9, 4, East), (10, 3, East), (84, 28, East), (12, 31, East), (11, 0, East), ), ((11, 3, South), (0, 2, South), (0, 2, None), (0, 2, East), (1, 5, East), (0, 2, North), (1, 5, North), (2, 6, East), (3, 9, East), (2, 6, North), (3, 9, North), (4, 10, East), (5, 13, East), (4, 10, North), (5, 13, North), (79, 14, East), (81, 15, East), (117, 16, East), (118, 19, East), (6, 12, East), (7, 11, East), (119, 20, East), (82, 23, East), (8, 8, East), (9, 7, East), (83, 24, East), (84, 27, East), (10, 4, East), (11, 3, East), (12, 28, East), (85, 29, South), (12, 28, South), ), ((0, 3, South), (13, 0, West), (0, 3, West), (0, 3, None), (0, 3, North), (1, 4, West), (2, 7, West), (1, 4, North), (2, 7, North), (3, 8, West), (4, 11, West), (3, 8, North), (4, 11, North), (5, 12, West), (79, 15, West), (5, 12, North), (79, 15, East), (81, 16, East), (6, 19, East), (5, 12, East), (4, 11, East), (7, 20, East), (8, 23, East), (3, 8, East), (2, 7, East), (9, 24, East), (10, 27, East), (1, 4, East), (0, 3, East), (11, 28, East), (12, 29, South), (11, 28, South), ), ((13, 3, South), (14, 0, West), (13, 3, West), (0, 4, South), (0, 4, None), (0, 4, West), (1, 7, West), (0, 4, North), (1, 7, North), (2, 8, West), (3, 11, West), (2, 8, North), (3, 11, North), (4, 12, West), (5, 15, West), (4, 12, North), (5, 15, East), (6, 16, East), (7, 19, East), (4, 12, East), (3, 11, East), (8, 20, East), (9, 23, East), (2, 8, East), (1, 7, East), (10, 24, East), (11, 27, East), (0, 4, East), (11, 27, South), (12, 26, South), (16, 29, South), (15, 28, South), ), ((15, 3, South), (13, 2, South), (0, 5, South), (11, 4, South), (0, 5, East), (0, 5, None), (0, 5, North), (1, 6, East), (2, 9, East), (1, 6, North), (2, 9, North), (3, 10, East), (4, 13, East), (3, 10, North), (4, 13, North), (5, 14, East), (6, 15, East), (118, 16, East), (119, 19, East), (7, 12, East), (8, 11, East), (82, 20, East), (83, 23, East), (9, 8, East), (10, 7, East), (84, 24, East), (12, 27, East), (11, 4, East), (12, 27, South), (85, 26, South), (86, 29, South), (16, 28, South), ), ((17, 3, South), (14, 2, South), (13, 5, South), (15, 4, South), (11, 7, South), (0, 6, South), (0, 6, None), (0, 6, East), (1, 9, East), (0, 6, North), (1, 9, North), (2, 10, East), (3, 13, East), (2, 10, North), (3, 13, North), (4, 14, East), (7, 15, East), (119, 16, East), (82, 19, East), (8, 12, East), (9, 11, East), (83, 20, East), (84, 23, East), (10, 8, East), (11, 7, East), (12, 24, East), (85, 25, South), (12, 24, South), (16, 27, South), (86, 26, South), (87, 29, South), (18, 28, South), ), ((14, 3, South), (19, 0, West), (14, 3, West), (13, 4, South), (0, 7, South), (13, 4, West), (0, 7, West), (0, 7, None), (0, 7, North), (1, 8, West), (2, 11, West), (1, 8, North), (2, 11, North), (3, 12, West), (4, 15, West), (3, 12, North), (4, 15, East), (7, 16, East), (8, 19, East), (3, 12, East), (2, 11, East), (9, 20, East), (10, 23, East), (1, 8, East), (0, 7, East), (11, 24, East), (12, 25, South), (11, 24, South), (15, 27, South), (16, 26, South), (18, 29, South), (17, 28, South), ), ((19, 3, South), (20, 0, West), (19, 3, West), (14, 4, South), (13, 7, South), (14, 4, West), (13, 7, West), (0, 8, South), (0, 8, None), (0, 8, West), (1, 11, West), (0, 8, North), (1, 11, North), (2, 12, West), (3, 15, West), (2, 12, North), (3, 15, East), (8, 16, East), (9, 19, East), (2, 12, East), (1, 11, East), (10, 20, East), (11, 23, East), (0, 8, East), (11, 23, South), (12, 22, South), (16, 25, South), (15, 24, South), (17, 27, South), (18, 26, South), (22, 29, South), (21, 28, South), ), ((21, 3, South), (19, 2, South), (14, 5, South), (17, 4, South), (15, 7, South), (13, 6, South), (0, 9, South), (11, 8, South), (0, 9, East), (0, 9, None), (0, 9, North), (1, 10, East), (2, 13, East), (1, 10, North), (2, 13, North), (3, 14, East), (8, 15, East), (82, 16, East), (83, 19, East), (9, 12, East), (10, 11, East), (84, 20, East), (12, 23, East), (11, 8, East), (12, 23, South), (85, 22, South), (86, 25, South), (16, 24, South), (18, 27, South), (87, 26, South), (108, 29, South), (22, 28, South), ), ((23, 3, South), (20, 2, South), (19, 5, South), (21, 4, South), (17, 7, South), (14, 6, South), (13, 9, South), (15, 8, South), (11, 11, South), (0, 10, South), (0, 10, None), (0, 10, East), (1, 13, East), (0, 10, North), (1, 13, North), (2, 14, East), (9, 15, East), (83, 16, East), (84, 19, East), (10, 12, East), (11, 11, East), (12, 20, East), (85, 21, South), (12, 20, South), (16, 23, South), (86, 22, South), (87, 25, South), (18, 24, South), (22, 27, South), (108, 26, South), (109, 29, South), (24, 28, South), ), ((20, 3, South), (25, 0, West), (20, 3, West), (19, 4, South), (14, 7, South), (19, 4, West), (14, 7, West), (13, 8, South), (0, 11, South), (13, 8, West), (0, 11, West), (0, 11, None), (0, 11, North), (1, 12, West), (2, 15, West), (1, 12, North), (2, 15, East), (9, 16, East), (10, 19, East), (1, 12, East), (0, 11, East), (11, 20, East), (12, 21, South), (11, 20, South), (15, 23, South), (16, 22, South), (18, 25, South), (17, 24, South), (21, 27, South), (22, 26, South), (24, 29, South), (23, 28, South), ), ((25, 3, South), (40, 0, West), (25, 3, West), (20, 4, South), (19, 7, South), (20, 4, West), (19, 7, West), (14, 8, South), (13, 11, South), (14, 8, West), (13, 11, West), (0, 12, South), (0, 12, None), (0, 12, West), (1, 15, West), (0, 12, North), (1, 15, East), (10, 16, East), (11, 19, East), (0, 12, East), (11, 19, South), (12, 18, South), (16, 21, South), (15, 20, South), (17, 23, South), (18, 22, South), (22, 25, South), (21, 24, South), (23, 27, South), (24, 26, South), (107, 29, South), (103, 28, South), ), ((103, 3, South), (25, 2, South), (20, 5, South), (23, 4, South), (21, 7, South), (19, 6, South), (14, 9, South), (17, 8, South), (15, 11, South), (13, 10, South), (0, 13, South), (11, 12, South), (0, 13, East), (0, 13, None), (0, 13, North), (1, 14, East), (10, 15, East), (84, 16, East), (12, 19, East), (11, 12, East), (12, 19, South), (85, 18, South), (86, 21, South), (16, 20, South), (18, 23, South), (87, 22, South), (108, 25, South), (22, 24, South), (24, 27, South), (109, 26, South), (110, 29, South), (107, 28, South), ), ((120, 3, South), (40, 2, South), (25, 5, South), (103, 4, South), (23, 7, South), (20, 6, South), (19, 9, South), (21, 8, South), (17, 11, South), (14, 10, South), (13, 13, South), (15, 12, South), (11, 15, South), (0, 14, South), (0, 14, None), (0, 14, East), (11, 15, East), (12, 16, East), (85, 17, South), (12, 16, South), (16, 19, South), (86, 18, South), (87, 21, South), (18, 20, South), (22, 23, South), (108, 22, South), (109, 25, South), (24, 24, South), (107, 27, South), (110, 26, South), (121, 29, South), (122, 28, South), ), ((40, 3, South), (123, 0, West), (40, 3, West), (25, 4, South), (20, 7, South), (25, 4, West), (20, 7, West), (19, 8, South), (14, 11, South), (19, 8, West), (14, 11, West), (13, 12, South), (0, 15, South), (13, 12, West), (0, 15, West), (0, 15, None), (0, 15, East), (11, 16, East), (12, 17, South), (11, 16, South), (15, 19, South), (16, 18, South), (18, 21, South), (17, 20, South), (21, 23, South), (22, 22, South), (24, 25, South), (23, 24, South), (103, 27, South), (107, 26, South), (122, 29, South), (120, 28, South), ), ((123, 31, West), (124, 0, West), (41, 3, West), (40, 28, West), (25, 27, West), (26, 4, West), (27, 7, West), (20, 24, West), (19, 23, West), (28, 8, West), (29, 11, West), (14, 20, West), (13, 19, West), (30, 12, West), (31, 15, West), (0, 16, West), (0, 16, None), (0, 16, East), (11, 17, South), (0, 16, South), (13, 19, South), (15, 18, South), (17, 21, South), (14, 20, South), (19, 23, South), (21, 22, South), (23, 25, South), (20, 24, South), (25, 27, South), (103, 26, South), (120, 29, South), (40, 28, South), ), ((124, 31, West), (125, 0, West), (126, 3, West), (41, 28, West), (26, 27, West), (127, 4, West), (128, 7, West), (27, 24, West), (28, 23, West), (50, 8, West), (51, 11, West), (29, 20, West), (30, 19, West), (52, 12, West), (53, 15, West), (31, 16, West), (0, 17, West), (0, 17, None), (0, 17, South), (13, 18, West), (14, 21, West), (13, 18, South), (14, 21, South), (19, 22, West), (20, 25, West), (19, 22, South), (20, 25, South), (25, 26, West), (40, 29, West), (25, 26, South), (40, 29, South), (123, 30, West), ), ((41, 31, West), (126, 0, West), (127, 3, West), (26, 28, West), (27, 27, West), (128, 4, West), (50, 7, West), (28, 24, West), (29, 23, West), (51, 8, West), (52, 11, West), (30, 20, West), (31, 19, West), (53, 12, West), (60, 15, West), (32, 16, West), (1, 17, West), (0, 18, North), (0, 18, None), (0, 18, West), (13, 21, West), (0, 18, South), (13, 21, South), (14, 22, West), (19, 25, West), (14, 22, South), (19, 25, South), (20, 26, West), (25, 29, West), (20, 26, South), (25, 29, South), (40, 30, West), ), ((40, 31, West), (41, 0, West), (26, 3, West), (25, 28, West), (20, 27, West), (27, 4, West), (28, 7, West), (19, 24, West), (14, 23, West), (29, 8, West), (30, 11, West), (13, 20, West), (0, 19, West), (31, 12, West), (32, 15, West), (1, 16, West), (0, 19, North), (1, 16, East), (0, 19, East), (0, 19, None), (0, 19, South), (11, 18, South), (15, 21, South), (13, 20, South), (14, 23, South), (17, 22, South), (21, 25, South), (19, 24, South), (20, 27, South), (23, 26, South), (103, 29, South), (25, 28, South), ), ((25, 31, West), (26, 0, West), (27, 3, West), (20, 28, West), (19, 27, West), (28, 4, West), (29, 7, West), (14, 24, West), (13, 23, West), (30, 8, West), (31, 11, West), (0, 20, West), (1, 19, West), (32, 12, West), (33, 15, West), (2, 16, West), (1, 19, North), (2, 16, East), (1, 19, East), (0, 20, North), (0, 20, None), (0, 20, East), (11, 21, South), (0, 20, South), (13, 23, South), (15, 22, South), (17, 25, South), (14, 24, South), (19, 27, South), (21, 26, South), (23, 29, South), (20, 28, South), ), ((26, 31, West), (127, 0, West), (128, 3, West), (27, 28, West), (28, 27, West), (50, 4, West), (51, 7, West), (29, 24, West), (30, 23, West), (52, 8, West), (53, 11, West), (31, 20, West), (32, 19, West), (60, 12, West), (67, 15, West), (33, 16, West), (2, 17, West), (1, 18, North), (0, 21, North), (1, 18, West), (0, 21, West), (0, 21, None), (0, 21, South), (13, 22, West), (14, 25, West), (13, 22, South), (14, 25, South), (19, 26, West), (20, 29, West), (19, 26, South), (20, 29, South), (25, 30, West), ), ((27, 31, West), (128, 0, West), (50, 3, West), (28, 28, West), (29, 27, West), (51, 4, West), (52, 7, West), (30, 24, West), (31, 23, West), (53, 8, West), (60, 11, West), (32, 20, West), (33, 19, West), (67, 12, West), (74, 15, West), (34, 16, West), (3, 17, West), (2, 18, North), (1, 21, North), (2, 18, West), (1, 21, West), (0, 22, North), (0, 22, None), (0, 22, West), (13, 25, West), (0, 22, South), (13, 25, South), (14, 26, West), (19, 29, West), (14, 26, South), (19, 29, South), (20, 30, West), ), ((20, 31, West), (27, 0, West), (28, 3, West), (19, 28, West), (14, 27, West), (29, 4, West), (30, 7, West), (13, 24, West), (0, 23, West), (31, 8, West), (32, 11, West), (1, 20, West), (2, 19, West), (33, 12, West), (34, 15, West), (3, 16, West), (2, 19, North), (3, 16, East), (2, 19, East), (1, 20, North), (0, 23, North), (1, 20, East), (0, 23, East), (0, 23, None), (0, 23, South), (11, 22, South), (15, 25, South), (13, 24, South), (14, 27, South), (17, 26, South), (21, 29, South), (19, 28, South), ), ((19, 31, West), (28, 0, West), (29, 3, West), (14, 28, West), (13, 27, West), (30, 4, West), (31, 7, West), (0, 24, West), (1, 23, West), (32, 8, West), (33, 11, West), (2, 20, West), (3, 19, West), (34, 12, West), (35, 15, West), (4, 16, West), (3, 19, North), (4, 16, East), (3, 19, East), (2, 20, North), (1, 23, North), (2, 20, East), (1, 23, East), (0, 24, North), (0, 24, None), (0, 24, East), (11, 25, South), (0, 24, South), (13, 27, South), (15, 26, South), (17, 29, South), (14, 28, South), ), ((28, 31, West), (50, 0, West), (51, 3, West), (29, 28, West), (30, 27, West), (52, 4, West), (53, 7, West), (31, 24, West), (32, 23, West), (60, 8, West), (67, 11, West), (33, 20, West), (34, 19, West), (74, 12, West), (111, 15, West), (35, 16, West), (4, 17, West), (3, 18, North), (2, 21, North), (3, 18, West), (2, 21, West), (1, 22, North), (0, 25, North), (1, 22, West), (0, 25, West), (0, 25, None), (0, 25, South), (13, 26, West), (14, 29, West), (13, 26, South), (14, 29, South), (19, 30, West), ), ((29, 31, West), (51, 0, West), (52, 3, West), (30, 28, West), (31, 27, West), (53, 4, West), (60, 7, West), (32, 24, West), (33, 23, West), (67, 8, West), (74, 11, West), (34, 20, West), (35, 19, West), (111, 12, West), (112, 15, West), (36, 16, West), (5, 17, West), (4, 18, North), (3, 21, North), (4, 18, West), (3, 21, West), (2, 22, North), (1, 25, North), (2, 22, West), (1, 25, West), (0, 26, North), (0, 26, None), (0, 26, West), (13, 29, West), (0, 26, South), (13, 29, South), (14, 30, West), ), ((14, 31, West), (29, 0, West), (30, 3, West), (13, 28, West), (0, 27, West), (31, 4, West), (32, 7, West), (1, 24, West), (2, 23, West), (33, 8, West), (34, 11, West), (3, 20, West), (4, 19, West), (35, 12, West), (36, 15, West), (5, 16, West), (4, 19, North), (5, 16, East), (4, 19, East), (3, 20, North), (2, 23, North), (3, 20, East), (2, 23, East), (1, 24, North), (0, 27, North), (1, 24, East), (0, 27, East), (0, 27, None), (0, 27, South), (11, 26, South), (15, 29, South), (13, 28, South), ), ((13, 31, West), (30, 0, West), (31, 3, West), (0, 28, West), (1, 27, West), (32, 4, West), (33, 7, West), (2, 24, West), (3, 23, West), (34, 8, West), (35, 11, West), (4, 20, West), (5, 19, West), (36, 12, West), (80, 15, West), (79, 16, West), (5, 19, North), (79, 16, East), (5, 19, East), (4, 20, North), (3, 23, North), (4, 20, East), (3, 23, East), (2, 24, North), (1, 27, North), (2, 24, East), (1, 27, East), (0, 28, North), (0, 28, None), (0, 28, East), (11, 29, South), (0, 28, South), ), ((30, 31, West), (52, 0, West), (53, 3, West), (31, 28, West), (32, 27, West), (60, 4, West), (67, 7, West), (33, 24, West), (34, 23, West), (74, 8, West), (111, 11, West), (35, 20, West), (36, 19, West), (112, 12, West), (113, 15, West), (80, 16, West), (79, 17, West), (5, 18, North), (4, 21, North), (5, 18, West), (4, 21, West), (3, 22, North), (2, 25, North), (3, 22, West), (2, 25, West), (1, 26, North), (0, 29, North), (1, 26, West), (0, 29, West), (0, 29, None), (0, 29, South), (13, 30, West), ), ((31, 31, West), (53, 0, West), (60, 3, West), (32, 28, West), (33, 27, West), (67, 4, West), (74, 7, West), (34, 24, West), (35, 23, West), (111, 8, West), (112, 11, West), (36, 20, West), (80, 19, West), (113, 12, West), (129, 15, West), (130, 16, West), (114, 17, West), (79, 18, North), (5, 21, North), (79, 18, West), (5, 21, West), (4, 22, North), (3, 25, North), (4, 22, West), (3, 25, West), (2, 26, North), (1, 29, North), (2, 26, West), (1, 29, West), (0, 30, North), (0, 30, None), (0, 30, West), ), ((0, 31, West), (31, 0, West), (32, 3, West), (1, 28, West), (2, 27, West), (33, 4, West), (34, 7, West), (3, 24, West), (4, 23, West), (35, 8, West), (36, 11, West), (5, 20, West), (79, 19, West), (80, 12, West), (130, 15, West), (114, 16, West), (79, 19, North), (114, 16, East), (79, 19, East), (5, 20, North), (4, 23, North), (5, 20, East), (4, 23, East), (3, 24, North), (2, 27, North), (3, 24, East), (2, 27, East), (1, 28, North), (0, 31, North), (1, 28, East), (0, 31, East), (0, 31, None), ), )
-U4 = ((1, 2, 3, West, North, West, East, 4, 5, North, East, West), None, (3, 4, 5, East, North, East, West, 6, 7, North, West, East), None, (5, 6, 7, West, North, West, East, 8, 9, North, East, West), None, (7, 8, 9, East, North, East, West, 10, 11, North, West, East), None, (9, 10, 11, West, North, West, East, 12, 13, North, East, West), None, (11, 12, 13, East, North, East, West, 14, 15, North, West, East), None, (13, 14, 15, West, North, West, East, -1, -1, None, None, None), None, None, None, (17, 18, 19, East, South, East, West, 20, 21, South, West, East), None, (19, 20, 21, West, South, West, East, 22, 23, South, East, West), None, (21, 22, 23, East, South, East, West, 24, 25, South, West, East), None, (23, 24, 25, West, South, West, East, 26, 27, South, East, West), None, (25, 26, 27, East, South, East, West, 28, 29, South, West, East), None, (27, 28, 29, West, South, West, East, 30, 31, South, East, West), None, (29, 30, 31, East, South, East, West, -1, -1, None, None, None), None, None, None, )
+U4 = ((1, West, 3, North, None, 2, North, None, 1), (0, East, 2, North, None, 3, North, None, 0), (3, East, 5, North, None, 4, North, None, 1), (2, West, 4, North, None, 5, North, None, 0), (5, West, 7, North, None, 6, North, None, 1), (4, East, 6, North, None, 7, North, None, 0), (7, East, 9, North, None, 8, North, None, 1), (6, West, 8, North, None, 9, North, None, 0), (9, West, 11, North, None, 10, North, None, 1), (8, East, 10, North, None, 11, North, None, 0), (11, East, 13, North, None, 12, North, None, 1), (10, West, 12, North, None, 13, North, None, 0), (13, West, 15, North, None, 14, North, None, 1), (12, East, 14, North, None, 15, North, None, 0), (15, East, 16, East, East, 16, East, None, 1), (14, West, 16, East, None, 16, East, East, 0), (17, East, 19, South, None, 18, South, None, 1), (16, West, 18, South, None, 19, South, None, 0), (19, West, 21, South, None, 20, South, None, 1), (18, East, 20, South, None, 21, South, None, 0), (21, East, 23, South, None, 22, South, None, 1), (20, West, 22, South, None, 23, South, None, 0), (23, West, 25, South, None, 24, South, None, 1), (22, East, 24, South, None, 25, South, None, 0), (25, East, 27, South, None, 26, South, None, 1), (24, West, 26, South, None, 27, South, None, 0), (27, West, 29, South, None, 28, South, None, 1), (26, East, 28, South, None, 29, South, None, 0), (29, East, 31, South, None, 30, South, None, 1), (28, West, 30, South, None, 31, South, None, 0), (31, West, 0, West, West, 0, West, None, 1), (30, East, 0, West, None, 0, West, West, 0), )
 D4 = ((99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1), (1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 10, 9, 8, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2), (2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3), (1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2), (2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3), (3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4), (4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5), (3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4), (4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8), (8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 8, 9, 10, 9), (7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8), (8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (9, 10, 9, 8, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8), (8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6), (6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5), (5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4), (4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3), (5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4), (4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3), (3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2), (2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1), (3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2), (2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 8, 9, 10, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1), (1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99), )
 def sow_4_0(bounds):
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -1813,6 +1866,7 @@ def sow_4_8(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 16
@@ -1836,8 +1890,10 @@ def sow_4_9(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 17
@@ -1858,8 +1914,10 @@ def sow_4_10(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -1880,8 +1938,10 @@ def sow_4_11(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -1902,8 +1962,10 @@ def sow_4_12(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -1924,8 +1986,10 @@ def sow_4_13(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -1946,8 +2010,10 @@ def sow_4_14(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -1968,8 +2034,10 @@ def sow_4_14(bounds):
     return 22
 
 def sow_4_15(bounds):
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -1993,6 +2061,7 @@ def sow_4_15(bounds):
     return 23
 
 def sow_4_16(bounds):
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -2229,6 +2298,7 @@ def sow_4_24(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 0
@@ -2252,8 +2322,10 @@ def sow_4_25(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 1
@@ -2274,8 +2346,10 @@ def sow_4_26(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -2296,8 +2370,10 @@ def sow_4_27(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -2318,8 +2394,10 @@ def sow_4_28(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -2340,8 +2418,10 @@ def sow_4_29(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -2362,8 +2442,10 @@ def sow_4_30(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -2384,8 +2466,10 @@ def sow_4_30(bounds):
     return 6
 
 def sow_4_31(bounds):
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -2413,9 +2497,10 @@ P5 = ((6, 0), (7, 0), (7, 1), (6, 1), (6, 2), (7, 2), (7, 3), (6, 3), (6, 4), (7
 S5 = ((East, 1), (North, 2), (West, 3), (North, 4), (East, 5), (North, 6), (West, 7), (North, 8), (East, 9), (North, 10), (West, 11), (North, 12), (East, 13), (North, 14), (West, 15), (West, 16), (West, 17), (South, 18), (East, 19), (South, 20), (West, 21), (South, 22), (East, 23), (South, 24), (West, 25), (South, 26), (East, 27), (South, 28), (West, 29), (South, 30), (East, 31), (East, 0), )
 R5 = (-1, -1, -1, -1, 30, 31, 0, 1, -1, -1, -1, -1, 29, 28, 3, 2, -1, -1, -1, -1, 26, 27, 4, 5, -1, -1, -1, -1, 25, 24, 7, 6, -1, -1, -1, -1, 22, 23, 8, 9, -1, -1, -1, -1, 21, 20, 11, 10, -1, -1, -1, -1, 18, 19, 12, 13, -1, -1, -1, -1, 17, 16, 15, 14)
 H5 = (((0, 0, None), (0, 0, East), (1, 3, East), (0, 0, North), (1, 3, North), (2, 4, East), (3, 7, East), (2, 4, North), (3, 7, North), (4, 8, East), (5, 11, East), (4, 8, North), (5, 11, North), (79, 12, East), (114, 15, East), (79, 12, North), (114, 15, West), (130, 16, West), (80, 19, West), (79, 12, West), (5, 11, West), (36, 20, West), (35, 23, West), (4, 8, West), (3, 7, West), (34, 24, West), (33, 27, West), (2, 4, West), (1, 3, West), (32, 28, West), (31, 31, West), (0, 0, West), ), ((0, 1, West), (0, 1, None), (0, 1, North), (1, 2, West), (2, 5, West), (1, 2, North), (2, 5, North), (3, 6, West), (4, 9, West), (3, 6, North), (4, 9, North), (5, 10, West), (79, 13, West), (5, 10, North), (79, 13, North), (114, 14, West), (130, 15, West), (129, 16, West), (113, 19, West), (80, 12, West), (36, 11, West), (112, 20, West), (111, 23, West), (35, 8, West), (34, 7, West), (74, 24, West), (67, 27, West), (33, 4, West), (32, 3, West), (60, 28, West), (53, 31, West), (31, 0, West), ), ((13, 1, West), (0, 2, South), (0, 2, None), (0, 2, West), (1, 5, West), (0, 2, North), (1, 5, North), (2, 6, West), (3, 9, West), (2, 6, North), (3, 9, North), (4, 10, West), (5, 13, West), (4, 10, North), (5, 13, North), (79, 14, West), (80, 15, West), (113, 16, West), (112, 19, West), (36, 12, West), (35, 11, West), (111, 20, West), (74, 23, West), (34, 8, West), (33, 7, West), (67, 24, West), (60, 27, West), (32, 4, West), (31, 3, West), (53, 28, West), (52, 31, West), (30, 0, West), ), ((0, 3, South), (11, 2, South), (0, 3, East), (0, 3, None), (0, 3, North), (1, 4, East), (2, 7, East), (1, 4, North), (2, 7, North), (3, 8, East), (4, 11, East), (3, 8, North), (4, 11, North), (5, 12, East), (79, 15, East), (5, 12, North), (79, 15, West), (80, 16, West), (36, 19, West), (5, 12, West), (4, 11, West), (35, 20, West), (34, 23, West), (3, 8, West), (2, 7, West), (33, 24, West), (32, 27, West), (1, 4, West), (0, 3, West), (31, 28, West), (30, 31, West), (13, 0, West), ), ((13, 3, South), (15, 2, South), (11, 5, South), (0, 4, South), (0, 4, None), (0, 4, East), (1, 7, East), (0, 4, North), (1, 7, North), (2, 8, East), (3, 11, East), (2, 8, North), (3, 11, North), (4, 12, East), (5, 15, East), (4, 12, North), (5, 15, West), (36, 16, West), (35, 19, West), (4, 12, West), (3, 11, West), (34, 20, West), (33, 23, West), (2, 8, West), (1, 7, West), (32, 24, West), (31, 27, West), (0, 4, West), (13, 3, West), (30, 28, West), (29, 31, West), (14, 0, West), ), ((14, 1, West), (13, 2, South), (0, 5, South), (13, 2, West), (0, 5, West), (0, 5, None), (0, 5, North), (1, 6, West), (2, 9, West), (1, 6, North), (2, 9, North), (3, 10, West), (4, 13, West), (3, 10, North), (4, 13, North), (5, 14, West), (36, 15, West), (112, 16, West), (111, 19, West), (35, 12, West), (34, 11, West), (74, 20, West), (67, 23, West), (33, 8, West), (32, 7, West), (60, 24, West), (53, 27, West), (31, 4, West), (30, 3, West), (52, 28, West), (51, 31, West), (29, 0, West), ), ((19, 1, West), (14, 2, South), (13, 5, South), (14, 2, West), (13, 5, West), (0, 6, South), (0, 6, None), (0, 6, West), (1, 9, West), (0, 6, North), (1, 9, North), (2, 10, West), (3, 13, West), (2, 10, North), (3, 13, North), (4, 14, West), (35, 15, West), (111, 16, West), (74, 19, West), (34, 12, West), (33, 11, West), (67, 20, West), (60, 23, West), (32, 8, West), (31, 7, West), (53, 24, West), (52, 27, West), (30, 4, West), (29, 3, West), (51, 28, West), (50, 31, West), (28, 0, West), ), ((14, 3, South), (17, 2, South), (15, 5, South), (13, 4, South), (0, 7, South), (11, 6, South), (0, 7, East), (0, 7, None), (0, 7, North), (1, 8, East), (2, 11, East), (1, 8, North), (2, 11, North), (3, 12, East), (4, 15, East), (3, 12, North), (4, 15, West), (35, 16, West), (34, 19, West), (3, 12, West), (2, 11, West), (33, 20, West), (32, 23, West), (1, 8, West), (0, 7, West), (31, 24, West), (30, 27, West), (13, 4, West), (14, 3, West), (29, 28, West), (28, 31, West), (19, 0, West), ), ((19, 3, South), (21, 2, South), (17, 5, South), (14, 4, South), (13, 7, South), (15, 6, South), (11, 9, South), (0, 8, South), (0, 8, None), (0, 8, East), (1, 11, East), (0, 8, North), (1, 11, North), (2, 12, East), (3, 15, East), (2, 12, North), (3, 15, West), (34, 16, West), (33, 19, West), (2, 12, West), (1, 11, West), (32, 20, West), (31, 23, West), (0, 8, West), (13, 7, West), (30, 24, West), (29, 27, West), (14, 4, West), (19, 3, West), (28, 28, West), (27, 31, West), (20, 0, West), ), ((20, 1, West), (19, 2, South), (14, 5, South), (19, 2, West), (14, 5, West), (13, 6, South), (0, 9, South), (13, 6, West), (0, 9, West), (0, 9, None), (0, 9, North), (1, 10, West), (2, 13, West), (1, 10, North), (2, 13, North), (3, 14, West), (34, 15, West), (74, 16, West), (67, 19, West), (33, 12, West), (32, 11, West), (60, 20, West), (53, 23, West), (31, 8, West), (30, 7, West), (52, 24, West), (51, 27, West), (29, 4, West), (28, 3, West), (50, 28, West), (128, 31, West), (27, 0, West), ), ((25, 1, West), (20, 2, South), (19, 5, South), (20, 2, West), (19, 5, West), (14, 6, South), (13, 9, South), (14, 6, West), (13, 9, West), (0, 10, South), (0, 10, None), (0, 10, West), (1, 13, West), (0, 10, North), (1, 13, North), (2, 14, West), (33, 15, West), (67, 16, West), (60, 19, West), (32, 12, West), (31, 11, West), (53, 20, West), (52, 23, West), (30, 8, West), (29, 7, West), (51, 24, West), (50, 27, West), (28, 4, West), (27, 3, West), (128, 28, West), (127, 31, West), (26, 0, West), ), ((20, 3, South), (23, 2, South), (21, 5, South), (19, 4, South), (14, 7, South), (17, 6, South), (15, 9, South), (13, 8, South), (0, 11, South), (11, 10, South), (0, 11, East), (0, 11, None), (0, 11, North), (1, 12, East), (2, 15, East), (1, 12, North), (2, 15, West), (33, 16, West), (32, 19, West), (1, 12, West), (0, 11, West), (31, 20, West), (30, 23, West), (13, 8, West), (14, 7, West), (29, 24, West), (28, 27, West), (19, 4, West), (20, 3, West), (27, 28, West), (26, 31, West), (25, 0, West), ), ((25, 3, South), (103, 2, South), (23, 5, South), (20, 4, South), (19, 7, South), (21, 6, South), (17, 9, South), (14, 8, South), (13, 11, South), (15, 10, South), (11, 13, South), (0, 12, South), (0, 12, None), (0, 12, East), (1, 15, East), (0, 12, North), (1, 15, West), (32, 16, West), (31, 19, West), (0, 12, West), (13, 11, West), (30, 20, West), (29, 23, West), (14, 8, West), (19, 7, West), (28, 24, West), (27, 27, West), (20, 4, West), (25, 3, West), (26, 28, West), (41, 31, West), (40, 0, West), ), ((40, 1, West), (25, 2, South), (20, 5, South), (25, 2, West), (20, 5, West), (19, 6, South), (14, 9, South), (19, 6, West), (14, 9, West), (13, 10, South), (0, 13, South), (13, 10, West), (0, 13, West), (0, 13, None), (0, 13, North), (1, 14, West), (32, 15, West), (60, 16, West), (53, 19, West), (31, 12, West), (30, 11, West), (52, 20, West), (51, 23, West), (29, 8, West), (28, 7, West), (50, 24, West), (128, 27, West), (27, 4, West), (26, 3, West), (127, 28, West), (126, 31, West), (41, 0, West), ), ((123, 1, West), (40, 2, South), (25, 5, South), (40, 2, West), (25, 5, West), (20, 6, South), (19, 9, South), (20, 6, West), (19, 9, West), (14, 10, South), (13, 13, South), (14, 10, West), (13, 13, West), (0, 14, South), (0, 14, None), (0, 14, West), (31, 15, West), (53, 16, West), (52, 19, West), (30, 12, West), (29, 11, West), (51, 20, West), (50, 23, West), (28, 8, West), (27, 7, West), (128, 24, West), (127, 27, West), (26, 4, West), (41, 3, West), (126, 28, West), (125, 31, West), (124, 0, West), ), ((40, 3, South), (120, 2, South), (103, 5, South), (25, 4, South), (20, 7, South), (23, 6, South), (21, 9, South), (19, 8, South), (14, 11, South), (17, 10, South), (15, 13, South), (13, 12, South), (0, 15, South), (11, 14, South), (0, 15, East), (0, 15, None), (0, 15, West), (31, 16, West), (30, 19, West), (13, 12, West), (14, 11, West), (29, 20, West), (28, 23, West), (19, 8, West), (20, 7, West), (27, 24, West), (26, 27, West), (25, 4, West), (40, 3, West), (41, 28, West), (124, 31, West), (123, 0, West), ), ((120, 3, South), (122, 2, South), (107, 5, South), (103, 4, South), (23, 7, South), (24, 6, South), (22, 9, South), (21, 8, South), (17, 11, South), (18, 10, South), (16, 13, South), (15, 12, South), (11, 15, South), (12, 14, South), (11, 15, East), (0, 16, East), (0, 16, None), (0, 16, West), (13, 19, West), (0, 16, South), (13, 19, South), (14, 20, West), (19, 23, West), (14, 20, South), (19, 23, South), (20, 24, West), (25, 27, West), (20, 24, South), (25, 27, South), (40, 28, West), (123, 31, West), (40, 28, South), ), ((122, 3, South), (121, 2, South), (110, 5, South), (107, 4, South), (24, 7, South), (109, 6, South), (108, 9, South), (22, 8, South), (18, 11, South), (87, 10, South), (86, 13, South), (16, 12, South), (12, 15, South), (85, 14, South), (12, 15, East), (11, 16, East), (0, 17, East), (0, 17, None), (0, 17, South), (11, 16, South), (15, 19, South), (13, 18, South), (14, 21, South), (17, 20, South), (21, 23, South), (19, 22, South), (20, 25, South), (23, 24, South), (103, 27, South), (25, 26, South), (40, 29, South), (120, 28, South), ), ((107, 3, South), (110, 2, South), (109, 5, South), (24, 4, South), (22, 7, South), (108, 6, South), (87, 9, South), (18, 8, South), (16, 11, South), (86, 10, South), (85, 13, South), (12, 12, South), (11, 19, East), (12, 12, East), (84, 15, East), (10, 16, East), (1, 17, East), (0, 18, North), (0, 18, None), (0, 18, East), (11, 19, South), (0, 18, South), (13, 21, South), (15, 20, South), (17, 23, South), (14, 22, South), (19, 25, South), (21, 24, South), (23, 27, South), (20, 26, South), (25, 29, South), (103, 28, South), ), ((103, 3, South), (107, 2, South), (24, 5, South), (23, 4, South), (21, 7, South), (22, 6, South), (18, 9, South), (17, 8, South), (15, 11, South), (16, 10, South), (12, 13, South), (11, 12, South), (0, 19, East), (11, 12, East), (10, 15, East), (1, 16, East), (0, 19, North), (1, 16, West), (0, 19, West), (0, 19, None), (0, 19, South), (13, 20, West), (14, 23, West), (13, 20, South), (14, 23, South), (19, 24, West), (20, 27, West), (19, 24, South), (20, 27, South), (25, 28, West), (40, 31, West), (25, 28, South), ), ((23, 3, South), (24, 2, South), (22, 5, South), (21, 4, South), (17, 7, South), (18, 6, South), (16, 9, South), (15, 8, South), (11, 11, South), (12, 10, South), (11, 11, East), (0, 20, East), (1, 19, East), (10, 12, East), (9, 15, East), (2, 16, East), (1, 19, North), (2, 16, West), (1, 19, West), (0, 20, North), (0, 20, None), (0, 20, West), (13, 23, West), (0, 20, South), (13, 23, South), (14, 24, West), (19, 27, West), (14, 24, South), (19, 27, South), (20, 28, West), (25, 31, West), (20, 28, South), ), ((24, 3, South), (109, 2, South), (108, 5, South), (22, 4, South), (18, 7, South), (87, 6, South), (86, 9, South), (16, 8, South), (12, 11, South), (85, 10, South), (12, 11, East), (11, 20, East), (10, 19, East), (84, 12, East), (83, 15, East), (9, 16, East), (2, 17, East), (1, 18, North), (0, 21, North), (1, 18, East), (0, 21, East), (0, 21, None), (0, 21, South), (11, 20, South), (15, 23, South), (13, 22, South), (14, 25, South), (17, 24, South), (21, 27, South), (19, 26, South), (20, 29, South), (23, 28, South), ), ((22, 3, South), (108, 2, South), (87, 5, South), (18, 4, South), (16, 7, South), (86, 6, South), (85, 9, South), (12, 8, South), (11, 23, East), (12, 8, East), (84, 11, East), (10, 20, East), (9, 19, East), (83, 12, East), (82, 15, East), (8, 16, East), (3, 17, East), (2, 18, North), (1, 21, North), (2, 18, East), (1, 21, East), (0, 22, North), (0, 22, None), (0, 22, East), (11, 23, South), (0, 22, South), (13, 25, South), (15, 24, South), (17, 27, South), (14, 26, South), (19, 29, South), (21, 28, South), ), ((21, 3, South), (22, 2, South), (18, 5, South), (17, 4, South), (15, 7, South), (16, 6, South), (12, 9, South), (11, 8, South), (0, 23, East), (11, 8, East), (10, 11, East), (1, 20, East), (2, 19, East), (9, 12, East), (8, 15, East), (3, 16, East), (2, 19, North), (3, 16, West), (2, 19, West), (1, 20, North), (0, 23, North), (1, 20, West), (0, 23, West), (0, 23, None), (0, 23, South), (13, 24, West), (14, 27, West), (13, 24, South), (14, 27, South), (19, 28, West), (20, 31, West), (19, 28, South), ), ((17, 3, South), (18, 2, South), (16, 5, South), (15, 4, South), (11, 7, South), (12, 6, South), (11, 7, East), (0, 24, East), (1, 23, East), (10, 8, East), (9, 11, East), (2, 20, East), (3, 19, East), (8, 12, East), (7, 15, East), (4, 16, East), (3, 19, North), (4, 16, West), (3, 19, West), (2, 20, North), (1, 23, North), (2, 20, West), (1, 23, West), (0, 24, North), (0, 24, None), (0, 24, West), (13, 27, West), (0, 24, South), (13, 27, South), (14, 28, West), (19, 31, West), (14, 28, South), ), ((18, 3, South), (87, 2, South), (86, 5, South), (16, 4, South), (12, 7, South), (85, 6, South), (12, 7, East), (11, 24, East), (10, 23, East), (84, 8, East), (83, 11, East), (9, 20, East), (8, 19, East), (82, 12, East), (119, 15, East), (7, 16, East), (4, 17, East), (3, 18, North), (2, 21, North), (3, 18, East), (2, 21, East), (1, 22, North), (0, 25, North), (1, 22, East), (0, 25, East), (0, 25, None), (0, 25, South), (11, 24, South), (15, 27, South), (13, 26, South), (14, 29, South), (17, 28, South), ), ((16, 3, South), (86, 2, South), (85, 5, South), (12, 4, South), (11, 27, East), (12, 4, East), (84, 7, East), (10, 24, East), (9, 23, East), (83, 8, East), (82, 11, East), (8, 20, East), (7, 19, East), (119, 12, East), (118, 15, East), (6, 16, East), (5, 17, East), (4, 18, North), (3, 21, North), (4, 18, East), (3, 21, East), (2, 22, North), (1, 25, North), (2, 22, East), (1, 25, East), (0, 26, North), (0, 26, None), (0, 26, East), (11, 27, South), (0, 26, South), (13, 29, South), (15, 28, South), ), ((15, 3, South), (16, 2, South), (12, 5, South), (11, 4, South), (0, 27, East), (11, 4, East), (10, 7, East), (1, 24, East), (2, 23, East), (9, 8, East), (8, 11, East), (3, 20, East), (4, 19, East), (7, 12, East), (6, 15, East), (5, 16, East), (4, 19, North), (5, 16, West), (4, 19, West), (3, 20, North), (2, 23, North), (3, 20, West), (2, 23, West), (1, 24, North), (0, 27, North), (1, 24, West), (0, 27, West), (0, 27, None), (0, 27, South), (13, 28, West), (14, 31, West), (13, 28, South), ), ((11, 3, South), (12, 2, South), (11, 3, East), (0, 28, East), (1, 27, East), (10, 4, East), (9, 7, East), (2, 24, East), (3, 23, East), (8, 8, East), (7, 11, East), (4, 20, East), (5, 19, East), (6, 12, East), (81, 15, East), (79, 16, East), (5, 19, North), (79, 16, West), (5, 19, West), (4, 20, North), (3, 23, North), (4, 20, West), (3, 23, West), (2, 24, North), (1, 27, North), (2, 24, West), (1, 27, West), (0, 28, North), (0, 28, None), (0, 28, West), (13, 31, West), (0, 28, South), ), ((12, 3, South), (85, 2, South), (12, 3, East), (11, 28, East), (10, 27, East), (84, 4, East), (83, 7, East), (9, 24, East), (8, 23, East), (82, 8, East), (119, 11, East), (7, 20, East), (6, 19, East), (118, 12, East), (117, 15, East), (81, 16, East), (79, 17, East), (5, 18, North), (4, 21, North), (5, 18, East), (4, 21, East), (3, 22, North), (2, 25, North), (3, 22, East), (2, 25, East), (1, 26, North), (0, 29, North), (1, 26, East), (0, 29, East), (0, 29, None), (0, 29, South), (11, 28, South), ), ((11, 31, East), (12, 0, East), (84, 3, East), (10, 28, East), (9, 27, East), (83, 4, East), (82, 7, East), (8, 24, East), (7, 23, East), (119, 8, East), (118, 11, East), (6, 20, East), (81, 19, East), (117, 12, East), (116, 15, East), (115, 16, East), (114, 17, East), (79, 18, North), (5, 21, North), (79, 18, East), (5, 21, East), (4, 22, North), (3, 25, North), (4, 22, East), (3, 25, East), (2, 26, North), (1, 29, North), (2, 26, East), (1, 29, East), (0, 30, North), (0, 30, None), (0, 30, East), ), ((0, 31, East), (11, 0, East), (10, 3, East), (1, 28, East), (2, 27, East), (9, 4, East), (8, 7, East), (3, 24, East), (4, 23, East), (7, 8, East), (6, 11, East), (5, 20, East), (79, 19, East), (81, 12, East), (115, 15, East), (114, 16, East), (79, 19, North), (114, 16, West), (79, 19, West), (5, 20, North), (4, 23, North), (5, 20, West), (4, 23, West), (3, 24, North), (2, 27, North), (3, 24, West), (2, 27, West), (1, 28, North), (0, 31, North), (1, 28, West), (0, 31, West), (0, 31, None), ), )
-U5 = ((1, 2, 3, East, North, East, West, 4, 5, North, West, East), None, (3, 4, 5, West, North, West, East, 6, 7, North, East, West), None, (5, 6, 7, East, North, East, West, 8, 9, North, West, East), None, (7, 8, 9, West, North, West, East, 10, 11, North, East, West), None, (9, 10, 11, East, North, East, West, 12, 13, North, West, East), None, (11, 12, 13, West, North, West, East, 14, 15, North, East, West), None, (13, 14, 15, East, North, East, West, -1, -1, None, None, None), None, None, None, (17, 18, 19, West, South, West, East, 20, 21, South, East, West), None, (19, 20, 21, East, South, East, West, 22, 23, South, West, East), None, (21, 22, 23, West, South, West, East, 24, 25, South, East, West), None, (23, 24, 25, East, South, East, West, 26, 27, South, West, East), None, (25, 26, 27, West, South, West, East, 28, 29, South, East, West), None, (27, 28, 29, East, South, East, West, 30, 31, South, West, East), None, (29, 30, 31, West, South, West, East, -1, -1, None, None, None), None, None, None, )
+U5 = ((1, East, 3, North, None, 2, North, None, 1), (0, West, 2, North, None, 3, North, None, 0), (3, West, 5, North, None, 4, North, None, 1), (2, East, 4, North, None, 5, North, None, 0), (5, East, 7, North, None, 6, North, None, 1), (4, West, 6, North, None, 7, North, None, 0), (7, West, 9, North, None, 8, North, None, 1), (6, East, 8, North, None, 9, North, None, 0), (9, East, 11, North, None, 10, North, None, 1), (8, West, 10, North, None, 11, North, None, 0), (11, West, 13, North, None, 12, North, None, 1), (10, East, 12, North, None, 13, North, None, 0), (13, East, 15, North, None, 14, North, None, 1), (12, West, 14, North, None, 15, North, None, 0), (15, West, 16, West, West, 16, West, None, 1), (14, East, 16, West, None, 16, West, West, 0), (17, West, 19, South, None, 18, South, None, 1), (16, East, 18, South, None, 19, South, None, 0), (19, East, 21, South, None, 20, South, None, 1), (18, West, 20, South, None, 21, South, None, 0), (21, West, 23, South, None, 22, South, None, 1), (20, East, 22, South, None, 23, South, None, 0), (23, East, 25, South, None, 24, South, None, 1), (22, West, 24, South, None, 25, South, None, 0), (25, West, 27, South, None, 26, South, None, 1), (24, East, 26, South, None, 27, South, None, 0), (27, East, 29, South, None, 28, South, None, 1), (26, West, 28, South, None, 29, South, None, 0), (29, West, 31, South, None, 30, South, None, 1), (28, East, 30, South, None, 31, South, None, 0), (31, East, 0, East, East, 0, East, None, 1), (30, West, 0, East, None, 0, East, East, 0), )
 D5 = ((99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1), (1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 10, 9, 8, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2), (2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3), (1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2), (2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3), (3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4), (4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5), (3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4), (4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8), (8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 8, 9, 10, 9), (7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8), (8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (9, 10, 9, 8, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8), (8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6), (6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5), (5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4), (4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3), (5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4), (4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3), (3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2), (2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1), (3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2), (2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 8, 9, 10, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1), (1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99), )
 def sow_5_0(bounds):
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -2652,6 +2737,7 @@ def sow_5_8(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 16
@@ -2675,8 +2761,10 @@ def sow_5_9(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 17
@@ -2697,8 +2785,10 @@ def sow_5_10(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -2719,8 +2809,10 @@ def sow_5_11(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -2741,8 +2833,10 @@ def sow_5_12(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -2763,8 +2857,10 @@ def sow_5_13(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -2785,8 +2881,10 @@ def sow_5_14(bounds):
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -2807,8 +2905,10 @@ def sow_5_14(bounds):
     return 22
 
 def sow_5_15(bounds):
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -2832,6 +2932,7 @@ def sow_5_15(bounds):
     return 23
 
 def sow_5_16(bounds):
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     bounds[17] = BOUND_DT[get_water() * 64] + get_time()
@@ -3068,6 +3169,7 @@ def sow_5_24(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 0
@@ -3091,8 +3193,10 @@ def sow_5_25(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 1
@@ -3113,8 +3217,10 @@ def sow_5_26(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -3135,8 +3241,10 @@ def sow_5_27(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -3157,8 +3265,10 @@ def sow_5_28(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -3179,8 +3289,10 @@ def sow_5_29(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -3201,8 +3313,10 @@ def sow_5_30(bounds):
     bounds[30] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -3223,8 +3337,10 @@ def sow_5_30(bounds):
     return 6
 
 def sow_5_31(bounds):
+    bounds[31] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     bounds[1] = BOUND_DT[get_water() * 64] + get_time()
@@ -4048,18 +4164,6 @@ def dispatch(lo, hi):
     wait_for(child)
 
 
-def cross_help(other_rank, points, pos, size, look, back, dx):
-    x, y = points[pos]
-    x += dx
-    if x >= 0:
-        if x < size:
-            if other_rank[x + size * y] >= 0:
-                if get_entity_type(look) == DEAD:
-                    move(look)
-                    plant(PUMPKIN)
-                    move(back)
-
-
 def get_w():
     t = get_time()
     if t >= 68:
@@ -4084,9 +4188,20 @@ def work(job):
     while True:
         pos = half(own, pos, cold, w, s, child)
         if pos >= 0:
-            if s == 6:
-                if not has_finished(child):
-                    cross_help(aux[2], points, pos, s, East, West, 1)
+            if not has_finished(child):
+                cx, cy = points[pos]
+                entry = FIRST[own_id // 2][cy]
+                own_rank = own[2]
+                while cx + 1 < entry:
+                    if has_finished(child):
+                        break
+                    nx = cx + 1
+                    np = own_rank[nx + s * cy]
+                    if np < 0:
+                        break
+                    move(East)
+                    cx = nx
+                    pos = np
         right = wait_for(child)
         if pos < 0:
             return
@@ -4111,8 +4226,6 @@ def assist(distance, route, pos, cold, w, s, other_rank, wait_harv):
             continue
     pos = half(route, pos, cold, w, s, None)
     if pos >= 0:
-        if s == 6:
-            cross_help(other_rank, route[0], pos, s, West, East, -1)
         return True
     return False
 
@@ -4158,8 +4271,8 @@ def half(route, pos, cold, w, s, child):
     n = len(points)
     wave_t0 = get_time()
     pending = []
+    bounds = {}
     if s != 6:
-        bounds = {}
         if cold:
             for i in range(n):
                 till()
@@ -4183,145 +4296,122 @@ def half(route, pos, cold, w, s, child):
             for i in range(3):
                 pos = warm[pos](bounds)
         rem = n
+        last_single = -1
+        p0 = uturn[pos]
+        if p0 != None:
+            if not p0[8]:
+                if not can_harvest():
+                    if get_entity_type() == DEAD:
+                        plant(PUMPKIN)
+                        if get_water() < w:
+                            if num_items(Items.Water) >= WATER_RESERVE:
+                                use_item(Items.Water)
+                        bounds[pos] = BOUND_DT[get_water() * 64] + get_time()
+                    elif get_water() < w:
+                        if num_items(Items.Water) >= WATER_RESERVE:
+                            use_item(Items.Water)
+                    pending.append(pos)
+                last_single = p0[0]
+                if is2:
+                    step, extra, pos = steps[pos]
+                    move(step)
+                    if extra:
+                        move(extra)
+                else:
+                    step, pos = steps[pos]
+                    move(step)
+                rem -= 1
         while rem:
             a_ripe = can_harvest()
             if not a_ripe:
                 if get_entity_type() == DEAD:
                     plant(PUMPKIN)
-                if get_water() < w:
+                    if get_water() < w:
+                        if num_items(Items.Water) >= WATER_RESERVE:
+                            use_item(Items.Water)
+                    bounds[pos] = BOUND_DT[get_water() * 64] + get_time()
+                elif get_water() < w:
                     if num_items(Items.Water) >= WATER_RESERVE:
                         use_item(Items.Water)
                 pending.append(pos)
             u = uturn[pos]
             if u != None:
-                if rem >= 4:
-                    b, c, d, dir_ab, dir_ad, dir_dc, dir_cd, e_idx, f_idx, dir_cf, dir_fe, dir_ef = u
+                if rem >= 2:
+                    other, dir_co, ns, s1, s2, no, o1, o2, is_f = u
                     now = get_time()
-                    b_ok = False
-                    if now >= bounds[b]:
-                        if measure(dir_ab) != None:
-                            b_ok = True
-                    elif a_ripe:
-                        mb = measure(dir_ab)
-                        if mb != None:
-                            if mb == measure():
-                                b_ok = True
-                    if b_ok:
-                        move(dir_ad)
-                        pos = d
-                        d_ripe = can_harvest()
-                        if not d_ripe:
-                            if get_entity_type() == DEAD:
-                                plant(PUMPKIN)
+                    mo = measure(dir_co)
+                    other_ok = False
+                    if mo != None:
+                        if now >= bounds[other]:
+                            other_ok = True
+                        elif a_ripe:
+                            if mo == measure():
+                                other_ok = True
+                    if other_ok:
+                        if rem > 2:
+                            if rem == 3:
+                                if last_single >= 0:
+                                    app, near, lk = paths[pos][last_single]
+                                    if app:
+                                        JUMPS[app]()
+                                    if lk:
+                                        move(lk)
+                                    pos = last_single
+                                    rem -= 2
+                                    continue
+                            move(s1)
+                            if s2:
+                                move(s2)
+                            pos = ns
+                    else:
+                        move(dir_co)
+                        pos = other
+                        if mo == None:
+                            plant(PUMPKIN)
                             if get_water() < w:
                                 if num_items(Items.Water) >= WATER_RESERVE:
                                     use_item(Items.Water)
-                            pending.append(pos)
-                        now = get_time()
-                        c_ok = False
-                        c_dead = False
-                        if now >= bounds[c]:
-                            if measure(dir_dc) != None:
-                                c_ok = True
-                            else:
-                                c_dead = True
-                        elif d_ripe:
-                            mc = measure(dir_dc)
-                            if mc == None:
-                                c_dead = True
-                            elif mc == measure():
-                                c_ok = True
-                        if not c_ok:
-                            move(dir_dc)
-                            if c_dead:
+                            bounds[other] = BOUND_DT[get_water() * 64] + get_time()
+                            pending.append(other)
+                        elif not can_harvest():
+                            if get_entity_type() == DEAD:
                                 plant(PUMPKIN)
                                 if get_water() < w:
                                     if num_items(Items.Water) >= WATER_RESERVE:
                                         use_item(Items.Water)
-                                pending.append(c)
-                            elif not can_harvest():
-                                if get_entity_type() == DEAD:
-                                    plant(PUMPKIN)
-                                if get_water() < w:
-                                    if num_items(Items.Water) >= WATER_RESERVE:
-                                        use_item(Items.Water)
-                                pending.append(c)
-                            if rem >= 6:
-                                if e_idx >= 0:
-                                    move(dir_cf)
-                                    pos = f_idx
-                                    f_ripe = can_harvest()
-                                    if not f_ripe:
-                                        if get_entity_type() == DEAD:
-                                            plant(PUMPKIN)
-                                        if get_water() < w:
-                                            if num_items(Items.Water) >= WATER_RESERVE:
-                                                use_item(Items.Water)
-                                        pending.append(f_idx)
-                                    now = get_time()
-                                    e_ok = False
-                                    e_dead = False
-                                    if now >= bounds[e_idx]:
-                                        if measure(dir_fe) != None:
-                                            e_ok = True
-                                        else:
-                                            e_dead = True
-                                    elif f_ripe:
-                                        me = measure(dir_fe)
-                                        if me == None:
-                                            e_dead = True
-                                        elif me == measure():
-                                            e_ok = True
-                                    if not e_ok:
-                                        move(dir_fe)
-                                        if e_dead:
-                                            plant(PUMPKIN)
-                                            if get_water() < w:
-                                                if num_items(Items.Water) >= WATER_RESERVE:
-                                                    use_item(Items.Water)
-                                            pending.append(e_idx)
-                                        elif not can_harvest():
-                                            if get_entity_type() == DEAD:
-                                                plant(PUMPKIN)
-                                            if get_water() < w:
-                                                if num_items(Items.Water) >= WATER_RESERVE:
-                                                    use_item(Items.Water)
-                                            pending.append(e_idx)
-                                        if rem > 6:
-                                            move(dir_ef)
-                                            step, pos = steps[f_idx]
-                                            move(step)
-                                        else:
-                                            pos = e_idx
-                                    elif rem > 6:
-                                        step, pos = steps[f_idx]
-                                        move(step)
-                                    rem -= 6
+                                bounds[other] = BOUND_DT[get_water() * 64] + get_time()
+                            elif get_water() < w:
+                                if num_items(Items.Water) >= WATER_RESERVE:
+                                    use_item(Items.Water)
+                            pending.append(other)
+                        if rem > 2:
+                            if rem == 3:
+                                if last_single >= 0:
+                                    app, near, lk = paths[pos][last_single]
+                                    if app:
+                                        JUMPS[app]()
+                                    if lk:
+                                        move(lk)
+                                    pos = last_single
+                                    rem -= 2
                                     continue
-                            if rem > 4:
-                                move(dir_cd)
-                                if is2:
-                                    step, extra, pos = steps[d]
-                                    move(step)
-                                    if extra:
-                                        move(extra)
-                                else:
-                                    step, pos = steps[d]
-                                    move(step)
-                            else:
-                                pos = c
-                        elif rem > 4:
-                            if is2:
-                                step, extra, pos = steps[d]
-                                move(step)
-                                if extra:
-                                    move(extra)
-                            else:
-                                step, pos = steps[d]
-                                move(step)
-                        rem -= 4
-                        continue
+                            move(o1)
+                            if o2:
+                                move(o2)
+                            pos = no
+                    rem -= 2
+                    continue
             if rem > 1:
+                if rem == 2:
+                    if last_single >= 0:
+                        app, near, lk = paths[pos][last_single]
+                        if app:
+                            JUMPS[app]()
+                        if lk:
+                            move(lk)
+                        pos = last_single
+                        rem -= 1
+                        continue
                 if is2:
                     step, extra, pos = steps[pos]
                     move(step)
@@ -4347,7 +4437,9 @@ def half(route, pos, cold, w, s, child):
             if not a_ripe:
                 if get_entity_type() == DEAD:
                     plant(PUMPKIN)
-                if get_water() < w:
+                    wet(w)
+                    bounds[pos] = BOUND_DT[get_water() * 64] + get_time()
+                elif get_water() < w:
                     if num_items(Items.Water) >= WATER_RESERVE:
                         use_item(Items.Water)
                 pending.append(pos)
@@ -4412,10 +4504,10 @@ def half(route, pos, cold, w, s, child):
                 step, pos = steps[pos]
                 move(step)
             rem -= 1
-    return finish(pos, pending, paths, dist, w, s, child, wave_t0)
+    return finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0)
 
 
-def finish(pos, pending, paths, dist, w, s, child, wave_t0):
+def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
     active = len(pending)
     checks = 0
     while active:
@@ -4433,8 +4525,12 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                 JUMPS[approach]()
             pos = near
             if look:
+                now = get_time()
                 ml = measure(look)
                 if ml != None:
+                    if target in bounds:
+                        if now >= bounds[target]:
+                            return pos
                     if ml == measure():
                         return pos
                     move(look)
@@ -4454,6 +4550,7 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                     JUMPS[approach]()
                 pos = near
                 if look:
+                    now = get_time()
                     ml = measure(look)
                     if ml == None:
                         move(look)
@@ -4463,10 +4560,15 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                             wet_tail()
                         else:
                             wet(w)
+                        bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                         if active == 1:
                             return settle_last(target, w, s, child, wave_t0)
                         rest.append(target)
                         continue
+                    if target in bounds:
+                        if now >= bounds[target]:
+                            active -= 1
+                            continue
                     if ml == measure():
                         active -= 1
                         continue
@@ -4483,6 +4585,7 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                         wet_tail()
                     else:
                         wet(w)
+                    bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                 rest.append(target)
         else:
             todo = {}
@@ -4506,6 +4609,7 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                     JUMPS[approach]()
                 pos = near
                 if look:
+                    now = get_time()
                     ml = measure(look)
                     if ml == None:
                         move(look)
@@ -4515,10 +4619,15 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                             wet_tail()
                         else:
                             wet(w)
+                        bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                         if active == 1:
                             return settle_last(target, w, s, child, wave_t0)
                         rest.append(target)
                         continue
+                    if target in bounds:
+                        if now >= bounds[target]:
+                            active -= 1
+                            continue
                     if ml == measure():
                         active -= 1
                         continue
@@ -4535,6 +4644,7 @@ def finish(pos, pending, paths, dist, w, s, child, wave_t0):
                         wet_tail()
                     else:
                         wet(w)
+                    bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                 rest.append(target)
         pending = rest
     return pos
