@@ -102,10 +102,11 @@ def generate(params, source):
         for i in range(AREA - 1)
     ]
 
-    # 64 格静态内联步移近邻函数（半径 <= 3，消除 near 大表构造、for 循环与动态路由分派）。
+    # 64 格静态内联步移近邻函数（收割半径 <= 3，补种半径 <= 2，按 (距离, qx, qy) 排序）。
     valid_slots = [to_slot(x, y) for y in range(SIZE) for x in range(SIZE)]
     go_near_names = ["sun_move_0"] * SLOT_MAX
     go_near_ripe_names = ["sun_move_0"] * SLOT_MAX
+    rp_near_names = ["sun_move_0"] * SLOT_MAX
     for s in valid_slots:
         sx = s % STRIDE
         sy = s // STRIDE
@@ -120,13 +121,13 @@ def generate(params, source):
             dy = (qy - sy) % SIZE
             ady = min(dy, SIZE - dy)
             if adx + ady <= 3:
-                others.append((adx + ady, sweep_idx[q], q, dx, dy))
+                others.append((adx + ady, qx, qy, q, dx, dy))
         others.sort()
 
         gn_name = f"gn_{s}"
         go_near_names[s] = gn_name
         lines.append(f"def {gn_name}(positions):")
-        for _, _, q, dx, dy in others:
+        for _, _, _, q, dx, dy in others:
             steps = route_axis(dx, "East", "West") + route_axis(dy, "North", "South")
             lines.append(f"    if {q} in positions:")
             lines.extend(f"        move({st})" for st in steps)
@@ -136,12 +137,23 @@ def generate(params, source):
         gnr_name = f"gnr_{s}"
         go_near_ripe_names[s] = gnr_name
         lines.append(f"def {gnr_name}(positions, ready, now):")
-        for _, _, q, dx, dy in others:
+        for _, _, _, q, dx, dy in others:
             steps = route_axis(dx, "East", "West") + route_axis(dy, "North", "South")
             lines.append(f"    if {q} in positions:")
             lines.append(f"        if ready[{q}] <= now:")
             lines.extend(f"            move({st})" for st in steps)
             lines.append(f"            return {q}")
+        lines.extend(("    return -1", ""))
+
+        rp_name = f"rp_{s}"
+        rp_near_names[s] = rp_name
+        lines.append(f"def {rp_name}(free):")
+        for dist, _, _, q, dx, dy in others:
+            if dist <= 2:
+                steps = route_axis(dx, "East", "West") + route_axis(dy, "North", "South")
+                lines.append(f"    if free[{q}]:")
+                lines.extend(f"        move({st})" for st in steps)
+                lines.append(f"        return {q}")
         lines.extend(("    return -1", ""))
 
     lines.append(f"SUN_BOOT_SWEEP = {boot_sweep}")
@@ -150,8 +162,8 @@ def generate(params, source):
     lines.append("    route1d = (" + ", ".join(f"sun_move_{i}" for i in route_ids_1d) + ",)")
     lines.append("    dist1d = (" + ", ".join(str(x) for x in dists_1d) + ",)")
     lines.append("    next_pos = (" + ", ".join(str(x) for x in next_pos) + ",)")
-    lines.append("    step_dir = (" + ", ".join(step_dir) + ",)")
     lines.append("    go_near = (" + ", ".join(go_near_names) + ",)")
     lines.append("    go_near_ripe = (" + ", ".join(go_near_ripe_names) + ",)")
-    lines.append("    return route1d, dist1d, next_pos, step_dir, go_near, go_near_ripe")
+    lines.append("    rp_near = (" + ", ".join(rp_near_names) + ",)")
+    lines.append("    return route1d, dist1d, next_pos, go_near, go_near_ripe, rp_near")
     return source.replace(MARKER, "\n".join(lines))

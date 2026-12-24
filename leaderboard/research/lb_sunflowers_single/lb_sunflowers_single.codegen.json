@@ -4,11 +4,11 @@
   "generator": "leaderboard/research/lb_sunflowers_single/sunflower_single_gen.py",
   "params": {},
   "fingerprints": {
-    "template_sha256": "deec45da6428467ade638b94032ed01b6365a331bb99ddf5fcdb39f63fa443f5",
-    "generator_sha256": "531105ae5907e5ffdd6eb722821dfb21505137454402065231838d020a01ab17",
+    "template_sha256": "452ed0f70b4e3c1540d28e8f7e7517145da7d5d5772f0fb2f5558236b0e5b739",
+    "generator_sha256": "40a958379f89036e837073c8fad68acb4910fb143b377ff7aa087ac48686148e",
     "params_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "a264d16b3a1bd9088708dcde394cb55d5780b5efae435e8427f2029df8143583"
+    "output_sha256": "96f45ccfa0172e1ca3de7a343cce1195e1bbc2082b450bb1daa0f5724035ce94"
   },
   "command": [
     "python3",

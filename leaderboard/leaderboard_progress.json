@@ -27,9 +27,9 @@
     },
     "lb_sunflowers_single": {
       "label": "向日葵·单机",
-      "simulation_seconds": 236.65408179279999,
-      "simulation_basis": "2026-12-22 原版 C# 默认游戏随机 40/40 轮达标，均值 236.654 秒（3:56.654，较 v13 4:02.289 提速 5.635 秒），SD 1.912 秒，SE 0.302 秒，零失败、零警告、零丢输出。原版 C# 固定 s1..24 配对由 242.140 降至 236.152 秒（24/24 全胜，省 5.988 秒，95% CI [-6.638, -5.338]），Rust 固定 s1..40 省 5.797 秒（39/40 胜），独立留出 s1001..1040 省 5.624 秒（40/40 全胜），Rust 随机 50 轮均值 236.439 秒；C# seed 1 纯 VM 由 76,704t 降至 54,491t（省 3.66 秒）。核心改动：一维槽位元组表 + 64×2 静态内联近邻函数 + 11 瓣条件滚动与重抽尾长缩至 5 + 施肥水位 0.66 + 常规/终局循环拆分 + 3×4 紧凑冷启。报告 .codex/tests/lb_sunflowers_single_batch1/l3_final/cs_rand40.json。",
-      "evidence": "lb_sunflowers_single.md"
+      "simulation_seconds": 235.3145,
+      "simulation_basis": "2026-12-24 v15（r3b_09_V1_ch9_on，free + 半径<=2 内联补种 rp_near + plen 计数 + 0.80 施肥水阈 + 嵌套 if）Rust 默认自适应随机 31/31 轮（7,294.75 游戏秒，0 警告、0 丢输出）均值 3:55.315（235.315 秒，SD 1.767 秒，95% CI ±0.648 秒）；Rust 40 种子配对（dev 1..20 + holdout 1001..1020）较 v14 均省 -1.066 秒（33/40 胜，95% CI [-1.553, -0.580] 秒）；原版 C# 4 种子配对 235.426→233.560 秒（-1.866 秒，4/4 全胜，0 警告）；AST 82,270，generate.py --check、C# --syntax-only 与 micro_audit 全过。",
+      "evidence": "research/lb_sunflowers_single/README.md"
     },
     "lb_sunflowers": {
       "label": "向日葵·多机",

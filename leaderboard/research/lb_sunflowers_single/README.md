@@ -4,9 +4,13 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-This version achieves a native C# game-random 40-run mean of **4:02.289** (SE 0.333 s, 95% CI `[241.615, 242.963]` s, 40/40 zero warnings; paired fixed seeds 1–24 improved **−4.922 s** over v12's `4:07.061`, 23/24 wins, 95% paired CI `[−6.187, −3.656]` s). Live run pending (previous live record 2026-12-13 `4:06.793`, Steam `#8`). [Execution Script](../../scripts/lb_sunflowers_single.py) · [Template](lb_sunflowers_single.py) · [Generator](sunflower_single_gen.py) · [Recipe](lb_sunflowers_single.codegen.json) · [Public Snapshot](../../status_snapshot.md)
+On 2026-12-24, upgraded to **v15 (`r3b_09_V1_ch9_on`, `free` + inline radius-≤2 `rp_near` replanting, `(dist, qx, qy)` neighbor ordering, `plen` tracking, `0.80` fert water threshold, `plen >= 7` early roll break, nested hot-loop `if`s)**:
+- **Rust adaptive random (`31/31` runs, `7,294.75 s`, `0` warnings, `0` dropped)**: **`3:55.315` (`235.315 s`) ± `0.648 s`** (95% CI, `SD = 1.767 s`, `SE = 0.317 s`).
+- **Rust 40-seed paired (`dev 1..20 + holdout 1001..1020`) vs v14**: Dev `236.298 s → 235.268 s` (`−1.031 s`, `16/20`), Holdout `236.692 s → 235.590 s` (`−1.102 s`, `17/20`), combined **`−1.066 s`** (95% CI `[−1.553, −0.580] s`, **`33/40` wins**).
+- **Native C# 4-seed paired (`1..4`) vs v14**: `235.426 s → 233.560 s` (**`−1.866 s`**, **`4/4` wins**, `0` warnings).
+- Passed `generate.py --check`, native `--syntax-only`, exact native AST `82,270` (`<= 100,000`), and `micro_audit.py` (`0` warnings/errors). Archived v14 to `history/20261222_v14_3m56.654s_14d29d3.py`. [Execution Script](../../scripts/lb_sunflowers_single.py) · [Template](lb_sunflowers_single.py) · [Generator](sunflower_single_gen.py) · [Recipe](lb_sunflowers_single.codegen.json) · [Public Snapshot](../../status_snapshot.md)
 
-Key upgrades over v12: (1) `set()` O(1) petal buckets eliminating `PyList.remove` overhead; (2) distance-sorted radius-<=3 `near[current]` neighbor table; (3) 64-entry cyclic successor table `next_pos[pos]` replacing the 64×64 `sweeps` list (saving 4,096t native list-literal init); (4) fast boot skipping `clear()` and pre-power watering with in-place replant; (5) two-zone water thresholds, fert-on-long-wait (`>0.20s`), and 0-tick `continue` polling; (6) hoisted rolling fast-path and `finish` checks.
+Prior version (v14, 2026-12-22 C# random 40 runs `3:56.654`, Rust random 50 runs `3:56.439`) introduced 1D slot offset tables and inline radius-≤3 `go_near`/`go_near_ripe` helpers over v13 (`4:02.289`).
 
 Verified on 2026-12-12 using the native 8×8, single-drone, 10,000 net Power scenario (times in seconds).
 
@@ -54,6 +58,9 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 | 2026-11-15 | Live 4:32.418 (2026-11-16, 27 runs, range 4:26.553–4:35.381, request 539), native 3-seed sim mean 4:32.152 | Lower-petal rolling replant, per-petal maturity selection, and fixed wrap-around table | [20261115_v10_4m32.418s_f589e139.py](history/20261115_v10_4m32.418s_f589e139.py) |
 | 2026-12-05 | Live 4:23.402 (#15, 28 runs, request 616); native random 28-run sim mean 4:24.175 | Late-sprout filtering, low-petal low-water threshold, and 16-stride wrap-around table | [20261205_v11_4m24.175s_b4a0f91.py](history/20261205_v11_4m24.175s_b4a0f91.py) |
 | 2026-12-12 | Live 4:06.793 (#8, 30 runs, request 624); native random 30-run sim mean 4:07.113 | Tiered rolling replant, per-petal water thresholds, and 64×64 sweep table | [20261212_v12_4m07.113s_c4eb6a0e.py](history/20261212_v12_4m07.113s_c4eb6a0e.py) |
+| 2026-12-17 | Live 4:02.279; C# random 40-run mean 4:02.289 | `set()` buckets, radius-≤3 `near` table, `next_pos` cyclic table, fast boot | [20261217_v13_4m02.289s.py](history/20261217_v13_4m02.289s.py) |
+| 2026-12-22 | C# random 40-run mean 3:56.654; Rust random 50-run 3:56.439 | 1D slot offset tables + inline `go_near`/`go_near_ripe`, conditional 11-petal rolling, split normal/endgame loops | [20261222_v14_3m56.654s_14d29d3.py](history/20261222_v14_3m56.654s_14d29d3.py) |
+| 2026-12-24 | Rust adaptive random **3:55.315** (31/31 runs, `±0.648 s`); Rust 40-seed `−1.066 s` (`33/40`); C# 4-seed `−1.866 s` (`4/4`) | `free` + inline radius-≤2 `rp_near` replanting, `(dist, qx, qy)` ordering, `plen` tracking, `0.80` fert water threshold, `plen >= 7` early roll break, nested `if`s | [Current Script](../../scripts/lb_sunflowers_single.py) |
 
 In the 2026-11-15 seed 0/1/123 full comparison, v10 improved from `fa567eb`'s 294.318081 s down to 272.152114 s. After pre-generating wrap-around tables from the same template, the three seeds saved a further 5.749, 2.184, and 2.411 s respectively. [Historical Source](../../github_strategy_research.md#gemini交接的公开机制) · [Archive Index](../history_manifest.json)
 
