@@ -1,3 +1,4 @@
 [submodule "local_simulator/tfwr-sim"]
 	path = local_simulator/tfwr-sim
 	url = https://github.com/MengLeiFudge/TFWR-SIMULATOR.git
+	branch = main
