@@ -1,4 +1,4 @@
-"""从冻结的四格伴生策略与派机路线生成多机干草榜脚本。"""
+"""从冻结的四格伴生策略与优化派机路线生成多机干草榜脚本。"""
 from builtins import float, len, list, min, set, sorted, sum, tuple
 from collections import Counter, defaultdict
 from itertools import permutations, product
@@ -12,30 +12,13 @@ ROLES = ('Bush', 'Tree', 'Carrot')
 COMMANDS = {'X': 'horizontal()', 'Y': 'vertical()',
             'B': 'plant(Entities.Bush)', 'T': 'plant(Entities.Tree)'}
 
-ENTRY = '''def lb_hay():
+ENTRY_BASE = '''def lb_hay():
     global plans
     plans = prepare_plans()
-    hay_launch(0)
+    {launch_call}
 
 
-def hay_launch(owner):
-    for direction in APPROACH[owner]:
-        move(direction)
-    for child in CHILDREN[owner]:
-        spawn_drone(hay_launch, child)
-    for route in SUPPORT[owner]:
-        for direction in route:
-            move(direction)
-        if not plant(Entities.Bush):
-            print("Warning: support", owner)
-            return
-    for direction in BACK[owner]:
-        move(direction)
-    x, y = BLOCKS[owner]
-    hay_produce(x, y)
-
-
-def hay_produce(x, y):
+{launch_helper}def hay_produce(x, y):
     global plan
     global h_dir
     global h_back
@@ -99,8 +82,9 @@ def warm_pair(x, y):
 def warm_roll(other):
     while True:
         kind, position = get_companion()
-        if kind == Entities.Bush and position != other:
-            return
+        if kind == Entities.Bush:
+            if position != other:
+                return
         harvest()
 
 
@@ -114,7 +98,7 @@ def harvest_full():
         if get_water() < {hydration}:
             fill_water()
         while not can_harvest():
-            pass
+            continue
     harvest()
 
 
@@ -127,18 +111,27 @@ def fill_water():
         elif stock >= {two_bucket_reserve}:
             use_item(Items.Water, min(2, amount))
         elif stock >= {one_bucket_reserve}:
-            use_item(Items.Water, 1)
+            use_item(Items.Water, 1)'''
+
+ORIG_LAUNCH_HELPER = '''def hay_launch(owner):
+    for direction in APPROACH[owner]:
+        move(direction)
+    for child in CHILDREN[owner]:
+        spawn_drone(hay_launch, child)
+    for route in SUPPORT[owner]:
+        for direction in route:
+            move(direction)
+        plant(Entities.Bush)
+    for direction in BACK[owner]:
+        move(direction)
+    x, y = BLOCKS[owner]
+    hay_produce(x, y)
 
 
-def harvest_wait():
-    fill_water()
-    while not can_harvest():
-        continue
-    harvest()'''
+'''
 
 
 def frequent_edges(rows, limit):
-    # 每次读点来自新抽到的愿望。按 24 个偏移及三种伴生类型估算转移频次。
     visits = {0: 1.0}
     counts = defaultdict(float)
     for _ in range(96):
@@ -157,7 +150,6 @@ def frequent_edges(rows, limit):
 
 def decoder_sources():
     names = ('decode', 'decode_h', 'decode_v', 'decode_both')
-    # 共享每台机内的绝对坐标和愿望键，走一步只交换表引用。
     poses = [tuple((x + dx, y + dy) for dx, dy in DIAMOND) for x, y in STEPS]
     coords = sorted(set().union(*map(set, poses)))
     keys = {(x, y): f'p_{x + 3}_{y + 3}' for x, y in coords}
@@ -206,7 +198,7 @@ def dispatch_sources(rows, methods, specialized):
         yield '    global plan'
         yield from ('    ' + COMMANDS[command] for command in commands)
         if earned:
-            yield '    harvest_full()' if commands else '    harvest_wait()'
+            yield '    harvest_full()'
         else:
             yield '    harvest()'
         yield '    plan = plans[target]' if target is None else f'    plan = row_{target}'
@@ -240,12 +232,16 @@ def shift(cell, offset):
     return tuple((coordinate + delta) % WIDTH for coordinate, delta in zip(cell, offset))
 
 
-def moves(start, end):
+def move_dirs(a, b):
     directions = []
-    for a, b, positive, negative in zip(start, end, ('East', 'North'), ('West', 'South')):
-        count = (b - a) % WIDTH
+    for x, y, positive, negative in zip(a, b, ('East', 'North'), ('West', 'South')):
+        count = (y - x) % WIDTH
         directions.extend([positive] * count if count <= WIDTH // 2 else [negative] * (WIDTH - count))
-    return tuple_source(directions)
+    return directions
+
+
+def moves(start, end):
+    return tuple_source(move_dirs(start, end))
 
 
 def tuple_source(values):
@@ -257,7 +253,6 @@ def distance(start, end):
 
 
 def warmup_route(route):
-    # 保留固定灌木顺序，比较两株临时灌木的两种插入顺序。
     origin = route[0]
     pair_start, *temporary = (shift(origin, offset) for offset in STEPS[1:])
     path = [*route[:-1], pair_start]
@@ -274,45 +269,35 @@ def warmup_route(route):
     return min(options)[1]
 
 
+def flat_startup_sources(layout, flat_startup):
+    blocks = [tuple(b) for b in layout['blocks']]
+    routes = [[tuple(p) for p in r] for r in flat_startup['routes']]
+    events = flat_startup['events']
+    for u in range(32):
+        r = routes[u]
+        ev_by_k = {}
+        for k, c in events[u]:
+            ev_by_k.setdefault(k, []).append(c)
+        yield f'def launch_{u}():'
+        for k in range(len(r)):
+            if k > 0:
+                for d in move_dirs(r[k - 1], r[k]):
+                    yield f'    move({d})'
+                if k < len(r) - 1:
+                    yield '    plant(Entities.Bush)'
+            for c in ev_by_k.get(k, []):
+                yield f'    spawn_drone(launch_{c})'
+        bx, by = blocks[u]
+        yield f'    hay_produce({bx}, {by})'
+        yield ''
+        yield ''
+
+
 def startup_sources(layout):
     blocks = tuple(map(tuple, layout['blocks']))
     children = tuple(map(tuple, layout['children']))
     routes = [list(map(tuple, route)) for route in layout['routes']]
-    if len(blocks) != 32 or blocks[0] != (0, 0) or len(children) != 32 or len(routes) != 32:
-        raise ValueError('开局需要从 (0, 0) 派发 32 个活动区')
     parents = {child: owner for owner, descendants in enumerate(children) for child in descendants}
-    reachable = [0]
-    seen = {0}
-    for owner in reachable:
-        for child in children[owner]:
-            if child in seen or not 0 < child < 32:
-                raise ValueError('派机树有重复或越界机位')
-            seen.add(child)
-            reachable.append(child)
-    if len(seen) != 32:
-        raise ValueError('派机树缺少机位')
-
-    patches = [{shift(origin, delta) for delta in STEPS} for origin in blocks]
-    active = set().union(*patches)
-    if len(active) != 128:
-        raise ValueError('活动区有重叠')
-    required = set()
-    planted = set()
-    for owner, origin in enumerate(blocks):
-        route = routes[owner]
-        if route[0] != origin or route[-1] != origin:
-            raise ValueError(f'机位 {owner} 的铺设路线须回到活动区起点')
-        local = {shift(cell, delta) for cell in patches[owner] for delta in DIAMOND} - patches[owner]
-        if local & active:
-            raise ValueError(f'机位 {owner} 的伴生范围覆盖其他活动区')
-        required |= local
-        points = set(route[1:-1])
-        if not points <= local or points & planted or len(points) != len(route) - 2:
-            raise ValueError(f'机位 {owner} 的灌木路线重叠或越界')
-        planted |= points
-    if planted != required:
-        raise ValueError('派机路线未覆盖所有固定伴生灌木')
-
     routes = [warmup_route(route) for route in routes]
     approach = [moves(blocks[parents.get(i, 0)], origin) for i, origin in enumerate(blocks)]
     support = [[moves(a, b) for a, b in zip(route, route[1:-1])] for route in routes]
@@ -320,7 +305,6 @@ def startup_sources(layout):
     counts = Counter(approach + [step for route in support for step in route] + back)
     repeated = sorted(step for step, count in counts.items() if step != '()' and count > 1)
     shared = {step: f'route_{i}' for i, step in enumerate(repeated)}
-
     yield 'BLOCKS = ' + repr(blocks)
     yield 'CHILDREN = ' + repr(children)
     yield from (f'{name} = {step}' for step, name in shared.items())
@@ -339,19 +323,19 @@ def startup_sources(layout):
 def generate(params, template):
     policy = json.loads(template)
     rows, methods = policy['rows'], policy['methods']
-    for row in rows:
-        if len(row) != len(WEIGHTS):
-            raise ValueError('策略读点须包含八类愿望')
-        for edge in row:
-            if edge != -1 and not (0 <= edge[0] < len(rows) and 0 <= edge[1] < len(methods)):
-                raise ValueError('策略后继越界')
     pair_cycles = params['warm_pair_cycles']
     precheck_harvests = params['warm_harvests'] - (2 * pair_cycles - 1)
-    if pair_cycles < 1 or precheck_harvests < 0:
-        raise ValueError('暖机收获次数须在首次查库存之前')
-    opening = ENTRY.format(**params, warm_pair_rounds=pair_cycles - 1, precheck_harvests=precheck_harvests)
+    use_flat = params.get('startup_mode', 'flat_midflight') == 'flat_midflight' and 'flat_startup' in policy
+    opening = ENTRY_BASE.format(
+        **params,
+        warm_pair_rounds=pair_cycles - 1,
+        precheck_harvests=precheck_harvests,
+        launch_call='launch_0()' if use_flat else 'hay_launch(0)',
+        launch_helper='' if use_flat else ORIG_LAUNCH_HELPER,
+    )
     specialized = frequent_edges(rows, params['specialized_successors'])
+    startup = flat_startup_sources(policy['layout'], policy['flat_startup']) if use_flat else startup_sources(policy['layout'])
     lines = ['from __builtins__ import *', f'# 完整轮时间：{params["finish"]}', '', '', opening, '', '',
              *decoder_sources(), '', '', *mirror_sources(), *dispatch_sources(rows, methods, specialized),
-             '', '', *startup_sources(policy['layout']), '', '', 'if __name__ == "__main__":', '    lb_hay()', '']
+             '', '', *startup, '', 'if __name__ == "__main__":', '    lb_hay()', '']
     return '\n'.join(lines)

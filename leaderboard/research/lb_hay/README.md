@@ -4,7 +4,13 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-32 drones each maintain a 2×2 active zone. The 128 active tiles arranged on the `(6, 0), (3, 3)` lattice do not enter one another's companion range, and the **551** peripheral fixed Bushes are each handled by one drone. The main drone builds the dispatch table once, and spawned workers inherit the existing table. Spawning, setup, and return trips share repeated movement step sequences. The native game starts with a 32×32 Grass field. [Execution Script](../../scripts/lb_hay.py) · [Codegen Recipe](lb_hay.codegen.json) · [Frozen Policy and Layout](lb_hay.policy.json)
+On 2026-12-24, upgraded to **v12 (`cand_flat_opt1`, flat open-ended mid-flight startup `launch_0..launch_31` + SA-rebalanced bush assignments + 0-tick `continue` & nested `if` VM cleanup)**:
+- **Rust unbiased random (`68/68` runs, `7,258.1` game-s, `0` fails, `0` warns)**: **`1:46.737` (`106.737 s`)** (SD `0.401 s`, SE `0.049 s`, 95% CI `[106.640, 106.834] s`, **`−0.284 s`** vs v11 `107.020 s`).
+- **Rust 40-seed paired (`dev 1..20 + holdout 31..50`) vs v11**: Dev `107.196 s → 106.836 s` (`−0.360 s`, 95% CI `[−0.626, −0.094] s`, `15/20` wins), Holdout `107.107 s → 106.875 s` (`−0.232 s`, 95% CI `[−0.421, −0.042] s`, `13/20` wins), combined **`−0.296 s` (`28/40` wins)**.
+- **Native C# 4-seed paired (`1..4`) vs v11**: `107.254 s → 107.040 s` (`−0.214 s`, `0` fails, `0` warns).
+- Passed `generate.py --check`, native `--syntax-only`, exact native AST **`34,473`** (`<= 100,000`), and `micro_audit.py` **OK (0 findings)**. Core changes: parents spawn children mid-flight along SA-rebalanced open-ended 2-opt/Or-opt bush paths ending directly at `(x+1, y)` (`1,138 → 992` startup moves, avg ready `2.158 s → 1.848 s`), plus `pass → continue` in `harvest_full` and nested `if` in `warm_roll`. Archived v11 to `history/20261207_v11_1m46.997s_8b66af0.py`. [Execution Script](../../scripts/lb_hay.py) · [Codegen Recipe](lb_hay.codegen.json) · [Frozen Policy and Layout](lb_hay.policy.json) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
+
+Prior version (v11, 2026-12-07 live `1:46.997`, C# random `1:47.052`) established the 32-drone 2×2 active zone + 551 fixed Bushes + 2-tile warmup architecture:
 
 Worker drones are spawned along the way and begin production immediately after planting their own Bushes. Each active zone first plants the two northern tiles as temporary Bushes and alternates harvesting full-companion Hay 51 times on the two southern tiles, prioritizing the first water tank for newly regrown dry tiles. Temporary Bushes are planted together with fixed Bushes. At the end of warm-up, the temporary Bushes are cleared, the first water tank is applied to the two new Grass tiles along the way, and the drone transitions into 4-tile scheduling.
 

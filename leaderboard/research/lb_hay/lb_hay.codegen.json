@@ -11,7 +11,8 @@
     "fill_reserve": 72,
     "two_bucket_reserve": 32,
     "one_bucket_reserve": 12,
-    "finish": "1:46.997（2026-12-07 实机完整统计 68 轮 #5，request 587；原版游戏随机 68/68 轮均值 1:47.052，自适应 95% CI ±0.204 秒）。"
+    "finish": "1:46.737（2026-12-24 v12 cand_flat_opt1 Rust 无偏随机 68/68 轮均值 106.737s，SD 0.401s，95% CI [106.640, 106.834]s，0 警告；Rust 40 种子配对均省 -0.296s，28/40 胜；C# 4 种子 -0.214s；AST 34,473）。",
+    "startup_mode": "flat_midflight"
   },
   "command": [
     "python3",
@@ -19,10 +20,10 @@
     "leaderboard/research/lb_hay/lb_hay.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "72b0834ad337dc7043bc61eb8a1974189128228f31080abf332bf802ec3770a0",
-    "generator_sha256": "e9bef10499771bb524f836f25256a6592758e201bfda9d3d23f54295ed4c4c66",
-    "params_sha256": "8cba71ba70ad561c1ae850d11b7f8b9e3b6442a02e9aeebd3e7dba61fc4eb5fa",
+    "template_sha256": "7054e39e9528baebd93d1572ab857f1b100e18e2e24ca9202cf2c37cdcc8376a",
+    "generator_sha256": "8f6cfa76a1382df5cd9d3b71ea61e25323b96204483448bf3732cae00f60c322",
+    "params_sha256": "dbf3aade7431e6133721722eee0a4b931ad0231ad67d6c0b68956a856702b757",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "793cd8c6ce11289881d2ceda20d58e6f98c89915dbad0c4bace013e21645092e"
+    "output_sha256": "bce2d618bbe974c47dfd12f6682797f2f3991621833cf33c47f761fe9ecda2b3"
   }
 }
