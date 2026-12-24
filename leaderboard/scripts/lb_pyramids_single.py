@@ -1,10 +1,11 @@
 from __builtins__ import *
-# 完整轮时间：11:25.549（原版 C# 游戏随机 30 轮均值，SD 9.977 秒，95% 区间 11:21.823–11:29.274，0 警告，2026-12-16；较上版 12:03.880 提速 38.331 秒，超越公开 #1 11:35.626 共 10.077 秒）。
+# v1_all: Chained Rock Reroll + Corner-Cut Center Deduction + Free (1,2)/(3,2) Center Peek + Bitmask MDP Stage 2/3 + VM Micro-Trimming
 
 
 def lb_pyramids_single():
     set_world_size(5)
     Dirt = Grounds.Dirt
+    Rock = Grounds.Rock
     Sand = Grounds.Sand
     Limestone = Grounds.Limestone
     Sunflower = Entities.Sunflower
@@ -14,37 +15,116 @@ def lb_pyramids_single():
     N = North
     S = South
 
+    BIT_VAL = (1, 2, 4, 8, 16, 32, 64, 128)
+    PEEK_DIR = (None, N, None, W, None, S, None, E)
+    RIGHT_ONLY = {0, 4, 8, 12, 16, 20, 24, 28}
+    ADJ_MAT = (
+        (0,1,0,0,0,0,0,1),
+        (1,0,1,1,0,0,0,1),
+        (0,1,0,1,0,0,0,0),
+        (0,1,1,0,1,1,0,0),
+        (0,0,0,1,0,1,0,0),
+        (0,0,0,1,1,0,1,1),
+        (0,0,0,0,0,1,0,1),
+        (1,1,0,0,0,1,1,0),
+    )
+    DIST = (
+        (0,1,2,3,4,3,2,1,2),
+        (1,0,1,2,3,2,3,2,1),
+        (2,1,0,1,2,3,4,3,2),
+        (3,2,1,0,1,2,3,2,1),
+        (4,3,2,1,0,1,2,3,2),
+        (3,2,3,2,1,0,1,2,1),
+        (2,3,4,3,2,1,0,1,2),
+        (1,2,3,2,3,2,1,0,1),
+        (2,1,2,1,2,1,2,1,0),
+        (2,3,3,2,3,3,2,1,2),
+        (1,2,2,3,4,4,3,2,3),
+    )
+    MOVES = (
+        ((),(E,),(E,E),(E,E,N),(E,E,N,N),(E,N,N),(N,N),(N,),(E,N)),
+        ((W,),(),(E,),(E,N),(E,N,N),(N,N),(W,N,N),(W,N),(N,)),
+        ((W,W),(W,),(),(N,),(N,N),(W,N,N),(W,W,N,N),(W,W,N),(W,N)),
+        ((W,W,S),(W,S),(S,),(),(N,),(W,N),(W,W,N),(W,W),(W,)),
+        ((W,W,S,S),(W,S,S),(S,S),(S,),(),(W,),(W,W),(W,W,S),(W,S)),
+        ((W,S,S),(S,S),(E,S,S),(E,S),(E,),(),(W,),(W,S),(S,)),
+        ((S,S),(E,S,S),(E,E,S,S),(E,E,S),(E,E),(E,),(),(S,),(E,S)),
+        ((S,),(E,S),(E,E,S),(E,E),(E,E,N),(E,N),(N,),(),(E,)),
+        ((W,S),(S,),(E,S),(E,),(E,N),(N,),(W,N),(W,),()),
+        ((E,S),(E,E,S),(W,W,S),(W,W),(W,W,N),(E,E,N),(E,N),(E,),(E,E)),
+        ((E,),(E,E),(W,W),(W,W,N),(W,W,N,N),(E,E,N,N),(E,N,N),(E,N),(E,E,N)),
+    )
+    POP = (
+        0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4,1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,
+        1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,
+        1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,
+        2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,3,4,4,5,4,5,5,6,4,5,5,6,5,6,6,7,
+        1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,
+        2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,3,4,4,5,4,5,5,6,4,5,5,6,5,6,6,7,
+        2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,3,4,4,5,4,5,5,6,4,5,5,6,5,6,6,7,
+        3,4,4,5,4,5,5,6,4,5,5,6,5,6,6,7,4,5,5,6,5,6,6,7,5,6,6,7,6,7,7,8,
+    )
+    FIRST = (
+        0,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,4,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,
+        5,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,4,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,
+        6,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,4,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,
+        5,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,4,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,
+        7,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,4,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,
+        5,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,4,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,
+        6,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,4,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,
+        5,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,4,0,1,0,2,0,1,0,3,0,1,0,2,0,1,0,
+    )
+    BITS = (
+        (),(0,),(1,),(0,1),(2,),(0,2),(1,2),(0,1,2),(3,),(0,3),(1,3),(0,1,3),(2,3),(0,2,3),(1,2,3),(0,1,2,3),
+        (4,),(0,4),(1,4),(0,1,4),(2,4),(0,2,4),(1,2,4),(0,1,2,4),(3,4),(0,3,4),(1,3,4),(0,1,3,4),(2,3,4),(0,2,3,4),(1,2,3,4),(0,1,2,3,4),
+        (5,),(0,5),(1,5),(0,1,5),(2,5),(0,2,5),(1,2,5),(0,1,2,5),(3,5),(0,3,5),(1,3,5),(0,1,3,5),(2,3,5),(0,2,3,5),(1,2,3,5),(0,1,2,3,5),
+        (4,5),(0,4,5),(1,4,5),(0,1,4,5),(2,4,5),(0,2,4,5),(1,2,4,5),(0,1,2,4,5),(3,4,5),(0,3,4,5),(1,3,4,5),(0,1,3,4,5),(2,3,4,5),(0,2,3,4,5),(1,2,3,4,5),(0,1,2,3,4,5),
+        (6,),(0,6),(1,6),(0,1,6),(2,6),(0,2,6),(1,2,6),(0,1,2,6),(3,6),(0,3,6),(1,3,6),(0,1,3,6),(2,3,6),(0,2,3,6),(1,2,3,6),(0,1,2,3,6),
+        (4,6),(0,4,6),(1,4,6),(0,1,4,6),(2,4,6),(0,2,4,6),(1,2,4,6),(0,1,2,4,6),(3,4,6),(0,3,4,6),(1,3,4,6),(0,1,3,4,6),(2,3,4,6),(0,2,3,4,6),(1,2,3,4,6),(0,1,2,3,4,6),
+        (5,6),(0,5,6),(1,5,6),(0,1,5,6),(2,5,6),(0,2,5,6),(1,2,5,6),(0,1,2,5,6),(3,5,6),(0,3,5,6),(1,3,5,6),(0,1,3,5,6),(2,3,5,6),(0,2,3,5,6),(1,2,3,5,6),(0,1,2,3,5,6),
+        (4,5,6),(0,4,5,6),(1,4,5,6),(0,1,4,5,6),(2,4,5,6),(0,2,4,5,6),(1,2,4,5,6),(0,1,2,4,5,6),(3,4,5,6),(0,3,4,5,6),(1,3,4,5,6),(0,1,3,4,5,6),(2,3,4,5,6),(0,2,3,4,5,6),(1,2,3,4,5,6),(0,1,2,3,4,5,6),
+        (7,),(0,7),(1,7),(0,1,7),(2,7),(0,2,7),(1,2,7),(0,1,2,7),(3,7),(0,3,7),(1,3,7),(0,1,3,7),(2,3,7),(0,2,3,7),(1,2,3,7),(0,1,2,3,7),
+        (4,7),(0,4,7),(1,4,7),(0,1,4,7),(2,4,7),(0,2,4,7),(1,2,4,7),(0,1,2,4,7),(3,4,7),(0,3,4,7),(1,3,4,7),(0,1,3,4,7),(2,3,4,7),(0,2,3,4,7),(1,2,3,4,7),(0,1,2,3,4,7),
+        (5,7),(0,5,7),(1,5,7),(0,1,5,7),(2,5,7),(0,2,5,7),(1,2,5,7),(0,1,2,5,7),(3,5,7),(0,3,5,7),(1,3,5,7),(0,1,3,5,7),(2,3,5,7),(0,2,3,5,7),(1,2,3,5,7),(0,1,2,3,5,7),
+        (4,5,7),(0,4,5,7),(1,4,5,7),(0,1,4,5,7),(2,4,5,7),(0,2,4,5,7),(1,2,4,5,7),(0,1,2,4,5,7),(3,4,5,7),(0,3,4,5,7),(1,3,4,5,7),(0,1,3,4,5,7),(2,3,4,5,7),(0,2,3,4,5,7),(1,2,3,4,5,7),(0,1,2,3,4,5,7),
+        (6,7),(0,6,7),(1,6,7),(0,1,6,7),(2,6,7),(0,2,6,7),(1,2,6,7),(0,1,2,6,7),(3,6,7),(0,3,6,7),(1,3,6,7),(0,1,3,6,7),(2,3,6,7),(0,2,3,6,7),(1,2,3,6,7),(0,1,2,3,6,7),
+        (4,6,7),(0,4,6,7),(1,4,6,7),(0,1,4,6,7),(2,4,6,7),(0,2,4,6,7),(1,2,4,6,7),(0,1,2,4,6,7),(3,4,6,7),(0,3,4,6,7),(1,3,4,6,7),(0,1,3,4,6,7),(2,3,4,6,7),(0,2,3,4,6,7),(1,2,3,4,6,7),(0,1,2,3,4,6,7),
+        (5,6,7),(0,5,6,7),(1,5,6,7),(0,1,5,6,7),(2,5,6,7),(0,2,5,6,7),(1,2,5,6,7),(0,1,2,5,6,7),(3,5,6,7),(0,3,5,6,7),(1,3,5,6,7),(0,1,3,5,6,7),(2,3,5,6,7),(0,2,3,5,6,7),(1,2,3,5,6,7),(0,1,2,3,5,6,7),
+        (4,5,6,7),(0,4,5,6,7),(1,4,5,6,7),(0,1,4,5,6,7),(2,4,5,6,7),(0,2,4,5,6,7),(1,2,4,5,6,7),(0,1,2,4,5,6,7),(3,4,5,6,7),(0,3,4,5,6,7),(1,3,4,5,6,7),(0,1,3,4,5,6,7),(2,3,4,5,6,7),(0,2,3,4,5,6,7),(1,2,3,4,5,6,7),(0,1,2,3,4,5,6,7),
+    )
+
     while num_items(Power) < 30000:
-        # 5格零移动浅层重掷（利用5x5环面get_ground_type(W/S)覆盖(4,0)/(0,4)，命中率31/32=96.875%）
+        # 5格零移动浅层重掷（链式比较省去 4 个 and 费用）
         clear()
-        while get_ground_type() != Dirt and get_ground_type(E) != Dirt and get_ground_type(N) != Dirt and get_ground_type(W) != Dirt and get_ground_type(S) != Dirt:
+        while get_ground_type() == get_ground_type(E) == get_ground_type(N) == get_ground_type(W) == get_ground_type(S) == Rock:
             clear()
 
-        # (0,0) 挖至 -2；若缺沙则挖至 -3 验 Limestone 并补底
+        # (0,0) 挖至 -2；5格环面检测到 Dirt 已数学保证 floor == -3
         dig()
         dig()
         pe = False
         skip = False
         if get_ground_type() != Sand:
             dig()
-            if get_ground_type() != Limestone:
-                continue
             place(Sand)
             pe = True
             skip = True
 
-        eroded_mid = []
-        need2 = []
+        mid_m = 0
+        n2_m = 0
         cen_state = 0
         done = False
+        c1_fail = False
+        c2_fail = False
+        c3_fail = False
 
-        # (1,0) 窥视 N=(1,1)
+        # (1,0) 窥视 N=(1,1) [bit 0 = 1]
         move(E)
         if skip:
             if get_ground_type() != Sand:
                 dig()
                 place(Sand)
-            elif get_pos_z(E) == 0:
+            elif not get_pos_z(E):
                 dig()
                 place(Sand)
             else:
@@ -56,15 +136,15 @@ def lb_pyramids_single():
                 place(Sand)
                 skip = True
         if get_ground_type(N) != Sand:
-            eroded_mid.append((1, 1))
+            mid_m += 1
 
-        # (2,0) 窥视 N=(2,1)
+        # (2,0) 窥视 N=(2,1) [bit 1 = 2]
         move(E)
         if skip:
             if get_ground_type() != Sand:
                 dig()
                 place(Sand)
-            elif get_pos_z(E) == 0:
+            elif not get_pos_z(E):
                 dig()
                 place(Sand)
             else:
@@ -76,9 +156,9 @@ def lb_pyramids_single():
                 place(Sand)
                 skip = True
         if get_ground_type(N) != Sand:
-            eroded_mid.append((2, 1))
+            mid_m += 2
 
-        # (3,0) 窥视 N=(3,1) -> 角点内联抄近路（跳过 (4,0)，可选双切 (3,1)->(3,2)->(4,2)）
+        # (3,0) 窥视 N=(3,1) [bit 2 = 4] -> 角点内联抄近路
         move(E)
         dug_m3 = False
         if not skip:
@@ -95,57 +175,67 @@ def lb_pyramids_single():
                 dug_m3 = True
             if get_ground_type(E) == Sand:
                 move(N)
-                while get_pos_z() > -3:
-                    dig()
+                dig()
                 place(Sand)
-                if get_ground_type(E) == Sand and get_ground_type(N) != Sand:
-                    need2.append((3, 1))
-                    move(N)
-                    while get_pos_z() > -3:
+                if get_ground_type(E) == Sand:
+                    if get_ground_type(N) != Sand:
+                        n2_m += 4
+                        move(N)
                         dig()
-                    place(Sand)
-                    if get_ground_type(W) == Sand:
-                        cen_state = 1
-                    else:
-                        cen_state = 2
-                    if cen_state == 1 and get_ground_type(E) == Sand and get_ground_type(N) == Sand:
                         place(Sand)
-                        if get_pos_z() != -1:
-                            need2.append((3, 2))
+                        if get_ground_type(W) == Sand:
+                            cen_state = 1
+                            if get_ground_type(E) == Sand:
+                                if get_ground_type(N) == Sand:
+                                    place(Sand)
+                                    if get_pos_z() != -1:
+                                        n2_m += 8
+                                else:
+                                    n2_m += 8
+                            else:
+                                n2_m += 8
+                        else:
+                            cen_state = 2
+                            n2_m += 8
+                        skip = True
+                        c1_mode = 2
                     else:
-                        need2.append((3, 2))
-                    skip = True
-                    c1_mode = 2
+                        if get_ground_type(W) == Sand:
+                            place(Sand)
+                            if get_pos_z() == -1:
+                                cen_state = 1
+                            else:
+                                n2_m += 4
+                                c1_fail = True
+                        else:
+                            n2_m += 4
+                        skip = True
+                        c1_mode = 1
                 else:
-                    if get_ground_type(E) == Sand and get_ground_type(N) == Sand and get_ground_type(W) == Sand:
-                        place(Sand)
-                        if get_pos_z() != -1:
-                            need2.append((3, 1))
-                    else:
-                        need2.append((3, 1))
+                    n2_m += 4
                     skip = True
                     c1_mode = 1
             else:
-                eroded_mid.append((3, 1))
+                mid_m += 4
                 skip = True
         else:
             if dug_m3:
                 skip = True
             elif skip:
-                if get_pos_z(E) == 0:
+                if not get_pos_z(E):
                     dig()
                     place(Sand)
                 else:
                     skip = False
 
         # (4,0)
-        if c1_mode == 0:
+        if not c1_mode:
             move(E)
             if skip:
                 if get_ground_type() != Sand:
                     dig()
                     place(Sand)
-                elif get_pos_z(N) == 0:
+                elif not get_pos_z(N):
                     dig()
                     place(Sand)
                 else:
@@ -159,7 +249,7 @@ def lb_pyramids_single():
 
         # (4,1)
         if c1_mode != 2:
-            if c1_mode == 1:
+            if c1_mode:
                 move(E)
             else:
                 move(N)
@@ -167,7 +257,7 @@ def lb_pyramids_single():
                 if get_ground_type() != Sand:
                     dig()
                     place(Sand)
-                elif get_pos_z(N) == 0:
+                elif not get_pos_z(N):
                     dig()
                     place(Sand)
                 else:
@@ -179,7 +269,7 @@ def lb_pyramids_single():
                     place(Sand)
                     skip = True
 
-        # (4,2) 窥视 W=(3,2)
+        # (4,2) 窥视 W=(3,2) [bit 3 = 8] + c1_fail 反推中心状态
         if c1_mode == 2:
             move(E)
         else:
@@ -188,21 +278,27 @@ def lb_pyramids_single():
             if get_ground_type() != Sand:
                 dig()
                 place(Sand)
-            elif get_pos_z(N) == 0:
-                dig()
-                place(Sand)
             else:
-                skip = False
+                if c1_fail:
+                    cen_state = 2
+                if not get_pos_z(N):
+                    dig()
+                    place(Sand)
+                else:
+                    skip = False
         else:
             dig()
             if get_ground_type() != Sand:
                 dig()
                 place(Sand)
                 skip = True
-        if c1_mode != 2 and get_ground_type(W) != Sand:
-            eroded_mid.append((3, 2))
+            elif c1_fail:
+                cen_state = 2
+        if c1_mode != 2:
+            if get_ground_type(W) != Sand:
+                mid_m += 8
 
-        # (4,3) 窥视 W=(3,3) -> 角点内联抄近路（跳过 (4,4)，可选双切 (3,3)->(2,3)->(2,4)）
+        # (4,3) 窥视 W=(3,3) [bit 4 = 16] -> 角点内联抄近路
         move(N)
         dug_m3 = False
         if not skip:
@@ -219,58 +315,74 @@ def lb_pyramids_single():
                 dug_m3 = True
             if get_ground_type(N) == Sand:
                 move(W)
-                while get_pos_z() > -3:
-                    dig()
+                dig()
                 place(Sand)
-                if get_ground_type(N) == Sand and get_ground_type(W) != Sand:
-                    need2.append((3, 3))
-                    move(W)
-                    while get_pos_z() > -3:
+                if get_ground_type(N) == Sand:
+                    if get_ground_type(W) != Sand:
+                        n2_m += 16
+                        move(W)
                         dig()
-                    place(Sand)
-                    if cen_state == 0:
-                        if get_ground_type(S) == Sand:
-                            cen_state = 1
+                        place(Sand)
+                        if not cen_state:
+                            if get_ground_type(S) == Sand:
+                                cen_state = 1
+                            else:
+                                cen_state = 2
+                        if cen_state == 1:
+                            if get_ground_type(N) == Sand:
+                                if get_ground_type(W) == Sand:
+                                    place(Sand)
+                                    if get_pos_z() != -1:
+                                        n2_m += 32
+                                else:
+                                    n2_m += 32
+                            else:
+                                n2_m += 32
                         else:
-                            cen_state = 2
-                    if cen_state == 1 and get_ground_type(N) == Sand and get_ground_type(W) == Sand:
-                        place(Sand)
-                        if get_pos_z() != -1:
-                            need2.append((2, 3))
+                            n2_m += 32
+                        skip = True
+                        c2_mode = 2
                     else:
-                        need2.append((2, 3))
-                    skip = True
-                    c2_mode = 2
+                        if cen_state != 2:
+                            if get_ground_type(S) == Sand:
+                                place(Sand)
+                                if get_pos_z() == -1:
+                                    cen_state = 1
+                                else:
+                                    n2_m += 16
+                                    if not cen_state:
+                                        c2_fail = True
+                            else:
+                                n2_m += 16
+                        else:
+                            n2_m += 16
+                        skip = True
+                        c2_mode = 1
                 else:
-                    if get_ground_type(N) == Sand and get_ground_type(W) == Sand and get_ground_type(S) == Sand:
-                        place(Sand)
-                        if get_pos_z() != -1:
-                            need2.append((3, 3))
-                    else:
-                        need2.append((3, 3))
+                    n2_m += 16
                     skip = True
                     c2_mode = 1
             else:
-                eroded_mid.append((3, 3))
+                mid_m += 16
                 skip = True
         else:
             if dug_m3:
                 skip = True
             elif skip:
-                if get_pos_z(N) == 0:
+                if not get_pos_z(N):
                     dig()
                     place(Sand)
                 else:
                     skip = False
 
         # (4,4)
-        if c2_mode == 0:
+        if not c2_mode:
             move(N)
             if skip:
                 if get_ground_type() != Sand:
                     dig()
                     place(Sand)
-                elif get_pos_z(W) == 0:
+                elif not get_pos_z(W):
                     dig()
                     place(Sand)
                 else:
@@ -282,9 +394,9 @@ def lb_pyramids_single():
                     place(Sand)
                     skip = True
 
-        # (3,4) — (3,3) 已于 (4,3) 精确窥视，无需重复查
+        # (3,4)
         if c2_mode != 2:
-            if c2_mode == 1:
+            if c2_mode:
                 move(N)
             else:
                 move(W)
@@ -292,7 +404,7 @@ def lb_pyramids_single():
                 if get_ground_type() != Sand:
                     dig()
                     place(Sand)
-                elif get_pos_z(W) == 0:
+                elif not get_pos_z(W):
                     dig()
                     place(Sand)
                 else:
@@ -304,7 +416,7 @@ def lb_pyramids_single():
                     place(Sand)
                     skip = True
 
-        # (2,4) 窥视 S=(2,3)
+        # (2,4) 窥视 S=(2,3) [bit 5 = 32] + c2_fail 反推中心状态
         if c2_mode == 2:
             move(N)
         else:
@@ -313,21 +425,27 @@ def lb_pyramids_single():
             if get_ground_type() != Sand:
                 dig()
                 place(Sand)
-            elif get_pos_z(W) == 0:
-                dig()
-                place(Sand)
             else:
-                skip = False
+                if c2_fail:
+                    cen_state = 2
+                if not get_pos_z(W):
+                    dig()
+                    place(Sand)
+                else:
+                    skip = False
         else:
             dig()
             if get_ground_type() != Sand:
                 dig()
                 place(Sand)
                 skip = True
-        if c2_mode != 2 and get_ground_type(S) != Sand:
-            eroded_mid.append((2, 3))
+            elif c2_fail:
+                cen_state = 2
+        if c2_mode != 2:
+            if get_ground_type(S) != Sand:
+                mid_m += 32
 
-        # (1,4) 窥视 S=(1,3) -> 角点内联抄近路（跳过 (0,4)，可选双切 (1,3)->(1,2)->(0,2)）
+        # (1,4) 窥视 S=(1,3) [bit 6 = 64] -> 角点内联抄近路
         move(W)
         dug_m3 = False
         if not skip:
@@ -344,71 +462,74 @@ def lb_pyramids_single():
                 dug_m3 = True
             if get_ground_type(W) == Sand:
                 move(S)
-                while get_pos_z() > -3:
-                    dig()
+                dig()
                 place(Sand)
-                if get_ground_type(W) == Sand and get_ground_type(S) != Sand:
-                    need2.append((1, 3))
-                    move(S)
-                    while get_pos_z() > -3:
+                if get_ground_type(W) == Sand:
+                    if get_ground_type(S) != Sand:
+                        n2_m += 64
+                        move(S)
                         dig()
-                    place(Sand)
-                    if get_pos_z() == -3:
-                        move(E)
-                        harvest()
-                        continue
-                    if cen_state == 0:
-                        if get_ground_type(E) == Sand:
-                            cen_state = 1
+                        place(Sand)
+                        if not cen_state:
+                            if get_ground_type(E) == Sand:
+                                cen_state = 1
+                            else:
+                                cen_state = 2
+                        if cen_state == 1:
+                            if get_ground_type(W) == Sand:
+                                if get_ground_type(S) == Sand:
+                                    place(Sand)
+                                    if get_pos_z() != -1:
+                                        n2_m += 128
+                                else:
+                                    n2_m += 128
+                            else:
+                                n2_m += 128
                         else:
-                            cen_state = 2
-                    if cen_state == 1 and get_ground_type(W) == Sand and get_ground_type(S) == Sand:
-                        place(Sand)
-                        if get_pos_z() == -3:
-                            move(E)
-                            harvest()
-                            continue
-                        if get_pos_z() != -1:
-                            need2.append((1, 2))
+                            n2_m += 128
+                        skip = True
+                        c3_mode = 2
                     else:
-                        need2.append((1, 2))
-                    skip = True
-                    c3_mode = 2
+                        if cen_state != 2:
+                            if get_ground_type(E) == Sand:
+                                place(Sand)
+                                if get_pos_z() == -1:
+                                    cen_state = 1
+                                else:
+                                    n2_m += 64
+                                    if not cen_state:
+                                        c3_fail = True
+                            else:
+                                n2_m += 64
+                        else:
+                            n2_m += 64
+                        skip = True
+                        c3_mode = 1
                 else:
-                    if get_ground_type(W) == Sand and get_ground_type(S) == Sand and get_ground_type(E) == Sand:
-                        place(Sand)
-                        if get_pos_z() == -3:
-                            move(E)
-                            move(S)
-                            harvest()
-                            continue
-                        if get_pos_z() != -1:
-                            need2.append((1, 3))
-                    else:
-                        need2.append((1, 3))
+                    n2_m += 64
                     skip = True
                     c3_mode = 1
             else:
-                eroded_mid.append((1, 3))
+                mid_m += 64
                 skip = True
         else:
             if dug_m3:
                 skip = True
             elif skip:
-                if get_pos_z(W) == 0:
+                if not get_pos_z(W):
                     dig()
                     place(Sand)
                 else:
                     skip = False
 
         # (0,4)
-        if c3_mode == 0:
+        if not c3_mode:
             move(W)
             if skip:
                 if get_ground_type() != Sand:
                     dig()
                     place(Sand)
-                elif get_pos_z(S) == 0:
+                elif not get_pos_z(S):
                     dig()
                     place(Sand)
                 else:
@@ -422,7 +543,7 @@ def lb_pyramids_single():
 
         # (0,3)
         if c3_mode != 2:
-            if c3_mode == 1:
+            if c3_mode:
                 move(W)
             else:
                 move(S)
@@ -430,7 +551,7 @@ def lb_pyramids_single():
                 if get_ground_type() != Sand:
                     dig()
                     place(Sand)
-                elif get_pos_z(S) == 0:
+                elif not get_pos_z(S):
                     dig()
                     place(Sand)
                 else:
@@ -442,7 +563,7 @@ def lb_pyramids_single():
                     place(Sand)
                     skip = True
 
-        # (0,2) 终点收尾：窥视 E=(1,2)，择优下挖 (0,2)->-3 顺带坍塌 (0,1) 与 (1,2) 或步入 (0,1)
+        # (0,2) 终点收尾：窥视 E=(1,2) [bit 7 = 128] + c3_fail 反推中心 + 联合 (0,2)/(0,1) 决策
         if c3_mode == 2:
             move(W)
         else:
@@ -455,14 +576,18 @@ def lb_pyramids_single():
             harvest()
             continue
         p12_er = False
-        if c3_mode != 2 and get_ground_type(E) != Sand:
-            eroded_mid.append((1, 2))
-            p12_er = True
+        if c3_mode != 2:
+            if get_ground_type(E) != Sand:
+                mid_m += 128
+                p12_er = True
 
-        cx = 0
-        cy = 2
+        pos = 9
+        g02_sand = get_ground_type() == Sand
+        if g02_sand:
+            if c3_fail:
+                cen_state = 2
         if pe:
-            if get_ground_type() != Sand:
+            if not g02_sand:
                 dig()
                 place(Sand)
                 if get_pos_z() == -3:
@@ -472,7 +597,7 @@ def lb_pyramids_single():
                     continue
             if get_ground_type(S) != Sand:
                 move(S)
-                cy = 1
+                pos = 10
                 dig()
                 place(Sand)
                 if get_pos_z() == -3:
@@ -481,7 +606,7 @@ def lb_pyramids_single():
                     move(N)
                     harvest()
                     continue
-        elif get_ground_type() != Sand:
+        elif not g02_sand:
             dig()
             place(Sand)
             if get_pos_z() == -3:
@@ -491,7 +616,7 @@ def lb_pyramids_single():
                 continue
             if get_ground_type(S) != Sand:
                 move(S)
-                cy = 1
+                pos = 10
                 dig()
                 place(Sand)
                 if get_pos_z() == -3:
@@ -500,7 +625,7 @@ def lb_pyramids_single():
                     move(N)
                     harvest()
                     continue
-        elif len(eroded_mid) == 0 and len(need2) == 0:
+        elif not mid_m and not n2_m:
             dig()
             place(Sand)
             if get_pos_z() == -3:
@@ -510,7 +635,7 @@ def lb_pyramids_single():
                 continue
             if get_ground_type(S) != Sand:
                 move(S)
-                cy = 1
+                pos = 10
                 dig()
                 place(Sand)
                 if get_pos_z() == -3:
@@ -520,16 +645,16 @@ def lb_pyramids_single():
                     harvest()
                     continue
         else:
-            # (0,2) 为 Sand，(0,1) 必在 -1：若 (1,2) 缺沙则原地 -3 兼省 (1,2) 一挖；否则仅在存在更近底行缺柱时步入 (0,1)
             go_01 = False
             if not p12_er:
-                for ex, ey in eroded_mid:
-                    if ey == 1:
+                if cen_state != 2:
+                    if mid_m % 8:
                         go_01 = True
-                        break
+                    elif n2_m % 8:
+                        go_01 = True
             if go_01:
                 move(S)
-                cy = 1
+                pos = 10
                 dig()
                 if get_pos_z() == -3:
                     move(E)
@@ -556,7 +681,7 @@ def lb_pyramids_single():
                     continue
                 if get_ground_type(S) != Sand:
                     move(S)
-                    cy = 1
+                    pos = 10
                     dig()
                     place(Sand)
                     if get_pos_z() == -3:
@@ -566,87 +691,236 @@ def lb_pyramids_single():
                         harvest()
                         continue
 
-        # 若无中环缺柱且无二层待补，直接赴中心收割/补中心
-        if len(eroded_mid) == 0 and len(need2) == 0:
-            move(E)
-            move(E)
-            if cy == 1:
-                move(N)
-            if get_entity_type() != Sunflower:
-                while get_ground_type() != Limestone:
-                    dig()
-                place(Sand)
-                place(Sand)
-                place(Sand)
-            harvest()
-            continue
+        # 无中环缺柱且无二层待补：直奔中心
+        if not mid_m:
+            if not n2_m:
+                move(E)
+                move(E)
+                if pos == 10:
+                    move(N)
+                if get_entity_type() != Sunflower:
+                    while get_pos_z() != -3:
+                        dig()
+                    place(Sand)
+                    place(Sand)
+                    place(Sand)
+                harvest()
+                continue
 
-        # 阶段二：中环缺柱底层修复 + 孤立格当场二层补沙 + 2格精确最优顺序 + 提前修中心
-        while len(eroded_mid) > 0:
-            n_rem = len(eroded_mid)
+        # 阶段二前置：若中心已知缺沙，优先补中心底层解锁全部 ImmL2；
+        # 若在 (0,2) 且中心未知，零额外步数经 (1,2) 或 (3,2) 顺路窥视 (2,2)！
+        if cen_state == 2:
+            for d in MOVES[pos][8]:
+                move(d)
+            pos = 8
+            while get_pos_z() != -3:
+                dig()
+            place(Sand)
+            cen_state = 1
+        elif not cen_state:
+            if pos == 9:
+                right_only = False
+                if mid_m in RIGHT_ONLY:
+                    if n2_m in RIGHT_ONLY:
+                        right_only = True
+                if not right_only:
+                    # 顺路经过 (1,2) [pos=7] 窥视 E=(2,2)
+                    move(E)
+                    pos = 7
+                    if get_ground_type(E) == Sand:
+                        cen_state = 1
+                    else:
+                        cen_state = 2
+                    if mid_m >= 128:
+                        mid_m -= 128
+                        dig()
+                        while get_pos_z() > -3:
+                            dig()
+                        place(Sand)
+                        if get_pos_z() == -3:
+                            move(E)
+                            harvest()
+                            continue
+                        if cen_state == 1:
+                            has_a = False
+                            if mid_m:
+                                for ak in BITS[mid_m]:
+                                    if ADJ_MAT[7][ak]:
+                                        has_a = True
+                                        break
+                            if not has_a:
+                                place(Sand)
+                                if get_pos_z() == -3:
+                                    move(E)
+                                    harvest()
+                                    continue
+                            else:
+                                n2_m += 128
+                        else:
+                            n2_m += 128
+                    if cen_state == 2:
+                        move(E)
+                        pos = 8
+                        while get_pos_z() != -3:
+                            dig()
+                        place(Sand)
+                        cen_state = 1
+                else:
+                    # 全在右侧 {(3,1),(3,2),(3,3)}：顺路经过 (3,2) [pos=3] 窥视 W=(2,2)
+                    move(W)
+                    move(W)
+                    pos = 3
+                    if get_ground_type(W) == Sand:
+                        cen_state = 1
+                    else:
+                        cen_state = 2
+                    if (mid_m // 8) % 2:
+                        mid_m -= 8
+                        dig()
+                        while get_pos_z() > -3:
+                            dig()
+                        place(Sand)
+                        if get_pos_z() == -3:
+                            move(W)
+                            harvest()
+                            continue
+                        if cen_state == 1:
+                            has_a = False
+                            if mid_m:
+                                for ak in BITS[mid_m]:
+                                    if ADJ_MAT[3][ak]:
+                                        has_a = True
+                                        break
+                            if not has_a:
+                                place(Sand)
+                                if get_pos_z() == -3:
+                                    move(W)
+                                    harvest()
+                                    continue
+                            else:
+                                n2_m += 8
+                        else:
+                            n2_m += 8
+                    if cen_state == 2:
+                        move(W)
+                        pos = 8
+                        while get_pos_z() != -3:
+                            dig()
+                        place(Sand)
+                        cen_state = 1
+
+        # 阶段二：中环缺柱底层修复（位掩码 + 精确联合 1/2/3 格最优序 + ImmL2）
+        while mid_m:
+            n_rem = POP[mid_m]
             if n_rem == 1:
-                best_i = 0
+                tgt = FIRST[mid_m]
             elif n_rem == 2:
-                a0 = eroded_mid[0]
-                b0 = eroded_mid[1]
-                ax = a0[0]
-                ay = a0[1]
-                bx = b0[0]
-                by = b0[1]
-                da = pyramid_dist_5(cx, cy, ax, ay)
-                db = pyramid_dist_5(cx, cy, bx, by)
-                dab = pyramid_dist_5(ax, ay, bx, by)
-                adx = ax - bx
-                if adx < 0:
-                    adx = -adx
-                ady = ay - by
-                if ady < 0:
-                    ady = -ady
-                if adx <= 1 and ady <= 1:
-                    # 相邻双格：先访者需回填二层，故应先访离 (2,2) 更近者（边中点）
-                    c_ab = da + dab + dab + pyramid_dist_5(ax, ay, 2, 2)
-                    c_ba = db + dab + dab + pyramid_dist_5(bx, by, 2, 2)
+                b0, b1 = BITS[mid_m]
+                d0 = DIST[pos][b0]
+                d1 = DIST[pos][b1]
+                d01 = DIST[b0][b1]
+                if ADJ_MAT[b0][b1]:
+                    if not n2_m:
+                        c0 = d0 + d01 + d01 + DIST[b0][8]
+                        c1 = d1 + d01 + d01 + DIST[b1][8]
+                    elif POP[n2_m] == 1:
+                        q = FIRST[n2_m]
+                        t0a = d01 + DIST[b0][q] + DIST[q][8]
+                        t0b = DIST[b1][q] + DIST[q][b0] + DIST[b0][8]
+                        if t0a <= t0b:
+                            c0 = d0 + d01 + t0a
+                        else:
+                            c0 = d0 + d01 + t0b
+                        t1a = d01 + DIST[b1][q] + DIST[q][8]
+                        t1b = DIST[b0][q] + DIST[q][b1] + DIST[b1][8]
+                        if t1a <= t1b:
+                            c1 = d1 + d01 + t1a
+                        else:
+                            c1 = d1 + d01 + t1b
+                    else:
+                        c0 = d0 + d01 + d01 + DIST[b0][8]
+                        c1 = d1 + d01 + d01 + DIST[b1][8]
                 else:
-                    c_ab = da + dab + pyramid_dist_5(bx, by, 2, 2)
-                    c_ba = db + dab + pyramid_dist_5(ax, ay, 2, 2)
-                if c_ab <= c_ba:
-                    best_i = 0
+                    if not n2_m:
+                        c0 = d0 + d01 + DIST[b1][8]
+                        c1 = d1 + d01 + DIST[b0][8]
+                    elif POP[n2_m] == 1:
+                        q = FIRST[n2_m]
+                        c0 = d0 + d01 + DIST[b1][q]
+                        c1 = d1 + d01 + DIST[b0][q]
+                    else:
+                        c0 = d0 + d01 + DIST[b1][8]
+                        c1 = d1 + d01 + DIST[b0][8]
+                if c0 <= c1:
+                    tgt = b0
                 else:
-                    best_i = 1
+                    tgt = b1
+            elif n_rem == 3:
+                a, b, c = BITS[mid_m]
+                best_c = 999
+                tgt = a
+                for x, y, z in ((a, b, c), (a, c, b), (b, a, c), (b, c, a), (c, a, b), (c, b, a)):
+                    cost = DIST[pos][x] + DIST[x][y] + DIST[y][z]
+                    r_m = n2_m
+                    if ADJ_MAT[x][y]:
+                        r_m += BIT_VAL[x]
+                    elif ADJ_MAT[x][z]:
+                        r_m += BIT_VAL[x]
+                    if ADJ_MAT[y][z]:
+                        r_m += BIT_VAL[y]
+                    rn = POP[r_m]
+                    if not rn:
+                        cost += DIST[z][8]
+                    elif rn == 1:
+                        q = FIRST[r_m]
+                        cost += DIST[z][q] + DIST[q][8]
+                    elif rn == 2:
+                        r0, r1 = BITS[r_m]
+                        ta = DIST[z][r0] + DIST[r0][r1] + DIST[r1][8]
+                        tb = DIST[z][r1] + DIST[r1][r0] + DIST[r0][8]
+                        if ta <= tb:
+                            cost += ta
+                        else:
+                            cost += tb
+                    else:
+                        rbs = BITS[r_m]
+                        md = 99
+                        for rk in rbs:
+                            dk = DIST[z][rk]
+                            if dk < md:
+                                md = dk
+                        cost += md + rn
+                    if cost < best_c:
+                        best_c = cost
+                        tgt = x
             else:
-                best_i = 0
+                bs = BITS[mid_m]
+                tgt = bs[0]
                 best_sc = 999
-                for k in range(n_rem):
-                    tx, ty = eroded_mid[k]
-                    sc = pyramid_dist_5(cx, cy, tx, ty) * 4
-                    if cen_state == 0 and (tx == 2 or ty == 2):
-                        sc -= 1
+                for k in bs:
+                    sc = DIST[pos][k] * 4
+                    if not cen_state:
+                        if k % 2:
+                            sc -= 1
                     iso = True
-                    for j in range(n_rem):
-                        if j != k:
-                            ox, oy = eroded_mid[j]
-                            dx0 = tx - ox
-                            if dx0 < 0:
-                                dx0 = -dx0
-                            dy0 = ty - oy
-                            if dy0 < 0:
-                                dy0 = -dy0
-                            if dx0 <= 1 and dy0 <= 1:
-                                iso = False
-                                break
+                    for ak in bs:
+                        if ADJ_MAT[k][ak]:
+                            iso = False
+                            break
                     if iso:
                         sc -= 1
                     if sc < best_sc:
                         best_sc = sc
-                        best_i = k
+                        tgt = k
 
-            mx, my = eroded_mid.pop(best_i)
-            pyramid_move_5(cx, cy, mx, my)
-            cx = mx
-            cy = my
+            mid_m -= BIT_VAL[tgt]
+            for d in MOVES[pos][tgt]:
+                move(d)
+            pos = tgt
             if get_pos_z() == -3:
                 done = True
                 break
+            dig()
             while get_pos_z() > -3:
                 dig()
             place(Sand)
@@ -655,182 +929,150 @@ def lb_pyramids_single():
                 break
 
             # 边中点零耗时窥视中心 (2,2)
-            if cen_state == 0:
-                if mx == 2 and my == 1:
-                    if get_ground_type(N) == Sand:
-                        cen_state = 1
-                    else:
-                        cen_state = 2
-                elif mx == 2 and my == 3:
-                    if get_ground_type(S) == Sand:
-                        cen_state = 1
-                    else:
-                        cen_state = 2
-                elif mx == 1 and my == 2:
-                    if get_ground_type(E) == Sand:
-                        cen_state = 1
-                    else:
-                        cen_state = 2
-                elif mx == 3 and my == 2:
-                    if get_ground_type(W) == Sand:
+            if not cen_state:
+                pd = PEEK_DIR[tgt]
+                if pd != None:
+                    if get_ground_type(pd) == Sand:
                         cen_state = 1
                     else:
                         cen_state = 2
 
-            # 若无相邻未修缺柱且中心未确诊缺沙，当场补二层省回程
-            has_adj = False
-            for ox, oy in eroded_mid:
-                dx0 = mx - ox
-                if dx0 < 0:
-                    dx0 = -dx0
-                dy0 = my - oy
-                if dy0 < 0:
-                    dy0 = -dy0
-                if dx0 <= 1 and dy0 <= 1:
-                    has_adj = True
-                    break
-            if not has_adj and cen_state != 2:
-                place(Sand)
-                z = get_pos_z()
-                if z == -3:
-                    done = True
-                    break
-                if z == -1:
-                    if cen_state == 0:
-                        cen_state = 1
+            # 当场二层补沙
+            has_a = False
+            if mid_m:
+                if POP[mid_m] == 1:
+                    if ADJ_MAT[tgt][FIRST[mid_m]]:
+                        has_a = True
                 else:
-                    cen_state = 2
-                    need2.append((mx, my))
-            else:
-                need2.append((mx, my))
-
-            # 若已确诊中心缺沙且当前紧邻中心且尚有未修缺柱，先花1步补中心底层解锁后续当场二层
-            if cen_state == 2 and len(eroded_mid) > 0 and (mx == 2 or my == 2):
-                pyramid_move_5(cx, cy, 2, 2)
-                cx = 2
-                cy = 2
-                while get_ground_type() != Limestone:
-                    dig()
-                place(Sand)
-                cen_state = 3
-
-        if done:
-            pyramid_move_5(cx, cy, 2, 2)
-            harvest()
-            continue
-
-        # 阶段三：回填二层（need2）+ 必要时先补中心底层
-        if len(need2) > 0:
-            last = need2[len(need2) - 1]
-            if cen_state == 0 and last[0] == cx and last[1] == cy:
-                place(Sand)
-                z = get_pos_z()
-                if z == -3:
-                    done = True
-                elif z == -1:
-                    need2.pop()
-                    cen_state = 1
-                else:
-                    cen_state = 2
-            if not done:
-                if cen_state == 2:
-                    pyramid_move_5(cx, cy, 2, 2)
-                    cx = 2
-                    cy = 2
-                    while get_ground_type() != Limestone:
-                        dig()
+                    for ak in BITS[mid_m]:
+                        if ADJ_MAT[tgt][ak]:
+                            has_a = True
+                            break
+            if not has_a:
+                if cen_state == 1:
                     place(Sand)
-                    cen_state = 3
-                while len(need2) > 0 and not done:
-                    n2 = len(need2)
-                    if n2 == 1:
-                        best_i = 0
-                    elif n2 == 2:
-                        a0 = need2[0]
-                        b0 = need2[1]
-                        c_ab = pyramid_dist_5(cx, cy, a0[0], a0[1]) + pyramid_dist_5(a0[0], a0[1], b0[0], b0[1]) + pyramid_dist_5(b0[0], b0[1], 2, 2)
-                        c_ba = pyramid_dist_5(cx, cy, b0[0], b0[1]) + pyramid_dist_5(b0[0], b0[1], a0[0], a0[1]) + pyramid_dist_5(a0[0], a0[1], 2, 2)
-                        if c_ab <= c_ba:
-                            best_i = 0
-                        else:
-                            best_i = 1
-                    else:
-                        best_i = 0
-                        best_d = 99
-                        for k in range(n2):
-                            tx, ty = need2[k]
-                            d = pyramid_dist_5(cx, cy, tx, ty)
-                            if d < best_d:
-                                best_d = d
-                                best_i = k
-                    mx, my = need2.pop(best_i)
-                    pyramid_move_5(cx, cy, mx, my)
-                    cx = mx
-                    cy = my
                     if get_pos_z() == -3:
                         done = True
                         break
+                elif not cen_state:
                     place(Sand)
                     z = get_pos_z()
                     if z == -3:
                         done = True
                         break
-                    if z == -2:
-                        # 仅可能因中心缺沙被阻挡：立即补中心底层并重放此格
-                        pyramid_move_5(cx, cy, 2, 2)
-                        cx = 2
-                        cy = 2
-                        while get_ground_type() != Limestone:
+                    if z == -1:
+                        cen_state = 1
+                    else:
+                        cen_state = 2
+                        n2_m += BIT_VAL[tgt]
+                else:
+                    n2_m += BIT_VAL[tgt]
+            else:
+                n2_m += BIT_VAL[tgt]
+
+            # 若确诊中心缺沙且紧邻中心且尚有未修缺柱，先修中心解锁后续 ImmL2
+            if cen_state == 2:
+                if mid_m:
+                    if tgt % 2:
+                        for d in MOVES[pos][8]:
+                            move(d)
+                        pos = 8
+                        while get_pos_z() != -3:
                             dig()
                         place(Sand)
-                        cen_state = 3
-                        need2.append((mx, my))
+                        cen_state = 1
 
-        pyramid_move_5(cx, cy, 2, 2)
-        if not done and get_entity_type() != Sunflower:
-            if get_ground_type() != Sand and get_ground_type() != Limestone:
-                while get_ground_type() != Limestone:
-                    dig()
-            for _ in range(3):
-                if get_entity_type() == Sunflower:
-                    break
-                place(Sand)
+        if done:
+            for d in MOVES[pos][8]:
+                move(d)
+            harvest()
+            continue
+
+        # 阶段三：回填二层（n2_m）
+        if n2_m:
+            if not cen_state:
+                if pos < 8:
+                    if (n2_m // BIT_VAL[pos]) % 2:
+                        place(Sand)
+                        z = get_pos_z()
+                        if z == -3:
+                            done = True
+                        elif z == -1:
+                            n2_m -= BIT_VAL[pos]
+                            cen_state = 1
+                        else:
+                            cen_state = 2
+            if not done:
+                if cen_state == 2:
+                    for d in MOVES[pos][8]:
+                        move(d)
+                    pos = 8
+                    while get_pos_z() != -3:
+                        dig()
+                    place(Sand)
+                    cen_state = 1
+                while n2_m:
+                    n2 = POP[n2_m]
+                    if n2 == 1:
+                        tgt = FIRST[n2_m]
+                    elif n2 == 2:
+                        b0, b1 = BITS[n2_m]
+                        if DIST[pos][b0] + DIST[b0][b1] + DIST[b1][8] <= DIST[pos][b1] + DIST[b1][b0] + DIST[b0][8]:
+                            tgt = b0
+                        else:
+                            tgt = b1
+                    else:
+                        bs = BITS[n2_m]
+                        tgt = bs[0]
+                        best_d = 99
+                        for k in bs:
+                            dk = DIST[pos][k]
+                            if dk < best_d:
+                                best_d = dk
+                                tgt = k
+                    n2_m -= BIT_VAL[tgt]
+                    for d in MOVES[pos][tgt]:
+                        move(d)
+                    pos = tgt
+                    if get_pos_z() == -3:
+                        done = True
+                        break
+                    place(Sand)
+                    if cen_state == 1:
+                        if get_pos_z() == -3:
+                            done = True
+                            break
+                    else:
+                        z = get_pos_z()
+                        if z == -3:
+                            done = True
+                            break
+                        if z == -1:
+                            cen_state = 1
+                        else:
+                            for d in MOVES[pos][8]:
+                                move(d)
+                            pos = 8
+                            while get_pos_z() != -3:
+                                dig()
+                            place(Sand)
+                            cen_state = 1
+                            n2_m += BIT_VAL[tgt]
+
+        for d in MOVES[pos][8]:
+            move(d)
+        if not done:
+            if get_entity_type() != Sunflower:
+                g = get_ground_type()
+                if g != Sand:
+                    if g != Limestone:
+                        while get_pos_z() != -3:
+                            dig()
+                for _ in range(3):
+                    if get_entity_type() == Sunflower:
+                        break
+                    place(Sand)
         harvest()
-
-
-def pyramid_dist_5(cx, cy, tx, ty):
-    dx = (tx - cx) % 5
-    if dx > 2:
-        dx = 5 - dx
-    dy = (ty - cy) % 5
-    if dy > 2:
-        dy = 5 - dy
-    return dx + dy
-
-
-def pyramid_move_5(cx, cy, tx, ty):
-    dx = (tx - cx) % 5
-    if dx == 1:
-        move(East)
-    elif dx == 2:
-        move(East)
-        move(East)
-    elif dx == 3:
-        move(West)
-        move(West)
-    elif dx == 4:
-        move(West)
-    dy = (ty - cy) % 5
-    if dy == 1:
-        move(North)
-    elif dy == 2:
-        move(North)
-        move(North)
-    elif dy == 3:
-        move(South)
-        move(South)
-    elif dy == 4:
-        move(South)
 
 
 if __name__ == "__main__":
