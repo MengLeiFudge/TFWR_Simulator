@@ -23,7 +23,8 @@ from rust_backend import RUST_BACKEND_NAME, resolve_backend, sample_rust_reports
 
 FIXED_CONFIDENCE_LEVEL = 0.95
 DEFAULT_SAMPLE_RUNS = 30
-DEFAULT_TARGET_GAME_SECONDS = 7200.0
+DEFAULT_MAX_ADAPTIVE_RUNS = 30
+DEFAULT_RUST_TOTAL_WALL_SECONDS = 15.0
 DEFAULT_MIN_STABLE_RUNS = 6
 DEFAULT_STABLE_REL_MARGIN = 0.0025
 DEFAULT_STABLE_ABS_MARGIN = 0.25
@@ -334,9 +335,9 @@ def main():
     parser.add_argument('script', type=Path, help='入口脚本，相对于仓库根目录')
     parser.add_argument('--leaderboard', help='排行榜盘面名，省略则用preset')
     parser.add_argument('--sample-runs', type=int,
-                        help=f'固定抽样轮数（默认随机模式不传时自动按“均值稳定或累计满 {DEFAULT_TARGET_GAME_SECONDS:g} 游戏秒即停”自适应早停；固定种子不传时默认 {DEFAULT_SAMPLE_RUNS} 轮）')
-    parser.add_argument('--target-game-seconds', type=float, default=DEFAULT_TARGET_GAME_SECONDS,
-                        help=f'自适应随机抽样的累计游戏秒上限，达到即停（默认 {DEFAULT_TARGET_GAME_SECONDS:g} 秒）')
+                        help=f'固定抽样轮数（默认随机模式不传时自动按“均值稳定即停、最多 {DEFAULT_MAX_ADAPTIVE_RUNS} 轮”自适应早停，不再凑 7200 游戏秒；固定种子不传时默认 {DEFAULT_SAMPLE_RUNS} 轮）')
+    parser.add_argument('--max-adaptive-runs', type=int, default=DEFAULT_MAX_ADAPTIVE_RUNS,
+                        help=f'自适应随机抽样的最大完成轮数（默认 {DEFAULT_MAX_ADAPTIVE_RUNS} 轮，均值先稳则提前结束）')
     parser.add_argument('--min-stable-runs', type=int, default=DEFAULT_MIN_STABLE_RUNS,
                         help=f'自适应随机抽样判定均值稳定前的最少完成轮数（默认 {DEFAULT_MIN_STABLE_RUNS}）')
     parser.add_argument('--stable-rel', type=float, default=DEFAULT_STABLE_REL_MARGIN,
@@ -346,10 +347,10 @@ def main():
 
     parser.add_argument('--seed-start', type=int, default=None,
                         help='给定起始种子时按其重放随机（配对筛选）；默认不给，由模拟器按游戏方式随机取种子')
-    parser.add_argument('--run-seconds', type=float, default=7200.0, help='单轮游戏时间上限，默认7200秒')
-    parser.add_argument('--wall-seconds', type=float, default=300.0, help='单轮墙钟上限，默认300秒')
-    parser.add_argument('--total-wall-seconds', type=float, default=MAX_SECONDS,
-                        help=f'整批抽样的硬墙钟上限，默认及最大 {MAX_SECONDS} 秒')
+    parser.add_argument('--run-seconds', type=float, default=7200.0, help='仅 C# 后端使用的单轮游戏时间上限（Rust 后端已写死单轮 5s / 整进程 15s 墙钟硬上限）')
+    parser.add_argument('--wall-seconds', type=float, default=10.0, help='单轮墙钟上限，默认 10 秒（Rust 后端本体另硬锁单轮 5 秒）')
+    parser.add_argument('--total-wall-seconds', type=float, default=None,
+                        help=f'整批抽样的硬墙钟上限（Rust 默认 {DEFAULT_RUST_TOTAL_WALL_SECONDS:g} 秒，C# 默认及最大 {MAX_SECONDS} 秒）')
     parser.add_argument('--resume-from', type=Path, help='从整批超时的固定连续种子报告继续，沿用原起始种子和总轮数')
     parser.add_argument('--fail-fast', action='store_true',
                         help='固定样本遇到首轮失败、警告或丢输出时立即终止剩余轮次')
@@ -375,14 +376,16 @@ def main():
     args.jobs = max(1, min(available, int(os.environ.get('PI_HEAVY_WORKERS', available - 1)), 64))
     if args.sample_runs is not None and args.sample_runs < 1:
         parser.error('--sample-runs 须为正整数')
-    if args.target_game_seconds <= 0:
-        parser.error('--target-game-seconds 须大于 0')
+    if args.max_adaptive_runs < 2:
+        parser.error('--max-adaptive-runs 须不小于 2')
     if args.min_stable_runs < 2:
         parser.error('--min-stable-runs 须不小于 2')
     if args.stable_rel < 0 or args.stable_abs < 0:
         parser.error('--stable-rel 与 --stable-abs 须为非负数')
-    if not 0 < args.total_wall_seconds <= MAX_SECONDS or not 0 < args.wall_seconds <= MAX_SECONDS:
-        parser.error(f'单轮和整批墙钟上限须大于 0 且不超过 {MAX_SECONDS} 秒')
+    if args.total_wall_seconds is not None and not 0 < args.total_wall_seconds <= MAX_SECONDS:
+        parser.error(f'整批墙钟上限须大于 0 且不超过 {MAX_SECONDS} 秒')
+    if not 0 < args.wall_seconds <= MAX_SECONDS:
+        parser.error(f'单轮墙钟上限须大于 0 且不超过 {MAX_SECONDS} 秒')
     if args.min_screen_runs < 1:
         parser.error('--min-screen-runs 须为正整数')
     root = Path(__file__).resolve().parents[2]
@@ -479,6 +482,8 @@ def main():
                                                  'diagnostics', 'counterfactual', 'counterfactual_rules')}
         previous_wall = saved['wall_seconds']
     backend_kind, rust_binary = resolve_backend(root, locked_backend, board, args.extra)
+    if args.total_wall_seconds is None:
+        args.total_wall_seconds = DEFAULT_RUST_TOTAL_WALL_SECONDS if backend_kind == 'rust' else MAX_SECONDS
     if backend_kind == 'csharp' and not (root / assemblies).exists():
         raise SystemExit('未找到已构建的 C# 模拟器，先运行 dotnet build local_simulator/headless/TFWRSimulator.csproj -c Release')
     args.completed = len(runs)
@@ -559,10 +564,6 @@ def main():
                     print(f'早停触发：{early_stop_reason}', file=sys.stderr)
                     break
             if adaptive and reason is None and times:
-                if total >= args.target_game_seconds:
-                    stop_criterion = 'target_game_seconds'
-                    print(f'自适应结束：已抽样={len(runs)}轮 累计={total:.1f}游戏秒 ≥ {args.target_game_seconds:g}秒', file=sys.stderr)
-                    break
                 if len(times) >= args.min_stable_runs:
                     cur_mean = statistics.fmean(times)
                     cur_sd = statistics.stdev(times)
@@ -573,6 +574,10 @@ def main():
                         stop_criterion = 'stable'
                         print(f'自适应结束：均值已稳定（{len(runs)}轮 均值={cur_mean:.3f}s ±{cur_margin:.3f}s ≤ {cur_thresh:.3f}s）', file=sys.stderr)
                         break
+                if len(times) >= args.max_adaptive_runs:
+                    stop_criterion = 'max_adaptive_runs'
+                    print(f'自适应结束：已达最大稳定样本上限 {len(runs)} 轮（均值={statistics.fmean(times):.3f}s）', file=sys.stderr)
+                    break
             if time.monotonic() >= deadline:
                 early_stopped = True
                 early_stop_reason = f'达到整批墙钟上限 {args.total_wall_seconds:g}s'

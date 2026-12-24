@@ -219,6 +219,7 @@ def _map_status(status: str | None) -> str:
     return {
         'finished': 'finished',
         'simulation_limit': 'game_time_limit',
+        'wall_timeout': 'wall_timeout',
         'runtime_error': 'error',
         'parse_error': 'error',
         'deadlocked': 'error',
@@ -332,7 +333,6 @@ def _invoke_rust_batch(
         '--no-siblings',
         '--json',
         '--assets-dir', str(assets_dir),
-        '--max-simulated-ns', str(int(round(run_seconds * 1e9))),
     ]
     if mining:
         cmd.append('--mining-dlc')
@@ -350,7 +350,7 @@ def _invoke_rust_batch(
     try:
         proc = subprocess.run(
             cmd, cwd=root, capture_output=True, text=True, encoding='utf-8',
-            timeout=max(0.1, timeout), creationflags=BACKGROUND_WORKER_FLAGS,
+            timeout=min(max(0.1, timeout), 20.0), creationflags=BACKGROUND_WORKER_FLAGS,
         )
     except subprocess.TimeoutExpired:
         rows = [

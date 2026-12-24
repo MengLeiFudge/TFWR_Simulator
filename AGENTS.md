@@ -12,7 +12,7 @@
    - `resource_farming/`：单文件资源生产脚本，按全科技适配当前田边与机位（优先复用成熟多机算法）。
    - `achievement/`：专用成就脚本（循环导入成就允许多文件）；`gamesave/` 指向本机 `Save0`。
 4. **双模拟器分工与禁止混比**：
-   - **Rust 模拟器（`local_simulator/tfwr-sim` Fork 子模块）**：用于 **L1 反事实上限测算（`--act-cost`/`--poll-ripe`）、L2 快速筛选、固定种子配对、去安全检查大样本压测与 L3 随机均值抽样**（尤其 `cactus`/`dinosaur`/`maze`/`dynamite`/重置等重负载榜）；`session.py` 与 `fast_screen.py` 默认 `--backend auto` 在常规排行榜（含反事实）且已编译 `tfwr-sim` 时自动路由到 Rust。
+   - **Rust 模拟器（`local_simulator/tfwr-sim` Fork 子模块）**：用于 **L1 反事实上限测算（`--act-cost`/`--poll-ripe`）、L2 快速筛选、固定种子配对、去安全检查大样本压测与 L3 稳定均值抽样**（尤其 `cactus`/`dinosaur`/`maze`/`dynamite`/重置等重负载榜）；`session.py` 与 `fast_screen.py` 默认 `--backend auto` 在常规排行榜（含反事实）且已编译 `tfwr-sim` 时自动路由到 Rust。**`tfwr-sim` 已彻底移除 `--max-simulated-ns`，并在二进制本体强制写死单轮 `5s` / 整进程 `15s` 不可绕过的真实墙钟硬上限**，防止任何死循环或大批量调用遗留僵尸进程。
    - **C# 模拟器（`local_simulator/headless`）**：用于 **L0/L1 源码级热点与屏障诊断**（`--hot-spots`/`--barrier-trace`）、**原版静态语法门禁**（`--syntax-only`，含未执行分支导入）、**自定义场景/覆盖**（`--preset`/`--save`/`--item`/`--unlock`/`--size`）、以及**游戏刚更新 `tfwr-sim` 尚未跟版或存在行为分歧时的原版兜底验证**（`--backend csharp`）。
    - **禁止跨后端混比**：两边固定 seed 的随机派生算法不同，同组配对对比（`fast_screen.py` / `pair_report.py`）的基线与候选必须使用同一后端。
 
@@ -30,7 +30,7 @@
    - **必须用 `local_simulator/headless/fast_screen.py`（或 `session.py` 的 `--total-wall-seconds`、`--fail-fast`、`--stop-if-slower-than`）执行两阶段硬门禁筛选**：Stage 1 仅跑 2 个固定种子（默认 30s 硬墙钟上限、按基线最大轮 × 1.35 封顶单轮游戏秒），失败或慢于基线立即终止并杀死剩余工作进程；**严禁对 Stage 1 未提速的原型跑 8 种子 / 20 种子或全量逐事件轨迹审计**。
    - 仅通过 Stage 2 小样本确认后，再用 `--hot-spots` 与完整配对（`pair_report.py`）复核；探针放 `.codex/tests/<主题>/`，预计超 60s 须有进度、连续 30s 无有效输出即停并缩规模。
 4. **L3 正式本地验收与入库**：
-   - 以**同条件固定 seed 配对（`pair_report.py`）证实严格提速**为主判据（高方差榜加独立留出 seed 块防过拟合），并配合默认游戏随机抽样（`session.py`，0 失败）：**只要模拟均值已稳定（如小样本方差收敛、结论不再变化）就直接结束，或累计跑到 `7200` 游戏秒就直接结束（二者先到即停）**，严禁硬性堆跑 30–100 轮或叠加多组大样本浪费 CPU；C# 交叉验证仅用小样本核对行为一致性。**不设“0 警告”硬门禁**——游戏警告仅表示某次 API 操作未执行（如 `while not plant(Rice): dig()` 触发的 `warning_cant_plant_on_ground`），不代表逻辑错误，验收时只需确认 0 失败、0 丢产且无非预期的异常警告；去掉安全检查（如 `can_harvest`/`num_items`）时仍须追加大样本逐轮压测确认零掉产。
+   - 以**同条件固定 seed 配对（`pair_report.py`）证实严格提速**为主判据（高方差榜加独立留出 seed 块防过拟合），并配合默认游戏随机抽样（`session.py`，0 失败）：**本机模拟只求尽快收敛出稳定均值（满 6 轮起评、95% CI 收敛即停，最多 30 轮且受 Rust 15s 硬墙钟兜底），不再硬凑实机才需要的 `7200` 游戏秒**；C# 交叉验证仅用极小样本（1–4 种子）核对行为一致性，不用于大样本抽样。只有实机队列（`run_real_game_queue.py`）才允许长时间运行以完成 Steam 7200 游戏秒完整统计。**不设“0 警告”硬门禁**——游戏警告仅表示某次 API 操作未执行（如 `while not plant(Rice): dig()` 触发的 `warning_cant_plant_on_ground`），不代表逻辑错误，验收时只需确认 0 失败、0 丢产且无非预期的异常警告；去掉安全检查（如 `can_harvest`/`num_items`）时仍须追加大样本逐轮压测确认零掉产。
    - 确认严格快于当前实现后，在大范式已接近或超越 `#1`、准备最终入库收口前，运行 `python local_simulator/headless/micro_audit.py <script>` 静态扫除低级省 tick 遗漏（如循环内 `pass` 改 `continue`、可合并的试做判返回值、`== 0` 改 `not x` 等），并核对 1-seed `--hot-spots` 纯解释器 Top-15（单行占比 `≥ 0.1%` 须清账）；完成后归档旧版至 `history/`，更新分榜研究文档与 `leaderboard_progress.json` 并离线重建总表和 `lb_start.py`。
 5. **L4 实机验证与正式提交**：**只要本地模拟相对实机纪录取得明显突破，即可自动发起实机验证并提交完整统计，无需再次询问用户**（仅小幅微调或不明显收益暂不实机）；完整打榜结束后刷新该榜公开缓存、重建进度表与 `lb_start.py`，并在游戏 `idle` 时用 `cur2save --sync-lb-start` 同步 `lb_start.py` 到存档。
 
