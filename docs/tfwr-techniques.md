@@ -21,7 +21,8 @@ Cutting code ticks does not always speed up a script, because many runs are gate
 | `move` / `swap` success (failure) | `200t` / `200t` (`1t` on fail) | Joint route + sort optimization |
 | Failed `plant` | `1t` | Bounded try-and-check loops |
 | `spawn_drone` success / cap reached | `200t` / `1t` | Binary-tree spawn, early overlap, fallback |
-| `dig` | Scales with stratum hardness & dig speed | Shared shafts, cave-ins, shaft reuse |
+| `dig` | Scales with stratum hardness & dig speed (at powered Mining=8: Dirt=`238t`/39.2ms, Rock=`475t`/78.2ms, Limestone=`712t`/117.2ms; world mutation happens immediately before actor cooldown) | Shared shafts, cave-ins, asymmetric `5R/3D` rays, domino relays |
+| Power drain & zero-Power actions | `1 Power` per `6,000t` consumed (`1.0125/s` per powered drone, **`32.40 Power/s`** max across 32 drones); `do_a_flip()`/`pet_the_piggy()`/`print()` take `1.000s` at **0 Power**; `wait_for()` does **not** save Power | Do not assume `wait_for()` is free of Power drain; budget full-swarm drain against wave thresholds |
 | Full moisture (`w = 1.0`) | **5× speed** (`1 / (1 + 4w)` duration) | Match revisit windows & worst-case decay |
 | Dinosaur movement | Starts at `400t`, `ops -= floor(ops * 0.03)` per apple, floor `33t` | Stage-weighted routing (early steps worth ~12× late steps) |
 | `quick_print()` / `get_time()` / `get_tick_count()` | `0t` static / `1t` dynamic | Never leave `print()` (`~1` game-sec each) in leaderboard code |
@@ -30,6 +31,7 @@ Real tick duration scales dynamically as `ceil(2,500,000 / SpeedFactor)` ns (`~0
 
 ### 2. Six-Question Pre-Code Checklist
 
+> - **Pure physical action floor vs. strategy-family floor**: always compute the zero-commute, zero-barrier physical action floor separately; whenever current time exceeds `1.8×` the physical floor or a single stage exceeds `25%` (even at `#1`), prioritize breaking phase barriers or changing topology instead of tuning inside the old skeleton.
 > - Is the action you are cutting actually on the final settlement critical path?
 > - Will skipping a watering push a crop past its revisit maturation window?
 > - Does extra per-wave yield eliminate an entire wave?
@@ -50,10 +52,13 @@ TFWR runs a custom Python interpreter (`Language.cs`). Full source references li
 | `continue` vs. `pass` | `continue` = `0t`, `pass` = `1t` | `while not can_harvest(): continue` tightens steady-state polling from `2t` to `1t` (loop header still pays branch cost, and maturation itself is unchanged). `_ = None` and single/empty `return` are `0t`; multi-value `return a, b` bills `1t`. |
 | Tuple vs. list | Tuple unpack `0t`, list unpack `1t`; list literal `max(1, len)`t | Store read-only tables as tuples (`1t` literal) to drop linear construction and unpack costs. |
 | `if a: if b:` vs. `if a and b:` | `and`/`or` short-circuit yet bill `1t` | Nested `if a: if b:` costs `1t` on false `a` vs. `2t` for `if a and b:`, saving `1t` per short-circuit. |
-| `if not count:` vs. `if count == 0:` | `1t` vs. `2t` | Unary `not` / `+/-` are `0t`; use `if not count:` on numeric counters to drop `1t`. |
+| `if not count:` vs. `if count == 0:` | `1t` vs. `2t` | Unary `not` / `+/-` are `0t`; use `if not count:` on numeric counters to drop `1t`; likewise replace `len(x) == 0` / `len(x) > 0` (`2t`) with `if not x:` / `if x:`. |
 | `range(n, 1, -1)` vs. `range(n - 1)` | Saves `1t` subtraction | Use 3-arg `range(n, 1, -1)` whenever the loop index value is unused. |
+| Hot-loop `abs`/`min`/`max`/`%` & `in [list]` | `abs`/`min`/`max` are `1t` built-ins (cheaper than `if` branches); `x in [list]` bills full `len(list)` | Eliminate `abs()` only when sign/bounds are statically known (Multi Pyramids v15 saved `2.77s` dropping redundant Host `abs()`), never rewrite into `if` branches; use `set` or direct checks instead of constant-list `in`. |
 | Default arguments | Re-evaluated on every omitted call | Use `def step(cx=get_pos_x()):` to drop branches; never put heavy work or containers in defaults. |
 | Deferred `def` in slow early stages | `1t` per `def` regardless of body size | In Reset runs, defer late-stage `def`s until Speed 5+ (Normal Reset deferred 157 definitions). |
+
+Run the static auditor `python local_simulator/headless/micro_audit.py <script>` (or `--all`) after edits to catch tick-waste idioms and native syntax/runtime pitfalls automatically.
 
 ### 2. Static Dispatch, Binding & `global` Hot-Swapping
 
@@ -90,7 +95,8 @@ Enums/constants always have key size `1`; strings bill `max(1, L // 8)` over UTF
 2. **One name per `global` statement & native syntax**: `global a, b` is invalid; ternaries, comprehensions, `lambda`, `<<` / `>>`, and `bit_length()` are unsupported—always pass `--syntax-only`.
 3. **Cumulative `100,000` AST node cap across all registered imports**: TFWR sums AST nodes across the entry script plus all actually registered imported modules (deduped by module name, inclusive `<= 100,000`, `Execution.cs:1332–1356`, `Language.cs:1718`). Splitting files does not bypass the cap.
 4. **Module-level giant tables execute serially on the main drone**: a `32 × 95` top-level table costs `1.18s`; per-drone row-builder functions or helper-built tables cut startup to ~`0.03s`.
-5. **7,200 game-second leaderboard settlement**: sessions must accumulate ~`7,200` game-seconds and end with `finished=true`; any failed run invalidates the session.
+5. **Underground `drone.depth` lag (`error_place_too_high`)**: `PlaceBlock` validates `drone.depth > mining_place_min_depth()`, and `drone.depth` only syncs from `cell.depth` on `move()`/`dig()`/`place()`; if a host drone never moved on a new chunk, execute a sync move (e.g., `move(East); move(West)`) before `place()`.
+6. **7,200 game-second leaderboard settlement**: sessions must accumulate ~`7,200` game-seconds and end with `finished=true`; any failed run invalidates the session.
 
 ---
 
@@ -188,18 +194,18 @@ Use deterministic worst-case loss or live cumulative loss against whole-run slac
 
 ### 1. Maze
 
-- **Torus empty field, solid-wall maze**: `World.cs` bounds DFS strictly within `0 <= x < 32`, `0 <= y < 32`.
+- **Torus empty field, solid-wall maze, Grass reset on clear**: `World.cs` bounds DFS strictly within `0 <= x < 32`, `0 <= y < 32`, and `GenerateHedgeMaze()`/`RemoveMaze()` resets tilled Soil back to Grass, ruling out `1t` tilled-soil simultaneous clear pools or `pg=0`.
 - **Initial DFS 3× corner bias**: corners receive `0.2905%` (~3× interior `0.0965%`) on **initial DFS generation**, while adjacent `(1, 0)` / `(0, 1)` drop to `0.0562%`; subsequent relocations pick uniformly excluding the current cell. Under the current barrier-free 22-station clock, parking 1 drone on each of the other 3 corners and clustering 19 in a bottom-left checkerboard (skipping the low-prob seam) maximizes 0%-wall fully surrounded cells ([lb_maze](../leaderboard/research/lb_maze/README.md)).
 - **Relocation & wall removal**: `treasureFactor` starts at `1`, allows up to `300` relocations plus final harvest (`301 × 32,768 = 9,863,168`), and tests each valid inner wall edge with `0.002` removal probability (`World.cs:3028–3170`).
 
 ### 2. Pumpkins
 
-- Per-tile multiplier caps at `6×` (`6 × 6`), yet `7 × 7` and `8 × 8` blocks further amortize harvest, dispatch, and seam costs (Multi Pumpkins uses mixed `6×6` / `7×7` / `8×8` zones). Enumerate cross-zone `2 × 2` seams offline, enforce clock-before-entity zero-move checks, and overlap next-wave spawns with `harvest()` ([lb_pumpkins](../leaderboard/research/lb_pumpkins/README.md)).
+- Per-tile multiplier caps at `6×` (`6 × 6`), yet `7 × 7` and `8 × 8` blocks further amortize harvest, dispatch, and seam costs (Multi Pumpkins uses mixed `6×6` / `7×7` / `8×8` zones). Enumerate cross-zone `2 × 2` seams offline, enforce clock-before-entity zero-move checks, use zero-return lane-switching Pass 2 + `BOUND_DT` zero-move retirement in `finish()`, and pre-position the owner toward the next seam during `wait_for` ([lb_pumpkins](../leaderboard/research/lb_pumpkins/README.md)).
 
 ### 3. Sunflowers
 
-- High-petal 8× bonus requires ≥10 sunflowers and harvesting the global maximum petal count (`7–15`), **counting immature sunflowers too**. Any invalid harvest sets a global penalty flag that strips the 8× bonus from the **next** valid harvest (`World.cs:2446–2467`).
-- Pre-move to the next bucket's entry tile while waiting, optimize open intra-bucket paths (Multi v15 minimum-insertion cut moves ~20% and kept all `7–15` petals), and pair 1D slot tables with cross-bucket joint endpoint selection in single-drone ([lb_sunflowers](../leaderboard/research/lb_sunflowers/README.md), [lb_sunflowers_single](../leaderboard/research/lb_sunflowers_single/README.md)).
+- High-petal 8× bonus requires ≥10 sunflowers and harvesting the global maximum petal count (`7–15`), **counting immature sunflowers too**. Any invalid harvest sets a global penalty flag that strips the 8× bonus from the **next** valid harvest (`World.cs:2446–2467`); to discard an unwanted sunflower without setting that flag, use `till(); till()` (`Drone.ChangeGround` calls `RemoveEntity` directly without invoking `Sunflower.Harvest()`).
+- Pre-move to the next bucket's entry tile while waiting, optimize open intra-bucket paths with a post-plant 9-rank 2-endpoint DP (Multi v17), and split `plen >= 4` hot loops from maturity-aware 3/2-tile exact tail TSP in single-drone (Single v16; [lb_sunflowers](../leaderboard/research/lb_sunflowers/README.md), [lb_sunflowers_single](../leaderboard/research/lb_sunflowers_single/README.md)).
 
 ### 4. Cactus
 
@@ -214,11 +220,11 @@ Use deterministic worst-case loss or live cumulative loss against whole-run slac
 ### 6. Underground
 
 - **Rice**: **`clear()` at the same world size preserves tile moisture** while resetting strata and position (`Farm.cs:1688–1755`). Single-drone uses staggered A20/B44 dual rings so the leading ring triggers neighbor cave-ins that eliminate Dirt digging for the trailing ring, resetting per band with `clear()` instead of drilling Rock; final round can either shrink to `4 × 4` or keep 8×8 moisture and reuse A20 for 20 tiles. Multi-drone shares one 4-drone shaft before splitting to columns and starts next-band planting at rows 16/18/20 of the old band ([lb_rice_single](../leaderboard/research/lb_rice_single/README.md), [lb_rice](../leaderboard/research/lb_rice/README.md)).
-- **Bamboo**: screen first flower to `5`, screen second flower inline, keep qualified stumps; high-altitude watering resets flight altitude to ground—water low or restore altitude explicitly.
+- **Bamboo**: screen first flower to `5`, screen second flower inline, keep qualified stumps; high-altitude watering resets flight altitude to ground—water low or restore altitude explicitly. Multi-drone can defer `m==2→4` byproduct conversion into Cycle-0 growth wait and pair it with growth-vs-move cycle-aware water allocation (`PairHybridV5`); single-drone skips redundant probe watering on `y < 4`.
 - **Mushrooms**: push onto a same-color tile directly below to merge (max reward `16`), no bilateral symmetry needed.
-- **Ores**: **zero-communication leader election via depth delta** (`dz = old_z - get_pos_z()`; the final `dz == 1` digger chases the vein while others scatter—Multi v09 cut 7 rounds to 6). `prospect_quartz()` returns 3D distance to the **nearest** deposit within 32 tiles (different anchors may see different veins); filter triangulated candidates with a 4th-point lower bound, verify on arrival, and reuse failed measurements ([lb_ores](../leaderboard/research/lb_ores/README.md), [Deep Mining](block-mining.md)).
-- **Dynamite**: distinguish zero-expansion, safe-inferred, and physically opened states. Multi-drone reads opened neighbor numbers directly across zone borders via `get_pos_z(dir)` + `measure(dir)` (`1t` each, `-9.65s` on 6/6 seeds in v12) and overlaps analytical geometry with descent ([lb_dynamite](../leaderboard/research/lb_dynamite/README.md)).
-- **Pyramids**: build one tower at a time, preserve native sand, repair in 8-neighbor support order, overlap geometry with descent, and cap the apex last from center ([lb_pyramids](../leaderboard/research/lb_pyramids/README.md)).
+- **Ores**: **zero-communication leader election via depth delta** (`dz = old_z - get_pos_z()`; the final `dz == 1` digger chases the vein while others scatter—Multi v09 cut 7 rounds to 6). Exploiting `basalt.maxHardness = 2` (`place(Dirt)+dig()+Basalt = 3.8 < 4`), whenever `z_next >= z_here + 2` and `get_hardness() >= 4`, use guarded `place(Grounds.Dirt); dig()` to collapse adjacent overburden (`lb_ores_single` `-32s`, `lb_ores` sub-`1:02`). `prospect_quartz()` returns 3D distance to the **nearest** deposit within 32 tiles; filter triangulated candidates with a 4th-point lower bound, verify on arrival, and reuse failed measurements ([lb_ores](../leaderboard/research/lb_ores/README.md), [Deep Mining](block-mining.md)).
+- **Dynamite**: distinguish zero-expansion, safe-inferred, and physically opened states; `sweeper_on_dig` 0-flood clears overburden to `z == depth` leaving un-dug `Grounds.Dynamite`, so `measure(dir)` only reads already-dug `Grounds.Soot` (`z == depth - 1`). Multi-drone reads opened neighbor numbers directly across zone borders via `get_pos_z(dir)` + `measure(dir)` (`1t` each, `-9.65s` on 6/6 seeds in v12) and overlaps analytical geometry with descent ([lb_dynamite](../leaderboard/research/lb_dynamite/README.md)).
+- **Pyramids**: build one tower at a time, preserve native sand, and honor 8-neighbor Sand/Limestone support (otherwise `place(Sand)` destroys the block while still charging 1 Block + `200t`). Breaking the 5-stage serial barrier drives the largest gains: 31-drone asymmetric `5R/3D` rays matched to Rock (`78ms`) vs. Dirt (`39ms`) dig cooldowns, on-site pillar digging during scan (`pyramid_onsite_dig`, hiding 83.7% of pillars), per-layer active-column serpentine slicing (`-31%` repair moves, `-46%` support wait), and `O(M)` outer-first Phase 3 dispatch cut 66+ seconds across two versions ([lb_pyramids](../leaderboard/research/lb_pyramids/README.md)).
 - **Treasure Map**: exploit collapsed tunnels and per-layer nearest-descent BFS backed by a 64-cell planar FSM and continuation queue ([lb_treasure_map](../leaderboard/research/lb_treasure_map/README.md)).
 
 ### 7. Fastest Reset & Underground Reset
