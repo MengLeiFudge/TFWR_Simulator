@@ -1,6 +1,6 @@
 # 排行榜公开成绩与当前账号快照
 
-公开缓存离线重建。事实真源为[公开缓存](leaderboard_cache.json)（仅存名次、毫秒成绩、查询时间与账号摘要），成绩总表见[排行榜进度](leaderboard_progress.md)。
+本次联网刷新 1/30 榜。事实真源为[公开缓存](leaderboard_cache.json)（仅存名次、毫秒成绩、查询时间与账号摘要），成绩总表见[排行榜进度](leaderboard_progress.md)。
 
 | 脚本 | 公开来源 | 公开查询UTC | 公开人数 | #1 | #3 | #10 | 账号最高 | 账号核对UTC |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -30,7 +30,7 @@
 | lb_mushrooms_single | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444535/) | 2026-12-24T09:44:55.580842+00:00 | 34 | 3:47.894 | 4:10.229 | 12:32.375 | 4:10.229（#3） | 2026-12-24T09:44:55.580842+00:00 |
 | lb_dynamite | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444631/) | 2026-12-24T09:44:57.150321+00:00 | 114 | 4:15.718 | 4:59.112 | 12:34.107 | 4:59.112（#3） | 2026-12-24T09:44:57.150321+00:00 |
 | lb_dynamite_single | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444632/) | 2026-12-24T09:44:58.820696+00:00 | 78 | 2:10.815 | 2:21.633 | 4:03.014 | 2:27.855（#4） | 2026-12-24T09:44:58.820696+00:00 |
-| lb_pyramids | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21488014/) | 2026-12-25T05:44:19.092259+00:00 | 32 | 3:43.526 | 4:48.046 | 18:04.182 | 4:48.046（#3） | 2026-12-25T05:44:19.092259+00:00 |
+| lb_pyramids | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21488014/) | 2026-12-25T11:52:02.406948+00:00 | 32 | 3:43.526 | 4:44.942 | 18:04.182 | 4:28.867（#2） | 2026-12-25T11:52:02.406948+00:00 |
 | lb_pyramids_single | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21488443/) | 2026-12-24T17:18:16.451122+00:00 | 30 | 11:14.907 | 11:35.626 | 18:57.743 | 11:14.907（#1） | 2026-12-24T17:18:16.451122+00:00 |
 | lb_treasure_map | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21469574/) | 2026-12-24T09:45:03.578326+00:00 | 84 | 0:19.434 | 0:20.928 | 0:24.007 | 0:21.036（#5） | 2026-12-24T09:45:03.578326+00:00 |
 | lb_fastest_underground_reset | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444633/) | 2026-12-24T18:44:27.784145+00:00 | 25 | 16:35.794 | 18:23.673 | 72:44.165 | 18:18.173（#2） | 2026-12-24T18:44:27.784145+00:00 |
