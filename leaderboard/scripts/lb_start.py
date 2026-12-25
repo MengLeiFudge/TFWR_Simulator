@@ -114,8 +114,8 @@ from __builtins__ import *
 # 榜单：#1 11:14.907（+0.0%） | #3 11:35.626（-3.0%） | #10 18:57.743（-40.7%）
 
 # leaderboard_run(Leaderboards.Pyramids, "lb_pyramids", 10000)
-# 目标：num_items(Items.Power) >= 150_000 | 我方：实机 4:48.046（#3） / 模拟 4:50.224
-# 榜单：#1 3:43.526（+28.9%） | #3 4:48.046（+0.0%） | #10 18:04.182（-73.4%）
+# 目标：num_items(Items.Power) >= 150_000 | 我方：实机 4:48.046（#3） / 模拟 4:28.343
+# 榜单：#1 3:43.526（+20.1%） | #3 4:48.046（-6.8%） | #10 18:04.182（-75.2%）
 
 # leaderboard_run(Leaderboards.Fastest_Underground_Reset, "lb_fastest_underground_reset", 10000)
 # 目标：num_unlocked(Unlocks.Underground_Leaderboard) > 0 | 我方：实机 18:18.173（#2） / 模拟 18:08.262

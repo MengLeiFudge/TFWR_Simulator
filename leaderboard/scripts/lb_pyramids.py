@@ -1,8 +1,8 @@
 from __builtins__ import *
-# 完整轮时间：4:50.224（Rust 30 轮 game_leaderboard_random 无偏随机均值 290.224s，SD 12.719s，95% 区间 4:45.474–4:54.973，范围 4:35.888–5:33.157，30/30 达标 0 警告，2026-12-25；Rust Dev seed 1..10 配对 304.277→286.338s / -17.939s 10/10 胜，独立留出 seed 101..110 配对 307.708→293.127s / -14.581s 9/10 胜，额外压测 seed 201..220 均值 291.549s 20/20 达标 0 警告，C# 原生 seed 1..2 配对 311.267→298.404s / -12.863s 2/2 胜）。
-# v14: Architecture A1 (discover-and-dig-immediately on-site pillar pipeline during Phase 3 + L=1,2 in-place Sand + Host immediate apex dig + zero-wait Phase 4 budget=32-num_drones())
-# + Architecture A2 (per-layer active-column serpentine slicing perpendicular to apex gradient + stride-5 low-discrepancy layer offset rotation + dynamic closer-end traversal, cutting repair moves ~31% & wait_support ~45%)
-# + Latent engine fix (Host 2-move drone.depth sync before apex place(Sand) eliminates error_place_too_high across all seeds) + Tower 0/1 Block reserve bump (+160) & instant zero-Block abort.
+# 完整轮时间：4:28.343（Rust 30 轮 game_leaderboard_random 无偏随机均值 268.343s，SD 11.078s，95% 区间 4:24.207–4:32.479，范围 4:15.752–5:12.845，30/30 达标 0 警告，2026-12-25；Rust Dev seed 1..10 配对 286.338→270.002s / -16.336s 10/10 胜，独立留出 seed 101..110 配对 293.127→276.954s / -16.173s 10/10 胜，额外压测 seed 201..220 均值 274.178s 20/20 达标 0 警告，C# 原生 seed 1..2 配对 298.404→273.219s / -25.185s 2/2 胜，复现种子 345993479/345993488/345993489 3/3 通过）。
+# v15: 31-drone asymmetric rays (5 Rock stride-5 / 3 Dirt stride-3 on long rays + 4 Rock / 3 Dirt via idle w=31 on short ray + skip Stop_Block at world edge)
+# + O(M) zero-sort outermost-first Phase 3 fast-path & weighted [2, 2, 4, 8] binomial dispatch + lean Phase 3 scan loop + Host O(1) ray_raw parse & conditional apex depth-sync
+# + Calibrated O(1) cone weight table + cone-priority P4 ordering + lean max_cL A2 planner + first_col early-break / step-off / 4-equality black-cell req + single-read z_after repair loop + safe rock-zone tight domino shaft spin.
 
 def lb_pyramids():
     if num_items(Items.Power) < 150:
@@ -54,6 +54,7 @@ def lb_pyramids():
         chunk_bot = chunk_top - 15
 
         best_rs = [0, 0, 0, 0]
+        best_ok_r = [0, 0, 0, 0]
         end_cs = [px, px, py, py]
         last_oks = [(px, py, z_center), (px, py, z_center), (px, py, z_center), (px, py, z_center)]
         r0_hs = [None, None, None, None]
@@ -61,15 +62,13 @@ def lb_pyramids():
             did = it[0]
             if did < 4:
                 rr = it[1]
-                ec = it[2]
                 lok, rh = it[3]
                 if rr > best_rs[did]:
                     best_rs[did] = rr
-                    end_cs[did] = ec
-                if lok[0] >= 0:
-                    prev_ok = last_oks[did]
-                    if prev_ok[0] < 0 or abs(lok[0] - px) + abs(lok[1] - py) > abs(prev_ok[0] - px) + abs(prev_ok[1] - py):
-                        last_oks[did] = lok
+                    end_cs[did] = it[2]
+                if lok[0] >= 0 and rr > best_ok_r[did]:
+                    best_ok_r[did] = rr
+                    last_oks[did] = lok
                 if rh != None:
                     r0_hs[did] = rh
         res_e = (end_cs[0], last_oks[0], r0_hs[0])
@@ -119,6 +118,15 @@ def lb_pyramids():
         p3_hs = []
         p3_pos = 0
         p3_rem = len(phase3_jobs)
+        if p3_rem >= 12:
+            for p3_ch in [2, 2, 4]:
+                hp = spawn_drone(pyramid_dispatch_phase3, phase3_jobs, p3_pos, p3_pos + p3_ch, cx, cy, floor, H, r0_deadline)
+                if hp != None:
+                    p3_hs.append((True, hp))
+                else:
+                    p3_hs.append((False, pyramid_dispatch_phase3(phase3_jobs, p3_pos, p3_pos + p3_ch, cx, cy, floor, H, r0_deadline)))
+                p3_pos += p3_ch
+                p3_rem -= p3_ch
         for p3_ch in [16, 8, 4, 2, 1]:
             while p3_rem >= p3_ch:
                 hp = spawn_drone(pyramid_dispatch_phase3, phase3_jobs, p3_pos, p3_pos + p3_ch, cx, cy, floor, H, r0_deadline)
@@ -128,7 +136,9 @@ def lb_pyramids():
                     p3_hs.append((False, pyramid_dispatch_phase3(phase3_jobs, p3_pos, p3_pos + p3_ch, cx, cy, floor, H, r0_deadline)))
                 p3_pos += p3_ch
                 p3_rem -= p3_ch
-        pyramid_move_30(cx, cy)
+        host_moved = (px != cx or py != cy)
+        if host_moved:
+            pyramid_move_from_to_30(px, py, cx, cy)
         apex_er_dug = 0
         if get_entity_type() != Sunflower:
             tz_c = floor + H
@@ -140,6 +150,7 @@ def lb_pyramids():
                     apex_er_dug = 1
         host_er = []
         if host_spec != None:
+            host_moved = True
             host_er = pyramid_run_phase3_worker((0, None, host_spec), cx, cy, floor, H, r0_deadline)
             pyramid_move_30(cx, cy)
         eroded_all = []
@@ -193,34 +204,36 @@ def lb_pyramids():
                     int_eroded.append((ex, ey))
             n_er = len(int_eroded)
             if n_er > 0:
-                # O(1) closed-form cone weight & col-count upper bound (ZERO Host planning loop -> saves ~35s/run!)
+                # O(1) lookup-table calibrated cone weight
+                w_tbl = [1, 1, 3, 7, 16, 30, 48, 76, 102, 130, 160, 195, 230, 265, 300, 335]
+                aw_tbl = [1, 1, 1, 6, 16, 30, 48, 76, 102, 130, 160, 195, 230, 265, 300, 335]
                 est_w = []
                 est_c = []
                 total_est_w = 0
                 total_est_c = 0
+                total_blk_w = 0
                 half_h = (H - 1) // 2
                 for ex, ey in int_eroded:
                     e_top = min(ex - x0, x1 - ex, ey - y0, y1 - ey) + 1
                     rad = e_top - 1
                     if rad > half_h:
                         rad = half_h
-                    # Exact upper bound on column count & sand volume in this cone
-                    mc = 1 + 2 * rad * (rad + 1)
-                    # Approximate volume: center (e_top-1) + rings sum_{d=1..rad} 4*d*(e_top - 2*d)
-                    mw = e_top - 1
-                    for rd in range(1, rad + 1):
-                        rem_h = e_top - 2 * rd
-                        if rem_h > 0:
-                            mw += 4 * rd * rem_h
-                    if mw < 1:
-                        mw = 1
+                    if e_top == 2:
+                        mc = 1
+                    else:
+                        mc = 1 + 2 * rad * (rad + 1)
+                    bw = w_tbl[e_top]
+                    mw = aw_tbl[e_top]
+                    if not dug_map[ex * 32 + ey] and e_top >= 3:
+                        mw += e_top * 4
                     est_w.append(mw)
                     est_c.append(mc)
                     total_est_w += mw
                     total_est_c += mc
+                    total_blk_w += bw
 
                 # Ensure ample Block reserve before repair (only triggers on Tower 0!).
-                extra_req = total_est_w + 160
+                extra_req = total_blk_w + 160
                 if num_items(Items.Block) < extra_req:
                     mine_tgt = extra_req + 120
                     if width <= 27 and mine_tgt < 850:
@@ -229,7 +242,7 @@ def lb_pyramids():
                         continue
                     pyramid_mine_extra_blocks(x0, x1, y0, y1, floor, mine_tgt)
                     pyramid_move_30(cx, cy)
-                    if width == 29 and num_items(Items.Block) < (total_est_w * 2) // 3:
+                    if width == 29 and num_items(Items.Block) < (total_blk_w * 2) // 3:
                         chunk_top -= 16
                         px = min(15, max(14, cx))
                         py = min(15, max(14, cy))
@@ -282,8 +295,20 @@ def lb_pyramids():
                         used -= 1
 
                 # Build lightweight descriptor jobs: (owner_ci, wi, nw, dig_n) — ZERO column lists serialized!
-                worker_jobs = []
+                # Order cones by est_w descending so heaviest cone gets shallowest spawn depth!
+                c_ord = []
                 for ci in range(n_er):
+                    c_ord.append(ci)
+                for i in range(1, n_er):
+                    v = c_ord[i]
+                    kv = est_w[v]
+                    j = i - 1
+                    while j >= 0 and est_w[c_ord[j]] < kv:
+                        c_ord[j + 1] = c_ord[j]
+                        j -= 1
+                    c_ord[j + 1] = v
+                worker_jobs = []
+                for ci in c_ord:
                     nw = alloc[ci]
                     ex_i, ey_i = int_eroded[ci]
                     if dug_map[ex_i * 32 + ey_i]:
@@ -312,10 +337,10 @@ def lb_pyramids():
                             rem_sz -= chunk
                     for hc in rep_hs:
                         wait_for(hc)
-                pyramid_move_30(cx, cy)
                 if get_entity_type() != Sunflower and get_pos_z() < floor + H:
-                    move(E)
-                    move(W)
+                    if not host_moved:
+                        move(E)
+                        move(W)
                     place(Sand)
 
         if get_entity_type() != Sunflower:
@@ -375,6 +400,16 @@ def pyramid_shaft_and_rays(lo, hi, start_d, max_d, px, py):
     in_probe = False
     sand_wait = 0
     while True:
+        if w and my_d < chk_d and my_d < max_d:
+            cur_z = get_pos_z()
+            if -cur_z >= chk_d - 12:
+                my_z = -my_d
+                while cur_z > my_z:
+                    cur_z = get_pos_z()
+                if cur_z == my_z:
+                    dig()
+                    my_d += 32
+                    continue
         d = -get_pos_z()
         if d >= max_d:
             return None
@@ -468,16 +503,13 @@ def pyramid_shaft_and_rays(lo, hi, start_d, max_d, px, py):
         return None
     if w == 0:
         return [(4, hit_z, hit_chunk_top, None)]
-    if w == 31:
-        return []
-
     chunk_bot = hit_chunk_top - 15
     e_short = (px >= 15)
-    e_cnt = 6
+    e_cnt = 7
     w_cnt = 8
     if not e_short:
         e_cnt = 8
-        w_cnt = 6
+        w_cnt = 7
     idx = w - 1
     if idx < e_cnt:
         dir_id = 0
@@ -485,7 +517,7 @@ def pyramid_shaft_and_rays(lo, hi, start_d, max_d, px, py):
         dy = 0
         direction = East
         back = West
-        stride = e_cnt // 2
+        cnt = e_cnt
         local = idx
     elif idx < e_cnt + w_cnt:
         dir_id = 1
@@ -493,7 +525,7 @@ def pyramid_shaft_and_rays(lo, hi, start_d, max_d, px, py):
         dy = 0
         direction = West
         back = East
-        stride = w_cnt // 2
+        cnt = w_cnt
         local = idx - e_cnt
     elif idx < e_cnt + w_cnt + 8:
         dir_id = 2
@@ -501,7 +533,7 @@ def pyramid_shaft_and_rays(lo, hi, start_d, max_d, px, py):
         dy = 1
         direction = North
         back = South
-        stride = 4
+        cnt = 8
         local = idx - e_cnt - w_cnt
     else:
         dir_id = 3
@@ -509,13 +541,27 @@ def pyramid_shaft_and_rays(lo, hi, start_d, max_d, px, py):
         dy = -1
         direction = South
         back = North
-        stride = 4
+        cnt = 8
         local = idx - e_cnt - w_cnt - 8
 
-    slot = local // 2
-    role = local % 2
-    if slot == 0:
-        role = 1 - role
+    if cnt == 8:
+        if local < 5:
+            role = 0
+            slot = local
+            stride = 5
+        else:
+            role = 1
+            slot = local - 5
+            stride = 3
+    else:
+        if local < 4:
+            role = 0
+            slot = local
+            stride = 4
+        else:
+            role = 1
+            slot = local - 4
+            stride = 3
     res = pyramid_ray_worker(px, py, hit_z, dx, dy, direction, back, chunk_bot, hit_chunk_top, slot, role, stride)
     if res == None:
         return []
@@ -675,7 +721,7 @@ def pyramid_ray_worker(sx, sy, z_start, dx, dy, direction, back, chunk_bot, chun
                     stop_now = True
                     break
         if stop_now:
-            if role == 1 and get_pos_z() <= safe_z and get_ground_type() != Stop_Block:
+            if role == 1 and r < max_r and get_pos_z() <= safe_z and get_ground_type() != Stop_Block:
                 place(Stop_Block)
             break
 
@@ -747,13 +793,13 @@ def pyramid_ray_worker(sx, sy, z_start, dx, dy, direction, back, chunk_bot, chun
                             r0_handles = pyramid_spawn_ray_r0(x, y, dx, dy, cz, None, back)
                         break
                 else:
-                    if cz <= safe_z and g2 != Stop_Block:
+                    if r < max_r and cz <= safe_z and g2 != Stop_Block:
                         place(Stop_Block)
                     if r >= 6 and z_prev <= chunk_top - 3:
                         r0_handles = pyramid_spawn_ray_r0(x - dx, y - dy, dx, dy, z_prev, back, back)
                     break
             else:
-                if get_pos_z() <= safe_z and g != Stop_Block:
+                if r < max_r and get_pos_z() <= safe_z and g != Stop_Block:
                     place(Stop_Block)
                 if r >= 6 and z_prev <= chunk_top - 3:
                     r0_handles = pyramid_spawn_ray_r0(x - dx, y - dy, dx, dy, z_prev, back, back)
@@ -765,8 +811,10 @@ def pyramid_ray_worker(sx, sy, z_start, dx, dy, direction, back, chunk_bot, chun
         move(direction)
         move(direction)
         move(direction)
-        if stride == 4:
+        if stride >= 4:
             move(direction)
+            if stride == 5:
+                move(direction)
         r = nr
         x = sx + r * dx
         y = sy + r * dy
@@ -779,53 +827,118 @@ def pyramid_ray_worker(sx, sy, z_start, dx, dy, direction, back, chunk_bot, chun
 
 
 def pyramid_build_phase3_jobs(x0, x1, y0, y1, px, py, cs_e, cs_w, cs_n, cs_s, ray_r0_list):
-    E = East
-    W = West
-    N = North
-    S = South
-
-    edges = [
-        (x1, py, N, S, 0, 1, y1 - 1 - py, cs_e),
-        (x1, py, S, N, 0, -1, py - y0 - 1, False),
-        (x0, py, N, S, 0, 1, y1 - 1 - py, cs_w),
-        (x0, py, S, N, 0, -1, py - y0 - 1, False),
-        (px, y1, E, W, 1, 0, x1 - px, cs_n),
-        (px, y1, W, E, -1, 0, px - x0, False),
-        (px, y0, E, W, 1, 0, x1 - px, cs_s),
-        (px, y0, W, E, -1, 0, px - x0, False),
-    ]
     active_r0 = []
-    edge_covered = [False, False, False, False, False, False, False, False]
-    for ri in range(4):
-        rh = ray_r0_list[ri]
-        if rh != None:
-            h1a, h1b, h2a, h2b = rh
-            if h1a != None:
-                active_r0.append(h1a)
-                edge_covered[2 * ri] = True
-            if h2a != None:
-                active_r0.append(h2a)
-                edge_covered[2 * ri + 1] = True
-
+    rh0 = ray_r0_list[0]
+    rh1 = ray_r0_list[1]
+    rh2 = ray_r0_list[2]
+    rh3 = ray_r0_list[3]
+    all8 = (rh0 != None and rh1 != None and rh2 != None and rh3 != None and rh0[0] != None and rh0[2] != None and rh1[0] != None and rh1[2] != None and rh2[0] != None and rh2[2] != None and rh3[0] != None and rh3[2] != None)
     jobs = []
-    for ei in range(8):
-        sx, sy, d, back, dx, dy, steps, check_start = edges[ei]
-        if not edge_covered[ei]:
-            jobs.append((1, (sx, sy, d, back, dx, dy, steps, 1, check_start), None))
-            jobs.append((1, (sx, sy, d, back, dx, dy, steps, 2, False), None))
-
-    ix0 = x0 + 1
-    if edge_covered[2] and edge_covered[3]:
+    if all8:
+        active_r0.append(rh0[0])
+        active_r0.append(rh0[2])
+        active_r0.append(rh1[0])
+        active_r0.append(rh1[2])
+        active_r0.append(rh2[0])
+        active_r0.append(rh2[2])
+        active_r0.append(rh3[0])
+        active_r0.append(rh3[2])
         ix0 = x0 + 2
-    ix1 = x1 - 1
-    if edge_covered[0] and edge_covered[1]:
         ix1 = x1 - 2
-    iy0 = y0 + 1
-    if edge_covered[6] and edge_covered[7]:
         iy0 = y0 + 2
-    iy1 = y1 - 1
-    if edge_covered[4] and edge_covered[5]:
         iy1 = y1 - 2
+    else:
+        E = East
+        W = West
+        N = North
+        S = South
+        edges = [
+            (x1, py, N, S, 0, 1, y1 - 1 - py, cs_e),
+            (x1, py, S, N, 0, -1, py - y0 - 1, False),
+            (x0, py, N, S, 0, 1, y1 - 1 - py, cs_w),
+            (x0, py, S, N, 0, -1, py - y0 - 1, False),
+            (px, y1, E, W, 1, 0, x1 - px, cs_n),
+            (px, y1, W, E, -1, 0, px - x0, False),
+            (px, y0, E, W, 1, 0, x1 - px, cs_s),
+            (px, y0, W, E, -1, 0, px - x0, False),
+        ]
+        edge_covered = [False, False, False, False, False, False, False, False]
+        for ri in range(4):
+            rh = ray_r0_list[ri]
+            if rh != None:
+                if rh[0] != None:
+                    active_r0.append(rh[0])
+                    edge_covered[2 * ri] = True
+                if rh[2] != None:
+                    active_r0.append(rh[2])
+                    edge_covered[2 * ri + 1] = True
+        for ei in range(8):
+            if not edge_covered[ei]:
+                sx, sy, d, back, dx, dy, steps, check_start = edges[ei]
+                jobs.append((1, (sx, sy, d, back, dx, dy, steps, 1, check_start), None))
+                jobs.append((1, (sx, sy, d, back, dx, dy, steps, 2, False), None))
+        ix0 = x0 + 1
+        if edge_covered[2] and edge_covered[3]:
+            ix0 = x0 + 2
+        ix1 = x1 - 1
+        if edge_covered[0] and edge_covered[1]:
+            ix1 = x1 - 2
+        iy0 = y0 + 1
+        if edge_covered[6] and edge_covered[7]:
+            iy0 = y0 + 2
+        iy1 = y1 - 1
+        if edge_covered[4] and edge_covered[5]:
+            iy1 = y1 - 2
+
+    split_y = py
+    if split_y < iy0 + 1:
+        split_y = iy0 + 1
+    if split_y > iy1:
+        split_y = iy1
+
+    # Fast path when all 8 r0 covered: O(M) outermost-first + longer-half-first (zero O(M^2) sort!)
+    if all8:
+        strips = []
+        x = ix0
+        while x <= ix1:
+            if x + 2 <= ix1:
+                strips.append((x + 1, True, True))
+                x += 3
+            elif x + 1 <= ix1:
+                strips.append((x, False, True))
+                x += 2
+            else:
+                strips.append((x, False, False))
+                x += 1
+        n_long = (iy1 - split_y >= split_y - iy0)
+        lo_o = 0
+        hi_o = len(strips) - 1
+        while lo_o <= hi_o:
+            stx, hw, he = strips[lo_o]
+            if n_long:
+                jobs.append((0, None, (stx, hw, he, split_y, iy1, 1)))
+            else:
+                jobs.append((0, None, (stx, hw, he, split_y - 1, iy0, -1)))
+            if hi_o > lo_o:
+                stx2, hw2, he2 = strips[hi_o]
+                if n_long:
+                    jobs.append((0, None, (stx2, hw2, he2, split_y, iy1, 1)))
+                else:
+                    jobs.append((0, None, (stx2, hw2, he2, split_y - 1, iy0, -1)))
+                if n_long:
+                    jobs.append((0, None, (stx, hw, he, split_y - 1, iy0, -1)))
+                    jobs.append((0, None, (stx2, hw2, he2, split_y - 1, iy0, -1)))
+                else:
+                    jobs.append((0, None, (stx, hw, he, split_y, iy1, 1)))
+                    jobs.append((0, None, (stx2, hw2, he2, split_y, iy1, 1)))
+            else:
+                if n_long:
+                    jobs.append((0, None, (stx, hw, he, split_y - 1, iy0, -1)))
+                else:
+                    jobs.append((0, None, (stx, hw, he, split_y, iy1, 1)))
+            lo_o += 1
+            hi_o -= 1
+        return jobs, None, active_r0
 
     strips = []
     x = ix0
@@ -840,24 +953,15 @@ def pyramid_build_phase3_jobs(x0, x1, y0, y1, px, py, cs_e, cs_w, cs_n, cs_s, ra
             strips.append((x, False, False))
             x += 1
     M = len(strips)
-
     scan_budget = 31 - len(active_r0) - len(jobs)
     if scan_budget < M:
         scan_budget = M
-
-    split_y = py
-    if split_y < iy0 + 1:
-        split_y = iy0 + 1
-    if split_y > iy1:
-        split_y = iy1
-
     host_spec = None
     host_si = -1
     if M >= 8 and scan_budget < 2 * M:
         host_si = M // 2
         stx_h, hwh, heh = strips[host_si]
         host_spec = (stx_h, hwh, heh, split_y, iy1, 1)
-
     two_flags = []
     for i in range(M):
         two_flags.append(False)
@@ -873,7 +977,6 @@ def pyramid_build_phase3_jobs(x0, x1, y0, y1, px, py, cs_e, cs_w, cs_n, cs_s, ra
             extra -= 1
         lo += 1
         hi -= 1
-
     order = []
     lo_o = 0
     hi_o = M - 1
@@ -896,7 +999,6 @@ def pyramid_build_phase3_jobs(x0, x1, y0, y1, px, py, cs_e, cs_w, cs_n, cs_s, ra
             else:
                 jobs.append((0, None, (stx, hw, he, iy1, iy0, -1)))
     return jobs, host_spec, active_r0
-
 
 def pyramid_dispatch_phase3(jobs, lo, hi, cx, cy, floor, H, r0_deadline):
     if hi <= lo:
@@ -991,13 +1093,18 @@ def pyramid_run_phase3_worker(job, cx, cy, floor, H, r0_deadline):
     dx_c = abs(stx - cx)
     dx_w = abs(stx - 1 - cx)
     dx_e = abs(stx + 1 - cx)
+    tz_c_flat = top_z - dx_c
+    tz_w_flat = top_z - dx_w
+    tz_e_flat = top_z - dx_e
 
     y = y_start
     while True:
-        if y != y_start:
-            move(step_dir)
-        dy = abs(y - cy)
-        tz = top_z - max(dx_c, dy)
+        dy = y - cy
+        if dy < 0:
+            dy = -dy
+        tz = tz_c_flat
+        if dy > dx_c:
+            tz = top_z - dy
         if get_pos_z() > tz:
             if get_ground_type() != Block_Blue:
                 spins = 0
@@ -1020,7 +1127,9 @@ def pyramid_run_phase3_worker(job, cx, cy, floor, H, r0_deadline):
                     eroded.append((stx, y, 0))
 
         if has_w:
-            tz_w = top_z - max(dx_w, dy)
+            tz_w = tz_w_flat
+            if dy > dx_w:
+                tz_w = top_z - dy
             if get_pos_z(W) > tz_w:
                 if get_ground_type(W) != Block_Blue:
                     spins = 0
@@ -1064,7 +1173,9 @@ def pyramid_run_phase3_worker(job, cx, cy, floor, H, r0_deadline):
                         eroded.append((stx - 1, y, 0))
 
         if has_e:
-            tz_e = top_z - max(dx_e, dy)
+            tz_e = tz_e_flat
+            if dy > dx_e:
+                tz_e = top_z - dy
             if get_pos_z(E) > tz_e:
                 if get_ground_type(E) != Block_Blue:
                     spins = 0
@@ -1109,6 +1220,7 @@ def pyramid_run_phase3_worker(job, cx, cy, floor, H, r0_deadline):
 
         if y == y_end:
             break
+        move(step_dir)
         y += y_step
     return eroded
 
@@ -1154,10 +1266,16 @@ def pyramid_dispatch_repair_v8(worker_jobs, lo, hi, eroded, x0, x1, y0, y1, floo
 def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
     ex, ey = eroded[owner]
     e_top = min(ex - x0, x1 - ex, ey - y0, y1 - ey) + 1
-    radius = e_top - 1
     half_h = (H - 1) // 2
-    if radius > half_h:
-        radius = half_h
+    radius = min(e_top - 1, half_h)
+    hm1 = H - 1
+    max_cL = min(e_top + e_top - 1, hm1)
+
+    w_layers = []
+    b_layers = []
+    for _ in range(max_cL + 1):
+        w_layers.append([])
+        b_layers.append([])
 
     competitors = []
     safe_d = radius + 1
@@ -1167,9 +1285,7 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
             ox, oy = eroded[i]
             gap = abs(ox - ex) + abs(oy - ey)
             o_top = min(ox - x0, x1 - ox, oy - y0, y1 - oy) + 1
-            other_r = o_top - 1
-            if other_r > half_h:
-                other_r = half_h
+            other_r = min(o_top - 1, half_h)
             if gap <= radius + other_r:
                 earlier = 0
                 if i < owner:
@@ -1180,16 +1296,7 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                     safe_d = sd
     has_comp = len(competitors) > 0
 
-    w_layers = []
-    b_layers = []
-    for _ in range(H + 1):
-        w_layers.append([])
-        b_layers.append([])
-    top_z = floor + H
-    adx_apex = abs(cx - ex)
-    ady_apex = abs(cy - ey)
-
-    if ady_apex >= adx_apex:
+    if abs(cy - ey) >= abs(cx - ex):
         dx_lo = max(-radius, x0 + 1 - ex)
         dx_hi = min(radius, x1 - 1 - ex)
         serp = 0
@@ -1210,20 +1317,15 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
             else:
                 ys = range(y_hi, y_lo - 1, -1)
             serp = 1 - serp
-            is_cx = (x == cx)
             if not has_comp:
                 for y in ys:
-                    top = H - max(dx_c, abs(y - cy))
+                    top = min(H - max(dx_c, abs(y - cy)), hm1)
                     dist = adx + abs(y - ey)
                     if dist:
                         bottom = dist + dist
                     else:
                         bottom = 1
                     if bottom < top:
-                        if is_cx and y == cy and top == H:
-                            top -= 1
-                            if bottom >= top:
-                                continue
                         cell = (x, y)
                         if not ((x + y) % 2):
                             for L in range(bottom + 1, top + 1):
@@ -1233,7 +1335,7 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                                 b_layers[L].append(cell)
             else:
                 for y in ys:
-                    top = H - max(dx_c, abs(y - cy))
+                    top = min(H - max(dx_c, abs(y - cy)), hm1)
                     dist = adx + abs(y - ey)
                     if dist:
                         bottom = dist + dist
@@ -1247,10 +1349,6 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                                     keep = False
                                     break
                             if not keep:
-                                continue
-                        if is_cx and y == cy and top == H:
-                            top -= 1
-                            if bottom >= top:
                                 continue
                         cell = (x, y)
                         if not ((x + y) % 2):
@@ -1280,20 +1378,15 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
             else:
                 xs = range(x_hi, x_lo - 1, -1)
             serp = 1 - serp
-            is_cy = (y == cy)
             if not has_comp:
                 for x in xs:
-                    top = H - max(abs(x - cx), dy_c)
+                    top = min(H - max(abs(x - cx), dy_c), hm1)
                     dist = ady + abs(x - ex)
                     if dist:
                         bottom = dist + dist
                     else:
                         bottom = 1
                     if bottom < top:
-                        if is_cy and x == cx and top == H:
-                            top -= 1
-                            if bottom >= top:
-                                continue
                         cell = (x, y)
                         if not ((x + y) % 2):
                             for L in range(bottom + 1, top + 1):
@@ -1303,7 +1396,7 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                                 b_layers[L].append(cell)
             else:
                 for x in xs:
-                    top = H - max(abs(x - cx), dy_c)
+                    top = min(H - max(abs(x - cx), dy_c), hm1)
                     dist = ady + abs(x - ex)
                     if dist:
                         bottom = dist + dist
@@ -1318,10 +1411,6 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                                     break
                             if not keep:
                                 continue
-                        if is_cy and x == cx and top == H:
-                            top -= 1
-                            if bottom >= top:
-                                continue
                         cell = (x, y)
                         if not ((x + y) % 2):
                             for L in range(bottom + 1, top + 1):
@@ -1330,7 +1419,6 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                             for L in range(bottom + 1, top + 1):
                                 b_layers[L].append(cell)
     return w_layers, b_layers
-
 
 def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline):
     owner, wi, nw, dig_n = job
@@ -1409,34 +1497,34 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
 
     half_nw = nw // 2
     first_col = None
-    min_L = H + 1
-    max_L = 0
-    for L in range(2, H + 1):
-        off = (half_nw + (L - 2) * 5) % nw
+    n_wl = len(w_layers)
+    min_L = n_wl
+    max_L = n_wl - 1
+    off_cur = half_nw % nw
+    for L in range(2, n_wl):
         aw = w_layers[L]
         n_aw = len(aw)
         if n_aw:
-            ws = (swi * n_aw + off) // nw
-            we = ((swi + 1) * n_aw + off) // nw
+            ws = (swi * n_aw + off_cur) // nw
+            we = ((swi + 1) * n_aw + off_cur) // nw
             if ws < we:
-                if L < min_L:
-                    min_L = L
-                max_L = L
-                if first_col == None:
-                    px, py = aw[ws]
-                    first_col = (px, py, L - 1)
+                min_L = L
+                px, py = aw[ws]
+                first_col = (px, py, L - 1)
+                break
         ab = b_layers[L]
         n_ab = len(ab)
         if n_ab:
-            bs = (swi * n_ab + off) // nw
-            be = ((swi + 1) * n_ab + off) // nw
+            bs = (swi * n_ab + off_cur) // nw
+            be = ((swi + 1) * n_ab + off_cur) // nw
             if bs < be:
-                if L < min_L:
-                    min_L = L
-                max_L = L
-                if first_col == None:
-                    c0 = ab[be - 1]
-                    first_col = (c0[0], c0[1], L - 1)
+                min_L = L
+                c0 = ab[be - 1]
+                first_col = (c0[0], c0[1], L - 1)
+                break
+        off_cur += 5
+        if off_cur >= nw:
+            off_cur = off_cur % nw
 
     if first_col == None:
         return True
@@ -1463,8 +1551,8 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
                     return False
                 spins = 0
 
+    off = off_cur
     for L in range(min_L, max_L + 1):
-        off = (half_nw + (L - 2) * 5) % nw
         tz = floor + L
         tz_m1 = tz - 1
 
@@ -1526,9 +1614,12 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
                                     return False
                                 spins = 0
                         place(Sand)
-                        if get_pos_z() <= floor:
+                        za = get_pos_z()
+                        if za >= tz:
+                            break
+                        if za <= floor:
                             return True
-                        if get_pos_z() < tz and not num_items(Items.Block):
+                        if not num_items(Items.Block):
                             return False
                         spins += 1
                         if spins > 2000:
@@ -1551,39 +1642,29 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
                         b_rng = range(bs, be)
                 else:
                     b_rng = range(bs, be)
+                hl = H - L
+                bx_hi = cx + hl
+                bx_lo = cx - hl
+                by_hi = cy + hl
+                by_lo = cy - hl
                 for j in b_rng:
                     px, py = ab[j]
-                    dx0 = abs(px - cx)
-                    dy0 = abs(py - cy)
-                    top_z = floor + H
-                    ze = top_z - max(abs(px + 1 - cx), dy0)
-                    if px + 1 == cx and py == cy:
-                        ze = top_z - 1
-                    zw = top_z - max(abs(px - 1 - cx), dy0)
-                    if px - 1 == cx and py == cy:
-                        zw = top_z - 1
-                    zn = top_z - max(dx0, abs(py + 1 - cy))
-                    if px == cx and py + 1 == cy:
-                        zn = top_z - 1
-                    zs = top_z - max(dx0, abs(py - 1 - cy))
-                    if px == cx and py - 1 == cy:
-                        zs = top_z - 1
                     if cur_x != px or cur_y != py:
                         pyramid_move_from_to_30(cur_x, cur_y, px, py)
                         cur_x = px
                         cur_y = py
                     req_e = tz
-                    if ze < req_e:
-                        req_e = ze
+                    if px == bx_hi:
+                        req_e = tz_m1
                     req_w = tz
-                    if zw < req_w:
-                        req_w = zw
+                    if px == bx_lo:
+                        req_w = tz_m1
                     req_n = tz
-                    if zn < req_n:
-                        req_n = zn
+                    if py == by_hi:
+                        req_n = tz_m1
                     req_s = tz
-                    if zs < req_s:
-                        req_s = zs
+                    if py == by_lo:
+                        req_s = tz_m1
                     spins = 0
                     while get_pos_z() < tz:
                         if get_pos_z() <= floor:
@@ -1621,15 +1702,21 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
                                     return False
                                 spins = 0
                         place(Sand)
-                        if get_pos_z() <= floor:
+                        za = get_pos_z()
+                        if za >= tz:
+                            break
+                        if za <= floor:
                             return True
-                        if get_pos_z() < tz and not num_items(Items.Block):
+                        if not num_items(Items.Block):
                             return False
                         spins += 1
                         if spins > 2000:
                             if get_time() > deadline or not num_items(Items.Block):
                                 return False
                             spins = 0
+        off += 5
+        if off >= nw:
+            off = off % nw
     return True
 
 
