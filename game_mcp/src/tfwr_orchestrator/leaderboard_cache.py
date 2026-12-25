@@ -143,13 +143,15 @@ class BoardSnapshot:
 
 @dataclass(frozen=True)
 class LocalProgress:
-    """研究记录中的最好有效模拟时间与依据。"""
+    """研究记录中的最好有效模拟时间、纯物理动作硬底与依据。"""
 
     label: str
     simulation_seconds: float | None
     simulation_basis: str
     evidence: str
     direction: str = ""
+    physics_floor_seconds: float | None = None
+    physics_floor_note: str = ""
 
 
 def board_url(script: str) -> str:
@@ -342,6 +344,11 @@ def load_local_progress(path: Path) -> dict[str, LocalProgress]:
             raise ValueError(f"{script}: 缺少榜名、模拟依据或证据。")
         if not isinstance(result.direction, str):
             raise ValueError(f"{script}: direction 须为字符串。")
+        floor = result.physics_floor_seconds
+        if floor is not None and (type(floor) not in {int, float} or not math.isfinite(floor) or floor <= 0):
+            raise ValueError(f"{script}: physics_floor_seconds 须为正的有限游戏秒或null。")
+        if not isinstance(result.physics_floor_note, str):
+            raise ValueError(f"{script}: physics_floor_note 须为字符串。")
         results[script] = result
     return results
 
@@ -399,11 +406,39 @@ def document_link(path: Path, output: Path) -> str:
     return Path(os.path.relpath(path, output.parent)).as_posix()
 
 
+def format_physics_floor(result: LocalProgress, best_seconds: float | None) -> str:
+    floor = result.physics_floor_seconds
+    note = cell(result.physics_floor_note.strip())
+    if floor is None:
+        return f"待核算（{note}）" if note else "待核算"
+    label = format_time(round(floor * 1000))
+    parts = []
+    if best_seconds is not None:
+        parts.append(f"{best_seconds / floor:.2f}×")
+    if note:
+        parts.append(note)
+    return f"{label}（{'，'.join(parts)}）" if parts else label
+
+
+def physics_ratio(board: BoardSnapshot | None, result: LocalProgress) -> float | None:
+    if result.physics_floor_seconds is None:
+        return None
+    seconds = best_time(board, result)
+    return seconds / result.physics_floor_seconds if seconds is not None else None
+
+
 def score_columns(board: BoardSnapshot | None, result: LocalProgress) -> tuple[str, str, str, str, str]:
     seconds = best_time(board, result)
     account = format_account(board.account) if board else "未核实"
     simulation = format_time(round(result.simulation_seconds * 1000)) if result.simulation_seconds is not None else "未取得"
     return account, simulation, checkpoint(board, 1, seconds), checkpoint(board, 3, seconds), checkpoint(board, 10, seconds)
+
+
+def progress_columns(board: BoardSnapshot | None, result: LocalProgress) -> tuple[str, str, str, str]:
+    seconds = best_time(board, result)
+    account = format_account(board.account) if board else "未核实"
+    simulation = format_time(round(result.simulation_seconds * 1000)) if result.simulation_seconds is not None else "未取得"
+    return account, simulation, checkpoint(board, 1, seconds), format_physics_floor(result, seconds)
 
 
 def public_date_note(boards: dict[str, BoardSnapshot], quote: str = "") -> str:
@@ -427,31 +462,39 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
                   refreshed: set[str], output: Path, title: str, offline: bool,
                   local_path: Path = LEADERBOARD_LOCAL_PROGRESS_PATH,
                   snapshot_path: Path = LEADERBOARD_SNAPSHOT_PATH) -> str:
-    """从公开缓存与研究状态生成六列成绩表；排序使用原始精度。"""
-    ratios = {script: relative_time(boards.get(script), result) for script, result in results.items()}
+    """从公开缓存与研究状态生成五列成绩表（含纯物理动作硬底）；排序优先按距硬底倍数降序。"""
+    floor_ratios = {script: physics_ratio(boards.get(script), result) for script, result in results.items()}
+    first_ratios = {script: relative_time(boards.get(script), result) for script, result in results.items()}
     mode = "公开缓存离线重建" if offline else f"本次联网刷新 {len(refreshed)}/30 榜"
     date_note = public_date_note(boards, quote="`")
     lines = [
         f"# {title}",
         "",
-        f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})，本地模拟记录见[研究状态 JSON]({document_link(local_path, output)})；各榜策略与下一步点击榜名查看。",
+        f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})，本地模拟与物理硬底记录见[研究状态 JSON]({document_link(local_path, output)})；各榜策略与下一步点击榜名查看。",
         "",
-        "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估。#1、#3、#10 时间后的百分比为 `(min(实机,模拟)/该名次时间-1)×100%`，正数表示我们更慢，负数表示我们更快；名次不足时按显示的末名时间计算，无可比实机和模拟时只显示公开时间。",
+        "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估，`#1` 仅作可达性存在参照（括号内为 `(min(实机,模拟)/#1-1)×100%`），`纯物理动作硬底` 为不含调度、通勤与阶段屏障的必做物理动作下界（括号内为当前最优相对硬底倍数 `min(实机,模拟)/硬底` 与口径）。",
         "",
     ]
     for underground, heading in ((False, "常规排行榜"), (True, "地下排行榜")):
         lines.extend([
             f"## {heading}",
             "",
-            "| 排行榜 | 实机 | 模拟 | #1 | #3 | #10 |",
-            "| --- | ---: | ---: | ---: | ---: | ---: |",
+            "| 排行榜 | 实机 | 模拟 | #1 | 纯物理动作硬底 |",
+            "| --- | ---: | ---: | ---: | ---: |",
         ])
         scripts = [script for script in BOARD_IDS if (BOARD_IDS[script] >= 21000000) == underground]
-        scripts.sort(key=lambda script: (script in RESET_BOARDS, -(ratios[script] or -1), script))
+        scripts.sort(
+            key=lambda script: (
+                script in RESET_BOARDS,
+                floor_ratios[script] is None,
+                -(floor_ratios[script] if floor_ratios[script] is not None else (first_ratios[script] or -1)),
+                script,
+            )
+        )
         for script in scripts:
             board, result = boards.get(script), results[script]
             name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            lines.append("| " + " | ".join((name, *score_columns(board, result))) + " |")
+            lines.append("| " + " | ".join((name, *progress_columns(board, result))) + " |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
