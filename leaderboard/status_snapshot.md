@@ -26,7 +26,7 @@
 | lb_rice_single | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444639/) | 2026-12-24T09:44:48.806158+00:00 | 47 | 2:14.808 | 2:17.241 | 2:25.673 | 2:17.441（#4） | 2026-12-24T09:44:48.806158+00:00 |
 | lb_ores | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444636/) | 2026-12-25T04:34:29.620848+00:00 | 35 | 1:02.079 | 1:02.798 | 2:02.187 | 1:02.079（#1） | 2026-12-25T04:34:29.620848+00:00 |
 | lb_ores_single | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444637/) | 2026-12-24T17:17:53.008323+00:00 | 30 | 5:05.331 | 5:15.010 | 8:21.699 | 5:05.331（#1） | 2026-12-24T17:17:53.008323+00:00 |
-| lb_mushrooms | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444618/) | 2026-12-24T09:44:53.711315+00:00 | 43 | 1:16.841 | 1:20.684 | 2:10.356 | 1:16.841（#1） | 2026-12-24T09:44:53.711315+00:00 |
+| lb_mushrooms | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444618/) | 2026-12-25T15:24:22.677224+00:00 | 43 | 1:11.369 | 1:17.321 | 2:10.356 | 1:13.805（#2） | 2026-12-25T15:24:22.677224+00:00 |
 | lb_mushrooms_single | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444535/) | 2026-12-24T09:44:55.580842+00:00 | 34 | 3:47.894 | 4:10.229 | 12:32.375 | 4:10.229（#3） | 2026-12-24T09:44:55.580842+00:00 |
 | lb_dynamite | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444631/) | 2026-12-24T09:44:57.150321+00:00 | 114 | 4:15.718 | 4:59.112 | 12:34.107 | 4:59.112（#3） | 2026-12-24T09:44:57.150321+00:00 |
 | lb_dynamite_single | [Steam SDK](https://steamcommunity.com/stats/2060160/leaderboards/21444632/) | 2026-12-24T09:44:58.820696+00:00 | 78 | 2:10.815 | 2:21.633 | 4:03.014 | 2:27.855（#4） | 2026-12-24T09:44:58.820696+00:00 |
