@@ -226,6 +226,8 @@ ENTITY_GRASS = Entities.Grass
 ENTITY_TREE = Entities.Tree
 ENTITY_BUSH = Entities.Bush
 ENTITY_CARROT = Entities.Carrot
+_PK_U_124 = {1, 2, 4}
+_E_CGB = {ENTITY_CARROT, ENTITY_GRASS, ENTITY_BUSH}
 ENTITY_PUMPKIN = Entities.Pumpkin
 ENTITY_DEAD_PUMPKIN = Entities.Dead_Pumpkin
 ENTITY_SUNFLOWER = Entities.Sunflower
@@ -2563,7 +2565,7 @@ def mz_greedy_sprint(cur, cx, cy, c, tx, ty, t, cost, n, n1, nn_n, tm, prb, own_
 		if t2 not in t1:
 			pref = t2
 			break
-		if k_i == 0:
+		if not k_i:
 			cy += 1
 		elif k_i == 1:
 			cx += 1
@@ -2616,7 +2618,6 @@ def mz12_step_vor8(mw, buy_g):
 			MAZE_VOR8_TMP = [r0, {r0: []}, 1]
 		root0, s_adj, idx = MAZE_VOR8_TMP
 		n0 = len(ord0)
-		chk = 0
 		while idx < n0:
 			x, px = ord0[idx]
 			s_adj[x] = [px]
@@ -2697,7 +2698,6 @@ def mz12_step_vor8(mw, buy_g):
 		st = 4
 	if st == 4:
 		s_adj, homes8, h2i, p4p, vo8, q, qi = MAZE_VOR8_TMP
-		chk = 0
 		while qi < len(q):
 			x = q[qi]
 			qi += 1
@@ -2735,7 +2735,7 @@ def mz12_step_vor8(mw, buy_g):
 	if st == 5:
 		h2i, p4p, vo8, o8, ot8, os8, u, ia, ib = MAZE_VOR8_TMP
 		xy12 = MIXED_GRID_ROUTE_CACHE[12]
-		chk = 0
+		_chk = 0
 		while u < 144:
 			oid = vo8[u]
 			if oid == ia or oid == ib:
@@ -2744,9 +2744,9 @@ def mz12_step_vor8(mw, buy_g):
 				ot8[oid][kt] = u
 				os8[oid][kt] = u
 			u += 1
-			chk += 1
-			if chk >= 2:
-				chk = 0
+			_chk += 1
+			if _chk >= 2:
+				_chk = 0
 				MAZE_VOR8_TMP[6] = u
 				if mw:
 					if measure() in mw:
@@ -3534,7 +3534,7 @@ def mh_init_g(n, c0, m, gk):
 	m1 = m - 1
 	m2 = m - 2
 	for r in range(n - 1, -1, -1):
-		_ev = (n - 1 - r) % 2 == 0
+		_ev = not ((n - 1 - r) % 2)
 		_d = (West, East)[_ev]
 		for _ in range(m2):
 			mv_all.append(_d)
@@ -3553,7 +3553,7 @@ def mh_init_g(n, c0, m, gk):
 			qn = q0 - n
 			ri = qn // m1
 			ci = qn - ri * m1
-			starts.append((c0 + (m1 - ci, 1 + ci)[ri % 2 == 0], n - 1 - ri))
+			starts.append((c0 + (1 + ci, m1 - ci)[ri % 2], n - 1 - ri))
 		seg = []
 		for qi in range(t0, t0 + n, 2):
 			seg.append((mv_all[qi], mv_all[qi + 1]))
@@ -4713,7 +4713,7 @@ def mixed_ham(cl, m, n, k, lp, goal, fm, pi, di=0, dd=1):
 				return nk, COMPANION_REQUESTS
 			it0 = lacking(ACTIVE_UNLOCK_PLAN[pi][0])
 			pk_u = num_unlocked(UNLOCK_PUMPKINS)
-			if it0 == ITEM_PUMPKIN and (pk_u in (1, 2, 4) or pk_u == 5 and m == 3):
+			if it0 == ITEM_PUMPKIN and (pk_u in _PK_U_124 or pk_u == 5 and m == 3):
 				pk_amt = get_cost(ACTIVE_UNLOCK_PLAN[pi][0])[ITEM_PUMPKIN]
 				if not num_unlocked(UNLOCK_CACTUS) and pk_u >= 5:
 					pk_amt += 20000
@@ -5419,7 +5419,7 @@ def wsub_job(i, d, goal):
 				return 0
 			if get_pos_x() != x:
 				go_n(x, get_pos_y(), n)
-			par = (x + get_pos_y()) % 2 == 0
+			par = not ((x + get_pos_y()) % 2)
 			for mv in mn:
 				ws = num_items(ITEM_WEIRD_SUBSTANCE)
 				if ws >= goal:
@@ -5438,7 +5438,7 @@ def wsub_job(i, d, goal):
 							harvest()
 							if num_items(ITEM_WEIRD_SUBSTANCE) >= goal:
 								return 0
-						elif pl or e in (ENTITY_CARROT, ENTITY_GRASS, ENTITY_BUSH):
+						elif pl or e in _E_CGB:
 							harvest()
 						else:
 							pl = False
@@ -5665,7 +5665,7 @@ def sun_plant2(i, d, wet, b):
 		if use_cl:
 			_yr = cl
 		else:
-			if (k_col % 2 == 0) != fy:
+			if (not (k_col % 2)) != fy:
 				_yr = yr_up
 				_ym = North
 			else:
@@ -5737,7 +5737,7 @@ def sun_plant2(i, d, wet, b):
 	cx = x
 	cy = y
 	dt = WRAP_DISTANCE_BY_SIZE[n]
-	plan = []
+	_plan = []
 	nz = []
 	tot_i = 0
 	last_xy = 0, 0
@@ -5748,7 +5748,7 @@ def sun_plant2(i, d, wet, b):
 			left = by[v]
 			nl = len(left)
 			if not nl:
-				plan.append(None)
+				_plan.append(None)
 			elif nl == 1:
 				tot_i += 1
 				lx, ly, lt = left[0]
@@ -5759,7 +5759,7 @@ def sun_plant2(i, d, wet, b):
 					cur_est = arr + pa_t
 				cx = lx
 				cy = ly
-				plan.append(left)
+				_plan.append(left)
 				nz.append((li, 1, None))
 			else:
 				route = []
@@ -5797,10 +5797,10 @@ def sun_plant2(i, d, wet, b):
 					route.append(item)
 					cx = item[0]
 					cy = item[1]
-				plan.append(route)
+				_plan.append(route)
 				nz.append((li, nl, None))
 			li += 1
-		return plan, ready, nz, tot_i, (cx, cy)
+		return _plan, ready, nz, tot_i, (cx, cy)
 	for v in range(15, 6, -1):
 		left = by[v]
 		nl = len(left)
@@ -5815,7 +5815,7 @@ def sun_plant2(i, d, wet, b):
 					m2 = ft
 			pe_i = pxy, m2 + pa_t
 		if not nl:
-			plan.append(None)
+			_plan.append(None)
 		else:
 			route = []
 			walk = 0
@@ -5863,11 +5863,11 @@ def sun_plant2(i, d, wet, b):
 				cx = lx
 				cy = ly
 			last_xy = cx, cy
-			plan.append(route)
+			_plan.append(route)
 			c2 = work * act_c
 			nz.append((li, nl, (i, walk * act_c + c2, c2, rend, pe_i)))
 		li += 1
-	return plan, ready, nz, tot_i, last_xy
+	return _plan, ready, nz, tot_i, last_xy
 def sun_wait(wait_deadline, power_threshold, power_burn_rate):
 	now_time = get_time()
 	while now_time < wait_deadline:
@@ -5910,7 +5910,7 @@ def sun_cut2(drone_index, total_drones, cut_args):
 			scan_route = drone_cut_plan[scan_level_idx]
 			if scan_route != None:
 				for _sx, _sy, _ft in scan_route:
-					tile_states[(_sx, _sy)] = 1
+					tile_states[_sx * 32 + _sy] = 1
 	x_step_table = FAST_MOVE_X_STEPS[farm_size]
 	y_step_table = FAST_MOVE_Y_STEPS[farm_size]
 	cur_x = get_pos_x()
@@ -5959,14 +5959,14 @@ def sun_cut2(drone_index, total_drones, cut_args):
 						continue
 					harvest()
 					if is_pre_carrot4_mode or is_w4_mode:
-						if (target_x + target_y) % 2 == 0:
+						if not (target_x + target_y) % 2:
 							plant(ENTITY_TREE)
 						elif num_items(ITEM_HAY) >= carrot_seed_cost and num_items(ITEM_WOOD) >= carrot_seed_cost:
 							plant(ENTITY_CARROT)
 			elif sun_wt_e():
 				harvest()
 				if chain_carrot_round:
-					current_tile = target_x, target_y
+					current_tile = target_x * 32 + target_y
 					tile_states[current_tile] = 2
 					preplant_crop = None
 					is_wanted_companion = current_tile in wanted_companions
@@ -5987,10 +5987,12 @@ def sun_cut2(drone_index, total_drones, cut_args):
 									preplanted_carrots.append((get_time() + 6.0 / (1.0 + 4.0 * tile_water), target_x, target_y, companion_info))
 									if companion_info:
 										companion_crop, companion_pos = companion_info
-										if companion_pos in tile_states:
-											if tile_states[companion_pos] == 1:
-												if companion_pos not in wanted_companions:
-													wanted_companions[companion_pos] = companion_crop
+										_cx, _cy = companion_pos
+										_ck = _cx * 32 + _cy
+										if _ck in tile_states:
+											if tile_states[_ck] == 1:
+												if _ck not in wanted_companions:
+													wanted_companions[_ck] = companion_crop
 
 	if chain_carrot_round:
 		adj_power_target = level_power_targets[levels_to_cut] - power_deficit_offset + burn_ref_offset
@@ -6017,7 +6019,13 @@ def sun_cut2(drone_index, total_drones, cut_args):
 			remaining_carrots = []
 			for carrot_entry in preplanted_carrots:
 				entry_ready_time, carrot_x, carrot_y, companion_info = carrot_entry
-				if companion_info and companion_info[1] in tile_states and tile_states[companion_info[1]] == companion_info[0]:
+				_cm = False
+				if companion_info:
+					_cx, _cy = companion_info[1]
+					_ck = _cx * 32 + _cy
+					if _ck in tile_states and tile_states[_ck] == companion_info[0]:
+						_cm = True
+				if _cm:
 					current_carrots = num_items(ITEM_CARROT)
 					if current_carrots >= target_carrots or current_carrots < carrot_drop_floor:
 						needs_mixed_round = False
@@ -6230,7 +6238,7 @@ def power_round2(n):
 			_out = [res[0]]
 			for _ci in range(1, 4):
 				_ri = wait_for(res[_ci])
-				if _ri == 0:
+				if not _ri:
 					_ri = sun_plant2(_ci, 4, [3, 3.0, 0, 0.0, 0], 0)
 				_out.append(_ri)
 			res = _out
@@ -6438,7 +6446,7 @@ def power_round2(n):
 					j += 1
 				mz_asg[i] = j
 				used.add(j)
-			if mz_asg[i] == 0:
+			if not mz_asg[i]:
 				mz_asg[i], mz_asg[0] = mz_asg[0], 0
 		start_at = 0
 		act0 = act0_b / 2
@@ -6664,7 +6672,7 @@ def _free_slot_10(dl, pt, br):
 		nt = get_time()
 		if nt >= dl - 0.12 or num_items(ITEM_POWER) + nt * br >= pt - 2:
 			return
-		if s == 0:
+		if not s:
 			pk_tab(0)
 		elif s < 3:
 			_gk = 6, (s - 1) * 3, 3, False
@@ -6773,7 +6781,7 @@ def mz_starts(maze_size, drone_count):
 	grid_rows = 1
 	while (grid_rows + 1) * (grid_rows + 1) <= drone_count:
 		grid_rows += 1
-	while drone_count % grid_rows != 0:
+	while drone_count % grid_rows:
 		grid_rows -= 1
 	grid_cols = drone_count // grid_rows
 	start_tiles = []
@@ -6801,7 +6809,7 @@ def mz_life2(drone_id, gold_goal, stop_time, start_tiles, maze_start_time, shoul
 	grid_rows = 1
 	while (grid_rows + 1) * (grid_rows + 1) <= n_st:
 		grid_rows += 1
-	while n_st % grid_rows != 0:
+	while n_st % grid_rows:
 		grid_rows -= 1
 	MAZE_GRID_ROWS = grid_rows
 	MAZE_GRID_COLS = n_st // grid_rows
@@ -7997,7 +8005,7 @@ def dm_worker(wid, w_hi):
 			elif st >= 10:
 				return
 			continue
-		if st == 0:
+		if not st:
 			continue
 		x0, y0 = xy[st - 1]
 		hx = x0 + ohx
@@ -8044,8 +8052,7 @@ def dm_worker(wid, w_hi):
 		home = hx, hy
 		adj = {}
 		if not is_w0:
-			for i in range(4):
-				adj[(hx + DIR_STEP_X[i], hy + DIR_STEP_Y[i])] = ALL_DIRECTIONS[i], OPPOSITE_DIRECTIONS[i]
+			adj = {(hx, hy + 1): (North, South), (hx + 1, hy): (East, West), (hx, hy - 1): (South, North), (hx - 1, hy): (West, East)}
 		pf_w = max(155, 645 - min(num_items(ITEM_FERTILIZER) + 6, 74) * 7)
 		while True:
 			ws = num_items(ITEM_WEIRD_SUBSTANCE)
@@ -8110,7 +8117,7 @@ def _blk_box(drone_index, total_drones, farm_height, farm_width):
 	grid_rows = 1
 	while (grid_rows + 1) * (grid_rows + 1) <= total_drones:
 		grid_rows += 1
-	while total_drones % grid_rows != 0:
+	while total_drones % grid_rows:
 		grid_rows -= 1
 	grid_cols = total_drones // grid_rows
 	block_col = drone_index % grid_cols
@@ -8121,24 +8128,24 @@ def mixed_blk(i, d, n, w, lp, goal):
 	cells = []
 	if (y1 - y0) % 2 == 0 and x1 - x0 >= 2:
 		for y in range(y0, y1):
-			if (x0 + y) % 2 == 0:
+			if not (x0 + y) % 2:
 				cells.append((x0, y))
 		for r in range(y1 - 1, y0 - 1, -1):
-			if (y1 - 1 - r) % 2 == 0:
+			if not (y1 - 1 - r) % 2:
 				xr = range(x0 + 1, x1)
 			else:
 				xr = range(x1 - 1, x0, -1)
 			for x in xr:
-				if (x + r) % 2 == 0:
+				if not (x + r) % 2:
 					cells.append((x, r))
 	else:
 		for x in range(x0, x1):
-			if (x - x0) % 2 == 0:
+			if not (x - x0) % 2:
 				yr = range(y0, y1)
 			else:
 				yr = range(y1 - 1, y0 - 1, -1)
 			for y in yr:
-				if (x + y) % 2 == 0:
+				if not (x + y) % 2:
 					cells.append((x, y))
 	if d == 4 and n == 8 and len(cells) > 3:
 		cells = cells[:3]
@@ -10488,7 +10495,7 @@ def pk_job(drone_index, total_drones, rounds_left):
 		if rounds_left <= 1:
 			if PUMPKIN_TO_CACTUS_12X12_ARGS != None:
 				cactus_12_plan = b3_d12(drone_index, True)
-				if drone_index == 0:
+				if not drone_index:
 					go_n(1, 0, farm_size)
 					if not pk_wait(South, pumpkin_seed_cost, 4.0, False):
 						return 0
@@ -10504,8 +10511,8 @@ def pk_job(drone_index, total_drones, rounds_left):
 						if num_drones() < 4 or get_time() > wait_deadline:
 							return 0
 				_br = b3_job12(drone_index, total_drones, (PUMPKIN_TO_CACTUS_12X12_ARGS[0], PUMPKIN_TO_CACTUS_12X12_ARGS[1], PUMPKIN_TO_CACTUS_12X12_ARGS[2], cactus_12_plan))
-				if drone_index == 0:
-					if _br == 0 or _br == 2:
+				if not drone_index:
+					if not _br or _br == 2:
 						PUMPKIN_TO_CACTUS_12X12_ARGS = _br
 					return 0
 				return _br
@@ -10522,7 +10529,7 @@ def pk_job(drone_index, total_drones, rounds_left):
 					return 0
 			global LS_PW
 			LS_PW = t_rs
-			if b3_job16(drone_index, total_drones, PUMPKIN_TO_CACTUS_ARGS) == 0 and drone_index == 0:
+			if not b3_job16(drone_index, total_drones, PUMPKIN_TO_CACTUS_ARGS) and not drone_index:
 				PUMPKIN_TO_CACTUS_ARGS = 0
 			return 0
 		rounds_left -= 1
@@ -10535,7 +10542,7 @@ def pk_job(drone_index, total_drones, rounds_left):
 				end_tile_entry = cycle_tile_entries[end_cycle_idx][1]
 				end_local_x = end_tile_entry // tile_coord_stride
 				end_local_y = end_tile_entry % tile_coord_stride
-				if end_local_x == 0 and end_local_y > 0:
+				if not end_local_x and end_local_y > 0:
 					merge_check_dir = West
 				elif end_local_y > 0:
 					if end_local_x <= end_local_y:
@@ -10775,7 +10782,7 @@ def pk_pass(L, Lm1, wwg, seed, i, n, a, first, pdir_init, all_t2, start_at, gxy,
 				rc = pk_replant(e, None, None, a_pos, p0, pk_hi, w_rep, w_lt16, wwg, get_time() >= tf)
 				if rc < 0:
 					return -1
-				if rc == 0:
+				if not rc:
 					return at
 	return at
 def pumpkin_round(goal):
@@ -10909,7 +10916,7 @@ def b3_r0_16(i, d, a):
 	for dy in range(bw):
 		y = by + dy
 		for dx in range(bw):
-			go_n(bx + (bw - 1 - dx, dx)[dy % 2 == 0], y, n)
+			go_n(bx + (dx, bw - 1 - dx)[dy % 2], y, n)
 			if get_entity_type() != None:
 				if can_harvest():
 					harvest()
@@ -12726,15 +12733,15 @@ def b3_job12(i, d, a):
 			if cr0 < 140:
 				chain_sun = False
 		if r > 0:
-			if i != 0:
+			if i:
 				_dl12 = get_time() + 6.0
 				while num_items(ITEM_CACTUS) == c_pre:
 					if num_drones() < 4 or get_time() > _dl12:
 						return -1
 		wm = wmodes[r]
 		gt = 0.0
-		if i == 0:
-			if r == 0:
+		if not i:
+			if not r:
 				go_n(1, 0, n)
 			b3_12_c3(West, East, North, False)
 			b3_fm_nn(True, False, True, True)
@@ -12764,7 +12771,7 @@ def b3_job12(i, d, a):
 			b3_cj_fix_r0(0, f0_0, f0_1, f0_2, f0_3, f0_4, f0_5, f0_6, f0_7, f0_8, f0_9, 5, V, wl)
 			b3_wl12_fn(5, f0, ks0, V, wl, 0, True)
 		elif i == 1:
-			if r == 0:
+			if not r:
 				go_n(3, 2, n)
 			b3_pk_f5(East, South, North)
 			b3_fm2()
@@ -12786,7 +12793,7 @@ def b3_job12(i, d, a):
 				s = measure(South)
 				e = measure(East)
 				h, w, s, e, nn = b3_f2w(West, South, East, North, h, w, s, e, nn)
-				if iter_idx == 0 and wm:
+				if not iter_idx and wm:
 					use_item(ITEM_WEIRD_SUBSTANCE)
 			move(East)
 			move(South)
@@ -12800,7 +12807,7 @@ def b3_job12(i, d, a):
 			b3_mv4(West)
 			b3_fm3()
 		elif i == 2:
-			if r == 0:
+			if not r:
 				go_n(3, 10, n)
 			b3_p2_12(North, West)
 			b3_pk_f5(East, South, North)
@@ -12886,7 +12893,7 @@ def b3_job12(i, d, a):
 			b3_cj_fix_r0(7, f0_0, f0_1, f0_2, f0_3, f0_4, f0_5, f0_6, f0_7, f0_8, f0_9, 8, V, wl)
 			b3_wl12_fn(8, f0, ks0, V, wl, 7, True)
 		else:
-			if r == 0:
+			if not r:
 				go_n(8, 5, n)
 			b3_p2_12(East, South)
 			b3_p2_12(North, West)
@@ -12979,14 +12986,14 @@ def b3_job12(i, d, a):
 			while get_entity_type() != ENTITY_CACTUS:
 				if num_drones() < 4 or get_time() > gt + 6.0:
 					return -1
-			if i != 0 and (r < rm1 or chain_sun):
+			if i and (r < rm1 or chain_sun):
 				while get_time() < gt:
 					continue
 				c_pre = num_items(ITEM_CACTUS)
 			if num_items(ITEM_WEIRD_SUBSTANCE) >= 1:
 				use_item(ITEM_WEIRD_SUBSTANCE)
 		if r < rm1:
-			if i == 0:
+			if not i:
 				go_n(x0, y0, n)
 				while get_time() < gt:
 					continue
@@ -13001,13 +13008,13 @@ def b3_job12(i, d, a):
 				while not can_harvest():
 					continue
 				harvest()
-				if buy_m2 and r == 0:
+				if buy_m2 and not r:
 					unlock(Unlocks.Mazes)
 				w0 = num_items(ITEM_WEIRD_SUBSTANCE)
 			else:
 				go_n(x0, y0, n)
 		elif chain_sun:
-			if i == 0:
+			if not i:
 				go_n(0, 0, n)
 				while get_time() < gt:
 					continue
@@ -13690,11 +13697,11 @@ def b3_job16(i, d, a):
 			else:
 				gt = b3_r4_end(can_wat)
 		elif rl == 4:
-			if par == 0:
+			if not par:
 				gt = b3_r4_mid(East, West, North, South, False, can_wat, False)
 			else:
-				gt = b3_r4_mid(West, East, South, North, True, can_wat, r == 0)
-		elif rl == 0:
+				gt = b3_r4_mid(West, East, South, North, True, can_wat, not r)
+		elif not rl:
 			gt = b3_d12_run2(0, par == 1, can_wat, 0)
 		else:
 			gt = b3_d12_run2(1, par == 1, can_wat, 2 - par)
@@ -13704,20 +13711,20 @@ def b3_job16(i, d, a):
 				w_lim = w0 - 30
 				while num_items(ITEM_WEIRD_SUBSTANCE) > w_lim:
 					continue
-				if r == 0:
+				if not r:
 					b3_fm3()
 				gt16 = gt + 0.025
 				while get_time() < gt16:
 					continue
 				while not can_harvest():
 					continue
-				if r == 0:
+				if not r:
 					R = min(R, 1 + num_items(ITEM_PUMPKIN) // 1560)
 					rm1 = R - 1
 				harvest()
 				w0 = num_items(ITEM_WEIRD_SUBSTANCE)
 			else:
-				_sh_pk = r == 0 and num_items(ITEM_PUMPKIN) < R * 1560
+				_sh_pk = not r and num_items(ITEM_PUMPKIN) < R * 1560
 				if w_fast and not _sh_pk:
 					rl_f = 5
 					if rl == 1 or rl == 3:
@@ -13745,7 +13752,7 @@ def b3_job16(i, d, a):
 					rm1 = R - 1
 					if need_go:
 						go_n(x0, y0, n)
-				if r == 0 and can_wat:
+				if not r and can_wat:
 					if rl == 3 and par == 1:
 						b3_pk_gt(12, 2, x0, y0)
 					elif rl == 2 and par == 3:
@@ -13790,7 +13797,7 @@ def b3_job16(i, d, a):
 				gt = b3_fj16(dh0, dl0, dh1, dl1, d_hi, d_lo, d_bk, d1, d2, par, True)
 				c_pre = b3_pk_f3(r, rm1, gt, w0_r, wf_sh, 0, False, x0, y0)
 				if r == 7:
-					if par == 0:
+					if not par:
 						b3_w14(South, North)
 					elif par == 1:
 						b3_w14(North, South)
@@ -15184,10 +15191,10 @@ def m6_blk_worker(worker_tasks):
 		cs0 = 28, 56, 60
 		res = []
 		for tk, tj, mi in items:
-			if tk == 0:
+			if not tk:
 				ld, rd, tsm = m6_mk_str(m6_rstr[tj][mi * (32 * (tj + 1) - 1):(mi + 1) * (32 * (tj + 1) - 1)], rzt[tj] + [], 0, rdm[tj])
-				ls, lp = m6_path_to_dirs(ld, tj == 0)
-				rs, rp = m6_path_to_dirs(rd, tj == 0)
+				ls, lp = m6_path_to_dirs(ld, not tj)
+				rs, rp = m6_path_to_dirs(rd, not tj)
 				s32 = 32 * (tj + 1)
 				sl = tj + 1
 				sk = -tj
@@ -15397,7 +15404,7 @@ def m6_blk_setup():
 	for r in rs:
 		for e in r:
 			ek = e[0]
-			if ek == 0:
+			if not ek:
 				j1 = e[1]
 				m1 = e[2]
 				r_ln[j1][m1], r_le[j1][m1], r_rs[j1][m1], r_rw[j1][m1], rpos[j1][m1] = e[3:]
