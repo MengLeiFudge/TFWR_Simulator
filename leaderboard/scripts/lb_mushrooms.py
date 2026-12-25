@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：本地原版随机 16 轮均值 1:17.782（77.782s，SD 2.039s，95% CI ±1.086s，2026-12-16，0 失败/0 警告）；近正方形铺砖 + 16→32 回收式多米诺探层 + 统一 6x7 0t 标量引擎 + K=8 实时产量门控。
+# 完整轮时间：Rust 原版随机 80 轮均值 1:13.847（73.847s ± 0.399s，SD 1.792s，min 69.796s，原生 C# 4 种子均值 1:13.577，2026-12-25，0 失败/0 警告）；近正方形铺砖(5×6水平12挖) + 16→32 回收式多米诺探层 + 统一 6×7 0t 标量引擎(核心重力高柱蓄色 + Ring-2/3 bf 恢复 + z>=1 跨空柱融合) + 严格 K=7 实时产量门控。
 # 生成自：leaderboard/research/lb_mushrooms/mushroom_multi_gen.py + leaderboard/research/lb_mushrooms/lb_mushrooms.py
 # 生成配置：leaderboard/research/lb_mushrooms/lb_mushrooms.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -26,17 +26,17 @@ def lb_mushrooms():
             h_min = 5
 
         if h_min == 6:
-            # Near-square K=8 Live Yield-Gated Pacing (~30,000/field, 100% self-calibrating!)
-            if rem_mush <= 31800:
+            # Strict K=7 Live Yield-Gated Pacing (~34,286/field, unlocked by interior-gravity high-z stack + Ring-2/3 bf!)
+            if rem_mush <= 36500:
                 fgoal = goal
                 check_goal = True
-                base_bud = 14.5
+                base_bud = 15.0
             else:
-                k_left = (rem_mush + 30599) // 30600
+                k_left = (rem_mush + 34299) // 34300
                 need = (rem_mush + k_left - 1) // k_left
                 fgoal = cur_mush + need
                 check_goal = False
-                base_bud = 10.50
+                base_bud = 14.00
 
             top = probe_h6_recycled(check_goal, fgoal)
             deadline = get_time() + base_bud + (-top) * 0.080
@@ -85,7 +85,7 @@ def launch_pair(slot, top, deadline, check_goal, fgoal, is_d0):
 
 
 def jh_rock_r(slot, target_z, check_goal, fgoal):
-    if target_z == 0:
+    if not target_z:
         a = get_pos_z()
         a = get_pos_z()
         a = get_pos_z()
@@ -101,7 +101,7 @@ def jh_rock_r(slot, target_z, check_goal, fgoal):
                     break
             if get_ground_type() != Grounds.Mushroom:
                 return
-            launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
+            launch_pair(slot, top, get_time() + 16.0, check_goal, fgoal, False)
             return
     if get_ground_type() == Grounds.Mushroom:
         top = get_pos_z()
@@ -111,13 +111,13 @@ def jh_rock_r(slot, target_z, check_goal, fgoal):
                 break
         if get_ground_type() != Grounds.Mushroom:
             return
-        launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
+        launch_pair(slot, top, get_time() + 16.0, check_goal, fgoal, False)
         return
     dig()
     if get_ground_type() != Grounds.Mushroom:
         return
     top = get_pos_z() + 5
-    launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
+    launch_pair(slot, top, get_time() + 16.0, check_goal, fgoal, False)
 
 
 def jh_mush_r(slot, offset, check_goal, fgoal):
@@ -140,7 +140,7 @@ def jh_mush_r(slot, offset, check_goal, fgoal):
         dig()
         if get_ground_type() != Grounds.Mushroom:
             return
-        launch_pair(slot, top, get_time() + 15.0, check_goal, fgoal, False)
+        launch_pair(slot, top, get_time() + 16.0, check_goal, fgoal, False)
 
 
 def mk_jh_r(slot, span, check_goal, fgoal):
@@ -160,6 +160,7 @@ def mk_sw_std(lo, span, top, bottom, deadline, check_goal, fgoal):
         spawn_workers_std(lo, span, top, bottom, deadline, check_goal, fgoal)
     return child
 
+
 def jh_spawn_recycled(slot, span, check_goal, fgoal):
     while span > 1:
         half = span // 2
@@ -167,7 +168,7 @@ def jh_spawn_recycled(slot, span, check_goal, fgoal):
         right_span = span - half
         spawn_drone(mk_jh_r(right_slot, right_span, check_goal, fgoal))
         span = half
-    if slot == 0:
+    if not slot:
         return
     if slot <= 10:
         jh_rock_r(slot, -(slot - 1), check_goal, fgoal)
@@ -195,7 +196,7 @@ def probe_h6_recycled(check_goal, fgoal):
 
 
 def jh_rock_std(target_z):
-    if target_z == 0:
+    if not target_z:
         a = get_pos_z()
         a = get_pos_z()
         a = get_pos_z()
@@ -236,7 +237,7 @@ def jh_spawn_std(slot, span):
         right_span = span - half
         spawn_drone(mk_jh_std(right_slot, right_span))
         span = half
-    if slot == 0:
+    if not slot:
         return
     if slot <= 10:
         jh_rock_std(-(slot - 1))
@@ -278,27 +279,26 @@ def spawn_workers_std(lo, span, top, bottom, deadline, check_goal, fgoal):
         while spawn_drone(ch) == None:
             continue
         span = half
-    work_block(lo, top, bottom, deadline, check_goal, fgoal, lo == 0)
+    work_block(lo, top, bottom, deadline, check_goal, fgoal, not lo)
 
 
-def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn):
     idle = 0
-    scan_cur = 1
-    pk_init = ((((None, 0), 0), 0), 0)
+    pk_init = (((None, 0), 0), 0)
 
     while True:
         if num_items(Items.Mushroom) >= fgoal:
             break
         if get_time() >= deadline:
             break
-        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
+        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion (z >= 1)!
         nxt = db_fn[cur](ready)
         if nxt:
             cur = nxt
             idle = 0
             continue
 
-        # 3. Zero-buf in-place reverse scan 6-peek nearest-ready!
+        # 3. Zero-buf in-place reverse scan 3-peek nearest-ready!
         be = None
         if ready:
             drow = dist_m1[cur]
@@ -310,7 +310,7 @@ def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1
             while i:
                 i -= 1
                 e = ready[i]
-                a1, b1, fd, vfn, dcf, daf, _ = e
+                a1, b1, fd, vfn, dcf, daf = e
                 if vfn():
                     da = drow[a1]
                     if da < bda:
@@ -336,7 +336,7 @@ def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1
                         bi = i
 
         if be:
-            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> gamble stack (without popping `be`!)
+            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> unlimited local gamble stack (without popping `be`!)
             if bda >= 2:
                 r1 = r1bf_fn[cur]()
                 if r1:
@@ -345,16 +345,15 @@ def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1
                         cur = nxt
                         idle = 0
                         continue
-                if not idle:
-                    se = stk_fn[cur]()
-                    if se:
-                        sa1, sb1, sd, _, sdcf, _, siaf = se
-                        if push(sd):
-                            siaf(sdcf(), ready)
-                            idle = 1
-                        else:
-                            fp(sa1, sb1, sd)
-                        continue
+                se = stk_fn[cur]()
+                if se:
+                    sa1, sb1, sd, sdcf, siaf, _ = se
+                    if push(sd):
+                        siaf(sdcf(), ready)
+                        idle += 1
+                    else:
+                        fp(sa1, sb1, sd)
+                    continue
             n -= 1
             last = ready.pop()
             if bi < n:
@@ -378,12 +377,12 @@ def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1
                 idle = 0
                 continue
 
-        # 5. Idle stack: cur -> Ring-1 stk -> scan_cur (42-cell unified; masked cells return None!)
-        if idle >= 36:
+        # 5. Idle recovery: local stack -> Ring-2/3 bf match recovery -> interior-gravity max-z(>=4) stack!
+        if idle >= 48:
             break
         se = stk_fn[cur]()
         if se:
-            sa1, sb1, sd, _, sdcf, _, siaf = se
+            sa1, sb1, sd, sdcf, siaf, _ = se
             if push(sd):
                 siaf(sdcf(), ready)
                 idle += 1
@@ -391,24 +390,31 @@ def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1
                 fp(sa1, sb1, sd)
             continue
 
+        r2 = None
+        for u1 in bfr_nb[cur]:
+            r2 = bf_fn[u1]()
+            if r2:
+                cur = exec_bf_at(cur, u1, r2, routes, gc_fn[u1], dc_fn[u1], dcae_fn[u1], ready)
+                idle = 0
+                break
+        if r2:
+            continue
+
+        best_se = None
+        bsz = 0
         for nb1 in adj_nb[cur]:
             se = stk_fn[nb1]()
             if se:
-                break
-        if not se:
-            tries = 42
-            while tries:
-                tries -= 1
-                a1 = scan_cur
-                scan_cur += 1
-                if scan_cur > 42:
-                    scan_cur = 1
-                se = stk_fn[a1]()
-                if se:
-                    break
+                sz = se[5]
+                if sz > bsz:
+                    best_se = se
+                    bsz = sz
+                    if sz >= 4:
+                        break
+        se = best_se
         if not se:
             break
-        sa1, sb1, sd, _, sdcf, _, siaf = se
+        sa1, sb1, sd, sdcf, siaf, _ = se
         routes[cur][sa1]()
         cur = sa1
         if push(sd):
@@ -418,21 +424,19 @@ def pair_loop_d0(cur, ready, deadline, fgoal, routes, dist_m1, adj_nb, db_fn, r1
             fp(sa1, sb1, sd)
 
 
-
-def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn):
     idle = 0
-    scan_cur = 1
-    pk_init = ((((None, 0), 0), 0), 0)
+    pk_init = (((None, 0), 0), 0)
 
     while True:
-        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
+        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion (z >= 1)!
         nxt = db_fn[cur](ready)
         if nxt:
             cur = nxt
             idle = 0
             continue
 
-        # 3. Zero-buf in-place reverse scan 6-peek nearest-ready!
+        # 3. Zero-buf in-place reverse scan 3-peek nearest-ready!
         be = None
         if ready:
             drow = dist_m1[cur]
@@ -444,7 +448,7 @@ def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
             while i:
                 i -= 1
                 e = ready[i]
-                a1, b1, fd, vfn, dcf, daf, _ = e
+                a1, b1, fd, vfn, dcf, daf = e
                 if vfn():
                     da = drow[a1]
                     if da < bda:
@@ -470,7 +474,7 @@ def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
                         bi = i
 
         if be:
-            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> gamble stack (without popping `be`!)
+            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> unlimited local gamble stack (without popping `be`!)
             if bda >= 2:
                 r1 = r1bf_fn[cur]()
                 if r1:
@@ -479,16 +483,15 @@ def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
                         cur = nxt
                         idle = 0
                         continue
-                if not idle:
-                    se = stk_fn[cur]()
-                    if se:
-                        sa1, sb1, sd, _, sdcf, _, siaf = se
-                        if push(sd):
-                            siaf(sdcf(), ready)
-                            idle = 1
-                        else:
-                            fp(sa1, sb1, sd)
-                        continue
+                se = stk_fn[cur]()
+                if se:
+                    sa1, sb1, sd, sdcf, siaf, _ = se
+                    if push(sd):
+                        siaf(sdcf(), ready)
+                        idle += 1
+                    else:
+                        fp(sa1, sb1, sd)
+                    continue
             n -= 1
             last = ready.pop()
             if bi < n:
@@ -512,12 +515,12 @@ def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
                 idle = 0
                 continue
 
-        # 5. Idle stack: cur -> Ring-1 stk -> scan_cur (42-cell unified; masked cells return None!)
-        if idle >= 36:
+        # 5. Idle recovery: local stack -> Ring-2/3 bf match recovery -> interior-gravity max-z(>=4) stack!
+        if idle >= 48:
             break
         se = stk_fn[cur]()
         if se:
-            sa1, sb1, sd, _, sdcf, _, siaf = se
+            sa1, sb1, sd, sdcf, siaf, _ = se
             if push(sd):
                 siaf(sdcf(), ready)
                 idle += 1
@@ -525,24 +528,31 @@ def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
                 fp(sa1, sb1, sd)
             continue
 
+        r2 = None
+        for u1 in bfr_nb[cur]:
+            r2 = bf_fn[u1]()
+            if r2:
+                cur = exec_bf_at(cur, u1, r2, routes, gc_fn[u1], dc_fn[u1], dcae_fn[u1], ready)
+                idle = 0
+                break
+        if r2:
+            continue
+
+        best_se = None
+        bsz = 0
         for nb1 in adj_nb[cur]:
             se = stk_fn[nb1]()
             if se:
-                break
-        if not se:
-            tries = 42
-            while tries:
-                tries -= 1
-                a1 = scan_cur
-                scan_cur += 1
-                if scan_cur > 42:
-                    scan_cur = 1
-                se = stk_fn[a1]()
-                if se:
-                    break
+                sz = se[5]
+                if sz > bsz:
+                    best_se = se
+                    bsz = sz
+                    if sz >= 4:
+                        break
+        se = best_se
         if not se:
             break
-        sa1, sb1, sd, _, sdcf, _, siaf = se
+        sa1, sb1, sd, sdcf, siaf, _ = se
         routes[cur][sa1]()
         cur = sa1
         if push(sd):
@@ -552,24 +562,22 @@ def pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
             fp(sa1, sb1, sd)
 
 
-
-def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn):
+def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn):
     idle = 0
-    scan_cur = 1
-    pk_init = ((((None, 0), 0), 0), 0)
+    pk_init = (((None, 0), 0), 0)
 
     while True:
         if num_items(Items.Mushroom) >= fgoal:
             clear()
             return
-        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion!
+        # 1 & 2. 1-arg 0t self-healing static-exec dispatch: direct / rev / bridge / fusion (z >= 1)!
         nxt = db_fn[cur](ready)
         if nxt:
             cur = nxt
             idle = 0
             continue
 
-        # 3. Zero-buf in-place reverse scan 6-peek nearest-ready!
+        # 3. Zero-buf in-place reverse scan 3-peek nearest-ready!
         be = None
         if ready:
             drow = dist_m1[cur]
@@ -581,7 +589,7 @@ def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, s
             while i:
                 i -= 1
                 e = ready[i]
-                a1, b1, fd, vfn, dcf, daf, _ = e
+                a1, b1, fd, vfn, dcf, daf = e
                 if vfn():
                     da = drow[a1]
                     if da < bda:
@@ -607,7 +615,7 @@ def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, s
                         bi = i
 
         if be:
-            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> gamble stack (without popping `be`!)
+            # Merged `bda >= 2` (dist >= 3): Ring-1 intercept -> unlimited local gamble stack (without popping `be`!)
             if bda >= 2:
                 r1 = r1bf_fn[cur]()
                 if r1:
@@ -616,16 +624,15 @@ def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, s
                         cur = nxt
                         idle = 0
                         continue
-                if not idle:
-                    se = stk_fn[cur]()
-                    if se:
-                        sa1, sb1, sd, _, sdcf, _, siaf = se
-                        if push(sd):
-                            siaf(sdcf(), ready)
-                            idle = 1
-                        else:
-                            fp(sa1, sb1, sd)
-                        continue
+                se = stk_fn[cur]()
+                if se:
+                    sa1, sb1, sd, sdcf, siaf, _ = se
+                    if push(sd):
+                        siaf(sdcf(), ready)
+                        idle += 1
+                    else:
+                        fp(sa1, sb1, sd)
+                    continue
             n -= 1
             last = ready.pop()
             if bi < n:
@@ -649,12 +656,12 @@ def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, s
                 idle = 0
                 continue
 
-        # 5. Idle stack: cur -> Ring-1 stk -> scan_cur (42-cell unified; masked cells return None!)
-        if idle >= 36:
+        # 5. Idle recovery: local stack -> Ring-2/3 bf match recovery -> interior-gravity max-z(>=4) stack!
+        if idle >= 48:
             break
         se = stk_fn[cur]()
         if se:
-            sa1, sb1, sd, _, sdcf, _, siaf = se
+            sa1, sb1, sd, sdcf, siaf, _ = se
             if push(sd):
                 siaf(sdcf(), ready)
                 idle += 1
@@ -662,24 +669,31 @@ def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, s
                 fp(sa1, sb1, sd)
             continue
 
+        r2 = None
+        for u1 in bfr_nb[cur]:
+            r2 = bf_fn[u1]()
+            if r2:
+                cur = exec_bf_at(cur, u1, r2, routes, gc_fn[u1], dc_fn[u1], dcae_fn[u1], ready)
+                idle = 0
+                break
+        if r2:
+            continue
+
+        best_se = None
+        bsz = 0
         for nb1 in adj_nb[cur]:
             se = stk_fn[nb1]()
             if se:
-                break
-        if not se:
-            tries = 42
-            while tries:
-                tries -= 1
-                a1 = scan_cur
-                scan_cur += 1
-                if scan_cur > 42:
-                    scan_cur = 1
-                se = stk_fn[a1]()
-                if se:
-                    break
+                sz = se[5]
+                if sz > bsz:
+                    best_se = se
+                    bsz = sz
+                    if sz >= 4:
+                        break
+        se = best_se
         if not se:
             break
-        sa1, sb1, sd, _, sdcf, _, siaf = se
+        sa1, sb1, sd, sdcf, siaf, _ = se
         routes[cur][sa1]()
         cur = sa1
         if push(sd):
@@ -701,13 +715,13 @@ def work_block(block, top, bottom, deadline, check_goal, fgoal, is_d0):
     move_world[block]()
     ready = []
     cur = unc_fns[block](top, bottom, ready)
-    routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn = get_tables_42()
+    routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn = get_tables_42()
     if check_goal:
-        pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
+        pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn)
     elif d0_fgoal:
-        pair_loop_d0(cur, ready, deadline, d0_fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
+        pair_loop_d0(cur, ready, deadline, d0_fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn)
     else:
-        pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn)
+        pair_loop_w(cur, ready, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn)
 
 
 BOT = 0
@@ -1813,21 +1827,55 @@ def exec_r1bf(r1, ready):
         return nxt1
     return 0
 
+def exec_bf_at(cur, u1, r, routes, gcu, dcu, dcaeu, ready):
+    kind, nxt1, oth1, d1_dir, d2_dir, fn2, aux, aux2 = r
+    routes[cur][u1]()
+    if kind == 2:
+        if aux() != gcu():
+            if not push(d1_dir):
+                fp(u1, nxt1, d1_dir)
+                return u1
+            dcaeu(ready)
+            move(d1_dir)
+            if push(d2_dir):
+                fn2(d2_dir, ready)
+            else:
+                fp(nxt1, oth1, d2_dir)
+            return nxt1
+        if push(d1_dir):
+            dcu()
+            aux2(d1_dir, ready)
+        else:
+            fp(u1, nxt1, d1_dir)
+        return u1
+    if aux2() != gcu():
+        if not push(d1_dir):
+            fp(u1, oth1, d1_dir)
+            return u1
+        dcaeu(ready)
+        aux()
+        if push(d2_dir):
+            fn2()
+        else:
+            fp(nxt1, oth1, d2_dir)
+        return nxt1
+    return u1
+
 
 def w_0():
-    move(East)
+    move(North)
 
 def w_1():
-    move(East)
+    move(South)
     move(South)
 
 def w_2():
     move(West)
-    move(West)
+    move(North)
 
 def w_3():
     move(West)
-    move(West)
+    move(South)
     move(South)
 
 def w_4():
@@ -1836,10 +1884,10 @@ def w_4():
     move(East)
     move(East)
     move(East)
-    move(East)
+    move(North)
 
 def w_5():
-    move(East)
+    move(North)
     move(North)
     move(North)
     move(North)
@@ -1853,7 +1901,7 @@ def w_6():
     move(East)
     move(East)
     move(East)
-    move(East)
+    move(South)
     move(South)
 
 def w_7():
@@ -1863,7 +1911,7 @@ def w_7():
     move(West)
     move(West)
     move(West)
-    move(West)
+    move(North)
 
 def w_8():
     move(East)
@@ -1882,12 +1930,12 @@ def w_9():
     move(West)
     move(West)
     move(West)
-    move(West)
+    move(South)
     move(South)
 
 def w_10():
     move(West)
-    move(West)
+    move(North)
     move(North)
     move(North)
     move(North)
@@ -1925,7 +1973,7 @@ def w_13():
     move(East)
     move(East)
     move(East)
-    move(East)
+    move(North)
     move(North)
     move(North)
     move(North)
@@ -2013,7 +2061,7 @@ def w_19():
     move(West)
     move(West)
     move(West)
-    move(West)
+    move(North)
     move(North)
     move(North)
     move(North)
@@ -4119,14 +4167,14 @@ def v42_41_3():
 def ae42_0(ready):
     if c6 == c0:
         if z0 > z6:
-            ready.append((1, 7, North, v42_0_0, dcur_0, dae42_6, inc_ae42_6))
+            ready.append((1, 7, North, v42_0_0, dcur_0, dae42_6))
         elif z6 > z0:
-            ready.append((7, 1, South, v42_6_2, dcur_6, dae42_0, inc_ae42_0))
+            ready.append((7, 1, South, v42_6_2, dcur_6, dae42_0))
     if c1 == c0:
         if z0 > z1:
-            ready.append((1, 2, East, v42_0_1, dcur_0, dae42_1, inc_ae42_1))
+            ready.append((1, 2, East, v42_0_1, dcur_0, dae42_1))
         elif z1 > z0:
-            ready.append((2, 1, West, v42_1_3, dcur_1, dae42_0, inc_ae42_0))
+            ready.append((2, 1, West, v42_1_3, dcur_1, dae42_0))
 
 def dae42_0(d, ready):
     global c0
@@ -4158,19 +4206,19 @@ def inc_ae42_0(col, ready):
 def ae42_1(ready):
     if c7 == c1:
         if z1 > z7:
-            ready.append((2, 8, North, v42_1_0, dcur_1, dae42_7, inc_ae42_7))
+            ready.append((2, 8, North, v42_1_0, dcur_1, dae42_7))
         elif z7 > z1:
-            ready.append((8, 2, South, v42_7_2, dcur_7, dae42_1, inc_ae42_1))
+            ready.append((8, 2, South, v42_7_2, dcur_7, dae42_1))
     if c2 == c1:
         if z1 > z2:
-            ready.append((2, 3, East, v42_1_1, dcur_1, dae42_2, inc_ae42_2))
+            ready.append((2, 3, East, v42_1_1, dcur_1, dae42_2))
         elif z2 > z1:
-            ready.append((3, 2, West, v42_2_3, dcur_2, dae42_1, inc_ae42_1))
+            ready.append((3, 2, West, v42_2_3, dcur_2, dae42_1))
     if c0 == c1:
         if z1 > z0:
-            ready.append((2, 1, West, v42_1_3, dcur_1, dae42_0, inc_ae42_0))
+            ready.append((2, 1, West, v42_1_3, dcur_1, dae42_0))
         elif z0 > z1:
-            ready.append((1, 2, East, v42_0_1, dcur_0, dae42_1, inc_ae42_1))
+            ready.append((1, 2, East, v42_0_1, dcur_0, dae42_1))
 
 def dae42_1(d, ready):
     global c1
@@ -4202,19 +4250,19 @@ def inc_ae42_1(col, ready):
 def ae42_2(ready):
     if c8 == c2:
         if z2 > z8:
-            ready.append((3, 9, North, v42_2_0, dcur_2, dae42_8, inc_ae42_8))
+            ready.append((3, 9, North, v42_2_0, dcur_2, dae42_8))
         elif z8 > z2:
-            ready.append((9, 3, South, v42_8_2, dcur_8, dae42_2, inc_ae42_2))
+            ready.append((9, 3, South, v42_8_2, dcur_8, dae42_2))
     if c3 == c2:
         if z2 > z3:
-            ready.append((3, 4, East, v42_2_1, dcur_2, dae42_3, inc_ae42_3))
+            ready.append((3, 4, East, v42_2_1, dcur_2, dae42_3))
         elif z3 > z2:
-            ready.append((4, 3, West, v42_3_3, dcur_3, dae42_2, inc_ae42_2))
+            ready.append((4, 3, West, v42_3_3, dcur_3, dae42_2))
     if c1 == c2:
         if z2 > z1:
-            ready.append((3, 2, West, v42_2_3, dcur_2, dae42_1, inc_ae42_1))
+            ready.append((3, 2, West, v42_2_3, dcur_2, dae42_1))
         elif z1 > z2:
-            ready.append((2, 3, East, v42_1_1, dcur_1, dae42_2, inc_ae42_2))
+            ready.append((2, 3, East, v42_1_1, dcur_1, dae42_2))
 
 def dae42_2(d, ready):
     global c2
@@ -4246,19 +4294,19 @@ def inc_ae42_2(col, ready):
 def ae42_3(ready):
     if c9 == c3:
         if z3 > z9:
-            ready.append((4, 10, North, v42_3_0, dcur_3, dae42_9, inc_ae42_9))
+            ready.append((4, 10, North, v42_3_0, dcur_3, dae42_9))
         elif z9 > z3:
-            ready.append((10, 4, South, v42_9_2, dcur_9, dae42_3, inc_ae42_3))
+            ready.append((10, 4, South, v42_9_2, dcur_9, dae42_3))
     if c4 == c3:
         if z3 > z4:
-            ready.append((4, 5, East, v42_3_1, dcur_3, dae42_4, inc_ae42_4))
+            ready.append((4, 5, East, v42_3_1, dcur_3, dae42_4))
         elif z4 > z3:
-            ready.append((5, 4, West, v42_4_3, dcur_4, dae42_3, inc_ae42_3))
+            ready.append((5, 4, West, v42_4_3, dcur_4, dae42_3))
     if c2 == c3:
         if z3 > z2:
-            ready.append((4, 3, West, v42_3_3, dcur_3, dae42_2, inc_ae42_2))
+            ready.append((4, 3, West, v42_3_3, dcur_3, dae42_2))
         elif z2 > z3:
-            ready.append((3, 4, East, v42_2_1, dcur_2, dae42_3, inc_ae42_3))
+            ready.append((3, 4, East, v42_2_1, dcur_2, dae42_3))
 
 def dae42_3(d, ready):
     global c3
@@ -4290,19 +4338,19 @@ def inc_ae42_3(col, ready):
 def ae42_4(ready):
     if c10 == c4:
         if z4 > z10:
-            ready.append((5, 11, North, v42_4_0, dcur_4, dae42_10, inc_ae42_10))
+            ready.append((5, 11, North, v42_4_0, dcur_4, dae42_10))
         elif z10 > z4:
-            ready.append((11, 5, South, v42_10_2, dcur_10, dae42_4, inc_ae42_4))
+            ready.append((11, 5, South, v42_10_2, dcur_10, dae42_4))
     if c5 == c4:
         if z4 > z5:
-            ready.append((5, 6, East, v42_4_1, dcur_4, dae42_5, inc_ae42_5))
+            ready.append((5, 6, East, v42_4_1, dcur_4, dae42_5))
         elif z5 > z4:
-            ready.append((6, 5, West, v42_5_3, dcur_5, dae42_4, inc_ae42_4))
+            ready.append((6, 5, West, v42_5_3, dcur_5, dae42_4))
     if c3 == c4:
         if z4 > z3:
-            ready.append((5, 4, West, v42_4_3, dcur_4, dae42_3, inc_ae42_3))
+            ready.append((5, 4, West, v42_4_3, dcur_4, dae42_3))
         elif z3 > z4:
-            ready.append((4, 5, East, v42_3_1, dcur_3, dae42_4, inc_ae42_4))
+            ready.append((4, 5, East, v42_3_1, dcur_3, dae42_4))
 
 def dae42_4(d, ready):
     global c4
@@ -4334,14 +4382,14 @@ def inc_ae42_4(col, ready):
 def ae42_5(ready):
     if c11 == c5:
         if z5 > z11:
-            ready.append((6, 12, North, v42_5_0, dcur_5, dae42_11, inc_ae42_11))
+            ready.append((6, 12, North, v42_5_0, dcur_5, dae42_11))
         elif z11 > z5:
-            ready.append((12, 6, South, v42_11_2, dcur_11, dae42_5, inc_ae42_5))
+            ready.append((12, 6, South, v42_11_2, dcur_11, dae42_5))
     if c4 == c5:
         if z5 > z4:
-            ready.append((6, 5, West, v42_5_3, dcur_5, dae42_4, inc_ae42_4))
+            ready.append((6, 5, West, v42_5_3, dcur_5, dae42_4))
         elif z4 > z5:
-            ready.append((5, 6, East, v42_4_1, dcur_4, dae42_5, inc_ae42_5))
+            ready.append((5, 6, East, v42_4_1, dcur_4, dae42_5))
 
 def dae42_5(d, ready):
     global c5
@@ -4373,19 +4421,19 @@ def inc_ae42_5(col, ready):
 def ae42_6(ready):
     if c12 == c6:
         if z6 > z12:
-            ready.append((7, 13, North, v42_6_0, dcur_6, dae42_12, inc_ae42_12))
+            ready.append((7, 13, North, v42_6_0, dcur_6, dae42_12))
         elif z12 > z6:
-            ready.append((13, 7, South, v42_12_2, dcur_12, dae42_6, inc_ae42_6))
+            ready.append((13, 7, South, v42_12_2, dcur_12, dae42_6))
     if c7 == c6:
         if z6 > z7:
-            ready.append((7, 8, East, v42_6_1, dcur_6, dae42_7, inc_ae42_7))
+            ready.append((7, 8, East, v42_6_1, dcur_6, dae42_7))
         elif z7 > z6:
-            ready.append((8, 7, West, v42_7_3, dcur_7, dae42_6, inc_ae42_6))
+            ready.append((8, 7, West, v42_7_3, dcur_7, dae42_6))
     if c0 == c6:
         if z6 > z0:
-            ready.append((7, 1, South, v42_6_2, dcur_6, dae42_0, inc_ae42_0))
+            ready.append((7, 1, South, v42_6_2, dcur_6, dae42_0))
         elif z0 > z6:
-            ready.append((1, 7, North, v42_0_0, dcur_0, dae42_6, inc_ae42_6))
+            ready.append((1, 7, North, v42_0_0, dcur_0, dae42_6))
 
 def dae42_6(d, ready):
     global c6
@@ -4417,24 +4465,24 @@ def inc_ae42_6(col, ready):
 def ae42_7(ready):
     if c13 == c7:
         if z7 > z13:
-            ready.append((8, 14, North, v42_7_0, dcur_7, dae42_13, inc_ae42_13))
+            ready.append((8, 14, North, v42_7_0, dcur_7, dae42_13))
         elif z13 > z7:
-            ready.append((14, 8, South, v42_13_2, dcur_13, dae42_7, inc_ae42_7))
+            ready.append((14, 8, South, v42_13_2, dcur_13, dae42_7))
     if c8 == c7:
         if z7 > z8:
-            ready.append((8, 9, East, v42_7_1, dcur_7, dae42_8, inc_ae42_8))
+            ready.append((8, 9, East, v42_7_1, dcur_7, dae42_8))
         elif z8 > z7:
-            ready.append((9, 8, West, v42_8_3, dcur_8, dae42_7, inc_ae42_7))
+            ready.append((9, 8, West, v42_8_3, dcur_8, dae42_7))
     if c1 == c7:
         if z7 > z1:
-            ready.append((8, 2, South, v42_7_2, dcur_7, dae42_1, inc_ae42_1))
+            ready.append((8, 2, South, v42_7_2, dcur_7, dae42_1))
         elif z1 > z7:
-            ready.append((2, 8, North, v42_1_0, dcur_1, dae42_7, inc_ae42_7))
+            ready.append((2, 8, North, v42_1_0, dcur_1, dae42_7))
     if c6 == c7:
         if z7 > z6:
-            ready.append((8, 7, West, v42_7_3, dcur_7, dae42_6, inc_ae42_6))
+            ready.append((8, 7, West, v42_7_3, dcur_7, dae42_6))
         elif z6 > z7:
-            ready.append((7, 8, East, v42_6_1, dcur_6, dae42_7, inc_ae42_7))
+            ready.append((7, 8, East, v42_6_1, dcur_6, dae42_7))
 
 def dae42_7(d, ready):
     global c7
@@ -4466,24 +4514,24 @@ def inc_ae42_7(col, ready):
 def ae42_8(ready):
     if c14 == c8:
         if z8 > z14:
-            ready.append((9, 15, North, v42_8_0, dcur_8, dae42_14, inc_ae42_14))
+            ready.append((9, 15, North, v42_8_0, dcur_8, dae42_14))
         elif z14 > z8:
-            ready.append((15, 9, South, v42_14_2, dcur_14, dae42_8, inc_ae42_8))
+            ready.append((15, 9, South, v42_14_2, dcur_14, dae42_8))
     if c9 == c8:
         if z8 > z9:
-            ready.append((9, 10, East, v42_8_1, dcur_8, dae42_9, inc_ae42_9))
+            ready.append((9, 10, East, v42_8_1, dcur_8, dae42_9))
         elif z9 > z8:
-            ready.append((10, 9, West, v42_9_3, dcur_9, dae42_8, inc_ae42_8))
+            ready.append((10, 9, West, v42_9_3, dcur_9, dae42_8))
     if c2 == c8:
         if z8 > z2:
-            ready.append((9, 3, South, v42_8_2, dcur_8, dae42_2, inc_ae42_2))
+            ready.append((9, 3, South, v42_8_2, dcur_8, dae42_2))
         elif z2 > z8:
-            ready.append((3, 9, North, v42_2_0, dcur_2, dae42_8, inc_ae42_8))
+            ready.append((3, 9, North, v42_2_0, dcur_2, dae42_8))
     if c7 == c8:
         if z8 > z7:
-            ready.append((9, 8, West, v42_8_3, dcur_8, dae42_7, inc_ae42_7))
+            ready.append((9, 8, West, v42_8_3, dcur_8, dae42_7))
         elif z7 > z8:
-            ready.append((8, 9, East, v42_7_1, dcur_7, dae42_8, inc_ae42_8))
+            ready.append((8, 9, East, v42_7_1, dcur_7, dae42_8))
 
 def dae42_8(d, ready):
     global c8
@@ -4515,24 +4563,24 @@ def inc_ae42_8(col, ready):
 def ae42_9(ready):
     if c15 == c9:
         if z9 > z15:
-            ready.append((10, 16, North, v42_9_0, dcur_9, dae42_15, inc_ae42_15))
+            ready.append((10, 16, North, v42_9_0, dcur_9, dae42_15))
         elif z15 > z9:
-            ready.append((16, 10, South, v42_15_2, dcur_15, dae42_9, inc_ae42_9))
+            ready.append((16, 10, South, v42_15_2, dcur_15, dae42_9))
     if c10 == c9:
         if z9 > z10:
-            ready.append((10, 11, East, v42_9_1, dcur_9, dae42_10, inc_ae42_10))
+            ready.append((10, 11, East, v42_9_1, dcur_9, dae42_10))
         elif z10 > z9:
-            ready.append((11, 10, West, v42_10_3, dcur_10, dae42_9, inc_ae42_9))
+            ready.append((11, 10, West, v42_10_3, dcur_10, dae42_9))
     if c3 == c9:
         if z9 > z3:
-            ready.append((10, 4, South, v42_9_2, dcur_9, dae42_3, inc_ae42_3))
+            ready.append((10, 4, South, v42_9_2, dcur_9, dae42_3))
         elif z3 > z9:
-            ready.append((4, 10, North, v42_3_0, dcur_3, dae42_9, inc_ae42_9))
+            ready.append((4, 10, North, v42_3_0, dcur_3, dae42_9))
     if c8 == c9:
         if z9 > z8:
-            ready.append((10, 9, West, v42_9_3, dcur_9, dae42_8, inc_ae42_8))
+            ready.append((10, 9, West, v42_9_3, dcur_9, dae42_8))
         elif z8 > z9:
-            ready.append((9, 10, East, v42_8_1, dcur_8, dae42_9, inc_ae42_9))
+            ready.append((9, 10, East, v42_8_1, dcur_8, dae42_9))
 
 def dae42_9(d, ready):
     global c9
@@ -4564,24 +4612,24 @@ def inc_ae42_9(col, ready):
 def ae42_10(ready):
     if c16 == c10:
         if z10 > z16:
-            ready.append((11, 17, North, v42_10_0, dcur_10, dae42_16, inc_ae42_16))
+            ready.append((11, 17, North, v42_10_0, dcur_10, dae42_16))
         elif z16 > z10:
-            ready.append((17, 11, South, v42_16_2, dcur_16, dae42_10, inc_ae42_10))
+            ready.append((17, 11, South, v42_16_2, dcur_16, dae42_10))
     if c11 == c10:
         if z10 > z11:
-            ready.append((11, 12, East, v42_10_1, dcur_10, dae42_11, inc_ae42_11))
+            ready.append((11, 12, East, v42_10_1, dcur_10, dae42_11))
         elif z11 > z10:
-            ready.append((12, 11, West, v42_11_3, dcur_11, dae42_10, inc_ae42_10))
+            ready.append((12, 11, West, v42_11_3, dcur_11, dae42_10))
     if c4 == c10:
         if z10 > z4:
-            ready.append((11, 5, South, v42_10_2, dcur_10, dae42_4, inc_ae42_4))
+            ready.append((11, 5, South, v42_10_2, dcur_10, dae42_4))
         elif z4 > z10:
-            ready.append((5, 11, North, v42_4_0, dcur_4, dae42_10, inc_ae42_10))
+            ready.append((5, 11, North, v42_4_0, dcur_4, dae42_10))
     if c9 == c10:
         if z10 > z9:
-            ready.append((11, 10, West, v42_10_3, dcur_10, dae42_9, inc_ae42_9))
+            ready.append((11, 10, West, v42_10_3, dcur_10, dae42_9))
         elif z9 > z10:
-            ready.append((10, 11, East, v42_9_1, dcur_9, dae42_10, inc_ae42_10))
+            ready.append((10, 11, East, v42_9_1, dcur_9, dae42_10))
 
 def dae42_10(d, ready):
     global c10
@@ -4613,19 +4661,19 @@ def inc_ae42_10(col, ready):
 def ae42_11(ready):
     if c17 == c11:
         if z11 > z17:
-            ready.append((12, 18, North, v42_11_0, dcur_11, dae42_17, inc_ae42_17))
+            ready.append((12, 18, North, v42_11_0, dcur_11, dae42_17))
         elif z17 > z11:
-            ready.append((18, 12, South, v42_17_2, dcur_17, dae42_11, inc_ae42_11))
+            ready.append((18, 12, South, v42_17_2, dcur_17, dae42_11))
     if c5 == c11:
         if z11 > z5:
-            ready.append((12, 6, South, v42_11_2, dcur_11, dae42_5, inc_ae42_5))
+            ready.append((12, 6, South, v42_11_2, dcur_11, dae42_5))
         elif z5 > z11:
-            ready.append((6, 12, North, v42_5_0, dcur_5, dae42_11, inc_ae42_11))
+            ready.append((6, 12, North, v42_5_0, dcur_5, dae42_11))
     if c10 == c11:
         if z11 > z10:
-            ready.append((12, 11, West, v42_11_3, dcur_11, dae42_10, inc_ae42_10))
+            ready.append((12, 11, West, v42_11_3, dcur_11, dae42_10))
         elif z10 > z11:
-            ready.append((11, 12, East, v42_10_1, dcur_10, dae42_11, inc_ae42_11))
+            ready.append((11, 12, East, v42_10_1, dcur_10, dae42_11))
 
 def dae42_11(d, ready):
     global c11
@@ -4657,19 +4705,19 @@ def inc_ae42_11(col, ready):
 def ae42_12(ready):
     if c18 == c12:
         if z12 > z18:
-            ready.append((13, 19, North, v42_12_0, dcur_12, dae42_18, inc_ae42_18))
+            ready.append((13, 19, North, v42_12_0, dcur_12, dae42_18))
         elif z18 > z12:
-            ready.append((19, 13, South, v42_18_2, dcur_18, dae42_12, inc_ae42_12))
+            ready.append((19, 13, South, v42_18_2, dcur_18, dae42_12))
     if c13 == c12:
         if z12 > z13:
-            ready.append((13, 14, East, v42_12_1, dcur_12, dae42_13, inc_ae42_13))
+            ready.append((13, 14, East, v42_12_1, dcur_12, dae42_13))
         elif z13 > z12:
-            ready.append((14, 13, West, v42_13_3, dcur_13, dae42_12, inc_ae42_12))
+            ready.append((14, 13, West, v42_13_3, dcur_13, dae42_12))
     if c6 == c12:
         if z12 > z6:
-            ready.append((13, 7, South, v42_12_2, dcur_12, dae42_6, inc_ae42_6))
+            ready.append((13, 7, South, v42_12_2, dcur_12, dae42_6))
         elif z6 > z12:
-            ready.append((7, 13, North, v42_6_0, dcur_6, dae42_12, inc_ae42_12))
+            ready.append((7, 13, North, v42_6_0, dcur_6, dae42_12))
 
 def dae42_12(d, ready):
     global c12
@@ -4701,24 +4749,24 @@ def inc_ae42_12(col, ready):
 def ae42_13(ready):
     if c19 == c13:
         if z13 > z19:
-            ready.append((14, 20, North, v42_13_0, dcur_13, dae42_19, inc_ae42_19))
+            ready.append((14, 20, North, v42_13_0, dcur_13, dae42_19))
         elif z19 > z13:
-            ready.append((20, 14, South, v42_19_2, dcur_19, dae42_13, inc_ae42_13))
+            ready.append((20, 14, South, v42_19_2, dcur_19, dae42_13))
     if c14 == c13:
         if z13 > z14:
-            ready.append((14, 15, East, v42_13_1, dcur_13, dae42_14, inc_ae42_14))
+            ready.append((14, 15, East, v42_13_1, dcur_13, dae42_14))
         elif z14 > z13:
-            ready.append((15, 14, West, v42_14_3, dcur_14, dae42_13, inc_ae42_13))
+            ready.append((15, 14, West, v42_14_3, dcur_14, dae42_13))
     if c7 == c13:
         if z13 > z7:
-            ready.append((14, 8, South, v42_13_2, dcur_13, dae42_7, inc_ae42_7))
+            ready.append((14, 8, South, v42_13_2, dcur_13, dae42_7))
         elif z7 > z13:
-            ready.append((8, 14, North, v42_7_0, dcur_7, dae42_13, inc_ae42_13))
+            ready.append((8, 14, North, v42_7_0, dcur_7, dae42_13))
     if c12 == c13:
         if z13 > z12:
-            ready.append((14, 13, West, v42_13_3, dcur_13, dae42_12, inc_ae42_12))
+            ready.append((14, 13, West, v42_13_3, dcur_13, dae42_12))
         elif z12 > z13:
-            ready.append((13, 14, East, v42_12_1, dcur_12, dae42_13, inc_ae42_13))
+            ready.append((13, 14, East, v42_12_1, dcur_12, dae42_13))
 
 def dae42_13(d, ready):
     global c13
@@ -4750,24 +4798,24 @@ def inc_ae42_13(col, ready):
 def ae42_14(ready):
     if c20 == c14:
         if z14 > z20:
-            ready.append((15, 21, North, v42_14_0, dcur_14, dae42_20, inc_ae42_20))
+            ready.append((15, 21, North, v42_14_0, dcur_14, dae42_20))
         elif z20 > z14:
-            ready.append((21, 15, South, v42_20_2, dcur_20, dae42_14, inc_ae42_14))
+            ready.append((21, 15, South, v42_20_2, dcur_20, dae42_14))
     if c15 == c14:
         if z14 > z15:
-            ready.append((15, 16, East, v42_14_1, dcur_14, dae42_15, inc_ae42_15))
+            ready.append((15, 16, East, v42_14_1, dcur_14, dae42_15))
         elif z15 > z14:
-            ready.append((16, 15, West, v42_15_3, dcur_15, dae42_14, inc_ae42_14))
+            ready.append((16, 15, West, v42_15_3, dcur_15, dae42_14))
     if c8 == c14:
         if z14 > z8:
-            ready.append((15, 9, South, v42_14_2, dcur_14, dae42_8, inc_ae42_8))
+            ready.append((15, 9, South, v42_14_2, dcur_14, dae42_8))
         elif z8 > z14:
-            ready.append((9, 15, North, v42_8_0, dcur_8, dae42_14, inc_ae42_14))
+            ready.append((9, 15, North, v42_8_0, dcur_8, dae42_14))
     if c13 == c14:
         if z14 > z13:
-            ready.append((15, 14, West, v42_14_3, dcur_14, dae42_13, inc_ae42_13))
+            ready.append((15, 14, West, v42_14_3, dcur_14, dae42_13))
         elif z13 > z14:
-            ready.append((14, 15, East, v42_13_1, dcur_13, dae42_14, inc_ae42_14))
+            ready.append((14, 15, East, v42_13_1, dcur_13, dae42_14))
 
 def dae42_14(d, ready):
     global c14
@@ -4799,24 +4847,24 @@ def inc_ae42_14(col, ready):
 def ae42_15(ready):
     if c21 == c15:
         if z15 > z21:
-            ready.append((16, 22, North, v42_15_0, dcur_15, dae42_21, inc_ae42_21))
+            ready.append((16, 22, North, v42_15_0, dcur_15, dae42_21))
         elif z21 > z15:
-            ready.append((22, 16, South, v42_21_2, dcur_21, dae42_15, inc_ae42_15))
+            ready.append((22, 16, South, v42_21_2, dcur_21, dae42_15))
     if c16 == c15:
         if z15 > z16:
-            ready.append((16, 17, East, v42_15_1, dcur_15, dae42_16, inc_ae42_16))
+            ready.append((16, 17, East, v42_15_1, dcur_15, dae42_16))
         elif z16 > z15:
-            ready.append((17, 16, West, v42_16_3, dcur_16, dae42_15, inc_ae42_15))
+            ready.append((17, 16, West, v42_16_3, dcur_16, dae42_15))
     if c9 == c15:
         if z15 > z9:
-            ready.append((16, 10, South, v42_15_2, dcur_15, dae42_9, inc_ae42_9))
+            ready.append((16, 10, South, v42_15_2, dcur_15, dae42_9))
         elif z9 > z15:
-            ready.append((10, 16, North, v42_9_0, dcur_9, dae42_15, inc_ae42_15))
+            ready.append((10, 16, North, v42_9_0, dcur_9, dae42_15))
     if c14 == c15:
         if z15 > z14:
-            ready.append((16, 15, West, v42_15_3, dcur_15, dae42_14, inc_ae42_14))
+            ready.append((16, 15, West, v42_15_3, dcur_15, dae42_14))
         elif z14 > z15:
-            ready.append((15, 16, East, v42_14_1, dcur_14, dae42_15, inc_ae42_15))
+            ready.append((15, 16, East, v42_14_1, dcur_14, dae42_15))
 
 def dae42_15(d, ready):
     global c15
@@ -4848,24 +4896,24 @@ def inc_ae42_15(col, ready):
 def ae42_16(ready):
     if c22 == c16:
         if z16 > z22:
-            ready.append((17, 23, North, v42_16_0, dcur_16, dae42_22, inc_ae42_22))
+            ready.append((17, 23, North, v42_16_0, dcur_16, dae42_22))
         elif z22 > z16:
-            ready.append((23, 17, South, v42_22_2, dcur_22, dae42_16, inc_ae42_16))
+            ready.append((23, 17, South, v42_22_2, dcur_22, dae42_16))
     if c17 == c16:
         if z16 > z17:
-            ready.append((17, 18, East, v42_16_1, dcur_16, dae42_17, inc_ae42_17))
+            ready.append((17, 18, East, v42_16_1, dcur_16, dae42_17))
         elif z17 > z16:
-            ready.append((18, 17, West, v42_17_3, dcur_17, dae42_16, inc_ae42_16))
+            ready.append((18, 17, West, v42_17_3, dcur_17, dae42_16))
     if c10 == c16:
         if z16 > z10:
-            ready.append((17, 11, South, v42_16_2, dcur_16, dae42_10, inc_ae42_10))
+            ready.append((17, 11, South, v42_16_2, dcur_16, dae42_10))
         elif z10 > z16:
-            ready.append((11, 17, North, v42_10_0, dcur_10, dae42_16, inc_ae42_16))
+            ready.append((11, 17, North, v42_10_0, dcur_10, dae42_16))
     if c15 == c16:
         if z16 > z15:
-            ready.append((17, 16, West, v42_16_3, dcur_16, dae42_15, inc_ae42_15))
+            ready.append((17, 16, West, v42_16_3, dcur_16, dae42_15))
         elif z15 > z16:
-            ready.append((16, 17, East, v42_15_1, dcur_15, dae42_16, inc_ae42_16))
+            ready.append((16, 17, East, v42_15_1, dcur_15, dae42_16))
 
 def dae42_16(d, ready):
     global c16
@@ -4897,19 +4945,19 @@ def inc_ae42_16(col, ready):
 def ae42_17(ready):
     if c23 == c17:
         if z17 > z23:
-            ready.append((18, 24, North, v42_17_0, dcur_17, dae42_23, inc_ae42_23))
+            ready.append((18, 24, North, v42_17_0, dcur_17, dae42_23))
         elif z23 > z17:
-            ready.append((24, 18, South, v42_23_2, dcur_23, dae42_17, inc_ae42_17))
+            ready.append((24, 18, South, v42_23_2, dcur_23, dae42_17))
     if c11 == c17:
         if z17 > z11:
-            ready.append((18, 12, South, v42_17_2, dcur_17, dae42_11, inc_ae42_11))
+            ready.append((18, 12, South, v42_17_2, dcur_17, dae42_11))
         elif z11 > z17:
-            ready.append((12, 18, North, v42_11_0, dcur_11, dae42_17, inc_ae42_17))
+            ready.append((12, 18, North, v42_11_0, dcur_11, dae42_17))
     if c16 == c17:
         if z17 > z16:
-            ready.append((18, 17, West, v42_17_3, dcur_17, dae42_16, inc_ae42_16))
+            ready.append((18, 17, West, v42_17_3, dcur_17, dae42_16))
         elif z16 > z17:
-            ready.append((17, 18, East, v42_16_1, dcur_16, dae42_17, inc_ae42_17))
+            ready.append((17, 18, East, v42_16_1, dcur_16, dae42_17))
 
 def dae42_17(d, ready):
     global c17
@@ -4941,19 +4989,19 @@ def inc_ae42_17(col, ready):
 def ae42_18(ready):
     if c24 == c18:
         if z18 > z24:
-            ready.append((19, 25, North, v42_18_0, dcur_18, dae42_24, inc_ae42_24))
+            ready.append((19, 25, North, v42_18_0, dcur_18, dae42_24))
         elif z24 > z18:
-            ready.append((25, 19, South, v42_24_2, dcur_24, dae42_18, inc_ae42_18))
+            ready.append((25, 19, South, v42_24_2, dcur_24, dae42_18))
     if c19 == c18:
         if z18 > z19:
-            ready.append((19, 20, East, v42_18_1, dcur_18, dae42_19, inc_ae42_19))
+            ready.append((19, 20, East, v42_18_1, dcur_18, dae42_19))
         elif z19 > z18:
-            ready.append((20, 19, West, v42_19_3, dcur_19, dae42_18, inc_ae42_18))
+            ready.append((20, 19, West, v42_19_3, dcur_19, dae42_18))
     if c12 == c18:
         if z18 > z12:
-            ready.append((19, 13, South, v42_18_2, dcur_18, dae42_12, inc_ae42_12))
+            ready.append((19, 13, South, v42_18_2, dcur_18, dae42_12))
         elif z12 > z18:
-            ready.append((13, 19, North, v42_12_0, dcur_12, dae42_18, inc_ae42_18))
+            ready.append((13, 19, North, v42_12_0, dcur_12, dae42_18))
 
 def dae42_18(d, ready):
     global c18
@@ -4985,24 +5033,24 @@ def inc_ae42_18(col, ready):
 def ae42_19(ready):
     if c25 == c19:
         if z19 > z25:
-            ready.append((20, 26, North, v42_19_0, dcur_19, dae42_25, inc_ae42_25))
+            ready.append((20, 26, North, v42_19_0, dcur_19, dae42_25))
         elif z25 > z19:
-            ready.append((26, 20, South, v42_25_2, dcur_25, dae42_19, inc_ae42_19))
+            ready.append((26, 20, South, v42_25_2, dcur_25, dae42_19))
     if c20 == c19:
         if z19 > z20:
-            ready.append((20, 21, East, v42_19_1, dcur_19, dae42_20, inc_ae42_20))
+            ready.append((20, 21, East, v42_19_1, dcur_19, dae42_20))
         elif z20 > z19:
-            ready.append((21, 20, West, v42_20_3, dcur_20, dae42_19, inc_ae42_19))
+            ready.append((21, 20, West, v42_20_3, dcur_20, dae42_19))
     if c13 == c19:
         if z19 > z13:
-            ready.append((20, 14, South, v42_19_2, dcur_19, dae42_13, inc_ae42_13))
+            ready.append((20, 14, South, v42_19_2, dcur_19, dae42_13))
         elif z13 > z19:
-            ready.append((14, 20, North, v42_13_0, dcur_13, dae42_19, inc_ae42_19))
+            ready.append((14, 20, North, v42_13_0, dcur_13, dae42_19))
     if c18 == c19:
         if z19 > z18:
-            ready.append((20, 19, West, v42_19_3, dcur_19, dae42_18, inc_ae42_18))
+            ready.append((20, 19, West, v42_19_3, dcur_19, dae42_18))
         elif z18 > z19:
-            ready.append((19, 20, East, v42_18_1, dcur_18, dae42_19, inc_ae42_19))
+            ready.append((19, 20, East, v42_18_1, dcur_18, dae42_19))
 
 def dae42_19(d, ready):
     global c19
@@ -5034,24 +5082,24 @@ def inc_ae42_19(col, ready):
 def ae42_20(ready):
     if c26 == c20:
         if z20 > z26:
-            ready.append((21, 27, North, v42_20_0, dcur_20, dae42_26, inc_ae42_26))
+            ready.append((21, 27, North, v42_20_0, dcur_20, dae42_26))
         elif z26 > z20:
-            ready.append((27, 21, South, v42_26_2, dcur_26, dae42_20, inc_ae42_20))
+            ready.append((27, 21, South, v42_26_2, dcur_26, dae42_20))
     if c21 == c20:
         if z20 > z21:
-            ready.append((21, 22, East, v42_20_1, dcur_20, dae42_21, inc_ae42_21))
+            ready.append((21, 22, East, v42_20_1, dcur_20, dae42_21))
         elif z21 > z20:
-            ready.append((22, 21, West, v42_21_3, dcur_21, dae42_20, inc_ae42_20))
+            ready.append((22, 21, West, v42_21_3, dcur_21, dae42_20))
     if c14 == c20:
         if z20 > z14:
-            ready.append((21, 15, South, v42_20_2, dcur_20, dae42_14, inc_ae42_14))
+            ready.append((21, 15, South, v42_20_2, dcur_20, dae42_14))
         elif z14 > z20:
-            ready.append((15, 21, North, v42_14_0, dcur_14, dae42_20, inc_ae42_20))
+            ready.append((15, 21, North, v42_14_0, dcur_14, dae42_20))
     if c19 == c20:
         if z20 > z19:
-            ready.append((21, 20, West, v42_20_3, dcur_20, dae42_19, inc_ae42_19))
+            ready.append((21, 20, West, v42_20_3, dcur_20, dae42_19))
         elif z19 > z20:
-            ready.append((20, 21, East, v42_19_1, dcur_19, dae42_20, inc_ae42_20))
+            ready.append((20, 21, East, v42_19_1, dcur_19, dae42_20))
 
 def dae42_20(d, ready):
     global c20
@@ -5083,24 +5131,24 @@ def inc_ae42_20(col, ready):
 def ae42_21(ready):
     if c27 == c21:
         if z21 > z27:
-            ready.append((22, 28, North, v42_21_0, dcur_21, dae42_27, inc_ae42_27))
+            ready.append((22, 28, North, v42_21_0, dcur_21, dae42_27))
         elif z27 > z21:
-            ready.append((28, 22, South, v42_27_2, dcur_27, dae42_21, inc_ae42_21))
+            ready.append((28, 22, South, v42_27_2, dcur_27, dae42_21))
     if c22 == c21:
         if z21 > z22:
-            ready.append((22, 23, East, v42_21_1, dcur_21, dae42_22, inc_ae42_22))
+            ready.append((22, 23, East, v42_21_1, dcur_21, dae42_22))
         elif z22 > z21:
-            ready.append((23, 22, West, v42_22_3, dcur_22, dae42_21, inc_ae42_21))
+            ready.append((23, 22, West, v42_22_3, dcur_22, dae42_21))
     if c15 == c21:
         if z21 > z15:
-            ready.append((22, 16, South, v42_21_2, dcur_21, dae42_15, inc_ae42_15))
+            ready.append((22, 16, South, v42_21_2, dcur_21, dae42_15))
         elif z15 > z21:
-            ready.append((16, 22, North, v42_15_0, dcur_15, dae42_21, inc_ae42_21))
+            ready.append((16, 22, North, v42_15_0, dcur_15, dae42_21))
     if c20 == c21:
         if z21 > z20:
-            ready.append((22, 21, West, v42_21_3, dcur_21, dae42_20, inc_ae42_20))
+            ready.append((22, 21, West, v42_21_3, dcur_21, dae42_20))
         elif z20 > z21:
-            ready.append((21, 22, East, v42_20_1, dcur_20, dae42_21, inc_ae42_21))
+            ready.append((21, 22, East, v42_20_1, dcur_20, dae42_21))
 
 def dae42_21(d, ready):
     global c21
@@ -5132,24 +5180,24 @@ def inc_ae42_21(col, ready):
 def ae42_22(ready):
     if c28 == c22:
         if z22 > z28:
-            ready.append((23, 29, North, v42_22_0, dcur_22, dae42_28, inc_ae42_28))
+            ready.append((23, 29, North, v42_22_0, dcur_22, dae42_28))
         elif z28 > z22:
-            ready.append((29, 23, South, v42_28_2, dcur_28, dae42_22, inc_ae42_22))
+            ready.append((29, 23, South, v42_28_2, dcur_28, dae42_22))
     if c23 == c22:
         if z22 > z23:
-            ready.append((23, 24, East, v42_22_1, dcur_22, dae42_23, inc_ae42_23))
+            ready.append((23, 24, East, v42_22_1, dcur_22, dae42_23))
         elif z23 > z22:
-            ready.append((24, 23, West, v42_23_3, dcur_23, dae42_22, inc_ae42_22))
+            ready.append((24, 23, West, v42_23_3, dcur_23, dae42_22))
     if c16 == c22:
         if z22 > z16:
-            ready.append((23, 17, South, v42_22_2, dcur_22, dae42_16, inc_ae42_16))
+            ready.append((23, 17, South, v42_22_2, dcur_22, dae42_16))
         elif z16 > z22:
-            ready.append((17, 23, North, v42_16_0, dcur_16, dae42_22, inc_ae42_22))
+            ready.append((17, 23, North, v42_16_0, dcur_16, dae42_22))
     if c21 == c22:
         if z22 > z21:
-            ready.append((23, 22, West, v42_22_3, dcur_22, dae42_21, inc_ae42_21))
+            ready.append((23, 22, West, v42_22_3, dcur_22, dae42_21))
         elif z21 > z22:
-            ready.append((22, 23, East, v42_21_1, dcur_21, dae42_22, inc_ae42_22))
+            ready.append((22, 23, East, v42_21_1, dcur_21, dae42_22))
 
 def dae42_22(d, ready):
     global c22
@@ -5181,19 +5229,19 @@ def inc_ae42_22(col, ready):
 def ae42_23(ready):
     if c29 == c23:
         if z23 > z29:
-            ready.append((24, 30, North, v42_23_0, dcur_23, dae42_29, inc_ae42_29))
+            ready.append((24, 30, North, v42_23_0, dcur_23, dae42_29))
         elif z29 > z23:
-            ready.append((30, 24, South, v42_29_2, dcur_29, dae42_23, inc_ae42_23))
+            ready.append((30, 24, South, v42_29_2, dcur_29, dae42_23))
     if c17 == c23:
         if z23 > z17:
-            ready.append((24, 18, South, v42_23_2, dcur_23, dae42_17, inc_ae42_17))
+            ready.append((24, 18, South, v42_23_2, dcur_23, dae42_17))
         elif z17 > z23:
-            ready.append((18, 24, North, v42_17_0, dcur_17, dae42_23, inc_ae42_23))
+            ready.append((18, 24, North, v42_17_0, dcur_17, dae42_23))
     if c22 == c23:
         if z23 > z22:
-            ready.append((24, 23, West, v42_23_3, dcur_23, dae42_22, inc_ae42_22))
+            ready.append((24, 23, West, v42_23_3, dcur_23, dae42_22))
         elif z22 > z23:
-            ready.append((23, 24, East, v42_22_1, dcur_22, dae42_23, inc_ae42_23))
+            ready.append((23, 24, East, v42_22_1, dcur_22, dae42_23))
 
 def dae42_23(d, ready):
     global c23
@@ -5225,19 +5273,19 @@ def inc_ae42_23(col, ready):
 def ae42_24(ready):
     if c30 == c24:
         if z24 > z30:
-            ready.append((25, 31, North, v42_24_0, dcur_24, dae42_30, inc_ae42_30))
+            ready.append((25, 31, North, v42_24_0, dcur_24, dae42_30))
         elif z30 > z24:
-            ready.append((31, 25, South, v42_30_2, dcur_30, dae42_24, inc_ae42_24))
+            ready.append((31, 25, South, v42_30_2, dcur_30, dae42_24))
     if c25 == c24:
         if z24 > z25:
-            ready.append((25, 26, East, v42_24_1, dcur_24, dae42_25, inc_ae42_25))
+            ready.append((25, 26, East, v42_24_1, dcur_24, dae42_25))
         elif z25 > z24:
-            ready.append((26, 25, West, v42_25_3, dcur_25, dae42_24, inc_ae42_24))
+            ready.append((26, 25, West, v42_25_3, dcur_25, dae42_24))
     if c18 == c24:
         if z24 > z18:
-            ready.append((25, 19, South, v42_24_2, dcur_24, dae42_18, inc_ae42_18))
+            ready.append((25, 19, South, v42_24_2, dcur_24, dae42_18))
         elif z18 > z24:
-            ready.append((19, 25, North, v42_18_0, dcur_18, dae42_24, inc_ae42_24))
+            ready.append((19, 25, North, v42_18_0, dcur_18, dae42_24))
 
 def dae42_24(d, ready):
     global c24
@@ -5269,24 +5317,24 @@ def inc_ae42_24(col, ready):
 def ae42_25(ready):
     if c31 == c25:
         if z25 > z31:
-            ready.append((26, 32, North, v42_25_0, dcur_25, dae42_31, inc_ae42_31))
+            ready.append((26, 32, North, v42_25_0, dcur_25, dae42_31))
         elif z31 > z25:
-            ready.append((32, 26, South, v42_31_2, dcur_31, dae42_25, inc_ae42_25))
+            ready.append((32, 26, South, v42_31_2, dcur_31, dae42_25))
     if c26 == c25:
         if z25 > z26:
-            ready.append((26, 27, East, v42_25_1, dcur_25, dae42_26, inc_ae42_26))
+            ready.append((26, 27, East, v42_25_1, dcur_25, dae42_26))
         elif z26 > z25:
-            ready.append((27, 26, West, v42_26_3, dcur_26, dae42_25, inc_ae42_25))
+            ready.append((27, 26, West, v42_26_3, dcur_26, dae42_25))
     if c19 == c25:
         if z25 > z19:
-            ready.append((26, 20, South, v42_25_2, dcur_25, dae42_19, inc_ae42_19))
+            ready.append((26, 20, South, v42_25_2, dcur_25, dae42_19))
         elif z19 > z25:
-            ready.append((20, 26, North, v42_19_0, dcur_19, dae42_25, inc_ae42_25))
+            ready.append((20, 26, North, v42_19_0, dcur_19, dae42_25))
     if c24 == c25:
         if z25 > z24:
-            ready.append((26, 25, West, v42_25_3, dcur_25, dae42_24, inc_ae42_24))
+            ready.append((26, 25, West, v42_25_3, dcur_25, dae42_24))
         elif z24 > z25:
-            ready.append((25, 26, East, v42_24_1, dcur_24, dae42_25, inc_ae42_25))
+            ready.append((25, 26, East, v42_24_1, dcur_24, dae42_25))
 
 def dae42_25(d, ready):
     global c25
@@ -5318,24 +5366,24 @@ def inc_ae42_25(col, ready):
 def ae42_26(ready):
     if c32 == c26:
         if z26 > z32:
-            ready.append((27, 33, North, v42_26_0, dcur_26, dae42_32, inc_ae42_32))
+            ready.append((27, 33, North, v42_26_0, dcur_26, dae42_32))
         elif z32 > z26:
-            ready.append((33, 27, South, v42_32_2, dcur_32, dae42_26, inc_ae42_26))
+            ready.append((33, 27, South, v42_32_2, dcur_32, dae42_26))
     if c27 == c26:
         if z26 > z27:
-            ready.append((27, 28, East, v42_26_1, dcur_26, dae42_27, inc_ae42_27))
+            ready.append((27, 28, East, v42_26_1, dcur_26, dae42_27))
         elif z27 > z26:
-            ready.append((28, 27, West, v42_27_3, dcur_27, dae42_26, inc_ae42_26))
+            ready.append((28, 27, West, v42_27_3, dcur_27, dae42_26))
     if c20 == c26:
         if z26 > z20:
-            ready.append((27, 21, South, v42_26_2, dcur_26, dae42_20, inc_ae42_20))
+            ready.append((27, 21, South, v42_26_2, dcur_26, dae42_20))
         elif z20 > z26:
-            ready.append((21, 27, North, v42_20_0, dcur_20, dae42_26, inc_ae42_26))
+            ready.append((21, 27, North, v42_20_0, dcur_20, dae42_26))
     if c25 == c26:
         if z26 > z25:
-            ready.append((27, 26, West, v42_26_3, dcur_26, dae42_25, inc_ae42_25))
+            ready.append((27, 26, West, v42_26_3, dcur_26, dae42_25))
         elif z25 > z26:
-            ready.append((26, 27, East, v42_25_1, dcur_25, dae42_26, inc_ae42_26))
+            ready.append((26, 27, East, v42_25_1, dcur_25, dae42_26))
 
 def dae42_26(d, ready):
     global c26
@@ -5367,24 +5415,24 @@ def inc_ae42_26(col, ready):
 def ae42_27(ready):
     if c33 == c27:
         if z27 > z33:
-            ready.append((28, 34, North, v42_27_0, dcur_27, dae42_33, inc_ae42_33))
+            ready.append((28, 34, North, v42_27_0, dcur_27, dae42_33))
         elif z33 > z27:
-            ready.append((34, 28, South, v42_33_2, dcur_33, dae42_27, inc_ae42_27))
+            ready.append((34, 28, South, v42_33_2, dcur_33, dae42_27))
     if c28 == c27:
         if z27 > z28:
-            ready.append((28, 29, East, v42_27_1, dcur_27, dae42_28, inc_ae42_28))
+            ready.append((28, 29, East, v42_27_1, dcur_27, dae42_28))
         elif z28 > z27:
-            ready.append((29, 28, West, v42_28_3, dcur_28, dae42_27, inc_ae42_27))
+            ready.append((29, 28, West, v42_28_3, dcur_28, dae42_27))
     if c21 == c27:
         if z27 > z21:
-            ready.append((28, 22, South, v42_27_2, dcur_27, dae42_21, inc_ae42_21))
+            ready.append((28, 22, South, v42_27_2, dcur_27, dae42_21))
         elif z21 > z27:
-            ready.append((22, 28, North, v42_21_0, dcur_21, dae42_27, inc_ae42_27))
+            ready.append((22, 28, North, v42_21_0, dcur_21, dae42_27))
     if c26 == c27:
         if z27 > z26:
-            ready.append((28, 27, West, v42_27_3, dcur_27, dae42_26, inc_ae42_26))
+            ready.append((28, 27, West, v42_27_3, dcur_27, dae42_26))
         elif z26 > z27:
-            ready.append((27, 28, East, v42_26_1, dcur_26, dae42_27, inc_ae42_27))
+            ready.append((27, 28, East, v42_26_1, dcur_26, dae42_27))
 
 def dae42_27(d, ready):
     global c27
@@ -5416,24 +5464,24 @@ def inc_ae42_27(col, ready):
 def ae42_28(ready):
     if c34 == c28:
         if z28 > z34:
-            ready.append((29, 35, North, v42_28_0, dcur_28, dae42_34, inc_ae42_34))
+            ready.append((29, 35, North, v42_28_0, dcur_28, dae42_34))
         elif z34 > z28:
-            ready.append((35, 29, South, v42_34_2, dcur_34, dae42_28, inc_ae42_28))
+            ready.append((35, 29, South, v42_34_2, dcur_34, dae42_28))
     if c29 == c28:
         if z28 > z29:
-            ready.append((29, 30, East, v42_28_1, dcur_28, dae42_29, inc_ae42_29))
+            ready.append((29, 30, East, v42_28_1, dcur_28, dae42_29))
         elif z29 > z28:
-            ready.append((30, 29, West, v42_29_3, dcur_29, dae42_28, inc_ae42_28))
+            ready.append((30, 29, West, v42_29_3, dcur_29, dae42_28))
     if c22 == c28:
         if z28 > z22:
-            ready.append((29, 23, South, v42_28_2, dcur_28, dae42_22, inc_ae42_22))
+            ready.append((29, 23, South, v42_28_2, dcur_28, dae42_22))
         elif z22 > z28:
-            ready.append((23, 29, North, v42_22_0, dcur_22, dae42_28, inc_ae42_28))
+            ready.append((23, 29, North, v42_22_0, dcur_22, dae42_28))
     if c27 == c28:
         if z28 > z27:
-            ready.append((29, 28, West, v42_28_3, dcur_28, dae42_27, inc_ae42_27))
+            ready.append((29, 28, West, v42_28_3, dcur_28, dae42_27))
         elif z27 > z28:
-            ready.append((28, 29, East, v42_27_1, dcur_27, dae42_28, inc_ae42_28))
+            ready.append((28, 29, East, v42_27_1, dcur_27, dae42_28))
 
 def dae42_28(d, ready):
     global c28
@@ -5465,19 +5513,19 @@ def inc_ae42_28(col, ready):
 def ae42_29(ready):
     if c35 == c29:
         if z29 > z35:
-            ready.append((30, 36, North, v42_29_0, dcur_29, dae42_35, inc_ae42_35))
+            ready.append((30, 36, North, v42_29_0, dcur_29, dae42_35))
         elif z35 > z29:
-            ready.append((36, 30, South, v42_35_2, dcur_35, dae42_29, inc_ae42_29))
+            ready.append((36, 30, South, v42_35_2, dcur_35, dae42_29))
     if c23 == c29:
         if z29 > z23:
-            ready.append((30, 24, South, v42_29_2, dcur_29, dae42_23, inc_ae42_23))
+            ready.append((30, 24, South, v42_29_2, dcur_29, dae42_23))
         elif z23 > z29:
-            ready.append((24, 30, North, v42_23_0, dcur_23, dae42_29, inc_ae42_29))
+            ready.append((24, 30, North, v42_23_0, dcur_23, dae42_29))
     if c28 == c29:
         if z29 > z28:
-            ready.append((30, 29, West, v42_29_3, dcur_29, dae42_28, inc_ae42_28))
+            ready.append((30, 29, West, v42_29_3, dcur_29, dae42_28))
         elif z28 > z29:
-            ready.append((29, 30, East, v42_28_1, dcur_28, dae42_29, inc_ae42_29))
+            ready.append((29, 30, East, v42_28_1, dcur_28, dae42_29))
 
 def dae42_29(d, ready):
     global c29
@@ -5509,19 +5557,19 @@ def inc_ae42_29(col, ready):
 def ae42_30(ready):
     if c36 == c30:
         if z30 > z36:
-            ready.append((31, 37, North, v42_30_0, dcur_30, dae42_36, inc_ae42_36))
+            ready.append((31, 37, North, v42_30_0, dcur_30, dae42_36))
         elif z36 > z30:
-            ready.append((37, 31, South, v42_36_2, dcur_36, dae42_30, inc_ae42_30))
+            ready.append((37, 31, South, v42_36_2, dcur_36, dae42_30))
     if c31 == c30:
         if z30 > z31:
-            ready.append((31, 32, East, v42_30_1, dcur_30, dae42_31, inc_ae42_31))
+            ready.append((31, 32, East, v42_30_1, dcur_30, dae42_31))
         elif z31 > z30:
-            ready.append((32, 31, West, v42_31_3, dcur_31, dae42_30, inc_ae42_30))
+            ready.append((32, 31, West, v42_31_3, dcur_31, dae42_30))
     if c24 == c30:
         if z30 > z24:
-            ready.append((31, 25, South, v42_30_2, dcur_30, dae42_24, inc_ae42_24))
+            ready.append((31, 25, South, v42_30_2, dcur_30, dae42_24))
         elif z24 > z30:
-            ready.append((25, 31, North, v42_24_0, dcur_24, dae42_30, inc_ae42_30))
+            ready.append((25, 31, North, v42_24_0, dcur_24, dae42_30))
 
 def dae42_30(d, ready):
     global c30
@@ -5553,24 +5601,24 @@ def inc_ae42_30(col, ready):
 def ae42_31(ready):
     if c37 == c31:
         if z31 > z37:
-            ready.append((32, 38, North, v42_31_0, dcur_31, dae42_37, inc_ae42_37))
+            ready.append((32, 38, North, v42_31_0, dcur_31, dae42_37))
         elif z37 > z31:
-            ready.append((38, 32, South, v42_37_2, dcur_37, dae42_31, inc_ae42_31))
+            ready.append((38, 32, South, v42_37_2, dcur_37, dae42_31))
     if c32 == c31:
         if z31 > z32:
-            ready.append((32, 33, East, v42_31_1, dcur_31, dae42_32, inc_ae42_32))
+            ready.append((32, 33, East, v42_31_1, dcur_31, dae42_32))
         elif z32 > z31:
-            ready.append((33, 32, West, v42_32_3, dcur_32, dae42_31, inc_ae42_31))
+            ready.append((33, 32, West, v42_32_3, dcur_32, dae42_31))
     if c25 == c31:
         if z31 > z25:
-            ready.append((32, 26, South, v42_31_2, dcur_31, dae42_25, inc_ae42_25))
+            ready.append((32, 26, South, v42_31_2, dcur_31, dae42_25))
         elif z25 > z31:
-            ready.append((26, 32, North, v42_25_0, dcur_25, dae42_31, inc_ae42_31))
+            ready.append((26, 32, North, v42_25_0, dcur_25, dae42_31))
     if c30 == c31:
         if z31 > z30:
-            ready.append((32, 31, West, v42_31_3, dcur_31, dae42_30, inc_ae42_30))
+            ready.append((32, 31, West, v42_31_3, dcur_31, dae42_30))
         elif z30 > z31:
-            ready.append((31, 32, East, v42_30_1, dcur_30, dae42_31, inc_ae42_31))
+            ready.append((31, 32, East, v42_30_1, dcur_30, dae42_31))
 
 def dae42_31(d, ready):
     global c31
@@ -5602,24 +5650,24 @@ def inc_ae42_31(col, ready):
 def ae42_32(ready):
     if c38 == c32:
         if z32 > z38:
-            ready.append((33, 39, North, v42_32_0, dcur_32, dae42_38, inc_ae42_38))
+            ready.append((33, 39, North, v42_32_0, dcur_32, dae42_38))
         elif z38 > z32:
-            ready.append((39, 33, South, v42_38_2, dcur_38, dae42_32, inc_ae42_32))
+            ready.append((39, 33, South, v42_38_2, dcur_38, dae42_32))
     if c33 == c32:
         if z32 > z33:
-            ready.append((33, 34, East, v42_32_1, dcur_32, dae42_33, inc_ae42_33))
+            ready.append((33, 34, East, v42_32_1, dcur_32, dae42_33))
         elif z33 > z32:
-            ready.append((34, 33, West, v42_33_3, dcur_33, dae42_32, inc_ae42_32))
+            ready.append((34, 33, West, v42_33_3, dcur_33, dae42_32))
     if c26 == c32:
         if z32 > z26:
-            ready.append((33, 27, South, v42_32_2, dcur_32, dae42_26, inc_ae42_26))
+            ready.append((33, 27, South, v42_32_2, dcur_32, dae42_26))
         elif z26 > z32:
-            ready.append((27, 33, North, v42_26_0, dcur_26, dae42_32, inc_ae42_32))
+            ready.append((27, 33, North, v42_26_0, dcur_26, dae42_32))
     if c31 == c32:
         if z32 > z31:
-            ready.append((33, 32, West, v42_32_3, dcur_32, dae42_31, inc_ae42_31))
+            ready.append((33, 32, West, v42_32_3, dcur_32, dae42_31))
         elif z31 > z32:
-            ready.append((32, 33, East, v42_31_1, dcur_31, dae42_32, inc_ae42_32))
+            ready.append((32, 33, East, v42_31_1, dcur_31, dae42_32))
 
 def dae42_32(d, ready):
     global c32
@@ -5651,24 +5699,24 @@ def inc_ae42_32(col, ready):
 def ae42_33(ready):
     if c39 == c33:
         if z33 > z39:
-            ready.append((34, 40, North, v42_33_0, dcur_33, dae42_39, inc_ae42_39))
+            ready.append((34, 40, North, v42_33_0, dcur_33, dae42_39))
         elif z39 > z33:
-            ready.append((40, 34, South, v42_39_2, dcur_39, dae42_33, inc_ae42_33))
+            ready.append((40, 34, South, v42_39_2, dcur_39, dae42_33))
     if c34 == c33:
         if z33 > z34:
-            ready.append((34, 35, East, v42_33_1, dcur_33, dae42_34, inc_ae42_34))
+            ready.append((34, 35, East, v42_33_1, dcur_33, dae42_34))
         elif z34 > z33:
-            ready.append((35, 34, West, v42_34_3, dcur_34, dae42_33, inc_ae42_33))
+            ready.append((35, 34, West, v42_34_3, dcur_34, dae42_33))
     if c27 == c33:
         if z33 > z27:
-            ready.append((34, 28, South, v42_33_2, dcur_33, dae42_27, inc_ae42_27))
+            ready.append((34, 28, South, v42_33_2, dcur_33, dae42_27))
         elif z27 > z33:
-            ready.append((28, 34, North, v42_27_0, dcur_27, dae42_33, inc_ae42_33))
+            ready.append((28, 34, North, v42_27_0, dcur_27, dae42_33))
     if c32 == c33:
         if z33 > z32:
-            ready.append((34, 33, West, v42_33_3, dcur_33, dae42_32, inc_ae42_32))
+            ready.append((34, 33, West, v42_33_3, dcur_33, dae42_32))
         elif z32 > z33:
-            ready.append((33, 34, East, v42_32_1, dcur_32, dae42_33, inc_ae42_33))
+            ready.append((33, 34, East, v42_32_1, dcur_32, dae42_33))
 
 def dae42_33(d, ready):
     global c33
@@ -5700,24 +5748,24 @@ def inc_ae42_33(col, ready):
 def ae42_34(ready):
     if c40 == c34:
         if z34 > z40:
-            ready.append((35, 41, North, v42_34_0, dcur_34, dae42_40, inc_ae42_40))
+            ready.append((35, 41, North, v42_34_0, dcur_34, dae42_40))
         elif z40 > z34:
-            ready.append((41, 35, South, v42_40_2, dcur_40, dae42_34, inc_ae42_34))
+            ready.append((41, 35, South, v42_40_2, dcur_40, dae42_34))
     if c35 == c34:
         if z34 > z35:
-            ready.append((35, 36, East, v42_34_1, dcur_34, dae42_35, inc_ae42_35))
+            ready.append((35, 36, East, v42_34_1, dcur_34, dae42_35))
         elif z35 > z34:
-            ready.append((36, 35, West, v42_35_3, dcur_35, dae42_34, inc_ae42_34))
+            ready.append((36, 35, West, v42_35_3, dcur_35, dae42_34))
     if c28 == c34:
         if z34 > z28:
-            ready.append((35, 29, South, v42_34_2, dcur_34, dae42_28, inc_ae42_28))
+            ready.append((35, 29, South, v42_34_2, dcur_34, dae42_28))
         elif z28 > z34:
-            ready.append((29, 35, North, v42_28_0, dcur_28, dae42_34, inc_ae42_34))
+            ready.append((29, 35, North, v42_28_0, dcur_28, dae42_34))
     if c33 == c34:
         if z34 > z33:
-            ready.append((35, 34, West, v42_34_3, dcur_34, dae42_33, inc_ae42_33))
+            ready.append((35, 34, West, v42_34_3, dcur_34, dae42_33))
         elif z33 > z34:
-            ready.append((34, 35, East, v42_33_1, dcur_33, dae42_34, inc_ae42_34))
+            ready.append((34, 35, East, v42_33_1, dcur_33, dae42_34))
 
 def dae42_34(d, ready):
     global c34
@@ -5749,19 +5797,19 @@ def inc_ae42_34(col, ready):
 def ae42_35(ready):
     if c41 == c35:
         if z35 > z41:
-            ready.append((36, 42, North, v42_35_0, dcur_35, dae42_41, inc_ae42_41))
+            ready.append((36, 42, North, v42_35_0, dcur_35, dae42_41))
         elif z41 > z35:
-            ready.append((42, 36, South, v42_41_2, dcur_41, dae42_35, inc_ae42_35))
+            ready.append((42, 36, South, v42_41_2, dcur_41, dae42_35))
     if c29 == c35:
         if z35 > z29:
-            ready.append((36, 30, South, v42_35_2, dcur_35, dae42_29, inc_ae42_29))
+            ready.append((36, 30, South, v42_35_2, dcur_35, dae42_29))
         elif z29 > z35:
-            ready.append((30, 36, North, v42_29_0, dcur_29, dae42_35, inc_ae42_35))
+            ready.append((30, 36, North, v42_29_0, dcur_29, dae42_35))
     if c34 == c35:
         if z35 > z34:
-            ready.append((36, 35, West, v42_35_3, dcur_35, dae42_34, inc_ae42_34))
+            ready.append((36, 35, West, v42_35_3, dcur_35, dae42_34))
         elif z34 > z35:
-            ready.append((35, 36, East, v42_34_1, dcur_34, dae42_35, inc_ae42_35))
+            ready.append((35, 36, East, v42_34_1, dcur_34, dae42_35))
 
 def dae42_35(d, ready):
     global c35
@@ -5793,14 +5841,14 @@ def inc_ae42_35(col, ready):
 def ae42_36(ready):
     if c37 == c36:
         if z36 > z37:
-            ready.append((37, 38, East, v42_36_1, dcur_36, dae42_37, inc_ae42_37))
+            ready.append((37, 38, East, v42_36_1, dcur_36, dae42_37))
         elif z37 > z36:
-            ready.append((38, 37, West, v42_37_3, dcur_37, dae42_36, inc_ae42_36))
+            ready.append((38, 37, West, v42_37_3, dcur_37, dae42_36))
     if c30 == c36:
         if z36 > z30:
-            ready.append((37, 31, South, v42_36_2, dcur_36, dae42_30, inc_ae42_30))
+            ready.append((37, 31, South, v42_36_2, dcur_36, dae42_30))
         elif z30 > z36:
-            ready.append((31, 37, North, v42_30_0, dcur_30, dae42_36, inc_ae42_36))
+            ready.append((31, 37, North, v42_30_0, dcur_30, dae42_36))
 
 def dae42_36(d, ready):
     global c36
@@ -5832,19 +5880,19 @@ def inc_ae42_36(col, ready):
 def ae42_37(ready):
     if c38 == c37:
         if z37 > z38:
-            ready.append((38, 39, East, v42_37_1, dcur_37, dae42_38, inc_ae42_38))
+            ready.append((38, 39, East, v42_37_1, dcur_37, dae42_38))
         elif z38 > z37:
-            ready.append((39, 38, West, v42_38_3, dcur_38, dae42_37, inc_ae42_37))
+            ready.append((39, 38, West, v42_38_3, dcur_38, dae42_37))
     if c31 == c37:
         if z37 > z31:
-            ready.append((38, 32, South, v42_37_2, dcur_37, dae42_31, inc_ae42_31))
+            ready.append((38, 32, South, v42_37_2, dcur_37, dae42_31))
         elif z31 > z37:
-            ready.append((32, 38, North, v42_31_0, dcur_31, dae42_37, inc_ae42_37))
+            ready.append((32, 38, North, v42_31_0, dcur_31, dae42_37))
     if c36 == c37:
         if z37 > z36:
-            ready.append((38, 37, West, v42_37_3, dcur_37, dae42_36, inc_ae42_36))
+            ready.append((38, 37, West, v42_37_3, dcur_37, dae42_36))
         elif z36 > z37:
-            ready.append((37, 38, East, v42_36_1, dcur_36, dae42_37, inc_ae42_37))
+            ready.append((37, 38, East, v42_36_1, dcur_36, dae42_37))
 
 def dae42_37(d, ready):
     global c37
@@ -5876,19 +5924,19 @@ def inc_ae42_37(col, ready):
 def ae42_38(ready):
     if c39 == c38:
         if z38 > z39:
-            ready.append((39, 40, East, v42_38_1, dcur_38, dae42_39, inc_ae42_39))
+            ready.append((39, 40, East, v42_38_1, dcur_38, dae42_39))
         elif z39 > z38:
-            ready.append((40, 39, West, v42_39_3, dcur_39, dae42_38, inc_ae42_38))
+            ready.append((40, 39, West, v42_39_3, dcur_39, dae42_38))
     if c32 == c38:
         if z38 > z32:
-            ready.append((39, 33, South, v42_38_2, dcur_38, dae42_32, inc_ae42_32))
+            ready.append((39, 33, South, v42_38_2, dcur_38, dae42_32))
         elif z32 > z38:
-            ready.append((33, 39, North, v42_32_0, dcur_32, dae42_38, inc_ae42_38))
+            ready.append((33, 39, North, v42_32_0, dcur_32, dae42_38))
     if c37 == c38:
         if z38 > z37:
-            ready.append((39, 38, West, v42_38_3, dcur_38, dae42_37, inc_ae42_37))
+            ready.append((39, 38, West, v42_38_3, dcur_38, dae42_37))
         elif z37 > z38:
-            ready.append((38, 39, East, v42_37_1, dcur_37, dae42_38, inc_ae42_38))
+            ready.append((38, 39, East, v42_37_1, dcur_37, dae42_38))
 
 def dae42_38(d, ready):
     global c38
@@ -5920,19 +5968,19 @@ def inc_ae42_38(col, ready):
 def ae42_39(ready):
     if c40 == c39:
         if z39 > z40:
-            ready.append((40, 41, East, v42_39_1, dcur_39, dae42_40, inc_ae42_40))
+            ready.append((40, 41, East, v42_39_1, dcur_39, dae42_40))
         elif z40 > z39:
-            ready.append((41, 40, West, v42_40_3, dcur_40, dae42_39, inc_ae42_39))
+            ready.append((41, 40, West, v42_40_3, dcur_40, dae42_39))
     if c33 == c39:
         if z39 > z33:
-            ready.append((40, 34, South, v42_39_2, dcur_39, dae42_33, inc_ae42_33))
+            ready.append((40, 34, South, v42_39_2, dcur_39, dae42_33))
         elif z33 > z39:
-            ready.append((34, 40, North, v42_33_0, dcur_33, dae42_39, inc_ae42_39))
+            ready.append((34, 40, North, v42_33_0, dcur_33, dae42_39))
     if c38 == c39:
         if z39 > z38:
-            ready.append((40, 39, West, v42_39_3, dcur_39, dae42_38, inc_ae42_38))
+            ready.append((40, 39, West, v42_39_3, dcur_39, dae42_38))
         elif z38 > z39:
-            ready.append((39, 40, East, v42_38_1, dcur_38, dae42_39, inc_ae42_39))
+            ready.append((39, 40, East, v42_38_1, dcur_38, dae42_39))
 
 def dae42_39(d, ready):
     global c39
@@ -5964,19 +6012,19 @@ def inc_ae42_39(col, ready):
 def ae42_40(ready):
     if c41 == c40:
         if z40 > z41:
-            ready.append((41, 42, East, v42_40_1, dcur_40, dae42_41, inc_ae42_41))
+            ready.append((41, 42, East, v42_40_1, dcur_40, dae42_41))
         elif z41 > z40:
-            ready.append((42, 41, West, v42_41_3, dcur_41, dae42_40, inc_ae42_40))
+            ready.append((42, 41, West, v42_41_3, dcur_41, dae42_40))
     if c34 == c40:
         if z40 > z34:
-            ready.append((41, 35, South, v42_40_2, dcur_40, dae42_34, inc_ae42_34))
+            ready.append((41, 35, South, v42_40_2, dcur_40, dae42_34))
         elif z34 > z40:
-            ready.append((35, 41, North, v42_34_0, dcur_34, dae42_40, inc_ae42_40))
+            ready.append((35, 41, North, v42_34_0, dcur_34, dae42_40))
     if c39 == c40:
         if z40 > z39:
-            ready.append((41, 40, West, v42_40_3, dcur_40, dae42_39, inc_ae42_39))
+            ready.append((41, 40, West, v42_40_3, dcur_40, dae42_39))
         elif z39 > z40:
-            ready.append((40, 41, East, v42_39_1, dcur_39, dae42_40, inc_ae42_40))
+            ready.append((40, 41, East, v42_39_1, dcur_39, dae42_40))
 
 def dae42_40(d, ready):
     global c40
@@ -6008,14 +6056,14 @@ def inc_ae42_40(col, ready):
 def ae42_41(ready):
     if c35 == c41:
         if z41 > z35:
-            ready.append((42, 36, South, v42_41_2, dcur_41, dae42_35, inc_ae42_35))
+            ready.append((42, 36, South, v42_41_2, dcur_41, dae42_35))
         elif z35 > z41:
-            ready.append((36, 42, North, v42_35_0, dcur_35, dae42_41, inc_ae42_41))
+            ready.append((36, 42, North, v42_35_0, dcur_35, dae42_41))
     if c40 == c41:
         if z41 > z40:
-            ready.append((42, 41, West, v42_41_3, dcur_41, dae42_40, inc_ae42_40))
+            ready.append((42, 41, West, v42_41_3, dcur_41, dae42_40))
         elif z40 > z41:
-            ready.append((41, 42, East, v42_40_1, dcur_40, dae42_41, inc_ae42_41))
+            ready.append((41, 42, East, v42_40_1, dcur_40, dae42_41))
 
 def dae42_41(d, ready):
     global c41
@@ -8617,7 +8665,7 @@ def db42_0(ready):
         else:
             fp(b1, 1, rbd)
         return b1
-    if z0 > 1:
+    if z0:
         r = bf42_0()
         if r:
             return exec_bf(1, r, dcur_ae42_0, ready)
@@ -8667,7 +8715,7 @@ def db42_1(ready):
         else:
             fp(b1, 2, rbd)
         return b1
-    if z1 > 1:
+    if z1:
         r = bf42_1()
         if r:
             return exec_bf(2, r, dcur_ae42_1, ready)
@@ -8717,7 +8765,7 @@ def db42_2(ready):
         else:
             fp(b1, 3, rbd)
         return b1
-    if z2 > 1:
+    if z2:
         r = bf42_2()
         if r:
             return exec_bf(3, r, dcur_ae42_2, ready)
@@ -8767,7 +8815,7 @@ def db42_3(ready):
         else:
             fp(b1, 4, rbd)
         return b1
-    if z3 > 1:
+    if z3:
         r = bf42_3()
         if r:
             return exec_bf(4, r, dcur_ae42_3, ready)
@@ -8817,7 +8865,7 @@ def db42_4(ready):
         else:
             fp(b1, 5, rbd)
         return b1
-    if z4 > 1:
+    if z4:
         r = bf42_4()
         if r:
             return exec_bf(5, r, dcur_ae42_4, ready)
@@ -8856,7 +8904,7 @@ def db42_5(ready):
         else:
             fp(b1, 6, rbd)
         return b1
-    if z5 > 1:
+    if z5:
         r = bf42_5()
         if r:
             return exec_bf(6, r, dcur_ae42_5, ready)
@@ -8906,7 +8954,7 @@ def db42_6(ready):
         else:
             fp(b1, 7, rbd)
         return b1
-    if z6 > 1:
+    if z6:
         r = bf42_6()
         if r:
             return exec_bf(7, r, dcur_ae42_6, ready)
@@ -8967,7 +9015,7 @@ def db42_7(ready):
         else:
             fp(b1, 8, rbd)
         return b1
-    if z7 > 1:
+    if z7:
         r = bf42_7()
         if r:
             return exec_bf(8, r, dcur_ae42_7, ready)
@@ -9028,7 +9076,7 @@ def db42_8(ready):
         else:
             fp(b1, 9, rbd)
         return b1
-    if z8 > 1:
+    if z8:
         r = bf42_8()
         if r:
             return exec_bf(9, r, dcur_ae42_8, ready)
@@ -9089,7 +9137,7 @@ def db42_9(ready):
         else:
             fp(b1, 10, rbd)
         return b1
-    if z9 > 1:
+    if z9:
         r = bf42_9()
         if r:
             return exec_bf(10, r, dcur_ae42_9, ready)
@@ -9150,7 +9198,7 @@ def db42_10(ready):
         else:
             fp(b1, 11, rbd)
         return b1
-    if z10 > 1:
+    if z10:
         r = bf42_10()
         if r:
             return exec_bf(11, r, dcur_ae42_10, ready)
@@ -9200,7 +9248,7 @@ def db42_11(ready):
         else:
             fp(b1, 12, rbd)
         return b1
-    if z11 > 1:
+    if z11:
         r = bf42_11()
         if r:
             return exec_bf(12, r, dcur_ae42_11, ready)
@@ -9250,7 +9298,7 @@ def db42_12(ready):
         else:
             fp(b1, 13, rbd)
         return b1
-    if z12 > 1:
+    if z12:
         r = bf42_12()
         if r:
             return exec_bf(13, r, dcur_ae42_12, ready)
@@ -9311,7 +9359,7 @@ def db42_13(ready):
         else:
             fp(b1, 14, rbd)
         return b1
-    if z13 > 1:
+    if z13:
         r = bf42_13()
         if r:
             return exec_bf(14, r, dcur_ae42_13, ready)
@@ -9372,7 +9420,7 @@ def db42_14(ready):
         else:
             fp(b1, 15, rbd)
         return b1
-    if z14 > 1:
+    if z14:
         r = bf42_14()
         if r:
             return exec_bf(15, r, dcur_ae42_14, ready)
@@ -9433,7 +9481,7 @@ def db42_15(ready):
         else:
             fp(b1, 16, rbd)
         return b1
-    if z15 > 1:
+    if z15:
         r = bf42_15()
         if r:
             return exec_bf(16, r, dcur_ae42_15, ready)
@@ -9494,7 +9542,7 @@ def db42_16(ready):
         else:
             fp(b1, 17, rbd)
         return b1
-    if z16 > 1:
+    if z16:
         r = bf42_16()
         if r:
             return exec_bf(17, r, dcur_ae42_16, ready)
@@ -9544,7 +9592,7 @@ def db42_17(ready):
         else:
             fp(b1, 18, rbd)
         return b1
-    if z17 > 1:
+    if z17:
         r = bf42_17()
         if r:
             return exec_bf(18, r, dcur_ae42_17, ready)
@@ -9594,7 +9642,7 @@ def db42_18(ready):
         else:
             fp(b1, 19, rbd)
         return b1
-    if z18 > 1:
+    if z18:
         r = bf42_18()
         if r:
             return exec_bf(19, r, dcur_ae42_18, ready)
@@ -9655,7 +9703,7 @@ def db42_19(ready):
         else:
             fp(b1, 20, rbd)
         return b1
-    if z19 > 1:
+    if z19:
         r = bf42_19()
         if r:
             return exec_bf(20, r, dcur_ae42_19, ready)
@@ -9716,7 +9764,7 @@ def db42_20(ready):
         else:
             fp(b1, 21, rbd)
         return b1
-    if z20 > 1:
+    if z20:
         r = bf42_20()
         if r:
             return exec_bf(21, r, dcur_ae42_20, ready)
@@ -9777,7 +9825,7 @@ def db42_21(ready):
         else:
             fp(b1, 22, rbd)
         return b1
-    if z21 > 1:
+    if z21:
         r = bf42_21()
         if r:
             return exec_bf(22, r, dcur_ae42_21, ready)
@@ -9838,7 +9886,7 @@ def db42_22(ready):
         else:
             fp(b1, 23, rbd)
         return b1
-    if z22 > 1:
+    if z22:
         r = bf42_22()
         if r:
             return exec_bf(23, r, dcur_ae42_22, ready)
@@ -9888,7 +9936,7 @@ def db42_23(ready):
         else:
             fp(b1, 24, rbd)
         return b1
-    if z23 > 1:
+    if z23:
         r = bf42_23()
         if r:
             return exec_bf(24, r, dcur_ae42_23, ready)
@@ -9938,7 +9986,7 @@ def db42_24(ready):
         else:
             fp(b1, 25, rbd)
         return b1
-    if z24 > 1:
+    if z24:
         r = bf42_24()
         if r:
             return exec_bf(25, r, dcur_ae42_24, ready)
@@ -9999,7 +10047,7 @@ def db42_25(ready):
         else:
             fp(b1, 26, rbd)
         return b1
-    if z25 > 1:
+    if z25:
         r = bf42_25()
         if r:
             return exec_bf(26, r, dcur_ae42_25, ready)
@@ -10060,7 +10108,7 @@ def db42_26(ready):
         else:
             fp(b1, 27, rbd)
         return b1
-    if z26 > 1:
+    if z26:
         r = bf42_26()
         if r:
             return exec_bf(27, r, dcur_ae42_26, ready)
@@ -10121,7 +10169,7 @@ def db42_27(ready):
         else:
             fp(b1, 28, rbd)
         return b1
-    if z27 > 1:
+    if z27:
         r = bf42_27()
         if r:
             return exec_bf(28, r, dcur_ae42_27, ready)
@@ -10182,7 +10230,7 @@ def db42_28(ready):
         else:
             fp(b1, 29, rbd)
         return b1
-    if z28 > 1:
+    if z28:
         r = bf42_28()
         if r:
             return exec_bf(29, r, dcur_ae42_28, ready)
@@ -10232,7 +10280,7 @@ def db42_29(ready):
         else:
             fp(b1, 30, rbd)
         return b1
-    if z29 > 1:
+    if z29:
         r = bf42_29()
         if r:
             return exec_bf(30, r, dcur_ae42_29, ready)
@@ -10282,7 +10330,7 @@ def db42_30(ready):
         else:
             fp(b1, 31, rbd)
         return b1
-    if z30 > 1:
+    if z30:
         r = bf42_30()
         if r:
             return exec_bf(31, r, dcur_ae42_30, ready)
@@ -10343,7 +10391,7 @@ def db42_31(ready):
         else:
             fp(b1, 32, rbd)
         return b1
-    if z31 > 1:
+    if z31:
         r = bf42_31()
         if r:
             return exec_bf(32, r, dcur_ae42_31, ready)
@@ -10404,7 +10452,7 @@ def db42_32(ready):
         else:
             fp(b1, 33, rbd)
         return b1
-    if z32 > 1:
+    if z32:
         r = bf42_32()
         if r:
             return exec_bf(33, r, dcur_ae42_32, ready)
@@ -10465,7 +10513,7 @@ def db42_33(ready):
         else:
             fp(b1, 34, rbd)
         return b1
-    if z33 > 1:
+    if z33:
         r = bf42_33()
         if r:
             return exec_bf(34, r, dcur_ae42_33, ready)
@@ -10526,7 +10574,7 @@ def db42_34(ready):
         else:
             fp(b1, 35, rbd)
         return b1
-    if z34 > 1:
+    if z34:
         r = bf42_34()
         if r:
             return exec_bf(35, r, dcur_ae42_34, ready)
@@ -10576,7 +10624,7 @@ def db42_35(ready):
         else:
             fp(b1, 36, rbd)
         return b1
-    if z35 > 1:
+    if z35:
         r = bf42_35()
         if r:
             return exec_bf(36, r, dcur_ae42_35, ready)
@@ -10615,7 +10663,7 @@ def db42_36(ready):
         else:
             fp(b1, 37, rbd)
         return b1
-    if z36 > 1:
+    if z36:
         r = bf42_36()
         if r:
             return exec_bf(37, r, dcur_ae42_36, ready)
@@ -10665,7 +10713,7 @@ def db42_37(ready):
         else:
             fp(b1, 38, rbd)
         return b1
-    if z37 > 1:
+    if z37:
         r = bf42_37()
         if r:
             return exec_bf(38, r, dcur_ae42_37, ready)
@@ -10715,7 +10763,7 @@ def db42_38(ready):
         else:
             fp(b1, 39, rbd)
         return b1
-    if z38 > 1:
+    if z38:
         r = bf42_38()
         if r:
             return exec_bf(39, r, dcur_ae42_38, ready)
@@ -10765,7 +10813,7 @@ def db42_39(ready):
         else:
             fp(b1, 40, rbd)
         return b1
-    if z39 > 1:
+    if z39:
         r = bf42_39()
         if r:
             return exec_bf(40, r, dcur_ae42_39, ready)
@@ -10815,7 +10863,7 @@ def db42_40(ready):
         else:
             fp(b1, 41, rbd)
         return b1
-    if z40 > 1:
+    if z40:
         r = bf42_40()
         if r:
             return exec_bf(41, r, dcur_ae42_40, ready)
@@ -10854,7 +10902,7 @@ def db42_41(ready):
         else:
             fp(b1, 42, rbd)
         return b1
-    if z41 > 1:
+    if z41:
         r = bf42_41()
         if r:
             return exec_bf(42, r, dcur_ae42_41, ready)
@@ -10862,7 +10910,7 @@ def db42_41(ready):
 
 def r1bf42_0():
     fus = None
-    if z6 > 1:
+    if z6:
         r = bf42_6()
         if r:
             t = (7, North, r, gc_6, dcur_6, dcur_ae42_6)
@@ -10870,7 +10918,7 @@ def r1bf42_0():
                 return t
             if not fus:
                 fus = t
-    if z1 > 1:
+    if z1:
         r = bf42_1()
         if r:
             t = (2, East, r, gc_1, dcur_1, dcur_ae42_1)
@@ -10882,7 +10930,7 @@ def r1bf42_0():
 
 def r1bf42_1():
     fus = None
-    if z7 > 1:
+    if z7:
         r = bf42_7()
         if r:
             t = (8, North, r, gc_7, dcur_7, dcur_ae42_7)
@@ -10890,7 +10938,7 @@ def r1bf42_1():
                 return t
             if not fus:
                 fus = t
-    if z2 > 1:
+    if z2:
         r = bf42_2()
         if r:
             t = (3, East, r, gc_2, dcur_2, dcur_ae42_2)
@@ -10898,7 +10946,7 @@ def r1bf42_1():
                 return t
             if not fus:
                 fus = t
-    if z0 > 1:
+    if z0:
         r = bf42_0()
         if r:
             t = (1, West, r, gc_0, dcur_0, dcur_ae42_0)
@@ -10910,7 +10958,7 @@ def r1bf42_1():
 
 def r1bf42_2():
     fus = None
-    if z8 > 1:
+    if z8:
         r = bf42_8()
         if r:
             t = (9, North, r, gc_8, dcur_8, dcur_ae42_8)
@@ -10918,7 +10966,7 @@ def r1bf42_2():
                 return t
             if not fus:
                 fus = t
-    if z3 > 1:
+    if z3:
         r = bf42_3()
         if r:
             t = (4, East, r, gc_3, dcur_3, dcur_ae42_3)
@@ -10926,7 +10974,7 @@ def r1bf42_2():
                 return t
             if not fus:
                 fus = t
-    if z1 > 1:
+    if z1:
         r = bf42_1()
         if r:
             t = (2, West, r, gc_1, dcur_1, dcur_ae42_1)
@@ -10938,7 +10986,7 @@ def r1bf42_2():
 
 def r1bf42_3():
     fus = None
-    if z9 > 1:
+    if z9:
         r = bf42_9()
         if r:
             t = (10, North, r, gc_9, dcur_9, dcur_ae42_9)
@@ -10946,7 +10994,7 @@ def r1bf42_3():
                 return t
             if not fus:
                 fus = t
-    if z4 > 1:
+    if z4:
         r = bf42_4()
         if r:
             t = (5, East, r, gc_4, dcur_4, dcur_ae42_4)
@@ -10954,7 +11002,7 @@ def r1bf42_3():
                 return t
             if not fus:
                 fus = t
-    if z2 > 1:
+    if z2:
         r = bf42_2()
         if r:
             t = (3, West, r, gc_2, dcur_2, dcur_ae42_2)
@@ -10966,7 +11014,7 @@ def r1bf42_3():
 
 def r1bf42_4():
     fus = None
-    if z10 > 1:
+    if z10:
         r = bf42_10()
         if r:
             t = (11, North, r, gc_10, dcur_10, dcur_ae42_10)
@@ -10974,7 +11022,7 @@ def r1bf42_4():
                 return t
             if not fus:
                 fus = t
-    if z5 > 1:
+    if z5:
         if z5 < 99:
             r = bf42_5()
             if r:
@@ -10983,7 +11031,7 @@ def r1bf42_4():
                     return t
                 if not fus:
                     fus = t
-    if z3 > 1:
+    if z3:
         r = bf42_3()
         if r:
             t = (4, West, r, gc_3, dcur_3, dcur_ae42_3)
@@ -10995,7 +11043,7 @@ def r1bf42_4():
 
 def r1bf42_5():
     fus = None
-    if z11 > 1:
+    if z11:
         if z11 < 99:
             r = bf42_11()
             if r:
@@ -11004,7 +11052,7 @@ def r1bf42_5():
                     return t
                 if not fus:
                     fus = t
-    if z4 > 1:
+    if z4:
         r = bf42_4()
         if r:
             t = (5, West, r, gc_4, dcur_4, dcur_ae42_4)
@@ -11016,7 +11064,7 @@ def r1bf42_5():
 
 def r1bf42_6():
     fus = None
-    if z12 > 1:
+    if z12:
         r = bf42_12()
         if r:
             t = (13, North, r, gc_12, dcur_12, dcur_ae42_12)
@@ -11024,7 +11072,7 @@ def r1bf42_6():
                 return t
             if not fus:
                 fus = t
-    if z7 > 1:
+    if z7:
         r = bf42_7()
         if r:
             t = (8, East, r, gc_7, dcur_7, dcur_ae42_7)
@@ -11032,7 +11080,7 @@ def r1bf42_6():
                 return t
             if not fus:
                 fus = t
-    if z0 > 1:
+    if z0:
         r = bf42_0()
         if r:
             t = (1, South, r, gc_0, dcur_0, dcur_ae42_0)
@@ -11044,7 +11092,7 @@ def r1bf42_6():
 
 def r1bf42_7():
     fus = None
-    if z13 > 1:
+    if z13:
         r = bf42_13()
         if r:
             t = (14, North, r, gc_13, dcur_13, dcur_ae42_13)
@@ -11052,7 +11100,7 @@ def r1bf42_7():
                 return t
             if not fus:
                 fus = t
-    if z8 > 1:
+    if z8:
         r = bf42_8()
         if r:
             t = (9, East, r, gc_8, dcur_8, dcur_ae42_8)
@@ -11060,7 +11108,7 @@ def r1bf42_7():
                 return t
             if not fus:
                 fus = t
-    if z1 > 1:
+    if z1:
         r = bf42_1()
         if r:
             t = (2, South, r, gc_1, dcur_1, dcur_ae42_1)
@@ -11068,7 +11116,7 @@ def r1bf42_7():
                 return t
             if not fus:
                 fus = t
-    if z6 > 1:
+    if z6:
         r = bf42_6()
         if r:
             t = (7, West, r, gc_6, dcur_6, dcur_ae42_6)
@@ -11080,7 +11128,7 @@ def r1bf42_7():
 
 def r1bf42_8():
     fus = None
-    if z14 > 1:
+    if z14:
         r = bf42_14()
         if r:
             t = (15, North, r, gc_14, dcur_14, dcur_ae42_14)
@@ -11088,7 +11136,7 @@ def r1bf42_8():
                 return t
             if not fus:
                 fus = t
-    if z9 > 1:
+    if z9:
         r = bf42_9()
         if r:
             t = (10, East, r, gc_9, dcur_9, dcur_ae42_9)
@@ -11096,7 +11144,7 @@ def r1bf42_8():
                 return t
             if not fus:
                 fus = t
-    if z2 > 1:
+    if z2:
         r = bf42_2()
         if r:
             t = (3, South, r, gc_2, dcur_2, dcur_ae42_2)
@@ -11104,7 +11152,7 @@ def r1bf42_8():
                 return t
             if not fus:
                 fus = t
-    if z7 > 1:
+    if z7:
         r = bf42_7()
         if r:
             t = (8, West, r, gc_7, dcur_7, dcur_ae42_7)
@@ -11116,7 +11164,7 @@ def r1bf42_8():
 
 def r1bf42_9():
     fus = None
-    if z15 > 1:
+    if z15:
         r = bf42_15()
         if r:
             t = (16, North, r, gc_15, dcur_15, dcur_ae42_15)
@@ -11124,7 +11172,7 @@ def r1bf42_9():
                 return t
             if not fus:
                 fus = t
-    if z10 > 1:
+    if z10:
         r = bf42_10()
         if r:
             t = (11, East, r, gc_10, dcur_10, dcur_ae42_10)
@@ -11132,7 +11180,7 @@ def r1bf42_9():
                 return t
             if not fus:
                 fus = t
-    if z3 > 1:
+    if z3:
         r = bf42_3()
         if r:
             t = (4, South, r, gc_3, dcur_3, dcur_ae42_3)
@@ -11140,7 +11188,7 @@ def r1bf42_9():
                 return t
             if not fus:
                 fus = t
-    if z8 > 1:
+    if z8:
         r = bf42_8()
         if r:
             t = (9, West, r, gc_8, dcur_8, dcur_ae42_8)
@@ -11152,7 +11200,7 @@ def r1bf42_9():
 
 def r1bf42_10():
     fus = None
-    if z16 > 1:
+    if z16:
         r = bf42_16()
         if r:
             t = (17, North, r, gc_16, dcur_16, dcur_ae42_16)
@@ -11160,7 +11208,7 @@ def r1bf42_10():
                 return t
             if not fus:
                 fus = t
-    if z11 > 1:
+    if z11:
         if z11 < 99:
             r = bf42_11()
             if r:
@@ -11169,7 +11217,7 @@ def r1bf42_10():
                     return t
                 if not fus:
                     fus = t
-    if z4 > 1:
+    if z4:
         r = bf42_4()
         if r:
             t = (5, South, r, gc_4, dcur_4, dcur_ae42_4)
@@ -11177,7 +11225,7 @@ def r1bf42_10():
                 return t
             if not fus:
                 fus = t
-    if z9 > 1:
+    if z9:
         r = bf42_9()
         if r:
             t = (10, West, r, gc_9, dcur_9, dcur_ae42_9)
@@ -11189,7 +11237,7 @@ def r1bf42_10():
 
 def r1bf42_11():
     fus = None
-    if z17 > 1:
+    if z17:
         if z17 < 99:
             r = bf42_17()
             if r:
@@ -11198,7 +11246,7 @@ def r1bf42_11():
                     return t
                 if not fus:
                     fus = t
-    if z5 > 1:
+    if z5:
         if z5 < 99:
             r = bf42_5()
             if r:
@@ -11207,7 +11255,7 @@ def r1bf42_11():
                     return t
                 if not fus:
                     fus = t
-    if z10 > 1:
+    if z10:
         r = bf42_10()
         if r:
             t = (11, West, r, gc_10, dcur_10, dcur_ae42_10)
@@ -11219,7 +11267,7 @@ def r1bf42_11():
 
 def r1bf42_12():
     fus = None
-    if z18 > 1:
+    if z18:
         r = bf42_18()
         if r:
             t = (19, North, r, gc_18, dcur_18, dcur_ae42_18)
@@ -11227,7 +11275,7 @@ def r1bf42_12():
                 return t
             if not fus:
                 fus = t
-    if z13 > 1:
+    if z13:
         r = bf42_13()
         if r:
             t = (14, East, r, gc_13, dcur_13, dcur_ae42_13)
@@ -11235,7 +11283,7 @@ def r1bf42_12():
                 return t
             if not fus:
                 fus = t
-    if z6 > 1:
+    if z6:
         r = bf42_6()
         if r:
             t = (7, South, r, gc_6, dcur_6, dcur_ae42_6)
@@ -11247,7 +11295,7 @@ def r1bf42_12():
 
 def r1bf42_13():
     fus = None
-    if z19 > 1:
+    if z19:
         r = bf42_19()
         if r:
             t = (20, North, r, gc_19, dcur_19, dcur_ae42_19)
@@ -11255,7 +11303,7 @@ def r1bf42_13():
                 return t
             if not fus:
                 fus = t
-    if z14 > 1:
+    if z14:
         r = bf42_14()
         if r:
             t = (15, East, r, gc_14, dcur_14, dcur_ae42_14)
@@ -11263,7 +11311,7 @@ def r1bf42_13():
                 return t
             if not fus:
                 fus = t
-    if z7 > 1:
+    if z7:
         r = bf42_7()
         if r:
             t = (8, South, r, gc_7, dcur_7, dcur_ae42_7)
@@ -11271,7 +11319,7 @@ def r1bf42_13():
                 return t
             if not fus:
                 fus = t
-    if z12 > 1:
+    if z12:
         r = bf42_12()
         if r:
             t = (13, West, r, gc_12, dcur_12, dcur_ae42_12)
@@ -11283,7 +11331,7 @@ def r1bf42_13():
 
 def r1bf42_14():
     fus = None
-    if z20 > 1:
+    if z20:
         r = bf42_20()
         if r:
             t = (21, North, r, gc_20, dcur_20, dcur_ae42_20)
@@ -11291,7 +11339,7 @@ def r1bf42_14():
                 return t
             if not fus:
                 fus = t
-    if z15 > 1:
+    if z15:
         r = bf42_15()
         if r:
             t = (16, East, r, gc_15, dcur_15, dcur_ae42_15)
@@ -11299,7 +11347,7 @@ def r1bf42_14():
                 return t
             if not fus:
                 fus = t
-    if z8 > 1:
+    if z8:
         r = bf42_8()
         if r:
             t = (9, South, r, gc_8, dcur_8, dcur_ae42_8)
@@ -11307,7 +11355,7 @@ def r1bf42_14():
                 return t
             if not fus:
                 fus = t
-    if z13 > 1:
+    if z13:
         r = bf42_13()
         if r:
             t = (14, West, r, gc_13, dcur_13, dcur_ae42_13)
@@ -11319,7 +11367,7 @@ def r1bf42_14():
 
 def r1bf42_15():
     fus = None
-    if z21 > 1:
+    if z21:
         r = bf42_21()
         if r:
             t = (22, North, r, gc_21, dcur_21, dcur_ae42_21)
@@ -11327,7 +11375,7 @@ def r1bf42_15():
                 return t
             if not fus:
                 fus = t
-    if z16 > 1:
+    if z16:
         r = bf42_16()
         if r:
             t = (17, East, r, gc_16, dcur_16, dcur_ae42_16)
@@ -11335,7 +11383,7 @@ def r1bf42_15():
                 return t
             if not fus:
                 fus = t
-    if z9 > 1:
+    if z9:
         r = bf42_9()
         if r:
             t = (10, South, r, gc_9, dcur_9, dcur_ae42_9)
@@ -11343,7 +11391,7 @@ def r1bf42_15():
                 return t
             if not fus:
                 fus = t
-    if z14 > 1:
+    if z14:
         r = bf42_14()
         if r:
             t = (15, West, r, gc_14, dcur_14, dcur_ae42_14)
@@ -11355,7 +11403,7 @@ def r1bf42_15():
 
 def r1bf42_16():
     fus = None
-    if z22 > 1:
+    if z22:
         r = bf42_22()
         if r:
             t = (23, North, r, gc_22, dcur_22, dcur_ae42_22)
@@ -11363,7 +11411,7 @@ def r1bf42_16():
                 return t
             if not fus:
                 fus = t
-    if z17 > 1:
+    if z17:
         if z17 < 99:
             r = bf42_17()
             if r:
@@ -11372,7 +11420,7 @@ def r1bf42_16():
                     return t
                 if not fus:
                     fus = t
-    if z10 > 1:
+    if z10:
         r = bf42_10()
         if r:
             t = (11, South, r, gc_10, dcur_10, dcur_ae42_10)
@@ -11380,7 +11428,7 @@ def r1bf42_16():
                 return t
             if not fus:
                 fus = t
-    if z15 > 1:
+    if z15:
         r = bf42_15()
         if r:
             t = (16, West, r, gc_15, dcur_15, dcur_ae42_15)
@@ -11392,7 +11440,7 @@ def r1bf42_16():
 
 def r1bf42_17():
     fus = None
-    if z23 > 1:
+    if z23:
         if z23 < 99:
             r = bf42_23()
             if r:
@@ -11401,7 +11449,7 @@ def r1bf42_17():
                     return t
                 if not fus:
                     fus = t
-    if z11 > 1:
+    if z11:
         if z11 < 99:
             r = bf42_11()
             if r:
@@ -11410,7 +11458,7 @@ def r1bf42_17():
                     return t
                 if not fus:
                     fus = t
-    if z16 > 1:
+    if z16:
         r = bf42_16()
         if r:
             t = (17, West, r, gc_16, dcur_16, dcur_ae42_16)
@@ -11422,7 +11470,7 @@ def r1bf42_17():
 
 def r1bf42_18():
     fus = None
-    if z24 > 1:
+    if z24:
         r = bf42_24()
         if r:
             t = (25, North, r, gc_24, dcur_24, dcur_ae42_24)
@@ -11430,7 +11478,7 @@ def r1bf42_18():
                 return t
             if not fus:
                 fus = t
-    if z19 > 1:
+    if z19:
         r = bf42_19()
         if r:
             t = (20, East, r, gc_19, dcur_19, dcur_ae42_19)
@@ -11438,7 +11486,7 @@ def r1bf42_18():
                 return t
             if not fus:
                 fus = t
-    if z12 > 1:
+    if z12:
         r = bf42_12()
         if r:
             t = (13, South, r, gc_12, dcur_12, dcur_ae42_12)
@@ -11450,7 +11498,7 @@ def r1bf42_18():
 
 def r1bf42_19():
     fus = None
-    if z25 > 1:
+    if z25:
         r = bf42_25()
         if r:
             t = (26, North, r, gc_25, dcur_25, dcur_ae42_25)
@@ -11458,7 +11506,7 @@ def r1bf42_19():
                 return t
             if not fus:
                 fus = t
-    if z20 > 1:
+    if z20:
         r = bf42_20()
         if r:
             t = (21, East, r, gc_20, dcur_20, dcur_ae42_20)
@@ -11466,7 +11514,7 @@ def r1bf42_19():
                 return t
             if not fus:
                 fus = t
-    if z13 > 1:
+    if z13:
         r = bf42_13()
         if r:
             t = (14, South, r, gc_13, dcur_13, dcur_ae42_13)
@@ -11474,7 +11522,7 @@ def r1bf42_19():
                 return t
             if not fus:
                 fus = t
-    if z18 > 1:
+    if z18:
         r = bf42_18()
         if r:
             t = (19, West, r, gc_18, dcur_18, dcur_ae42_18)
@@ -11486,7 +11534,7 @@ def r1bf42_19():
 
 def r1bf42_20():
     fus = None
-    if z26 > 1:
+    if z26:
         r = bf42_26()
         if r:
             t = (27, North, r, gc_26, dcur_26, dcur_ae42_26)
@@ -11494,7 +11542,7 @@ def r1bf42_20():
                 return t
             if not fus:
                 fus = t
-    if z21 > 1:
+    if z21:
         r = bf42_21()
         if r:
             t = (22, East, r, gc_21, dcur_21, dcur_ae42_21)
@@ -11502,7 +11550,7 @@ def r1bf42_20():
                 return t
             if not fus:
                 fus = t
-    if z14 > 1:
+    if z14:
         r = bf42_14()
         if r:
             t = (15, South, r, gc_14, dcur_14, dcur_ae42_14)
@@ -11510,7 +11558,7 @@ def r1bf42_20():
                 return t
             if not fus:
                 fus = t
-    if z19 > 1:
+    if z19:
         r = bf42_19()
         if r:
             t = (20, West, r, gc_19, dcur_19, dcur_ae42_19)
@@ -11522,7 +11570,7 @@ def r1bf42_20():
 
 def r1bf42_21():
     fus = None
-    if z27 > 1:
+    if z27:
         r = bf42_27()
         if r:
             t = (28, North, r, gc_27, dcur_27, dcur_ae42_27)
@@ -11530,7 +11578,7 @@ def r1bf42_21():
                 return t
             if not fus:
                 fus = t
-    if z22 > 1:
+    if z22:
         r = bf42_22()
         if r:
             t = (23, East, r, gc_22, dcur_22, dcur_ae42_22)
@@ -11538,7 +11586,7 @@ def r1bf42_21():
                 return t
             if not fus:
                 fus = t
-    if z15 > 1:
+    if z15:
         r = bf42_15()
         if r:
             t = (16, South, r, gc_15, dcur_15, dcur_ae42_15)
@@ -11546,7 +11594,7 @@ def r1bf42_21():
                 return t
             if not fus:
                 fus = t
-    if z20 > 1:
+    if z20:
         r = bf42_20()
         if r:
             t = (21, West, r, gc_20, dcur_20, dcur_ae42_20)
@@ -11558,7 +11606,7 @@ def r1bf42_21():
 
 def r1bf42_22():
     fus = None
-    if z28 > 1:
+    if z28:
         r = bf42_28()
         if r:
             t = (29, North, r, gc_28, dcur_28, dcur_ae42_28)
@@ -11566,7 +11614,7 @@ def r1bf42_22():
                 return t
             if not fus:
                 fus = t
-    if z23 > 1:
+    if z23:
         if z23 < 99:
             r = bf42_23()
             if r:
@@ -11575,7 +11623,7 @@ def r1bf42_22():
                     return t
                 if not fus:
                     fus = t
-    if z16 > 1:
+    if z16:
         r = bf42_16()
         if r:
             t = (17, South, r, gc_16, dcur_16, dcur_ae42_16)
@@ -11583,7 +11631,7 @@ def r1bf42_22():
                 return t
             if not fus:
                 fus = t
-    if z21 > 1:
+    if z21:
         r = bf42_21()
         if r:
             t = (22, West, r, gc_21, dcur_21, dcur_ae42_21)
@@ -11595,7 +11643,7 @@ def r1bf42_22():
 
 def r1bf42_23():
     fus = None
-    if z29 > 1:
+    if z29:
         if z29 < 99:
             r = bf42_29()
             if r:
@@ -11604,7 +11652,7 @@ def r1bf42_23():
                     return t
                 if not fus:
                     fus = t
-    if z17 > 1:
+    if z17:
         if z17 < 99:
             r = bf42_17()
             if r:
@@ -11613,7 +11661,7 @@ def r1bf42_23():
                     return t
                 if not fus:
                     fus = t
-    if z22 > 1:
+    if z22:
         r = bf42_22()
         if r:
             t = (23, West, r, gc_22, dcur_22, dcur_ae42_22)
@@ -11625,7 +11673,7 @@ def r1bf42_23():
 
 def r1bf42_24():
     fus = None
-    if z30 > 1:
+    if z30:
         if z30 < 99:
             r = bf42_30()
             if r:
@@ -11634,7 +11682,7 @@ def r1bf42_24():
                     return t
                 if not fus:
                     fus = t
-    if z25 > 1:
+    if z25:
         r = bf42_25()
         if r:
             t = (26, East, r, gc_25, dcur_25, dcur_ae42_25)
@@ -11642,7 +11690,7 @@ def r1bf42_24():
                 return t
             if not fus:
                 fus = t
-    if z18 > 1:
+    if z18:
         r = bf42_18()
         if r:
             t = (19, South, r, gc_18, dcur_18, dcur_ae42_18)
@@ -11654,7 +11702,7 @@ def r1bf42_24():
 
 def r1bf42_25():
     fus = None
-    if z31 > 1:
+    if z31:
         if z31 < 99:
             r = bf42_31()
             if r:
@@ -11663,7 +11711,7 @@ def r1bf42_25():
                     return t
                 if not fus:
                     fus = t
-    if z26 > 1:
+    if z26:
         r = bf42_26()
         if r:
             t = (27, East, r, gc_26, dcur_26, dcur_ae42_26)
@@ -11671,7 +11719,7 @@ def r1bf42_25():
                 return t
             if not fus:
                 fus = t
-    if z19 > 1:
+    if z19:
         r = bf42_19()
         if r:
             t = (20, South, r, gc_19, dcur_19, dcur_ae42_19)
@@ -11679,7 +11727,7 @@ def r1bf42_25():
                 return t
             if not fus:
                 fus = t
-    if z24 > 1:
+    if z24:
         r = bf42_24()
         if r:
             t = (25, West, r, gc_24, dcur_24, dcur_ae42_24)
@@ -11691,7 +11739,7 @@ def r1bf42_25():
 
 def r1bf42_26():
     fus = None
-    if z32 > 1:
+    if z32:
         if z32 < 99:
             r = bf42_32()
             if r:
@@ -11700,7 +11748,7 @@ def r1bf42_26():
                     return t
                 if not fus:
                     fus = t
-    if z27 > 1:
+    if z27:
         r = bf42_27()
         if r:
             t = (28, East, r, gc_27, dcur_27, dcur_ae42_27)
@@ -11708,7 +11756,7 @@ def r1bf42_26():
                 return t
             if not fus:
                 fus = t
-    if z20 > 1:
+    if z20:
         r = bf42_20()
         if r:
             t = (21, South, r, gc_20, dcur_20, dcur_ae42_20)
@@ -11716,7 +11764,7 @@ def r1bf42_26():
                 return t
             if not fus:
                 fus = t
-    if z25 > 1:
+    if z25:
         r = bf42_25()
         if r:
             t = (26, West, r, gc_25, dcur_25, dcur_ae42_25)
@@ -11728,7 +11776,7 @@ def r1bf42_26():
 
 def r1bf42_27():
     fus = None
-    if z33 > 1:
+    if z33:
         if z33 < 99:
             r = bf42_33()
             if r:
@@ -11737,7 +11785,7 @@ def r1bf42_27():
                     return t
                 if not fus:
                     fus = t
-    if z28 > 1:
+    if z28:
         r = bf42_28()
         if r:
             t = (29, East, r, gc_28, dcur_28, dcur_ae42_28)
@@ -11745,7 +11793,7 @@ def r1bf42_27():
                 return t
             if not fus:
                 fus = t
-    if z21 > 1:
+    if z21:
         r = bf42_21()
         if r:
             t = (22, South, r, gc_21, dcur_21, dcur_ae42_21)
@@ -11753,7 +11801,7 @@ def r1bf42_27():
                 return t
             if not fus:
                 fus = t
-    if z26 > 1:
+    if z26:
         r = bf42_26()
         if r:
             t = (27, West, r, gc_26, dcur_26, dcur_ae42_26)
@@ -11765,7 +11813,7 @@ def r1bf42_27():
 
 def r1bf42_28():
     fus = None
-    if z34 > 1:
+    if z34:
         if z34 < 99:
             r = bf42_34()
             if r:
@@ -11774,7 +11822,7 @@ def r1bf42_28():
                     return t
                 if not fus:
                     fus = t
-    if z29 > 1:
+    if z29:
         if z29 < 99:
             r = bf42_29()
             if r:
@@ -11783,7 +11831,7 @@ def r1bf42_28():
                     return t
                 if not fus:
                     fus = t
-    if z22 > 1:
+    if z22:
         r = bf42_22()
         if r:
             t = (23, South, r, gc_22, dcur_22, dcur_ae42_22)
@@ -11791,7 +11839,7 @@ def r1bf42_28():
                 return t
             if not fus:
                 fus = t
-    if z27 > 1:
+    if z27:
         r = bf42_27()
         if r:
             t = (28, West, r, gc_27, dcur_27, dcur_ae42_27)
@@ -11803,7 +11851,7 @@ def r1bf42_28():
 
 def r1bf42_29():
     fus = None
-    if z35 > 1:
+    if z35:
         if z35 < 99:
             r = bf42_35()
             if r:
@@ -11812,7 +11860,7 @@ def r1bf42_29():
                     return t
                 if not fus:
                     fus = t
-    if z23 > 1:
+    if z23:
         if z23 < 99:
             r = bf42_23()
             if r:
@@ -11821,7 +11869,7 @@ def r1bf42_29():
                     return t
                 if not fus:
                     fus = t
-    if z28 > 1:
+    if z28:
         r = bf42_28()
         if r:
             t = (29, West, r, gc_28, dcur_28, dcur_ae42_28)
@@ -11833,7 +11881,7 @@ def r1bf42_29():
 
 def r1bf42_30():
     fus = None
-    if z36 > 1:
+    if z36:
         if z36 < 99:
             r = bf42_36()
             if r:
@@ -11842,7 +11890,7 @@ def r1bf42_30():
                     return t
                 if not fus:
                     fus = t
-    if z31 > 1:
+    if z31:
         if z31 < 99:
             r = bf42_31()
             if r:
@@ -11851,7 +11899,7 @@ def r1bf42_30():
                     return t
                 if not fus:
                     fus = t
-    if z24 > 1:
+    if z24:
         r = bf42_24()
         if r:
             t = (25, South, r, gc_24, dcur_24, dcur_ae42_24)
@@ -11863,7 +11911,7 @@ def r1bf42_30():
 
 def r1bf42_31():
     fus = None
-    if z37 > 1:
+    if z37:
         if z37 < 99:
             r = bf42_37()
             if r:
@@ -11872,7 +11920,7 @@ def r1bf42_31():
                     return t
                 if not fus:
                     fus = t
-    if z32 > 1:
+    if z32:
         if z32 < 99:
             r = bf42_32()
             if r:
@@ -11881,7 +11929,7 @@ def r1bf42_31():
                     return t
                 if not fus:
                     fus = t
-    if z25 > 1:
+    if z25:
         r = bf42_25()
         if r:
             t = (26, South, r, gc_25, dcur_25, dcur_ae42_25)
@@ -11889,7 +11937,7 @@ def r1bf42_31():
                 return t
             if not fus:
                 fus = t
-    if z30 > 1:
+    if z30:
         if z30 < 99:
             r = bf42_30()
             if r:
@@ -11902,7 +11950,7 @@ def r1bf42_31():
 
 def r1bf42_32():
     fus = None
-    if z38 > 1:
+    if z38:
         if z38 < 99:
             r = bf42_38()
             if r:
@@ -11911,7 +11959,7 @@ def r1bf42_32():
                     return t
                 if not fus:
                     fus = t
-    if z33 > 1:
+    if z33:
         if z33 < 99:
             r = bf42_33()
             if r:
@@ -11920,7 +11968,7 @@ def r1bf42_32():
                     return t
                 if not fus:
                     fus = t
-    if z26 > 1:
+    if z26:
         r = bf42_26()
         if r:
             t = (27, South, r, gc_26, dcur_26, dcur_ae42_26)
@@ -11928,7 +11976,7 @@ def r1bf42_32():
                 return t
             if not fus:
                 fus = t
-    if z31 > 1:
+    if z31:
         if z31 < 99:
             r = bf42_31()
             if r:
@@ -11941,7 +11989,7 @@ def r1bf42_32():
 
 def r1bf42_33():
     fus = None
-    if z39 > 1:
+    if z39:
         if z39 < 99:
             r = bf42_39()
             if r:
@@ -11950,7 +11998,7 @@ def r1bf42_33():
                     return t
                 if not fus:
                     fus = t
-    if z34 > 1:
+    if z34:
         if z34 < 99:
             r = bf42_34()
             if r:
@@ -11959,7 +12007,7 @@ def r1bf42_33():
                     return t
                 if not fus:
                     fus = t
-    if z27 > 1:
+    if z27:
         r = bf42_27()
         if r:
             t = (28, South, r, gc_27, dcur_27, dcur_ae42_27)
@@ -11967,7 +12015,7 @@ def r1bf42_33():
                 return t
             if not fus:
                 fus = t
-    if z32 > 1:
+    if z32:
         if z32 < 99:
             r = bf42_32()
             if r:
@@ -11980,7 +12028,7 @@ def r1bf42_33():
 
 def r1bf42_34():
     fus = None
-    if z40 > 1:
+    if z40:
         if z40 < 99:
             r = bf42_40()
             if r:
@@ -11989,7 +12037,7 @@ def r1bf42_34():
                     return t
                 if not fus:
                     fus = t
-    if z35 > 1:
+    if z35:
         if z35 < 99:
             r = bf42_35()
             if r:
@@ -11998,7 +12046,7 @@ def r1bf42_34():
                     return t
                 if not fus:
                     fus = t
-    if z28 > 1:
+    if z28:
         r = bf42_28()
         if r:
             t = (29, South, r, gc_28, dcur_28, dcur_ae42_28)
@@ -12006,7 +12054,7 @@ def r1bf42_34():
                 return t
             if not fus:
                 fus = t
-    if z33 > 1:
+    if z33:
         if z33 < 99:
             r = bf42_33()
             if r:
@@ -12019,7 +12067,7 @@ def r1bf42_34():
 
 def r1bf42_35():
     fus = None
-    if z41 > 1:
+    if z41:
         if z41 < 99:
             r = bf42_41()
             if r:
@@ -12028,7 +12076,7 @@ def r1bf42_35():
                     return t
                 if not fus:
                     fus = t
-    if z29 > 1:
+    if z29:
         if z29 < 99:
             r = bf42_29()
             if r:
@@ -12037,7 +12085,7 @@ def r1bf42_35():
                     return t
                 if not fus:
                     fus = t
-    if z34 > 1:
+    if z34:
         if z34 < 99:
             r = bf42_34()
             if r:
@@ -12050,7 +12098,7 @@ def r1bf42_35():
 
 def r1bf42_36():
     fus = None
-    if z37 > 1:
+    if z37:
         if z37 < 99:
             r = bf42_37()
             if r:
@@ -12059,7 +12107,7 @@ def r1bf42_36():
                     return t
                 if not fus:
                     fus = t
-    if z30 > 1:
+    if z30:
         if z30 < 99:
             r = bf42_30()
             if r:
@@ -12072,7 +12120,7 @@ def r1bf42_36():
 
 def r1bf42_37():
     fus = None
-    if z38 > 1:
+    if z38:
         if z38 < 99:
             r = bf42_38()
             if r:
@@ -12081,7 +12129,7 @@ def r1bf42_37():
                     return t
                 if not fus:
                     fus = t
-    if z31 > 1:
+    if z31:
         if z31 < 99:
             r = bf42_31()
             if r:
@@ -12090,7 +12138,7 @@ def r1bf42_37():
                     return t
                 if not fus:
                     fus = t
-    if z36 > 1:
+    if z36:
         if z36 < 99:
             r = bf42_36()
             if r:
@@ -12103,7 +12151,7 @@ def r1bf42_37():
 
 def r1bf42_38():
     fus = None
-    if z39 > 1:
+    if z39:
         if z39 < 99:
             r = bf42_39()
             if r:
@@ -12112,7 +12160,7 @@ def r1bf42_38():
                     return t
                 if not fus:
                     fus = t
-    if z32 > 1:
+    if z32:
         if z32 < 99:
             r = bf42_32()
             if r:
@@ -12121,7 +12169,7 @@ def r1bf42_38():
                     return t
                 if not fus:
                     fus = t
-    if z37 > 1:
+    if z37:
         if z37 < 99:
             r = bf42_37()
             if r:
@@ -12134,7 +12182,7 @@ def r1bf42_38():
 
 def r1bf42_39():
     fus = None
-    if z40 > 1:
+    if z40:
         if z40 < 99:
             r = bf42_40()
             if r:
@@ -12143,7 +12191,7 @@ def r1bf42_39():
                     return t
                 if not fus:
                     fus = t
-    if z33 > 1:
+    if z33:
         if z33 < 99:
             r = bf42_33()
             if r:
@@ -12152,7 +12200,7 @@ def r1bf42_39():
                     return t
                 if not fus:
                     fus = t
-    if z38 > 1:
+    if z38:
         if z38 < 99:
             r = bf42_38()
             if r:
@@ -12165,7 +12213,7 @@ def r1bf42_39():
 
 def r1bf42_40():
     fus = None
-    if z41 > 1:
+    if z41:
         if z41 < 99:
             r = bf42_41()
             if r:
@@ -12174,7 +12222,7 @@ def r1bf42_40():
                     return t
                 if not fus:
                     fus = t
-    if z34 > 1:
+    if z34:
         if z34 < 99:
             r = bf42_34()
             if r:
@@ -12183,7 +12231,7 @@ def r1bf42_40():
                     return t
                 if not fus:
                     fus = t
-    if z39 > 1:
+    if z39:
         if z39 < 99:
             r = bf42_39()
             if r:
@@ -12196,7 +12244,7 @@ def r1bf42_40():
 
 def r1bf42_41():
     fus = None
-    if z35 > 1:
+    if z35:
         if z35 < 99:
             r = bf42_35()
             if r:
@@ -12205,7 +12253,7 @@ def r1bf42_41():
                     return t
                 if not fus:
                     fus = t
-    if z40 > 1:
+    if z40:
         if z40 < 99:
             r = bf42_40()
             if r:
@@ -12225,10 +12273,10 @@ def stk42_0():
     be = None
     if z6 < bz:
         bz = z6
-        be = (1, 7, North, None, dcur_0, None, inc_ae42_6)
+        be = (1, 7, North, dcur_0, inc_ae42_6, z0)
     if z1 < bz:
         bz = z1
-        be = (1, 2, East, None, dcur_0, None, inc_ae42_1)
+        be = (1, 2, East, dcur_0, inc_ae42_1, z0)
     return be
 
 def stk42_1():
@@ -12240,13 +12288,13 @@ def stk42_1():
     be = None
     if z7 < bz:
         bz = z7
-        be = (2, 8, North, None, dcur_1, None, inc_ae42_7)
+        be = (2, 8, North, dcur_1, inc_ae42_7, z1)
     if z2 < bz:
         bz = z2
-        be = (2, 3, East, None, dcur_1, None, inc_ae42_2)
+        be = (2, 3, East, dcur_1, inc_ae42_2, z1)
     if z0 < bz:
         bz = z0
-        be = (2, 1, West, None, dcur_1, None, inc_ae42_0)
+        be = (2, 1, West, dcur_1, inc_ae42_0, z1)
     return be
 
 def stk42_2():
@@ -12258,13 +12306,13 @@ def stk42_2():
     be = None
     if z8 < bz:
         bz = z8
-        be = (3, 9, North, None, dcur_2, None, inc_ae42_8)
+        be = (3, 9, North, dcur_2, inc_ae42_8, z2)
     if z3 < bz:
         bz = z3
-        be = (3, 4, East, None, dcur_2, None, inc_ae42_3)
+        be = (3, 4, East, dcur_2, inc_ae42_3, z2)
     if z1 < bz:
         bz = z1
-        be = (3, 2, West, None, dcur_2, None, inc_ae42_1)
+        be = (3, 2, West, dcur_2, inc_ae42_1, z2)
     return be
 
 def stk42_3():
@@ -12276,13 +12324,13 @@ def stk42_3():
     be = None
     if z9 < bz:
         bz = z9
-        be = (4, 10, North, None, dcur_3, None, inc_ae42_9)
-    if z4 < bz:
-        bz = z4
-        be = (4, 5, East, None, dcur_3, None, inc_ae42_4)
+        be = (4, 10, North, dcur_3, inc_ae42_9, z3)
     if z2 < bz:
         bz = z2
-        be = (4, 3, West, None, dcur_3, None, inc_ae42_2)
+        be = (4, 3, West, dcur_3, inc_ae42_2, z3)
+    if z4 < bz:
+        bz = z4
+        be = (4, 5, East, dcur_3, inc_ae42_4, z3)
     return be
 
 def stk42_4():
@@ -12294,13 +12342,13 @@ def stk42_4():
     be = None
     if z10 < bz:
         bz = z10
-        be = (5, 11, North, None, dcur_4, None, inc_ae42_10)
-    if z5 < bz:
-        bz = z5
-        be = (5, 6, East, None, dcur_4, None, inc_ae42_5)
+        be = (5, 11, North, dcur_4, inc_ae42_10, z4)
     if z3 < bz:
         bz = z3
-        be = (5, 4, West, None, dcur_4, None, inc_ae42_3)
+        be = (5, 4, West, dcur_4, inc_ae42_3, z4)
+    if z5 < bz:
+        bz = z5
+        be = (5, 6, East, dcur_4, inc_ae42_5, z4)
     return be
 
 def stk42_5():
@@ -12310,12 +12358,12 @@ def stk42_5():
         return None
     bz = z5
     be = None
-    if z11 < bz:
-        bz = z11
-        be = (6, 12, North, None, dcur_5, None, inc_ae42_11)
     if z4 < bz:
         bz = z4
-        be = (6, 5, West, None, dcur_5, None, inc_ae42_4)
+        be = (6, 5, West, dcur_5, inc_ae42_4, z5)
+    if z11 < bz:
+        bz = z11
+        be = (6, 12, North, dcur_5, inc_ae42_11, z5)
     return be
 
 def stk42_6():
@@ -12325,15 +12373,15 @@ def stk42_6():
         return None
     bz = z6
     be = None
-    if z12 < bz:
-        bz = z12
-        be = (7, 13, North, None, dcur_6, None, inc_ae42_12)
     if z7 < bz:
         bz = z7
-        be = (7, 8, East, None, dcur_6, None, inc_ae42_7)
+        be = (7, 8, East, dcur_6, inc_ae42_7, z6)
+    if z12 < bz:
+        bz = z12
+        be = (7, 13, North, dcur_6, inc_ae42_12, z6)
     if z0 < bz:
         bz = z0
-        be = (7, 1, South, None, dcur_6, None, inc_ae42_0)
+        be = (7, 1, South, dcur_6, inc_ae42_0, z6)
     return be
 
 def stk42_7():
@@ -12345,16 +12393,16 @@ def stk42_7():
     be = None
     if z13 < bz:
         bz = z13
-        be = (8, 14, North, None, dcur_7, None, inc_ae42_13)
+        be = (8, 14, North, dcur_7, inc_ae42_13, z7)
     if z8 < bz:
         bz = z8
-        be = (8, 9, East, None, dcur_7, None, inc_ae42_8)
+        be = (8, 9, East, dcur_7, inc_ae42_8, z7)
     if z1 < bz:
         bz = z1
-        be = (8, 2, South, None, dcur_7, None, inc_ae42_1)
+        be = (8, 2, South, dcur_7, inc_ae42_1, z7)
     if z6 < bz:
         bz = z6
-        be = (8, 7, West, None, dcur_7, None, inc_ae42_6)
+        be = (8, 7, West, dcur_7, inc_ae42_6, z7)
     return be
 
 def stk42_8():
@@ -12366,16 +12414,16 @@ def stk42_8():
     be = None
     if z14 < bz:
         bz = z14
-        be = (9, 15, North, None, dcur_8, None, inc_ae42_14)
+        be = (9, 15, North, dcur_8, inc_ae42_14, z8)
     if z9 < bz:
         bz = z9
-        be = (9, 10, East, None, dcur_8, None, inc_ae42_9)
-    if z2 < bz:
-        bz = z2
-        be = (9, 3, South, None, dcur_8, None, inc_ae42_2)
+        be = (9, 10, East, dcur_8, inc_ae42_9, z8)
     if z7 < bz:
         bz = z7
-        be = (9, 8, West, None, dcur_8, None, inc_ae42_7)
+        be = (9, 8, West, dcur_8, inc_ae42_7, z8)
+    if z2 < bz:
+        bz = z2
+        be = (9, 3, South, dcur_8, inc_ae42_2, z8)
     return be
 
 def stk42_9():
@@ -12387,16 +12435,16 @@ def stk42_9():
     be = None
     if z15 < bz:
         bz = z15
-        be = (10, 16, North, None, dcur_9, None, inc_ae42_15)
-    if z10 < bz:
-        bz = z10
-        be = (10, 11, East, None, dcur_9, None, inc_ae42_10)
-    if z3 < bz:
-        bz = z3
-        be = (10, 4, South, None, dcur_9, None, inc_ae42_3)
+        be = (10, 16, North, dcur_9, inc_ae42_15, z9)
     if z8 < bz:
         bz = z8
-        be = (10, 9, West, None, dcur_9, None, inc_ae42_8)
+        be = (10, 9, West, dcur_9, inc_ae42_8, z9)
+    if z10 < bz:
+        bz = z10
+        be = (10, 11, East, dcur_9, inc_ae42_10, z9)
+    if z3 < bz:
+        bz = z3
+        be = (10, 4, South, dcur_9, inc_ae42_3, z9)
     return be
 
 def stk42_10():
@@ -12406,18 +12454,18 @@ def stk42_10():
         return None
     bz = z10
     be = None
-    if z16 < bz:
-        bz = z16
-        be = (11, 17, North, None, dcur_10, None, inc_ae42_16)
-    if z11 < bz:
-        bz = z11
-        be = (11, 12, East, None, dcur_10, None, inc_ae42_11)
-    if z4 < bz:
-        bz = z4
-        be = (11, 5, South, None, dcur_10, None, inc_ae42_4)
     if z9 < bz:
         bz = z9
-        be = (11, 10, West, None, dcur_10, None, inc_ae42_9)
+        be = (11, 10, West, dcur_10, inc_ae42_9, z10)
+    if z16 < bz:
+        bz = z16
+        be = (11, 17, North, dcur_10, inc_ae42_16, z10)
+    if z4 < bz:
+        bz = z4
+        be = (11, 5, South, dcur_10, inc_ae42_4, z10)
+    if z11 < bz:
+        bz = z11
+        be = (11, 12, East, dcur_10, inc_ae42_11, z10)
     return be
 
 def stk42_11():
@@ -12427,15 +12475,15 @@ def stk42_11():
         return None
     bz = z11
     be = None
-    if z17 < bz:
-        bz = z17
-        be = (12, 18, North, None, dcur_11, None, inc_ae42_17)
-    if z5 < bz:
-        bz = z5
-        be = (12, 6, South, None, dcur_11, None, inc_ae42_5)
     if z10 < bz:
         bz = z10
-        be = (12, 11, West, None, dcur_11, None, inc_ae42_10)
+        be = (12, 11, West, dcur_11, inc_ae42_10, z11)
+    if z17 < bz:
+        bz = z17
+        be = (12, 18, North, dcur_11, inc_ae42_17, z11)
+    if z5 < bz:
+        bz = z5
+        be = (12, 6, South, dcur_11, inc_ae42_5, z11)
     return be
 
 def stk42_12():
@@ -12445,15 +12493,15 @@ def stk42_12():
         return None
     bz = z12
     be = None
-    if z18 < bz:
-        bz = z18
-        be = (13, 19, North, None, dcur_12, None, inc_ae42_18)
     if z13 < bz:
         bz = z13
-        be = (13, 14, East, None, dcur_12, None, inc_ae42_13)
+        be = (13, 14, East, dcur_12, inc_ae42_13, z12)
+    if z18 < bz:
+        bz = z18
+        be = (13, 19, North, dcur_12, inc_ae42_18, z12)
     if z6 < bz:
         bz = z6
-        be = (13, 7, South, None, dcur_12, None, inc_ae42_6)
+        be = (13, 7, South, dcur_12, inc_ae42_6, z12)
     return be
 
 def stk42_13():
@@ -12465,16 +12513,16 @@ def stk42_13():
     be = None
     if z19 < bz:
         bz = z19
-        be = (14, 20, North, None, dcur_13, None, inc_ae42_19)
+        be = (14, 20, North, dcur_13, inc_ae42_19, z13)
     if z14 < bz:
         bz = z14
-        be = (14, 15, East, None, dcur_13, None, inc_ae42_14)
+        be = (14, 15, East, dcur_13, inc_ae42_14, z13)
     if z7 < bz:
         bz = z7
-        be = (14, 8, South, None, dcur_13, None, inc_ae42_7)
+        be = (14, 8, South, dcur_13, inc_ae42_7, z13)
     if z12 < bz:
         bz = z12
-        be = (14, 13, West, None, dcur_13, None, inc_ae42_12)
+        be = (14, 13, West, dcur_13, inc_ae42_12, z13)
     return be
 
 def stk42_14():
@@ -12486,16 +12534,16 @@ def stk42_14():
     be = None
     if z20 < bz:
         bz = z20
-        be = (15, 21, North, None, dcur_14, None, inc_ae42_20)
+        be = (15, 21, North, dcur_14, inc_ae42_20, z14)
     if z15 < bz:
         bz = z15
-        be = (15, 16, East, None, dcur_14, None, inc_ae42_15)
+        be = (15, 16, East, dcur_14, inc_ae42_15, z14)
     if z8 < bz:
         bz = z8
-        be = (15, 9, South, None, dcur_14, None, inc_ae42_8)
+        be = (15, 9, South, dcur_14, inc_ae42_8, z14)
     if z13 < bz:
         bz = z13
-        be = (15, 14, West, None, dcur_14, None, inc_ae42_13)
+        be = (15, 14, West, dcur_14, inc_ae42_13, z14)
     return be
 
 def stk42_15():
@@ -12507,16 +12555,16 @@ def stk42_15():
     be = None
     if z21 < bz:
         bz = z21
-        be = (16, 22, North, None, dcur_15, None, inc_ae42_21)
-    if z16 < bz:
-        bz = z16
-        be = (16, 17, East, None, dcur_15, None, inc_ae42_16)
+        be = (16, 22, North, dcur_15, inc_ae42_21, z15)
     if z9 < bz:
         bz = z9
-        be = (16, 10, South, None, dcur_15, None, inc_ae42_9)
+        be = (16, 10, South, dcur_15, inc_ae42_9, z15)
     if z14 < bz:
         bz = z14
-        be = (16, 15, West, None, dcur_15, None, inc_ae42_14)
+        be = (16, 15, West, dcur_15, inc_ae42_14, z15)
+    if z16 < bz:
+        bz = z16
+        be = (16, 17, East, dcur_15, inc_ae42_16, z15)
     return be
 
 def stk42_16():
@@ -12526,18 +12574,18 @@ def stk42_16():
         return None
     bz = z16
     be = None
-    if z22 < bz:
-        bz = z22
-        be = (17, 23, North, None, dcur_16, None, inc_ae42_22)
-    if z17 < bz:
-        bz = z17
-        be = (17, 18, East, None, dcur_16, None, inc_ae42_17)
-    if z10 < bz:
-        bz = z10
-        be = (17, 11, South, None, dcur_16, None, inc_ae42_10)
     if z15 < bz:
         bz = z15
-        be = (17, 16, West, None, dcur_16, None, inc_ae42_15)
+        be = (17, 16, West, dcur_16, inc_ae42_15, z16)
+    if z22 < bz:
+        bz = z22
+        be = (17, 23, North, dcur_16, inc_ae42_22, z16)
+    if z10 < bz:
+        bz = z10
+        be = (17, 11, South, dcur_16, inc_ae42_10, z16)
+    if z17 < bz:
+        bz = z17
+        be = (17, 18, East, dcur_16, inc_ae42_17, z16)
     return be
 
 def stk42_17():
@@ -12547,15 +12595,15 @@ def stk42_17():
         return None
     bz = z17
     be = None
-    if z23 < bz:
-        bz = z23
-        be = (18, 24, North, None, dcur_17, None, inc_ae42_23)
-    if z11 < bz:
-        bz = z11
-        be = (18, 12, South, None, dcur_17, None, inc_ae42_11)
     if z16 < bz:
         bz = z16
-        be = (18, 17, West, None, dcur_17, None, inc_ae42_16)
+        be = (18, 17, West, dcur_17, inc_ae42_16, z17)
+    if z23 < bz:
+        bz = z23
+        be = (18, 24, North, dcur_17, inc_ae42_23, z17)
+    if z11 < bz:
+        bz = z11
+        be = (18, 12, South, dcur_17, inc_ae42_11, z17)
     return be
 
 def stk42_18():
@@ -12565,15 +12613,15 @@ def stk42_18():
         return None
     bz = z18
     be = None
-    if z24 < bz:
-        bz = z24
-        be = (19, 25, North, None, dcur_18, None, inc_ae42_24)
     if z19 < bz:
         bz = z19
-        be = (19, 20, East, None, dcur_18, None, inc_ae42_19)
+        be = (19, 20, East, dcur_18, inc_ae42_19, z18)
     if z12 < bz:
         bz = z12
-        be = (19, 13, South, None, dcur_18, None, inc_ae42_12)
+        be = (19, 13, South, dcur_18, inc_ae42_12, z18)
+    if z24 < bz:
+        bz = z24
+        be = (19, 25, North, dcur_18, inc_ae42_24, z18)
     return be
 
 def stk42_19():
@@ -12583,18 +12631,18 @@ def stk42_19():
         return None
     bz = z19
     be = None
-    if z25 < bz:
-        bz = z25
-        be = (20, 26, North, None, dcur_19, None, inc_ae42_25)
     if z20 < bz:
         bz = z20
-        be = (20, 21, East, None, dcur_19, None, inc_ae42_20)
+        be = (20, 21, East, dcur_19, inc_ae42_20, z19)
     if z13 < bz:
         bz = z13
-        be = (20, 14, South, None, dcur_19, None, inc_ae42_13)
+        be = (20, 14, South, dcur_19, inc_ae42_13, z19)
+    if z25 < bz:
+        bz = z25
+        be = (20, 26, North, dcur_19, inc_ae42_25, z19)
     if z18 < bz:
         bz = z18
-        be = (20, 19, West, None, dcur_19, None, inc_ae42_18)
+        be = (20, 19, West, dcur_19, inc_ae42_18, z19)
     return be
 
 def stk42_20():
@@ -12604,18 +12652,18 @@ def stk42_20():
         return None
     bz = z20
     be = None
-    if z26 < bz:
-        bz = z26
-        be = (21, 27, North, None, dcur_20, None, inc_ae42_26)
     if z21 < bz:
         bz = z21
-        be = (21, 22, East, None, dcur_20, None, inc_ae42_21)
+        be = (21, 22, East, dcur_20, inc_ae42_21, z20)
     if z14 < bz:
         bz = z14
-        be = (21, 15, South, None, dcur_20, None, inc_ae42_14)
+        be = (21, 15, South, dcur_20, inc_ae42_14, z20)
     if z19 < bz:
         bz = z19
-        be = (21, 20, West, None, dcur_20, None, inc_ae42_19)
+        be = (21, 20, West, dcur_20, inc_ae42_19, z20)
+    if z26 < bz:
+        bz = z26
+        be = (21, 27, North, dcur_20, inc_ae42_26, z20)
     return be
 
 def stk42_21():
@@ -12625,18 +12673,18 @@ def stk42_21():
         return None
     bz = z21
     be = None
-    if z27 < bz:
-        bz = z27
-        be = (22, 28, North, None, dcur_21, None, inc_ae42_27)
-    if z22 < bz:
-        bz = z22
-        be = (22, 23, East, None, dcur_21, None, inc_ae42_22)
     if z15 < bz:
         bz = z15
-        be = (22, 16, South, None, dcur_21, None, inc_ae42_15)
+        be = (22, 16, South, dcur_21, inc_ae42_15, z21)
     if z20 < bz:
         bz = z20
-        be = (22, 21, West, None, dcur_21, None, inc_ae42_20)
+        be = (22, 21, West, dcur_21, inc_ae42_20, z21)
+    if z27 < bz:
+        bz = z27
+        be = (22, 28, North, dcur_21, inc_ae42_27, z21)
+    if z22 < bz:
+        bz = z22
+        be = (22, 23, East, dcur_21, inc_ae42_22, z21)
     return be
 
 def stk42_22():
@@ -12646,18 +12694,18 @@ def stk42_22():
         return None
     bz = z22
     be = None
-    if z28 < bz:
-        bz = z28
-        be = (23, 29, North, None, dcur_22, None, inc_ae42_28)
-    if z23 < bz:
-        bz = z23
-        be = (23, 24, East, None, dcur_22, None, inc_ae42_23)
-    if z16 < bz:
-        bz = z16
-        be = (23, 17, South, None, dcur_22, None, inc_ae42_16)
     if z21 < bz:
         bz = z21
-        be = (23, 22, West, None, dcur_22, None, inc_ae42_21)
+        be = (23, 22, West, dcur_22, inc_ae42_21, z22)
+    if z16 < bz:
+        bz = z16
+        be = (23, 17, South, dcur_22, inc_ae42_16, z22)
+    if z28 < bz:
+        bz = z28
+        be = (23, 29, North, dcur_22, inc_ae42_28, z22)
+    if z23 < bz:
+        bz = z23
+        be = (23, 24, East, dcur_22, inc_ae42_23, z22)
     return be
 
 def stk42_23():
@@ -12667,15 +12715,15 @@ def stk42_23():
         return None
     bz = z23
     be = None
-    if z29 < bz:
-        bz = z29
-        be = (24, 30, North, None, dcur_23, None, inc_ae42_29)
-    if z17 < bz:
-        bz = z17
-        be = (24, 18, South, None, dcur_23, None, inc_ae42_17)
     if z22 < bz:
         bz = z22
-        be = (24, 23, West, None, dcur_23, None, inc_ae42_22)
+        be = (24, 23, West, dcur_23, inc_ae42_22, z23)
+    if z17 < bz:
+        bz = z17
+        be = (24, 18, South, dcur_23, inc_ae42_17, z23)
+    if z29 < bz:
+        bz = z29
+        be = (24, 30, North, dcur_23, inc_ae42_29, z23)
     return be
 
 def stk42_24():
@@ -12685,15 +12733,15 @@ def stk42_24():
         return None
     bz = z24
     be = None
-    if z30 < bz:
-        bz = z30
-        be = (25, 31, North, None, dcur_24, None, inc_ae42_30)
     if z25 < bz:
         bz = z25
-        be = (25, 26, East, None, dcur_24, None, inc_ae42_25)
+        be = (25, 26, East, dcur_24, inc_ae42_25, z24)
     if z18 < bz:
         bz = z18
-        be = (25, 19, South, None, dcur_24, None, inc_ae42_18)
+        be = (25, 19, South, dcur_24, inc_ae42_18, z24)
+    if z30 < bz:
+        bz = z30
+        be = (25, 31, North, dcur_24, inc_ae42_30, z24)
     return be
 
 def stk42_25():
@@ -12703,18 +12751,18 @@ def stk42_25():
         return None
     bz = z25
     be = None
-    if z31 < bz:
-        bz = z31
-        be = (26, 32, North, None, dcur_25, None, inc_ae42_31)
-    if z26 < bz:
-        bz = z26
-        be = (26, 27, East, None, dcur_25, None, inc_ae42_26)
     if z19 < bz:
         bz = z19
-        be = (26, 20, South, None, dcur_25, None, inc_ae42_19)
+        be = (26, 20, South, dcur_25, inc_ae42_19, z25)
+    if z26 < bz:
+        bz = z26
+        be = (26, 27, East, dcur_25, inc_ae42_26, z25)
     if z24 < bz:
         bz = z24
-        be = (26, 25, West, None, dcur_25, None, inc_ae42_24)
+        be = (26, 25, West, dcur_25, inc_ae42_24, z25)
+    if z31 < bz:
+        bz = z31
+        be = (26, 32, North, dcur_25, inc_ae42_31, z25)
     return be
 
 def stk42_26():
@@ -12724,18 +12772,18 @@ def stk42_26():
         return None
     bz = z26
     be = None
-    if z32 < bz:
-        bz = z32
-        be = (27, 33, North, None, dcur_26, None, inc_ae42_32)
-    if z27 < bz:
-        bz = z27
-        be = (27, 28, East, None, dcur_26, None, inc_ae42_27)
     if z20 < bz:
         bz = z20
-        be = (27, 21, South, None, dcur_26, None, inc_ae42_20)
+        be = (27, 21, South, dcur_26, inc_ae42_20, z26)
+    if z27 < bz:
+        bz = z27
+        be = (27, 28, East, dcur_26, inc_ae42_27, z26)
     if z25 < bz:
         bz = z25
-        be = (27, 26, West, None, dcur_26, None, inc_ae42_25)
+        be = (27, 26, West, dcur_26, inc_ae42_25, z26)
+    if z32 < bz:
+        bz = z32
+        be = (27, 33, North, dcur_26, inc_ae42_32, z26)
     return be
 
 def stk42_27():
@@ -12745,18 +12793,18 @@ def stk42_27():
         return None
     bz = z27
     be = None
-    if z33 < bz:
-        bz = z33
-        be = (28, 34, North, None, dcur_27, None, inc_ae42_33)
-    if z28 < bz:
-        bz = z28
-        be = (28, 29, East, None, dcur_27, None, inc_ae42_28)
     if z21 < bz:
         bz = z21
-        be = (28, 22, South, None, dcur_27, None, inc_ae42_21)
+        be = (28, 22, South, dcur_27, inc_ae42_21, z27)
     if z26 < bz:
         bz = z26
-        be = (28, 27, West, None, dcur_27, None, inc_ae42_26)
+        be = (28, 27, West, dcur_27, inc_ae42_26, z27)
+    if z28 < bz:
+        bz = z28
+        be = (28, 29, East, dcur_27, inc_ae42_28, z27)
+    if z33 < bz:
+        bz = z33
+        be = (28, 34, North, dcur_27, inc_ae42_33, z27)
     return be
 
 def stk42_28():
@@ -12766,18 +12814,18 @@ def stk42_28():
         return None
     bz = z28
     be = None
-    if z34 < bz:
-        bz = z34
-        be = (29, 35, North, None, dcur_28, None, inc_ae42_34)
-    if z29 < bz:
-        bz = z29
-        be = (29, 30, East, None, dcur_28, None, inc_ae42_29)
     if z22 < bz:
         bz = z22
-        be = (29, 23, South, None, dcur_28, None, inc_ae42_22)
+        be = (29, 23, South, dcur_28, inc_ae42_22, z28)
     if z27 < bz:
         bz = z27
-        be = (29, 28, West, None, dcur_28, None, inc_ae42_27)
+        be = (29, 28, West, dcur_28, inc_ae42_27, z28)
+    if z34 < bz:
+        bz = z34
+        be = (29, 35, North, dcur_28, inc_ae42_34, z28)
+    if z29 < bz:
+        bz = z29
+        be = (29, 30, East, dcur_28, inc_ae42_29, z28)
     return be
 
 def stk42_29():
@@ -12787,15 +12835,15 @@ def stk42_29():
         return None
     bz = z29
     be = None
-    if z35 < bz:
-        bz = z35
-        be = (30, 36, North, None, dcur_29, None, inc_ae42_35)
-    if z23 < bz:
-        bz = z23
-        be = (30, 24, South, None, dcur_29, None, inc_ae42_23)
     if z28 < bz:
         bz = z28
-        be = (30, 29, West, None, dcur_29, None, inc_ae42_28)
+        be = (30, 29, West, dcur_29, inc_ae42_28, z29)
+    if z23 < bz:
+        bz = z23
+        be = (30, 24, South, dcur_29, inc_ae42_23, z29)
+    if z35 < bz:
+        bz = z35
+        be = (30, 36, North, dcur_29, inc_ae42_35, z29)
     return be
 
 def stk42_30():
@@ -12805,15 +12853,15 @@ def stk42_30():
         return None
     bz = z30
     be = None
-    if z36 < bz:
-        bz = z36
-        be = (31, 37, North, None, dcur_30, None, inc_ae42_36)
-    if z31 < bz:
-        bz = z31
-        be = (31, 32, East, None, dcur_30, None, inc_ae42_31)
     if z24 < bz:
         bz = z24
-        be = (31, 25, South, None, dcur_30, None, inc_ae42_24)
+        be = (31, 25, South, dcur_30, inc_ae42_24, z30)
+    if z31 < bz:
+        bz = z31
+        be = (31, 32, East, dcur_30, inc_ae42_31, z30)
+    if z36 < bz:
+        bz = z36
+        be = (31, 37, North, dcur_30, inc_ae42_36, z30)
     return be
 
 def stk42_31():
@@ -12823,18 +12871,18 @@ def stk42_31():
         return None
     bz = z31
     be = None
-    if z37 < bz:
-        bz = z37
-        be = (32, 38, North, None, dcur_31, None, inc_ae42_37)
-    if z32 < bz:
-        bz = z32
-        be = (32, 33, East, None, dcur_31, None, inc_ae42_32)
     if z25 < bz:
         bz = z25
-        be = (32, 26, South, None, dcur_31, None, inc_ae42_25)
+        be = (32, 26, South, dcur_31, inc_ae42_25, z31)
+    if z37 < bz:
+        bz = z37
+        be = (32, 38, North, dcur_31, inc_ae42_37, z31)
+    if z32 < bz:
+        bz = z32
+        be = (32, 33, East, dcur_31, inc_ae42_32, z31)
     if z30 < bz:
         bz = z30
-        be = (32, 31, West, None, dcur_31, None, inc_ae42_30)
+        be = (32, 31, West, dcur_31, inc_ae42_30, z31)
     return be
 
 def stk42_32():
@@ -12844,18 +12892,18 @@ def stk42_32():
         return None
     bz = z32
     be = None
-    if z38 < bz:
-        bz = z38
-        be = (33, 39, North, None, dcur_32, None, inc_ae42_38)
-    if z33 < bz:
-        bz = z33
-        be = (33, 34, East, None, dcur_32, None, inc_ae42_33)
     if z26 < bz:
         bz = z26
-        be = (33, 27, South, None, dcur_32, None, inc_ae42_26)
+        be = (33, 27, South, dcur_32, inc_ae42_26, z32)
+    if z38 < bz:
+        bz = z38
+        be = (33, 39, North, dcur_32, inc_ae42_38, z32)
+    if z33 < bz:
+        bz = z33
+        be = (33, 34, East, dcur_32, inc_ae42_33, z32)
     if z31 < bz:
         bz = z31
-        be = (33, 32, West, None, dcur_32, None, inc_ae42_31)
+        be = (33, 32, West, dcur_32, inc_ae42_31, z32)
     return be
 
 def stk42_33():
@@ -12865,18 +12913,18 @@ def stk42_33():
         return None
     bz = z33
     be = None
-    if z39 < bz:
-        bz = z39
-        be = (34, 40, North, None, dcur_33, None, inc_ae42_39)
-    if z34 < bz:
-        bz = z34
-        be = (34, 35, East, None, dcur_33, None, inc_ae42_34)
     if z27 < bz:
         bz = z27
-        be = (34, 28, South, None, dcur_33, None, inc_ae42_27)
+        be = (34, 28, South, dcur_33, inc_ae42_27, z33)
+    if z39 < bz:
+        bz = z39
+        be = (34, 40, North, dcur_33, inc_ae42_39, z33)
     if z32 < bz:
         bz = z32
-        be = (34, 33, West, None, dcur_33, None, inc_ae42_32)
+        be = (34, 33, West, dcur_33, inc_ae42_32, z33)
+    if z34 < bz:
+        bz = z34
+        be = (34, 35, East, dcur_33, inc_ae42_34, z33)
     return be
 
 def stk42_34():
@@ -12886,18 +12934,18 @@ def stk42_34():
         return None
     bz = z34
     be = None
-    if z40 < bz:
-        bz = z40
-        be = (35, 41, North, None, dcur_34, None, inc_ae42_40)
-    if z35 < bz:
-        bz = z35
-        be = (35, 36, East, None, dcur_34, None, inc_ae42_35)
     if z28 < bz:
         bz = z28
-        be = (35, 29, South, None, dcur_34, None, inc_ae42_28)
+        be = (35, 29, South, dcur_34, inc_ae42_28, z34)
     if z33 < bz:
         bz = z33
-        be = (35, 34, West, None, dcur_34, None, inc_ae42_33)
+        be = (35, 34, West, dcur_34, inc_ae42_33, z34)
+    if z40 < bz:
+        bz = z40
+        be = (35, 41, North, dcur_34, inc_ae42_40, z34)
+    if z35 < bz:
+        bz = z35
+        be = (35, 36, East, dcur_34, inc_ae42_35, z34)
     return be
 
 def stk42_35():
@@ -12907,15 +12955,15 @@ def stk42_35():
         return None
     bz = z35
     be = None
-    if z41 < bz:
-        bz = z41
-        be = (36, 42, North, None, dcur_35, None, inc_ae42_41)
     if z29 < bz:
         bz = z29
-        be = (36, 30, South, None, dcur_35, None, inc_ae42_29)
+        be = (36, 30, South, dcur_35, inc_ae42_29, z35)
     if z34 < bz:
         bz = z34
-        be = (36, 35, West, None, dcur_35, None, inc_ae42_34)
+        be = (36, 35, West, dcur_35, inc_ae42_34, z35)
+    if z41 < bz:
+        bz = z41
+        be = (36, 42, North, dcur_35, inc_ae42_41, z35)
     return be
 
 def stk42_36():
@@ -12927,10 +12975,10 @@ def stk42_36():
     be = None
     if z37 < bz:
         bz = z37
-        be = (37, 38, East, None, dcur_36, None, inc_ae42_37)
+        be = (37, 38, East, dcur_36, inc_ae42_37, z36)
     if z30 < bz:
         bz = z30
-        be = (37, 31, South, None, dcur_36, None, inc_ae42_30)
+        be = (37, 31, South, dcur_36, inc_ae42_30, z36)
     return be
 
 def stk42_37():
@@ -12942,13 +12990,13 @@ def stk42_37():
     be = None
     if z38 < bz:
         bz = z38
-        be = (38, 39, East, None, dcur_37, None, inc_ae42_38)
+        be = (38, 39, East, dcur_37, inc_ae42_38, z37)
     if z31 < bz:
         bz = z31
-        be = (38, 32, South, None, dcur_37, None, inc_ae42_31)
+        be = (38, 32, South, dcur_37, inc_ae42_31, z37)
     if z36 < bz:
         bz = z36
-        be = (38, 37, West, None, dcur_37, None, inc_ae42_36)
+        be = (38, 37, West, dcur_37, inc_ae42_36, z37)
     return be
 
 def stk42_38():
@@ -12960,13 +13008,13 @@ def stk42_38():
     be = None
     if z39 < bz:
         bz = z39
-        be = (39, 40, East, None, dcur_38, None, inc_ae42_39)
+        be = (39, 40, East, dcur_38, inc_ae42_39, z38)
     if z32 < bz:
         bz = z32
-        be = (39, 33, South, None, dcur_38, None, inc_ae42_32)
+        be = (39, 33, South, dcur_38, inc_ae42_32, z38)
     if z37 < bz:
         bz = z37
-        be = (39, 38, West, None, dcur_38, None, inc_ae42_37)
+        be = (39, 38, West, dcur_38, inc_ae42_37, z38)
     return be
 
 def stk42_39():
@@ -12976,15 +13024,15 @@ def stk42_39():
         return None
     bz = z39
     be = None
-    if z40 < bz:
-        bz = z40
-        be = (40, 41, East, None, dcur_39, None, inc_ae42_40)
     if z33 < bz:
         bz = z33
-        be = (40, 34, South, None, dcur_39, None, inc_ae42_33)
+        be = (40, 34, South, dcur_39, inc_ae42_33, z39)
     if z38 < bz:
         bz = z38
-        be = (40, 39, West, None, dcur_39, None, inc_ae42_38)
+        be = (40, 39, West, dcur_39, inc_ae42_38, z39)
+    if z40 < bz:
+        bz = z40
+        be = (40, 41, East, dcur_39, inc_ae42_40, z39)
     return be
 
 def stk42_40():
@@ -12994,15 +13042,15 @@ def stk42_40():
         return None
     bz = z40
     be = None
-    if z41 < bz:
-        bz = z41
-        be = (41, 42, East, None, dcur_40, None, inc_ae42_41)
-    if z34 < bz:
-        bz = z34
-        be = (41, 35, South, None, dcur_40, None, inc_ae42_34)
     if z39 < bz:
         bz = z39
-        be = (41, 40, West, None, dcur_40, None, inc_ae42_39)
+        be = (41, 40, West, dcur_40, inc_ae42_39, z40)
+    if z34 < bz:
+        bz = z34
+        be = (41, 35, South, dcur_40, inc_ae42_34, z40)
+    if z41 < bz:
+        bz = z41
+        be = (41, 42, East, dcur_40, inc_ae42_41, z40)
     return be
 
 def stk42_41():
@@ -13012,373 +13060,373 @@ def stk42_41():
         return None
     bz = z41
     be = None
-    if z35 < bz:
-        bz = z35
-        be = (42, 36, South, None, dcur_41, None, inc_ae42_35)
     if z40 < bz:
         bz = z40
-        be = (42, 41, West, None, dcur_41, None, inc_ae42_40)
+        be = (42, 41, West, dcur_41, inc_ae42_40, z41)
+    if z35 < bz:
+        bz = z35
+        be = (42, 36, South, dcur_41, inc_ae42_35, z41)
     return be
 
 
 def init_ready_42(ready):
     if c0 == c6:
         if z0 > z6:
-            ready.append((1, 7, North, v42_0_0, dcur_0, dae42_6, inc_ae42_6))
+            ready.append((1, 7, North, v42_0_0, dcur_0, dae42_6))
         elif z6 > z0:
-            ready.append((7, 1, South, v42_6_2, dcur_6, dae42_0, inc_ae42_0))
+            ready.append((7, 1, South, v42_6_2, dcur_6, dae42_0))
     if c0 == c1:
         if z0 > z1:
-            ready.append((1, 2, East, v42_0_1, dcur_0, dae42_1, inc_ae42_1))
+            ready.append((1, 2, East, v42_0_1, dcur_0, dae42_1))
         elif z1 > z0:
-            ready.append((2, 1, West, v42_1_3, dcur_1, dae42_0, inc_ae42_0))
+            ready.append((2, 1, West, v42_1_3, dcur_1, dae42_0))
     if c1 == c7:
         if z1 > z7:
-            ready.append((2, 8, North, v42_1_0, dcur_1, dae42_7, inc_ae42_7))
+            ready.append((2, 8, North, v42_1_0, dcur_1, dae42_7))
         elif z7 > z1:
-            ready.append((8, 2, South, v42_7_2, dcur_7, dae42_1, inc_ae42_1))
+            ready.append((8, 2, South, v42_7_2, dcur_7, dae42_1))
     if c1 == c2:
         if z1 > z2:
-            ready.append((2, 3, East, v42_1_1, dcur_1, dae42_2, inc_ae42_2))
+            ready.append((2, 3, East, v42_1_1, dcur_1, dae42_2))
         elif z2 > z1:
-            ready.append((3, 2, West, v42_2_3, dcur_2, dae42_1, inc_ae42_1))
+            ready.append((3, 2, West, v42_2_3, dcur_2, dae42_1))
     if c2 == c8:
         if z2 > z8:
-            ready.append((3, 9, North, v42_2_0, dcur_2, dae42_8, inc_ae42_8))
+            ready.append((3, 9, North, v42_2_0, dcur_2, dae42_8))
         elif z8 > z2:
-            ready.append((9, 3, South, v42_8_2, dcur_8, dae42_2, inc_ae42_2))
+            ready.append((9, 3, South, v42_8_2, dcur_8, dae42_2))
     if c2 == c3:
         if z2 > z3:
-            ready.append((3, 4, East, v42_2_1, dcur_2, dae42_3, inc_ae42_3))
+            ready.append((3, 4, East, v42_2_1, dcur_2, dae42_3))
         elif z3 > z2:
-            ready.append((4, 3, West, v42_3_3, dcur_3, dae42_2, inc_ae42_2))
+            ready.append((4, 3, West, v42_3_3, dcur_3, dae42_2))
     if c3 == c9:
         if z3 > z9:
-            ready.append((4, 10, North, v42_3_0, dcur_3, dae42_9, inc_ae42_9))
+            ready.append((4, 10, North, v42_3_0, dcur_3, dae42_9))
         elif z9 > z3:
-            ready.append((10, 4, South, v42_9_2, dcur_9, dae42_3, inc_ae42_3))
+            ready.append((10, 4, South, v42_9_2, dcur_9, dae42_3))
     if c3 == c4:
         if z3 > z4:
-            ready.append((4, 5, East, v42_3_1, dcur_3, dae42_4, inc_ae42_4))
+            ready.append((4, 5, East, v42_3_1, dcur_3, dae42_4))
         elif z4 > z3:
-            ready.append((5, 4, West, v42_4_3, dcur_4, dae42_3, inc_ae42_3))
+            ready.append((5, 4, West, v42_4_3, dcur_4, dae42_3))
     if c4 == c10:
         if z4 > z10:
-            ready.append((5, 11, North, v42_4_0, dcur_4, dae42_10, inc_ae42_10))
+            ready.append((5, 11, North, v42_4_0, dcur_4, dae42_10))
         elif z10 > z4:
-            ready.append((11, 5, South, v42_10_2, dcur_10, dae42_4, inc_ae42_4))
+            ready.append((11, 5, South, v42_10_2, dcur_10, dae42_4))
     if c4 == c5:
         if z4 > z5:
-            ready.append((5, 6, East, v42_4_1, dcur_4, dae42_5, inc_ae42_5))
+            ready.append((5, 6, East, v42_4_1, dcur_4, dae42_5))
         elif z5 > z4:
-            ready.append((6, 5, West, v42_5_3, dcur_5, dae42_4, inc_ae42_4))
+            ready.append((6, 5, West, v42_5_3, dcur_5, dae42_4))
     if c5 == c11:
         if z5 > z11:
-            ready.append((6, 12, North, v42_5_0, dcur_5, dae42_11, inc_ae42_11))
+            ready.append((6, 12, North, v42_5_0, dcur_5, dae42_11))
         elif z11 > z5:
-            ready.append((12, 6, South, v42_11_2, dcur_11, dae42_5, inc_ae42_5))
+            ready.append((12, 6, South, v42_11_2, dcur_11, dae42_5))
     if c6 == c12:
         if z6 > z12:
-            ready.append((7, 13, North, v42_6_0, dcur_6, dae42_12, inc_ae42_12))
+            ready.append((7, 13, North, v42_6_0, dcur_6, dae42_12))
         elif z12 > z6:
-            ready.append((13, 7, South, v42_12_2, dcur_12, dae42_6, inc_ae42_6))
+            ready.append((13, 7, South, v42_12_2, dcur_12, dae42_6))
     if c6 == c7:
         if z6 > z7:
-            ready.append((7, 8, East, v42_6_1, dcur_6, dae42_7, inc_ae42_7))
+            ready.append((7, 8, East, v42_6_1, dcur_6, dae42_7))
         elif z7 > z6:
-            ready.append((8, 7, West, v42_7_3, dcur_7, dae42_6, inc_ae42_6))
+            ready.append((8, 7, West, v42_7_3, dcur_7, dae42_6))
     if c7 == c13:
         if z7 > z13:
-            ready.append((8, 14, North, v42_7_0, dcur_7, dae42_13, inc_ae42_13))
+            ready.append((8, 14, North, v42_7_0, dcur_7, dae42_13))
         elif z13 > z7:
-            ready.append((14, 8, South, v42_13_2, dcur_13, dae42_7, inc_ae42_7))
+            ready.append((14, 8, South, v42_13_2, dcur_13, dae42_7))
     if c7 == c8:
         if z7 > z8:
-            ready.append((8, 9, East, v42_7_1, dcur_7, dae42_8, inc_ae42_8))
+            ready.append((8, 9, East, v42_7_1, dcur_7, dae42_8))
         elif z8 > z7:
-            ready.append((9, 8, West, v42_8_3, dcur_8, dae42_7, inc_ae42_7))
+            ready.append((9, 8, West, v42_8_3, dcur_8, dae42_7))
     if c8 == c14:
         if z8 > z14:
-            ready.append((9, 15, North, v42_8_0, dcur_8, dae42_14, inc_ae42_14))
+            ready.append((9, 15, North, v42_8_0, dcur_8, dae42_14))
         elif z14 > z8:
-            ready.append((15, 9, South, v42_14_2, dcur_14, dae42_8, inc_ae42_8))
+            ready.append((15, 9, South, v42_14_2, dcur_14, dae42_8))
     if c8 == c9:
         if z8 > z9:
-            ready.append((9, 10, East, v42_8_1, dcur_8, dae42_9, inc_ae42_9))
+            ready.append((9, 10, East, v42_8_1, dcur_8, dae42_9))
         elif z9 > z8:
-            ready.append((10, 9, West, v42_9_3, dcur_9, dae42_8, inc_ae42_8))
+            ready.append((10, 9, West, v42_9_3, dcur_9, dae42_8))
     if c9 == c15:
         if z9 > z15:
-            ready.append((10, 16, North, v42_9_0, dcur_9, dae42_15, inc_ae42_15))
+            ready.append((10, 16, North, v42_9_0, dcur_9, dae42_15))
         elif z15 > z9:
-            ready.append((16, 10, South, v42_15_2, dcur_15, dae42_9, inc_ae42_9))
+            ready.append((16, 10, South, v42_15_2, dcur_15, dae42_9))
     if c9 == c10:
         if z9 > z10:
-            ready.append((10, 11, East, v42_9_1, dcur_9, dae42_10, inc_ae42_10))
+            ready.append((10, 11, East, v42_9_1, dcur_9, dae42_10))
         elif z10 > z9:
-            ready.append((11, 10, West, v42_10_3, dcur_10, dae42_9, inc_ae42_9))
+            ready.append((11, 10, West, v42_10_3, dcur_10, dae42_9))
     if c10 == c16:
         if z10 > z16:
-            ready.append((11, 17, North, v42_10_0, dcur_10, dae42_16, inc_ae42_16))
+            ready.append((11, 17, North, v42_10_0, dcur_10, dae42_16))
         elif z16 > z10:
-            ready.append((17, 11, South, v42_16_2, dcur_16, dae42_10, inc_ae42_10))
+            ready.append((17, 11, South, v42_16_2, dcur_16, dae42_10))
     if c10 == c11:
         if z10 > z11:
-            ready.append((11, 12, East, v42_10_1, dcur_10, dae42_11, inc_ae42_11))
+            ready.append((11, 12, East, v42_10_1, dcur_10, dae42_11))
         elif z11 > z10:
-            ready.append((12, 11, West, v42_11_3, dcur_11, dae42_10, inc_ae42_10))
+            ready.append((12, 11, West, v42_11_3, dcur_11, dae42_10))
     if c11 == c17:
         if z11 > z17:
-            ready.append((12, 18, North, v42_11_0, dcur_11, dae42_17, inc_ae42_17))
+            ready.append((12, 18, North, v42_11_0, dcur_11, dae42_17))
         elif z17 > z11:
-            ready.append((18, 12, South, v42_17_2, dcur_17, dae42_11, inc_ae42_11))
+            ready.append((18, 12, South, v42_17_2, dcur_17, dae42_11))
     if c12 == c18:
         if z12 > z18:
-            ready.append((13, 19, North, v42_12_0, dcur_12, dae42_18, inc_ae42_18))
+            ready.append((13, 19, North, v42_12_0, dcur_12, dae42_18))
         elif z18 > z12:
-            ready.append((19, 13, South, v42_18_2, dcur_18, dae42_12, inc_ae42_12))
+            ready.append((19, 13, South, v42_18_2, dcur_18, dae42_12))
     if c12 == c13:
         if z12 > z13:
-            ready.append((13, 14, East, v42_12_1, dcur_12, dae42_13, inc_ae42_13))
+            ready.append((13, 14, East, v42_12_1, dcur_12, dae42_13))
         elif z13 > z12:
-            ready.append((14, 13, West, v42_13_3, dcur_13, dae42_12, inc_ae42_12))
+            ready.append((14, 13, West, v42_13_3, dcur_13, dae42_12))
     if c13 == c19:
         if z13 > z19:
-            ready.append((14, 20, North, v42_13_0, dcur_13, dae42_19, inc_ae42_19))
+            ready.append((14, 20, North, v42_13_0, dcur_13, dae42_19))
         elif z19 > z13:
-            ready.append((20, 14, South, v42_19_2, dcur_19, dae42_13, inc_ae42_13))
+            ready.append((20, 14, South, v42_19_2, dcur_19, dae42_13))
     if c13 == c14:
         if z13 > z14:
-            ready.append((14, 15, East, v42_13_1, dcur_13, dae42_14, inc_ae42_14))
+            ready.append((14, 15, East, v42_13_1, dcur_13, dae42_14))
         elif z14 > z13:
-            ready.append((15, 14, West, v42_14_3, dcur_14, dae42_13, inc_ae42_13))
+            ready.append((15, 14, West, v42_14_3, dcur_14, dae42_13))
     if c14 == c20:
         if z14 > z20:
-            ready.append((15, 21, North, v42_14_0, dcur_14, dae42_20, inc_ae42_20))
+            ready.append((15, 21, North, v42_14_0, dcur_14, dae42_20))
         elif z20 > z14:
-            ready.append((21, 15, South, v42_20_2, dcur_20, dae42_14, inc_ae42_14))
+            ready.append((21, 15, South, v42_20_2, dcur_20, dae42_14))
     if c14 == c15:
         if z14 > z15:
-            ready.append((15, 16, East, v42_14_1, dcur_14, dae42_15, inc_ae42_15))
+            ready.append((15, 16, East, v42_14_1, dcur_14, dae42_15))
         elif z15 > z14:
-            ready.append((16, 15, West, v42_15_3, dcur_15, dae42_14, inc_ae42_14))
+            ready.append((16, 15, West, v42_15_3, dcur_15, dae42_14))
     if c15 == c21:
         if z15 > z21:
-            ready.append((16, 22, North, v42_15_0, dcur_15, dae42_21, inc_ae42_21))
+            ready.append((16, 22, North, v42_15_0, dcur_15, dae42_21))
         elif z21 > z15:
-            ready.append((22, 16, South, v42_21_2, dcur_21, dae42_15, inc_ae42_15))
+            ready.append((22, 16, South, v42_21_2, dcur_21, dae42_15))
     if c15 == c16:
         if z15 > z16:
-            ready.append((16, 17, East, v42_15_1, dcur_15, dae42_16, inc_ae42_16))
+            ready.append((16, 17, East, v42_15_1, dcur_15, dae42_16))
         elif z16 > z15:
-            ready.append((17, 16, West, v42_16_3, dcur_16, dae42_15, inc_ae42_15))
+            ready.append((17, 16, West, v42_16_3, dcur_16, dae42_15))
     if c16 == c22:
         if z16 > z22:
-            ready.append((17, 23, North, v42_16_0, dcur_16, dae42_22, inc_ae42_22))
+            ready.append((17, 23, North, v42_16_0, dcur_16, dae42_22))
         elif z22 > z16:
-            ready.append((23, 17, South, v42_22_2, dcur_22, dae42_16, inc_ae42_16))
+            ready.append((23, 17, South, v42_22_2, dcur_22, dae42_16))
     if c16 == c17:
         if z16 > z17:
-            ready.append((17, 18, East, v42_16_1, dcur_16, dae42_17, inc_ae42_17))
+            ready.append((17, 18, East, v42_16_1, dcur_16, dae42_17))
         elif z17 > z16:
-            ready.append((18, 17, West, v42_17_3, dcur_17, dae42_16, inc_ae42_16))
+            ready.append((18, 17, West, v42_17_3, dcur_17, dae42_16))
     if c17 == c23:
         if z17 > z23:
-            ready.append((18, 24, North, v42_17_0, dcur_17, dae42_23, inc_ae42_23))
+            ready.append((18, 24, North, v42_17_0, dcur_17, dae42_23))
         elif z23 > z17:
-            ready.append((24, 18, South, v42_23_2, dcur_23, dae42_17, inc_ae42_17))
+            ready.append((24, 18, South, v42_23_2, dcur_23, dae42_17))
     if c18 == c24:
         if z18 > z24:
-            ready.append((19, 25, North, v42_18_0, dcur_18, dae42_24, inc_ae42_24))
+            ready.append((19, 25, North, v42_18_0, dcur_18, dae42_24))
         elif z24 > z18:
-            ready.append((25, 19, South, v42_24_2, dcur_24, dae42_18, inc_ae42_18))
+            ready.append((25, 19, South, v42_24_2, dcur_24, dae42_18))
     if c18 == c19:
         if z18 > z19:
-            ready.append((19, 20, East, v42_18_1, dcur_18, dae42_19, inc_ae42_19))
+            ready.append((19, 20, East, v42_18_1, dcur_18, dae42_19))
         elif z19 > z18:
-            ready.append((20, 19, West, v42_19_3, dcur_19, dae42_18, inc_ae42_18))
+            ready.append((20, 19, West, v42_19_3, dcur_19, dae42_18))
     if c19 == c25:
         if z19 > z25:
-            ready.append((20, 26, North, v42_19_0, dcur_19, dae42_25, inc_ae42_25))
+            ready.append((20, 26, North, v42_19_0, dcur_19, dae42_25))
         elif z25 > z19:
-            ready.append((26, 20, South, v42_25_2, dcur_25, dae42_19, inc_ae42_19))
+            ready.append((26, 20, South, v42_25_2, dcur_25, dae42_19))
     if c19 == c20:
         if z19 > z20:
-            ready.append((20, 21, East, v42_19_1, dcur_19, dae42_20, inc_ae42_20))
+            ready.append((20, 21, East, v42_19_1, dcur_19, dae42_20))
         elif z20 > z19:
-            ready.append((21, 20, West, v42_20_3, dcur_20, dae42_19, inc_ae42_19))
+            ready.append((21, 20, West, v42_20_3, dcur_20, dae42_19))
     if c20 == c26:
         if z20 > z26:
-            ready.append((21, 27, North, v42_20_0, dcur_20, dae42_26, inc_ae42_26))
+            ready.append((21, 27, North, v42_20_0, dcur_20, dae42_26))
         elif z26 > z20:
-            ready.append((27, 21, South, v42_26_2, dcur_26, dae42_20, inc_ae42_20))
+            ready.append((27, 21, South, v42_26_2, dcur_26, dae42_20))
     if c20 == c21:
         if z20 > z21:
-            ready.append((21, 22, East, v42_20_1, dcur_20, dae42_21, inc_ae42_21))
+            ready.append((21, 22, East, v42_20_1, dcur_20, dae42_21))
         elif z21 > z20:
-            ready.append((22, 21, West, v42_21_3, dcur_21, dae42_20, inc_ae42_20))
+            ready.append((22, 21, West, v42_21_3, dcur_21, dae42_20))
     if c21 == c27:
         if z21 > z27:
-            ready.append((22, 28, North, v42_21_0, dcur_21, dae42_27, inc_ae42_27))
+            ready.append((22, 28, North, v42_21_0, dcur_21, dae42_27))
         elif z27 > z21:
-            ready.append((28, 22, South, v42_27_2, dcur_27, dae42_21, inc_ae42_21))
+            ready.append((28, 22, South, v42_27_2, dcur_27, dae42_21))
     if c21 == c22:
         if z21 > z22:
-            ready.append((22, 23, East, v42_21_1, dcur_21, dae42_22, inc_ae42_22))
+            ready.append((22, 23, East, v42_21_1, dcur_21, dae42_22))
         elif z22 > z21:
-            ready.append((23, 22, West, v42_22_3, dcur_22, dae42_21, inc_ae42_21))
+            ready.append((23, 22, West, v42_22_3, dcur_22, dae42_21))
     if c22 == c28:
         if z22 > z28:
-            ready.append((23, 29, North, v42_22_0, dcur_22, dae42_28, inc_ae42_28))
+            ready.append((23, 29, North, v42_22_0, dcur_22, dae42_28))
         elif z28 > z22:
-            ready.append((29, 23, South, v42_28_2, dcur_28, dae42_22, inc_ae42_22))
+            ready.append((29, 23, South, v42_28_2, dcur_28, dae42_22))
     if c22 == c23:
         if z22 > z23:
-            ready.append((23, 24, East, v42_22_1, dcur_22, dae42_23, inc_ae42_23))
+            ready.append((23, 24, East, v42_22_1, dcur_22, dae42_23))
         elif z23 > z22:
-            ready.append((24, 23, West, v42_23_3, dcur_23, dae42_22, inc_ae42_22))
+            ready.append((24, 23, West, v42_23_3, dcur_23, dae42_22))
     if c23 == c29:
         if z23 > z29:
-            ready.append((24, 30, North, v42_23_0, dcur_23, dae42_29, inc_ae42_29))
+            ready.append((24, 30, North, v42_23_0, dcur_23, dae42_29))
         elif z29 > z23:
-            ready.append((30, 24, South, v42_29_2, dcur_29, dae42_23, inc_ae42_23))
+            ready.append((30, 24, South, v42_29_2, dcur_29, dae42_23))
     if c24 == c30:
         if z24 > z30:
-            ready.append((25, 31, North, v42_24_0, dcur_24, dae42_30, inc_ae42_30))
+            ready.append((25, 31, North, v42_24_0, dcur_24, dae42_30))
         elif z30 > z24:
-            ready.append((31, 25, South, v42_30_2, dcur_30, dae42_24, inc_ae42_24))
+            ready.append((31, 25, South, v42_30_2, dcur_30, dae42_24))
     if c24 == c25:
         if z24 > z25:
-            ready.append((25, 26, East, v42_24_1, dcur_24, dae42_25, inc_ae42_25))
+            ready.append((25, 26, East, v42_24_1, dcur_24, dae42_25))
         elif z25 > z24:
-            ready.append((26, 25, West, v42_25_3, dcur_25, dae42_24, inc_ae42_24))
+            ready.append((26, 25, West, v42_25_3, dcur_25, dae42_24))
     if c25 == c31:
         if z25 > z31:
-            ready.append((26, 32, North, v42_25_0, dcur_25, dae42_31, inc_ae42_31))
+            ready.append((26, 32, North, v42_25_0, dcur_25, dae42_31))
         elif z31 > z25:
-            ready.append((32, 26, South, v42_31_2, dcur_31, dae42_25, inc_ae42_25))
+            ready.append((32, 26, South, v42_31_2, dcur_31, dae42_25))
     if c25 == c26:
         if z25 > z26:
-            ready.append((26, 27, East, v42_25_1, dcur_25, dae42_26, inc_ae42_26))
+            ready.append((26, 27, East, v42_25_1, dcur_25, dae42_26))
         elif z26 > z25:
-            ready.append((27, 26, West, v42_26_3, dcur_26, dae42_25, inc_ae42_25))
+            ready.append((27, 26, West, v42_26_3, dcur_26, dae42_25))
     if c26 == c32:
         if z26 > z32:
-            ready.append((27, 33, North, v42_26_0, dcur_26, dae42_32, inc_ae42_32))
+            ready.append((27, 33, North, v42_26_0, dcur_26, dae42_32))
         elif z32 > z26:
-            ready.append((33, 27, South, v42_32_2, dcur_32, dae42_26, inc_ae42_26))
+            ready.append((33, 27, South, v42_32_2, dcur_32, dae42_26))
     if c26 == c27:
         if z26 > z27:
-            ready.append((27, 28, East, v42_26_1, dcur_26, dae42_27, inc_ae42_27))
+            ready.append((27, 28, East, v42_26_1, dcur_26, dae42_27))
         elif z27 > z26:
-            ready.append((28, 27, West, v42_27_3, dcur_27, dae42_26, inc_ae42_26))
+            ready.append((28, 27, West, v42_27_3, dcur_27, dae42_26))
     if c27 == c33:
         if z27 > z33:
-            ready.append((28, 34, North, v42_27_0, dcur_27, dae42_33, inc_ae42_33))
+            ready.append((28, 34, North, v42_27_0, dcur_27, dae42_33))
         elif z33 > z27:
-            ready.append((34, 28, South, v42_33_2, dcur_33, dae42_27, inc_ae42_27))
+            ready.append((34, 28, South, v42_33_2, dcur_33, dae42_27))
     if c27 == c28:
         if z27 > z28:
-            ready.append((28, 29, East, v42_27_1, dcur_27, dae42_28, inc_ae42_28))
+            ready.append((28, 29, East, v42_27_1, dcur_27, dae42_28))
         elif z28 > z27:
-            ready.append((29, 28, West, v42_28_3, dcur_28, dae42_27, inc_ae42_27))
+            ready.append((29, 28, West, v42_28_3, dcur_28, dae42_27))
     if c28 == c34:
         if z28 > z34:
-            ready.append((29, 35, North, v42_28_0, dcur_28, dae42_34, inc_ae42_34))
+            ready.append((29, 35, North, v42_28_0, dcur_28, dae42_34))
         elif z34 > z28:
-            ready.append((35, 29, South, v42_34_2, dcur_34, dae42_28, inc_ae42_28))
+            ready.append((35, 29, South, v42_34_2, dcur_34, dae42_28))
     if c28 == c29:
         if z28 > z29:
-            ready.append((29, 30, East, v42_28_1, dcur_28, dae42_29, inc_ae42_29))
+            ready.append((29, 30, East, v42_28_1, dcur_28, dae42_29))
         elif z29 > z28:
-            ready.append((30, 29, West, v42_29_3, dcur_29, dae42_28, inc_ae42_28))
+            ready.append((30, 29, West, v42_29_3, dcur_29, dae42_28))
     if c29 == c35:
         if z29 > z35:
-            ready.append((30, 36, North, v42_29_0, dcur_29, dae42_35, inc_ae42_35))
+            ready.append((30, 36, North, v42_29_0, dcur_29, dae42_35))
         elif z35 > z29:
-            ready.append((36, 30, South, v42_35_2, dcur_35, dae42_29, inc_ae42_29))
+            ready.append((36, 30, South, v42_35_2, dcur_35, dae42_29))
     if c30 == c36:
         if z30 > z36:
-            ready.append((31, 37, North, v42_30_0, dcur_30, dae42_36, inc_ae42_36))
+            ready.append((31, 37, North, v42_30_0, dcur_30, dae42_36))
         elif z36 > z30:
-            ready.append((37, 31, South, v42_36_2, dcur_36, dae42_30, inc_ae42_30))
+            ready.append((37, 31, South, v42_36_2, dcur_36, dae42_30))
     if c30 == c31:
         if z30 > z31:
-            ready.append((31, 32, East, v42_30_1, dcur_30, dae42_31, inc_ae42_31))
+            ready.append((31, 32, East, v42_30_1, dcur_30, dae42_31))
         elif z31 > z30:
-            ready.append((32, 31, West, v42_31_3, dcur_31, dae42_30, inc_ae42_30))
+            ready.append((32, 31, West, v42_31_3, dcur_31, dae42_30))
     if c31 == c37:
         if z31 > z37:
-            ready.append((32, 38, North, v42_31_0, dcur_31, dae42_37, inc_ae42_37))
+            ready.append((32, 38, North, v42_31_0, dcur_31, dae42_37))
         elif z37 > z31:
-            ready.append((38, 32, South, v42_37_2, dcur_37, dae42_31, inc_ae42_31))
+            ready.append((38, 32, South, v42_37_2, dcur_37, dae42_31))
     if c31 == c32:
         if z31 > z32:
-            ready.append((32, 33, East, v42_31_1, dcur_31, dae42_32, inc_ae42_32))
+            ready.append((32, 33, East, v42_31_1, dcur_31, dae42_32))
         elif z32 > z31:
-            ready.append((33, 32, West, v42_32_3, dcur_32, dae42_31, inc_ae42_31))
+            ready.append((33, 32, West, v42_32_3, dcur_32, dae42_31))
     if c32 == c38:
         if z32 > z38:
-            ready.append((33, 39, North, v42_32_0, dcur_32, dae42_38, inc_ae42_38))
+            ready.append((33, 39, North, v42_32_0, dcur_32, dae42_38))
         elif z38 > z32:
-            ready.append((39, 33, South, v42_38_2, dcur_38, dae42_32, inc_ae42_32))
+            ready.append((39, 33, South, v42_38_2, dcur_38, dae42_32))
     if c32 == c33:
         if z32 > z33:
-            ready.append((33, 34, East, v42_32_1, dcur_32, dae42_33, inc_ae42_33))
+            ready.append((33, 34, East, v42_32_1, dcur_32, dae42_33))
         elif z33 > z32:
-            ready.append((34, 33, West, v42_33_3, dcur_33, dae42_32, inc_ae42_32))
+            ready.append((34, 33, West, v42_33_3, dcur_33, dae42_32))
     if c33 == c39:
         if z33 > z39:
-            ready.append((34, 40, North, v42_33_0, dcur_33, dae42_39, inc_ae42_39))
+            ready.append((34, 40, North, v42_33_0, dcur_33, dae42_39))
         elif z39 > z33:
-            ready.append((40, 34, South, v42_39_2, dcur_39, dae42_33, inc_ae42_33))
+            ready.append((40, 34, South, v42_39_2, dcur_39, dae42_33))
     if c33 == c34:
         if z33 > z34:
-            ready.append((34, 35, East, v42_33_1, dcur_33, dae42_34, inc_ae42_34))
+            ready.append((34, 35, East, v42_33_1, dcur_33, dae42_34))
         elif z34 > z33:
-            ready.append((35, 34, West, v42_34_3, dcur_34, dae42_33, inc_ae42_33))
+            ready.append((35, 34, West, v42_34_3, dcur_34, dae42_33))
     if c34 == c40:
         if z34 > z40:
-            ready.append((35, 41, North, v42_34_0, dcur_34, dae42_40, inc_ae42_40))
+            ready.append((35, 41, North, v42_34_0, dcur_34, dae42_40))
         elif z40 > z34:
-            ready.append((41, 35, South, v42_40_2, dcur_40, dae42_34, inc_ae42_34))
+            ready.append((41, 35, South, v42_40_2, dcur_40, dae42_34))
     if c34 == c35:
         if z34 > z35:
-            ready.append((35, 36, East, v42_34_1, dcur_34, dae42_35, inc_ae42_35))
+            ready.append((35, 36, East, v42_34_1, dcur_34, dae42_35))
         elif z35 > z34:
-            ready.append((36, 35, West, v42_35_3, dcur_35, dae42_34, inc_ae42_34))
+            ready.append((36, 35, West, v42_35_3, dcur_35, dae42_34))
     if c35 == c41:
         if z35 > z41:
-            ready.append((36, 42, North, v42_35_0, dcur_35, dae42_41, inc_ae42_41))
+            ready.append((36, 42, North, v42_35_0, dcur_35, dae42_41))
         elif z41 > z35:
-            ready.append((42, 36, South, v42_41_2, dcur_41, dae42_35, inc_ae42_35))
+            ready.append((42, 36, South, v42_41_2, dcur_41, dae42_35))
     if c36 == c37:
         if z36 > z37:
-            ready.append((37, 38, East, v42_36_1, dcur_36, dae42_37, inc_ae42_37))
+            ready.append((37, 38, East, v42_36_1, dcur_36, dae42_37))
         elif z37 > z36:
-            ready.append((38, 37, West, v42_37_3, dcur_37, dae42_36, inc_ae42_36))
+            ready.append((38, 37, West, v42_37_3, dcur_37, dae42_36))
     if c37 == c38:
         if z37 > z38:
-            ready.append((38, 39, East, v42_37_1, dcur_37, dae42_38, inc_ae42_38))
+            ready.append((38, 39, East, v42_37_1, dcur_37, dae42_38))
         elif z38 > z37:
-            ready.append((39, 38, West, v42_38_3, dcur_38, dae42_37, inc_ae42_37))
+            ready.append((39, 38, West, v42_38_3, dcur_38, dae42_37))
     if c38 == c39:
         if z38 > z39:
-            ready.append((39, 40, East, v42_38_1, dcur_38, dae42_39, inc_ae42_39))
+            ready.append((39, 40, East, v42_38_1, dcur_38, dae42_39))
         elif z39 > z38:
-            ready.append((40, 39, West, v42_39_3, dcur_39, dae42_38, inc_ae42_38))
+            ready.append((40, 39, West, v42_39_3, dcur_39, dae42_38))
     if c39 == c40:
         if z39 > z40:
-            ready.append((40, 41, East, v42_39_1, dcur_39, dae42_40, inc_ae42_40))
+            ready.append((40, 41, East, v42_39_1, dcur_39, dae42_40))
         elif z40 > z39:
-            ready.append((41, 40, West, v42_40_3, dcur_40, dae42_39, inc_ae42_39))
+            ready.append((41, 40, West, v42_40_3, dcur_40, dae42_39))
     if c40 == c41:
         if z40 > z41:
-            ready.append((41, 42, East, v42_40_1, dcur_40, dae42_41, inc_ae42_41))
+            ready.append((41, 42, East, v42_40_1, dcur_40, dae42_41))
         elif z41 > z40:
-            ready.append((42, 41, West, v42_41_3, dcur_41, dae42_40, inc_ae42_40))
+            ready.append((42, 41, West, v42_41_3, dcur_41, dae42_40))
 
-def uncover_block0(top, bottom, ready):
+def unc_h_5x6_1_4_0(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -13489,19 +13537,19 @@ def uncover_block0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    z1 = get_pos_z() - bottom
-    c1 = measure()
-    if c1 == None:
-        fix_nc(2, z1)
-    z0 = get_pos_z(West) - bottom
-    c0 = measure(West)
+    z6 = get_pos_z() - bottom
+    c6 = measure()
+    if c6 == None:
+        fix_nc(7, z6)
+    z0 = get_pos_z(South) - bottom
+    c0 = measure(South)
     if c0 == None:
         fix_nc(1, z0)
-    z2 = get_pos_z(East) - bottom
-    c2 = measure(East)
-    if c2 == None:
-        fix_nc(3, z2)
-    move(North)
+    z12 = get_pos_z(North) - bottom
+    c12 = measure(North)
+    if c12 == None:
+        fix_nc(13, z12)
+    move(East)
     dig()
     while get_pos_z() >= top:
         dig()
@@ -13509,413 +13557,31 @@ def uncover_block0(top, bottom, ready):
     c7 = measure()
     if c7 == None:
         fix_nc(8, z7)
-    z6 = get_pos_z(West) - bottom
-    c6 = measure(West)
-    if c6 == None:
-        fix_nc(7, z6)
-    z8 = get_pos_z(East) - bottom
-    c8 = measure(East)
-    if c8 == None:
-        fix_nc(9, z8)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z13 = get_pos_z() - bottom
-    c13 = measure()
-    if c13 == None:
-        fix_nc(14, z13)
-    z12 = get_pos_z(West) - bottom
-    c12 = measure(West)
-    if c12 == None:
-        fix_nc(13, z12)
-    z14 = get_pos_z(East) - bottom
-    c14 = measure(East)
-    if c14 == None:
-        fix_nc(15, z14)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z19 = get_pos_z() - bottom
-    c19 = measure()
-    if c19 == None:
-        fix_nc(20, z19)
-    z18 = get_pos_z(West) - bottom
-    c18 = measure(West)
-    if c18 == None:
-        fix_nc(19, z18)
-    z20 = get_pos_z(East) - bottom
-    c20 = measure(East)
-    if c20 == None:
-        fix_nc(21, z20)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z25 = get_pos_z() - bottom
-    c25 = measure()
-    if c25 == None:
-        fix_nc(26, z25)
-    z24 = get_pos_z(West) - bottom
-    c24 = measure(West)
-    if c24 == None:
-        fix_nc(25, z24)
-    z26 = get_pos_z(East) - bottom
-    c26 = measure(East)
-    if c26 == None:
-        fix_nc(27, z26)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z31 = get_pos_z() - bottom
-    c31 = measure()
-    if c31 == None:
-        fix_nc(32, z31)
-    z30 = get_pos_z(West) - bottom
-    c30 = measure(West)
-    if c30 == None:
-        fix_nc(31, z30)
-    z32 = get_pos_z(East) - bottom
-    c32 = measure(East)
-    if c32 == None:
-        fix_nc(33, z32)
-    move(East)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z32 = get_pos_z() - bottom
-    c32 = measure()
-    if c32 == None:
-        fix_nc(33, z32)
-    move(East)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z33 = get_pos_z() - bottom
-    c33 = measure()
-    if c33 == None:
-        fix_nc(34, z33)
-    z32 = get_pos_z(West) - bottom
-    c32 = measure(West)
-    if c32 == None:
-        fix_nc(33, z32)
-    z34 = get_pos_z(East) - bottom
-    c34 = measure(East)
-    if c34 == None:
-        fix_nc(35, z34)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z27 = get_pos_z() - bottom
-    c27 = measure()
-    if c27 == None:
-        fix_nc(28, z27)
-    z26 = get_pos_z(West) - bottom
-    c26 = measure(West)
-    if c26 == None:
-        fix_nc(27, z26)
-    z28 = get_pos_z(East) - bottom
-    c28 = measure(East)
-    if c28 == None:
-        fix_nc(29, z28)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z21 = get_pos_z() - bottom
-    c21 = measure()
-    if c21 == None:
-        fix_nc(22, z21)
-    z20 = get_pos_z(West) - bottom
-    c20 = measure(West)
-    if c20 == None:
-        fix_nc(21, z20)
-    z22 = get_pos_z(East) - bottom
-    c22 = measure(East)
-    if c22 == None:
-        fix_nc(23, z22)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z15 = get_pos_z() - bottom
-    c15 = measure()
-    if c15 == None:
-        fix_nc(16, z15)
-    z14 = get_pos_z(West) - bottom
-    c14 = measure(West)
-    if c14 == None:
-        fix_nc(15, z14)
-    z16 = get_pos_z(East) - bottom
-    c16 = measure(East)
-    if c16 == None:
-        fix_nc(17, z16)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z9 = get_pos_z() - bottom
-    c9 = measure()
-    if c9 == None:
-        fix_nc(10, z9)
-    z8 = get_pos_z(West) - bottom
-    c8 = measure(West)
-    if c8 == None:
-        fix_nc(9, z8)
-    z10 = get_pos_z(East) - bottom
-    c10 = measure(East)
-    if c10 == None:
-        fix_nc(11, z10)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z3 = get_pos_z() - bottom
-    c3 = measure()
-    if c3 == None:
-        fix_nc(4, z3)
-    z2 = get_pos_z(West) - bottom
-    c2 = measure(West)
-    if c2 == None:
-        fix_nc(3, z2)
-    z4 = get_pos_z(East) - bottom
-    c4 = measure(East)
-    if c4 == None:
-        fix_nc(5, z4)
-    init_ready_42(ready)
-    return 4
-
-def unc_5x6_1_3_1(top, bottom, ready):
-    global c0
-    global c1
-    global c2
-    global c3
-    global c4
-    global c5
-    global c6
-    global c7
-    global c8
-    global c9
-    global c10
-    global c11
-    global c12
-    global c13
-    global c14
-    global c15
-    global c16
-    global c17
-    global c18
-    global c19
-    global c20
-    global c21
-    global c22
-    global c23
-    global c24
-    global c25
-    global c26
-    global c27
-    global c28
-    global c29
-    global c30
-    global c31
-    global c32
-    global c33
-    global c34
-    global c35
-    global c36
-    global c37
-    global c38
-    global c39
-    global c40
-    global c41
-    global z0
-    global z1
-    global z2
-    global z3
-    global z4
-    global z5
-    global z6
-    global z7
-    global z8
-    global z9
-    global z10
-    global z11
-    global z12
-    global z13
-    global z14
-    global z15
-    global z16
-    global z17
-    global z18
-    global z19
-    global z20
-    global z21
-    global z22
-    global z23
-    global z24
-    global z25
-    global z26
-    global z27
-    global z28
-    global z29
-    global z30
-    global z31
-    global z32
-    global z33
-    global z34
-    global z35
-    global z36
-    global z37
-    global z38
-    global z39
-    global z40
-    global z41
-    z5 = 9999
-    c5 = -9
-    z11 = 9999
-    c11 = -15
-    z17 = 9999
-    c17 = -21
-    z23 = 9999
-    c23 = -27
-    z29 = 9999
-    c29 = -33
-    z35 = 9999
-    c35 = -39
-    z36 = 9999
-    c36 = -40
-    z37 = 9999
-    c37 = -41
-    z38 = 9999
-    c38 = -42
-    z39 = 9999
-    c39 = -43
-    z40 = 9999
-    c40 = -44
-    z41 = 9999
-    c41 = -45
-    while get_pos_z() >= top:
-        dig()
-    z31 = get_pos_z() - bottom
-    c31 = measure()
-    if c31 == None:
-        fix_nc(32, z31)
-    z30 = get_pos_z(West) - bottom
-    c30 = measure(West)
-    if c30 == None:
-        fix_nc(31, z30)
-    z32 = get_pos_z(East) - bottom
-    c32 = measure(East)
-    if c32 == None:
-        fix_nc(33, z32)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z25 = get_pos_z() - bottom
-    c25 = measure()
-    if c25 == None:
-        fix_nc(26, z25)
-    z24 = get_pos_z(West) - bottom
-    c24 = measure(West)
-    if c24 == None:
-        fix_nc(25, z24)
-    z26 = get_pos_z(East) - bottom
-    c26 = measure(East)
-    if c26 == None:
-        fix_nc(27, z26)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z19 = get_pos_z() - bottom
-    c19 = measure()
-    if c19 == None:
-        fix_nc(20, z19)
-    z18 = get_pos_z(West) - bottom
-    c18 = measure(West)
-    if c18 == None:
-        fix_nc(19, z18)
-    z20 = get_pos_z(East) - bottom
-    c20 = measure(East)
-    if c20 == None:
-        fix_nc(21, z20)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z13 = get_pos_z() - bottom
-    c13 = measure()
-    if c13 == None:
-        fix_nc(14, z13)
-    z12 = get_pos_z(West) - bottom
-    c12 = measure(West)
-    if c12 == None:
-        fix_nc(13, z12)
-    z14 = get_pos_z(East) - bottom
-    c14 = measure(East)
-    if c14 == None:
-        fix_nc(15, z14)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z7 = get_pos_z() - bottom
-    c7 = measure()
-    if c7 == None:
-        fix_nc(8, z7)
-    z6 = get_pos_z(West) - bottom
-    c6 = measure(West)
-    if c6 == None:
-        fix_nc(7, z6)
-    z8 = get_pos_z(East) - bottom
-    c8 = measure(East)
-    if c8 == None:
-        fix_nc(9, z8)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z1 = get_pos_z() - bottom
-    c1 = measure()
+    z1 = get_pos_z(South) - bottom
+    c1 = measure(South)
     if c1 == None:
         fix_nc(2, z1)
-    z0 = get_pos_z(West) - bottom
-    c0 = measure(West)
-    if c0 == None:
-        fix_nc(1, z0)
-    z2 = get_pos_z(East) - bottom
-    c2 = measure(East)
-    if c2 == None:
-        fix_nc(3, z2)
+    z13 = get_pos_z(North) - bottom
+    c13 = measure(North)
+    if c13 == None:
+        fix_nc(14, z13)
     move(East)
     dig()
     while get_pos_z() >= top:
         dig()
-    z2 = get_pos_z() - bottom
-    c2 = measure()
+    z8 = get_pos_z() - bottom
+    c8 = measure()
+    if c8 == None:
+        fix_nc(9, z8)
+    z2 = get_pos_z(South) - bottom
+    c2 = measure(South)
     if c2 == None:
         fix_nc(3, z2)
+    z14 = get_pos_z(North) - bottom
+    c14 = measure(North)
+    if c14 == None:
+        fix_nc(15, z14)
     move(East)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z3 = get_pos_z() - bottom
-    c3 = measure()
-    if c3 == None:
-        fix_nc(4, z3)
-    z2 = get_pos_z(West) - bottom
-    c2 = measure(West)
-    if c2 == None:
-        fix_nc(3, z2)
-    z4 = get_pos_z(East) - bottom
-    c4 = measure(East)
-    if c4 == None:
-        fix_nc(5, z4)
-    move(North)
     dig()
     while get_pos_z() >= top:
         dig()
@@ -13923,309 +13589,95 @@ def unc_5x6_1_3_1(top, bottom, ready):
     c9 = measure()
     if c9 == None:
         fix_nc(10, z9)
-    z8 = get_pos_z(West) - bottom
-    c8 = measure(West)
-    if c8 == None:
-        fix_nc(9, z8)
-    z10 = get_pos_z(East) - bottom
-    c10 = measure(East)
-    if c10 == None:
-        fix_nc(11, z10)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z15 = get_pos_z() - bottom
-    c15 = measure()
-    if c15 == None:
-        fix_nc(16, z15)
-    z14 = get_pos_z(West) - bottom
-    c14 = measure(West)
-    if c14 == None:
-        fix_nc(15, z14)
-    z16 = get_pos_z(East) - bottom
-    c16 = measure(East)
-    if c16 == None:
-        fix_nc(17, z16)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z21 = get_pos_z() - bottom
-    c21 = measure()
-    if c21 == None:
-        fix_nc(22, z21)
-    z20 = get_pos_z(West) - bottom
-    c20 = measure(West)
-    if c20 == None:
-        fix_nc(21, z20)
-    z22 = get_pos_z(East) - bottom
-    c22 = measure(East)
-    if c22 == None:
-        fix_nc(23, z22)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z27 = get_pos_z() - bottom
-    c27 = measure()
-    if c27 == None:
-        fix_nc(28, z27)
-    z26 = get_pos_z(West) - bottom
-    c26 = measure(West)
-    if c26 == None:
-        fix_nc(27, z26)
-    z28 = get_pos_z(East) - bottom
-    c28 = measure(East)
-    if c28 == None:
-        fix_nc(29, z28)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z33 = get_pos_z() - bottom
-    c33 = measure()
-    if c33 == None:
-        fix_nc(34, z33)
-    z32 = get_pos_z(West) - bottom
-    c32 = measure(West)
-    if c32 == None:
-        fix_nc(33, z32)
-    z34 = get_pos_z(East) - bottom
-    c34 = measure(East)
-    if c34 == None:
-        fix_nc(35, z34)
-    init_ready_42(ready)
-    return 34
-
-def unc_5x6_3_1_0(top, bottom, ready):
-    global c0
-    global c1
-    global c2
-    global c3
-    global c4
-    global c5
-    global c6
-    global c7
-    global c8
-    global c9
-    global c10
-    global c11
-    global c12
-    global c13
-    global c14
-    global c15
-    global c16
-    global c17
-    global c18
-    global c19
-    global c20
-    global c21
-    global c22
-    global c23
-    global c24
-    global c25
-    global c26
-    global c27
-    global c28
-    global c29
-    global c30
-    global c31
-    global c32
-    global c33
-    global c34
-    global c35
-    global c36
-    global c37
-    global c38
-    global c39
-    global c40
-    global c41
-    global z0
-    global z1
-    global z2
-    global z3
-    global z4
-    global z5
-    global z6
-    global z7
-    global z8
-    global z9
-    global z10
-    global z11
-    global z12
-    global z13
-    global z14
-    global z15
-    global z16
-    global z17
-    global z18
-    global z19
-    global z20
-    global z21
-    global z22
-    global z23
-    global z24
-    global z25
-    global z26
-    global z27
-    global z28
-    global z29
-    global z30
-    global z31
-    global z32
-    global z33
-    global z34
-    global z35
-    global z36
-    global z37
-    global z38
-    global z39
-    global z40
-    global z41
-    z5 = 9999
-    c5 = -9
-    z11 = 9999
-    c11 = -15
-    z17 = 9999
-    c17 = -21
-    z23 = 9999
-    c23 = -27
-    z29 = 9999
-    c29 = -33
-    z35 = 9999
-    c35 = -39
-    z36 = 9999
-    c36 = -40
-    z37 = 9999
-    c37 = -41
-    z38 = 9999
-    c38 = -42
-    z39 = 9999
-    c39 = -43
-    z40 = 9999
-    c40 = -44
-    z41 = 9999
-    c41 = -45
-    while get_pos_z() >= top:
-        dig()
-    z3 = get_pos_z() - bottom
-    c3 = measure()
+    z3 = get_pos_z(South) - bottom
+    c3 = measure(South)
     if c3 == None:
         fix_nc(4, z3)
-    z2 = get_pos_z(West) - bottom
-    c2 = measure(West)
-    if c2 == None:
-        fix_nc(3, z2)
-    z4 = get_pos_z(East) - bottom
-    c4 = measure(East)
-    if c4 == None:
-        fix_nc(5, z4)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z9 = get_pos_z() - bottom
-    c9 = measure()
-    if c9 == None:
-        fix_nc(10, z9)
-    z8 = get_pos_z(West) - bottom
-    c8 = measure(West)
-    if c8 == None:
-        fix_nc(9, z8)
-    z10 = get_pos_z(East) - bottom
-    c10 = measure(East)
-    if c10 == None:
-        fix_nc(11, z10)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z15 = get_pos_z() - bottom
-    c15 = measure()
+    z15 = get_pos_z(North) - bottom
+    c15 = measure(North)
     if c15 == None:
         fix_nc(16, z15)
-    z14 = get_pos_z(West) - bottom
-    c14 = measure(West)
-    if c14 == None:
-        fix_nc(15, z14)
-    z16 = get_pos_z(East) - bottom
-    c16 = measure(East)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z10 = get_pos_z() - bottom
+    c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
+    z4 = get_pos_z(South) - bottom
+    c4 = measure(South)
+    if c4 == None:
+        fix_nc(5, z4)
+    z16 = get_pos_z(North) - bottom
+    c16 = measure(North)
     if c16 == None:
         fix_nc(17, z16)
     move(North)
     dig()
     while get_pos_z() >= top:
         dig()
-    z21 = get_pos_z() - bottom
-    c21 = measure()
-    if c21 == None:
-        fix_nc(22, z21)
-    z20 = get_pos_z(West) - bottom
-    c20 = measure(West)
-    if c20 == None:
-        fix_nc(21, z20)
-    z22 = get_pos_z(East) - bottom
-    c22 = measure(East)
+    z16 = get_pos_z() - bottom
+    c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
+    move(North)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z22 = get_pos_z() - bottom
+    c22 = measure()
     if c22 == None:
         fix_nc(23, z22)
     move(North)
     dig()
     while get_pos_z() >= top:
         dig()
-    z27 = get_pos_z() - bottom
-    c27 = measure()
-    if c27 == None:
-        fix_nc(28, z27)
-    z26 = get_pos_z(West) - bottom
-    c26 = measure(West)
-    if c26 == None:
-        fix_nc(27, z26)
-    z28 = get_pos_z(East) - bottom
-    c28 = measure(East)
+    z28 = get_pos_z() - bottom
+    c28 = measure()
     if c28 == None:
         fix_nc(29, z28)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z33 = get_pos_z() - bottom
-    c33 = measure()
-    if c33 == None:
-        fix_nc(34, z33)
-    z32 = get_pos_z(West) - bottom
-    c32 = measure(West)
-    if c32 == None:
-        fix_nc(33, z32)
-    z34 = get_pos_z(East) - bottom
-    c34 = measure(East)
+    z22 = get_pos_z(South) - bottom
+    c22 = measure(South)
+    if c22 == None:
+        fix_nc(23, z22)
+    z34 = get_pos_z(North) - bottom
+    c34 = measure(North)
     if c34 == None:
         fix_nc(35, z34)
     move(West)
     dig()
     while get_pos_z() >= top:
         dig()
-    z32 = get_pos_z() - bottom
-    c32 = measure()
-    if c32 == None:
-        fix_nc(33, z32)
+    z27 = get_pos_z() - bottom
+    c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
+    z21 = get_pos_z(South) - bottom
+    c21 = measure(South)
+    if c21 == None:
+        fix_nc(22, z21)
+    z33 = get_pos_z(North) - bottom
+    c33 = measure(North)
+    if c33 == None:
+        fix_nc(34, z33)
     move(West)
     dig()
     while get_pos_z() >= top:
         dig()
-    z31 = get_pos_z() - bottom
-    c31 = measure()
-    if c31 == None:
-        fix_nc(32, z31)
-    z30 = get_pos_z(West) - bottom
-    c30 = measure(West)
-    if c30 == None:
-        fix_nc(31, z30)
-    z32 = get_pos_z(East) - bottom
-    c32 = measure(East)
+    z26 = get_pos_z() - bottom
+    c26 = measure()
+    if c26 == None:
+        fix_nc(27, z26)
+    z20 = get_pos_z(South) - bottom
+    c20 = measure(South)
+    if c20 == None:
+        fix_nc(21, z20)
+    z32 = get_pos_z(North) - bottom
+    c32 = measure(North)
     if c32 == None:
         fix_nc(33, z32)
-    move(South)
+    move(West)
     dig()
     while get_pos_z() >= top:
         dig()
@@ -14233,82 +13685,34 @@ def unc_5x6_3_1_0(top, bottom, ready):
     c25 = measure()
     if c25 == None:
         fix_nc(26, z25)
-    z24 = get_pos_z(West) - bottom
-    c24 = measure(West)
-    if c24 == None:
-        fix_nc(25, z24)
-    z26 = get_pos_z(East) - bottom
-    c26 = measure(East)
-    if c26 == None:
-        fix_nc(27, z26)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z19 = get_pos_z() - bottom
-    c19 = measure()
+    z19 = get_pos_z(South) - bottom
+    c19 = measure(South)
     if c19 == None:
         fix_nc(20, z19)
-    z18 = get_pos_z(West) - bottom
-    c18 = measure(West)
+    z31 = get_pos_z(North) - bottom
+    c31 = measure(North)
+    if c31 == None:
+        fix_nc(32, z31)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z24 = get_pos_z() - bottom
+    c24 = measure()
+    if c24 == None:
+        fix_nc(25, z24)
+    z18 = get_pos_z(South) - bottom
+    c18 = measure(South)
     if c18 == None:
         fix_nc(19, z18)
-    z20 = get_pos_z(East) - bottom
-    c20 = measure(East)
-    if c20 == None:
-        fix_nc(21, z20)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z13 = get_pos_z() - bottom
-    c13 = measure()
-    if c13 == None:
-        fix_nc(14, z13)
-    z12 = get_pos_z(West) - bottom
-    c12 = measure(West)
-    if c12 == None:
-        fix_nc(13, z12)
-    z14 = get_pos_z(East) - bottom
-    c14 = measure(East)
-    if c14 == None:
-        fix_nc(15, z14)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z7 = get_pos_z() - bottom
-    c7 = measure()
-    if c7 == None:
-        fix_nc(8, z7)
-    z6 = get_pos_z(West) - bottom
-    c6 = measure(West)
-    if c6 == None:
-        fix_nc(7, z6)
-    z8 = get_pos_z(East) - bottom
-    c8 = measure(East)
-    if c8 == None:
-        fix_nc(9, z8)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z1 = get_pos_z() - bottom
-    c1 = measure()
-    if c1 == None:
-        fix_nc(2, z1)
-    z0 = get_pos_z(West) - bottom
-    c0 = measure(West)
-    if c0 == None:
-        fix_nc(1, z0)
-    z2 = get_pos_z(East) - bottom
-    c2 = measure(East)
-    if c2 == None:
-        fix_nc(3, z2)
+    z30 = get_pos_z(North) - bottom
+    c30 = measure(North)
+    if c30 == None:
+        fix_nc(31, z30)
     init_ready_42(ready)
-    return 2
+    return 25
 
-def unc_5x6_3_1_1(top, bottom, ready):
+def unc_h_5x6_4_1_0(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -14419,171 +13823,19 @@ def unc_5x6_3_1_1(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    z33 = get_pos_z() - bottom
-    c33 = measure()
-    if c33 == None:
-        fix_nc(34, z33)
-    z32 = get_pos_z(West) - bottom
-    c32 = measure(West)
-    if c32 == None:
-        fix_nc(33, z32)
-    z34 = get_pos_z(East) - bottom
-    c34 = measure(East)
-    if c34 == None:
-        fix_nc(35, z34)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z27 = get_pos_z() - bottom
-    c27 = measure()
-    if c27 == None:
-        fix_nc(28, z27)
-    z26 = get_pos_z(West) - bottom
-    c26 = measure(West)
-    if c26 == None:
-        fix_nc(27, z26)
-    z28 = get_pos_z(East) - bottom
-    c28 = measure(East)
-    if c28 == None:
-        fix_nc(29, z28)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z21 = get_pos_z() - bottom
-    c21 = measure()
-    if c21 == None:
-        fix_nc(22, z21)
-    z20 = get_pos_z(West) - bottom
-    c20 = measure(West)
-    if c20 == None:
-        fix_nc(21, z20)
-    z22 = get_pos_z(East) - bottom
-    c22 = measure(East)
-    if c22 == None:
-        fix_nc(23, z22)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z15 = get_pos_z() - bottom
-    c15 = measure()
-    if c15 == None:
-        fix_nc(16, z15)
-    z14 = get_pos_z(West) - bottom
-    c14 = measure(West)
-    if c14 == None:
-        fix_nc(15, z14)
-    z16 = get_pos_z(East) - bottom
-    c16 = measure(East)
-    if c16 == None:
-        fix_nc(17, z16)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z9 = get_pos_z() - bottom
-    c9 = measure()
-    if c9 == None:
-        fix_nc(10, z9)
-    z8 = get_pos_z(West) - bottom
-    c8 = measure(West)
-    if c8 == None:
-        fix_nc(9, z8)
-    z10 = get_pos_z(East) - bottom
-    c10 = measure(East)
-    if c10 == None:
-        fix_nc(11, z10)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z3 = get_pos_z() - bottom
-    c3 = measure()
-    if c3 == None:
-        fix_nc(4, z3)
-    z2 = get_pos_z(West) - bottom
-    c2 = measure(West)
-    if c2 == None:
-        fix_nc(3, z2)
-    z4 = get_pos_z(East) - bottom
-    c4 = measure(East)
-    if c4 == None:
-        fix_nc(5, z4)
-    move(West)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z2 = get_pos_z() - bottom
-    c2 = measure()
-    if c2 == None:
-        fix_nc(3, z2)
-    move(West)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z1 = get_pos_z() - bottom
-    c1 = measure()
-    if c1 == None:
-        fix_nc(2, z1)
-    z0 = get_pos_z(West) - bottom
-    c0 = measure(West)
-    if c0 == None:
-        fix_nc(1, z0)
-    z2 = get_pos_z(East) - bottom
-    c2 = measure(East)
-    if c2 == None:
-        fix_nc(3, z2)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z7 = get_pos_z() - bottom
-    c7 = measure()
-    if c7 == None:
-        fix_nc(8, z7)
-    z6 = get_pos_z(West) - bottom
-    c6 = measure(West)
-    if c6 == None:
-        fix_nc(7, z6)
-    z8 = get_pos_z(East) - bottom
-    c8 = measure(East)
-    if c8 == None:
-        fix_nc(9, z8)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z13 = get_pos_z() - bottom
-    c13 = measure()
-    if c13 == None:
-        fix_nc(14, z13)
-    z12 = get_pos_z(West) - bottom
-    c12 = measure(West)
-    if c12 == None:
-        fix_nc(13, z12)
-    z14 = get_pos_z(East) - bottom
-    c14 = measure(East)
-    if c14 == None:
-        fix_nc(15, z14)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z19 = get_pos_z() - bottom
-    c19 = measure()
-    if c19 == None:
-        fix_nc(20, z19)
-    z18 = get_pos_z(West) - bottom
-    c18 = measure(West)
+    z24 = get_pos_z() - bottom
+    c24 = measure()
+    if c24 == None:
+        fix_nc(25, z24)
+    z18 = get_pos_z(South) - bottom
+    c18 = measure(South)
     if c18 == None:
         fix_nc(19, z18)
-    z20 = get_pos_z(East) - bottom
-    c20 = measure(East)
-    if c20 == None:
-        fix_nc(21, z20)
-    move(North)
+    z30 = get_pos_z(North) - bottom
+    c30 = measure(North)
+    if c30 == None:
+        fix_nc(31, z30)
+    move(East)
     dig()
     while get_pos_z() >= top:
         dig()
@@ -14591,34 +13843,162 @@ def unc_5x6_3_1_1(top, bottom, ready):
     c25 = measure()
     if c25 == None:
         fix_nc(26, z25)
-    z24 = get_pos_z(West) - bottom
-    c24 = measure(West)
-    if c24 == None:
-        fix_nc(25, z24)
-    z26 = get_pos_z(East) - bottom
-    c26 = measure(East)
-    if c26 == None:
-        fix_nc(27, z26)
-    move(North)
+    z19 = get_pos_z(South) - bottom
+    c19 = measure(South)
+    if c19 == None:
+        fix_nc(20, z19)
+    z31 = get_pos_z(North) - bottom
+    c31 = measure(North)
+    if c31 == None:
+        fix_nc(32, z31)
+    move(East)
     dig()
     while get_pos_z() >= top:
         dig()
-    z31 = get_pos_z() - bottom
-    c31 = measure()
-    if c31 == None:
-        fix_nc(32, z31)
-    z30 = get_pos_z(West) - bottom
-    c30 = measure(West)
-    if c30 == None:
-        fix_nc(31, z30)
-    z32 = get_pos_z(East) - bottom
-    c32 = measure(East)
+    z26 = get_pos_z() - bottom
+    c26 = measure()
+    if c26 == None:
+        fix_nc(27, z26)
+    z20 = get_pos_z(South) - bottom
+    c20 = measure(South)
+    if c20 == None:
+        fix_nc(21, z20)
+    z32 = get_pos_z(North) - bottom
+    c32 = measure(North)
     if c32 == None:
         fix_nc(33, z32)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z27 = get_pos_z() - bottom
+    c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
+    z21 = get_pos_z(South) - bottom
+    c21 = measure(South)
+    if c21 == None:
+        fix_nc(22, z21)
+    z33 = get_pos_z(North) - bottom
+    c33 = measure(North)
+    if c33 == None:
+        fix_nc(34, z33)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z28 = get_pos_z() - bottom
+    c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
+    z22 = get_pos_z(South) - bottom
+    c22 = measure(South)
+    if c22 == None:
+        fix_nc(23, z22)
+    z34 = get_pos_z(North) - bottom
+    c34 = measure(North)
+    if c34 == None:
+        fix_nc(35, z34)
+    move(South)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z22 = get_pos_z() - bottom
+    c22 = measure()
+    if c22 == None:
+        fix_nc(23, z22)
+    move(South)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z16 = get_pos_z() - bottom
+    c16 = measure()
+    if c16 == None:
+        fix_nc(17, z16)
+    move(South)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z10 = get_pos_z() - bottom
+    c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
+    z4 = get_pos_z(South) - bottom
+    c4 = measure(South)
+    if c4 == None:
+        fix_nc(5, z4)
+    z16 = get_pos_z(North) - bottom
+    c16 = measure(North)
+    if c16 == None:
+        fix_nc(17, z16)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z9 = get_pos_z() - bottom
+    c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
+    z3 = get_pos_z(South) - bottom
+    c3 = measure(South)
+    if c3 == None:
+        fix_nc(4, z3)
+    z15 = get_pos_z(North) - bottom
+    c15 = measure(North)
+    if c15 == None:
+        fix_nc(16, z15)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z8 = get_pos_z() - bottom
+    c8 = measure()
+    if c8 == None:
+        fix_nc(9, z8)
+    z2 = get_pos_z(South) - bottom
+    c2 = measure(South)
+    if c2 == None:
+        fix_nc(3, z2)
+    z14 = get_pos_z(North) - bottom
+    c14 = measure(North)
+    if c14 == None:
+        fix_nc(15, z14)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z7 = get_pos_z() - bottom
+    c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
+    z1 = get_pos_z(South) - bottom
+    c1 = measure(South)
+    if c1 == None:
+        fix_nc(2, z1)
+    z13 = get_pos_z(North) - bottom
+    c13 = measure(North)
+    if c13 == None:
+        fix_nc(14, z13)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z6 = get_pos_z() - bottom
+    c6 = measure()
+    if c6 == None:
+        fix_nc(7, z6)
+    z0 = get_pos_z(South) - bottom
+    c0 = measure(South)
+    if c0 == None:
+        fix_nc(1, z0)
+    z12 = get_pos_z(North) - bottom
+    c12 = measure(North)
+    if c12 == None:
+        fix_nc(13, z12)
     init_ready_42(ready)
-    return 32
+    return 7
 
-def unc_5x6_1_3_0(top, bottom, ready):
+def unc_h_5x6_1_4_1(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -14729,171 +14109,19 @@ def unc_5x6_1_3_0(top, bottom, ready):
     c41 = -45
     while get_pos_z() >= top:
         dig()
-    z1 = get_pos_z() - bottom
-    c1 = measure()
-    if c1 == None:
-        fix_nc(2, z1)
-    z0 = get_pos_z(West) - bottom
-    c0 = measure(West)
-    if c0 == None:
-        fix_nc(1, z0)
-    z2 = get_pos_z(East) - bottom
-    c2 = measure(East)
-    if c2 == None:
-        fix_nc(3, z2)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z7 = get_pos_z() - bottom
-    c7 = measure()
-    if c7 == None:
-        fix_nc(8, z7)
-    z6 = get_pos_z(West) - bottom
-    c6 = measure(West)
-    if c6 == None:
-        fix_nc(7, z6)
-    z8 = get_pos_z(East) - bottom
-    c8 = measure(East)
-    if c8 == None:
-        fix_nc(9, z8)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z13 = get_pos_z() - bottom
-    c13 = measure()
-    if c13 == None:
-        fix_nc(14, z13)
-    z12 = get_pos_z(West) - bottom
-    c12 = measure(West)
-    if c12 == None:
-        fix_nc(13, z12)
-    z14 = get_pos_z(East) - bottom
-    c14 = measure(East)
-    if c14 == None:
-        fix_nc(15, z14)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z19 = get_pos_z() - bottom
-    c19 = measure()
-    if c19 == None:
-        fix_nc(20, z19)
-    z18 = get_pos_z(West) - bottom
-    c18 = measure(West)
-    if c18 == None:
-        fix_nc(19, z18)
-    z20 = get_pos_z(East) - bottom
-    c20 = measure(East)
-    if c20 == None:
-        fix_nc(21, z20)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z25 = get_pos_z() - bottom
-    c25 = measure()
-    if c25 == None:
-        fix_nc(26, z25)
-    z24 = get_pos_z(West) - bottom
-    c24 = measure(West)
-    if c24 == None:
-        fix_nc(25, z24)
-    z26 = get_pos_z(East) - bottom
-    c26 = measure(East)
-    if c26 == None:
-        fix_nc(27, z26)
-    move(North)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z31 = get_pos_z() - bottom
-    c31 = measure()
-    if c31 == None:
-        fix_nc(32, z31)
-    z30 = get_pos_z(West) - bottom
-    c30 = measure(West)
-    if c30 == None:
-        fix_nc(31, z30)
-    z32 = get_pos_z(East) - bottom
-    c32 = measure(East)
-    if c32 == None:
-        fix_nc(33, z32)
-    move(East)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z32 = get_pos_z() - bottom
-    c32 = measure()
-    if c32 == None:
-        fix_nc(33, z32)
-    move(East)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z33 = get_pos_z() - bottom
-    c33 = measure()
-    if c33 == None:
-        fix_nc(34, z33)
-    z32 = get_pos_z(West) - bottom
-    c32 = measure(West)
-    if c32 == None:
-        fix_nc(33, z32)
-    z34 = get_pos_z(East) - bottom
-    c34 = measure(East)
-    if c34 == None:
-        fix_nc(35, z34)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z27 = get_pos_z() - bottom
-    c27 = measure()
-    if c27 == None:
-        fix_nc(28, z27)
-    z26 = get_pos_z(West) - bottom
-    c26 = measure(West)
-    if c26 == None:
-        fix_nc(27, z26)
-    z28 = get_pos_z(East) - bottom
-    c28 = measure(East)
-    if c28 == None:
-        fix_nc(29, z28)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z21 = get_pos_z() - bottom
-    c21 = measure()
-    if c21 == None:
-        fix_nc(22, z21)
-    z20 = get_pos_z(West) - bottom
-    c20 = measure(West)
-    if c20 == None:
-        fix_nc(21, z20)
-    z22 = get_pos_z(East) - bottom
-    c22 = measure(East)
-    if c22 == None:
-        fix_nc(23, z22)
-    move(South)
-    dig()
-    while get_pos_z() >= top:
-        dig()
-    z15 = get_pos_z() - bottom
-    c15 = measure()
-    if c15 == None:
-        fix_nc(16, z15)
-    z14 = get_pos_z(West) - bottom
-    c14 = measure(West)
-    if c14 == None:
-        fix_nc(15, z14)
-    z16 = get_pos_z(East) - bottom
-    c16 = measure(East)
+    z10 = get_pos_z() - bottom
+    c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
+    z4 = get_pos_z(South) - bottom
+    c4 = measure(South)
+    if c4 == None:
+        fix_nc(5, z4)
+    z16 = get_pos_z(North) - bottom
+    c16 = measure(North)
     if c16 == None:
         fix_nc(17, z16)
-    move(South)
+    move(West)
     dig()
     while get_pos_z() >= top:
         dig()
@@ -14901,34 +14129,448 @@ def unc_5x6_1_3_0(top, bottom, ready):
     c9 = measure()
     if c9 == None:
         fix_nc(10, z9)
-    z8 = get_pos_z(West) - bottom
-    c8 = measure(West)
+    z3 = get_pos_z(South) - bottom
+    c3 = measure(South)
+    if c3 == None:
+        fix_nc(4, z3)
+    z15 = get_pos_z(North) - bottom
+    c15 = measure(North)
+    if c15 == None:
+        fix_nc(16, z15)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z8 = get_pos_z() - bottom
+    c8 = measure()
     if c8 == None:
         fix_nc(9, z8)
-    z10 = get_pos_z(East) - bottom
-    c10 = measure(East)
-    if c10 == None:
-        fix_nc(11, z10)
+    z2 = get_pos_z(South) - bottom
+    c2 = measure(South)
+    if c2 == None:
+        fix_nc(3, z2)
+    z14 = get_pos_z(North) - bottom
+    c14 = measure(North)
+    if c14 == None:
+        fix_nc(15, z14)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z7 = get_pos_z() - bottom
+    c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
+    z1 = get_pos_z(South) - bottom
+    c1 = measure(South)
+    if c1 == None:
+        fix_nc(2, z1)
+    z13 = get_pos_z(North) - bottom
+    c13 = measure(North)
+    if c13 == None:
+        fix_nc(14, z13)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z6 = get_pos_z() - bottom
+    c6 = measure()
+    if c6 == None:
+        fix_nc(7, z6)
+    z0 = get_pos_z(South) - bottom
+    c0 = measure(South)
+    if c0 == None:
+        fix_nc(1, z0)
+    z12 = get_pos_z(North) - bottom
+    c12 = measure(North)
+    if c12 == None:
+        fix_nc(13, z12)
+    move(North)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z12 = get_pos_z() - bottom
+    c12 = measure()
+    if c12 == None:
+        fix_nc(13, z12)
+    move(North)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z18 = get_pos_z() - bottom
+    c18 = measure()
+    if c18 == None:
+        fix_nc(19, z18)
+    move(North)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z24 = get_pos_z() - bottom
+    c24 = measure()
+    if c24 == None:
+        fix_nc(25, z24)
+    z18 = get_pos_z(South) - bottom
+    c18 = measure(South)
+    if c18 == None:
+        fix_nc(19, z18)
+    z30 = get_pos_z(North) - bottom
+    c30 = measure(North)
+    if c30 == None:
+        fix_nc(31, z30)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z25 = get_pos_z() - bottom
+    c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
+    z19 = get_pos_z(South) - bottom
+    c19 = measure(South)
+    if c19 == None:
+        fix_nc(20, z19)
+    z31 = get_pos_z(North) - bottom
+    c31 = measure(North)
+    if c31 == None:
+        fix_nc(32, z31)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z26 = get_pos_z() - bottom
+    c26 = measure()
+    if c26 == None:
+        fix_nc(27, z26)
+    z20 = get_pos_z(South) - bottom
+    c20 = measure(South)
+    if c20 == None:
+        fix_nc(21, z20)
+    z32 = get_pos_z(North) - bottom
+    c32 = measure(North)
+    if c32 == None:
+        fix_nc(33, z32)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z27 = get_pos_z() - bottom
+    c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
+    z21 = get_pos_z(South) - bottom
+    c21 = measure(South)
+    if c21 == None:
+        fix_nc(22, z21)
+    z33 = get_pos_z(North) - bottom
+    c33 = measure(North)
+    if c33 == None:
+        fix_nc(34, z33)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z28 = get_pos_z() - bottom
+    c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
+    z22 = get_pos_z(South) - bottom
+    c22 = measure(South)
+    if c22 == None:
+        fix_nc(23, z22)
+    z34 = get_pos_z(North) - bottom
+    c34 = measure(North)
+    if c34 == None:
+        fix_nc(35, z34)
+    init_ready_42(ready)
+    return 29
+
+def unc_h_5x6_4_1_1(top, bottom, ready):
+    global c0
+    global c1
+    global c2
+    global c3
+    global c4
+    global c5
+    global c6
+    global c7
+    global c8
+    global c9
+    global c10
+    global c11
+    global c12
+    global c13
+    global c14
+    global c15
+    global c16
+    global c17
+    global c18
+    global c19
+    global c20
+    global c21
+    global c22
+    global c23
+    global c24
+    global c25
+    global c26
+    global c27
+    global c28
+    global c29
+    global c30
+    global c31
+    global c32
+    global c33
+    global c34
+    global c35
+    global c36
+    global c37
+    global c38
+    global c39
+    global c40
+    global c41
+    global z0
+    global z1
+    global z2
+    global z3
+    global z4
+    global z5
+    global z6
+    global z7
+    global z8
+    global z9
+    global z10
+    global z11
+    global z12
+    global z13
+    global z14
+    global z15
+    global z16
+    global z17
+    global z18
+    global z19
+    global z20
+    global z21
+    global z22
+    global z23
+    global z24
+    global z25
+    global z26
+    global z27
+    global z28
+    global z29
+    global z30
+    global z31
+    global z32
+    global z33
+    global z34
+    global z35
+    global z36
+    global z37
+    global z38
+    global z39
+    global z40
+    global z41
+    z5 = 9999
+    c5 = -9
+    z11 = 9999
+    c11 = -15
+    z17 = 9999
+    c17 = -21
+    z23 = 9999
+    c23 = -27
+    z29 = 9999
+    c29 = -33
+    z35 = 9999
+    c35 = -39
+    z36 = 9999
+    c36 = -40
+    z37 = 9999
+    c37 = -41
+    z38 = 9999
+    c38 = -42
+    z39 = 9999
+    c39 = -43
+    z40 = 9999
+    c40 = -44
+    z41 = 9999
+    c41 = -45
+    while get_pos_z() >= top:
+        dig()
+    z28 = get_pos_z() - bottom
+    c28 = measure()
+    if c28 == None:
+        fix_nc(29, z28)
+    z22 = get_pos_z(South) - bottom
+    c22 = measure(South)
+    if c22 == None:
+        fix_nc(23, z22)
+    z34 = get_pos_z(North) - bottom
+    c34 = measure(North)
+    if c34 == None:
+        fix_nc(35, z34)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z27 = get_pos_z() - bottom
+    c27 = measure()
+    if c27 == None:
+        fix_nc(28, z27)
+    z21 = get_pos_z(South) - bottom
+    c21 = measure(South)
+    if c21 == None:
+        fix_nc(22, z21)
+    z33 = get_pos_z(North) - bottom
+    c33 = measure(North)
+    if c33 == None:
+        fix_nc(34, z33)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z26 = get_pos_z() - bottom
+    c26 = measure()
+    if c26 == None:
+        fix_nc(27, z26)
+    z20 = get_pos_z(South) - bottom
+    c20 = measure(South)
+    if c20 == None:
+        fix_nc(21, z20)
+    z32 = get_pos_z(North) - bottom
+    c32 = measure(North)
+    if c32 == None:
+        fix_nc(33, z32)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z25 = get_pos_z() - bottom
+    c25 = measure()
+    if c25 == None:
+        fix_nc(26, z25)
+    z19 = get_pos_z(South) - bottom
+    c19 = measure(South)
+    if c19 == None:
+        fix_nc(20, z19)
+    z31 = get_pos_z(North) - bottom
+    c31 = measure(North)
+    if c31 == None:
+        fix_nc(32, z31)
+    move(West)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z24 = get_pos_z() - bottom
+    c24 = measure()
+    if c24 == None:
+        fix_nc(25, z24)
+    z18 = get_pos_z(South) - bottom
+    c18 = measure(South)
+    if c18 == None:
+        fix_nc(19, z18)
+    z30 = get_pos_z(North) - bottom
+    c30 = measure(North)
+    if c30 == None:
+        fix_nc(31, z30)
     move(South)
     dig()
     while get_pos_z() >= top:
         dig()
-    z3 = get_pos_z() - bottom
-    c3 = measure()
-    if c3 == None:
-        fix_nc(4, z3)
-    z2 = get_pos_z(West) - bottom
-    c2 = measure(West)
+    z18 = get_pos_z() - bottom
+    c18 = measure()
+    if c18 == None:
+        fix_nc(19, z18)
+    move(South)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z12 = get_pos_z() - bottom
+    c12 = measure()
+    if c12 == None:
+        fix_nc(13, z12)
+    move(South)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z6 = get_pos_z() - bottom
+    c6 = measure()
+    if c6 == None:
+        fix_nc(7, z6)
+    z0 = get_pos_z(South) - bottom
+    c0 = measure(South)
+    if c0 == None:
+        fix_nc(1, z0)
+    z12 = get_pos_z(North) - bottom
+    c12 = measure(North)
+    if c12 == None:
+        fix_nc(13, z12)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z7 = get_pos_z() - bottom
+    c7 = measure()
+    if c7 == None:
+        fix_nc(8, z7)
+    z1 = get_pos_z(South) - bottom
+    c1 = measure(South)
+    if c1 == None:
+        fix_nc(2, z1)
+    z13 = get_pos_z(North) - bottom
+    c13 = measure(North)
+    if c13 == None:
+        fix_nc(14, z13)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z8 = get_pos_z() - bottom
+    c8 = measure()
+    if c8 == None:
+        fix_nc(9, z8)
+    z2 = get_pos_z(South) - bottom
+    c2 = measure(South)
     if c2 == None:
         fix_nc(3, z2)
-    z4 = get_pos_z(East) - bottom
-    c4 = measure(East)
+    z14 = get_pos_z(North) - bottom
+    c14 = measure(North)
+    if c14 == None:
+        fix_nc(15, z14)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z9 = get_pos_z() - bottom
+    c9 = measure()
+    if c9 == None:
+        fix_nc(10, z9)
+    z3 = get_pos_z(South) - bottom
+    c3 = measure(South)
+    if c3 == None:
+        fix_nc(4, z3)
+    z15 = get_pos_z(North) - bottom
+    c15 = measure(North)
+    if c15 == None:
+        fix_nc(16, z15)
+    move(East)
+    dig()
+    while get_pos_z() >= top:
+        dig()
+    z10 = get_pos_z() - bottom
+    c10 = measure()
+    if c10 == None:
+        fix_nc(11, z10)
+    z4 = get_pos_z(South) - bottom
+    c4 = measure(South)
     if c4 == None:
         fix_nc(5, z4)
+    z16 = get_pos_z(North) - bottom
+    c16 = measure(North)
+    if c16 == None:
+        fix_nc(17, z16)
     init_ready_42(ready)
-    return 4
+    return 11
 
-def unc_5x7_1_3_1(top, bottom, ready):
+def unc_v_5x7_1_3_1(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -15037,10 +14679,6 @@ def unc_5x7_1_3_1(top, bottom, ready):
     c36 = measure(West)
     if c36 == None:
         fix_nc(37, z36)
-    z38 = get_pos_z(East) - bottom
-    c38 = measure(East)
-    if c38 == None:
-        fix_nc(39, z38)
     move(South)
     dig()
     while get_pos_z() >= top:
@@ -15053,10 +14691,6 @@ def unc_5x7_1_3_1(top, bottom, ready):
     c30 = measure(West)
     if c30 == None:
         fix_nc(31, z30)
-    z32 = get_pos_z(East) - bottom
-    c32 = measure(East)
-    if c32 == None:
-        fix_nc(33, z32)
     move(South)
     dig()
     while get_pos_z() >= top:
@@ -15069,10 +14703,6 @@ def unc_5x7_1_3_1(top, bottom, ready):
     c24 = measure(West)
     if c24 == None:
         fix_nc(25, z24)
-    z26 = get_pos_z(East) - bottom
-    c26 = measure(East)
-    if c26 == None:
-        fix_nc(27, z26)
     move(South)
     dig()
     while get_pos_z() >= top:
@@ -15085,10 +14715,6 @@ def unc_5x7_1_3_1(top, bottom, ready):
     c18 = measure(West)
     if c18 == None:
         fix_nc(19, z18)
-    z20 = get_pos_z(East) - bottom
-    c20 = measure(East)
-    if c20 == None:
-        fix_nc(21, z20)
     move(South)
     dig()
     while get_pos_z() >= top:
@@ -15101,10 +14727,6 @@ def unc_5x7_1_3_1(top, bottom, ready):
     c12 = measure(West)
     if c12 == None:
         fix_nc(13, z12)
-    z14 = get_pos_z(East) - bottom
-    c14 = measure(East)
-    if c14 == None:
-        fix_nc(15, z14)
     move(South)
     dig()
     while get_pos_z() >= top:
@@ -15117,10 +14739,6 @@ def unc_5x7_1_3_1(top, bottom, ready):
     c6 = measure(West)
     if c6 == None:
         fix_nc(7, z6)
-    z8 = get_pos_z(East) - bottom
-    c8 = measure(East)
-    if c8 == None:
-        fix_nc(9, z8)
     move(South)
     dig()
     while get_pos_z() >= top:
@@ -15133,10 +14751,6 @@ def unc_5x7_1_3_1(top, bottom, ready):
     c0 = measure(West)
     if c0 == None:
         fix_nc(1, z0)
-    z2 = get_pos_z(East) - bottom
-    c2 = measure(East)
-    if c2 == None:
-        fix_nc(3, z2)
     move(East)
     dig()
     while get_pos_z() >= top:
@@ -15260,7 +14874,7 @@ def unc_5x7_1_3_1(top, bottom, ready):
     init_ready_42(ready)
     return 40
 
-def unc_5x7_3_1_1(top, bottom, ready):
+def unc_v_5x7_3_1_1(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -15365,10 +14979,6 @@ def unc_5x7_3_1_1(top, bottom, ready):
     c39 = measure()
     if c39 == None:
         fix_nc(40, z39)
-    z38 = get_pos_z(West) - bottom
-    c38 = measure(West)
-    if c38 == None:
-        fix_nc(39, z38)
     z40 = get_pos_z(East) - bottom
     c40 = measure(East)
     if c40 == None:
@@ -15381,10 +14991,6 @@ def unc_5x7_3_1_1(top, bottom, ready):
     c33 = measure()
     if c33 == None:
         fix_nc(34, z33)
-    z32 = get_pos_z(West) - bottom
-    c32 = measure(West)
-    if c32 == None:
-        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
     if c34 == None:
@@ -15397,10 +15003,6 @@ def unc_5x7_3_1_1(top, bottom, ready):
     c27 = measure()
     if c27 == None:
         fix_nc(28, z27)
-    z26 = get_pos_z(West) - bottom
-    c26 = measure(West)
-    if c26 == None:
-        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
     if c28 == None:
@@ -15413,10 +15015,6 @@ def unc_5x7_3_1_1(top, bottom, ready):
     c21 = measure()
     if c21 == None:
         fix_nc(22, z21)
-    z20 = get_pos_z(West) - bottom
-    c20 = measure(West)
-    if c20 == None:
-        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
     if c22 == None:
@@ -15429,10 +15027,6 @@ def unc_5x7_3_1_1(top, bottom, ready):
     c15 = measure()
     if c15 == None:
         fix_nc(16, z15)
-    z14 = get_pos_z(West) - bottom
-    c14 = measure(West)
-    if c14 == None:
-        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
     if c16 == None:
@@ -15445,10 +15039,6 @@ def unc_5x7_3_1_1(top, bottom, ready):
     c9 = measure()
     if c9 == None:
         fix_nc(10, z9)
-    z8 = get_pos_z(West) - bottom
-    c8 = measure(West)
-    if c8 == None:
-        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
     if c10 == None:
@@ -15461,10 +15051,6 @@ def unc_5x7_3_1_1(top, bottom, ready):
     c3 = measure()
     if c3 == None:
         fix_nc(4, z3)
-    z2 = get_pos_z(West) - bottom
-    c2 = measure(West)
-    if c2 == None:
-        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
     if c4 == None:
@@ -15592,7 +15178,7 @@ def unc_5x7_3_1_1(top, bottom, ready):
     init_ready_42(ready)
     return 38
 
-def unc_6x5_1_4_0(top, bottom, ready):
+def unc_v_6x5_1_4_0(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -15878,7 +15464,7 @@ def unc_6x5_1_4_0(top, bottom, ready):
     init_ready_42(ready)
     return 5
 
-def unc_6x5_1_4_1(top, bottom, ready):
+def unc_v_6x5_1_4_1(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -16164,7 +15750,7 @@ def unc_6x5_1_4_1(top, bottom, ready):
     init_ready_42(ready)
     return 29
 
-def unc_6x5_4_1_0(top, bottom, ready):
+def unc_v_6x5_4_1_0(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -16450,7 +16036,7 @@ def unc_6x5_4_1_0(top, bottom, ready):
     init_ready_42(ready)
     return 2
 
-def unc_5x7_1_3_0(top, bottom, ready):
+def unc_v_5x7_1_3_0(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -16559,10 +16145,6 @@ def unc_5x7_1_3_0(top, bottom, ready):
     c0 = measure(West)
     if c0 == None:
         fix_nc(1, z0)
-    z2 = get_pos_z(East) - bottom
-    c2 = measure(East)
-    if c2 == None:
-        fix_nc(3, z2)
     move(North)
     dig()
     while get_pos_z() >= top:
@@ -16575,10 +16157,6 @@ def unc_5x7_1_3_0(top, bottom, ready):
     c6 = measure(West)
     if c6 == None:
         fix_nc(7, z6)
-    z8 = get_pos_z(East) - bottom
-    c8 = measure(East)
-    if c8 == None:
-        fix_nc(9, z8)
     move(North)
     dig()
     while get_pos_z() >= top:
@@ -16591,10 +16169,6 @@ def unc_5x7_1_3_0(top, bottom, ready):
     c12 = measure(West)
     if c12 == None:
         fix_nc(13, z12)
-    z14 = get_pos_z(East) - bottom
-    c14 = measure(East)
-    if c14 == None:
-        fix_nc(15, z14)
     move(North)
     dig()
     while get_pos_z() >= top:
@@ -16607,10 +16181,6 @@ def unc_5x7_1_3_0(top, bottom, ready):
     c18 = measure(West)
     if c18 == None:
         fix_nc(19, z18)
-    z20 = get_pos_z(East) - bottom
-    c20 = measure(East)
-    if c20 == None:
-        fix_nc(21, z20)
     move(North)
     dig()
     while get_pos_z() >= top:
@@ -16623,10 +16193,6 @@ def unc_5x7_1_3_0(top, bottom, ready):
     c24 = measure(West)
     if c24 == None:
         fix_nc(25, z24)
-    z26 = get_pos_z(East) - bottom
-    c26 = measure(East)
-    if c26 == None:
-        fix_nc(27, z26)
     move(North)
     dig()
     while get_pos_z() >= top:
@@ -16639,10 +16205,6 @@ def unc_5x7_1_3_0(top, bottom, ready):
     c30 = measure(West)
     if c30 == None:
         fix_nc(31, z30)
-    z32 = get_pos_z(East) - bottom
-    c32 = measure(East)
-    if c32 == None:
-        fix_nc(33, z32)
     move(North)
     dig()
     while get_pos_z() >= top:
@@ -16655,10 +16217,6 @@ def unc_5x7_1_3_0(top, bottom, ready):
     c36 = measure(West)
     if c36 == None:
         fix_nc(37, z36)
-    z38 = get_pos_z(East) - bottom
-    c38 = measure(East)
-    if c38 == None:
-        fix_nc(39, z38)
     move(East)
     dig()
     while get_pos_z() >= top:
@@ -16782,7 +16340,7 @@ def unc_5x7_1_3_0(top, bottom, ready):
     init_ready_42(ready)
     return 4
 
-def unc_6x5_4_1_1(top, bottom, ready):
+def unc_v_6x5_4_1_1(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -17068,7 +16626,7 @@ def unc_6x5_4_1_1(top, bottom, ready):
     init_ready_42(ready)
     return 26
 
-def unc_5x7_3_1_0(top, bottom, ready):
+def unc_v_5x7_3_1_0(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -17173,10 +16731,6 @@ def unc_5x7_3_1_0(top, bottom, ready):
     c3 = measure()
     if c3 == None:
         fix_nc(4, z3)
-    z2 = get_pos_z(West) - bottom
-    c2 = measure(West)
-    if c2 == None:
-        fix_nc(3, z2)
     z4 = get_pos_z(East) - bottom
     c4 = measure(East)
     if c4 == None:
@@ -17189,10 +16743,6 @@ def unc_5x7_3_1_0(top, bottom, ready):
     c9 = measure()
     if c9 == None:
         fix_nc(10, z9)
-    z8 = get_pos_z(West) - bottom
-    c8 = measure(West)
-    if c8 == None:
-        fix_nc(9, z8)
     z10 = get_pos_z(East) - bottom
     c10 = measure(East)
     if c10 == None:
@@ -17205,10 +16755,6 @@ def unc_5x7_3_1_0(top, bottom, ready):
     c15 = measure()
     if c15 == None:
         fix_nc(16, z15)
-    z14 = get_pos_z(West) - bottom
-    c14 = measure(West)
-    if c14 == None:
-        fix_nc(15, z14)
     z16 = get_pos_z(East) - bottom
     c16 = measure(East)
     if c16 == None:
@@ -17221,10 +16767,6 @@ def unc_5x7_3_1_0(top, bottom, ready):
     c21 = measure()
     if c21 == None:
         fix_nc(22, z21)
-    z20 = get_pos_z(West) - bottom
-    c20 = measure(West)
-    if c20 == None:
-        fix_nc(21, z20)
     z22 = get_pos_z(East) - bottom
     c22 = measure(East)
     if c22 == None:
@@ -17237,10 +16779,6 @@ def unc_5x7_3_1_0(top, bottom, ready):
     c27 = measure()
     if c27 == None:
         fix_nc(28, z27)
-    z26 = get_pos_z(West) - bottom
-    c26 = measure(West)
-    if c26 == None:
-        fix_nc(27, z26)
     z28 = get_pos_z(East) - bottom
     c28 = measure(East)
     if c28 == None:
@@ -17253,10 +16791,6 @@ def unc_5x7_3_1_0(top, bottom, ready):
     c33 = measure()
     if c33 == None:
         fix_nc(34, z33)
-    z32 = get_pos_z(West) - bottom
-    c32 = measure(West)
-    if c32 == None:
-        fix_nc(33, z32)
     z34 = get_pos_z(East) - bottom
     c34 = measure(East)
     if c34 == None:
@@ -17269,10 +16803,6 @@ def unc_5x7_3_1_0(top, bottom, ready):
     c39 = measure()
     if c39 == None:
         fix_nc(40, z39)
-    z38 = get_pos_z(West) - bottom
-    c38 = measure(West)
-    if c38 == None:
-        fix_nc(39, z38)
     z40 = get_pos_z(East) - bottom
     c40 = measure(East)
     if c40 == None:
@@ -17400,7 +16930,7 @@ def unc_5x7_3_1_0(top, bottom, ready):
     init_ready_42(ready)
     return 2
 
-def unc_6x6_1_4_0(top, bottom, ready):
+def unc_v_6x6_1_4_0(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -17706,7 +17236,7 @@ def unc_6x6_1_4_0(top, bottom, ready):
     init_ready_42(ready)
     return 5
 
-def unc_6x6_1_4_1(top, bottom, ready):
+def unc_v_6x6_1_4_1(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -18012,7 +17542,7 @@ def unc_6x6_1_4_1(top, bottom, ready):
     init_ready_42(ready)
     return 35
 
-def unc_6x6_4_1_0(top, bottom, ready):
+def unc_v_6x6_4_1_0(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -18318,7 +17848,7 @@ def unc_6x6_4_1_0(top, bottom, ready):
     init_ready_42(ready)
     return 2
 
-def unc_6x6_4_1_1(top, bottom, ready):
+def unc_v_6x6_4_1_1(top, bottom, ready):
     global c0
     global c1
     global c2
@@ -18628,7 +18158,7 @@ def unc_6x6_4_1_1(top, bottom, ready):
 def get_world_tables():
     return (
         (w_0, w_1, w_2, w_3, w_4, w_5, w_6, w_7, w_8, w_9, w_10, w_11, w_12, w_13, w_14, w_15, w_16, w_17, w_18, w_19, w_20, w_21, w_22, w_23, w_24, w_25, w_26, w_27, w_28, w_29, w_30, w_31),
-        (uncover_block0, unc_5x6_1_3_1, unc_5x6_3_1_0, unc_5x6_3_1_1, unc_5x6_1_3_0, unc_5x6_1_3_0, unc_5x6_1_3_1, unc_5x6_3_1_0, unc_5x7_1_3_1, unc_5x6_3_1_1, unc_5x6_3_1_0, unc_5x7_3_1_1, unc_6x5_1_4_0, unc_5x6_1_3_0, unc_6x5_1_4_1, unc_6x5_4_1_0, unc_5x7_1_3_0, unc_5x7_1_3_1, unc_6x5_4_1_1, unc_5x6_3_1_0, unc_5x7_3_1_1, unc_5x7_3_1_0, unc_6x5_1_4_0, unc_6x5_1_4_1, unc_6x5_4_1_0, unc_5x7_1_3_0, unc_6x5_4_1_1, unc_5x7_3_1_0, unc_6x6_1_4_0, unc_6x6_1_4_1, unc_6x6_4_1_0, unc_6x6_4_1_1),
+        (unc_h_5x6_1_4_0, unc_h_5x6_4_1_0, unc_h_5x6_1_4_1, unc_h_5x6_4_1_1, unc_h_5x6_1_4_0, unc_h_5x6_1_4_0, unc_h_5x6_4_1_0, unc_h_5x6_1_4_1, unc_v_5x7_1_3_1, unc_h_5x6_4_1_1, unc_h_5x6_1_4_1, unc_v_5x7_3_1_1, unc_v_6x5_1_4_0, unc_h_5x6_1_4_0, unc_v_6x5_1_4_1, unc_v_6x5_4_1_0, unc_v_5x7_1_3_0, unc_v_5x7_1_3_1, unc_v_6x5_4_1_1, unc_h_5x6_1_4_1, unc_v_5x7_3_1_1, unc_v_5x7_3_1_0, unc_v_6x5_1_4_0, unc_v_6x5_1_4_1, unc_v_6x5_4_1_0, unc_v_5x7_1_3_0, unc_v_6x5_4_1_1, unc_v_5x7_3_1_0, unc_v_6x6_1_4_0, unc_v_6x6_1_4_1, unc_v_6x6_4_1_0, unc_v_6x6_4_1_1),
     )
 
 def get_slot_blocks():
@@ -18730,55 +18260,104 @@ T42_DIST = (
 )
 T42_ADJ = (
     None,
-    (7, 2),
-    (8, 3, 1),
-    (9, 4, 2),
-    (10, 5, 3),
-    (11, 6, 4),
-    (12, 5),
-    (13, 8, 1),
-    (14, 9, 2, 7),
-    (15, 10, 3, 8),
-    (16, 11, 4, 9),
-    (17, 12, 5, 10),
-    (18, 6, 11),
-    (19, 14, 7),
-    (20, 15, 8, 13),
-    (21, 16, 9, 14),
-    (22, 17, 10, 15),
-    (23, 18, 11, 16),
-    (24, 12, 17),
-    (25, 20, 13),
-    (26, 21, 14, 19),
-    (27, 22, 15, 20),
-    (28, 23, 16, 21),
-    (29, 24, 17, 22),
-    (30, 18, 23),
-    (31, 26, 19),
-    (32, 27, 20, 25),
-    (33, 28, 21, 26),
-    (34, 29, 22, 27),
-    (35, 30, 23, 28),
-    (36, 24, 29),
-    (37, 32, 25),
-    (38, 33, 26, 31),
-    (39, 34, 27, 32),
-    (40, 35, 28, 33),
-    (41, 36, 29, 34),
-    (42, 30, 35),
-    (38, 31),
-    (39, 32, 37),
-    (40, 33, 38),
-    (41, 34, 39),
-    (42, 35, 40),
-    (36, 41),
+    (8, 2, 7, 9, 14, 3, 13, 10, 15, 20, 4, 19, 16, 21, 11, 26, 5, 25, 22, 17, 27, 23, 28, 29, 12, 32, 6, 31, 18, 33, 38, 37, 24, 34, 39, 40, 30, 35, 41, 36, 42),
+    (8, 9, 14, 3, 10, 15, 20, 4, 7, 1, 16, 21, 13, 11, 26, 5, 22, 19, 17, 27, 23, 28, 25, 29, 12, 32, 6, 18, 33, 38, 24, 34, 39, 31, 40, 37, 30, 35, 41, 36, 42),
+    (9, 8, 10, 15, 2, 4, 14, 16, 21, 11, 5, 20, 22, 7, 1, 17, 27, 13, 23, 26, 28, 19, 29, 12, 6, 25, 18, 33, 24, 32, 34, 39, 38, 40, 30, 35, 31, 41, 36, 37, 42),
+    (10, 9, 16, 3, 11, 5, 8, 15, 22, 2, 17, 14, 21, 23, 28, 20, 7, 1, 27, 13, 29, 26, 12, 6, 19, 18, 24, 34, 25, 33, 40, 30, 35, 32, 39, 41, 38, 36, 31, 42, 37),
+    (11, 10, 4, 17, 9, 16, 3, 23, 8, 15, 22, 2, 14, 21, 29, 28, 12, 6, 20, 7, 1, 27, 18, 13, 24, 26, 19, 30, 35, 34, 25, 41, 33, 40, 36, 32, 39, 42, 38, 31, 37),
+    (11, 5, 10, 4, 17, 9, 16, 3, 23, 12, 8, 15, 22, 2, 18, 14, 21, 29, 28, 24, 20, 7, 1, 27, 30, 13, 26, 19, 36, 35, 34, 42, 25, 41, 33, 40, 32, 39, 38, 31, 37),
+    (8, 9, 14, 13, 10, 15, 20, 2, 19, 1, 16, 21, 3, 11, 26, 25, 22, 4, 17, 27, 23, 28, 5, 29, 12, 32, 31, 18, 33, 38, 37, 24, 34, 39, 6, 40, 30, 35, 41, 36, 42),
+    (9, 14, 10, 15, 20, 2, 7, 16, 21, 3, 13, 11, 26, 22, 4, 19, 1, 17, 27, 23, 28, 5, 25, 29, 12, 32, 18, 33, 38, 24, 34, 39, 6, 31, 40, 37, 30, 35, 41, 36, 42),
+    (8, 10, 15, 14, 16, 21, 3, 11, 20, 22, 2, 4, 7, 17, 27, 13, 23, 26, 28, 5, 19, 1, 29, 12, 25, 18, 33, 24, 32, 34, 39, 6, 38, 40, 30, 35, 31, 41, 36, 37, 42),
+    (9, 16, 11, 8, 15, 22, 4, 17, 14, 21, 3, 23, 28, 5, 20, 2, 7, 27, 13, 29, 26, 12, 19, 1, 18, 24, 34, 6, 25, 33, 40, 30, 35, 32, 39, 41, 38, 36, 31, 42, 37),
+    (10, 17, 9, 16, 23, 5, 8, 15, 22, 4, 14, 21, 3, 29, 28, 12, 20, 2, 7, 27, 18, 13, 26, 24, 6, 19, 1, 30, 35, 34, 25, 41, 33, 40, 36, 32, 39, 42, 38, 31, 37),
+    (11, 10, 17, 9, 16, 23, 5, 8, 15, 22, 4, 18, 14, 21, 3, 29, 28, 24, 6, 20, 2, 7, 27, 30, 13, 26, 19, 1, 36, 35, 34, 42, 25, 41, 33, 40, 32, 39, 38, 31, 37),
+    (14, 8, 15, 20, 7, 19, 9, 16, 21, 26, 25, 10, 22, 2, 1, 17, 27, 3, 11, 23, 28, 4, 29, 32, 31, 5, 18, 33, 38, 37, 12, 24, 34, 39, 40, 30, 35, 6, 41, 36, 42),
+    (8, 15, 20, 9, 16, 21, 13, 26, 10, 22, 2, 7, 19, 17, 27, 3, 11, 23, 28, 25, 4, 1, 29, 32, 5, 18, 33, 38, 12, 24, 34, 39, 31, 40, 37, 30, 35, 6, 41, 36, 42),
+    (9, 14, 16, 21, 8, 10, 20, 22, 17, 27, 3, 13, 11, 23, 26, 28, 2, 4, 7, 19, 29, 5, 25, 1, 18, 33, 12, 24, 32, 34, 39, 38, 40, 30, 35, 6, 31, 41, 36, 37, 42),
+    (10, 15, 22, 17, 9, 14, 21, 11, 23, 28, 8, 20, 4, 27, 3, 13, 29, 26, 5, 2, 7, 19, 18, 12, 24, 34, 25, 1, 33, 40, 30, 35, 32, 39, 6, 41, 38, 36, 31, 42, 37),
+    (16, 11, 23, 10, 15, 22, 9, 14, 21, 29, 28, 5, 8, 20, 4, 27, 18, 3, 13, 26, 12, 24, 2, 7, 19, 30, 35, 34, 6, 25, 41, 1, 33, 40, 36, 32, 39, 42, 38, 31, 37),
+    (17, 16, 11, 23, 10, 15, 22, 9, 14, 21, 29, 28, 12, 24, 5, 8, 20, 4, 27, 30, 3, 13, 26, 6, 2, 7, 19, 36, 35, 34, 42, 25, 41, 1, 33, 40, 32, 39, 38, 31, 37),
+    (20, 14, 21, 13, 26, 25, 8, 15, 22, 7, 27, 9, 16, 23, 28, 10, 2, 1, 17, 3, 29, 11, 32, 31, 4, 33, 38, 37, 24, 34, 39, 5, 18, 40, 30, 35, 12, 41, 36, 6, 42),
+    (14, 21, 26, 8, 15, 22, 19, 27, 9, 16, 13, 23, 28, 25, 10, 2, 7, 17, 3, 29, 11, 32, 4, 1, 33, 38, 24, 34, 39, 31, 5, 18, 40, 37, 30, 35, 12, 41, 36, 6, 42),
+    (15, 20, 22, 27, 9, 14, 16, 23, 26, 28, 8, 10, 19, 17, 3, 13, 29, 11, 25, 2, 4, 7, 33, 24, 32, 34, 39, 5, 1, 18, 38, 40, 30, 35, 12, 31, 41, 36, 37, 6, 42),
+    (16, 21, 23, 28, 10, 15, 20, 17, 27, 9, 14, 29, 11, 26, 8, 4, 19, 3, 13, 24, 34, 5, 25, 2, 7, 18, 33, 40, 30, 35, 12, 32, 39, 41, 1, 38, 36, 6, 31, 42, 37),
+    (22, 17, 16, 21, 29, 11, 28, 10, 15, 20, 27, 9, 14, 26, 24, 5, 8, 4, 19, 18, 30, 35, 3, 13, 12, 34, 25, 41, 2, 7, 33, 40, 36, 32, 39, 6, 42, 1, 38, 31, 37),
+    (23, 22, 17, 16, 21, 29, 11, 28, 10, 15, 20, 27, 18, 9, 14, 30, 26, 12, 5, 8, 4, 19, 36, 35, 3, 13, 34, 6, 42, 25, 41, 2, 7, 33, 40, 32, 39, 1, 38, 31, 37),
+    (26, 20, 19, 27, 14, 21, 13, 28, 8, 15, 22, 7, 9, 16, 29, 23, 32, 31, 10, 2, 1, 17, 33, 38, 37, 3, 34, 39, 11, 4, 40, 30, 35, 24, 5, 41, 18, 36, 12, 42, 6),
+    (20, 27, 14, 21, 28, 25, 8, 15, 22, 19, 9, 16, 13, 29, 23, 32, 10, 2, 7, 17, 33, 38, 3, 11, 34, 39, 31, 4, 1, 40, 37, 30, 35, 24, 5, 41, 18, 36, 12, 42, 6),
+    (21, 26, 28, 15, 20, 22, 9, 14, 16, 29, 23, 25, 8, 10, 19, 17, 33, 3, 13, 11, 32, 34, 39, 2, 4, 7, 38, 40, 30, 35, 24, 31, 5, 41, 1, 18, 36, 37, 12, 42, 6),
+    (22, 27, 16, 21, 29, 23, 26, 10, 15, 20, 17, 9, 14, 11, 34, 25, 8, 4, 19, 33, 40, 30, 35, 3, 13, 24, 32, 39, 5, 41, 2, 7, 18, 38, 36, 12, 31, 42, 1, 37, 6),
+    (23, 28, 22, 17, 27, 16, 21, 11, 26, 10, 15, 20, 9, 14, 30, 35, 24, 34, 5, 25, 8, 41, 4, 19, 18, 33, 40, 36, 3, 13, 12, 32, 39, 42, 2, 7, 38, 6, 31, 1, 37),
+    (29, 23, 28, 22, 17, 27, 16, 21, 11, 26, 24, 10, 15, 20, 18, 36, 9, 14, 35, 12, 34, 42, 5, 25, 8, 41, 4, 19, 33, 40, 3, 13, 32, 39, 6, 2, 7, 38, 31, 1, 37),
+    (26, 25, 20, 19, 27, 14, 21, 13, 28, 32, 8, 15, 22, 7, 33, 38, 37, 9, 16, 29, 23, 34, 39, 10, 2, 1, 40, 17, 35, 3, 11, 41, 4, 36, 30, 24, 42, 5, 18, 12, 6),
+    (26, 20, 27, 14, 21, 28, 25, 8, 15, 22, 19, 33, 38, 9, 16, 13, 29, 23, 34, 39, 31, 10, 2, 7, 17, 40, 37, 35, 3, 11, 41, 4, 1, 36, 30, 24, 42, 5, 18, 12, 6),
+    (27, 21, 26, 28, 15, 20, 22, 9, 14, 16, 29, 23, 32, 34, 39, 25, 8, 10, 19, 17, 38, 40, 35, 3, 13, 11, 31, 41, 2, 4, 7, 36, 37, 30, 24, 42, 5, 1, 18, 12, 6),
+    (28, 22, 27, 16, 21, 29, 23, 26, 10, 15, 20, 17, 33, 40, 9, 14, 35, 11, 32, 39, 25, 8, 41, 4, 19, 38, 36, 30, 3, 13, 24, 31, 42, 5, 2, 7, 18, 37, 12, 1, 6),
+    (29, 23, 28, 22, 17, 27, 16, 21, 11, 26, 34, 10, 15, 20, 41, 33, 40, 36, 9, 14, 30, 24, 32, 39, 42, 5, 25, 8, 4, 19, 18, 38, 3, 13, 12, 31, 2, 7, 37, 6, 1),
+    (29, 23, 28, 22, 17, 27, 16, 21, 30, 35, 11, 26, 24, 34, 42, 10, 15, 20, 41, 18, 33, 40, 9, 14, 12, 32, 39, 5, 25, 8, 4, 19, 38, 3, 13, 6, 31, 2, 7, 37, 1),
+    (26, 25, 20, 19, 27, 38, 14, 21, 13, 28, 32, 39, 31, 8, 15, 22, 7, 33, 40, 9, 16, 29, 34, 23, 10, 41, 2, 1, 17, 35, 3, 11, 42, 4, 36, 30, 24, 5, 18, 12, 6),
+    (26, 20, 27, 14, 21, 28, 32, 39, 25, 8, 15, 22, 19, 33, 40, 37, 9, 16, 13, 29, 23, 34, 31, 10, 41, 2, 7, 17, 35, 3, 11, 42, 4, 1, 36, 30, 24, 5, 18, 12, 6),
+    (27, 21, 26, 28, 15, 20, 22, 33, 38, 40, 9, 14, 16, 29, 23, 32, 34, 25, 8, 10, 41, 19, 17, 37, 35, 3, 13, 11, 31, 42, 2, 4, 7, 36, 30, 24, 5, 1, 18, 12, 6),
+    (28, 22, 27, 16, 21, 29, 23, 26, 34, 39, 10, 15, 20, 41, 17, 33, 38, 9, 14, 35, 11, 32, 42, 25, 8, 4, 19, 36, 37, 30, 3, 13, 24, 31, 5, 2, 7, 18, 12, 1, 6),
+    (29, 23, 28, 22, 17, 27, 40, 16, 21, 35, 11, 26, 34, 39, 42, 10, 15, 20, 33, 38, 36, 9, 14, 30, 24, 32, 5, 25, 8, 4, 19, 18, 37, 3, 13, 12, 31, 2, 7, 6, 1),
+    (29, 23, 28, 22, 41, 17, 27, 40, 36, 16, 21, 30, 35, 11, 26, 24, 34, 39, 10, 15, 20, 18, 33, 38, 9, 14, 12, 32, 5, 25, 8, 4, 19, 37, 3, 13, 6, 31, 2, 7, 1),
 )
 T42_DB = (None, db42_0, db42_1, db42_2, db42_3, db42_4, db42_5, db42_6, db42_7, db42_8, db42_9, db42_10, db42_11, db42_12, db42_13, db42_14, db42_15, db42_16, db42_17, db42_18, db42_19, db42_20, db42_21, db42_22, db42_23, db42_24, db42_25, db42_26, db42_27, db42_28, db42_29, db42_30, db42_31, db42_32, db42_33, db42_34, db42_35, db42_36, db42_37, db42_38, db42_39, db42_40, db42_41)
 T42_R1 = (None, r1bf42_0, r1bf42_1, r1bf42_2, r1bf42_3, r1bf42_4, r1bf42_5, r1bf42_6, r1bf42_7, r1bf42_8, r1bf42_9, r1bf42_10, r1bf42_11, r1bf42_12, r1bf42_13, r1bf42_14, r1bf42_15, r1bf42_16, r1bf42_17, r1bf42_18, r1bf42_19, r1bf42_20, r1bf42_21, r1bf42_22, r1bf42_23, r1bf42_24, r1bf42_25, r1bf42_26, r1bf42_27, r1bf42_28, r1bf42_29, r1bf42_30, r1bf42_31, r1bf42_32, r1bf42_33, r1bf42_34, r1bf42_35, r1bf42_36, r1bf42_37, r1bf42_38, r1bf42_39, r1bf42_40, r1bf42_41)
 T42_STK = (None, stk42_0, stk42_1, stk42_2, stk42_3, stk42_4, stk42_5, stk42_6, stk42_7, stk42_8, stk42_9, stk42_10, stk42_11, stk42_12, stk42_13, stk42_14, stk42_15, stk42_16, stk42_17, stk42_18, stk42_19, stk42_20, stk42_21, stk42_22, stk42_23, stk42_24, stk42_25, stk42_26, stk42_27, stk42_28, stk42_29, stk42_30, stk42_31, stk42_32, stk42_33, stk42_34, stk42_35, stk42_36, stk42_37, stk42_38, stk42_39, stk42_40, stk42_41)
+T42_BFR = (
+    None,
+    (8, 3, 13, 9, 14, 4, 19),
+    (9, 14, 4, 7, 10, 15, 20, 13, 5),
+    (8, 10, 15, 5, 1, 14, 16, 21, 11, 7, 6),
+    (9, 16, 11, 2, 6, 8, 15, 22, 17, 1, 12),
+    (10, 17, 3, 12, 9, 16, 23, 2, 18),
+    (11, 4, 18, 10, 17, 3, 24),
+    (9, 14, 2, 19, 10, 15, 20, 3, 25),
+    (10, 15, 20, 3, 13, 1, 16, 21, 11, 26, 4, 19),
+    (14, 16, 21, 11, 2, 4, 7, 20, 22, 17, 27, 13, 5, 1, 12),
+    (8, 15, 22, 17, 3, 5, 12, 14, 21, 23, 28, 2, 7, 18, 6),
+    (9, 16, 23, 4, 18, 6, 8, 15, 22, 3, 29, 24),
+    (10, 17, 5, 24, 9, 16, 23, 4, 30),
+    (8, 15, 20, 25, 1, 9, 16, 21, 26, 2, 31),
+    (9, 16, 21, 26, 2, 7, 19, 10, 22, 17, 27, 3, 25, 1, 32),
+    (8, 10, 20, 22, 17, 27, 3, 13, 11, 23, 26, 28, 2, 4, 7, 19, 18, 33),
+    (9, 14, 21, 11, 23, 28, 4, 18, 8, 20, 27, 3, 13, 29, 5, 12, 24, 34),
+    (10, 15, 22, 29, 5, 12, 24, 9, 14, 21, 28, 4, 30, 35, 6),
+    (16, 11, 23, 30, 6, 10, 15, 22, 29, 5, 36),
+    (14, 21, 26, 7, 31, 8, 15, 22, 27, 1, 32, 37),
+    (8, 15, 22, 27, 13, 25, 32, 9, 16, 23, 28, 2, 7, 33, 38, 31),
+    (9, 14, 16, 23, 26, 28, 19, 33, 8, 10, 17, 3, 13, 29, 25, 24, 32, 34, 39),
+    (10, 15, 20, 17, 27, 29, 24, 34, 9, 14, 11, 26, 4, 19, 18, 33, 40, 30, 35),
+    (16, 21, 11, 28, 18, 30, 35, 10, 15, 20, 27, 5, 12, 34, 41, 36),
+    (22, 17, 29, 12, 36, 16, 21, 11, 28, 35, 6, 42),
+    (20, 27, 13, 32, 37, 14, 21, 28, 7, 33, 38),
+    (14, 21, 28, 19, 33, 38, 31, 8, 15, 22, 13, 29, 34, 39, 37),
+    (15, 20, 22, 29, 25, 32, 34, 39, 9, 14, 16, 23, 19, 38, 40, 30, 35, 31),
+    (16, 21, 23, 26, 33, 40, 30, 35, 10, 15, 20, 17, 25, 24, 32, 39, 41, 36),
+    (22, 17, 27, 24, 34, 41, 36, 16, 21, 11, 26, 18, 33, 40, 42),
+    (23, 28, 18, 35, 42, 22, 17, 27, 12, 34, 41),
+    (26, 19, 33, 38, 20, 27, 13, 34, 39),
+    (20, 27, 25, 34, 39, 37, 14, 21, 28, 19, 40, 35),
+    (21, 26, 28, 38, 40, 35, 31, 15, 20, 22, 29, 25, 41, 36, 37),
+    (22, 27, 29, 32, 39, 41, 36, 16, 21, 23, 26, 38, 30, 31, 42),
+    (23, 28, 33, 40, 30, 42, 22, 17, 27, 24, 32, 39),
+    (29, 24, 34, 41, 23, 28, 18, 33, 40),
+    (25, 32, 39, 26, 19, 33, 40),
+    (26, 33, 40, 31, 20, 27, 25, 34, 41),
+    (27, 32, 34, 41, 37, 21, 26, 28, 35, 31, 42),
+    (28, 33, 38, 35, 42, 22, 27, 29, 32, 36, 37),
+    (29, 34, 39, 36, 23, 28, 33, 38, 30),
+    (40, 30, 35, 29, 24, 34, 39),
+)
+T42_BF = (None, bf42_0, bf42_1, bf42_2, bf42_3, bf42_4, bf42_5, bf42_6, bf42_7, bf42_8, bf42_9, bf42_10, bf42_11, bf42_12, bf42_13, bf42_14, bf42_15, bf42_16, bf42_17, bf42_18, bf42_19, bf42_20, bf42_21, bf42_22, bf42_23, bf42_24, bf42_25, bf42_26, bf42_27, bf42_28, bf42_29, bf42_30, bf42_31, bf42_32, bf42_33, bf42_34, bf42_35, bf42_36, bf42_37, bf42_38, bf42_39, bf42_40, bf42_41)
+T42_DCAE = (None, dcur_ae42_0, dcur_ae42_1, dcur_ae42_2, dcur_ae42_3, dcur_ae42_4, dcur_ae42_5, dcur_ae42_6, dcur_ae42_7, dcur_ae42_8, dcur_ae42_9, dcur_ae42_10, dcur_ae42_11, dcur_ae42_12, dcur_ae42_13, dcur_ae42_14, dcur_ae42_15, dcur_ae42_16, dcur_ae42_17, dcur_ae42_18, dcur_ae42_19, dcur_ae42_20, dcur_ae42_21, dcur_ae42_22, dcur_ae42_23, dcur_ae42_24, dcur_ae42_25, dcur_ae42_26, dcur_ae42_27, dcur_ae42_28, dcur_ae42_29, dcur_ae42_30, dcur_ae42_31, dcur_ae42_32, dcur_ae42_33, dcur_ae42_34, dcur_ae42_35, dcur_ae42_36, dcur_ae42_37, dcur_ae42_38, dcur_ae42_39, dcur_ae42_40, dcur_ae42_41)
+T42_GC = (None, gc_0, gc_1, gc_2, gc_3, gc_4, gc_5, gc_6, gc_7, gc_8, gc_9, gc_10, gc_11, gc_12, gc_13, gc_14, gc_15, gc_16, gc_17, gc_18, gc_19, gc_20, gc_21, gc_22, gc_23, gc_24, gc_25, gc_26, gc_27, gc_28, gc_29, gc_30, gc_31, gc_32, gc_33, gc_34, gc_35, gc_36, gc_37, gc_38, gc_39, gc_40, gc_41)
+T42_DC = (None, dcur_0, dcur_1, dcur_2, dcur_3, dcur_4, dcur_5, dcur_6, dcur_7, dcur_8, dcur_9, dcur_10, dcur_11, dcur_12, dcur_13, dcur_14, dcur_15, dcur_16, dcur_17, dcur_18, dcur_19, dcur_20, dcur_21, dcur_22, dcur_23, dcur_24, dcur_25, dcur_26, dcur_27, dcur_28, dcur_29, dcur_30, dcur_31, dcur_32, dcur_33, dcur_34, dcur_35, dcur_36, dcur_37, dcur_38, dcur_39, dcur_40, dcur_41)
 
 def get_tables_42():
-    return (T42_ROUTES, T42_DIST, T42_ADJ, T42_DB, T42_R1, T42_STK)
+    return (T42_ROUTES, T42_DIST, T42_ADJ, T42_DB, T42_R1, T42_STK, T42_BFR, T42_BF, T42_DCAE, T42_GC, T42_DC)
 
 
 if __name__ == "__main__":

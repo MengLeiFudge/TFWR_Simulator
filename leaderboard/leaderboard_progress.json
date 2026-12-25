@@ -131,9 +131,9 @@
     },
     "lb_mushrooms": {
       "label": "蘑菇·多机",
-      "simulation_seconds": 76.537,
-      "simulation_basis": "2026-12-23 精简揭盖 + 三分叉专化循环 + 4-peek 扫描 + 顶层不可变 42 格元组表 + 清空 def_in_branch：Rust 自适应随机 95/95 轮均值 76.537s（1:16.537，95% CI [76.190, 76.883]s 全面低于 #1 1:17.321），Rust 配对 40/40 全胜（dev20 -1.220s / holdout20 -1.142s），C# 4 种子均值 76.466s（seed 1 -1.230s）；精确原生 AST 89,382 / 100,000，generate.py --check 与 micro_audit 0 告警通过。",
-      "evidence": "lb_mushrooms.md",
+      "simulation_seconds": 73.847,
+      "simulation_basis": "2026-12-25 v13（内芯重力高 z 空闲堆叠 + Ring-2/3 bf 救场与 z>=1 空列融合 + 水平 12 挖 5×6 揭盖 + 严格 K=7 产额门控）：Rust 无偏随机 80/80 轮均值 73.847s（1:13.847 ± 0.399s，SD 1.792s，最快 1:09.796，较 v12 再省 -2.690s），Rust 40 种子配对 40/40 全胜（dev20 -2.805s / holdout20 -2.813s），原版 C# 4 种子均值 73.577s（-2.889s，4/4 全胜）；预估原生 AST ~88,063 / 100,000（较 v12 少 1,319 节点），generate.py --check、C# --syntax-only 与 micro_audit 0 高/中告警通过。",
+      "evidence": "research/lb_mushrooms/README.md",
       "physics_floor_seconds": 15.43,
       "physics_floor_note": "32机纯推送"
     },

@@ -1,32 +1,19 @@
 """
-Generator for mush_multi_v12.py — Near-Square Single-Engine World-Record Crusher!
-(Target: ~77.0-78.0s vs v11 80.383s and Steam World #1 = 80.684s!)
+Generator for lb_mushrooms.py (v13) — Interior-Gravity High-Z Stack + Ring-2/3 BF Recovery + Horizontal 12-Dig 5x6 + Strict K=7!
 
-Paradigm Leap over v11 (C# 6-seed 80.383s, s1=79.53s):
-  1. NEAR-SQUARE TILING C (`12x(6x5/6) + 20x(5x6/7)` — ALL 32 BLOCKS ASPECT RATIO 1.0-1.4!):
-     - Replaces v11's skinny 3x11 corridors (aspect ratio 3.67, 73% boundary cut edges, diameter 12)
-       with 32 near-square 5x6/5x7/6x5/6x6 blocks (56-60% boundary, diameter 9-10)!
-     - Uses smart horizontal rock-cascade bridge uncover (`col c0` -> 1-2 intermediate mush digs at
-       `y_turn` -> `col c1`), uncovering all 1,024 cells with 1 rock shaft/block and 12-15 mush digs!
-     - 12-seed apples-to-apples ablation proved `-2.99s` faster than v11 (`p+m: 3.54 -> 3.45-3.50`,
-       `dg: 150.5 -> 130.8`, `api: 62.71 -> 60.96s`)!
-  2. ONE SINGLE UNIFIED `6x7` (`42`-CELL) 0t-SCALAR ENGINE (~72k TFWR AST vs v11 94.3k!!):
-     - All 4 block shapes (`6x6, 6x5, 5x7, 5x6`) embed natively into ONE `6x7` engine (`BOT, c0..c41, z0..z41`),
-       eliminating dual-geometry code bloat -> ~24% SMALLER AST + faster `spawn_drone()` DeepCopy!
-     - Inactive border cells masked as `(z=9999, c=-3-idx)` (distinct negative colors -> zero false matches,
-       guarded `if c{nb} >= 0:` in `r1bf42` only on maskable col-5 / row-5..6 cells, `if z > 99` in `stk42`).
-  3. STRICT `K = 8` LIVE YIELD-GATED EXIT (~30,000 mush/field):
-     - Near-square density makes 30,000/field effortless (`p+m = 3.50`), slashing 2 FULL FIELDS of probing,
-       commute, and uncovering vs v11's K=10 (`12-seed: 71.87s vs K=9 72.28s vs K=10 73.18s vs v11 74.86s`)!
-  4. Keeps ALL v11 winners:
-     - 138/138-verified Recycled Zero-Waste Jackhammer Swarm (`16->32`, 1 spawn/slot, departure-matched commute)
-     - Ring-1 Bridge/Fusion intercept before distant ready (`bda >= 2`, dist >= 3) + merged gamble-stack
-     - Fortress self-healing `fp()` (`(9999, -3-idx)` for rock walls) + `idle >= 36` safety valve
-     - Zero live global container tables!
+Key Upgrades over v12 (1:16.537 sim, K=8, 89,382 native AST):
+  1. INTERIOR-GRAVITY HIGH-Z IDLE STACKING (`T42_ADJ` full distance/interior-weighted order, `w=1.2` + interior-sink `stk42` + max-z>=4 selection):
+     - Replaces raster `scan_cur` with distance-and-interior-weighted `T42_ADJ[cur]` (prioritizing degree-4 interior core cells over dead borders/corners).
+     - Orders `stk42` target directions toward interior hubs and returns `z{a}` so Step 5 preferentially stacks high (`z>=4`, else `z==3`, else `z==2`) interior cells, eliminating flat-plateau deadlocks.
+     - Removes the 1-shot `not idle` cap on local `bda>=2` gamble stacks.
+  2. RING-2/3 `bf` MATCH RECOVERY (`T42_BFR` + `exec_bf_at`) & `z >= 1` EMPTY-COLUMN FUSION:
+     - After local `stk_fn[cur]()` misses when `ready`/`r1bf` are empty, scans Ring-2/3 cells for guaranteed `bf42` bridge/fusion matches before walking to blind stack, slashing blind stack pushes.
+     - Relaxes `db42`/`r1bf42` guard from `z > 1` to `if z:` so late-game `z == 1` mushrooms can fuse across `z == 0` empty columns.
+  3. HORIZONTAL 12-DIG `5x6` UNCOVER + COLUMN-2 READ DEDUP:
+     - Rotates all 12 `5x6` blocks to horizontal dual-spines (`r0=1, r1=4`), cutting uncover cost from 13 digs + 12 moves down to 12 digs + 11 moves (-12 digs/-12 moves per field) and deduplicates shared column-2 reads on `5x7`.
+  4. STRICT `K = 7` LIVE YIELD-GATED EXIT (`~34,286` mush/field, `idle_cap = 48`):
+     - High late-field efficiency from (1)-(3) unlocks clean 7-field completion, saving a full field of probing, commuting, and uncovering while lowering worst-case variance and staying under ~88k native AST.
 """
-
-import ast
-import os
 
 SIZE = 32
 W = 6
@@ -35,6 +22,8 @@ NCELLS = W * H  # 42
 DIRECTIONS = ("North", "East", "South", "West")
 STEPS = ((0, 1), (1, 0), (0, -1), (-1, 0))
 OPP_IDX = (2, 3, 0, 1)
+NEAR_W_INT = 1.2
+BF_MAX_RING = 3
 
 
 def world_delta(v):
@@ -42,7 +31,7 @@ def world_delta(v):
 
 
 def build_near_square_tiling():
-    """Tiling C: 12x(6x5/6) + 20x(5x6/7) = 32 near-square blocks covering 32x32!"""
+    """Tiling C: 12x(6x5/6) + 20x(5x6/7) = 32 near-square blocks; 5x6 uses horizontal 12-dig spines!"""
     Y5 = ((0, 6), (6, 6), (12, 7), (19, 7), (26, 6))
     Y6 = ((0, 5), (5, 5), (10, 6), (16, 6), (22, 5), (27, 5))
     strips = [
@@ -63,18 +52,32 @@ def build_near_square_tiling():
                     if pt in cov:
                         raise ValueError(f"Overlap at {pt}")
                     cov.add(pt)
-            cols = (1, 3) if gw == 5 else (1, 4)
-            best = (999, cols[0], cols[1], False)
-            for ca, cb in ((cols[0], cols[1]), (cols[1], cols[0])):
-                for st in (False, True):
-                    ey_ = (by + (gh - 1 if st else 0)) % SIZE
-                    cd = abs(world_delta((bx + ca) % SIZE)) + abs(world_delta(ey_))
-                    if cd < best[0]:
-                        best = (cd, ca, cb, st)
-            cd, c0, c1, st = best
-            ex = (bx + c0) % SIZE
-            ey = (by + (gh - 1 if st else 0)) % SIZE
-            items.append((cd, bx, by, gw, gh, ex, ey, c0, c1, st))
+            if gw == 5 and gh == 6:
+                best = (999, 1, 4, False)
+                for ra, rb in ((1, 4), (4, 1)):
+                    for st in (False, True):
+                        ex_ = (bx + (gw - 1 if st else 0)) % SIZE
+                        ey_ = (by + ra) % SIZE
+                        cd = abs(world_delta(ex_)) + abs(world_delta(ey_))
+                        if cd < best[0]:
+                            best = (cd, ra, rb, st)
+                cd, p0, p1, st = best
+                ex = (bx + (gw - 1 if st else 0)) % SIZE
+                ey = (by + p0) % SIZE
+                items.append((cd, bx, by, gw, gh, ex, ey, p0, p1, st, True))
+            else:
+                cols = (1, 3) if gw == 5 else (1, 4)
+                best = (999, cols[0], cols[1], False)
+                for ca, cb in ((cols[0], cols[1]), (cols[1], cols[0])):
+                    for st in (False, True):
+                        ey_ = (by + (gh - 1 if st else 0)) % SIZE
+                        cd = abs(world_delta((bx + ca) % SIZE)) + abs(world_delta(ey_))
+                        if cd < best[0]:
+                            best = (cd, ca, cb, st)
+                cd, p0, p1, st = best
+                ex = (bx + p0) % SIZE
+                ey = (by + (gh - 1 if st else 0)) % SIZE
+                items.append((cd, bx, by, gw, gh, ex, ey, p0, p1, st, False))
     if len(cov) != 1024 or len(items) != 32:
         raise ValueError(f"Covered {len(cov)} cells with {len(items)} blocks")
     items.sort()
@@ -89,9 +92,9 @@ def build_slot_block_pairs():
     """Match Recycled Jackhammer departure times to block commute (farthest -> earliest depart!)."""
     order_slots = [0, 10, 9, 8, 7, 6, 11, 12, 13, 14, 15, 5, 4, 3, 2, 1]
     blk_ranked = []
-    for i, (cd, bx, by, gw, gh, ex, ey, c0, c1, st) in enumerate(BLOCKS):
+    for i, it in enumerate(BLOCKS):
+        cd, _, _, gw, gh = it[:5]
         is_b0 = 1 if i == BLOCK0_IDX else 0
-        # Put (0,0) block0 strictly last (assigned to slot 1!), and give D0 (slot 0) a high-commute block!
         blk_ranked.append((-is_b0, cd, gw * gh, i))
     blk_ranked.sort(reverse=True)
     ranked_ids = [x[3] for x in blk_ranked]
@@ -123,6 +126,20 @@ def build_adj_42():
 
 
 ADJ42 = build_adj_42()
+
+
+def cell_interior_rank(c):
+    x, y = c % W, c // W
+    ix = 2 if 1 <= x <= 3 else (1 if x == 4 else 0)
+    iy = 2 if 1 <= y <= 3 else (1 if y == 4 else 0)
+    in_core = 1 if (x < 5 and y < 5) else 0
+    return (in_core, ix + iy)
+
+
+def adj_interior_ordered(a):
+    row = list(ADJ42[a])
+    row.sort(key=lambda db: (-cell_interior_rank(db[1])[0], -cell_interior_rank(db[1])[1]))
+    return row
 
 
 def is_maskable(cell):
@@ -157,7 +174,7 @@ def dname(dx, dy):
 
 
 def gen_globals_and_shared_ops():
-    """85 native scalar globals (BOT, c0..c41, z0..z41) + dcur/gc/sc + fp + exec_bf + exec_r1bf!"""
+    """85 native scalar globals (BOT, c0..c41, z0..z41) + dcur/gc/sc + fp + exec_bf + exec_r1bf + exec_bf_at!"""
     lines = ["BOT = 0"]
     for i in range(NCELLS):
         lines.append(f"c{i} = -1")
@@ -285,6 +302,42 @@ def gen_globals_and_shared_ops():
         "        return nxt1\n"
         "    return 0"
     )
+
+    lines.append(
+        "def exec_bf_at(cur, u1, r, routes, gcu, dcu, dcaeu, ready):\n"
+        "    kind, nxt1, oth1, d1_dir, d2_dir, fn2, aux, aux2 = r\n"
+        "    routes[cur][u1]()\n"
+        "    if kind == 2:\n"
+        "        if aux() != gcu():\n"
+        "            if not push(d1_dir):\n"
+        "                fp(u1, nxt1, d1_dir)\n"
+        "                return u1\n"
+        "            dcaeu(ready)\n"
+        "            move(d1_dir)\n"
+        "            if push(d2_dir):\n"
+        "                fn2(d2_dir, ready)\n"
+        "            else:\n"
+        "                fp(nxt1, oth1, d2_dir)\n"
+        "            return nxt1\n"
+        "        if push(d1_dir):\n"
+        "            dcu()\n"
+        "            aux2(d1_dir, ready)\n"
+        "        else:\n"
+        "            fp(u1, nxt1, d1_dir)\n"
+        "        return u1\n"
+        "    if aux2() != gcu():\n"
+        "        if not push(d1_dir):\n"
+        "            fp(u1, oth1, d1_dir)\n"
+        "            return u1\n"
+        "        dcaeu(ready)\n"
+        "        aux()\n"
+        "        if push(d2_dir):\n"
+        "            fn2()\n"
+        "        else:\n"
+        "            fp(nxt1, oth1, d2_dir)\n"
+        "        return nxt1\n"
+        "    return u1"
+    )
     return "\n\n".join(lines)
 
 
@@ -312,16 +365,16 @@ def gen_engine_42():
                 f"    return False"
             )
 
-    # 2. ae42, dae42, dcur_ae42, inc_ae42
+    # 2. ae42 (6-tuple ready!), dae42, dcur_ae42, inc_ae42
     for a in range(NCELLS):
         ae_b = [f"def ae42_{a}(ready):"]
         for d, b in ADJ42[a]:
             opp = OPP_IDX[d]
             ae_b.append(f"    if c{b} == c{a}:")
             ae_b.append(f"        if z{a} > z{b}:")
-            ae_b.append(f"            ready.append(({a + 1}, {b + 1}, {DIRECTIONS[d]}, v42_{a}_{d}, dcur_{a}, dae42_{b}, inc_ae42_{b}))")
+            ae_b.append(f"            ready.append(({a + 1}, {b + 1}, {DIRECTIONS[d]}, v42_{a}_{d}, dcur_{a}, dae42_{b}))")
             ae_b.append(f"        elif z{b} > z{a}:")
-            ae_b.append(f"            ready.append(({b + 1}, {a + 1}, {DIRECTIONS[opp]}, v42_{b}_{opp}, dcur_{b}, dae42_{a}, inc_ae42_{a}))")
+            ae_b.append(f"            ready.append(({b + 1}, {a + 1}, {DIRECTIONS[opp]}, v42_{b}_{opp}, dcur_{b}, dae42_{a}))")
         funcs.append("\n".join(ae_b))
 
         funcs.append(
@@ -381,7 +434,7 @@ def gen_engine_42():
         body.append("    return fus")
         funcs.append("\n".join(body))
 
-    # 4. 1-arg self-healing static-executing db42_{a}(ready)!
+    # 4. 1-arg self-healing static-executing db42_{a}(ready) (z >= 1 fusion across empty columns!)
     for a in range(NCELLS):
         body = [f"def db42_{a}(ready):", "    rev = None"]
         for d, b in ADJ42[a]:
@@ -406,19 +459,19 @@ def gen_engine_42():
         body.append("        else:")
         body.append(f"            fp(b1, {a + 1}, rbd)")
         body.append("        return b1")
-        body.append(f"    if z{a} > 1:")
+        body.append(f"    if z{a}:")
         body.append(f"        r = bf42_{a}()")
         body.append("        if r:")
         body.append(f"            return exec_bf({a + 1}, r, dcur_ae42_{a}, ready)")
         body.append("    return 0")
         funcs.append("\n".join(body))
 
-    # 5. Static 0t r1bf42_{a}() (guards maskable col-5 / row-5..6 cells with pure-int `z < 99`, NEVER `c >= 0`!)
+    # 5. Static 0t r1bf42_{a}() (z >= 1 fusion, guards maskable col-5 / row-5..6 cells with `z < 99`)
     for a in range(NCELLS):
         body = [f"def r1bf42_{a}():", "    fus = None"]
         for d, nb in ADJ42[a]:
             if is_maskable(nb):
-                body.append(f"    if z{nb} > 1:")
+                body.append(f"    if z{nb}:")
                 body.append(f"        if z{nb} < 99:")
                 body.append(f"            r = bf42_{nb}()")
                 body.append("            if r:")
@@ -428,7 +481,7 @@ def gen_engine_42():
                 body.append("                if not fus:")
                 body.append("                    fus = t")
             else:
-                body.append(f"    if z{nb} > 1:")
+                body.append(f"    if z{nb}:")
                 body.append(f"        r = bf42_{nb}()")
                 body.append("        if r:")
                 body.append(f"            t = ({nb + 1}, {DIRECTIONS[d]}, r, gc_{nb}, dcur_{nb}, dcur_ae42_{nb})")
@@ -439,28 +492,35 @@ def gen_engine_42():
         body.append("    return fus")
         funcs.append("\n".join(body))
 
-    # 6. stk42_{a}() (guards `z > 99` so masked cells & rock walls are 100% impassable!)
+    # 6. stk42_{a}(): interior-sink tie-breaking + returns z{a} for high-z(>=4) idle selection!
     for a in range(NCELLS):
-        body = [f"def stk42_{a}():", f"    if z{a} < 2:", "        return None", f"    if z{a} > 99:", "        return None", f"    bz = z{a}", "    be = None"]
-        for d, b in ADJ42[a]:
+        body = [
+            f"def stk42_{a}():",
+            f"    if z{a} < 2:",
+            "        return None",
+            f"    if z{a} > 99:",
+            "        return None",
+            f"    bz = z{a}",
+            "    be = None",
+        ]
+        for d, b in adj_interior_ordered(a):
             body.append(f"    if z{b} < bz:")
             body.append(f"        bz = z{b}")
-            body.append(f"        be = ({a + 1}, {b + 1}, {DIRECTIONS[d]}, None, dcur_{a}, None, inc_ae42_{b})")
+            body.append(f"        be = ({a + 1}, {b + 1}, {DIRECTIONS[d]}, dcur_{a}, inc_ae42_{b}, z{a})")
         body.append("    return be")
         funcs.append("\n".join(body))
 
     return "\n\n".join(funcs)
 
 
-def emit_2col_uncover(fn_name, gw, gh, c0, c1, st, is_block0=False):
-    """Emit exact 2-spine-column horizontal-rock-cascade uncover for (gw, gh, c0, c1, st) inside 6x7!"""
+def emit_uncover(fn_name, gw, gh, p0, p1, st, is_h):
+    """Emit dual-spine bridge uncover (horizontal 12-dig for 5x6; vertical with col-2 dedup for 5x7/6x5/6x6)."""
     body = [f"def {fn_name}(top, bottom, ready):"]
     for i in range(NCELLS):
         body.append(f"    global c{i}")
     for i in range(NCELLS):
         body.append(f"    global z{i}")
 
-    # Mask all inactive cells outside [0..gw-1] x [0..gh-1] with distinct negative colors!
     for idx in range(NCELLS):
         x, y = idx % W, idx // W
         if x >= gw or y >= gh:
@@ -473,56 +533,100 @@ def emit_2col_uncover(fn_name, gw, gh, c0, c1, st, is_block0=False):
         body.append(f"    if c{cell_idx} == None:")
         body.append(f"        fix_nc({cell_idx + 1}, z{cell_idx})")
 
-    ys = list(range(gh - 1, -1, -1)) if st else list(range(gh))
-    vdir1 = "South" if st else "North"
-    vdir2 = "North" if st else "South"
-    hdir = "East" if c1 > c0 else "West"
-    step_x = 1 if c1 > c0 else -1
+    if is_h:
+        xs = list(range(gw - 1, -1, -1)) if st else list(range(gw))
+        hdir1 = "West" if st else "East"
+        hdir2 = "East" if st else "West"
+        vdir = "North" if p1 > p0 else "South"
+        step_y = 1 if p1 > p0 else -1
 
-    # Spine 1 along col c0
-    for idx, y in enumerate(ys):
-        if idx > 0:
-            body.append(f"    move({vdir1})")
-        if idx > 0:
+        for idx, x in enumerate(xs):
+            if idx > 0:
+                body.append(f"    move({hdir1})")
+                body.append("    dig()")
+            body.append("    while get_pos_z() >= top:")
+            body.append("        dig()")
+            sc = p0 * W + x
+            emit_read_cell(sc, "")
+            emit_read_cell(sc - W, "South")
+            emit_read_cell(sc + W, "North")
+
+        x_turn = xs[-1]
+        cy = p0
+        while cy != p1:
+            cy += step_y
+            body.append(f"    move({vdir})")
             body.append("    dig()")
-        body.append("    while get_pos_z() >= top:")
-        body.append("        dig()")
-        sc = y * W + c0
-        emit_read_cell(sc, "")
-        emit_read_cell(sc - 1, "West")
-        emit_read_cell(sc + 1, "East")
+            body.append("    while get_pos_z() >= top:")
+            body.append("        dig()")
+            sc = cy * W + x_turn
+            emit_read_cell(sc, "")
+            if cy == p1:
+                emit_read_cell(sc - W, "South")
+                emit_read_cell(sc + W, "North")
 
-    # Bridge across y_turn = ys[-1] from c0 -> c1 (cascades rock horizontally at 240t!)
-    y_turn = ys[-1]
-    cx = c0
-    while cx != c1:
-        cx += step_x
-        body.append(f"    move({hdir})")
-        body.append("    dig()")
-        body.append("    while get_pos_z() >= top:")
-        body.append("        dig()")
-        sc = y_turn * W + cx
-        emit_read_cell(sc, "")
-        if cx == c1:
-            # Read wings of c1 at y_turn (covers c1-1 and c1+1!)
+        for idx, x in enumerate(reversed(xs)):
+            if idx == 0:
+                continue
+            body.append(f"    move({hdir2})")
+            body.append("    dig()")
+            body.append("    while get_pos_z() >= top:")
+            body.append("        dig()")
+            sc = p1 * W + x
+            emit_read_cell(sc, "")
+            emit_read_cell(sc - W, "South")
+            emit_read_cell(sc + W, "North")
+
+        end_cell = p1 * W + xs[0]
+    else:
+        ys = list(range(gh - 1, -1, -1)) if st else list(range(gh))
+        vdir1 = "South" if st else "North"
+        vdir2 = "North" if st else "South"
+        hdir = "East" if p1 > p0 else "West"
+        step_x = 1 if p1 > p0 else -1
+
+        for idx, y in enumerate(ys):
+            if idx > 0:
+                body.append(f"    move({vdir1})")
+                body.append("    dig()")
+            body.append("    while get_pos_z() >= top:")
+            body.append("        dig()")
+            sc = y * W + p0
+            emit_read_cell(sc, "")
+            if not (gw == 5 and p0 == 3):
+                emit_read_cell(sc - 1, "West")
+            if not (gw == 5 and p0 == 1):
+                emit_read_cell(sc + 1, "East")
+
+        y_turn = ys[-1]
+        cx = p0
+        while cx != p1:
+            cx += step_x
+            body.append(f"    move({hdir})")
+            body.append("    dig()")
+            body.append("    while get_pos_z() >= top:")
+            body.append("        dig()")
+            sc = y_turn * W + cx
+            emit_read_cell(sc, "")
+            if cx == p1:
+                emit_read_cell(sc - 1, "West")
+                emit_read_cell(sc + 1, "East")
+
+        for idx, y in enumerate(reversed(ys)):
+            if idx == 0:
+                continue
+            body.append(f"    move({vdir2})")
+            body.append("    dig()")
+            body.append("    while get_pos_z() >= top:")
+            body.append("        dig()")
+            sc = y * W + p1
+            emit_read_cell(sc, "")
             emit_read_cell(sc - 1, "West")
             emit_read_cell(sc + 1, "East")
 
-    # Spine 2 back along col c1 (skip y_turn which was just dug and read!)
-    for idx, y in enumerate(reversed(ys)):
-        if idx == 0:
-            continue
-        body.append(f"    move({vdir2})")
-        body.append("    dig()")
-        body.append("    while get_pos_z() >= top:")
-        body.append("        dig()")
-        sc = y * W + c1
-        emit_read_cell(sc, "")
-        emit_read_cell(sc - 1, "West")
-        emit_read_cell(sc + 1, "East")
+        end_cell = ys[0] * W + p1
 
     body.append("    init_ready_42(ready)")
-    end_cell = ys[0] * W + c1
     body.append(f"    return {end_cell + 1}")
     return "\n".join(body)
 
@@ -530,41 +634,34 @@ def emit_2col_uncover(fn_name, gw, gh, c0, c1, st, is_block0=False):
 def gen_uncovers_and_init():
     funcs = []
 
-    # Unified init_ready_42(ready): scans all 71 orthogonal edges of 6x7!
-    # Masked cells have distinct negative colors (-3 - idx), so c{a} == c{b} is automatically False!
     ir = ["def init_ready_42(ready):"]
     for a in range(NCELLS):
         for d, b in ADJ42[a]:
-            if d in (0, 1):  # North, East -> each undirected edge visited once!
+            if d in (0, 1):
                 opp = OPP_IDX[d]
                 ir.append(f"    if c{a} == c{b}:")
                 ir.append(f"        if z{a} > z{b}:")
-                ir.append(f"            ready.append(({a + 1}, {b + 1}, {DIRECTIONS[d]}, v42_{a}_{d}, dcur_{a}, dae42_{b}, inc_ae42_{b}))")
+                ir.append(f"            ready.append(({a + 1}, {b + 1}, {DIRECTIONS[d]}, v42_{a}_{d}, dcur_{a}, dae42_{b}))")
                 ir.append(f"        elif z{b} > z{a}:")
-                ir.append(f"            ready.append(({b + 1}, {a + 1}, {DIRECTIONS[opp]}, v42_{b}_{opp}, dcur_{b}, dae42_{a}, inc_ae42_{a}))")
+                ir.append(f"            ready.append(({b + 1}, {a + 1}, {DIRECTIONS[opp]}, v42_{b}_{opp}, dcur_{b}, dae42_{a}))")
     funcs.append("\n".join(ir))
 
-    # Deduplicate (gw, gh, c0, c1, st) across all non-block0 blocks!
     ori_map = {}
     blk_unc_fn = []
-    for i, it in enumerate(BLOCKS):
-        _, bx, by, gw, gh, ex, ey, c0, c1, st = it
-        if i == BLOCK0_IDX:
-            funcs.append(emit_2col_uncover("uncover_block0", gw, gh, c0, c1, st, is_block0=True))
-            blk_unc_fn.append("uncover_block0")
-        else:
-            key = (gw, gh, c0, c1, st)
-            if key not in ori_map:
-                fn = f"unc_{gw}x{gh}_{c0}_{c1}_{1 if st else 0}"
-                ori_map[key] = fn
-                funcs.append(emit_2col_uncover(fn, gw, gh, c0, c1, st, is_block0=False))
-            blk_unc_fn.append(ori_map[key])
+    for it in BLOCKS:
+        _, bx, by, gw, gh, ex, ey, p0, p1, st, is_h = it
+        key = (gw, gh, p0, p1, st, is_h)
+        if key not in ori_map:
+            fn = f"unc_{'h' if is_h else 'v'}_{gw}x{gh}_{p0}_{p1}_{1 if st else 0}"
+            ori_map[key] = fn
+            funcs.append(emit_uncover(fn, gw, gh, p0, p1, st, is_h))
+        blk_unc_fn.append(ori_map[key])
 
     return "\n\n".join(funcs), blk_unc_fn, len(ori_map)
 
 
 def build_table_getter_42():
-    r_rows, d_rows, adj_rows = [], [], []
+    r_rows, d_rows, adj_rows, bfr_rows = [], [], [], []
     for a in range(NCELLS):
         ax, ay = a % W, a // W
         rr, dr = ["None"], ["0"]
@@ -575,7 +672,23 @@ def build_table_getter_42():
             dr.append(str(max(0, abs(dx) + abs(dy) - 1)))
         r_rows.append(rr)
         d_rows.append(dr)
-        adj_rows.append([nb + 1 for _, nb in ADJ42[a]])
+
+        others = [b for b in range(NCELLS) if b != a]
+        others.sort(key=lambda b: (
+            abs(b % W - ax) + abs(b // W - ay) - NEAR_W_INT * (cell_interior_rank(b)[0] * 2 + cell_interior_rank(b)[1] * 0.5),
+            abs(b % W - ax) + abs(b // W - ay),
+            -cell_interior_rank(b)[1],
+        ))
+        adj_rows.append([b + 1 for b in others])
+
+        bfr = [b for b in range(NCELLS) if 2 <= abs(b % W - ax) + abs(b // W - ay) <= BF_MAX_RING]
+        bfr.sort(key=lambda b: (
+            abs(b % W - ax) + abs(b // W - ay),
+            -cell_interior_rank(b)[0],
+            -cell_interior_rank(b)[1],
+        ))
+        bfr_rows.append([b + 1 for b in bfr])
+
     return "\n".join([
         f"T42_ROUTES = {fmt_tuple_2d_expr(r_rows, '    ', 'None')}",
         f"T42_DIST = {fmt_tuple_2d_expr(d_rows, '    ', 'None')}",
@@ -583,9 +696,14 @@ def build_table_getter_42():
         f"T42_DB = {fmt_tuple_1d_expr(['None'] + [f'db42_{i}' for i in range(NCELLS)])}",
         f"T42_R1 = {fmt_tuple_1d_expr(['None'] + [f'r1bf42_{i}' for i in range(NCELLS)])}",
         f"T42_STK = {fmt_tuple_1d_expr(['None'] + [f'stk42_{i}' for i in range(NCELLS)])}",
+        f"T42_BFR = {fmt_tuple_2d_expr(bfr_rows, '    ', 'None')}",
+        f"T42_BF = {fmt_tuple_1d_expr(['None'] + [f'bf42_{i}' for i in range(NCELLS)])}",
+        f"T42_DCAE = {fmt_tuple_1d_expr(['None'] + [f'dcur_ae42_{i}' for i in range(NCELLS)])}",
+        f"T42_GC = {fmt_tuple_1d_expr(['None'] + [f'gc_{i}' for i in range(NCELLS)])}",
+        f"T42_DC = {fmt_tuple_1d_expr(['None'] + [f'dcur_{i}' for i in range(NCELLS)])}",
         "",
         "def get_tables_42():",
-        "    return (T42_ROUTES, T42_DIST, T42_ADJ, T42_DB, T42_R1, T42_STK)",
+        "    return (T42_ROUTES, T42_DIST, T42_ADJ, T42_DB, T42_R1, T42_STK, T42_BFR, T42_BF, T42_DCAE, T42_GC, T42_DC)",
     ])
 
 
