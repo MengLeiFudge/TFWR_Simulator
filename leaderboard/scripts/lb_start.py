@@ -1,12 +1,12 @@
 from __builtins__ import *
-# 公开数据 UTC 范围：2026-12-24T09:44:09.924681+00:00 至 2026-12-24T09:45:05.146930+00:00。
+# 公开数据 UTC 范围：2026-12-24T09:44:09.924681+00:00 至 2026-12-24T19:57:29.008591+00:00。
 
 # leaderboard_run(Leaderboards.Hay_Single, "lb_hay_single", 10000)
 # 目标：num_items(Items.Hay) >= 100_000_000 | 我方：实机 2:44.237（#6） / 模拟 2:44.124
 # 榜单：#1 2:41.226（+1.8%） | #3 2:42.128（+1.2%） | #10 2:46.338（-1.3%）
 
 # leaderboard_run(Leaderboards.Hay, "lb_hay", 10000)
-# 目标：num_items(Items.Hay) >= 2_000_000_000 | 我方：实机 1:46.997（#9） / 模拟 1:46.737
+# 目标：num_items(Items.Hay) >= 2_000_000_000 | 我方：实机 1:46.816（#8） / 模拟 1:46.737
 # 榜单：#1 1:45.006（+1.6%） | #3 1:45.325（+1.3%） | #10 1:47.077（-0.3%）
 
 # leaderboard_run(Leaderboards.Wood_Single, "lb_wood_single", 10000)
@@ -14,24 +14,24 @@ from __builtins__ import *
 # 榜单：#1 3:52.953（+3.2%） | #3 3:57.216（+1.3%） | #10 4:15.674（-6.0%）
 
 # leaderboard_run(Leaderboards.Wood, "lb_wood", 10000)
-# 目标：num_items(Items.Wood) >= 10_000_000_000 | 我方：实机 3:24.220（#3） / 模拟 3:23.629
-# 榜单：#1 3:22.015（+0.8%） | #3 3:24.220（-0.3%） | #10 3:39.181（-7.1%）
+# 目标：num_items(Items.Wood) >= 10_000_000_000 | 我方：实机 3:23.671（#3） / 模拟 3:23.629
+# 榜单：#1 3:21.217（+1.2%） | #3 3:23.671（-0.0%） | #10 3:39.181（-7.1%）
 
 # leaderboard_run(Leaderboards.Carrots_Single, "lb_carrots_single", 10000)
 # 目标：num_items(Items.Carrot) >= 100_000_000 | 我方：实机 3:47.194（#6） / 模拟 3:47.491
 # 榜单：#1 3:39.665（+3.4%） | #3 3:41.404（+2.6%） | #10 3:52.651（-2.3%）
 
 # leaderboard_run(Leaderboards.Carrots, "lb_carrots", 10000)
-# 目标：num_items(Items.Carrot) >= 2_000_000_000 | 我方：实机 3:02.169（#4） / 模拟 3:01.559
-# 榜单：#1 2:57.968（+2.0%） | #3 2:59.411（+1.2%） | #10 3:18.401（-8.5%）
+# 目标：num_items(Items.Carrot) >= 2_000_000_000 | 我方：实机 3:00.982（#4） / 模拟 3:01.066
+# 榜单：#1 2:57.736（+1.8%） | #3 2:59.411（+0.9%） | #10 3:18.401（-8.8%）
 
 # leaderboard_run(Leaderboards.Pumpkins_Single, "lb_pumpkins_single", 10000)
 # 目标：num_items(Items.Pumpkin) >= 10_000_000 | 我方：实机 6:01.079（#3） / 模拟 6:01.635
 # 榜单：#1 5:53.600（+2.1%） | #3 6:01.079（+0.0%） | #10 6:21.088（-5.3%）
 
 # leaderboard_run(Leaderboards.Pumpkins, "lb_pumpkins", 20000)
-# 目标：num_items(Items.Pumpkin) >= 200_000_000 | 我方：实机 5:51.794（#6） / 模拟 5:51.822
-# 榜单：#1 5:40.452（+3.3%） | #3 5:43.332（+2.5%） | #10 5:56.179（-1.2%）
+# 目标：num_items(Items.Pumpkin) >= 200_000_000 | 我方：实机 5:50.988（#5） / 模拟 5:50.916
+# 榜单：#1 5:40.452（+3.1%） | #3 5:43.332（+2.2%） | #10 5:54.960（-1.1%）
 
 # leaderboard_run(Leaderboards.Cactus_Single, "lb_cactus_single", 10000)
 # 目标：num_items(Items.Cactus) >= 131_072 | 我方：实机 0:11.194（#6） / 模拟 0:11.174
@@ -54,12 +54,12 @@ from __builtins__ import *
 # 榜单：#1 0:28.062（+1.8%） | #3 0:29.274（-2.4%） | #10 0:46.860（-39.0%）
 
 # leaderboard_run(Leaderboards.Sunflowers_Single, "lb_sunflowers_single", 1000)
-# 目标：num_items(Items.Power) >= 10_000 | 我方：实机 3:55.886（#6） / 模拟 3:55.314
-# 榜单：#1 3:43.960（+5.1%） | #3 3:47.816（+3.3%） | #10 4:08.991（-5.5%）
+# 目标：num_items(Items.Power) >= 10_000 | 我方：实机 3:55.276（#6） / 模拟 3:55.009
+# 榜单：#1 3:43.960（+4.9%） | #3 3:47.816（+3.2%） | #10 4:08.991（-5.6%）
 
 # leaderboard_run(Leaderboards.Sunflowers, "lb_sunflowers", 10000)
-# 目标：num_items(Items.Power) >= 100_000 | 我方：实机 2:17.618（#6） / 模拟 2:17.589
-# 榜单：#1 2:07.911（+7.6%） | #3 2:08.656（+6.9%） | #10 2:33.011（-10.1%）
+# 目标：num_items(Items.Power) >= 100_000 | 我方：实机 2:17.396（#6） / 模拟 2:17.402
+# 榜单：#1 2:07.699（+7.6%） | #3 2:08.001（+7.3%） | #10 2:33.011（-10.2%）
 
 # leaderboard_run(Leaderboards.Fastest_Reset, "lb_fastest_reset", 200)
 # 目标：num_unlocked(Unlocks.Leaderboard) > 0 | 我方：实机 18:23.708（#7） / 模拟 18:24.398
@@ -74,20 +74,20 @@ from __builtins__ import *
 # 榜单：#1 1:43.251（+0.8%） | #3 1:44.397（-0.3%） | #10 1:58.414（-12.1%）
 
 # leaderboard_run(Leaderboards.Bamboo_Single, "lb_bamboo_single", 10000)
-# 目标：num_items(Items.Bamboo) >= 25_000_000 | 我方：实机 2:43.745（#5） / 模拟 2:43.291
-# 榜单：#1 2:31.303（+7.9%） | #3 2:34.164（+5.9%） | #10 3:03.757（-11.1%）
+# 目标：num_items(Items.Bamboo) >= 25_000_000 | 我方：实机 2:43.146（#5） / 模拟 2:43.076
+# 榜单：#1 2:31.303（+7.8%） | #3 2:34.164（+5.8%） | #10 3:03.757（-11.3%）
 
 # leaderboard_run(Leaderboards.Bamboo, "lb_bamboo", 10000)
-# 目标：num_items(Items.Bamboo) >= 500_000_000 | 我方：实机 2:57.601（#5） / 模拟 2:57.454
-# 榜单：#1 2:48.856（+5.1%） | #3 2:55.556（+1.1%） | #10 3:08.556（-5.9%）
+# 目标：num_items(Items.Bamboo) >= 500_000_000 | 我方：实机 2:57.024（#5） / 模拟 2:56.904
+# 榜单：#1 2:48.856（+4.8%） | #3 2:53.886（+1.7%） | #10 3:06.688（-5.2%）
 
 # leaderboard_run(Leaderboards.Ores_Single, "lb_ores_single", 10000)
-# 目标：num_items(Items.Quartz) >= 4_000 | 我方：实机 5:37.567（#4） / 模拟 5:06.725
-# 榜单：#1 5:13.579（-2.2%） | #3 5:36.643（-8.9%） | #10 8:21.699（-38.9%）
+# 目标：num_items(Items.Quartz) >= 4_000 | 我方：实机 5:05.331（#1） / 模拟 5:06.725
+# 榜单：#1 5:05.331（+0.0%） | #3 5:15.010（-3.1%） | #10 8:21.699（-39.1%）
 
 # leaderboard_run(Leaderboards.Ores, "lb_ores", 10000)
-# 目标：num_items(Items.Quartz) >= 20_000 | 我方：实机 1:03.790（#2） / 模拟 1:02.451
-# 榜单：#1 1:02.798（-0.6%） | #3 1:06.715（-6.4%） | #10 2:02.187（-48.9%）
+# 目标：num_items(Items.Quartz) >= 20_000 | 我方：实机 1:02.492（#2） / 模拟 1:02.451
+# 榜单：#1 1:02.452（-0.0%） | #3 1:02.798（-0.6%） | #10 2:02.187（-48.9%）
 
 # leaderboard_run(Leaderboards.Mushrooms_Single, "lb_mushrooms_single", 10000)
 # 目标：num_items(Items.Mushroom) >= 30_000 | 我方：实机 4:10.229（#3） / 模拟 4:10.037
@@ -110,13 +110,13 @@ from __builtins__ import *
 # 榜单：#1 0:19.434（+8.2%） | #3 0:20.928（+0.5%） | #10 0:24.007（-12.4%）
 
 # leaderboard_run(Leaderboards.Pyramids_Single, "lb_pyramids_single", 10000)
-# 目标：num_items(Items.Power) >= 30_000 | 我方：实机 11:24.232（#2） / 模拟 11:15.459
-# 榜单：#1 11:15.152（+0.0%） | #3 11:35.626（-2.9%） | #10 18:57.743（-40.6%）
+# 目标：num_items(Items.Power) >= 30_000 | 我方：实机 11:14.907（#1） / 模拟 11:15.459
+# 榜单：#1 11:14.907（+0.0%） | #3 11:35.626（-3.0%） | #10 18:57.743（-40.7%）
 
 # leaderboard_run(Leaderboards.Pyramids, "lb_pyramids", 10000)
-# 目标：num_items(Items.Power) >= 150_000 | 我方：实机 5:54.586（#2） / 模拟 5:16.541
-# 榜单：#1 4:44.942（+11.1%） | #3 6:59.301（-24.5%） | #10 18:04.182（-70.8%）
+# 目标：num_items(Items.Power) >= 150_000 | 我方：实机 5:02.642（#3） / 模拟 5:09.155
+# 榜单：#1 3:43.526（+35.4%） | #3 5:02.642（+0.0%） | #10 18:04.182（-72.1%）
 
 # leaderboard_run(Leaderboards.Fastest_Underground_Reset, "lb_fastest_underground_reset", 10000)
-# 目标：num_unlocked(Unlocks.Underground_Leaderboard) > 0 | 我方：实机 18:23.142（#2） / 模拟 18:08.262
+# 目标：num_unlocked(Unlocks.Underground_Leaderboard) > 0 | 我方：实机 18:18.173（#2） / 模拟 18:08.262
 # 榜单：#1 16:35.794（+9.3%） | #3 18:23.673（-1.4%） | #10 72:44.165（-75.1%）
