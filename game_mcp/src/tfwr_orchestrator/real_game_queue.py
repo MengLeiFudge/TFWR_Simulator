@@ -40,6 +40,7 @@ from .leaderboard_batch import (
     query_game_status,
     refresh_board_cache,
     run_single_async_attempt,
+    safe_print,
     sync_board_to_save,
     sync_lb_start_to_save,
 )
@@ -211,7 +212,7 @@ def launch_game_via_steam(*, game_root: Path, bepinex_root: Path, state_path: Pa
     """核对 doorstop_config.ini 后经 Steam URI 启动游戏，并等待模组进入响应状态。"""
     verify_r2_doorstop_config(game_root, bepinex_root)
     steam_uri = f"steam://rungameid/{APP_ID}"
-    print(f"[queue] 游戏未运行，已核对 doorstop_config.ini，经 Steam 启动: {steam_uri}", flush=True)
+    safe_print(f"[queue] 游戏未运行，已核对 doorstop_config.ini，经 Steam 启动: {steam_uri}")
     if os.name == "nt":
         os.startfile(steam_uri)  # type: ignore[attr-defined]
     else:
@@ -240,7 +241,7 @@ def launch_game_via_steam(*, game_root: Path, bepinex_root: Path, state_path: Pa
     )
     if not isinstance(prep, dict) or not prep.get("workspace_ready"):
         raise RuntimeError(f"Steam 启动后 prepare 未就绪: {raw}")
-    print(f"[queue] 游戏已通过 Steam 启动并进入工作区 (pid={pid})。", flush=True)
+    safe_print(f"[queue] 游戏已通过 Steam 启动并进入工作区 (pid={pid})。")
     return pid
 
 
@@ -285,10 +286,9 @@ def wait_until_game_idle(queue_path: Path, state_path: Path, poll_interval: floa
             time.sleep(0.5)
             continue
         if not logged_waiting:
-            print(
+            safe_print(
                 f"[queue] 检测到游戏正在执行 (request_id={st.get('request_id')}, status={st.get('status')})，"
-                "队列将耐心等待其自然完成后再继续，绝不打断...",
-                flush=True,
+                "队列将耐心等待其自然完成后再继续，绝不打断..."
             )
             logged_waiting = True
         time.sleep(max(1.0, poll_interval))
@@ -305,7 +305,7 @@ def _execute_board(
     no_refresh: bool,
 ) -> dict[str, Any]:
     sim_target = load_simulation_targets().get(board)
-    print(f"\n[queue] 开始执行 {board} | 模拟目标={format_game_clock(sim_target)}", flush=True)
+    safe_print(f"\n[queue] 开始执行 {board} | 模拟目标={format_game_clock(sim_target)}")
     board_t0 = time.monotonic()
     ensure_game_ready_for_sync()
     sync_board_to_save(board)
@@ -337,41 +337,36 @@ def _execute_board(
             err_text = str(res.get("error") or "")
             if any(err_text.startswith(code) for code in ("wait_timeout", "heartbeat_stalled", "no_progress_stalled", "wait_interrupted")):
                 watchdog_blocked = True
-            print(
-                f"[queue] [{board}] 第 {attempt_no} 次未完成 (req={res['request_id']}, wall={format_duration(awall)}): {err_text}",
-                flush=True,
+            safe_print(
+                f"[queue] [{board}] 第 {attempt_no} 次未完成 (req={res['request_id']}, wall={format_duration(awall)}): {err_text}"
             )
             break
 
         if avg is not None and (best_avg is None or avg < best_avg):
             best_avg = float(avg)
-        print(
+        safe_print(
             f"[queue] [{board}] 第 {attempt_no} 次完赛 req={res['request_id']} runs={res['completed_runs']} "
-            f"avg={format_game_clock(avg)} wall={format_duration(awall)} (目标={format_game_clock(sim_target)})",
-            flush=True,
+            f"avg={format_game_clock(avg)} wall={format_duration(awall)} (目标={format_game_clock(sim_target)})"
         )
 
         if sim_target is None or (avg is not None and avg <= sim_target):
             met_target = True
-            print(f"[queue] [{board}] 已达到模拟成绩目标，完成本榜。", flush=True)
+            safe_print(f"[queue] [{board}] 已达到模拟成绩目标，完成本榜。")
             break
         if first_wall >= retry_threshold:
-            print(
-                f"[queue] [{board}] 单场墙钟 {format_duration(first_wall)} >= {format_duration(retry_threshold)}，仅跑 1 次。",
-                flush=True,
+            safe_print(
+                f"[queue] [{board}] 单场墙钟 {format_duration(first_wall)} >= {format_duration(retry_threshold)}，仅跑 1 次。"
             )
             break
         elapsed = time.monotonic() - board_t0
         if elapsed >= retry_budget:
-            print(
-                f"[queue] [{board}] 已耗 {format_duration(elapsed)} >= 预算 {format_duration(retry_budget)}，停止重跑。",
-                flush=True,
+            safe_print(
+                f"[queue] [{board}] 已耗 {format_duration(elapsed)} >= 预算 {format_duration(retry_budget)}，停止重跑。"
             )
             break
-        print(
+        safe_print(
             f"[queue] [{board}] 未达模拟目标 ({format_game_clock(avg)} > {format_game_clock(sim_target)})，"
-            f"剩余预算 {format_duration(retry_budget - elapsed)}，继续第 {attempt_no + 1} 次重跑...",
-            flush=True,
+            f"剩余预算 {format_duration(retry_budget - elapsed)}，继续第 {attempt_no + 1} 次重跑..."
         )
 
     any_ok = any(a["ok"] for a in attempts)
@@ -584,7 +579,7 @@ def run_worker(args: argparse.Namespace, queue_path: Path, *, drain_mode: bool) 
                 write_queue_data(queue_path, data)
 
             if stop_now:
-                print("[queue] 收到柔和停队请求，消费者正常退出。", flush=True)
+                safe_print("[queue] 收到柔和停队请求，消费者正常退出。")
                 break
 
             if not pending:
@@ -595,32 +590,32 @@ def run_worker(args: argparse.Namespace, queue_path: Path, *, drain_mode: bool) 
                             sync_lb_start_to_save()
                             completed_since_sync = 0
                     except Exception as exc:
-                        print(f"[queue] 警告: 同步 lb_start.py 跳过: {exc}", flush=True)
+                        safe_print(f"[queue] 警告: 同步 lb_start.py 跳过: {exc}")
 
                 if quit_tail:
                     if find_game_process_id() is not None:
                         if not wait_until_game_idle(queue_path, state_path, args.poll_interval):
                             break
-                        print("[queue] 待跑榜单已全部清空，执行队尾自动 quit 安全关闭游戏...", flush=True)
+                        safe_print("[queue] 待跑榜单已全部清空，执行队尾自动 quit 安全关闭游戏...")
                         code, res, raw = _run_json_command(
                             [sys.executable, str(RUN_REAL_GAME_TOOL), "quit"],
                             allow_nonzero=True,
                         )
                         if code == 0 and isinstance(res, dict) and res.get("game_exited"):
-                            print("[queue] 游戏已安全保存并退出。", flush=True)
+                            safe_print("[queue] 游戏已安全保存并退出。")
                         else:
-                            print(f"[queue] 警告: 自动 quit 未确认退出 (rc={code}): {raw[:300]}", flush=True)
+                            safe_print(f"[queue] 警告: 自动 quit 未确认退出 (rc={code}): {raw[:300]}")
                     with queue_transaction(queue_path):
                         data = read_queue_data(queue_path)
                         data["quit_after_empty"] = False
                         write_queue_data(queue_path, data)
 
                 if drain_mode:
-                    print("[queue] drain 模式已完成全部任务，消费者退出。", flush=True)
+                    safe_print("[queue] drain 模式已完成全部任务，消费者退出。")
                     break
 
                 if not idle_logged:
-                    print("[queue] 队列已空，常驻待命中（随时可用 add 声明新榜，用 stop 结束待命）...", flush=True)
+                    safe_print("[queue] 队列已空，常驻待命中（随时可用 add 声明新榜，用 stop 结束待命）...")
                     idle_logged = True
                 time.sleep(args.poll_interval)
                 continue
@@ -630,7 +625,7 @@ def run_worker(args: argparse.Namespace, queue_path: Path, *, drain_mode: bool) 
             # 确保游戏已就绪（若由消费者通过 Steam 自动启动，默认把 quit 挂到队尾）
             if find_game_process_id() is None:
                 if args.no_auto_launch:
-                    print("[queue] 游戏未运行且指定了 --no-auto-launch，等待游戏启动...", flush=True)
+                    safe_print("[queue] 游戏未运行且指定了 --no-auto-launch，等待游戏启动...")
                     time.sleep(max(2.0, args.poll_interval))
                     continue
                 launch_game_via_steam(
@@ -642,11 +637,11 @@ def run_worker(args: argparse.Namespace, queue_path: Path, *, drain_mode: bool) 
                     data = read_queue_data(queue_path)
                     data["quit_after_empty"] = True
                     write_queue_data(queue_path, data)
-                print("[queue] 游戏由队列自动启动，已自动在队尾登记 quit（全部跑完自动关游戏）。", flush=True)
+                safe_print("[queue] 游戏由队列自动启动，已自动在队尾登记 quit（全部跑完自动关游戏）。")
 
             # 如果当前已有任务在跑，耐心等到 idle，绝不打断
             if not wait_until_game_idle(queue_path, state_path, args.poll_interval):
-                print("[queue] 等待空闲期间收到柔和停队请求，消费者正常退出。", flush=True)
+                safe_print("[queue] 等待空闲期间收到柔和停队请求，消费者正常退出。")
                 break
 
             # 动态选择此刻最快的待跑榜并原子出队
@@ -702,14 +697,13 @@ def run_worker(args: argparse.Namespace, queue_path: Path, *, drain_mode: bool) 
             else:
                 had_failure = True
                 if record.get("watchdog_blocked"):
-                    print(
-                        f"[queue] [{chosen_board}] 触发看门狗告警且游戏任务仍在运行，消费者立即暂停并保留现场，绝不强推下一榜。",
-                        flush=True,
+                    safe_print(
+                        f"[queue] [{chosen_board}] 触发看门狗告警且游戏任务仍在运行，消费者立即暂停并保留现场，绝不强推下一榜。"
                     )
                     break
 
     except KeyboardInterrupt:
-        print("[queue] 收到中断信号，消费者退出（游戏内正在运行的任务不受影响）。", flush=True)
+        safe_print("[queue] 收到中断信号，消费者退出（游戏内正在运行的任务不受影响）。")
     finally:
         with queue_transaction(queue_path):
             data = read_queue_data(queue_path)

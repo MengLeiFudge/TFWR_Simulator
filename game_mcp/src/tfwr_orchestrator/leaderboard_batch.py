@@ -33,6 +33,14 @@ DEFAULT_NO_PROGRESS_TIMEOUT = 1800
 SUBPROCESS_NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 
+def safe_print(message: str = "") -> None:
+    """向标准输出写进度日志；若父进程管道已断开（如 Windows Errno 22 / BrokenPipe），静默跳过不中断执行。"""
+    try:
+        print(message, flush=True)
+    except (OSError, ValueError):
+        pass
+
+
 def format_duration(seconds: float | None) -> str:
     if seconds is None:
         return "unknown"
@@ -296,7 +304,7 @@ def ensure_game_ready_for_sync() -> None:
     st = query_game_status()
     # 若仅因排行榜结果页停留导致 executing=True（leaderboard_running=False 且 leaderboard_screen=True），先用 ok 安全关闭结果页。
     if st.get("leaderboard_screen") and not st.get("leaderboard_running"):
-        print("[batch] 检测到已结束的排行榜结果页，执行 ok 关闭...", flush=True)
+        safe_print("[batch] 检测到已结束的排行榜结果页，执行 ok 关闭...")
         _run_json_command(
             [sys.executable, str(RUN_REAL_GAME_TOOL), "ok"],
             allow_nonzero=True,
@@ -309,7 +317,7 @@ def ensure_game_ready_for_sync() -> None:
             "禁止中断正在进行的实机任务。"
         )
     if st.get("leaderboard_screen") or st.get("saving") or st.get("busy_windows"):
-        print("[batch] 检测到结果页或非空闲状态，执行 prepare 清理...", flush=True)
+        safe_print("[batch] 检测到结果页或非空闲状态，执行 prepare 清理...")
         _, prep, raw = _run_json_command(
             [sys.executable, str(RUN_REAL_GAME_TOOL), "prepare"],
             allow_nonzero=True,
@@ -350,9 +358,9 @@ def sync_lb_start_to_save() -> None:
         creationflags=SUBPROCESS_NO_WINDOW,
     )
     if proc.returncode != 0:
-        print(f"[batch] 警告: 同步 lb_start.py 到存档失败: {proc.stderr or proc.stdout}", flush=True)
+        safe_print(f"[batch] 警告: 同步 lb_start.py 到存档失败: {proc.stderr or proc.stdout}")
     else:
-        print("[batch] 已在 idle 状态下同步最新 lb_start.py 到存档。", flush=True)
+        safe_print("[batch] 已在 idle 状态下同步最新 lb_start.py 到存档。")
 
 
 def refresh_board_cache(board: str) -> bool:
@@ -377,9 +385,9 @@ def refresh_board_cache(board: str) -> bool:
             creationflags=SUBPROCESS_NO_WINDOW,
         )
     if proc.returncode != 0:
-        print(f"[batch] 警告: 刷新 {board} 公开榜缓存失败: {proc.stderr or proc.stdout}", flush=True)
+        safe_print(f"[batch] 警告: 刷新 {board} 公开榜缓存失败: {proc.stderr or proc.stdout}")
         return False
-    print(f"[batch] 已刷新 {board} 公开榜缓存并重建进度表。", flush=True)
+    safe_print(f"[batch] 已刷新 {board} 公开榜缓存并重建进度表。")
     return True
 
 
@@ -398,7 +406,7 @@ def run_single_async_attempt(
     if not isinstance(sub, dict) or not sub.get("request_id"):
         raise RuntimeError(f"submit {board} 未返回 request_id: {raw_sub}")
     rid = int(sub["request_id"])
-    print(f"[batch] [{board}] 已异步投递 request_id={rid}，等待完整 7200s 统计（永不自动取消）...", flush=True)
+    safe_print(f"[batch] [{board}] 已异步投递 request_id={rid}，等待完整 7200s 统计（永不自动取消）...")
     code, res, raw_wait = _run_json_command(
         [
             sys.executable,
