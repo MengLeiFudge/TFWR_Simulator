@@ -1,9 +1,8 @@
 from __builtins__ import *
-# 完整轮时间：5:09.155（Rust 20 轮 game_leaderboard_random 无偏随机均值 309.155s，SD 16.276s，95% 区间 5:01.538–5:16.773，范围 4:49.482–5:52.255，20/20 达标 0 警告，2026-12-24；Rust Dev seed 1..10 配对 316.621→304.277s / -12.345s 10/10 胜，独立留出 seed 101..110 配对 318.411→307.708s / -10.703s 10/10 胜，额外压测 seed 201..220 20/20 达标 0 警告，C# 原生 seed 1..2 配对 318.098→311.267s / -6.832s 2/2 胜）。
-# v13: Race-free fused 32-drone shaft->ray tree (eliminates all 6 levels of spawn_rays & miss-chunk shaft respawns)
-# + Host binomial root dispatch [16,8,4,2,1] for Phase 3 & Phase 4 (cuts 1 serial spawn level per phase)
-# + v12 ray-end r0 takeover + free r=1 peek + alternating stop markers (0.35s) + closed-form O(N/nw) Phase 4 planner + 32-drone 5x5 unlock.
-
+# 完整轮时间：4:50.224（Rust 30 轮 game_leaderboard_random 无偏随机均值 290.224s，SD 12.719s，95% 区间 4:45.474–4:54.973，范围 4:35.888–5:33.157，30/30 达标 0 警告，2026-12-25；Rust Dev seed 1..10 配对 304.277→286.338s / -17.939s 10/10 胜，独立留出 seed 101..110 配对 307.708→293.127s / -14.581s 9/10 胜，额外压测 seed 201..220 均值 291.549s 20/20 达标 0 警告，C# 原生 seed 1..2 配对 311.267→298.404s / -12.863s 2/2 胜）。
+# v14: Architecture A1 (discover-and-dig-immediately on-site pillar pipeline during Phase 3 + L=1,2 in-place Sand + Host immediate apex dig + zero-wait Phase 4 budget=32-num_drones())
+# + Architecture A2 (per-layer active-column serpentine slicing perpendicular to apex gradient + stride-5 low-discrepancy layer offset rotation + dynamic closer-end traversal, cutting repair moves ~31% & wait_support ~45%)
+# + Latent engine fix (Host 2-move drone.depth sync before apex place(Sand) eliminates error_place_too_high across all seeds) + Tower 0/1 Block reserve bump (+160) & instant zero-Block abort.
 
 def lb_pyramids():
     if num_items(Items.Power) < 150:
@@ -130,10 +129,15 @@ def lb_pyramids():
                 p3_pos += p3_ch
                 p3_rem -= p3_ch
         pyramid_move_30(cx, cy)
+        apex_er_dug = 0
         if get_entity_type() != Sunflower:
             tz_c = floor + H
             while get_pos_z() > tz_c:
                 dig()
+            if get_ground_type() != Sand:
+                hd_c = spawn_drone(pyramid_onsite_dig, cx, cy, floor)
+                if hd_c != None:
+                    apex_er_dug = 1
         host_er = []
         if host_spec != None:
             host_er = pyramid_run_phase3_worker((0, None, host_spec), cx, cy, floor, H, r0_deadline)
@@ -153,24 +157,33 @@ def lb_pyramids():
             for ep in er_r0:
                 eroded_all.append(ep)
         seen = {}
+        dug_map = {}
         true_eroded = []
-        need_dig = []
-        for ex, ey in eroded_all:
+        for ex, ey, dg in eroded_all:
             if ex >= x0 and ex <= x1 and ey >= y0 and ey <= y1:
                 k = ex * 32 + ey
                 if k not in seen:
                     seen[k] = True
+                    dug_map[k] = dg
                     true_eroded.append((ex, ey))
-                    if ex > x0 and ex < x1 and ey > y0 and ey < y1:
-                        need_dig.append((ex, ey))
+                elif dg:
+                    dug_map[k] = 1
 
-        if get_entity_type() != Sunflower:
+        if apex_er_dug:
+            k_c = cx * 32 + cy
+            if k_c not in seen:
+                seen[k_c] = True
+                dug_map[k_c] = 1
+                true_eroded.append((cx, cy))
+            else:
+                dug_map[k_c] = 1
+        elif get_entity_type() != Sunflower:
             if get_ground_type() != Sand:
                 k_c = cx * 32 + cy
                 if k_c not in seen:
                     seen[k_c] = True
+                    dug_map[k_c] = 0
                     true_eroded.append((cx, cy))
-                    need_dig.append((cx, cy))
 
         if get_entity_type() != Sunflower:
             # Filter to interior eroded columns (r=0 eroded cols have radius=0 and were already fixed in Phase 3!)
@@ -207,11 +220,13 @@ def lb_pyramids():
                     total_est_c += mc
 
                 # Ensure ample Block reserve before repair (only triggers on Tower 0!).
-                extra_req = total_est_w + 110
+                extra_req = total_est_w + 160
                 if num_items(Items.Block) < extra_req:
                     mine_tgt = extra_req + 120
                     if width <= 27 and mine_tgt < 850:
                         mine_tgt = 850
+                    while num_drones() > 1:
+                        continue
                     pyramid_mine_extra_blocks(x0, x1, y0, y1, floor, mine_tgt)
                     pyramid_move_30(cx, cy)
                     if width == 29 and num_items(Items.Block) < (total_est_w * 2) // 3:
@@ -222,7 +237,11 @@ def lb_pyramids():
                         continue
 
                 # Allocate 31 drones across the n_er interior cones by closed-form weight
-                budget = 31
+                budget = 32 - num_drones()
+                if budget < n_er:
+                    while num_drones() > 1:
+                        continue
+                    budget = 31
                 alloc = []
                 if total_est_c <= budget:
                     for ci in range(n_er):
@@ -266,9 +285,13 @@ def lb_pyramids():
                 worker_jobs = []
                 for ci in range(n_er):
                     nw = alloc[ci]
-                    dn = nw
-                    if dn > 4:
-                        dn = 4
+                    ex_i, ey_i = int_eroded[ci]
+                    if dug_map[ex_i * 32 + ey_i]:
+                        dn = 0
+                    else:
+                        dn = nw
+                        if dn > 4:
+                            dn = 4
                     for wi in range(nw):
                         worker_jobs.append((ci, wi, nw, dn))
 
@@ -291,6 +314,8 @@ def lb_pyramids():
                         wait_for(hc)
                 pyramid_move_30(cx, cy)
                 if get_entity_type() != Sunflower and get_pos_z() < floor + H:
+                    move(E)
+                    move(W)
                     place(Sand)
 
         if get_entity_type() != Sunflower:
@@ -301,6 +326,8 @@ def lb_pyramids():
                 need_clear = True
                 continue
             quick_print("pyramids_finish_gaps", towers + 1, gap_count)
+        while num_drones() > 1:
+            continue
         harvest()
         towers += 1
         since_clear += 1
@@ -507,7 +534,7 @@ def pyramid_ray_r0_walker(sx, sy, d, back, dx, dy, r0_tz, in_dir, in_dx, in_dy):
     cur_y = sy
     gi0 = get_ground_type(in_dir)
     if gi0 == Block_Blue or (get_pos_z(in_dir) <= r1_tz and gi0 != Sand):
-        eroded.append((cur_x + in_dx, cur_y + in_dy))
+        eroded.append((cur_x + in_dx, cur_y + in_dy, 0))
     nx = cur_x + dx
     ny = cur_y + dy
     if nx < 0 or nx > 29 or ny < 0 or ny > 29:
@@ -526,17 +553,17 @@ def pyramid_ray_r0_walker(sx, sy, d, back, dx, dy, r0_tz, in_dir, in_dx, in_dy):
             dig()
             if get_ground_type() == Limestone:
                 place(Sand)
-                eroded.append((cur_x, cur_y))
+                eroded.append((cur_x, cur_y, 1))
             else:
                 break
         elif g == Limestone and get_pos_z() == floor:
             place(Sand)
-            eroded.append((cur_x, cur_y))
+            eroded.append((cur_x, cur_y, 1))
         else:
             break
         gi = get_ground_type(in_dir)
         if gi == Block_Blue or (get_pos_z(in_dir) <= r1_tz and gi != Sand):
-            eroded.append((cur_x + in_dx, cur_y + in_dy))
+            eroded.append((cur_x + in_dx, cur_y + in_dy, 0))
         nst = st + 1
         if nst > 28:
             break
@@ -906,7 +933,7 @@ def pyramid_run_phase3_worker(job, cx, cy, floor, H, r0_deadline):
             while get_pos_z() > r0_tz:
                 dig()
             if get_ground_type() != Sand:
-                eroded.append((sx, sy))
+                eroded.append((sx, sy, 1))
                 pyramid_floor_sand(floor)
             if steps >= 1:
                 move(d)
@@ -936,7 +963,7 @@ def pyramid_run_phase3_worker(job, cx, cy, floor, H, r0_deadline):
             while get_pos_z() > r0_tz:
                 dig()
             if get_ground_type() != Sand:
-                eroded.append((cur_x, cur_y))
+                eroded.append((cur_x, cur_y, 1))
                 pyramid_floor_sand(floor)
             nst = st + 2
             if nst > steps:
@@ -983,7 +1010,14 @@ def pyramid_run_phase3_worker(job, cx, cy, floor, H, r0_deadline):
             while get_pos_z() > tz:
                 dig()
         if get_ground_type() != Sand:
-            eroded.append((stx, y))
+            if stx == cx and y == cy:
+                eroded.append((stx, y, 0))
+            else:
+                hd = spawn_drone(pyramid_onsite_dig, stx, y, floor)
+                if hd != None:
+                    eroded.append((stx, y, 1))
+                else:
+                    eroded.append((stx, y, 0))
 
         if has_w:
             tz_w = top_z - max(dx_w, dy)
@@ -1001,12 +1035,33 @@ def pyramid_run_phase3_worker(job, cx, cy, floor, H, r0_deadline):
                     while get_pos_z() > tz_w:
                         dig()
                     if get_ground_type() != Sand:
-                        eroded.append((stx - 1, y))
+                        if stx - 1 == cx and y == cy:
+                            eroded.append((stx - 1, y, 0))
+                        else:
+                            hd = spawn_drone(pyramid_onsite_dig, stx - 1, y, floor)
+                            if hd != None:
+                                eroded.append((stx - 1, y, 1))
+                            else:
+                                eroded.append((stx - 1, y, 0))
                     move(E)
                 elif get_ground_type(W) != Sand:
-                    eroded.append((stx - 1, y))
+                    if stx - 1 == cx and y == cy:
+                        eroded.append((stx - 1, y, 0))
+                    else:
+                        hd = spawn_drone(pyramid_onsite_dig, stx - 1, y, floor)
+                        if hd != None:
+                            eroded.append((stx - 1, y, 1))
+                        else:
+                            eroded.append((stx - 1, y, 0))
             elif get_ground_type(W) != Sand:
-                eroded.append((stx - 1, y))
+                if stx - 1 == cx and y == cy:
+                    eroded.append((stx - 1, y, 0))
+                else:
+                    hd = spawn_drone(pyramid_onsite_dig, stx - 1, y, floor)
+                    if hd != None:
+                        eroded.append((stx - 1, y, 1))
+                    else:
+                        eroded.append((stx - 1, y, 0))
 
         if has_e:
             tz_e = top_z - max(dx_e, dy)
@@ -1024,17 +1079,56 @@ def pyramid_run_phase3_worker(job, cx, cy, floor, H, r0_deadline):
                     while get_pos_z() > tz_e:
                         dig()
                     if get_ground_type() != Sand:
-                        eroded.append((stx + 1, y))
+                        if stx + 1 == cx and y == cy:
+                            eroded.append((stx + 1, y, 0))
+                        else:
+                            hd = spawn_drone(pyramid_onsite_dig, stx + 1, y, floor)
+                            if hd != None:
+                                eroded.append((stx + 1, y, 1))
+                            else:
+                                eroded.append((stx + 1, y, 0))
                     move(W)
                 elif get_ground_type(E) != Sand:
-                    eroded.append((stx + 1, y))
+                    if stx + 1 == cx and y == cy:
+                        eroded.append((stx + 1, y, 0))
+                    else:
+                        hd = spawn_drone(pyramid_onsite_dig, stx + 1, y, floor)
+                        if hd != None:
+                            eroded.append((stx + 1, y, 1))
+                        else:
+                            eroded.append((stx + 1, y, 0))
             elif get_ground_type(E) != Sand:
-                eroded.append((stx + 1, y))
+                if stx + 1 == cx and y == cy:
+                    eroded.append((stx + 1, y, 0))
+                else:
+                    hd = spawn_drone(pyramid_onsite_dig, stx + 1, y, floor)
+                    if hd != None:
+                        eroded.append((stx + 1, y, 1))
+                    else:
+                        eroded.append((stx + 1, y, 0))
 
         if y == y_end:
             break
         y += y_step
     return eroded
+
+
+def pyramid_onsite_dig(ex, ey, floor):
+    cur_x = get_pos_x()
+    cur_y = get_pos_y()
+    if cur_x != ex or cur_y != ey:
+        pyramid_move_from_to_30(cur_x, cur_y, ex, ey)
+    Sand = Grounds.Sand
+    while get_pos_z() > floor and get_ground_type() != Sand:
+        dig()
+    if get_pos_z() == floor and get_ground_type() != Sand:
+        place(Sand)
+    if get_pos_z() == floor + 1:
+        f1 = floor + 1
+        if get_pos_z(East) >= f1 and get_pos_z(West) >= f1 and get_pos_z(North) >= f1 and get_pos_z(South) >= f1:
+            if get_ground_type(East) == Sand and get_ground_type(West) == Sand and get_ground_type(North) == Sand and get_ground_type(South) == Sand:
+                place(Sand)
+    return True
 
 
 def pyramid_floor_sand(floor):
@@ -1049,172 +1143,193 @@ def pyramid_dispatch_repair_v8(worker_jobs, lo, hi, eroded, x0, x1, y0, y1, floo
         return pyramid_run_repair_v8(worker_jobs[lo], eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline)
     mid = (lo + hi) // 2
     h = spawn_drone(pyramid_dispatch_repair_v8, worker_jobs, mid, hi, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline)
-    if h == None:
-        return False
     left = pyramid_dispatch_repair_v8(worker_jobs, lo, mid, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline)
-    right = wait_for(h)
+    if h == None:
+        right = pyramid_dispatch_repair_v8(worker_jobs, mid, hi, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline)
+    else:
+        right = wait_for(h)
     return left and right
 
 
-def pyramid_plan_my_slice(eroded, owner, wi, nw, x0, x1, y0, y1, floor, cx, cy, H):
+def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
     ex, ey = eroded[owner]
     e_top = min(ex - x0, x1 - ex, ey - y0, y1 - ey) + 1
-    radius = min(e_top - 1, (H - 1) // 2)
+    radius = e_top - 1
+    half_h = (H - 1) // 2
+    if radius > half_h:
+        radius = half_h
+
     competitors = []
+    safe_d = radius + 1
     n_er = len(eroded)
     for i in range(n_er):
         if i != owner:
             ox, oy = eroded[i]
             gap = abs(ox - ex) + abs(oy - ey)
             o_top = min(ox - x0, x1 - ox, oy - y0, y1 - oy) + 1
-            other_radius = min(o_top - 1, (H - 1) // 2)
-            if gap <= radius + other_radius:
+            other_r = o_top - 1
+            if other_r > half_h:
+                other_r = half_h
+            if gap <= radius + other_r:
                 earlier = 0
                 if i < owner:
                     earlier = 1
                 competitors.append((ox, oy, earlier))
+                sd = (gap - earlier) // 2
+                if sd < safe_d:
+                    safe_d = sd
     has_comp = len(competitors) > 0
 
-    white_cols = []
-    black_cols = []
-    first_col = None
-    min_L = H
-    max_L = 0
-    idx = 0
-    ex_ey_par = (ex + ey) % 2
+    w_layers = []
+    b_layers = []
+    for _ in range(H + 1):
+        w_layers.append([])
+        b_layers.append([])
+    top_z = floor + H
+    adx_apex = abs(cx - ex)
+    ady_apex = abs(cy - ey)
 
-    top0 = H - max(abs(ex - cx), abs(ey - cy))
-    if ex == cx and ey == cy and top0 == H:
-        top0 -= 1
-    if 1 < top0:
-        if wi == 0:
-            first_col = (ex, ey, 1)
-            min_L = 2
-            max_L = top0
-            if not ex_ey_par:
-                white_cols.append((ex, ey, 1, top0))
+    if ady_apex >= adx_apex:
+        dx_lo = max(-radius, x0 + 1 - ex)
+        dx_hi = min(radius, x1 - 1 - ex)
+        serp = 0
+        for dx in range(dx_lo, dx_hi + 1):
+            x = ex + dx
+            adx = abs(dx)
+            dx_c = abs(x - cx)
+            max_top_col = H - dx_c
+            if adx and adx + adx >= max_top_col:
+                continue
+            rem = min(radius - adx, (max_top_col - 1) // 2 - adx)
+            if rem < 0:
+                continue
+            y_lo = max(ey - rem, y0 + 1)
+            y_hi = min(ey + rem, y1 - 1)
+            if not serp:
+                ys = range(y_lo, y_hi + 1)
             else:
-                te = H - max(abs(ex + 1 - cx), abs(ey - cy))
-                if ex + 1 == cx and ey == cy:
-                    te = H - 1
-                tw = H - max(abs(ex - 1 - cx), abs(ey - cy))
-                if ex - 1 == cx and ey == cy:
-                    tw = H - 1
-                tn = H - max(abs(ex - cx), abs(ey + 1 - cy))
-                if ex == cx and ey + 1 == cy:
-                    tn = H - 1
-                ts = H - max(abs(ex - cx), abs(ey - 1 - cy))
-                if ex == cx and ey - 1 == cy:
-                    ts = H - 1
-                black_cols.append((ex, ey, 1, top0, floor + te, floor + tw, floor + tn, floor + ts))
-        idx = 1
-
-    for dist in range(1, radius + 1):
-        bottom = 2 * dist
-        if bottom >= H:
-            break
-        is_white_ring = not ((ex_ey_par + dist) % 2)
-        if not has_comp and 3 * dist < e_top:
-            ring_len = 4 * dist
-            k = (wi - idx) % nw
-            while k < ring_len:
-                step = k // 4
-                q = k % 4
-                if q == 0:
-                    x = ex + step
-                    y = ey + dist - step
-                elif q == 1:
-                    x = ex + dist - step
-                    y = ey - step
-                elif q == 2:
-                    x = ex - step
-                    y = ey - dist + step
-                else:
-                    x = ex - dist + step
-                    y = ey + step
-                top = H - max(abs(x - cx), abs(y - cy))
-                if x == cx and y == cy and top == H:
-                    top -= 1
-                if first_col == None:
-                    first_col = (x, y, bottom)
-                if bottom + 1 < min_L:
-                    min_L = bottom + 1
-                if top > max_L:
-                    max_L = top
-                if is_white_ring:
-                    white_cols.append((x, y, bottom, top))
-                else:
-                    te = H - max(abs(x + 1 - cx), abs(y - cy))
-                    if x + 1 == cx and y == cy:
-                        te = H - 1
-                    tw = H - max(abs(x - 1 - cx), abs(y - cy))
-                    if x - 1 == cx and y == cy:
-                        tw = H - 1
-                    tn = H - max(abs(x - cx), abs(y + 1 - cy))
-                    if x == cx and y + 1 == cy:
-                        tn = H - 1
-                    ts = H - max(abs(x - cx), abs(y - 1 - cy))
-                    if x == cx and y - 1 == cy:
-                        ts = H - 1
-                    black_cols.append((x, y, bottom, top, floor + te, floor + tw, floor + tn, floor + ts))
-                k += nw
-            idx += ring_len
-        else:
-            for step in range(dist):
-                for q in range(4):
-                    if q == 0:
-                        x = ex + step
-                        y = ey + dist - step
-                    elif q == 1:
-                        x = ex + dist - step
-                        y = ey - step
-                    elif q == 2:
-                        x = ex - step
-                        y = ey - dist + step
+                ys = range(y_hi, y_lo - 1, -1)
+            serp = 1 - serp
+            is_cx = (x == cx)
+            if not has_comp:
+                for y in ys:
+                    top = H - max(dx_c, abs(y - cy))
+                    dist = adx + abs(y - ey)
+                    if dist:
+                        bottom = dist + dist
                     else:
-                        x = ex - dist + step
-                        y = ey + step
-                    dx_c = abs(x - cx)
-                    dy_c = abs(y - cy)
-                    if dy_c > dx_c:
-                        dx_c = dy_c
-                    top = H - dx_c
+                        bottom = 1
                     if bottom < top:
-                        keep = True
-                        if has_comp:
+                        if is_cx and y == cy and top == H:
+                            top -= 1
+                            if bottom >= top:
+                                continue
+                        cell = (x, y)
+                        if not ((x + y) % 2):
+                            for L in range(bottom + 1, top + 1):
+                                w_layers[L].append(cell)
+                        else:
+                            for L in range(bottom + 1, top + 1):
+                                b_layers[L].append(cell)
+            else:
+                for y in ys:
+                    top = H - max(dx_c, abs(y - cy))
+                    dist = adx + abs(y - ey)
+                    if dist:
+                        bottom = dist + dist
+                    else:
+                        bottom = 1
+                    if bottom < top:
+                        if dist > safe_d:
+                            keep = True
                             for ox, oy, earlier in competitors:
                                 if abs(x - ox) + abs(y - oy) < dist + earlier:
                                     keep = False
                                     break
-                        if keep:
-                            if x == cx and y == cy and top == H:
-                                top -= 1
-                            if bottom < top:
-                                if idx % nw == wi:
-                                    if first_col == None:
-                                        first_col = (x, y, bottom)
-                                    if bottom + 1 < min_L:
-                                        min_L = bottom + 1
-                                    if top > max_L:
-                                        max_L = top
-                                    if is_white_ring:
-                                        white_cols.append((x, y, bottom, top))
-                                    else:
-                                        te = H - max(abs(x + 1 - cx), abs(y - cy))
-                                        if x + 1 == cx and y == cy:
-                                            te = H - 1
-                                        tw = H - max(abs(x - 1 - cx), abs(y - cy))
-                                        if x - 1 == cx and y == cy:
-                                            tw = H - 1
-                                        tn = H - max(abs(x - cx), abs(y + 1 - cy))
-                                        if x == cx and y + 1 == cy:
-                                            tn = H - 1
-                                        ts = H - max(abs(x - cx), abs(y - 1 - cy))
-                                        if x == cx and y - 1 == cy:
-                                            ts = H - 1
-                                        black_cols.append((x, y, bottom, top, floor + te, floor + tw, floor + tn, floor + ts))
-                                idx += 1
-    return white_cols, black_cols, first_col, min_L, max_L
+                            if not keep:
+                                continue
+                        if is_cx and y == cy and top == H:
+                            top -= 1
+                            if bottom >= top:
+                                continue
+                        cell = (x, y)
+                        if not ((x + y) % 2):
+                            for L in range(bottom + 1, top + 1):
+                                w_layers[L].append(cell)
+                        else:
+                            for L in range(bottom + 1, top + 1):
+                                b_layers[L].append(cell)
+    else:
+        dy_lo = max(-radius, y0 + 1 - ey)
+        dy_hi = min(radius, y1 - 1 - ey)
+        serp = 0
+        for dy in range(dy_lo, dy_hi + 1):
+            y = ey + dy
+            ady = abs(dy)
+            dy_c = abs(y - cy)
+            max_top_row = H - dy_c
+            if ady and ady + ady >= max_top_row:
+                continue
+            rem = min(radius - ady, (max_top_row - 1) // 2 - ady)
+            if rem < 0:
+                continue
+            x_lo = max(ex - rem, x0 + 1)
+            x_hi = min(ex + rem, x1 - 1)
+            if not serp:
+                xs = range(x_lo, x_hi + 1)
+            else:
+                xs = range(x_hi, x_lo - 1, -1)
+            serp = 1 - serp
+            is_cy = (y == cy)
+            if not has_comp:
+                for x in xs:
+                    top = H - max(abs(x - cx), dy_c)
+                    dist = ady + abs(x - ex)
+                    if dist:
+                        bottom = dist + dist
+                    else:
+                        bottom = 1
+                    if bottom < top:
+                        if is_cy and x == cx and top == H:
+                            top -= 1
+                            if bottom >= top:
+                                continue
+                        cell = (x, y)
+                        if not ((x + y) % 2):
+                            for L in range(bottom + 1, top + 1):
+                                w_layers[L].append(cell)
+                        else:
+                            for L in range(bottom + 1, top + 1):
+                                b_layers[L].append(cell)
+            else:
+                for x in xs:
+                    top = H - max(abs(x - cx), dy_c)
+                    dist = ady + abs(x - ex)
+                    if dist:
+                        bottom = dist + dist
+                    else:
+                        bottom = 1
+                    if bottom < top:
+                        if dist > safe_d:
+                            keep = True
+                            for ox, oy, earlier in competitors:
+                                if abs(x - ox) + abs(y - oy) < dist + earlier:
+                                    keep = False
+                                    break
+                            if not keep:
+                                continue
+                        if is_cy and x == cx and top == H:
+                            top -= 1
+                            if bottom >= top:
+                                continue
+                        cell = (x, y)
+                        if not ((x + y) % 2):
+                            for L in range(bottom + 1, top + 1):
+                                w_layers[L].append(cell)
+                        else:
+                            for L in range(bottom + 1, top + 1):
+                                b_layers[L].append(cell)
+    return w_layers, b_layers
 
 
 def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline):
@@ -1230,7 +1345,6 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
     cur_y = get_pos_y()
 
     if wi < dig_n:
-        # Diggers fly IMMEDIATELY to (ex, ey) and domino-dig to floor + place(Sand)!
         if cur_x != ex or cur_y != ey:
             pyramid_move_from_to_30(cur_x, cur_y, ex, ey)
             cur_x = ex
@@ -1250,7 +1364,7 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
                             return True
                         spins += 1
                         if spins > 2000:
-                            if get_time() > deadline:
+                            if get_time() > deadline or not num_items(Items.Block):
                                 return False
                             spins = 0
             else:
@@ -1279,18 +1393,54 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
                         dig()
                     if get_pos_z() == floor and get_ground_type() != Sand:
                         place(Sand)
-        # Diggers take the OUTER slices (nw - 1 - wi) so slice planning is 100% hidden behind L=2,3!
-        slice_wi = nw - 1 - wi
-        white_cols, black_cols, first_col, min_L, max_L = pyramid_plan_my_slice(eroded, owner, slice_wi, nw, x0, x1, y0, y1, floor, cx, cy, H)
+
+    if dig_n > 0 and dig_n < nw:
+        half_d = dig_n // 2
+        if wi < half_d:
+            swi = wi
+        elif wi < dig_n:
+            swi = nw - 1 - (wi - half_d)
+        else:
+            swi = half_d + (wi - dig_n)
     else:
-        # Non-diggers take the MOST URGENT slices (0, 1, 2...) and finish planning BEFORE diggers finish!
-        slice_wi = nw - 1 - wi
-        white_cols, black_cols, first_col, min_L, max_L = pyramid_plan_my_slice(eroded, owner, slice_wi, nw, x0, x1, y0, y1, floor, cx, cy, H)
+        swi = wi
+
+    w_layers, b_layers = pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H)
+
+    half_nw = nw // 2
+    first_col = None
+    min_L = H + 1
+    max_L = 0
+    for L in range(2, H + 1):
+        off = (half_nw + (L - 2) * 5) % nw
+        aw = w_layers[L]
+        n_aw = len(aw)
+        if n_aw:
+            ws = (swi * n_aw + off) // nw
+            we = ((swi + 1) * n_aw + off) // nw
+            if ws < we:
+                if L < min_L:
+                    min_L = L
+                max_L = L
+                if first_col == None:
+                    px, py = aw[ws]
+                    first_col = (px, py, L - 1)
+        ab = b_layers[L]
+        n_ab = len(ab)
+        if n_ab:
+            bs = (swi * n_ab + off) // nw
+            be = ((swi + 1) * n_ab + off) // nw
+            if bs < be:
+                if L < min_L:
+                    min_L = L
+                max_L = L
+                if first_col == None:
+                    c0 = ab[be - 1]
+                    first_col = (c0[0], c0[1], L - 1)
 
     if first_col == None:
         return True
 
-    # Sync: wait for cone collapse (and bottom Sand if fh_cur == 1) at our first_col!
     fx, fy, fh_cur = first_col
     if cur_x != fx or cur_y != fy:
         pyramid_move_from_to_30(cur_x, cur_y, fx, fy)
@@ -1298,8 +1448,8 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
         cur_y = fy
     collapse_z = floor + fh_cur
     spins = 0
-    if fh_cur == 1:
-        while get_pos_z() > collapse_z or get_ground_type() != Sand:
+    if fx == ex and fy == ey:
+        while get_ground_type() != Sand:
             spins += 1
             if spins > 200:
                 if get_time() > deadline:
@@ -1314,126 +1464,172 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
                 spins = 0
 
     for L in range(min_L, max_L + 1):
+        off = (half_nw + (L - 2) * 5) % nw
         tz = floor + L
         tz_m1 = tz - 1
-        # Phase 0: WHITE cells wait sequentially on E, W, N, S >= tz - 1
-        for px, py, h_cur, h_top in white_cols:
-            if h_cur < L and h_top >= L:
-                if cur_x != px or cur_y != py:
-                    pyramid_move_from_to_30(cur_x, cur_y, px, py)
-                    cur_x = px
-                    cur_y = py
-                spins = 0
-                while get_pos_z() < tz:
-                    if get_pos_z() <= floor:
-                        return True
-                    while get_pos_z(E) < tz_m1:
-                        spins += 1
-                        if spins > 128:
-                            if get_pos_z() <= floor:
-                                return True
-                            if get_time() > deadline:
-                                return False
-                            spins = 0
-                    while get_pos_z(W) < tz_m1:
-                        spins += 1
-                        if spins > 128:
-                            if get_pos_z() <= floor:
-                                return True
-                            if get_time() > deadline:
-                                return False
-                            spins = 0
-                    while get_pos_z(N) < tz_m1:
-                        spins += 1
-                        if spins > 128:
-                            if get_pos_z() <= floor:
-                                return True
-                            if get_time() > deadline:
-                                return False
-                            spins = 0
-                    while get_pos_z(S) < tz_m1:
-                        spins += 1
-                        if spins > 128:
-                            if get_pos_z() <= floor:
-                                return True
-                            if get_time() > deadline:
-                                return False
-                            spins = 0
-                    place(Sand)
-                    if get_pos_z() <= floor:
-                        return True
-                    if get_pos_z() < tz and not num_items(Items.Block):
-                        return False
-                    spins += 1
-                    if spins > 2000:
-                        if get_time() > deadline:
+
+        aw = w_layers[L]
+        n_aw = len(aw)
+        if n_aw:
+            ws = (swi * n_aw + off) // nw
+            we = ((swi + 1) * n_aw + off) // nw
+            if ws < we:
+                if we - ws > 1:
+                    ax0, ay0 = aw[ws]
+                    ax1, ay1 = aw[we - 1]
+                    if abs(ax1 - cur_x) + abs(ay1 - cur_y) < abs(ax0 - cur_x) + abs(ay0 - cur_y):
+                        w_rng = range(we - 1, ws - 1, -1)
+                    else:
+                        w_rng = range(ws, we)
+                else:
+                    w_rng = range(ws, we)
+                for j in w_rng:
+                    px, py = aw[j]
+                    if cur_x != px or cur_y != py:
+                        pyramid_move_from_to_30(cur_x, cur_y, px, py)
+                        cur_x = px
+                        cur_y = py
+                    spins = 0
+                    while get_pos_z() < tz:
+                        if get_pos_z() <= floor:
+                            return True
+                        while get_pos_z(E) < tz_m1:
+                            spins += 1
+                            if spins > 128:
+                                if get_pos_z() <= floor:
+                                    return True
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                        while get_pos_z(W) < tz_m1:
+                            spins += 1
+                            if spins > 128:
+                                if get_pos_z() <= floor:
+                                    return True
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                        while get_pos_z(N) < tz_m1:
+                            spins += 1
+                            if spins > 128:
+                                if get_pos_z() <= floor:
+                                    return True
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                        while get_pos_z(S) < tz_m1:
+                            spins += 1
+                            if spins > 128:
+                                if get_pos_z() <= floor:
+                                    return True
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                        place(Sand)
+                        if get_pos_z() <= floor:
+                            return True
+                        if get_pos_z() < tz and not num_items(Items.Block):
                             return False
-                        spins = 0
-        # Phase 1: BLACK cells wait sequentially on E, W, N, S >= min(tz, nbr_cap_z)
-        for px, py, h_cur, h_top, ze, zw, zn, zs in black_cols:
-            if h_cur < L and h_top >= L:
-                if cur_x != px or cur_y != py:
-                    pyramid_move_from_to_30(cur_x, cur_y, px, py)
-                    cur_x = px
-                    cur_y = py
-                req_e = tz
-                if ze < req_e:
-                    req_e = ze
-                req_w = tz
-                if zw < req_w:
-                    req_w = zw
-                req_n = tz
-                if zn < req_n:
-                    req_n = zn
-                req_s = tz
-                if zs < req_s:
-                    req_s = zs
-                spins = 0
-                while get_pos_z() < tz:
-                    if get_pos_z() <= floor:
-                        return True
-                    while get_pos_z(E) < req_e:
                         spins += 1
-                        if spins > 128:
-                            if get_pos_z() <= floor:
-                                return True
-                            if get_time() > deadline:
+                        if spins > 2000:
+                            if get_time() > deadline or not num_items(Items.Block):
                                 return False
                             spins = 0
-                    while get_pos_z(W) < req_w:
-                        spins += 1
-                        if spins > 128:
-                            if get_pos_z() <= floor:
-                                return True
-                            if get_time() > deadline:
-                                return False
-                            spins = 0
-                    while get_pos_z(N) < req_n:
-                        spins += 1
-                        if spins > 128:
-                            if get_pos_z() <= floor:
-                                return True
-                            if get_time() > deadline:
-                                return False
-                            spins = 0
-                    while get_pos_z(S) < req_s:
-                        spins += 1
-                        if spins > 128:
-                            if get_pos_z() <= floor:
-                                return True
-                            if get_time() > deadline:
-                                return False
-                            spins = 0
-                    place(Sand)
-                    if get_pos_z() <= floor:
-                        return True
-                    if get_pos_z() < tz and not num_items(Items.Block):
-                        return False
-                    spins += 1
-                    if spins > 2000:
-                        if get_time() > deadline:
+
+        ab = b_layers[L]
+        n_ab = len(ab)
+        if n_ab:
+            bs = (swi * n_ab + off) // nw
+            be = ((swi + 1) * n_ab + off) // nw
+            if bs < be:
+                if be - bs > 1:
+                    c0 = ab[bs]
+                    c1 = ab[be - 1]
+                    if abs(c1[0] - cur_x) + abs(c1[1] - cur_y) < abs(c0[0] - cur_x) + abs(c0[1] - cur_y):
+                        b_rng = range(be - 1, bs - 1, -1)
+                    else:
+                        b_rng = range(bs, be)
+                else:
+                    b_rng = range(bs, be)
+                for j in b_rng:
+                    px, py = ab[j]
+                    dx0 = abs(px - cx)
+                    dy0 = abs(py - cy)
+                    top_z = floor + H
+                    ze = top_z - max(abs(px + 1 - cx), dy0)
+                    if px + 1 == cx and py == cy:
+                        ze = top_z - 1
+                    zw = top_z - max(abs(px - 1 - cx), dy0)
+                    if px - 1 == cx and py == cy:
+                        zw = top_z - 1
+                    zn = top_z - max(dx0, abs(py + 1 - cy))
+                    if px == cx and py + 1 == cy:
+                        zn = top_z - 1
+                    zs = top_z - max(dx0, abs(py - 1 - cy))
+                    if px == cx and py - 1 == cy:
+                        zs = top_z - 1
+                    if cur_x != px or cur_y != py:
+                        pyramid_move_from_to_30(cur_x, cur_y, px, py)
+                        cur_x = px
+                        cur_y = py
+                    req_e = tz
+                    if ze < req_e:
+                        req_e = ze
+                    req_w = tz
+                    if zw < req_w:
+                        req_w = zw
+                    req_n = tz
+                    if zn < req_n:
+                        req_n = zn
+                    req_s = tz
+                    if zs < req_s:
+                        req_s = zs
+                    spins = 0
+                    while get_pos_z() < tz:
+                        if get_pos_z() <= floor:
+                            return True
+                        while get_pos_z(E) < req_e:
+                            spins += 1
+                            if spins > 128:
+                                if get_pos_z() <= floor:
+                                    return True
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                        while get_pos_z(W) < req_w:
+                            spins += 1
+                            if spins > 128:
+                                if get_pos_z() <= floor:
+                                    return True
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                        while get_pos_z(N) < req_n:
+                            spins += 1
+                            if spins > 128:
+                                if get_pos_z() <= floor:
+                                    return True
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                        while get_pos_z(S) < req_s:
+                            spins += 1
+                            if spins > 128:
+                                if get_pos_z() <= floor:
+                                    return True
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                        place(Sand)
+                        if get_pos_z() <= floor:
+                            return True
+                        if get_pos_z() < tz and not num_items(Items.Block):
                             return False
-                        spins = 0
+                        spins += 1
+                        if spins > 2000:
+                            if get_time() > deadline or not num_items(Items.Block):
+                                return False
+                            spins = 0
     return True
 
 
