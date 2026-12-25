@@ -475,7 +475,7 @@ def ore_worker(wid, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_
                         bad_arr = True
                         da_save = da
         if bad_arr:
-            tried[(tx, ty)] = tz
+            tried[tx * size + ty] = tz
             skips += 1
             just_mined = False
             if skips >= 5:
@@ -544,7 +544,7 @@ def ore_worker(wid, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_
             else:
                 just_mined = True
         else:
-            tried[(tx, ty)] = get_pos_z()
+            tried[tx * size + ty] = get_pos_z()
             skips += 1
             just_mined = False
             if skips >= 5:
@@ -955,7 +955,8 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
                                         dx = x - x0
                                         dy = y - y0
                                         if dx * dx + dy * dy == r0:
-                                            if not ((x, y) in tried and z0 >= tried[(x, y)]):
+                                            tk = x * size + y
+                                            if not (tk in tried and z0 >= tried[tk]):
                                                 return (x, y, z0)
 
     if (sx_sum + drx + z0 + z1) % 2:
@@ -984,9 +985,10 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
         dz = (sq ** 0.5 + 0.5) // 1
         if dz * dz != sq:
             return None
+        tk = bx * size + by
         for z in (z0 - dz, z0 + dz):
             if z <= -32 and z >= -47:
-                if not ((bx, by) in tried and z >= tried[(bx, by)]):
+                if not (tk in tried and z >= tried[tk]):
                     return (bx, by, z)
         return None
     ux = bx + mx * z0 - x0
@@ -1018,7 +1020,8 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
             continue
         if y >= size:
             continue
-        if not ((x, y) in tried and z >= tried[(x, y)]):
+        tk = x * size + y
+        if not (tk in tried and z >= tried[tk]):
             return (x, y, z)
     return None
 

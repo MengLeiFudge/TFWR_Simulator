@@ -52,7 +52,7 @@ def harvest_full():
             if num_items(Items.Water) >= 4:
                 use_item(Items.Water, 4)
         while not can_harvest():
-            pass
+            continue
     harvest()
 
 

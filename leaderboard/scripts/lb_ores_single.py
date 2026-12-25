@@ -100,7 +100,7 @@ def lb_ores_single():
             z_arr = get_pos_z()
             g_arr = get_ground_type()
             if g_arr != gq and z_arr <= tz:
-                tried[(tx, ty)] = tz
+                tried[tx * size + ty] = tz
                 just_mined = False
                 continue
             iron_cap = (goal - cur_q) // 12 + 24
@@ -125,7 +125,7 @@ def lb_ores_single():
             if found:
                 just_mined = True
             else:
-                tried[(tx, ty)] = get_pos_z()
+                tried[tx * size + ty] = get_pos_z()
                 just_mined = False
         quick_print("ores_cycle", cycle, num_items(iq) - before, get_time(), num_items(iq), num_items(ii))
     quick_print("ores_failed", "cycle_limit", get_time())
@@ -720,10 +720,11 @@ def ore_fallback_sphere(x0, y0, z0, r0, x1, y1, z1, r1, x2, y2, z2, r2, x3, y3, 
             dz = (sq ** 0.5 + 0.5) // 1
             if dz * dz != sq:
                 continue
+            tk = x * size + y
             for z in (z0 - dz, z0 + dz):
                 if z > -32 or z < -47:
                     continue
-                if (x, y) in tried and z >= tried[(x, y)]:
+                if tk in tried and z >= tried[tk]:
                     continue
                 valid = True
                 for i in range(start_sp, n_sp):
@@ -762,7 +763,8 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
                         dx = x - x0
                         dy = y - y0
                         if dx * dx + dy * dy == r0:
-                            if not ((x, y) in tried and z0 >= tried[(x, y)]):
+                            tk = x * size + y
+                            if not (tk in tried and z0 >= tried[tk]):
                                 return (x, y, z0)
 
     z0_sq = z0 * z0
@@ -791,9 +793,10 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
         dz = (sq ** 0.5 + 0.5) // 1
         if dz * dz != sq:
             return None
+        tk = bx * size + by
         for z in (z0 - dz, z0 + dz):
             if z <= -32 and z >= -47:
-                if not ((bx, by) in tried and z >= tried[(bx, by)]):
+                if not (tk in tried and z >= tried[tk]):
                     return (bx, by, z)
         return None
     ux = bx + mx * z0 - x0
@@ -819,7 +822,8 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
         y = by + my * z
         if y < 0 or y >= size:
             continue
-        if not ((x, y) in tried and z >= tried[(x, y)]):
+        tk = x * size + y
+        if not (tk in tried and z >= tried[tk]):
             return (x, y, z)
     return None
 

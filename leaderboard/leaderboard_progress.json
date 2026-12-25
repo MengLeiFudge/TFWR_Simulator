@@ -27,8 +27,8 @@
     },
     "lb_cactus": {
       "label": "仙人掌·多机",
-      "simulation_seconds": 6.717302303583333,
-      "simulation_basis": "2026-12-04 原版场景游戏随机 1080/1080 轮达标（5 批串行合并），累计 7254.686 游戏秒，均值 0:06.717，SD 0.0568 秒，95% CI [6.7139, 6.7207] 秒（范围 6.573–6.950 秒），零失败、零丢输出（仅 6/1080 轮含 1 条无害短路径试浇水提示）。总墙钟 1020.69 现实秒；另测固定 seed 1–100 均值 0:06.728（100/100 达标）。本地适配 u9g/the-farmer-was-replaced@18e47e6（AST 约 82.3k，仅本地研究不外推）。报告 .codex/tmp/u9g-cactus/accept_7200s.json。",
+      "simulation_seconds": 6.7171,
+      "simulation_basis": "2026-12-25 micro_audit v2 热环清理（72 处 compare_zero_in_loop 改 not cur + 嵌套 if + 32 处链式比较，AST -308）：Rust 300 种子配对 6.7226→6.7171 秒（-5.5ms，160/300；40 种子 -26.2ms / 100 种子 -10.0ms），原版 C# 4 种子 6.7593→6.7513 秒（-8.0ms），0 失败，micro_audit 0 高/中告警。回执 .codex/tmp/micro_audit_cleanup/lb_cactus/。",
       "evidence": "lb_cactus.md",
       "physics_floor_seconds": 2.14,
       "physics_floor_note": "32机翻种收"
@@ -43,8 +43,8 @@
     },
     "lb_sunflowers": {
       "label": "向日葵·多机",
-      "simulation_seconds": 137.402,
-      "simulation_basis": "2026-12-25 v17（落地 9 档双端点 DP，安全压紧 C4–C12 档宽至 0.53s）Rust 无偏随机 30/30 轮均值 2:17.402（137.402 秒，SD 1.043 秒）；32 种配对 29/32 胜（-0.276 秒）、C# 2 种 -0.279 秒。实机完赛 2:17.396（#6）。",
+      "simulation_seconds": 136.964,
+      "simulation_basis": "2026-12-25 v18（micro_audit v2 清理：SUN_DISTS 1024 项列表改为不可变元组，免除每轮建表开销）：Rust 无偏随机 30/30 轮均值 2:16.964（136.964 秒 ± 0.416 秒，首次压进 2:17）；Rust 100 种子配对 137.539→136.912 秒（-0.627 秒，87/100 胜，95% CI [-0.953, -0.301] 秒）、原版 C# 2 种子 137.207→136.610 秒（-0.597 秒，2/2 全胜），micro_audit 0 高/中告警。回执 .codex/tmp/micro_audit_cleanup/lb_sunflowers/。",
       "evidence": "lb_sunflowers.md",
       "physics_floor_seconds": 25.72,
       "physics_floor_note": "32机纯种收"

@@ -9,8 +9,6 @@ def lb_treasure_map():
     global state
     global cur_s6
     global cur_s7
-    BASALT = Grounds.Basalt
-    TMAP = Grounds.Treasure_Map
     GOLD = Items.Gold
     move(East)
     move(North)
@@ -23,17 +21,18 @@ def lb_treasure_map():
     while True:
         if is_fresh:
             dig()
-        while get_ground_type() != BASALT:
-            dig()
         pos = measure()
-        state, cur_s6, cur_s7, fwalk = fresh_info[pos]
+        while not pos:
+            dig()
+            pos = measure()
+        z_tmap = get_pos_z() - 1
+        tx, ty = pos
+        state, cur_s6, cur_s7, fwalk = fresh_info[ty][tx]
         if is_fresh:
             fwalk()
         else:
-            tx, ty = pos
             tunnel_reuse(tx, ty, base_z)
-        dig()
-        while get_ground_type() != TMAP:
+        for _ in range(get_pos_z() - z_tmap):
             dig()
         path = measure()
         pl = len(path)
@@ -17713,24 +17712,14 @@ def fw_5_5():
         move(North)
         move(North)
 
-fresh_info = {
-    (2, 2): (T_18, s6_18, s7_18, fw_2_2),
-    (3, 2): (T_19, s6_19, s7_19, fw_3_2),
-    (4, 2): (T_20, s6_20, s7_20, fw_4_2),
-    (5, 2): (T_21, s6_21, s7_21, fw_5_2),
-    (2, 3): (T_26, s6_26, s7_26, fw_2_3),
-    (3, 3): (T_27, s6_27, s7_27, fw_3_3),
-    (4, 3): (T_28, s6_28, s7_28, fw_4_3),
-    (5, 3): (T_29, s6_29, s7_29, fw_5_3),
-    (2, 4): (T_34, s6_34, s7_34, fw_2_4),
-    (3, 4): (T_35, s6_35, s7_35, fw_3_4),
-    (4, 4): (T_36, s6_36, s7_36, fw_4_4),
-    (5, 4): (T_37, s6_37, s7_37, fw_5_4),
-    (2, 5): (T_42, s6_42, s7_42, fw_2_5),
-    (3, 5): (T_43, s6_43, s7_43, fw_3_5),
-    (4, 5): (T_44, s6_44, s7_44, fw_4_5),
-    (5, 5): (T_45, s6_45, s7_45, fw_5_5)
-}
+fresh_info = (
+    None,
+    None,
+    (None, None, (T_18, s6_18, s7_18, fw_2_2), (T_19, s6_19, s7_19, fw_3_2), (T_20, s6_20, s7_20, fw_4_2), (T_21, s6_21, s7_21, fw_5_2)),
+    (None, None, (T_26, s6_26, s7_26, fw_2_3), (T_27, s6_27, s7_27, fw_3_3), (T_28, s6_28, s7_28, fw_4_3), (T_29, s6_29, s7_29, fw_5_3)),
+    (None, None, (T_34, s6_34, s7_34, fw_2_4), (T_35, s6_35, s7_35, fw_3_4), (T_36, s6_36, s7_36, fw_4_4), (T_37, s6_37, s7_37, fw_5_4)),
+    (None, None, (T_42, s6_42, s7_42, fw_2_5), (T_43, s6_43, s7_43, fw_3_5), (T_44, s6_44, s7_44, fw_4_5), (T_45, s6_45, s7_45, fw_5_5))
+)
 
 
 if __name__ == "__main__":

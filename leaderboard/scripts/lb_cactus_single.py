@@ -315,7 +315,7 @@ def lb_cactus_single():
         if score > best:
             best = score
             edge = 16
-        if edge == 0:
+        if not edge:
             swap(South)
             tmp = v8
             v8 = v0
@@ -414,7 +414,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(West)
                     tmp = v58
                     v58 = v57
@@ -556,7 +556,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(East)
                     tmp = v57
                     v57 = v58
@@ -768,7 +768,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(East)
                     swap(East)
                     tmp = v57
@@ -1054,7 +1054,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     swap(East)
                     tmp = v57
@@ -1172,7 +1172,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     move(North)
                     swap(East)
@@ -1510,7 +1510,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 7
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     move(North)
                     swap(East)
@@ -1698,7 +1698,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(East)
                     tmp = v13
                     v13 = v14
@@ -1861,7 +1861,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(West)
                     tmp = v14
                     v14 = v13
@@ -2036,7 +2036,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     move(South)
                     swap(East)
                     tmp = v13
@@ -2250,7 +2250,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     swap(West)
                     tmp = v14
@@ -2394,7 +2394,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(North)
                     swap(West)
@@ -2581,7 +2581,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 7
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     swap(East)
                     tmp = v13
@@ -2820,7 +2820,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     move(East)
                     move(North)
                     swap(East)
@@ -3000,7 +3000,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     move(East)
                     move(East)
                     move(North)
@@ -3317,7 +3317,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     swap(West)
                     tmp = v38
@@ -3643,7 +3643,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(West)
                     tmp = v38
                     v38 = v37
@@ -3845,7 +3845,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     swap(West)
                     tmp = v38
@@ -4106,7 +4106,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(North)
                     swap(West)
@@ -4256,7 +4256,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(North)
                     move(North)
@@ -4366,7 +4366,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(South)
                     swap(West)
@@ -4546,7 +4546,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(South)
                     move(South)
@@ -4792,7 +4792,7 @@ def lb_cactus_single():
                 v0 = tmp
                 pos = 8
                 dirty = True
-        elif pos == 0:
+        elif not pos:
             if v0 > v8:
                 swap(North)
                 tmp = v0
@@ -4852,7 +4852,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(South)
                     tmp = v8
                     v8 = v0
@@ -5028,7 +5028,7 @@ def lb_cactus_single():
                 dirty = True
     if pos == 24:
         move(East)
-    elif pos == 0:
+    elif not pos:
         move(East)
         move(North)
         move(North)
@@ -5258,7 +5258,7 @@ def lb_cactus_single():
                 v0 = tmp
                 pos = 8
                 dirty = True
-        elif pos == 0:
+        elif not pos:
             if v0 > v8:
                 swap(North)
                 tmp = v0
@@ -5485,7 +5485,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(South)
                     tmp = v8
                     v8 = v0
@@ -5782,7 +5782,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 7
                         best = score
-                if edge == 0:
+                if not edge:
                     move(South)
                     swap(South)
                     tmp = v8
@@ -6117,7 +6117,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 7
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(South)
                     swap(South)
@@ -6320,7 +6320,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(South)
                     move(South)
                     swap(South)
@@ -6470,7 +6470,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 7
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(West)
                     move(South)
@@ -6644,7 +6644,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(South)
                     move(South)
                     move(South)
@@ -6750,7 +6750,7 @@ def lb_cactus_single():
         if pos == 25:
             move(West)
             move(South)
-        elif pos == 0:
+        elif not pos:
             move(North)
             move(North)
         elif pos == 8:
@@ -6998,7 +6998,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 1
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(South)
                     tmp = v39
                     v39 = v31
@@ -7321,7 +7321,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(South)
                     swap(South)
@@ -7522,7 +7522,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 2
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(South)
                     tmp = v49
                     v49 = v41
@@ -7732,7 +7732,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     move(South)
                     swap(South)
                     tmp = v49
@@ -7876,7 +7876,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(East)
                     swap(South)
                     tmp = v49
@@ -8058,7 +8058,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     move(East)
                     move(South)
                     swap(South)
@@ -8149,7 +8149,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(West)
                     move(South)
@@ -8280,7 +8280,7 @@ def lb_cactus_single():
         if score > best:
             best = score
             edge = 16
-        if edge == 0:
+        if not edge:
             swap(South)
             tmp = v8
             v8 = v0
@@ -8390,7 +8390,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     move(North)
                     swap(East)
@@ -8515,7 +8515,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(East)
                     tmp = v24
                     v24 = v25
@@ -8692,7 +8692,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(West)
                     tmp = v25
                     v25 = v24
@@ -8874,7 +8874,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 3
                         best = score
-                if edge == 0:
+                if not edge:
                     move(South)
                     swap(East)
                     tmp = v24
@@ -9112,7 +9112,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     swap(East)
                     tmp = v24
@@ -9383,7 +9383,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 7
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     swap(West)
                     tmp = v25
@@ -9541,7 +9541,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 7
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(North)
                     swap(West)
@@ -9655,7 +9655,7 @@ def lb_cactus_single():
                             deadline = due
                 pos = 8
                 dirty = True
-        elif pos == 0:
+        elif not pos:
             if v0 > v8:
                 swap(North)
                 tmp = v0
@@ -9731,7 +9731,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     move(North)
                     move(North)
@@ -9888,7 +9888,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(North)
                     move(North)
@@ -10015,7 +10015,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(North)
                     swap(North)
@@ -10124,7 +10124,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(West)
                     move(North)
@@ -10209,7 +10209,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     swap(North)
                     tmp = v39
@@ -10366,7 +10366,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(North)
                     move(North)
@@ -10465,7 +10465,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(West)
                     move(North)
@@ -10577,7 +10577,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(West)
                     move(West)
@@ -10670,7 +10670,7 @@ def lb_cactus_single():
                 v55 = tmp
                 pos = 47
                 dirty = True
-        elif pos == 0:
+        elif not pos:
             if v23 > v31:
                 best = 6 * (v23 - v31) - 25
                 edge = 2
@@ -10717,7 +10717,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 1
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(South)
                     move(South)
@@ -10789,7 +10789,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(North)
                     tmp = v39
                     v39 = v47
@@ -10917,7 +10917,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(South)
                     tmp = v47
                     v47 = v39
@@ -11043,7 +11043,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     swap(North)
                     tmp = v39
@@ -11126,7 +11126,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 4
                         best = score
-                if edge == 0:
+                if not edge:
                     move(North)
                     move(North)
                     swap(North)
@@ -11215,7 +11215,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 1
                         best = score
-                if edge == 0:
+                if not edge:
                     move(East)
                     move(East)
                     swap(North)
@@ -11318,7 +11318,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 1
                         best = score
-                if edge == 0:
+                if not edge:
                     move(East)
                     swap(North)
                     tmp = v39
@@ -11514,7 +11514,7 @@ def lb_cactus_single():
         move(East)
         move(South)
         move(South)
-    elif pos == 0:
+    elif not pos:
         move(East)
         move(East)
         move(East)
@@ -11606,7 +11606,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 6
                         best = score
-                if edge == 0:
+                if not edge:
                     swap(West)
                     tmp = v4
                     v4 = v3
@@ -11948,7 +11948,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     swap(West)
                     tmp = v4
@@ -12156,7 +12156,7 @@ def lb_cactus_single():
                     if score > best:
                         edge = 5
                         best = score
-                if edge == 0:
+                if not edge:
                     move(West)
                     move(West)
                     swap(West)

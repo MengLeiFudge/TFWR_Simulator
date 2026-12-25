@@ -284,11 +284,17 @@ def build_planar_source():
             entries.append(f'({tx}, {ty}): (T_{idx}, s6_{idx}, s7_{idx}, {fn})')
 
     lines.append('')
-    lines.append('fresh_info = {')
-    for idx, ent in enumerate(entries):
-        comma = ',' if idx + 1 < len(entries) else ''
-        lines.append(f'    {ent}{comma}')
-    lines.append('}')
+    lines.append('fresh_info = (')
+    lines.append('    None,')
+    lines.append('    None,')
+    for ty in range(2, 6):
+        row_items = ['None', 'None']
+        for tx in range(2, 6):
+            idx = ty * 8 + tx
+            row_items.append(f'(T_{idx}, s6_{idx}, s7_{idx}, fw_{tx}_{ty})')
+        comma = ',' if ty < 5 else ''
+        lines.append('    (' + ', '.join(row_items) + ')' + comma)
+    lines.append(')')
 
     return '\n'.join(lines)
 
@@ -301,8 +307,6 @@ def lb_treasure_map():
     global state
     global cur_s6
     global cur_s7
-    BASALT = Grounds.Basalt
-    TMAP = Grounds.Treasure_Map
     GOLD = Items.Gold
     move(East)
     move(North)
@@ -315,17 +319,18 @@ def lb_treasure_map():
     while True:
         if is_fresh:
             dig()
-        while get_ground_type() != BASALT:
-            dig()
         pos = measure()
-        state, cur_s6, cur_s7, fwalk = fresh_info[pos]
+        while not pos:
+            dig()
+            pos = measure()
+        z_tmap = get_pos_z() - 1
+        tx, ty = pos
+        state, cur_s6, cur_s7, fwalk = fresh_info[ty][tx]
         if is_fresh:
             fwalk()
         else:
-            tx, ty = pos
             tunnel_reuse(tx, ty, base_z)
-        dig()
-        while get_ground_type() != TMAP:
+        for _ in range(get_pos_z() - z_tmap):
             dig()
         path = measure()
         pl = len(path)

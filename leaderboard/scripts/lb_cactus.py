@@ -147,11 +147,12 @@ def own(FS, d1, d2, j, e, DL):
 	DL -= 0.09
 	while j < e:
 		r = e - j
-		if r >= 2 and get_time() + 0.09 * r > DL:
-			a = SP[r + 1]
-			h = spawn_drone(hlp, FS, d1, d2, j, j + a, e)
-			if h:
-				e = j + a - 1
+		if r >= 2:
+			if get_time() + 0.09 * r > DL:
+				a = SP[r + 1]
+				h = spawn_drone(hlp, FS, d1, d2, j, j + a, e)
+				if h:
+					e = j + a - 1
 		FS[j]()
 		move(d1)
 		move(d2)
@@ -769,7 +770,7 @@ def w0():
 								q = v1
 								v1 = v2
 								v2 = q
-							elif v0 > v2 and not (x4 > v2 or x5 > v2):
+							elif v0 > v2 and x4 <= v2 >= x5:
 								swap(West)
 								q = v0
 								v0 = v2
@@ -866,7 +867,7 @@ def w0():
 							d1 = x6 > v1 or x4 > v1 or v1 > v2
 							d2 = v1 > v2 or v0 > v2 or v2 > v3
 							d3 = v2 > v3 or v3 > x7
-							if cur == 0:
+							if not cur:
 								if d2:
 									move(East)
 									cur = 2
@@ -928,7 +929,7 @@ def w0():
 									q = 0
 								else:
 									break
-							if cur == 0:
+							if not cur:
 								x4 = measure(South)
 								x5 = measure(West)
 								if not x4 <= v0 >= x5:
@@ -1203,7 +1204,7 @@ def w0():
 								q = v1
 								v1 = v2
 								v2 = q
-							elif v0 > v2 and not (x4 > v2 or x5 > v2):
+							elif v0 > v2 and x4 <= v2 >= x5:
 								swap(West)
 								q = v0
 								v0 = v2
@@ -1298,7 +1299,7 @@ def w0():
 							d1 = x6 > v1 or x4 > v1 or v1 > v2
 							d2 = v1 > v2 or v0 > v2 or v2 > v3
 							d3 = v2 > v3 or v3 > x7
-							if cur == 0:
+							if not cur:
 								if d2:
 									move(East)
 									cur = 2
@@ -1360,7 +1361,7 @@ def w0():
 									q = 0
 								else:
 									break
-							if cur == 0:
+							if not cur:
 								x4 = measure(South)
 								x5 = measure(West)
 								if not x4 <= v0 >= x5:
@@ -1838,7 +1839,7 @@ def w0():
 								q = v1
 								v1 = v2
 								v2 = q
-							elif v0 > v2 and not (x4 > v2 or x5 > v2):
+							elif v0 > v2 and x4 <= v2 >= x5:
 								swap(South)
 								q = v0
 								v0 = v2
@@ -1935,7 +1936,7 @@ def w0():
 							d1 = x5 > v1 or x6 > v1 or v1 > v2
 							d2 = v0 > v2 or v1 > v2 or v2 > v3
 							d3 = v2 > v3 or v3 > x7
-							if cur == 0:
+							if not cur:
 								if d2:
 									move(North)
 									cur = 2
@@ -1997,7 +1998,7 @@ def w0():
 									q = 0
 								else:
 									break
-							if cur == 0:
+							if not cur:
 								x4 = measure(South)
 								x5 = measure(West)
 								if not x4 <= v0 >= x5:
@@ -2306,7 +2307,7 @@ def w0():
 								q = v1
 								v1 = v2
 								v2 = q
-							elif v0 > v2 and not (x4 > v2 or x5 > v2):
+							elif v0 > v2 and x4 <= v2 >= x5:
 								swap(South)
 								q = v0
 								v0 = v2
@@ -2401,7 +2402,7 @@ def w0():
 							d1 = x5 > v1 or x6 > v1 or v1 > v2
 							d2 = v0 > v2 or v1 > v2 or v2 > v3
 							d3 = v2 > v3 or v3 > x7
-							if cur == 0:
+							if not cur:
 								if d2:
 									move(North)
 									cur = 2
@@ -2463,7 +2464,7 @@ def w0():
 									q = 0
 								else:
 									break
-							if cur == 0:
+							if not cur:
 								x4 = measure(South)
 								x5 = measure(West)
 								if not x4 <= v0 >= x5:
@@ -2702,7 +2703,7 @@ def w0():
 							q = v2
 							v2 = v1
 							v1 = q
-						elif v3 < v1 and not (x7 < v1 or x5 < v1):
+						elif v3 < v1 and x7 >= v1 <= x5:
 							swap(North)
 							q = v3
 							v3 = v1
@@ -2798,7 +2799,7 @@ def w0():
 						d1 = v0 > v1 or v1 > v3 or v1 > v2
 						d2 = v1 > v2 or v2 > x5 or v2 > x6
 						d3 = v1 > v3 or v3 > x7 or v3 > x5
-						if cur == 0:
+						if not cur:
 							if d1:
 								move(East)
 								cur = 1
@@ -2860,7 +2861,7 @@ def w0():
 								q = 0
 							else:
 								break
-						if cur == 0:
+						if not cur:
 							x4 = measure(West)
 							if x4 > v0:
 								swap(West)
@@ -2960,7 +2961,7 @@ def w0():
 										swap(North)
 										v3 = measure()
 										x7 = measure(North)
-					if cur == 0:
+					if not cur:
 						move(North)
 						move(North)
 						move(North)
@@ -3514,7 +3515,7 @@ def w0():
 								q = v1
 								v1 = v2
 								v2 = q
-							elif v0 > v2 and not (x4 > v2 or x5 > v2):
+							elif v0 > v2 and x4 <= v2 >= x5:
 								swap(West)
 								q = v0
 								v0 = v2
@@ -3611,7 +3612,7 @@ def w0():
 							d1 = x6 > v1 or x4 > v1 or v1 > v2
 							d2 = v1 > v2 or v0 > v2 or v2 > v3
 							d3 = v2 > v3 or v3 > x7
-							if cur == 0:
+							if not cur:
 								if d2:
 									move(East)
 									cur = 2
@@ -3673,7 +3674,7 @@ def w0():
 									q = 0
 								else:
 									break
-							if cur == 0:
+							if not cur:
 								x4 = measure(South)
 								x5 = measure(West)
 								if not x4 <= v0 >= x5:
@@ -3937,7 +3938,7 @@ def w0():
 								q = v1
 								v1 = v2
 								v2 = q
-							elif v0 > v2 and not (x4 > v2 or x5 > v2):
+							elif v0 > v2 and x4 <= v2 >= x5:
 								swap(South)
 								q = v0
 								v0 = v2
@@ -4032,7 +4033,7 @@ def w0():
 							d1 = x5 > v1 or x6 > v1 or v1 > v2
 							d2 = v0 > v2 or v1 > v2 or v2 > v3
 							d3 = v2 > v3 or v3 > x7
-							if cur == 0:
+							if not cur:
 								if d2:
 									move(North)
 									cur = 2
@@ -4094,7 +4095,7 @@ def w0():
 									q = 0
 								else:
 									break
-							if cur == 0:
+							if not cur:
 								x4 = measure(South)
 								x5 = measure(West)
 								if not x4 <= v0 >= x5:
@@ -4371,7 +4372,7 @@ def w0():
 							q = v1
 							v1 = v2
 							v2 = q
-						elif v0 > v2 and not (x4 > v2 or x5 > v2):
+						elif v0 > v2 and x4 <= v2 >= x5:
 							swap(South)
 							q = v0
 							v0 = v2
@@ -4468,7 +4469,7 @@ def w0():
 						d1 = x5 > v1 or x6 > v1 or v1 > v2
 						d2 = v0 > v2 or v1 > v2 or v2 > v3
 						d3 = v2 > v3 or v3 > x7
-						if cur == 0:
+						if not cur:
 							if d2:
 								move(North)
 								cur = 2
@@ -4530,7 +4531,7 @@ def w0():
 								q = 0
 							else:
 								break
-						if cur == 0:
+						if not cur:
 							x4 = measure(South)
 							x5 = measure(West)
 							if not x4 <= v0 >= x5:
@@ -4708,7 +4709,7 @@ def w0():
 							q = v1
 							v1 = v2
 							v2 = q
-						elif v0 > v2 and not (x4 > v2 or x5 > v2):
+						elif v0 > v2 and x4 <= v2 >= x5:
 							swap(West)
 							q = v0
 							v0 = v2
@@ -4805,7 +4806,7 @@ def w0():
 						d1 = x6 > v1 or x4 > v1 or v1 > v2
 						d2 = v1 > v2 or v0 > v2 or v2 > v3
 						d3 = v2 > v3 or v3 > x7
-						if cur == 0:
+						if not cur:
 							if d2:
 								move(East)
 								cur = 2
@@ -4867,7 +4868,7 @@ def w0():
 								q = 0
 							else:
 								break
-						if cur == 0:
+						if not cur:
 							x4 = measure(South)
 							x5 = measure(West)
 							if not x4 <= v0 >= x5:
@@ -5163,7 +5164,7 @@ def w0():
 							q = v1
 							v1 = v2
 							v2 = q
-						elif v0 > v2 and not (x4 > v2 or x5 > v2):
+						elif v0 > v2 and x4 <= v2 >= x5:
 							swap(West)
 							q = v0
 							v0 = v2
@@ -5258,7 +5259,7 @@ def w0():
 						d1 = x6 > v1 or x4 > v1 or v1 > v2
 						d2 = v1 > v2 or v0 > v2 or v2 > v3
 						d3 = v2 > v3 or v3 > x7
-						if cur == 0:
+						if not cur:
 							if d2:
 								move(East)
 								cur = 2
@@ -5320,7 +5321,7 @@ def w0():
 								q = 0
 							else:
 								break
-						if cur == 0:
+						if not cur:
 							x4 = measure(South)
 							x5 = measure(West)
 							if not x4 <= v0 >= x5:
@@ -5496,7 +5497,7 @@ def w0():
 							q = v1
 							v1 = v2
 							v2 = q
-						elif v0 > v2 and not (x4 > v2 or x5 > v2):
+						elif v0 > v2 and x4 <= v2 >= x5:
 							swap(South)
 							q = v0
 							v0 = v2
@@ -5591,7 +5592,7 @@ def w0():
 						d1 = x5 > v1 or x6 > v1 or v1 > v2
 						d2 = v0 > v2 or v1 > v2 or v2 > v3
 						d3 = v2 > v3 or v3 > x7
-						if cur == 0:
+						if not cur:
 							if d2:
 								move(North)
 								cur = 2
@@ -5653,7 +5654,7 @@ def w0():
 								q = 0
 							else:
 								break
-						if cur == 0:
+						if not cur:
 							x4 = measure(South)
 							x5 = measure(West)
 							if not x4 <= v0 >= x5:
@@ -6211,7 +6212,7 @@ def w0():
 						q = v2
 						v2 = v1
 						v1 = q
-					elif v3 < v1 and not (x6 < v1 or x5 < v1):
+					elif v3 < v1 and x6 >= v1 <= x5:
 						swap(North)
 						q = v3
 						v3 = v1
@@ -6293,7 +6294,7 @@ def w0():
 					d1 = v0 > v1 or v1 > v3 or v1 > v2
 					d2 = v1 > v2 or v2 > x5
 					d3 = v1 > v3 or v3 > x6 or v3 > x5
-					if cur == 0:
+					if not cur:
 						if d1:
 							move(East)
 							cur = 1
@@ -6355,7 +6356,7 @@ def w0():
 							q = 0
 						else:
 							break
-					if cur == 0:
+					if not cur:
 						x4 = measure(West)
 						if x4 > v0:
 							swap(West)
@@ -6884,7 +6885,7 @@ def w0():
 						q = v2
 						v2 = v1
 						v1 = q
-					elif v3 < v1 and not (x7 < v1 or x5 < v1):
+					elif v3 < v1 and x7 >= v1 <= x5:
 						swap(North)
 						q = v3
 						v3 = v1
@@ -6978,7 +6979,7 @@ def w0():
 					d1 = v0 > v1 or v1 > v3 or v1 > v2
 					d2 = v1 > v2 or v2 > x5 or v2 > x6
 					d3 = v1 > v3 or v3 > x7 or v3 > x5
-					if cur == 0:
+					if not cur:
 						if d1:
 							move(East)
 							cur = 1
@@ -7040,7 +7041,7 @@ def w0():
 							q = 0
 						else:
 							break
-					if cur == 0:
+					if not cur:
 						x4 = measure(West)
 						if x4 > v0:
 							swap(West)
@@ -7140,7 +7141,7 @@ def w0():
 									swap(North)
 									v3 = measure()
 									x7 = measure(North)
-				if cur == 0:
+				if not cur:
 					move(North)
 					move(North)
 					move(North)
@@ -7345,7 +7346,7 @@ def w0():
 						q = v1
 						v1 = v2
 						v2 = q
-					elif v0 > v2 and not (x4 > v2 or x5 > v2):
+					elif v0 > v2 and x4 <= v2 >= x5:
 						swap(West)
 						q = v0
 						v0 = v2
@@ -7442,7 +7443,7 @@ def w0():
 					d1 = x6 > v1 or x4 > v1 or v1 > v2
 					d2 = v1 > v2 or v0 > v2 or v2 > v3
 					d3 = v2 > v3 or v3 > x7
-					if cur == 0:
+					if not cur:
 						if d2:
 							move(East)
 							cur = 2
@@ -7504,7 +7505,7 @@ def w0():
 							q = 0
 						else:
 							break
-					if cur == 0:
+					if not cur:
 						x4 = measure(South)
 						x5 = measure(West)
 						if not x4 <= v0 >= x5:
@@ -7746,7 +7747,7 @@ def w0():
 						q = v1
 						v1 = v2
 						v2 = q
-					elif v0 > v2 and not (x4 > v2 or x5 > v2):
+					elif v0 > v2 and x4 <= v2 >= x5:
 						swap(West)
 						q = v0
 						v0 = v2
@@ -7841,7 +7842,7 @@ def w0():
 					d1 = x6 > v1 or x4 > v1 or v1 > v2
 					d2 = v1 > v2 or v0 > v2 or v2 > v3
 					d3 = v2 > v3 or v3 > x7
-					if cur == 0:
+					if not cur:
 						if d2:
 							move(East)
 							cur = 2
@@ -7903,7 +7904,7 @@ def w0():
 							q = 0
 						else:
 							break
-					if cur == 0:
+					if not cur:
 						x4 = measure(South)
 						x5 = measure(West)
 						if not x4 <= v0 >= x5:
@@ -8548,7 +8549,7 @@ def w0():
 					q = v1
 					v1 = v2
 					v2 = q
-				elif v0 > v2 and not (x4 > v2 or x5 > v2):
+				elif v0 > v2 and x4 <= v2 >= x5:
 					swap(South)
 					q = v0
 					v0 = v2
@@ -8645,7 +8646,7 @@ def w0():
 				d1 = x5 > v1 or x6 > v1 or v1 > v2
 				d2 = v0 > v2 or v1 > v2 or v2 > v3
 				d3 = v2 > v3 or v3 > x7
-				if cur == 0:
+				if not cur:
 					if d2:
 						move(North)
 						cur = 2
@@ -8707,7 +8708,7 @@ def w0():
 						q = 0
 					else:
 						break
-				if cur == 0:
+				if not cur:
 					x4 = measure(South)
 					x5 = measure(West)
 					if not x4 <= v0 >= x5:
@@ -9036,7 +9037,7 @@ def w0():
 					q = v1
 					v1 = v2
 					v2 = q
-				elif v0 > v2 and not (x4 > v2 or x5 > v2):
+				elif v0 > v2 and x4 <= v2 >= x5:
 					swap(South)
 					q = v0
 					v0 = v2
@@ -9131,7 +9132,7 @@ def w0():
 				d1 = x5 > v1 or x6 > v1 or v1 > v2
 				d2 = v0 > v2 or v1 > v2 or v2 > v3
 				d3 = v2 > v3 or v3 > x7
-				if cur == 0:
+				if not cur:
 					if d2:
 						move(North)
 						cur = 2
@@ -9193,7 +9194,7 @@ def w0():
 						q = 0
 					else:
 						break
-				if cur == 0:
+				if not cur:
 					x4 = measure(South)
 					x5 = measure(West)
 					if not x4 <= v0 >= x5:
@@ -9487,7 +9488,7 @@ def w0():
 					q = v2
 					v2 = v1
 					v1 = q
-				elif v3 < v1 and not (x6 < v1 or x5 < v1):
+				elif v3 < v1 and x6 >= v1 <= x5:
 					swap(North)
 					q = v3
 					v3 = v1
@@ -9569,7 +9570,7 @@ def w0():
 				d1 = v0 > v1 or v1 > v3 or v1 > v2
 				d2 = v1 > v2 or v2 > x5
 				d3 = v1 > v3 or v3 > x6 or v3 > x5
-				if cur == 0:
+				if not cur:
 					if d1:
 						move(East)
 						cur = 1
@@ -9631,7 +9632,7 @@ def w0():
 						q = 0
 					else:
 						break
-				if cur == 0:
+				if not cur:
 					x4 = measure(West)
 					if x4 > v0:
 						swap(West)
@@ -9720,7 +9721,7 @@ def w0():
 								swap(North)
 								v3 = measure()
 								x6 = measure(North)
-			if cur == 0:
+			if not cur:
 				move(North)
 				move(North)
 				move(North)
@@ -10167,7 +10168,7 @@ def w0():
 				q = v1
 				v1 = v2
 				v2 = q
-			elif v0 > v2 and not (x4 > v2 or x5 > v2):
+			elif v0 > v2 and x4 <= v2 >= x5:
 				swap(South)
 				q = v0
 				v0 = v2
@@ -10262,7 +10263,7 @@ def w0():
 			d1 = x5 > v1 or x6 > v1 or v1 > v2
 			d2 = v0 > v2 or v1 > v2 or v2 > v3
 			d3 = v2 > v3 or v3 > x7
-			if cur == 0:
+			if not cur:
 				if d2:
 					move(North)
 					cur = 2
@@ -10324,7 +10325,7 @@ def w0():
 					q = 0
 				else:
 					break
-			if cur == 0:
+			if not cur:
 				x4 = measure(South)
 				x5 = measure(West)
 				if not x4 <= v0 >= x5:
@@ -11059,7 +11060,7 @@ def w0():
 					d1 = v0 > v1 or v1 > v2
 					d2 = v1 > v2 or v2 > x5 or v2 > v3
 					d3 = v2 > v3 or v3 > x6
-					if cur == 0:
+					if not cur:
 						if d1:
 							move(North)
 							cur = 1
@@ -11123,7 +11124,7 @@ def w0():
 							q = 0
 						else:
 							break
-					if cur == 0:
+					if not cur:
 						x4 = measure(South)
 						if x4 > v0:
 							swap(South)
@@ -11200,7 +11201,7 @@ def w0():
 								q = v2
 								v2 = v3
 								v3 = q
-				if cur == 0:
+				if not cur:
 					move(East)
 					move(East)
 					move(North)
@@ -11704,7 +11705,7 @@ def w0():
 					q = v1
 					v1 = v2
 					v2 = q
-				elif v0 > v2 and not (x4 > v2 or x5 > v2):
+				elif v0 > v2 and x4 <= v2 >= x5:
 					swap(South)
 					q = v0
 					v0 = v2
@@ -11801,7 +11802,7 @@ def w0():
 				d1 = x5 > v1 or x6 > v1 or v1 > v2
 				d2 = v0 > v2 or v1 > v2 or v2 > v3
 				d3 = v2 > v3 or v3 > x7
-				if cur == 0:
+				if not cur:
 					if d2:
 						move(North)
 						cur = 2
@@ -11863,7 +11864,7 @@ def w0():
 						q = 0
 					else:
 						break
-				if cur == 0:
+				if not cur:
 					x4 = measure(South)
 					x5 = measure(West)
 					if not x4 <= v0 >= x5:
@@ -12148,7 +12149,7 @@ def w0():
 					q = v1
 					v1 = v2
 					v2 = q
-				elif v0 > v2 and not (x4 > v2 or x5 > v2):
+				elif v0 > v2 and x4 <= v2 >= x5:
 					swap(West)
 					q = v0
 					v0 = v2
@@ -12243,7 +12244,7 @@ def w0():
 				d1 = x6 > v1 or x4 > v1 or v1 > v2
 				d2 = v1 > v2 or v0 > v2 or v2 > v3
 				d3 = v2 > v3 or v3 > x7
-				if cur == 0:
+				if not cur:
 					if d2:
 						move(East)
 						cur = 2
@@ -12305,7 +12306,7 @@ def w0():
 						q = 0
 					else:
 						break
-				if cur == 0:
+				if not cur:
 					x4 = measure(South)
 					x5 = measure(West)
 					if not x4 <= v0 >= x5:
@@ -12648,7 +12649,7 @@ def w0():
 			d1 = v0 > v1 or v1 > v2
 			d2 = v1 > v2 or v2 > x5 or v2 > v3
 			d3 = v2 > v3 or v3 > x6
-			if cur == 0:
+			if not cur:
 				if d1:
 					move(North)
 					cur = 1
@@ -12712,7 +12713,7 @@ def w0():
 					q = 0
 				else:
 					break
-			if cur == 0:
+			if not cur:
 				x4 = measure(South)
 				if x4 > v0:
 					swap(South)
@@ -12789,7 +12790,7 @@ def w0():
 						q = v2
 						v2 = v3
 						v3 = q
-		if cur == 0:
+		if not cur:
 			move(East)
 			move(East)
 			move(North)
@@ -13019,7 +13020,7 @@ def w0():
 			d1 = v0 > v1 or v1 > v2
 			d2 = v1 > v2 or v2 > x5 or v2 > v3
 			d3 = v2 > v3 or v3 > x6
-			if cur == 0:
+			if not cur:
 				if d1:
 					move(North)
 					cur = 1
@@ -13083,7 +13084,7 @@ def w0():
 					q = 0
 				else:
 					break
-			if cur == 0:
+			if not cur:
 				x4 = measure(South)
 				if x4 > v0:
 					swap(South)
@@ -13787,7 +13788,7 @@ def w0():
 					q = v1
 					v1 = v2
 					v2 = q
-				elif v0 > v2 and not (x4 > v2 or x5 > v2):
+				elif v0 > v2 and x4 <= v2 >= x5:
 					swap(South)
 					q = v0
 					v0 = v2
@@ -13884,7 +13885,7 @@ def w0():
 				d1 = x5 > v1 or x6 > v1 or v1 > v2
 				d2 = v0 > v2 or v1 > v2 or v2 > v3
 				d3 = v2 > v3 or v3 > x7
-				if cur == 0:
+				if not cur:
 					if d2:
 						move(North)
 						cur = 2
@@ -13946,7 +13947,7 @@ def w0():
 						q = 0
 					else:
 						break
-				if cur == 0:
+				if not cur:
 					x4 = measure(South)
 					x5 = measure(West)
 					if not x4 <= v0 >= x5:
@@ -14505,7 +14506,7 @@ def w0():
 					q = v2
 					v2 = v1
 					v1 = q
-				elif v3 < v1 and not (x6 < v1 or x7 < v1):
+				elif v3 < v1 and x6 >= v1 <= x7:
 					swap(East)
 					q = v3
 					v3 = v1
@@ -14601,7 +14602,7 @@ def w0():
 				d1 = v0 > v1 or v1 > v2 or v1 > v3
 				d2 = v1 > v2 or v2 > x5 or v2 > x6
 				d3 = v1 > v3 or v3 > x6 or v3 > x7
-				if cur == 0:
+				if not cur:
 					if d1:
 						move(North)
 						cur = 1
@@ -14663,7 +14664,7 @@ def w0():
 						q = 0
 					else:
 						break
-				if cur == 0:
+				if not cur:
 					x4 = measure(South)
 					if x4 > v0:
 						swap(South)
@@ -14763,7 +14764,7 @@ def w0():
 								swap(North)
 								v3 = measure()
 								x6 = measure(North)
-			if cur == 0:
+			if not cur:
 				move(East)
 				move(North)
 			elif cur == 1:
@@ -14951,7 +14952,7 @@ def w0():
 					q = v2
 					v2 = v1
 					v1 = q
-				elif v3 < v1 and not (x5 < v1 or x6 < v1):
+				elif v3 < v1 and x5 >= v1 <= x6:
 					swap(East)
 					q = v3
 					v3 = v1
@@ -15033,7 +15034,7 @@ def w0():
 				d1 = v0 > v1 or v1 > v2 or v1 > v3
 				d2 = v1 > v2 or v2 > x5
 				d3 = v1 > v3 or v3 > x5 or v3 > x6
-				if cur == 0:
+				if not cur:
 					if d1:
 						move(North)
 						cur = 1
@@ -15095,7 +15096,7 @@ def w0():
 						q = 0
 					else:
 						break
-				if cur == 0:
+				if not cur:
 					x4 = measure(South)
 					if x4 > v0:
 						swap(South)
@@ -15462,7 +15463,7 @@ def w0():
 			d1 = v0 > v1 or v1 > v2
 			d2 = v1 > v2 or v2 > x5 or v2 > v3
 			d3 = v2 > v3 or v3 > x6
-			if cur == 0:
+			if not cur:
 				if d1:
 					move(North)
 					cur = 1
@@ -15526,7 +15527,7 @@ def w0():
 					q = 0
 				else:
 					break
-			if cur == 0:
+			if not cur:
 				x4 = measure(South)
 				if x4 > v0:
 					swap(South)
@@ -15603,7 +15604,7 @@ def w0():
 						q = v2
 						v2 = v3
 						v3 = q
-		if cur == 0:
+		if not cur:
 			move(East)
 			move(East)
 			move(North)
@@ -15778,7 +15779,7 @@ def w0():
 				q = v2
 				v2 = v1
 				v1 = q
-			elif v3 < v1 and not (x7 < v1 or x5 < v1):
+			elif v3 < v1 and x7 >= v1 <= x5:
 				swap(North)
 				q = v3
 				v3 = v1
@@ -15874,7 +15875,7 @@ def w0():
 			d1 = v0 > v1 or v1 > v3 or v1 > v2
 			d2 = v1 > v2 or v2 > x5 or v2 > x6
 			d3 = v1 > v3 or v3 > x7 or v3 > x5
-			if cur == 0:
+			if not cur:
 				if d1:
 					move(East)
 					cur = 1
@@ -15936,7 +15937,7 @@ def w0():
 					q = 0
 				else:
 					break
-			if cur == 0:
+			if not cur:
 				x4 = measure(West)
 				if x4 > v0:
 					swap(West)
@@ -16036,7 +16037,7 @@ def w0():
 							swap(North)
 							v3 = measure()
 							x7 = measure(North)
-		if cur == 0:
+		if not cur:
 			move(North)
 			move(North)
 			move(North)
@@ -16240,7 +16241,7 @@ def w0():
 				q = v2
 				v2 = v1
 				v1 = q
-			elif v3 < v1 and not (x7 < v1 or x5 < v1):
+			elif v3 < v1 and x7 >= v1 <= x5:
 				swap(North)
 				q = v3
 				v3 = v1
@@ -16334,7 +16335,7 @@ def w0():
 			d1 = v0 > v1 or v1 > v3 or v1 > v2
 			d2 = v1 > v2 or v2 > x5 or v2 > x6
 			d3 = v1 > v3 or v3 > x7 or v3 > x5
-			if cur == 0:
+			if not cur:
 				if d1:
 					move(East)
 					cur = 1
@@ -16396,7 +16397,7 @@ def w0():
 					q = 0
 				else:
 					break
-			if cur == 0:
+			if not cur:
 				x4 = measure(West)
 				if x4 > v0:
 					swap(West)
@@ -16672,7 +16673,7 @@ def w0():
 				q = v2
 				v2 = v1
 				v1 = q
-			elif v3 < v1 and not (x7 < v1 or x5 < v1):
+			elif v3 < v1 and x7 >= v1 <= x5:
 				swap(North)
 				q = v3
 				v3 = v1
@@ -16768,7 +16769,7 @@ def w0():
 			d1 = v0 > v1 or v1 > v3 or v1 > v2
 			d2 = v1 > v2 or v2 > x5 or v2 > x6
 			d3 = v1 > v3 or v3 > x7 or v3 > x5
-			if cur == 0:
+			if not cur:
 				if d1:
 					move(East)
 					cur = 1
@@ -16830,7 +16831,7 @@ def w0():
 					q = 0
 				else:
 					break
-			if cur == 0:
+			if not cur:
 				x4 = measure(West)
 				if x4 > v0:
 					swap(West)
@@ -16930,7 +16931,7 @@ def w0():
 							swap(North)
 							v3 = measure()
 							x7 = measure(North)
-		if cur == 0:
+		if not cur:
 			move(East)
 			move(North)
 		elif cur == 1:
@@ -17097,7 +17098,7 @@ def w0():
 				q = v2
 				v2 = v1
 				v1 = q
-			elif v3 < v1 and not (x6 < v1 or x7 < v1):
+			elif v3 < v1 and x6 >= v1 <= x7:
 				swap(East)
 				q = v3
 				v3 = v1
@@ -17191,7 +17192,7 @@ def w0():
 			d1 = v0 > v1 or v1 > v2 or v1 > v3
 			d2 = v1 > v2 or v2 > x5 or v2 > x6
 			d3 = v1 > v3 or v3 > x6 or v3 > x7
-			if cur == 0:
+			if not cur:
 				if d1:
 					move(North)
 					cur = 1
@@ -17253,7 +17254,7 @@ def w0():
 					q = 0
 				else:
 					break
-			if cur == 0:
+			if not cur:
 				x4 = measure(South)
 				if x4 > v0:
 					swap(South)
@@ -17353,7 +17354,7 @@ def w0():
 							swap(North)
 							v3 = measure()
 							x6 = measure(North)
-		if cur == 0:
+		if not cur:
 			move(East)
 			move(East)
 			move(South)
@@ -17428,7 +17429,7 @@ def w0():
 				q = v2
 				v2 = v1
 				v1 = q
-			elif v3 < v1 and not (x7 < v1 or x5 < v1):
+			elif v3 < v1 and x7 >= v1 <= x5:
 				swap(North)
 				q = v3
 				v3 = v1
@@ -17522,7 +17523,7 @@ def w0():
 			d1 = v0 > v1 or v1 > v3 or v1 > v2
 			d2 = v1 > v2 or v2 > x5 or v2 > x6
 			d3 = v1 > v3 or v3 > x7 or v3 > x5
-			if cur == 0:
+			if not cur:
 				if d1:
 					move(East)
 					cur = 1
@@ -17584,7 +17585,7 @@ def w0():
 					q = 0
 				else:
 					break
-			if cur == 0:
+			if not cur:
 				x4 = measure(West)
 				if x4 > v0:
 					swap(West)
@@ -17824,7 +17825,7 @@ def w0():
 			q = v2
 			v2 = v1
 			v1 = q
-		elif v3 < v1 and not (x7 < v1 or x5 < v1):
+		elif v3 < v1 and x7 >= v1 <= x5:
 			swap(North)
 			q = v3
 			v3 = v1
@@ -17920,7 +17921,7 @@ def w0():
 		d1 = v0 > v1 or v1 > v3 or v1 > v2
 		d2 = v1 > v2 or v2 > x5 or v2 > x6
 		d3 = v1 > v3 or v3 > x7 or v3 > x5
-		if cur == 0:
+		if not cur:
 			if d1:
 				move(East)
 				cur = 1
@@ -17982,7 +17983,7 @@ def w0():
 				q = 0
 			else:
 				break
-		if cur == 0:
+		if not cur:
 			x4 = measure(West)
 			if x4 > v0:
 				swap(West)
@@ -18082,7 +18083,7 @@ def w0():
 						swap(North)
 						v3 = measure()
 						x7 = measure(North)
-	if cur == 0:
+	if not cur:
 		move(North)
 		move(North)
 		move(North)
@@ -18159,7 +18160,7 @@ def w0():
 			q = v2
 			v2 = v1
 			v1 = q
-		elif v3 < v1 and not (x6 < v1 or x7 < v1):
+		elif v3 < v1 and x6 >= v1 <= x7:
 			swap(East)
 			q = v3
 			v3 = v1
@@ -18255,7 +18256,7 @@ def w0():
 		d1 = v0 > v1 or v1 > v2 or v1 > v3
 		d2 = v1 > v2 or v2 > x5 or v2 > x6
 		d3 = v1 > v3 or v3 > x6 or v3 > x7
-		if cur == 0:
+		if not cur:
 			if d1:
 				move(North)
 				cur = 1
@@ -18317,7 +18318,7 @@ def w0():
 				q = 0
 			else:
 				break
-		if cur == 0:
+		if not cur:
 			x4 = measure(South)
 			if x4 > v0:
 				swap(South)
@@ -18621,7 +18622,7 @@ def w0():
 			q = v2
 			v2 = v1
 			v1 = q
-		elif v3 < v1 and not (x7 < v1 or x5 < v1):
+		elif v3 < v1 and x7 >= v1 <= x5:
 			swap(North)
 			q = v3
 			v3 = v1
@@ -18715,7 +18716,7 @@ def w0():
 		d1 = v0 > v1 or v1 > v3 or v1 > v2
 		d2 = v1 > v2 or v2 > x5 or v2 > x6
 		d3 = v1 > v3 or v3 > x7 or v3 > x5
-		if cur == 0:
+		if not cur:
 			if d1:
 				move(East)
 				cur = 1
@@ -18777,7 +18778,7 @@ def w0():
 				q = 0
 			else:
 				break
-		if cur == 0:
+		if not cur:
 			x4 = measure(West)
 			if x4 > v0:
 				swap(West)

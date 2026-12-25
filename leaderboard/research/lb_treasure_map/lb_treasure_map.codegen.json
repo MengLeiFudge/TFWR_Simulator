@@ -19,9 +19,9 @@
     "leaderboard/research/lb_treasure_map/lb_treasure_map.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "0b1a825ee50dc1ce4ad708f9b958d1190c47be0f6aba8f55b50283270acc2962",
+    "generator_sha256": "0fd7d131b5588bad5ced45b30993e55b8ad5ebcfc7fcdfc4d4a5a04e08d167a9",
     "params_sha256": "79b6b9da954afffe58df485ce5e597297691f7e9a9ebec54ff97d7bfe0dee695",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "8f1117ab42cfe9588b3f43f5fd4fef024172720559abc2f07eb947b422e43d37"
+    "output_sha256": "5c71fec408fdb52f35a9dd8feb1e982448aa68a019a6c20f53e6108b66c09acd"
   }
 }
