@@ -44,9 +44,26 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 164.569s：vm50 +2.30s(+1.4%)；move50 +25.57s(+15.5%)；harv50 +44.80s(+27.2%)；vm50+move50 +25.67s(I=-2.21s,overlap)；move50+harv50 +60.58s(I=-9.79s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "unsettled",
-      "priority": "P3",
-      "bottleneck_next": "待定案（干草组）：草地自动再生+伴生仅查实体类型，固定支撑/主动兑现/原地重抽最优组合未定；收+移+60.6s"
+      "paradigm_stage": "aligned_tuning",
+      "priority": "P2",
+      "bottleneck_next": "保留3×3动态支撑，按偏移重数削减重抽与换种折返",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "小田中保留固定灌木，按请求在活动区动态换种，昂贵请求用草地再生重抽。",
+      "rejected_alternatives": [
+        "全田只种草无法满足异类请求，基础产量每次仅 512。",
+        "等支撑株成熟对伴生倍率没有贡献，只有主株需要成熟。",
+        "固定支撑盲收且每收移动一次，折合每满倍至少 5.93 动作，已慢于现有两榜。"
+      ],
+      "script_gap": "lb_hay_single.py 第 8–20、63–103、106–150 行采用 3×3 四灌木和五个活动格，镜像复用决策表。164.124 秒折合每满倍 4.083 动作，低于静态双格折返的理想稳态值 4.130。较小田的相邻生产位在 20 或 24 份偏移中占比更高，不能直接沿用大田均匀位置表。保持动态支撑与重抽，按 3×3 真实重数核对仅为改写一次支撑而往返的分支，优先合并连续重抽和移位。",
+      "l0_source_refs": [
+        "Native/World.cs:842",
+        "Native/World.cs:1287",
+        "Native/World.cs:1384",
+        "Native/World.cs:1456",
+        "Native/Farm.cs:558",
+        "Native/Farm.cs:2011",
+        "Native/Execution.cs:1817"
+      ]
     },
     "lb_hay": {
       "label": "干草·多机",
@@ -92,7 +109,24 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（干草组）：多机伴生共享、主动兑现与原地重抽的均衡点未定；收+30.8s/移+12.4s"
+      "bottleneck_next": "隔离双格理想仅余约3秒，核算铺设供水后再比动态四格",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "比较隔离双草格固定支撑折返与暖机后在 2×2 内动态改写支撑。",
+      "rejected_alternatives": [
+        "全田只种草无法满足异类请求，基础产量每次仅 512。",
+        "等支撑株成熟对伴生倍率没有贡献，只有主株需要成熟。",
+        "固定支撑盲收且每收移动一次，折合每满倍至少 5.93 动作，已慢于现有两榜。"
+      ],
+      "script_gap": "lb_hay.py 第 14–35、44–95、110–145、335–380 行先双格暖机再按请求查表，转向邻格种树或灌木，四收查一次总库存。106.737 秒折合每满倍约 4.249 个机动作。理想隔离双格约 103.75 秒，只有约 3 秒余量，水供给和派机启动会吃掉其中一部分。只比较每机固定双草格、其余铺灌木与当前动态四格。固定相同派机树，把开局铺设、重抽、回访缺水和最慢机工时全部计入。",
+      "l0_source_refs": [
+        "Native/World.cs:842",
+        "Native/World.cs:1287",
+        "Native/World.cs:1384",
+        "Native/World.cs:1456",
+        "Native/Farm.cs:558",
+        "Native/Farm.cs:2011",
+        "Native/Execution.cs:1817"
+      ]
     },
     "lb_wood_single": {
       "label": "木头·单机",
@@ -138,7 +172,26 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（木头组）：树:灌木5:1但相邻树生长期翻倍，混种/稀疏树阵/动态轮种需统一比较；VM仅+0.8s，移+种+62.9s"
+      "bottleneck_next": "双树走廊对照动态棋盘，核算少等成熟与多走格的净差",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "比较相邻双树共用动态走廊与棋盘隔树、保留相同动态伴生能力的巡回。",
+      "rejected_alternatives": [
+        "全灌木即使免移动、免等待且满伴生，也会超过两榜现有用时。",
+        "四邻树惩罚不绕边，不能把环绕伴生邻域直接用于树生长模型。",
+        "固定支撑且逐次拒抽的非跨边稀疏简单环，理想动作数已超过现行折算值。"
+      ],
+      "script_gap": "lb_wood_single.py 第 37–93、124–192、3997–4052、4266–4292、16417–16431 行用 32 个核心位和 16 对双树，按干湿和草库存换轮次，两处都需改写时会拒绝新增昂贵请求。棋盘能减邻罚，但每棵通常增加移位，静态重抽界没有覆盖动态棋盘。仅替换核心布局为 32 格棋盘，沿用同样的让位和拒抽原则。把减少的成熟等待与增加的走廊步数、种料和补草时间一起比较。",
+      "l0_source_refs": [
+        "Native/World.cs:3827",
+        "Native/World.cs:1277",
+        "Native/World.cs:1309",
+        "Native/World.cs:1456",
+        "Native/Farm.cs:2084",
+        "Native/Farm.cs:607",
+        "Native/Farm.cs:2011",
+        "Native/World.cs:842",
+        "Native/World.cs:1384"
+      ]
     },
     "lb_wood": {
       "label": "木头·多机",
@@ -184,7 +237,26 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（木头组）：多机混种密度、免费伴生兑现与重抽路线待统一比较；移+20.0s/种+19.1s/收+18.7s"
+      "bottleneck_next": "核查高邻罚树位短轮换灌木能否抵消额外种收和支撑改写",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "比较分区内固定树核心动态配伴生与在高邻罚位置轮换树、灌木的混收路线。",
+      "rejected_alternatives": [
+        "全灌木即使免移动、免等待且满伴生，也会超过两榜现有用时。",
+        "四邻树惩罚不绕边，不能把环绕伴生邻域直接用于树生长模型。",
+        "固定支撑且逐次拒抽的非跨边稀疏简单环，理想动作数已超过现行折算值。"
+      ],
+      "script_gap": "lb_wood.py 第 19–46、2220–2245、2273–2299、6928–6954、10634–10672 行预留胡萝卜种料，按请求让位或重抽，暖机后按分区巡回。灌木已参与支撑。若为换种多走两步并再翻土播种，单次就要四个动作。仅在预计整段至少有两棵相邻树的核心位允许一轮改种可兑现伴生的灌木。若原分区无此类位置则直接停止该候选，否则比较完整轮净木、额外支撑改写与最慢区工期。",
+      "l0_source_refs": [
+        "Native/World.cs:3827",
+        "Native/World.cs:1277",
+        "Native/World.cs:1309",
+        "Native/World.cs:1456",
+        "Native/Farm.cs:2084",
+        "Native/Farm.cs:607",
+        "Native/Farm.cs:2011",
+        "Native/World.cs:842",
+        "Native/World.cs:1384"
+      ]
     },
     "lb_carrots_single": {
       "label": "胡萝卜·单机",
@@ -228,9 +300,26 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 227.217s：vm50 +1.57s(+0.7%)；move50 +38.36s(+16.9%)；plant50 +35.43s(+15.6%)；harv50 +30.97s(+13.6%)；vm50+move50 +38.76s(I=-1.17s,overlap)；move50+plant50 +63.94s(I=-9.86s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "unsettled",
-      "priority": "P3",
-      "bottleneck_next": "待定案（胡萝卜组）：满级伴生160x且目标落曼哈顿距离3内，静态支撑 vs 动态改写覆盖率未联定；移+种+63.9s"
+      "paradigm_stage": "aligned_tuning",
+      "priority": "P2",
+      "bottleneck_next": "保留动态走廊，压缩同类支撑绕行前核对最快回访时的成熟度",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "用可跳过的动态走廊在同一轮完成多株伴生请求，并拒绝互斥请求。",
+      "rejected_alternatives": [
+        "静态支撑的盲收种移轮转每满倍花费至少 8.889 个期望动作，高于两榜现有折算值。",
+        "顶着未收胡萝卜再种会失败，不能按一次动作重抽。",
+        "只按请求位置分派而忽略类型，会在同格异类冲突时丢掉 160 倍加成。"
+      ],
+      "script_gap": "lb_carrots_single.py 第 14–43、127–149、312–385、3200–3245、33440–33463 行有 16 站、按需访问的双格走廊、快速与安全两种收法，尾段按在田数减播。227.491 秒折合 5.66 动作，仅靠固定支撑重抽到匹配，平均至少需要 6 次种收动作。在原有走廊上找最短回访分支，先核对其水量衰减后是否足以成熟，再合并相同支撑。缩短后若须补等，按净时间决定是否保留。",
+      "l0_source_refs": [
+        "Native/World.cs:842",
+        "Native/World.cs:1287",
+        "Native/World.cs:1384",
+        "Native/World.cs:1456",
+        "Native/Farm.cs:558",
+        "Native/Farm.cs:1655",
+        "Native/Execution.cs:1455"
+      ]
     },
     "lb_carrots": {
       "label": "胡萝卜·多机",
@@ -274,9 +363,26 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 181.205s：vm50 +1.47s(+0.8%)；move50 +15.01s(+8.3%)；plant50 +15.66s(+8.6%)；harv50 +15.38s(+8.5%)；vm50+move50 +16.22s(I=-0.26s,overlap)；move50+plant50 +24.20s(I=-6.47s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "unsettled",
-      "priority": "P3",
-      "bottleneck_next": "待定案（胡萝卜组）：多机静态支撑阵列 vs 动态伴生改写待比较；移+15.0s/种+15.7s(重叠I=-6.5s)"
+      "paradigm_stage": "aligned_tuning",
+      "priority": "P2",
+      "bottleneck_next": "分区合并同类请求，单查高绕行改写与拒抽的边际代价",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "保留分区巡回，把同类支撑请求合并，冲突或绕行过贵时拒抽，按成熟时序交接。",
+      "rejected_alternatives": [
+        "静态支撑的盲收种移轮转每满倍花费至少 8.889 个期望动作，高于两榜现有折算值。",
+        "顶着未收胡萝卜再种会失败，不能按一次动作重抽。",
+        "只按请求位置分派而忽略类型，会在同格异类冲突时丢掉 160 倍加成。"
+      ],
+      "script_gap": "lb_carrots.py 第 22–42、135–167、2090–2158、3728–3749、4064–4091、4516–4534 行由 32 机独立解码，核心格可让位，外圈按请求换种，暖机队列检测相互等待。181.066 秒约合每满倍 7.208 个机动作。单纯的固定支撑轮转不占优。只调整需要两次额外绕行的支撑请求，按再次抽到可用请求的条件概率计算拒抽代价。保留原有同类合并、库存判停及回访检查。",
+      "l0_source_refs": [
+        "Native/World.cs:842",
+        "Native/World.cs:1287",
+        "Native/World.cs:1384",
+        "Native/World.cs:1456",
+        "Native/Farm.cs:558",
+        "Native/Farm.cs:1655",
+        "Native/Execution.cs:1455"
+      ]
     },
     "lb_pumpkins_single": {
       "label": "南瓜·单机",
@@ -331,7 +437,28 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "待定案：边长6倍率封顶+20%死率下大块统一补洞 vs 满倍率小块独立收(含死瓜直覆F593)；移+种合并+127.6s"
+      "bottleneck_next": "同感染预算配对7边与8边，核算末苗等待和补洞折返",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "在只能容纳一个满倍率方块的 8×8 田上，比较 8 边整收与 7 边缩短补洞路径。",
+      "rejected_alternatives": [
+        "超过 6 边没有额外单格倍率，扩大方块只能靠省收获、提高覆盖率或摊薄行走成本获益。",
+        "先收死苗再原位补种多付一次成功动作费，直接覆盖合法。",
+        "地表榜关闭地下生成，无法挖石化南瓜补产。"
+      ],
+      "script_gap": "lb_pumpkins_single.py 第 13–38、998–1054、1560–1581、6097–6137 行以 8 边播种穿插补洞，跨边同号且成熟就收。51 收最多容 17 个感染格，52 收容 145 个，两种边界产量均为 10000896。编号随机，碰撞风险不能用同号逻辑消除。若按 145 个感染格预留产量，7 / 6 边须 68 / 93 收，打平首注 361.635 秒需平均低于 5.318 / 3.889 秒。8 边放不下两个并列 6 边块，但该几何事实无法定出最佳周转尺寸。只比较 7 边和 8 边，统一累计感染上限与补苗规则，记录每收的补洞步数、等待和最终收数。选择 7 边作最近的降尺度对照。",
+      "l0_source_refs": [
+        "Native/World.cs:1921",
+        "Native/World.cs:1973",
+        "Native/World.cs:2067",
+        "Native/World.cs:2109",
+        "Native/World.cs:2172",
+        "Native/World.cs:1517",
+        "Native/Farm.cs:591",
+        "Native/Farm.cs:2364",
+        "Native/World.cs:842",
+        "Native/World.cs:1287",
+        "Native/World.cs:1416"
+      ]
     },
     "lb_pumpkins": {
       "label": "南瓜·多机",
@@ -377,7 +504,28 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（南瓜组）：倍率封顶叠加多机末苗尾延迟，整田同步 vs 异步独立分块；移+种合并+62.2s"
+      "bottleneck_next": "比较852格分块异步与整田同步，量化覆盖率和末苗拖延",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "比较隔离小块双机异步收获与 32 列整田同步收获。",
+      "rejected_alternatives": [
+        "超过 6 边没有额外单格倍率，扩大方块只能靠省收获、提高覆盖率或摊薄行走成本获益。",
+        "先收死苗再原位补种多付一次成功动作费，直接覆盖合法。",
+        "地表榜关闭地下生成，无法挖石化南瓜补产。"
+      ],
+      "script_gap": "lb_pumpkins.py 第 12、4157–4229、4510–4535、4653–4699 行按 `4×6²+4×7²+8×8²=852` 格投放 16 对机。每对等待助手，再提前派下一波助手，末苗按库存施肥。整田多 172 格，无感染需 64 收，打平 350.916 秒要每收低于 5.483 秒，感染超过余量还会多一收。只把独立块换成每机一列、全田确认后单次收获，保持水肥总供给，比较完整轮时间并分列记录最慢重播轮数。",
+      "l0_source_refs": [
+        "Native/World.cs:1921",
+        "Native/World.cs:1973",
+        "Native/World.cs:2067",
+        "Native/World.cs:2109",
+        "Native/World.cs:2172",
+        "Native/World.cs:1517",
+        "Native/Farm.cs:591",
+        "Native/Farm.cs:2364",
+        "Native/World.cs:842",
+        "Native/World.cs:1287",
+        "Native/World.cs:1416"
+      ]
     },
     "lb_cactus_single": {
       "label": "仙人掌·单机",
@@ -423,7 +571,25 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（仙人掌组）：Cactus.Pop按局部邻接递归连收且按连收数平方计产，源码不强制双批排序；移+1.85s/换+0.89s"
+      "bottleneck_next": "对照47加45双批与64株单收，先算交换端点和行走联合下界",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "比较复用耕地的 47+45 株双批与 64 株一次连收，联合计算行走和交换。",
+      "rejected_alternatives": [
+        "未熟时反复拔种不能独立刷新数字。",
+        "隔空跨边换位和不连通地块一次递归收完都不符合邻接检查。",
+        "只按行排好仍可能留有纵向逆序，无法保证满田一次连收。"
+      ],
+      "script_gap": "lb_cactus_single.py 第 6–72、3183–3195、4697–4710、5045–5048、6677–6680、8243–8270、11569–11571、12571–12573 行按两批分别感染 3、2 株计算，`16×(47×91+45×88)=131792`。单批下界 8.33 秒低于当前 11.174 秒，不能沿用多机淘汰结论。仅考察 64 株满田一次收。先按可操作的相邻交换端点与翻地位置联合估计必要移动，重叠路程只计一次。若含成熟的期望下界达到 11.174 秒就停，否则只用播种时同步排每行、再按列排序的一收候选做两种子配对。",
+      "l0_source_refs": [
+        "Native/World.cs:237",
+        "Native/World.cs:313",
+        "Native/World.cs:354",
+        "Native/World.cs:387",
+        "Native/World.cs:450",
+        "Native/Farm.cs:1758",
+        "Native/Farm.cs:2084",
+        "Native/Farm.cs:1346"
+      ]
     },
     "lb_cactus": {
       "label": "仙人掌·多机",
@@ -476,9 +642,28 @@
           "stop_rule": "无新连通子图数学模型不启动脚本实验"
         }
       ],
-      "paradigm_stage": "unsettled",
+      "paradigm_stage": "paused_near_limit",
       "priority": "P4",
-      "bottleneck_next": "暂缓（待定案）：VM极限<60ms且与swap50(+0.20s)重叠，局部已近限但连收拓扑未证全球极值；无新拓扑不投入"
+      "bottleneck_next": "双批窄带暂缓微调，新拓扑能缩短最慢机路径时重启",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "保留两轮复用耕地的窄连通带、分机并行局部排序及末段协助，暂缓在现拓扑上微调。",
+      "rejected_alternatives": [
+        "未熟时反复拔种不能独立刷新数字。",
+        "隔空跨边换位和不连通地块一次递归收完都不符合邻接检查。",
+        "只按行排好仍可能留有纵向逆序，无法保证满田一次连收。",
+        "无筛图和重抽的满田单收期望至少约7.34秒，高于现有双批。"
+      ],
+      "script_gap": "lb_cactus.py 第 45–127、133–160、608–650、1063–1083、5906–5923、18478–18494、18881–18889 行配合研究 README 第 8–11 行，采用 725+725 株，交错窄带、用水计数同步、换位补种和尾段派助手。无感染得 33640000，合计 3 株感染也有 33605200。不筛图、不重抽的满田单收期望下界比首注 6.717 秒慢约 0.62 秒。矩阵 VM 减半省 0.059 秒，连同交换减半共省 0.21 秒，局部投入暂缓。仅当新连通形状、非对称分批或可证的更短派机关键路径出现时重启。先核平方和、感染余量及最慢机动作数，再决定是否进入配对。当前暂停只针对既有布局。",
+      "l0_source_refs": [
+        "Native/World.cs:237",
+        "Native/World.cs:313",
+        "Native/World.cs:354",
+        "Native/World.cs:387",
+        "Native/World.cs:450",
+        "Native/Farm.cs:1758",
+        "Native/Farm.cs:2084",
+        "Native/Farm.cs:1346"
+      ]
     },
     "lb_dinosaur": {
       "label": "恐龙",
@@ -533,7 +718,27 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "待定案：满长单局/分局与保活拓扑(目标32×1023²，进食改移速)；反事实VM+24.6s/移+160.5s(合并+204.5s)"
+      "bottleneck_next": "用五局458尾对照满长，计入重戴慢速段和后段绕行",
+      "randomness_type": "state_dependent",
+      "locked_paradigm": "比较单局满长动态换边与复用前段策略的多局短蛇，按累计骨量计时。",
+      "rejected_alternatives": [
+        "多蛇并行受帽子唯一性限制，其他机只能辅助准备和计算。",
+        "单向固定环走满的期望移动时间已超过当前整轮均值。",
+        "固定苹果序列离线最短路忽略经过预告点后的重抽，不能作为在线可执行路线。"
+      ],
+      "script_gap": "lb_dinosaur.py 第 9–43、45–102、104–208、211–251 行由副机解表，80 前单步、至 470 双步查表，再展开梳形路径、按时间戳换边和保留安全弧。VM 与移动联合净省 204.47 秒，交互 +19.46 秒。分局可避开后段绕行，但新增的初段和换帽时间尚无配对证据。只测五局各 458 尾，`5×458²=1048820`，恰能完全复用 470 以前的策略。计入每次回起点、换帽、状态复位及一次性表准备。若平均每局超过 87.42 秒就难以追平首注，失败只淘汰这个分法。",
+      "l0_source_refs": [
+        "Native/World.cs:35",
+        "Native/World.cs:3894",
+        "Native/World.cs:3978",
+        "Native/World.cs:4065",
+        "Native/Farm.cs:275",
+        "Native/Farm.cs:326",
+        "Native/Execution.cs:1756",
+        "Native/World.cs:529",
+        "Native/World.cs:886",
+        "Native/Farm.cs:187"
+      ]
     },
     "lb_maze_single": {
       "label": "迷宫·单机",
@@ -579,7 +784,26 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（迷宫组）：宝藏迁移即时入账、200t拆墙，早弃需权衡损失通道与重建代价(不早弃全知BFS约1:19)；移+45.8s"
+      "bottleneck_next": "单机上限8边，用7边两阵核算短路收益与二次探图代价",
+      "randomness_type": "state_dependent",
+      "locked_paradigm": "比较 8 边单阵用尽与 7 边两阵分摊寻路成本。",
+      "rejected_alternatives": [
+        "迁移中的原箱没有第二份奖励，采篱笆只会拆阵。",
+        "单机固定 3 至 5 边且用尽每阵的无墙期望工期已高于 108.129 秒。"
+      ],
+      "script_gap": "lb_maze_single.py 第 5–21、33761–33885、33885–33931 行先探图再用已知通路寻路，分期减少复扫，300 迁后终收。7 边要 394 箱，需多找一次首箱并重建通路缓存。8 边提前拆阵也会丢失已打开的墙。只比较 7 边首阵用尽再取 93 箱与现在的 8 边，按相同复扫原则记录探图、绕行、重建和末箱时间。",
+      "l0_source_refs": [
+        "Native/World.cs:84",
+        "Native/World.cs:173",
+        "Native/World.cs:1569",
+        "Native/World.cs:1640",
+        "Native/World.cs:2988",
+        "Native/World.cs:3052",
+        "Native/World.cs:3161",
+        "Native/Execution.cs:1667",
+        "Native/Execution.cs:672",
+        "Native/Helper.cs:99"
+      ]
     },
     "lb_maze": {
       "label": "迷宫·多机",
@@ -625,7 +849,26 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（迷宫组）：vm50倒慢-43.5s且move/use失败暴露强tick对齐脆性，待定异步驻点与重建早弃范式"
+      "bottleneck_next": "固定驻点比较直接重建与本格命中后单迁，跟踪死锁和每箱耗时",
+      "randomness_type": "state_dependent",
+      "locked_paradigm": "比较满图驻点快筛重建与只对已命中驻点的首箱追加一次迁移再筛。",
+      "rejected_alternatives": [
+        "多机单阵满图连续迁移的理想期望时间已高于 28.565 秒。",
+        "迁移中的原箱没有第二份奖励，采篱笆只会拆阵。"
+      ],
+      "script_gap": "lb_maze.py 第 6818–6885、9510–9518、14257–14904 行用 10 个种植位、10 个生成位和 12 个辅助位，按测量结果接力认领近箱或拆阵。每个有效箱平均预算约 576.5 tick。VM 减半倒慢 43.543 秒，移动与使用干预失败，当前相位对提交顺序敏感。仅让本格命中的首箱迁移一次，等新址真实出现再套原认领或拆阵协议。固定驻点，比较每有效箱总 tick、整轮时长和是否死锁。",
+      "l0_source_refs": [
+        "Native/World.cs:84",
+        "Native/World.cs:173",
+        "Native/World.cs:1569",
+        "Native/World.cs:1640",
+        "Native/World.cs:2988",
+        "Native/World.cs:3052",
+        "Native/World.cs:3161",
+        "Native/Execution.cs:1667",
+        "Native/Execution.cs:672",
+        "Native/Helper.cs:99"
+      ]
     },
     "lb_sunflowers_single": {
       "label": "向日葵·单机",
@@ -688,7 +931,27 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（向日葵组）：全田最高瓣+10株门槛+一次性惩罚位(W2452)，单机跨批混种/受控错收尚未排除；移+种+68.2s"
+      "bottleneck_next": "保九株与主动清尾仅差少量毛电，比较重播路径和净电工期",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "比较保九株低瓣再补播与末档主动清尾后就近补播。",
+      "rejected_alternatives": [
+        "分区内最高瓣无法保证全田最高，低瓣机抢先收会连带损失下一株增益。",
+        "用 13 个满波且每九株约错一株的固定计划无法达标。",
+        "低瓣一直重抽到更低在七瓣处无法终止。"
+      ],
+      "script_gap": "lb_sunflowers_single.py 第 209–285、300–360、730–830、839–958 行已有高瓣重抽、按距离选点和留九株补 55 格。孤立错收损 14 电，按首注 234.839 秒的平均净产速率折合约 0.329 秒，即 10 个满速动作。临近终点的离散收数会改变这个估价。固定高瓣策略，仅在常规波末清九株并原地启动补播，与留九株配对。统计实际少走的步数、额外重播和达标时刻。",
+      "l0_source_refs": [
+        "Native/World.cs:2424",
+        "Native/World.cs:2446",
+        "Native/World.cs:2509",
+        "Native/World.cs:1384",
+        "Native/Farm.cs:1488",
+        "Native/Farm.cs:1688",
+        "Native/Execution.cs:1455",
+        "Native/Farm.cs:1311",
+        "Native/World.cs:1517",
+        "Native/World.cs:1277"
+      ]
     },
     "lb_sunflowers": {
       "label": "向日葵·多机",
@@ -760,7 +1023,27 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（向日葵组）：固定9档时钟锁死(移+种仅+6.5s)，需证一次性惩罚位跨波混种净电力与工期是否胜出"
+      "bottleneck_next": "末档提前播一株，按全田罚位和第13波净电核算是否省时",
+      "randomness_type": "action_stream",
+      "locked_paradigm": "比较全田九档定时收获与末档少量提前播种、容许有限错收的流水方案。",
+      "rejected_alternatives": [
+        "分区内最高瓣无法保证全田最高，低瓣机抢先收会连带损失下一株增益。",
+        "用 13 个满波且每九株约错一株的固定计划无法达标。",
+        "低瓣一直重抽到更低在七瓣处无法终止。"
+      ],
+      "script_gap": "lb_sunflowers.py 第 22–60、110–156、190–217、239–315 行以 4×8 分区，启动低瓣已可跨波，主波按九档时钟和双端动态规划选路。移动与种植联合减半只省 6.53 秒，单看移步数会漏掉同步吸收。仅将各机下波首株提前到本波末档空闲段，保持其余档位。按实际提交次序核对罚位、13 波净电缺口和补波时间。",
+      "l0_source_refs": [
+        "Native/World.cs:2424",
+        "Native/World.cs:2446",
+        "Native/World.cs:2509",
+        "Native/World.cs:1384",
+        "Native/Farm.cs:1488",
+        "Native/Farm.cs:1688",
+        "Native/Execution.cs:1455",
+        "Native/Farm.cs:1311",
+        "Native/World.cs:1517",
+        "Native/World.cs:1277"
+      ]
     },
     "lb_fastest_reset": {
       "label": "快速重置",
@@ -815,7 +1098,27 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（重置组）：E1826解锁免父科技(requireParent:false)，待用前缀资源守恒模型重定全局科技路线；VM+移+119.2s"
+      "bottleneck_next": "迷宫降一级可省259万仙人掌，核算额外取金和末蛇衔接成本",
+      "randomness_type": "hybrid",
+      "locked_paradigm": "比较 16 边双蛇配五级迷宫与免买迷宫五级、增加取金轮次的资源路线。",
+      "rejected_alternatives": [
+        "按普通父科技全买会多算费用，跳过额外前置或同一笔库存重复付款又会少算。",
+        "终点只核最终累计产量会漏掉采购顺序、耗材和扩地损失。",
+        "16边恐龙五级单局最多255尾，无法一次取得200万骨。"
+      ],
+      "script_gap": "lb_fastest_reset.py 第 32–60、294–323、7710–7744、17813–17829、17893–17941 行将恐龙和迷宫均升到 5，末蛇与迷宫准备相接。`cac_need` 用连续乘 6 外推，跨入五级时可能高估单档 2000 个仙人掌。降一级虽省 259 万，但从零取金要多 244 箱，且 `ls_arm` 对迷宫等级有显式条件。只比较迷宫四级和五级，按真实余金重算需求，计入减少的仙人掌批次、丢失的末蛇衔接、第二阵和额外寻路。按实际终点解锁时刻判胜。",
+      "l0_source_refs": [
+        "Native/Execution.cs:100",
+        "Native/Execution.cs:623",
+        "Native/Execution.cs:1824",
+        "Native/Farm.cs:1065",
+        "Native/Helper.cs:92",
+        "Native/Farm.cs:1151",
+        "Native/Farm.cs:1187",
+        "Native/World.cs:3028",
+        "Native/World.cs:3898",
+        "Native/Execution.cs:2106"
+      ]
     },
     "lb_rice_single": {
       "label": "稻米·单机",
@@ -878,7 +1181,26 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（稻米组）：VM仅+0.09s，move50仅1/4成功暴露定时失配，两层黏土带开挖与水成熟时钟同步范式待定"
+      "bottleneck_next": "十带少复种64次只余约2.90秒开井预算，逐株核对成熟",
+      "randomness_type": "hybrid",
+      "locked_paradigm": "比较九带密集复种与十带多用首层、减少第二层复种。",
+      "rejected_alternatives": [
+        "同一干梯田直接无限复种不符合种植地表检查。",
+        "加速移动后沿用原来所有无检查早收时刻会缩短成熟窗口，单机联合干预已有失败。"
+      ],
+      "script_gap": "lb_rice_single.py 第 11–28、114–134、414–544、1022–1024、1593、2176–2195、2646–2665 行合计 `7×86+89+91=782` 株，满产 100096，一株全损就不足。局部直接收获依赖既有路程，不能随意提早。仅改成十带，新增 64 个首层位置，等量删去第二层，保持 782 株。若每处仅差一步，毛预算约 2.90 秒，新增井、找土与等待合计必须更低，并逐株核实成熟。",
+      "l0_source_refs": [
+        "Native/World.cs:4718",
+        "Native/World.cs:4761",
+        "Native/World.cs:4932",
+        "Native/WorldFeatures.cs:686",
+        "Native/Farm.cs:591",
+        "Native/Farm.cs:1854",
+        "Native/World.cs:1407",
+        "Native/Farm.cs:1655",
+        "Native/Farm.cs:1688",
+        "Native/Execution.cs:1800"
+      ]
     },
     "lb_rice": {
       "label": "稻米·多机",
@@ -941,7 +1263,26 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（稻米组）：VM+0.07s/移+0.65s/种+2.28s极紧，待从源码重核两层黏土暴露与多机水成熟时钟墙"
+      "bottleneck_next": "比较第七带前保水重派与连续下探，逐列计开井和成熟等待",
+      "randomness_type": "hybrid",
+      "locked_paradigm": "比较四列共井持续下探与在中段保水清场、重新派机复用浅层。",
+      "rejected_alternatives": [
+        "同一干梯田直接无限复种不符合种植地表检查。",
+        "多机先全灌满再开工仅供水等待就超时。"
+      ],
+      "script_gap": "lb_rice.py 第 12–82、888–899、1441–1457、4216–4287、4478–4510、5089–5100 行用四列共井和分级水量，后段 `replant=3`，先收后验干梯田再挖。VM 减半仅省 0.071 秒，移动减半省 0.65 秒，仍需判明深井与重新派机的成本差。只在完成前六带、开始第七带之前清场一次，保留同样的列分工、库存检查与剩余目标，比对重派代价、复用水量、挖掘和末列等待。",
+      "l0_source_refs": [
+        "Native/World.cs:4718",
+        "Native/World.cs:4761",
+        "Native/World.cs:4932",
+        "Native/WorldFeatures.cs:686",
+        "Native/Farm.cs:591",
+        "Native/Farm.cs:1854",
+        "Native/World.cs:1407",
+        "Native/Farm.cs:1655",
+        "Native/Farm.cs:1688",
+        "Native/Execution.cs:1800"
+      ]
     },
     "lb_bamboo_single": {
       "label": "竹子·单机",
@@ -985,9 +1326,30 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 157.988s：vm50 +1.27s(+0.8%)；move50 -411.44s(-260.4%)；harv50 +4.96s(+3.1%)；use50 +3.69s(+2.3%)；vm50+move50 -432.99s(I=-22.82s,overlap)；move50+harv50 -423.78s(I=-17.30s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "unsettled",
-      "priority": "P3",
-      "bottleneck_next": "待定案（竹子组）：移动切割无成熟检查+正残桩Instagrow(WF590)，move50倒慢-411s仅证相位敏感，固定周期 vs 反馈切割待证"
+      "paradigm_stage": "aligned_tuning",
+      "priority": "P2",
+      "bottleneck_next": "保留三段留桩闭环，按到达时刻扣除已被飞行覆盖的生长等待",
+      "randomness_type": "hybrid",
+      "locked_paradigm": "筛出高花位后按紧凑闭环分段移动切割，以水量和花位反馈控制留桩及最后一刀。",
+      "rejected_alternatives": [
+        "仅收首花全拔重种的种收动作已超出两榜基线。",
+        "仅留 1 桩且从不越过首花的动作或水量下界也超出基线。",
+        "仅按移动速度同比压缩生长等待会错过花位，矩阵移动减半两榜分别倒慢 411.44 和 372.74 秒。"
+      ],
+      "script_gap": "lb_bamboo_single.py 第 19–37、63–147、512–593、612–675、710–775、809–822 行已按首读 5 筛点，首读 2 时放弃该点。固定噪声下这两类首读互斥，反复把 2 重抽到 5 不会成功。当前用 5/10/1 越花，验证第三花位并估算末轮切零收入。保留环路与筛点，将整环同一生长等待细分为按沿途到达时刻计算的最迟出发约束，优先去掉已由飞行覆盖的等待。",
+      "l0_source_refs": [
+        "Native/WorldFeatures.cs:525",
+        "Native/WorldFeatures.cs:573",
+        "Native/WorldFeatures.cs:668",
+        "Native/World.cs:1318",
+        "Native/Farm.cs:251",
+        "Native/Farm.cs:304",
+        "Native/Farm.cs:695",
+        "Native/Farm.cs:1328",
+        "Native/Farm.cs:1655",
+        "Native/World.cs:1277",
+        "Native/World.cs:1517"
+      ]
     },
     "lb_bamboo": {
       "label": "竹子·多机",
@@ -1040,9 +1402,30 @@
           "stop_rule": "先建单株阶段状态机模型证明反馈切割净收益高于三趟固定扫行"
         }
       ],
-      "paradigm_stage": "unsettled",
-      "priority": "P3",
-      "bottleneck_next": "待定案（竹子组）：move50倒慢-373s暴露相位敏感，需用单株状态机对比固定扫行与按花位反馈切割范式"
+      "paradigm_stage": "aligned_tuning",
+      "priority": "P2",
+      "bottleneck_next": "高花环按第三花位校时，延等前核对整环增产能否覆盖耗时",
+      "randomness_type": "hybrid",
+      "locked_paradigm": "按首花分区，以移动分段越花、低切留桩和按水量校时维持循环，终盘切零。",
+      "rejected_alternatives": [
+        "仅收首花全拔重种的种收动作已超出两榜基线。",
+        "仅留 1 桩且从不越过首花的动作或水量下界也超出基线。",
+        "仅按移动速度同比压缩生长等待会错过花位，矩阵移动减半两榜分别倒慢 411.44 和 372.74 秒。"
+      ],
+      "script_gap": "lb_bamboo.py 第 50–65、103–183、187–235、322–415、431–481 行按两行比较直巡和矩形双环，主要切高为 5/10/1 或 4/8/1。前两花在 6、11 时，末花等概率为 14、15、16。假设满水、离格立即长一节、前两刀各切一节，末段等 4 与 5 个生长周期的期望平方和为 `(169+196+196+6)/3=189` 和 `596/3`。延等最多多产约 5.11%。只在高花环第二刀后读第三花位，按实际最低水量估计延等时间。只有整环周期增幅低于预计产量增幅才延等，包含读数和慢机开销。",
+      "l0_source_refs": [
+        "Native/WorldFeatures.cs:525",
+        "Native/WorldFeatures.cs:573",
+        "Native/WorldFeatures.cs:668",
+        "Native/World.cs:1318",
+        "Native/Farm.cs:251",
+        "Native/Farm.cs:304",
+        "Native/Farm.cs:695",
+        "Native/Farm.cs:1328",
+        "Native/Farm.cs:1655",
+        "Native/World.cs:1277",
+        "Native/World.cs:1517"
+      ]
     },
     "lb_ores_single": {
       "label": "石英矿·单机",
@@ -1112,7 +1495,27 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（石英组）：纯石英硬度底>=3:14.7(占64%)，但勘探仅返最近欧氏距离且矿脉横向偏移，最优勘探选脉未定；移+12.3s"
+      "bottleneck_next": "断脉后比较直接追偏与补测换脉，按每块覆土工时选矿",
+      "randomness_type": "static_terrain",
+      "locked_paradigm": "比较最近脉优先追到底与断脉后按预期覆土和余矿量选择续追或换脉。",
+      "rejected_alternatives": [
+        "矿榜无初始炸药或雷层，无法靠爆破钻免费连收石英。",
+        "看到直列终止就判整脉耗尽会漏掉横移段。",
+        "三次距离读数无条件交会会把不同最近矿拼成虚假坐标。"
+      ],
+      "script_gap": "lb_ores_single.py 第 15–90、134–180、366–435、553–703 行先筹铁，扫邻格并在平方距离不超过 2 时追偏移，之后用多点定位和候选球回退。纯矿工时占矩阵基线 309.806 秒约 63%，移动减半仅省 12.29 秒。只在断脉后的第一处分歧比较原追踪和一次补测后按估计覆土机秒每块选矿，计入补铁、误定位和末脉超采。",
+      "l0_source_refs": [
+        "Native/World.cs:4974",
+        "Native/World.cs:5523",
+        "Native/World.cs:5687",
+        "Native/World.cs:1170",
+        "Native/Farm.cs:2585",
+        "Native/Farm.cs:708",
+        "Native/Farm.cs:2595",
+        "Native/Farm.cs:2861",
+        "Native/Execution.cs:2214",
+        "Native/Simulation.cs:270"
+      ]
     },
     "lb_ores": {
       "label": "石英矿·多机",
@@ -1173,7 +1576,27 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（石英组）：多机欧氏勘探分工、横向矿脉追踪与末轮选脉范式未定；移+4.7s/VM+1.0s"
+      "bottleneck_next": "成对共井后错开首个搜矿半区，比较重复定位与尾部空闲",
+      "randomness_type": "static_terrain",
+      "locked_paradigm": "比较成对共井后各自追最近矿与成对错开搜索半区、末段才解除边界。",
+      "rejected_alternatives": [
+        "矿榜无初始炸药或雷层，无法靠爆破钻免费连收石英。",
+        "看到直列终止就判整脉耗尽会漏掉横移段。",
+        "三次距离读数无条件交会会把不同最近矿拼成虚假坐标。"
+      ],
+      "script_gap": "lb_ores.py 第 12–72、89–102、209–330、406–431、714–822、899–934 行以 16 对机分井，按铁库存和余量控时，已会追横移并处理最近矿切换。名义每场期望 544 块，若只做五场，须兑现名义总量的 91.9%，六场约需 76.6%。两机勘到同一矿会重复付铁，提前离场又可能放弃已揭开的矿。固定井和换场时限，只在每对机的首次定位按相反半区选可验证目标，近终点解除限制。记录重复到达空柱次数、耗铁和最后一机完工时刻。",
+      "l0_source_refs": [
+        "Native/World.cs:4974",
+        "Native/World.cs:5523",
+        "Native/World.cs:5687",
+        "Native/World.cs:1170",
+        "Native/Farm.cs:2585",
+        "Native/Farm.cs:708",
+        "Native/Farm.cs:2595",
+        "Native/Farm.cs:2861",
+        "Native/Execution.cs:2214",
+        "Native/Simulation.cs:270"
+      ]
     },
     "lb_mushrooms_single": {
       "label": "蘑菇·单机",
@@ -1228,7 +1651,26 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（蘑菇组）：W1863先发配对奖再查地层(跨层不计层进度)，跨层配对对匹配集合与开挖顺序影响未定；移+VM+61.3s"
+      "bottleneck_next": "厚6带停滞后只试一次跨带留块接续，计入夹层和塌方",
+      "randomness_type": "static_terrain",
+      "locked_paradigm": "比较厚带局部配对后清场与保留残块、向下开通下一带接续配对。",
+      "rejected_alternatives": [
+        "普通挖菌块没有蘑菇掉落，只有成功推叠才得配对奖。",
+        "为追求层内 95% 而拒绝所有跨带同色配对没有额外产量依据。",
+        "任意同色两点直接配对忽略四邻方向和目标深差，静态匹配数只能作乐观估计。"
+      ],
+      "script_gap": "lb_mushrooms_single.py 第 18–60、62–151、153–178 行开井量厚，拒绝不足 5 层的带，厚 5 / 6 的配额为 102 / 134 对。优先处理可推边，再搭桥、试堆，停滞后重开。保留残块能扩大同色集合，但挖通夹层和塌方会吞掉部分残块。只在首个厚 6 带触及原停机条件时试一次绕边相邻柱跨带接续，利用塌方不绕边的条件保留上带菌块，按剩余目标比较多得的配对能否省去一次完整探带，计入夹层开挖。",
+      "l0_source_refs": [
+        "Native/World.cs:1693",
+        "Native/World.cs:1822",
+        "Native/World.cs:1844",
+        "Native/World.cs:5469",
+        "Native/Farm.cs:446",
+        "Native/Execution.cs:2222",
+        "Native/Farm.cs:1854",
+        "Native/Farm.cs:2394",
+        "Native/WorldFeatures.cs:24"
+      ]
     },
     "lb_mushrooms": {
       "label": "蘑菇·多机",
@@ -1274,7 +1716,26 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（蘑菇组）：多机跨层配对(W1863)、局部匹配边界与跨区接管范式未定；移+14.8s/VM+4.1s"
+      "bottleneck_next": "厚带末段由单机接管已退出邻区，核算边界补对和换场次数",
+      "randomness_type": "static_terrain",
+      "locked_paradigm": "比较固定分区独立配对与末段释放区界后由单一接管机配对。",
+      "rejected_alternatives": [
+        "普通挖菌块没有蘑菇掉落，只有成功推叠才得配对奖。",
+        "为追求层内 95% 而拒绝所有跨带同色配对没有额外产量依据。",
+        "任意同色两点直接配对忽略四邻方向和目标深差，静态匹配数只能作乐观估计。"
+      ],
+      "script_gap": "lb_mushrooms.py 第 8–76、76–85、285–426、706–724 行常规筛厚 6，按余量放宽至 5、4、3，按约 34300 件一场分配时限。两机各拿独立地块，跨区需要观察或等待返回。矩阵移动与 VM 联合净省 18.86 秒。只在相邻两机先后停工时允许后停者复读一圈区界，确认对方退出后再推。固定选带和总目标，记录净增加的配对、交接用时及是否省去换场。",
+      "l0_source_refs": [
+        "Native/World.cs:1693",
+        "Native/World.cs:1822",
+        "Native/World.cs:1844",
+        "Native/World.cs:5469",
+        "Native/Farm.cs:446",
+        "Native/Execution.cs:2222",
+        "Native/Farm.cs:1854",
+        "Native/Farm.cs:2394",
+        "Native/WorldFeatures.cs:24"
+      ]
     },
     "lb_dynamite_single": {
       "label": "炸药·单机",
@@ -1320,8 +1781,29 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "待定案：首挖点(W2809)+0硬度雷层+已包围雷平方奖(W2721)联合定案停机条件与清雷顺序；移+51.1s/VM+10.0s",
-      "randomness_type": "state_dependent"
+      "bottleneck_next": "已围全雷后比较挖烟灰与收孤格，防止下潜耗材迫使加盘",
+      "randomness_type": "hybrid",
+      "locked_paradigm": "比较内点首挖后全盘优先与在非末盘提前结算低收益残格。",
+      "rejected_alternatives": [
+        "零区自动批量得分与清层深度及实开计数冲突。",
+        "只按已处理格数推断平方奖会漏掉邻接关系，两个未清安全格最多可阻断 16 雷。",
+        "仅靠普通爆破收炸药不可行，奖励来自控制器，使用炸药会扣库存。"
+      ],
+      "script_gap": "lb_dynamite_single.py 第 119–165、197–258、31350–31373 行把首挖点移入内圈，按安全格、候选概率和距离推进，仅在末盘用已围雷数验收。以首注 148.168 秒换算，孤立安全格 16 件约值 23.7 ms，少于一步移动。但全开能免烟灰挖掘，且 46 盘的余量很小。固定内点与猜雷规则，只在已确认全部雷均被围住时比较立即挖烟灰和继续收孤格。将下潜库存与多出一盘的概率计入完整轮。",
+      "l0_source_refs": [
+        "Native/World.cs:5825",
+        "Native/World.cs:2572",
+        "Native/World.cs:2604",
+        "Native/World.cs:2712",
+        "Native/World.cs:2809",
+        "Native/World.cs:2935",
+        "Native/World.cs:568",
+        "Native/World.cs:4134",
+        "Native/Farm.cs:1820",
+        "Native/Execution.cs:1703",
+        "Native/Execution.cs:961",
+        "Native/World.cs:5241"
+      ]
     },
     "lb_dynamite": {
       "label": "炸药·多机",
@@ -1384,8 +1866,29 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "待定案：首挖点决定雷图(W2809排除3×3)+0硬度雷层+提前引爆平方奖(多围1雷+2k+1)，最优首挖与停机未定；VM+移+111.3s",
-      "randomness_type": "state_dependent"
+      "bottleneck_next": "以围雷增益替代开格进度判停，核算跨区回传与换层成本",
+      "randomness_type": "hybrid",
+      "locked_paradigm": "中心首挖分区推理后，比较按开格进度止损与按可确认的围雷增益止损。",
+      "rejected_alternatives": [
+        "零区自动批量得分与清层深度及实开计数冲突。",
+        "只按已处理格数推断平方奖会漏掉邻接关系，两个未清安全格最多可阻断 16 雷。",
+        "仅靠普通爆破收炸药不可行，奖励来自控制器，使用炸药会扣库存。"
+      ],
+      "script_gap": "lb_dynamite.py 第 19–64、488–497、1303–1330、1574–1605 行已把飞往 495 号格与准备工作重叠，每 18 轮或下潜失败时重开。`done=dug+skipped` 的常规门槛为 884，停滞门槛最低 140 ms。即使跳过的全是已证零格，884 也只保证完整 138 雷中至少围住 122 雷。矩阵中 VM 与移动联合净省 111.28 秒，只有改变实际尾盘用时才可兑现。固定首挖和分区，仅把尾盘门槛改成由已返回边界信息认证的 k 下界及剩余缺口。计入回传、误爆和额外下潜，比较达标总时间。",
+      "l0_source_refs": [
+        "Native/World.cs:5825",
+        "Native/World.cs:2572",
+        "Native/World.cs:2604",
+        "Native/World.cs:2712",
+        "Native/World.cs:2809",
+        "Native/World.cs:2935",
+        "Native/World.cs:568",
+        "Native/World.cs:4134",
+        "Native/Farm.cs:1820",
+        "Native/Execution.cs:1703",
+        "Native/Execution.cs:961",
+        "Native/World.cs:5241"
+      ]
     },
     "lb_treasure_map": {
       "label": "藏宝图",
@@ -1431,7 +1934,29 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（藏宝图）：路径按FindLastIndex(W3591)判定、奖励按原路径长结算，选图/合法捷径/早弃须联合定案；移+VM+4.7s"
+      "bottleneck_next": "原图点数计奖，按跨层交点最短工时复核选图及弃图阈值",
+      "randomness_type": "hybrid",
+      "locked_paradigm": "比较按原长度筛图后逐层就近下挖与按跨层最短有效工时选图及下挖点。",
+      "rejected_alternatives": [
+        "逐字执行的移动和挖掘加终收按每点至少 200 tick 估计就超过 236 秒。",
+        "重复测同一入口无法刷新在用路径，必须计入清场和重新寻图费用。",
+        "任意穿越非路径格会断图，最后出现索引只允许在合法路径格内缩短行程。"
+      ],
+      "script_gap": "lb_treasure_map.py 第 21–149、1629–1637、3459–3476、9813–9838 行按余金用 530、500、380 等长度阈值，深处靠近中心时沿用隧道。已有平面搜索及局部前瞻，但当前位置在下一层时可直接返回。原点直接下挖在 `EEWW / NEES / E` 三层例子中多走两步，扩大前瞻会增加解释器费用。只比较一种候选。对已测地图，用逐层动态规划在合法交点间转移，以剩余金量截断奖励。把重开平均代价计入接受阈值，不预读下一张图。先在同图上扣除解码开销，若有净空间，再按两种子比较含真实弃图开销的完整轮。",
+      "l0_source_refs": [
+        "Native/World.cs:3264",
+        "Native/World.cs:3304",
+        "Native/World.cs:3385",
+        "Native/World.cs:3446",
+        "Native/World.cs:3507",
+        "Native/World.cs:3579",
+        "Native/World.cs:3711",
+        "Native/World.cs:3863",
+        "Native/World.cs:5864",
+        "Native/Simulation.cs:168",
+        "Native/World.cs:3216",
+        "Native/World.cs:3782"
+      ]
     },
     "lb_pyramids_single": {
       "label": "金字塔·单机",
@@ -1477,7 +2002,29 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "待定案（金字塔组）：产量按底边平方增长，世界尺寸/固定重开与切角建造路线未定案；VM仅+4.2s，移+97.5s"
+      "bottleneck_next": "以每座含弃图约4.44秒预筛7宽浅塔，再按净电对照5宽",
+      "randomness_type": "static_terrain",
+      "locked_paradigm": "比较固定 5 宽浅塔重开与 7 宽浅塔筛选，两者均复用天然沙柱。",
+      "rejected_alternatives": [
+        "沙和彩块混塔无法通过材料一致性检查。",
+        "普通花电力加成被塔花的产量覆盖，且榜内禁种。",
+        "空仓全彩单机重建按材料和放置工时至少约755秒。"
+      ],
+      "script_gap": "lb_pyramids_single.py 第 203–235、407–429、2070–2121、2224–2250 行用 5 世界、五点判浅、外环分层补沙。5 / 7 宽单座毛产 100 / 196，忽略耗电也至少要 300 / 154 座。7 宽若按 683.332 秒打平，每座含弃图平均最多约 4.44 秒，耗电还会压低预算。仅换成 7 世界筛 7 宽浅塔，保留分层修沙，统计从每次重开到收获的全部代价，按净电而非入选塔数比较。",
+      "l0_source_refs": [
+        "Native/World.cs:5241",
+        "Native/World.cs:5596",
+        "Native/World.cs:2304",
+        "Native/World.cs:2341",
+        "Native/World.cs:2424",
+        "Native/Farm.cs:390",
+        "Native/Farm.cs:423",
+        "Native/Execution.cs:1721",
+        "Native/Execution.cs:2158",
+        "Native/World.cs:1170",
+        "Native/Farm.cs:2394",
+        "Native/Simulation.cs:168"
+      ]
     },
     "lb_pyramids": {
       "label": "金字塔·多机",
@@ -1540,7 +2087,29 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "待定案：放沙即时提交(F390)+挖顶触发完成(E2158)+纯彩块可成塔(W2341)，待定最优任务依赖图；VM仅+1.7s，移+派+68.3s"
+      "bottleneck_next": "保留大塔筛选，比较局部支撑就绪即修与集中派修",
+      "randomness_type": "static_terrain",
+      "locked_paradigm": "大沙塔筛选后，比较全局扫描再修与按局部支撑就绪提前修柱。",
+      "rejected_alternatives": [
+        "沙和彩块混塔无法通过材料一致性检查。",
+        "普通花电力加成被塔花的产量覆盖，且榜内禁种。",
+        "仅用19宽以上全彩塔，按32机均摊材料和放置工时至少约311秒。"
+      ],
+      "script_gap": "lb_pyramids.py 第 7–46、85–117、145–169、237–260、298–360、1892–1948 行先用 5 宽塔供电，转 30 世界筛 b≥19，沿井和射线定位，部分缺柱已就地挖。集中回收扫描结果、配料和派修仍会让已就绪的柱等待。矩阵移速与派机联合净省 68.27 秒，VM 单项仅 1.734 秒。固定选塔与井位，只把互不重叠且支撑已齐的首批缺柱交给原扫描机立即修。重叠区保留单一负责人，比较整轮净电达标时间和最晚修柱时刻。",
+      "l0_source_refs": [
+        "Native/World.cs:5241",
+        "Native/World.cs:5596",
+        "Native/World.cs:2304",
+        "Native/World.cs:2341",
+        "Native/World.cs:2424",
+        "Native/Farm.cs:390",
+        "Native/Farm.cs:423",
+        "Native/Execution.cs:1721",
+        "Native/Execution.cs:2158",
+        "Native/World.cs:1170",
+        "Native/Farm.cs:2394",
+        "Native/Simulation.cs:168"
+      ]
     },
     "lb_fastest_underground_reset": {
       "label": "地下重置",
@@ -1594,8 +2163,35 @@
         }
       ],
       "paradigm_stage": "unsettled",
-      "priority": "P3",
-      "bottleneck_next": "待定案（重置组）：E1826免父科技，待重算竹子/炸药终点地下科技绕行与地上地下交叠资源流；VM+移+78.4s"
+      "priority": "P1",
+      "bottleneck_next": "扫雷前扩16边可放大平方奖，按64000南瓜和重建成本判胜",
+      "randomness_type": "hybrid",
+      "locked_paradigm": "比较维持 12 边完成地下任务与只在扫雷前扩至 16 边换取平方奖。",
+      "rejected_alternatives": [
+        "按普通父科技全买会多算费用，跳过额外前置或同一笔库存重复付款又会少算。",
+        "终点只核最终累计产量会漏掉采购顺序、耗材和扩地损失。",
+        "资源榜的固定雷率和强制地层不适用于地下重置，榜内也不能 jump 跳层。"
+      ],
+      "script_gap": "lb_fastest_underground_reset.py 第 3–93、14273–14295、15878–15912、16444–16508、16565–16587 行由 12 边 16 机交接，分阶段备矿、扫雷、种竹。重置雷率为 `0.1+0.07×clamp((深度−20)/580,0,1)`。取深度 48、炸药四级，12 / 16 边约有 15 / 26 雷，理想全开分别给 2832 / 7248 件。只按该深度估算为 8 / 3 盘，实际还会向深层爆破并消耗库存。只在扫雷前购买扩地 7 级，比较多付 64000 南瓜、重建地层、重新分区和深潜后能否缩短整轮。沿用按尺寸生成的邻接表，竹子阶段恢复 12 边限制。",
+      "l0_source_refs": [
+        "Native/Execution.cs:100",
+        "Native/Execution.cs:623",
+        "Native/Execution.cs:1824",
+        "Native/Farm.cs:1065",
+        "Native/Helper.cs:92",
+        "Native/Farm.cs:1151",
+        "Native/Farm.cs:1187",
+        "Native/Farm.cs:1559",
+        "Native/Farm.cs:2450",
+        "Native/World.cs:3028",
+        "Native/World.cs:3959",
+        "Native/World.cs:2572",
+        "Native/WorldFeatures.cs:530",
+        "Native/World.cs:2712",
+        "Native/World.cs:3863",
+        "Native/Execution.cs:2242"
+      ]
     }
-  }
+  },
+  "l0_all30_audit_utc": "2026-12-26T11:54:18+00:00"
 }
