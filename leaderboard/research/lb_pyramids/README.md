@@ -4,6 +4,10 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+2026-12-27 · v16 keeps the 30-tile world, ray search and cone repairs. The main drone returns to the apex while repairs are in progress and steps out and back if it needs to refresh its depth. It harvests as soon as the sunflower appears. Otherwise it still fills the apex and checks gaps. Other drones can finish during the harvest and return trip, but all must exit before the next shaft starts.
+
+All 30 random Rust runs reached the goal without warnings, averaging **266.811 s** (SD 8.326 s). Against v15, seeds 1–20 improved from 269.727 to 268.601 s with a paired 95% CI of [−1.191, −1.061] s. Holdout seeds 101–120 improved from 273.146 to 272.054 s with a CI of [−1.161, −1.024] s. All 40 pairs improved. C# seed 1 went from 271.280 to 270.108 s. Both startup harvests and the following 55 large pyramids yielded the same amounts in the same order, totaling 157,412 Power. With the added apex polling, final net Power changed from 152,365.86 to 152,364.68, above the 150,000 target.
+
 On 2026-12-25, upgraded to **v15 (31-drone asymmetric 5-Rock/3-Dirt rays + `O(M)` zero-sort outer-first `[2,2,4,8]` Phase 3 dispatch + calibrated `O(1)` cone weights & end-to-end Phase 3/4 VM cleanup)**:
 - **Rust unbiased random (`30/30` runs, native OS entropy)**: **`4:28.343` (`268.343 s`)** (SD `11.078 s`, 95% CI `[264.207, 272.479] s`, range `255.752–312.845 s`, **`−21.881 s`** vs v14 `290.224 s`, `0` fails, `0` warnings, `0` dropped output, wall `7.11 s`).
 - **Rust Dev `1..10` paired**: `286.338 s → 270.002 s` (**`−16.336 s`**, **`10/10` wins**, SD `2.157 s`, 95% t-CI `[−17.879, −14.793] s`, range `−19.961` to `−12.871 s`, `0` warnings).
@@ -39,6 +43,7 @@ Prior version (v11 / `cand_v17b_w19`, 2026-12-22 live `5:54.586` `#2`, Rust rand
 
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
+| Early lead workers / persistent column ownership | +4.041 / +14.773 s on seeds 1–2 | Prioritizing distant strips also reduced the six-seed gain from 1.105 to 0.327 s. | v16 trials |
 | 32 drones each repairing independent pyramids, completing under overburden, or directional `dig` | Mechanics do not hold | World and cave-ins are shared and only one pyramid is worked on at a time; geometric top faces must be unobstructed; public `dig` accepts no direction argument | Mechanics determination, no candidate code |
 | Digging out the original pyramid and rebuilding colored blocks | First official version 5835.884s; preserving Sand dropped 4738.376 → 1480.702s | Greatly increases self-inflicted gaps and total block operations; natural support should be preserved whenever possible | [Legacy Archive](history/) (see version table for directions) |
 | Sizing along edges followed by layer-by-layer full scans | At 35 wall-clock seconds, 1157.270 game seconds for only 49 pyramids (~13.014s repair per pyramid) | Geometric localization works, but repeatedly scanning entire layers is unnecessary; did not complete target | [20261107_rejected_edge_direct.py](history/20261107_rejected_edge_direct.py) |
@@ -105,12 +110,15 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-25 | Rust random **4:50.224** (`290.224 s`, 30/30 runs, SD `12.72 s`); Dev 10 `−17.94 s` (`10/10`); Holdout 10 `−14.58 s` (`9/10`); Stress 20 `291.55 s`; C# 2-seed `298.404 s` (`−12.86 s`, `2/2`) | Architecture A1 on-site discover-and-dig pipeline + `L=1,2` base Sand + Host immediate apex dig; Architecture A2 per-layer active-column serpentine slicing + stride-5 low-discrepancy offset rotation; Host `drone.depth` sync fix for `error_place_too_high` | [20261225_v14_4m50.224s.py](history/20261225_v14_4m50.224s.py) |
 | 2026-12-25 | Rust random **4:28.343** (`268.343 s`, 30/30 runs, SD `11.08 s`); Dev 10 `−16.34 s` (`10/10`); Holdout 10 `−16.17 s` (`10/10`); Stress 20 `274.18 s`; C# 2-seed `273.219 s` (`−25.18 s`, `2/2`) | 31-drone asymmetric 5R/3D + 4R/3D rays, safe rock-zone 2-tick shaft spin, `O(M)` outer-first `[2,2,4,8]` Phase 3 dispatch & Host VM cleanup, calibrated `O(1)` cone weights + lean A2 planner + `first_col` early break / 4-equality black-cell req / single-read `za` repair loop | [Current Script](../../scripts/lb_pyramids.py) |
 | 2026-12-22 | Rust 20-run random **5:55.739** (`355.739s`, SD `22.132s`, 0 warnings); Rust paired `1..20` `−33.840s` (`20/20`), holdout `101..116` `−49.918s` (`16/16`); C# native `1..2` `359.432s` (`−34.941s` `2/2`) | Zero-planning 31-drone fused Phase 4 + swapped-slice (`nw-1-wi`) hiding, decoupled Phase 3 `r0` + pure following scan + Host center half-strip, 30-drone stride-4 rays, zero-copy `(lo, hi)` dispatch everywhere, `Block_Blue`/spin VM cleanup, full 59-cell `floor-1` `W=29` mining & starvation guard, `w_min=19` | [lb_pyramids.py](../../scripts/lb_pyramids.py) |
+| 2026-12-25 | Rust mean 268.343 s (30 runs) | Asymmetric rays and cone repair | [v15](history/20261225_v15_sim_4m28.343s.py) |
 
 The 2026-11-25 version's vanilla game-random sample totaled 12 runs and 8,274.942 game seconds, ranging 658.776–723.364s. SD was 17.006s, standard 95% CI ±10.805s, adaptive 95% CI ±17.676s. Fixed seeds `1..3` averaged 706.485s (range 698.656–711.810s).
 
 `81f4184`'s 12 vanilla random samples totaled 7,908.176 game seconds, with SD 25.760s, fixed-sample 95% CI 642.648–675.382s, and 183.74s total wall clock across two batches. Its paired mean on seeds `1..6` was 646.264s. [Legacy Random Acceptance Report](../../../.codex/tmp/pyramids-wave12a/random-accept.json)
 
 ## Next Optimization Directions
+
+Keep immediate harvesting and target long search rays and repeated travel between repair layers.
 
 v15 pushes the unbiased random simulation mean to **`4:28.343` (`268.343 s`, Native C# 2-seed `273.219 s`, `−21.9 s` Rust / `−25.2 s` C# vs v14)**, leaving `~45 s` to Steam `#1 3:43.526`. Breaking toward `4:00` and `#1` requires cracking three structural walls:
 1. **Breaking the Phase 3 Center-Origin 22-Move Corner Bound (`~15–20 s` headroom)**: Outer-strip scans (`~0.79 s`) and 1-drone `r0` (`~0.79 s`) are now co-bottlenecks; beating both requires accelerating `r0` while handing outer strips to ray-end drones without corner overburden races.

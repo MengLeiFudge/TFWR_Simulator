@@ -1,6 +1,6 @@
 from __builtins__ import *
-# 完整轮时间：4:28.343（Rust 30 轮 game_leaderboard_random 无偏随机均值 268.343s，SD 11.078s，95% 区间 4:24.207–4:32.479，范围 4:15.752–5:12.845，30/30 达标 0 警告，2026-12-25；Rust Dev seed 1..10 配对 286.338→270.002s / -16.336s 10/10 胜，独立留出 seed 101..110 配对 293.127→276.954s / -16.173s 10/10 胜，额外压测 seed 201..220 均值 274.178s 20/20 达标 0 警告，C# 原生 seed 1..2 配对 298.404→273.219s / -25.185s 2/2 胜，复现种子 345993479/345993488/345993489 3/3 通过）。
-# v15: 31-drone asymmetric rays (5 Rock stride-5 / 3 Dirt stride-3 on long rays + 4 Rock / 3 Dirt via idle w=31 on short ray + skip Stop_Block at world edge)
+# 完整轮时间：4:26.811（2026-12-27 v16 完塔即收，Rust 默认随机 30/30 轮均值，零警告。固定和留出各 20 对全胜，分别快 1.126、1.092 秒）。
+# v16: harvest on completion, join before the next shaft. Retains v15 31-drone asymmetric rays (5 Rock stride-5 / 3 Dirt stride-3 on long rays + 4 Rock / 3 Dirt via idle w=31 on short ray + skip Stop_Block at world edge)
 # + O(M) zero-sort outermost-first Phase 3 fast-path & weighted [2, 2, 4, 8] binomial dispatch + lean Phase 3 scan loop + Host O(1) ray_raw parse & conditional apex depth-sync
 # + Calibrated O(1) cone weight table + cone-priority P4 ordering + lean max_cL A2 planner + first_col early-break / step-off / 4-equality black-cell req + single-read z_after repair loop + safe rock-zone tight domino shaft spin.
 
@@ -335,8 +335,18 @@ def lb_pyramids():
                                 pyramid_dispatch_repair_v8(worker_jobs, pos, pos + chunk, int_eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline)
                             pos += chunk
                             rem_sz -= chunk
-                    for hc in rep_hs:
-                        wait_for(hc)
+                    if get_pos_x() != cx or get_pos_y() != cy:
+                        pyramid_move_30(cx, cy)
+                        host_moved = True
+                    # Overlap the existing depth sync with repairs below the apex.
+                    if not host_moved and get_pos_z() < floor + H and get_entity_type() != Sunflower:
+                        move(E)
+                        move(W)
+                        host_moved = True
+                    # Place or dig can complete the pyramid before workers return.
+                    while num_drones() > 1:
+                        if get_entity_type() == Sunflower:
+                            break
                 if get_entity_type() != Sunflower and get_pos_z() < floor + H:
                     if not host_moved:
                         move(E)
@@ -351,8 +361,6 @@ def lb_pyramids():
                 need_clear = True
                 continue
             quick_print("pyramids_finish_gaps", towers + 1, gap_count)
-        while num_drones() > 1:
-            continue
         harvest()
         towers += 1
         since_clear += 1
@@ -363,6 +371,8 @@ def lb_pyramids():
             px = min(15, max(14, cx))
             py = min(15, max(14, cy))
             pyramid_move_30(px, py)
+        while num_drones() > 1:
+            continue
 
     quick_print("pyramids_done", True, towers, get_time(), num_items(Power))
 
