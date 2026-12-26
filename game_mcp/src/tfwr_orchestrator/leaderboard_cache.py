@@ -21,6 +21,7 @@ from urllib.request import OpenerDirector, ProxyHandler, Request, build_opener
 import xml.etree.ElementTree as ET
 
 from .config import (
+    LEADERBOARD_BOUNDS_SPEC_PATH,
     LEADERBOARD_CACHE_PATH,
     LEADERBOARD_LOCAL_PROGRESS_PATH,
     LEADERBOARD_PROGRESS_PATH,
@@ -430,35 +431,70 @@ def render_lb_start(boards: dict[str, BoardSnapshot], results: dict[str, LocalPr
     return "\n".join(lines) + "\n"
 
 
+def load_bounds_summary(bounds_path: Path = LEADERBOARD_BOUNDS_SPEC_PATH) -> dict[str, str]:
+    """从 bounds_spec.json 读取源码认证理论下界（单向只读，绝不手算伪下界）。"""
+    if not bounds_path.is_file():
+        return {}
+    try:
+        data = json.loads(bounds_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out: dict[str, str] = {}
+    for script, entry in (data.get("boards") or {}).items():
+        gb = entry.get("global_lower_bound") or {}
+        fb = entry.get("family_lower_bound") or {}
+        g_status = gb.get("status", "unestablished")
+        g_sec = gb.get("seconds")
+        g_tag = str(gb.get("short_tag") or "").strip()
+        if g_status == "certified" and isinstance(g_sec, (int, float)):
+            suffix = f"（{g_tag}）" if g_tag else ""
+            out[script] = f"≥{format_time(round(float(g_sec) * 1000))}{suffix}"
+        elif g_status == "loose" and isinstance(g_sec, (int, float)):
+            suffix = f"（{g_tag}）" if g_tag else ""
+            out[script] = f"松界 ≥{format_time(round(float(g_sec) * 1000))}{suffix}"
+        elif g_status == "invalidated":
+            out[script] = "已证伪(待复查)"
+        elif fb.get("status") == "certified" and isinstance(fb.get("seconds"), (int, float)):
+            f_tag = str(fb.get("short_tag") or "").strip()
+            suffix = f"（{f_tag}）" if f_tag else ""
+            out[script] = f"族 ≥{format_time(round(float(fb['seconds']) * 1000))}{suffix}"
+        else:
+            out[script] = "未建立"
+    return out
+
+
 def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProgress],
                   refreshed: set[str], output: Path, title: str, offline: bool,
                   local_path: Path = LEADERBOARD_LOCAL_PROGRESS_PATH,
-                  snapshot_path: Path = LEADERBOARD_SNAPSHOT_PATH) -> str:
-    """从公开缓存与研究状态生成四列成绩表，按相对 #1 差距降序排列（重置榜置底）。"""
+                  snapshot_path: Path = LEADERBOARD_SNAPSHOT_PATH,
+                  bounds_path: Path = LEADERBOARD_BOUNDS_SPEC_PATH) -> str:
+    """从公开缓存、研究状态与极限档案生成五列成绩表，按相对 #1 差距降序排列（重置榜置底）。"""
     ratios = {script: relative_time(boards.get(script), result) for script, result in results.items()}
+    bounds = load_bounds_summary(bounds_path)
     mode = "公开缓存离线重建" if offline else f"本次联网刷新 {len(refreshed)}/30 榜"
     date_note = public_date_note(boards, quote="`")
     lines = [
         f"# {title}",
         "",
-        f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})，本地模拟记录见[研究状态 JSON]({document_link(local_path, output)})；各榜策略与下一步点击榜名查看。",
+        f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})，本地模拟记录见[研究状态 JSON]({document_link(local_path, output)})，源码认证下界见[极限档案]({document_link(bounds_path, output)})；各榜策略与下一步点击榜名查看。",
         "",
-        "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估，`#1` 仅作可达性存在参照（括号内为 `(min(实机,模拟)/#1-1)×100%`）。",
+        "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估，`#1` 仅作人类侧公开参照（括号内为 `(min(实机,模拟)/#1-1)×100%`），`理论下界` 为经封闭世界源码审计认证的最短用时下界（即性能理论上限，未完成严密证明者诚实标“未建立”）。",
         "",
     ]
     for underground, heading in ((False, "常规排行榜"), (True, "地下排行榜")):
         lines.extend([
             f"## {heading}",
             "",
-            "| 排行榜 | 实机 | 模拟 | #1 |",
-            "| --- | ---: | ---: | ---: |",
+            "| 排行榜 | 实机 | 模拟 | #1 | 理论下界 |",
+            "| --- | ---: | ---: | ---: | ---: |",
         ])
         scripts = [script for script in BOARD_IDS if (BOARD_IDS[script] >= 21000000) == underground]
         scripts.sort(key=lambda script: (script in RESET_BOARDS, -(ratios[script] or -1), script))
         for script in scripts:
             board, result = boards.get(script), results[script]
             name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            lines.append("| " + " | ".join((name, *progress_columns(board, result))) + " |")
+            bound_cell = cell(bounds.get(script, "未建立"))
+            lines.append("| " + " | ".join((name, *progress_columns(board, result), bound_cell)) + " |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
