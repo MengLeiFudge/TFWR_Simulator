@@ -87,9 +87,12 @@ def hook(event):
     args = event['toolCall']['args']
     key = 'CommandLine' if 'CommandLine' in args else 'commandLine'
     command = args[key]
+    # 已被全局守卫或本守卫包装过时跳过，避免双层套娃。
+    if re.search(r'command_job(?:_guard)?\.py', command, re.I):
+        return {}
     # 实机批次可能持续数小时。仅放行固定入口和简单参数，组合命令仍受限。
     if re.fullmatch(r'\s*(?:py|python)(?:\.exe)?\s+(?:\.[/\\])?game_mcp[/\\]tools[/\\]'
-                    r'run_(?:leaderboard_batch|real_game_script)\.py(?:[ \t]+[\w.,:/\\=-]+)*\s*', command, re.I):
+                    r'run_(?:leaderboard_batch|real_game_script|real_game_queue)\.py(?:[ \t]+[\w.,:/\\=-]+)*\s*', command, re.I):
         return {}
 
     def literal(text):
