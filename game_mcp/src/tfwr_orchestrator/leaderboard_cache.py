@@ -462,9 +462,8 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
                   refreshed: set[str], output: Path, title: str, offline: bool,
                   local_path: Path = LEADERBOARD_LOCAL_PROGRESS_PATH,
                   snapshot_path: Path = LEADERBOARD_SNAPSHOT_PATH) -> str:
-    """从公开缓存与研究状态生成五列成绩表（含纯物理动作硬底）；排序优先按距硬底倍数降序。"""
-    floor_ratios = {script: physics_ratio(boards.get(script), result) for script, result in results.items()}
-    first_ratios = {script: relative_time(boards.get(script), result) for script, result in results.items()}
+    """从公开缓存与研究状态生成五列成绩表（含纯物理动作硬底）；按玩法固定成对顺序排列。"""
+    panel_order = {script: idx for idx, script in enumerate(PANEL_GOALS)}
     mode = "公开缓存离线重建" if offline else f"本次联网刷新 {len(refreshed)}/30 榜"
     date_note = public_date_note(boards, quote="`")
     lines = [
@@ -472,7 +471,7 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
         "",
         f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})，本地模拟与物理硬底记录见[研究状态 JSON]({document_link(local_path, output)})；各榜策略与下一步点击榜名查看。",
         "",
-        "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估，`#1` 仅作可达性存在参照（括号内为 `(min(实机,模拟)/#1-1)×100%`），`纯物理动作硬底` 为不含调度、通勤与阶段屏障的必做物理动作下界（括号内为当前最优相对硬底倍数 `min(实机,模拟)/硬底` 与口径）。",
+        "时间为游戏时间 `分钟:秒.毫秒`，按玩法固定成对排列（不按硬底倍数跨榜排序）。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估，`#1` 仅作可达性存在参照（括号内为 `(min(实机,模拟)/#1-1)×100%`），`纯物理动作硬底` 为按游戏源码可证的理论绝对下界（计入必做移动、种收、挖放、环面交换、扫雷最小点击与恐龙 L1 球变速步等不可消除动作，不含伴生切换、寻路绕障与多机屏障，真实极限高于该值、仅作单榜理论底线参照）。",
         "",
     ]
     for underground, heading in ((False, "常规排行榜"), (True, "地下排行榜")):
@@ -483,14 +482,7 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
             "| --- | ---: | ---: | ---: | ---: |",
         ])
         scripts = [script for script in BOARD_IDS if (BOARD_IDS[script] >= 21000000) == underground]
-        scripts.sort(
-            key=lambda script: (
-                script in RESET_BOARDS,
-                floor_ratios[script] is None,
-                -(floor_ratios[script] if floor_ratios[script] is not None else (first_ratios[script] or -1)),
-                script,
-            )
-        )
+        scripts.sort(key=lambda script: (script in RESET_BOARDS, panel_order.get(script, 999), script))
         for script in scripts:
             board, result = boards.get(script), results[script]
             name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
