@@ -6,11 +6,11 @@ This directory holds [leaderboard scripts](scripts/README.md), [per-leaderboard 
 
 ## Leaderboard Status Reporting
 
-Whenever the user asks about leaderboards, both chat replies and the [progress summary table](leaderboard_progress.md) use a fixed five-column layout in the exact order below (click a leaderboard name to view its strategy and next steps in its dedicated `README.md`):
+Whenever the user asks about leaderboards, both chat replies and the [progress summary table](leaderboard_progress.md) use a fixed seven-column layout in the exact order below (sorted by independent research priority `P1 → P4`; click a leaderboard name to view its strategy and next steps in its dedicated `README.md`):
 
-| Leaderboard | In-Game | Simulated | #1 | Theoretical Lower Bound |
-| --- | ---: | ---: | ---: | ---: |
-| Name & single/multi-drone | Account best time (#rank) | Best valid simulation | Public #1 time (gap %) | Source-audited bound from `bounds_spec.json` (`Unestablished` if unproven) |
+| Leaderboard | In-Game | Simulated | #1 | Paradigm Stage | Bottleneck & Next Step | Priority |
+| --- | ---: | ---: | ---: | --- | --- | --- |
+| Name & single/multi-drone | Account best time (#rank) | Best valid simulation (`待实机` when ≥0.5s faster than own live) | Public #1 reference (human-only) | `待定案` / `偏离·待换范式` / `已对齐·压细节` / `近限·暂缓` | One-line bottleneck & concrete next lever | `P1`–`P4` |
 
 - `#1`, `#3`, and `#10` show the corresponding public ranks for human status tracking only. When fewer than 3 or 10 entries exist, the affected column shows the last-place time, gap, and rank—for example `9:10.000 (+50.0%) (#8, last)`—with the percentage computed against that last-place time. Empty leaderboards or missing data are marked `Unavailable`. **AI optimization and scheduling never read this public table or target `#1`**; all research decisions use the blind whitelist dashboard [research_dashboard.md](research_dashboard.md) and [bounds_spec.json](bounds_spec.json).
 - **In-Game** refers strictly to the current account's all-time best public record on that leaderboard, along with its rank. Recent local full-statistics runs, best single runs, short screens, and cache-estimated ranks are recorded separately and must never substitute for the account record. Confirmed absent records are marked `Unranked`; failed lookups without a usable prior value are marked `Unverified`.

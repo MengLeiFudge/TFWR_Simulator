@@ -83,6 +83,22 @@ RESEARCH_STATUS_LABELS = {
     "paused_no_lead": "暂无有效方向(暂缓)",
 }
 
+PARADIGM_STAGE_LABELS = {
+    "aligned_tuning": "已对齐·压细节",
+    "misaligned": "偏离·待换范式",
+    "unsettled": "待定案",
+    "paused_near_limit": "近限·暂缓",
+}
+
+PRIORITY_LABELS = {
+    "P1": "P1 立刻推",
+    "P2": "P2 确定改善",
+    "P3": "P3 定大方向",
+    "P4": "P4 暂缓",
+}
+
+PRIORITY_ORDER = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
+
 # 白名单盲测防泄漏硬断言：AI 研发驾驶舱中严禁出现公开榜名次/第一名等字样。
 LEAK_PATTERNS = [
     re.compile(r"#\s*\d+"),
@@ -184,15 +200,19 @@ def render_dashboard(spec: dict[str, Any], progress: dict[str, dict[str, Any]], 
     ]
 
     def emit_table(title: str, board_keys: list[str]) -> None:
+        ordered_keys = sorted(
+            board_keys,
+            key=lambda k: (PRIORITY_ORDER.get(str((boards_spec.get(k) or {}).get("priority") or "P3"), 9), BOARD_ORDER.index(k)),
+        )
         lines.extend(
             [
                 f"## {title}",
                 "",
-                "| 榜单 | 随机类型 | 当前合法最优（模拟 / 自有实机） | 全局可证底 | 策略族底 | 距策略族底 | 神谕参考 | 研发状态 | 主导假设（确定 / 探索） |",
-                "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |",
+                "| 榜单 | 优先级 | 大方向进度 | 当前合法最优（模拟 / 自有实机） | 随机类型 | 当前瓶颈与下一步 | 源码认证底 |",
+                "| --- | --- | --- | ---: | --- | --- | ---: |",
             ]
         )
-        for key in board_keys:
+        for key in ordered_keys:
             p = progress.get(key) or {}
             b = boards_spec.get(key) or {}
             live_rec = own_live.get(key) or {}
@@ -203,26 +223,14 @@ def render_dashboard(spec: dict[str, Any], progress: dict[str, dict[str, Any]], 
 
             rng_text = RNG_CLASS_LABELS.get(b.get("rng_class", ""), b.get("rng_class", "未分类"))
             cur_cell = f"**{format_clock(cur_s)}**（{format_clock(sim_s)} / {format_clock(own_s)}）"
+            prio_text = PRIORITY_LABELS.get(str(b.get("priority") or "P3"), str(b.get("priority") or "P3"))
+            stage_text = PARADIGM_STAGE_LABELS.get(str(b.get("paradigm_stage") or "unsettled"), "待定案")
+            bottleneck = str(b.get("bottleneck_next") or "待补源码定案与三套账")
             g_cell = format_bound_cell(b.get("global_lower_bound"))
-            f_cell = format_bound_cell(b.get("family_lower_bound"))
-            f_gap = format_gap_cell(cur_s, b.get("family_lower_bound"))
-            o_cell = format_oracle_cell(b.get("oracle_reference"))
-            status_text = RESEARCH_STATUS_LABELS.get(b.get("research_status", ""), "待评估")
-
-            hyps = b.get("hypotheses") or []
-            if hyps:
-                top_items = []
-                for h in hyps[:2]:
-                    prefix = "[确定]" if h.get("track") == "deterministic" else "[探索]"
-                    gain = h.get("expected_gain") or "待量化"
-                    top_items.append(f"{prefix}{h.get('title', '')}（{gain}）")
-                hyp_cell = "；".join(top_items)
-            else:
-                hyp_cell = "待补三套账与约束建模"
 
             doc_link = f"[{label}](research/{key}/README.md)"
             lines.append(
-                f"| {doc_link} | {rng_text} | {cur_cell} | {g_cell} | {f_cell} | {f_gap} | {o_cell} | {status_text} | {hyp_cell} |"
+                f"| {doc_link} | {prio_text} | {stage_text} | {cur_cell} | {rng_text} | {bottleneck} | {g_cell} |"
             )
         lines.append("")
 

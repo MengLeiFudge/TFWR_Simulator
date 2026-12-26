@@ -431,35 +431,40 @@ def render_lb_start(boards: dict[str, BoardSnapshot], results: dict[str, LocalPr
     return "\n".join(lines) + "\n"
 
 
-def load_bounds_summary(bounds_path: Path = LEADERBOARD_BOUNDS_SPEC_PATH) -> dict[str, str]:
-    """从 bounds_spec.json 读取源码认证理论下界（单向只读，绝不手算伪下界）。"""
+PARADIGM_STAGE_LABELS = {
+    "aligned_tuning": "已对齐·压细节",
+    "misaligned": "偏离·待换范式",
+    "unsettled": "待定案",
+    "paused_near_limit": "近限·暂缓",
+}
+
+PRIORITY_LABELS = {
+    "P1": "P1 立刻推",
+    "P2": "P2 确定改善",
+    "P3": "P3 定大方向",
+    "P4": "P4 暂缓",
+}
+
+PRIORITY_ORDER = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
+
+
+def load_roadmap_summary(bounds_path: Path = LEADERBOARD_BOUNDS_SPEC_PATH) -> dict[str, tuple[str, str, str, int]]:
+    """从 bounds_spec.json 单向只读各榜的大方向进度、当前瓶颈与独立研发优先级。"""
     if not bounds_path.is_file():
         return {}
     try:
         data = json.loads(bounds_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    out: dict[str, str] = {}
+    out: dict[str, tuple[str, str, str, int]] = {}
     for script, entry in (data.get("boards") or {}).items():
-        gb = entry.get("global_lower_bound") or {}
-        fb = entry.get("family_lower_bound") or {}
-        g_status = gb.get("status", "unestablished")
-        g_sec = gb.get("seconds")
-        g_tag = str(gb.get("short_tag") or "").strip()
-        if g_status == "certified" and isinstance(g_sec, (int, float)):
-            suffix = f"（{g_tag}）" if g_tag else ""
-            out[script] = f"≥{format_time(round(float(g_sec) * 1000))}{suffix}"
-        elif g_status == "loose" and isinstance(g_sec, (int, float)):
-            suffix = f"（{g_tag}）" if g_tag else ""
-            out[script] = f"松界 ≥{format_time(round(float(g_sec) * 1000))}{suffix}"
-        elif g_status == "invalidated":
-            out[script] = "已证伪(待复查)"
-        elif fb.get("status") == "certified" and isinstance(fb.get("seconds"), (int, float)):
-            f_tag = str(fb.get("short_tag") or "").strip()
-            suffix = f"（{f_tag}）" if f_tag else ""
-            out[script] = f"族 ≥{format_time(round(float(fb['seconds']) * 1000))}{suffix}"
-        else:
-            out[script] = "未建立"
+        stage_key = str(entry.get("paradigm_stage") or "unsettled")
+        prio_key = str(entry.get("priority") or "P3")
+        stage_txt = PARADIGM_STAGE_LABELS.get(stage_key, stage_key)
+        prio_txt = PRIORITY_LABELS.get(prio_key, prio_key)
+        prio_rank = PRIORITY_ORDER.get(prio_key, 9)
+        note = str(entry.get("bottleneck_next") or "待补源码定案与三套账").strip()
+        out[script] = (stage_txt, note, prio_txt, prio_rank)
     return out
 
 
@@ -468,33 +473,41 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
                   local_path: Path = LEADERBOARD_LOCAL_PROGRESS_PATH,
                   snapshot_path: Path = LEADERBOARD_SNAPSHOT_PATH,
                   bounds_path: Path = LEADERBOARD_BOUNDS_SPEC_PATH) -> str:
-    """从公开缓存、研究状态与极限档案生成五列成绩表，按相对 #1 差距降序排列（重置榜置底）。"""
+    """从公开缓存、研究状态与研发档案生成七列进度与优先级总表（按独立研发优先级 P1→P4 排序）。"""
     ratios = {script: relative_time(boards.get(script), result) for script, result in results.items()}
-    bounds = load_bounds_summary(bounds_path)
+    roadmap = load_roadmap_summary(bounds_path)
     mode = "公开缓存离线重建" if offline else f"本次联网刷新 {len(refreshed)}/30 榜"
     date_note = public_date_note(boards, quote="`")
     lines = [
         f"# {title}",
         "",
-        f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})，本地模拟记录见[研究状态 JSON]({document_link(local_path, output)})，源码认证下界见[极限档案]({document_link(bounds_path, output)})；各榜策略与下一步点击榜名查看。",
+        f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})，本地模拟记录见[研究状态 JSON]({document_link(local_path, output)})，研发进度与优先级单向同步自[极限与研发档案]({document_link(bounds_path, output)})；各榜详情点击榜名查看。",
         "",
-        "时间为游戏时间 `分钟:秒.毫秒`。`实机` 为当前账号公开最高记录及排名，`模拟` 为本地最佳有效预估，`#1` 仅作人类侧公开参照（括号内为 `(min(实机,模拟)/#1-1)×100%`），`理论下界` 为经封闭世界源码审计认证的最短用时下界（即性能理论上限，未完成严密证明者诚实标“未建立”）。",
+        "时间为游戏时间 `分钟:秒.毫秒`，按独立研发优先级 `P1 → P4` 排列（不以 `#1` 决定排期）。`实机` 为账号公开最高记录及排名，`模拟` 为本地有效均值（显著快于自有实机 `≥0.5s` 时标注 `待实机`），`#1` 仅作人类侧公开参照，`大方向进度 / 当前瓶颈与下一步 / 优先级` 反映当前两层推榜状态。",
         "",
     ]
     for underground, heading in ((False, "常规排行榜"), (True, "地下排行榜")):
         lines.extend([
             f"## {heading}",
             "",
-            "| 排行榜 | 实机 | 模拟 | #1 | 理论下界 |",
-            "| --- | ---: | ---: | ---: | ---: |",
+            "| 排行榜 | 实机 | 模拟 | #1 | 大方向进度 | 当前瓶颈与下一步 | 优先级 |",
+            "| --- | ---: | ---: | ---: | --- | --- | --- |",
         ])
         scripts = [script for script in BOARD_IDS if (BOARD_IDS[script] >= 21000000) == underground]
-        scripts.sort(key=lambda script: (script in RESET_BOARDS, -(ratios[script] or -1), script))
+        scripts.sort(key=lambda script: (roadmap.get(script, ("", "", "", 9))[3], script in RESET_BOARDS, -(ratios[script] or -1), script))
         for script in scripts:
             board, result = boards.get(script), results[script]
             name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            bound_cell = cell(bounds.get(script, "未建立"))
-            lines.append("| " + " | ".join((name, *progress_columns(board, result), bound_cell)) + " |")
+            account, simulation, top1 = progress_columns(board, result)
+            if (
+                board is not None
+                and board.account.time_ms is not None
+                and result.simulation_seconds is not None
+                and (board.account.time_ms / 1000.0 - result.simulation_seconds) >= 0.5
+            ):
+                simulation = f"{simulation}（待实机）"
+            stage_txt, note, prio_txt, _ = roadmap.get(script, ("待定案", "待补源码定案与三套账", "P3 定大方向", 3))
+            lines.append("| " + " | ".join((name, account, simulation, top1, cell(stage_txt), cell(note), cell(prio_txt))) + " |")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
