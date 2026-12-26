@@ -1,5 +1,5 @@
 """Code generator for lb_mushrooms_single wave5 prototypes:
-- ms_single_v4a.py: World-#1 R1-intercept on `bda >= 2` + `pk=8` + 0t nested tuple counters (`pk`, `quota`) +
+- ms_single_v4a.py: R1-intercept on `bda >= 2` + `pk=8` + 0t nested tuple counters (`pk`, `quota`) +
                     zero pop-reappend on `be` + static 0t `exec_r1bf(r1, ready)`.
 - ms_single_v4b.py: v4a + Ring-2 bridge/fusion fallback when ready empty & r1 misses (`r2e=2`, cuts stk 264 -> 95!).
 """

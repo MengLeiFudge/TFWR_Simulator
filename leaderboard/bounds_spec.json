@@ -1,0 +1,1380 @@
+{
+  "schema_version": 1,
+  "game_build": "Core:c40433ef7f29",
+  "boards": {
+    "lb_hay_single": {
+      "label": "干草·单机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_hay": {
+      "label": "干草·多机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_wood_single": {
+      "label": "木头·单机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_wood": {
+      "label": "木头·多机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_carrots_single": {
+      "label": "胡萝卜·单机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_carrots": {
+      "label": "胡萝卜·多机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_pumpkins_single": {
+      "label": "南瓜·单机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_pumpkins": {
+      "label": "南瓜·多机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_cactus_single": {
+      "label": "仙人掌·单机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_cactus": {
+      "label": "仙人掌·多机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "paused_no_lead",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "极短 6.7s 满并发，VM 与 swap 均极紧",
+        "critical_path": "32 机分区最慢机尾延迟与 swap 步数",
+        "counterfactual_sensitivity": "Rust s1..2 基线 6.706s：vm50 +0.059s、vm10 +0.057s（VM 总天花板 <60ms）、swap50 +0.202s；vm50+swap50 重叠 I=-0.055s"
+      },
+      "hypotheses": [
+        {
+          "track": "exploration",
+          "title": "暂缓常规微调（VM 极限 <60ms），仅在发现更少 swap 的新连通拓扑时重启",
+          "evidence": "vm10 仅 +0.057s 且与 swap50 重叠 I=-0.055s",
+          "expected_gain": "<0.1s（暂缓）",
+          "cost": "高",
+          "stop_rule": "无新连通子图数学模型不启动脚本实验"
+        }
+      ]
+    },
+    "lb_dinosaur": {
+      "label": "恐龙",
+      "category": "normal",
+      "rng_class": "state_dependent_event",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_maze_single": {
+      "label": "迷宫·单机",
+      "category": "normal",
+      "rng_class": "state_dependent_event",
+      "research_status": "near_family_limit",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_maze": {
+      "label": "迷宫·多机",
+      "category": "normal",
+      "rng_class": "state_dependent_event",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_sunflowers_single": {
+      "label": "向日葵·单机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_sunflowers": {
+      "label": "向日葵·多机",
+      "category": "normal",
+      "rng_class": "action_driven_stream",
+      "research_status": "near_family_limit",
+      "global_lower_bound": {
+        "status": "certified",
+        "seconds": 54.178,
+        "short_tag": "水-面积-生长守恒松弛",
+        "objective": "expected_run_time",
+        "constraints": [
+          "32×32=1024 格场地占用面积守恒",
+          "全图被动水罐补给 25.6 罐/秒（6.40 水量/秒）与每秒 1% 蒸发（Farm.cs:676,982,1682）",
+          "向日葵线性水速律 (1+4w)/7.0（World.cs:1282,1359, assets.json meanGrowTime=7.0s）",
+          "单株合法产出 <= 8 Power 与被动肥料 0.80 袋/秒满水上界（World.cs:1425,2452）"
+        ],
+        "relaxations": [
+          "零翻土、零移动、零播种/收割等待、零 VM 解释器开销",
+          "零重抽、零花瓣排序同步栅栏、零功耗扣除（最保守 N=12500）",
+          "允许全图水量瞬时无损调配至任意格子"
+        ],
+        "assumptions": [
+          "期望口径：大数定律下 12,500 株随机生长因子 U[0.8, 1.2] 均值收敛于 1.0"
+        ],
+        "proof_method": "连续时间水守恒-面积占有率-线性水速积分松弛",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "certified",
+        "seconds": 81.274,
+        "short_tag": "13波4×8同步波次松弛",
+        "objective": "expected_run_time",
+        "constraints": [
+          "当前 32 机 4×8 分区全田同步波次族（禁止跨波混种导致 8× 奖励失效）",
+          "每波 1024 株净产出（扣满速功耗）<= 7,942 Power => 至少 13 波",
+          "每波串行：冷启动翻土 + 13 波 × (32 格最小播移 + 末株平均水成熟等待 + 32 格最小收移)"
+        ],
+        "relaxations": [
+          "零 VM、零补水动作时间、零 32 机最慢机随机尾延迟（max-of-32）、零花瓣 U[0.8,1.2] 高分位尾",
+          "允许播种期间一半时间与成熟完全重叠"
+        ],
+        "assumptions": [
+          "限定于无跨波混种的 4×8 统一波次策略族；若突破为跨波/异分区或免 9 档栅栏新范式则不受此界限制"
+        ],
+        "proof_method": "13波 4x8 同步波次最小播/等/收串行松弛",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "measured",
+        "seconds": 131.549,
+        "short_tag": "move50+plant50 联合反事实",
+        "method": "Rust seeds 1..4 固定种子配对联合反事实（move=0.5 + plant=0.5）",
+        "evidence": "local_simulator/headless/cf_diag.py"
+      },
+      "diagnostics": {
+        "actual_cost": "4x8 统一时钟 14 波（v18 随机均值 136.964s）；单波 9 档固定槽位 + 高频 get_time 忙等（vm10 触发单轮调用/墙钟上限）",
+        "critical_path": "9 档全田锁步时钟槽 + 25.6 罐/秒供水上限（平均水位 0.39-0.60）吸收局部动作节省",
+        "counterfactual_sensitivity": "Rust s1..4 基线 138.079s：vm50 +3.045s、move50 +5.077s、plant50 +4.614s；vm50+move50 重叠 I=-2.565s，move50+plant50 强重叠 I=-3.162s（合并仅 +6.530s）"
+      },
+      "hypotheses": [
+        {
+          "track": "exploration",
+          "title": "打破 9 档全田锁步时钟：非锁步/共享扇区或跨波压至 13 波",
+          "evidence": "move50+plant50 强重叠 I=-3.162s 且合并仅 +6.53s，说明旧 4x8 同步时钟槽已吸收微调收益",
+          "expected_gain": "6–12s（探索）",
+          "cost": "高",
+          "stop_rule": "先用离线事件模型验证 13 波可达且不损失 8x 奖励，再写最小原型"
+        }
+      ]
+    },
+    "lb_fastest_reset": {
+      "label": "快速重置",
+      "category": "normal",
+      "rng_class": "mixed",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_rice_single": {
+      "label": "稻米·单机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "paused_no_lead",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_rice": {
+      "label": "稻米·多机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "paused_no_lead",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_bamboo_single": {
+      "label": "竹子·单机",
+      "category": "underground",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_bamboo": {
+      "label": "竹子·多机",
+      "category": "underground",
+      "rng_class": "action_driven_stream",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_ores_single": {
+      "label": "石英矿·单机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_ores": {
+      "label": "石英矿·多机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_mushrooms_single": {
+      "label": "蘑菇·单机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "near_family_limit",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_mushrooms": {
+      "label": "蘑菇·多机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_dynamite_single": {
+      "label": "炸药·单机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_dynamite": {
+      "label": "炸药·多机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "loose",
+        "seconds": 11.88,
+        "short_tag": "0-flood最小点击松弛(松界)",
+        "objective": "expected_run_time",
+        "constraints": [
+          "farm_resources 固定雷率 p=0.135、满级 YF=16、单盘收益 16*(duds+mines²)（World.cs:2548,2744）",
+          "0-格 8 邻域自动展开后的最小必挖安全格集合（World.cs:2652-2690）",
+          "32 机满速动作容量上限 32 × 6075 ops/s，每次必挖至少 1 次 dig(200t) + 非首格至少 1 步 move(200t)"
+        ],
+        "relaxations": [
+          "完全全知雷位（零推理/零探测/零失误）",
+          "零覆土挖掘、零跨盘下潜、零区际中继 spawn_drone、零多机同步等待、零 VM 开销"
+        ],
+        "assumptions": [
+          "该值为绝对安全但较松的纯动作容量松界（标为 loose），尚未纳入覆土厚度与不完全信息非预见性约束，暂不用于直接排期或停机"
+        ],
+        "proof_method": "800 盘 p=0.135 0-flood 最小必挖安全格蒙特卡洛动作容量松弛（松界，未含覆土与非预见性信息约束）",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "measured",
+        "seconds": 174.226,
+        "short_tag": "vm50+move50 联合反事实",
+        "method": "Rust seeds 1..4 固定种子配对联合反事实（vm_scale=0.5 + move=0.5）",
+        "evidence": "local_simulator/headless/cf_diag.py"
+      },
+      "diagnostics": {
+        "actual_cost": "VM + 区内移动 + 跨区 spawn_drone 中继三项同时处于关键路径",
+        "critical_path": "高 VM 解释器开销与区内复访移动形成正协同长链，并非等待受限",
+        "counterfactual_sensitivity": "Rust s1..4 基线 285.505s：vm50 +48.652s(+17.0%)、move50 +58.814s(+20.6%)、spawn50 +11.554s(+4.1%)；vm50+move50 正协同 I=+3.813s（合并 +111.279s），move50+spawn50 正协同 I=+2.784s（合并 +73.152s）"
+      },
+      "hypotheses": [
+        {
+          "track": "deterministic",
+          "title": "大幅削减主机/子机热环 VM 解释器开销（静态展开/扁平化状态）",
+          "evidence": "vm50 单项实测 +48.652s(+17.0%)，且与 move50 正协同 I=+3.813s",
+          "expected_gain": "15–30s",
+          "cost": "中",
+          "stop_rule": "Stage 1 2 种子配对需净省 >=2.0s 且 0 警告"
+        },
+        {
+          "track": "exploration",
+          "title": "单写者无冲突物理接管/低中继边界拓扑以砍区内复访移动与派机",
+          "evidence": "move50 +58.814s 与 spawn50 +11.554s 正协同（合并 +73.152s）",
+          "expected_gain": "20–40s（探索）",
+          "cost": "高",
+          "stop_rule": "先做无死锁/单写者离线拓扑验证与 2 种子 fast_screen"
+        }
+      ]
+    },
+    "lb_treasure_map": {
+      "label": "藏宝图",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "near_family_limit",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_pyramids_single": {
+      "label": "金字塔·单机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    },
+    "lb_pyramids": {
+      "label": "金字塔·多机",
+      "category": "underground",
+      "rng_class": "static_terrain",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "loose",
+        "seconds": 22.786,
+        "short_tag": "8邻域串行修柱+最优跳过(松界)",
+        "objective": "expected_run_time",
+        "constraints": [
+          "宽度 W∈{5,7,...,29} 均匀 13 档，单塔收益严格 4W² Power（World.cs:2325-2330, 5638）",
+          "每塔天然侵蚀 3..6 根完整柱子（World.cs:5652）",
+          "8 邻域底层支撑约束：被侵蚀柱必须自底向上逐层串行放置 Sand（每层 200t）+ 顶花收割（200t）",
+          "更新过程最优跳过阈值（允许极宽松的 200t clear() 跳过）"
+        ],
+        "relaxations": [
+          "完全全知塔位、宽度与侵蚀柱位置（零打井、零 4 射线定位）",
+          "零清场覆土时间、零移动时间、零 8 邻域棋盘格等待、零 VM 解释器开销",
+          "允许跳过塔仅支付单次 clear() 200t 代价（实际每 chunk 40% 概率才出塔，进一步放大了松弛）"
+        ],
+        "assumptions": [
+          "标为 loose（绝对不可击穿，但因放宽了清场覆土与定位信息而较松），真实紧下界需补充“最小必清覆土链”与“隐藏塔位局部非预见性约束”"
+        ],
+        "proof_method": "13 档均匀宽度 + 4W² 收益 + 3..6 侵蚀柱 8 邻域自底向上串行放沙 + 最优跳过更新过程（松界）",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "measured",
+        "seconds": 197.898,
+        "short_tag": "move50+spawn50 联合反事实",
+        "method": "Rust seeds 1..4 固定种子配对联合反事实（move=0.5 + spawn_drone=0.5）",
+        "evidence": "local_simulator/headless/cf_diag.py"
+      },
+      "diagnostics": {
+        "actual_cost": "VM 解释器已压近底（vm50 仅 +1.734s），核心时间全在 move 与分阶段 spawn_drone",
+        "critical_path": "四阶段（井/射线/P3清场/P4修补）跨格移动与派机树深度主宰工期",
+        "counterfactual_sensitivity": "Rust s1..4 基线 266.166s：vm50 仅 +1.734s(+0.65%)、move50 +55.048s(+20.7%)、spawn50 +11.969s(+4.5%)；vm50+move50 重叠 I=-0.793s，move50+spawn50 正协同 I=+1.251s（合并 +68.268s）"
+      },
+      "hypotheses": [
+        {
+          "track": "deterministic",
+          "title": "停一切纯 VM 微调，聚焦削减射线/P3/P4 跨格移动与合并分波派机",
+          "evidence": "vm50 仅 +1.734s 且与 move50 重叠 I=-0.793s；move50+spawn50 正协同合并 +68.268s",
+          "expected_gain": "15–35s",
+          "cost": "中高",
+          "stop_rule": "任何纯 VM 改法直接 NO-GO；结构改造须过 fast_screen 2 种子 >=3s 净省"
+        }
+      ]
+    },
+    "lb_fastest_underground_reset": {
+      "label": "地下重置",
+      "category": "underground",
+      "rng_class": "mixed",
+      "research_status": "active_optimization",
+      "global_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "family_lower_bound": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "objective": "expected_run_time",
+        "constraints": [],
+        "relaxations": [],
+        "assumptions": [],
+        "proof_method": "",
+        "evidence_script": "",
+        "game_build": "c40433ef7f29"
+      },
+      "oracle_reference": {
+        "status": "unestablished",
+        "seconds": null,
+        "short_tag": "",
+        "method": "",
+        "evidence": ""
+      },
+      "diagnostics": {
+        "actual_cost": "",
+        "critical_path": "",
+        "counterfactual_sensitivity": ""
+      },
+      "hypotheses": []
+    }
+  }
+}

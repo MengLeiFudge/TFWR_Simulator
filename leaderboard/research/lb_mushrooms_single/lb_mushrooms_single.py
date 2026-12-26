@@ -102,7 +102,7 @@ def lb_mushrooms_single():
                             bi = i
 
             if be:
-                # 借鉴多机世界 #1：dist>=3 (bda>=2) 时先不弹 be，优先静态 Ring-1 截胡再博弈蓄色！
+                # dist>=3 (bda>=2) 时先不弹 be，优先静态 Ring-1 截胡再博弈蓄色
                 if bda >= 2:
                     r1 = r1bf_fn[cur]()
                     if r1:

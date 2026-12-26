@@ -14,7 +14,7 @@
     },
     "hydration": 0.88,
     "specialized_successors": 224,
-    "finish": "2:44.237（2026-12-09 实机完整 44 轮登顶 Steam #1，request 606；原版游戏随机 200/200 轮均值 2:44.124，95% CI ±0.292 秒）。"
+    "finish": "2:44.237（2026-12-09 实机完整 44 轮，request 606；原版游戏随机 200/200 轮均值 2:44.124，95% CI ±0.292 秒）。"
   },
   "command": [
     "python3",
@@ -24,8 +24,8 @@
   "fingerprints": {
     "template_sha256": "5281932ecb77d4dc71114fe7f3156d723be0f8fe95fade8fbf808f8bf7e9e858",
     "generator_sha256": "895cb0c8bbff5999229aaa89bb76a914533a1c512f95fc4255b2fe931b775048",
-    "params_sha256": "6095bc0dfc79979d6ff3bc2ab6f2d982fbd555a750a0df09eb83694612bca339",
+    "params_sha256": "f0038d86248f694811a8c59e71ba35debcbb85bf547726a967749a3cd10d7a7f",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "66ee92ce5a5f8c04def9495c51dad917290a62972e3daa00be4762a94223c8c0"
+    "output_sha256": "72704b164774043098397dff26e379fa8d0cef56a29ece2b5b50a7ecdf6a4818"
   }
 }

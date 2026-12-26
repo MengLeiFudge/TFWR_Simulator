@@ -5,7 +5,7 @@
     "retop_b4_count": 11,
     "b7_replant": 3,
     "b8_replant": 5,
-    "time": "2:13.467（2026-12-24 v06 Torus-22 9带 Rust 随机 55 轮均值，95% CI ±0.122s 严格低于新 #1 2:14.808；C# 8 种子 2:13.766，1000 种子零掉产；待实机）。"
+    "time": "2:13.467（2026-12-24 v06 Torus-22 9带 Rust 随机 55 轮均值，95% CI ±0.122s；C# 8 种子 2:13.766，1000 种子零掉产；实机 2:13.466）。"
   },
   "command": [
     "python3",
@@ -14,8 +14,8 @@
   ],
   "fingerprints": {
     "generator_sha256": "29e23711fc16de423cd34e0d0762c386068979f01824899190330986135d8cae",
-    "params_sha256": "18e931c997c18ae8273bae6f73f5cd94288e4c3bbb657ba4084fd118120bd82d",
+    "params_sha256": "53e662771d64d44e2fdb7ac8aa39dbd234df84be887bcf536b0e7cb8c6bd8d58",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "82ea2a39fcf1b94e5b3a33e2dbdc5a1585375e7c00c835acf81facc383290eda"
+    "output_sha256": "aefc43d1e500c9df61f7352807f8bda75fa56e3df9a92133405ebe3cfd357e8f"
   }
 }

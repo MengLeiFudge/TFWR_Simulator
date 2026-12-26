@@ -77,6 +77,7 @@ def normalize_board_name(raw: str) -> str:
 
 
 def load_live_records() -> dict[str, dict[str, Any]]:
+    """仅读取当前账号自有公开实机纪录（白名单脱敏，严禁向研发/排期链暴露 #1 或排名）。"""
     if not LEADERBOARD_CACHE_PATH.is_file():
         return {}
     data = json.loads(LEADERBOARD_CACHE_PATH.read_text(encoding="utf-8"))
@@ -87,12 +88,19 @@ def load_live_records() -> dict[str, dict[str, Any]]:
             continue
         acc = b.get("account") or {}
         t_ms = acc.get("time_ms")
-        entries = b.get("entries") or []
-        top1_ms = entries[0].get("time_ms") if entries else None
+        raw_status = acc.get("status")
+        if isinstance(t_ms, (int, float)):
+            status = "ranked"
+            live_seconds: float | None = t_ms / 1000.0
+        elif raw_status in ("unranked", "absent", "not_found"):
+            status = "unranked"
+            live_seconds = None
+        else:
+            status = "unknown"
+            live_seconds = None
         out[sc] = {
-            "live_seconds": t_ms / 1000.0 if isinstance(t_ms, (int, float)) else None,
-            "live_rank": acc.get("rank"),
-            "top1_seconds": top1_ms / 1000.0 if isinstance(top1_ms, (int, float)) else None,
+            "live_seconds": live_seconds,
+            "account_status": status,
         }
     return out
 
@@ -104,8 +112,13 @@ def discover_improved_boards(min_gain_seconds: float, excludes: set[str]) -> lis
     for board, sim_s in sims.items():
         if board in excludes:
             continue
-        live_s = lives.get(board, {}).get("live_seconds")
-        if live_s is None or (live_s - sim_s) >= min_gain_seconds:
+        rec = lives.get(board)
+        if rec is None:
+            continue
+        live_s = rec.get("live_seconds")
+        account_status = rec.get("account_status")
+        # 仅对“确认未上榜”或“本地模拟显著快于自有实机纪录”的榜单准入，避免缓存未知态误触发。
+        if account_status == "unranked" or (live_s is not None and (live_s - sim_s) >= min_gain_seconds):
             if (LEADERBOARD_SCRIPT_ROOT / f"{board}.py").is_file():
                 selected.append(board)
     return selected

@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：2:13.467（2026-12-24 v06 Torus-22 9带 Rust 随机 55 轮均值，95% CI ±0.122s 严格低于新 #1 2:14.808；C# 8 种子 2:13.766，1000 种子零掉产；待实机）。
+# 完整轮时间：2:13.467（2026-12-24 v06 Torus-22 9带 Rust 随机 55 轮均值，95% CI ±0.122s；C# 8 种子 2:13.766，1000 种子零掉产；实机 2:13.466）。
 # 生成自：leaderboard/research/lb_rice_single/rice_single_gen.py
 # 生成配置：leaderboard/research/lb_rice_single/lb_rice_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。

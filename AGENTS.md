@@ -4,10 +4,12 @@
 
 ## 核心目标与事实源
 
-1. **优化目标**：以**合法机制下的极限最短用时**为唯一目标，**完全不以 `#1` 为目标、门槛或停机条件**——公开 `#1` 仅作“该成绩一定可达（理论极限 ≤ 当前 `#1`）”的下界存在性证明，排期与继续推进只看「当前成绩 vs 纯物理动作硬底」的可榨空间，不管当前排第几、是否已超 `#1`。只按游戏预期机制优化，不利用漏洞（包括结算窗口重复收取同一迷宫宝藏）。
+1. **优化目标与独立研发原则**：唯一优化目标是**合法机制下的极限最短用时**，**研发决策完全独立于一切外部公开成绩与排名**。使用真实游戏机制、可证明的必要条件与逐步收紧的约束模型研究理论极限；严格区分**全局可证下界**、**策略族下界**、**神谕参考**与**合法实测均值**，未经证明的启发式或神谕成绩严禁充当全局硬底。排期、换范式与停机统一依据 [研发驾驶舱](leaderboard/research_dashboard.md)、[极限档案](leaderboard/bounds_spec.json) 与当前合法实现的关键路径/反事实/可兑现收益，绝不以 `#1`、排名或相对 `#1` 差距作为目标、排期尺子、换路线门槛或封箱条件。只按游戏预期机制优化，不利用漏洞（包括结算窗口重复收取同一迷宫宝藏）。
 2. **事实优先级**：真实游戏结果 > `output.txt` / BepInEx `LogOutput.log` / 真实 `Save0/__builtins__.py` > 仓库推断；Unity `Player.log` 核对引擎错误。发生冲突时修认知或工具，不覆盖真实结果；模型、估算和 ETA 均不当作实测成绩。
-3. **入口分工**：
-   - `leaderboard/scripts/lb_*.py`：各榜当前唯一最快可执行实现（`lb_start.py` 为人工总览面板）。
+3. **入口分工与盲测隔离**：
+   - `leaderboard/research_dashboard.md` + `leaderboard/bounds_spec.json`：**AI 研发唯一准入驾驶舱**（由白名单生成器 `game_mcp/tools/build_research_dashboard.py` 产出，零 `#1`、零公开排名、零外部成绩）。所有推榜规划、L0–L3 研究、子代理/Pi 会话默认只读此驾驶舱与对应单榜研究结论，**严禁读取 `leaderboard_progress.md`、`leaderboard_cache.json`、`status_snapshot.md` 或联网查榜**。
+   - `leaderboard/leaderboard_progress.md` / `leaderboard_cache.json` / `status_snapshot.md` / `lb_start.py`：仅作**人类查看发榜状态与 L4 实机完赛后的汇总视图**；外部公开成绩不回流至 AI 研发排期。
+   - `leaderboard/scripts/lb_*.py`：各榜当前唯一最快可执行实现（`lb_start.py` 为人工总览面板）；脚本注释严禁写入 `#1` 或公开排名。
    - `leaderboard/research/<lb_xxx>/`：分榜研究记录、母版/生成器/配方与历史归档（`history/`）。
    - `resource_farming/`：单文件资源生产脚本，按全科技适配当前田边与机位（优先复用成熟多机算法）。
    - `achievement/`：专用成就脚本（循环导入成就允许多文件）；`gamesave/` 指向本机 `Save0`。
@@ -20,18 +22,19 @@
 
 遇到任何优化想法，**必须从 L0/L1 逐层过筛，禁止跳过粗算直接写完整游戏脚本或无界调参**：
 
-1. **L0 事实与源码核对**：先查反编译源码、资产表与当前公开 `#1` 分布，**必须把「不含调度与阶段屏障的纯物理动作硬底」与「现行策略族底」分开列出，严禁将旧骨架/旧流水线理想底冒充为物理硬底**；只要当前耗时 `> 1.8×` 纯物理硬底或任一阶段占比 `> 25%`（哪怕当前排 `#1`），都必须将「拆阶段屏障 / 阶段重叠 / 换拓扑」列为第一顺位假设。若引入外部源码，先读懂并写结构化分析报告（标出核心机制与工作流创新）→ 有用则直接适配为本地强基线（无明确开源许可者严禁对外 push 或发布）→ 再持续优化。
-2. **L1 数学粗算与上限证伪（最关键）**：
-   - 优先用闭式估算、概率/MDP 期望、极轻量内存模型，或对现有脚本跑 `--hot-spots`、`--act-cost`、`--poll-ripe`、`--barrier-trace` 做反事实测天花板。
-   - **能用数学或反事实判定净收益不足的方向，直接止步（NO-GO），绝不为它写完整游戏脚本**；禁止无界全组合搜索。
-   - 已有较好时间仍超过 `2×#1`（`>+100.0%`）时，优先判定策略大方向不对，直接重列替代假设，不在旧骨架上微调。
+1. **L0 事实、约束与源码核对**：先查反编译源码、资产表与 [极限档案](leaderboard/bounds_spec.json)，**严格区分「全局可证下界」「当前策略族下界」「神谕参考」与「未建立」，严禁把旧骨架理想底或手写全知启发式冒充为全局硬底**；同时区分静态地形、动作顺序随机流与状态依赖随机事件，避免篡改世界语义。当当前实现贴近**策略族下界**或关键路径/联合反事实揭示结构性瓶颈时，将「拆阶段屏障 / 阶段重叠 / 换拓扑」列为第一顺位假设。若引入外部源码，先读懂并写结构化分析报告（标出核心机制与工作流创新）→ 有用则直接适配为本地强基线（无明确开源许可者严禁对外 push 或发布）→ 再持续优化。
+2. **L1 数学约束、三套账诊断与上限证伪（最关键）**：
+   - 优先用必要条件松弛、概率/MDP/资源流模型，或三套互不混淆的诊断账（**实际费用账** `--hot-spots`、**关键路径账** `--barrier-trace` / 事件依赖、**反事实敏感性账** `--vm-scale` / `--act-cost` / `--poll-ripe` 单项与成对联合交互 $I_{A,B}$）测清真瓶颈与可兑现上限；禁止将非线性吸收的反事实收益强行线性相加。
+   - **能用数学松弛或联合反事实判定净收益不足的方向，直接止步（NO-GO），绝不为它写完整游戏脚本**；禁止无界全组合搜索。
+   - 若本仓库合法脚本击穿某项已记录下界，立即撤销该证明（`invalidated`）并排查约束模型；策略族贴近下界而全局仍有空间时直接切换新范式，不在旧骨架上微调。
 3. **L2 最小原型与配对筛选（强制代码硬门禁）**：
    - 仅对通过 L1 的方向写最小候选，必须先过原版 `--syntax-only` 语法检查（禁用三元表达式、推导式、lambda 等 CPython 专属写法；CPython 通过不算通过）。
    - **必须用 `local_simulator/headless/fast_screen.py`（或 `session.py` 的 `--total-wall-seconds`、`--fail-fast`、`--stop-if-slower-than`）执行两阶段硬门禁筛选**：Stage 1 仅跑 2 个固定种子（默认 30s 硬墙钟上限、按基线最大轮 × 1.35 封顶单轮游戏秒），失败或慢于基线立即终止并杀死剩余工作进程；**严禁对 Stage 1 未提速的原型跑 8 种子 / 20 种子或全量逐事件轨迹审计**。
    - 仅通过 Stage 2 小样本确认后，再用 `--hot-spots` 与完整配对（`pair_report.py`）复核；探针放 `.codex/tests/<主题>/`，预计超 60s 须有进度、连续 30s 无有效输出即停并缩规模。
 4. **L3 正式本地验收与入库**：
    - 以**同条件固定 seed 配对（`pair_report.py`）证实严格提速**为主判据（高方差榜加独立留出 seed 块防过拟合），并配合默认游戏随机抽样（`session.py`，0 失败）：**本机模拟只求尽快收敛出稳定均值（满 6 轮起评、95% CI 收敛即停，最多 30 轮且受 Rust 15s 硬墙钟兜底），不再硬凑实机才需要的 `7200` 游戏秒**；C# 交叉验证仅用极小样本（1–4 种子）核对行为一致性，不用于大样本抽样。只有实机队列（`run_real_game_queue.py`）才允许长时间运行以完成 Steam 7200 游戏秒完整统计。**不设“0 警告”硬门禁**——游戏警告仅表示某次 API 操作未执行（如 `while not plant(Rice): dig()` 触发的 `warning_cant_plant_on_ground`），不代表逻辑错误，验收时只需确认 0 失败、0 丢产且无非预期的异常警告；去掉安全检查（如 `can_harvest`/`num_items`）时仍须追加大样本逐轮压测确认零掉产。
-   - 确认严格快于当前实现后，在大范式已接近或超越 `#1`、准备最终入库收口前，运行 `python local_simulator/headless/micro_audit.py <script>` 静态扫除低级省 tick 遗漏（如循环内 `pass` 改 `continue`、可合并的试做判返回值、`== 0` 改 `not x` 等），并核对 1-seed `--hot-spots` 纯解释器 Top-15（单行占比 `≥ 0.1%` 须清账）；完成后归档旧版至 `history/`，更新分榜研究文档与 `leaderboard_progress.json` 并离线重建总表和 `lb_start.py`。
+   - 确认严格快于当前实现后，在大范式已稳定、准备最终入库收口前，运行 `python local_simulator/headless/micro_audit.py <script>` 静态扫除低级省 tick 遗漏（如循环内 `pass` 改 `continue`、可合并的试做判返回值、`== 0` 改 `not x` 等），并核对 1-seed `--hot-spots` 纯解释器 Top-15（单行占比 `≥ 0.1%` 须清账）；完成后归档旧版至 `history/`，更新分榜研究文档、`leaderboard_progress.json`（保持客观模拟描述、严禁写入 `#1`/排名）与 `bounds_spec.json`，执行 `python game_mcp/tools/build_research_dashboard.py --build --verify-internal` 重建 AI 驾驶舱并做内部下界证伪校验，再离线重建人类总表和 `lb_start.py`。
+   - **非笼统封箱口径**：禁止泛泛宣布某榜“已封箱”，须明确归类为三态之一——**已证近全局极限**（全局可证下界紧贴实测且误差已控）、**当前策略族近极限**（停旧结构微调、转新范式探索）、**暂无有效方向**（暂停投入但保留未决问题与重启条件，不宣称已到全局极限）。
 5. **L4 实机验证与正式提交**：**只要本地模拟相对实机纪录取得明显突破，即可自动发起实机验证并提交完整统计，无需再次询问用户**（仅小幅微调或不明显收益暂不实机）；完整打榜结束后刷新该榜公开缓存、重建进度表与 `lb_start.py`，并在游戏 `idle` 时用 `cur2save --sync-lb-start` 同步 `lb_start.py` 到存档。
 
 ## 主控协调与多模型监工职责（严禁空转烧额度）
@@ -44,7 +47,7 @@
      - **禁止不同榜并发跑本地模拟器**：下游跑模拟/编码期间，主控只做纯静态分析、下一榜 L1 数学准备或独立复核。
 2. **模型分工硬边界（禁用 DeepSeek 子代理）**：
    - **禁用 DeepSeek 子代理**：本仓库涉及强算法、精确 tick 账与非 CPython 原版语法，**所有 Pi `Sol` 会话一律走 Track C 由主模型直接落地，严禁再向 DeepSeek 子代理派发编码、数学建模或实验任务**，杜绝废码返工双倍烧额度。
-   - **分析型高价模型（如 Astra）**：**仅用于第一性原理数学证明、物理下界推导与范式破局分析**（仅在距 `#1` >15% 且主控与 Sol 均找不到有效下界路径时单次点射）；严禁派其编写游戏脚本原型、做工程调参或跑批量模拟验证。
+   - **分析型高价模型（如 Astra）**：**仅用于第一性原理数学证明、必要条件松弛下界推导与范式破局分析**（仅在策略族接近下界或存在重大全局/神谕缺口、且主控与 Sol 均找不到有效新路径时单次点射；**派发上下文严禁携带 `#1` 或公开排名**）；严禁派其编写游戏脚本原型、做工程调参或跑批量模拟验证。
    - **工程实现模型（如 Sol）**：负责 L1 已定型方向的中重度实现、受 `fast_screen` 硬门禁约束的本地模拟、L3 配对与固定随机抽样验收及单榜文档更新；**L1 尚未定型时严禁开跑 Sol**。
 3. **硬速度 SLA、主动监工与即时接管（绝不干等慢会话）**：
    - **分批硬闸门与单榜硬预算**：分批推进多榜时，每批仅派发当轮明确批准的榜单，严禁在子代理完成后自动滚动补开新批次；当前批全部收尾后必须停手汇总，待用户确认再开下一批。每个打榜子代理须写死停机阀（最多 **3 轮** L2 探索、单榜墙钟上限 **15 分钟**，达收益或触顶即转 L3 收口/NO-GO），禁止为 `<0.5%` 微调继续拉长上下文空烧配额。
@@ -92,8 +95,9 @@
 | 游戏机制与优化技巧手册 | [docs/tfwr-techniques.md](docs/tfwr-techniques.md) · [docs/tfwr-techniques.zh-CN.md](docs/tfwr-techniques.zh-CN.md) |
 | 模块分工与数据流 | [docs/architecture.md](docs/architecture.md) · [docs/architecture.zh-CN.md](docs/architecture.zh-CN.md) |
 | 语法、正确性与效率验收口径 | [docs/script-validation.md](docs/script-validation.md) |
-| 共用打榜方法、状态汇报与重置计价 | [leaderboard/README.md](leaderboard/README.md) |
-| 全 30 榜推进空间、超 `#1` 难度与排期 | [leaderboard/strategy_review.md](leaderboard/strategy_review.md) |
+| AI 盲测研发驾驶舱与极限档案 | [leaderboard/research_dashboard.md](leaderboard/research_dashboard.md) · [leaderboard/bounds_spec.json](leaderboard/bounds_spec.json) |
+| 共用打榜方法、状态汇报与重置计价 | [leaderboard/README.md](leaderboard/README.md) · [leaderboard/README.zh-CN.md](leaderboard/README.zh-CN.md) |
+| 全 30 榜极限状态、双通道假设与排期 | [leaderboard/strategy_review.md](leaderboard/strategy_review.md) |
 | 解释器费用与代码生成规范 | [leaderboard/interpreter_cost_notes.md](leaderboard/interpreter_cost_notes.md) · [leaderboard/interpreter_cost_notes.zh-CN.md](leaderboard/interpreter_cost_notes.zh-CN.md) |
 | 双本地模拟器（Rust `tfwr-sim` / C# `headless`）与动作模型 | [local_simulator/README.md](local_simulator/README.md) · [local_simulator/README.zh-CN.md](local_simulator/README.zh-CN.md) |
 | C# 无界面模拟器、抽样、热点与反事实 | [local_simulator/headless/README.md](local_simulator/headless/README.md) |
