@@ -3,8 +3,8 @@
   "boards": {
     "lb_dinosaur": {
       "label": "恐龙",
-      "simulation_seconds": 437.114,
-      "simulation_basis": "2026-12-23 v20（Right-Packed Dual-Tree + COMB_R + switch=470 + 2-step 预解包）Rust 默认自适应随机 17/17 满盘均值 7:17.114（437.114 秒，SD 11.953 秒，95% CI [430.969, 443.259] 秒，0 警告）；Rust dev16 472.688→430.753 秒（-41.935 秒，16/16 胜）、holdout16 474.366→433.811 秒（-40.555 秒，16/16 胜）；C# 4 种子配对 471.686→440.216 秒（-31.470 秒，4/4 胜）；原生 AST 43,219/100,000，generate.py --check 通过，待实机。",
+      "simulation_seconds": 435.15119895,
+      "simulation_basis": "2026-12-27 v21 双树双步解表。Rust 默认随机 30 轮全部达标，均值 435.151 秒，标准差 13.967 秒，零警告。相对 v20，种子 1–20 从 433.990 降至 431.516 秒，19/20 胜，配对均差的 95% CI 为 [−3.159, −1.788] 秒。留出 101–120 从 435.570 降至 433.006 秒，18/20 胜，区间 [−3.359, −1.770] 秒。",
       "evidence": "research/lb_dinosaur/README.md"
     },
     "lb_cactus_single": {

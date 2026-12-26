@@ -4,6 +4,12 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+2026-12-27 · v21 keeps the full-length run, the switch at 470 and the safe arc. Twelve helpers link each preferred and fallback exit to its next transition. The first move selects the actual successor. On the second move an integer stamp below `first + 1` is equivalent to a stamp at most `first`. An apple or a blocked pair of exits still ends the step immediately.
+
+All 30 random Rust runs reached the goal without warnings, averaging **435.151 s** (SD 13.967 s). Against v20, seeds 1–20 improved from 433.990 to 431.516 s with 19/20 wins and a paired 95% CI of [−3.159, −1.788] s. Holdout seeds 101–120 improved from 435.570 to 433.006 s with 18/20 wins and a CI of [−3.359, −1.770] s.
+
+C# seed 1 reproduced all 75,732 movement attempts. Main-drone interpreter cost fell from 315,709 to 299,823 ticks and total time fell from 444.605 to 442.122 s. The stamp list must remain writable. Tuple returns are confined to setup and table decoding.
+
 On 2026-12-23, **v20 (Right-Packed Dual-Tree + matched `COMB_R` unwind + earlier `switch=470` + Phase 1b 2-step pre-unpacked loop)** lowered the Rust adaptive random mean across **17/17 rounds** to **7:17.114** (`437.114 s`, SD `11.95 s`, fastest `403.01 s`, 53/53 full-board 33,488,928 Bone, 0 warnings), roughly **37.7 s** faster than v19 (**7:54.767**). Paired fixed-seed validation won **16/16** on Rust dev16 (**−41.935 s**, `472.69→430.75 s`), **16/16** on Rust holdout16 (**−40.555 s**, `474.37→433.81 s`), and **4/4** on native C# cross-check (**−31.470 s**, `471.69→440.22 s`); native AST is **43,219 / 100,000** and `generate.py --check` passed. The latest live record remains v19's **7:56.578** (Steam **#9**, request `654`, 16 runs), queued for live refresh. [Current Script](../../scripts/lb_dinosaur.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
 **v20 Core Upgrades**: [Generator](dinosaur_gen.py) · [Template](lb_dinosaur.py) · [Recipe](lb_dinosaur.codegen.json)
@@ -33,6 +39,7 @@ Every paired round collected **33,488,928 Bone** with zero failures, zero warnin
 
 | Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
+| Forced-exit penalty / two-step wall slide | +23.283 / +31.267 s on seeds 1–2 | Both increased completion time. Eight decoding chunks also lost the initial gain on seed 4. | v21 trials |
 | Runtime DHCR (1×1 / 2×2 / 4×4 blocks / zero-scan) | Offline 20 seeds: 1×1 late phase cut steps to 33,433, but realistic TFWR scanning/rank-update VM cost 180–926 s (total ≥362 s vs. v18 late phase 250.7 s); zero-scan made 0 repairs (57,878 steps); 4×4 block took 48,959 steps (307 s total) | Runtime cycle scanning and rank updates exceed TFWR VM budget; confirmed VM NO-GO | `.codex/tmp/swarm/lb_dinosaur/exp_{dhcr,dhcr_v2,dhcr_vm,block_dhcr,zero_scan_and_p1}.py` |
 | Early 4-way opening (3×3 clean / greedy L-path / on-demand BFS) into staggered grid | Offline 200 seeds: even K=10–25 non-staggered apples caused staggered transition traps (196/200, 181/200); K=100 on-demand BFS burned 41,560 BFS pops (~+205 s VM for −7.7 s moves) | Non-staggered body segments break 1-way staggered safety; runtime 32×32 BFS VM far outweighs movement gains | `.codex/tmp/swarm/lb_dinosaur/exp_{combo_and_4way,zero_vm_opening,bfs_p1}.py` |
 | Dynamic variable-depth tooth shortcutting (shrinking cycle < 1,024) | Offline 20 seeds: full comb 227,421 steps (20/20); dual-half comb hit step limit on 8/20 seeds | Leaving unvisited holes behind the tail forces full `~L`-step laps when apples spawn in holes, losing to exact 1,024-cell cycles | `.codex/tmp/swarm/lb_dinosaur/exp_tooth_cut.py` |
@@ -85,6 +92,7 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 | 2026-12-05 | Sim 9:10.128 (14 rounds game random) | Loop-merge direction lookup and unrolled band straights | [v17 Archive](history/20261205_v17_9m10.128s_8a34bf5.py) |
 | 2026-12-08 | Live 8:44.019 (14 rounds, Steam #10, request 615), Sim 8:37.672 (14 rounds game random) | Edge-hugging chase, dual-half bands, and helper prebuilt tables | [v18 Archive](history/20261208_v18_8m37.672s_e1e4fdd.py) |
 | 2026-12-16 | Sim 7:54.767 (20 rounds game random); fixed seeds 1–20 mean 7:56.464 (20/20 wins vs. v18, −49.016 s) | Inward-dive-penalized 2-stage chase, 29-helper parallel unpack, 60-entry merge, and O(1) Dual-Half Zipper triple re-entrant | [Current Implementation](../../scripts/lb_dinosaur.py) |
+| 2026-12-23 | Rust mean 437.114 s (17 runs) | Right-packed dual tree and two-step pursuit | [v20](history/20261223_v20_sim_7m17.114s.py) |
 
 v17's loop-merge direction table and unrolled straight segments averaged 543.099 s on fixed seeds 1–20 vs. 548.323 s for v16. v17's game-random acceptance completed 14/14 full boards totaling 7,701.793 game seconds, SD 11.671 s, 95% adaptive CI [538.790, 561.467] s, sample range 531.397–569.610 s, reported wall-clock 47.59 s. [Fixed Pairing](../../../.codex/tmp/dino-wave13c/pairs.json) · [Random Receipt](../../../.codex/tmp/dino-wave13c/random-accept.json)
 
@@ -93,6 +101,8 @@ v16's 470-apple large table averaged 550.565 s on fixed seeds 1–6 vs. 657.539 
 v15's random acceptance completed 12/12 full boards totaling 7,652.889 game seconds, SD 16.836 s, 95% adaptive CI half-width 17.498 s; receipts at `.codex/tmp/leaderboard-closeout/dinosaur-release-random-{1..4}.json`. Earlier fixed seeds 1 and 2 ran 684.086/704.019 s while seed 3 hit the API call budget; under the same conditions v15 ran 661.370/651.505/622.568 s. Two earlier live full-leaderboard sessions were invalidated because a single round failed to finish.
 
 ## Next Optimization Directions
+
+Focus on long detours between lengths 470 and 750 while preserving the linked transitions and safe arc.
 
 The leaderboard's native AST cap is 100,000 nodes, counted by traversing `Node.slots` in `Workspace.Load`. Each of the 1,024 strings in the direction table consumes one literal node, and constructing the list costs 1,024 ticks (~0.169 game seconds). Source-length impact on Unity editor loading still requires live verification. [Parser & List Billing](../../../local_simulator/headless/Native/Language.cs) · [Leaderboard Node Limit](../../../local_simulator/headless/Native/Execution.cs)
 

@@ -1,6 +1,6 @@
-"""Self-contained v20 Dinosaur generator:
-2-stage staggered pursuit + k-step unpacked Phase 1b hot loop + Comb unwind + Dual-Tree Contour.
-Strictly vanilla TFWR syntax, <= 100k native AST, micro_audit clean.
+"""Self-contained v21 Dinosaur generator:
+2-stage staggered pursuit + k-step unpacked Phase 1b hot loop + Comb unwind + two-step Dual-Tree contour.
+The two linked exits share the original transition table.
 """
 import heapq
 
@@ -238,6 +238,39 @@ def chunk_funcs_source(prefix, helper_name, rows, n_chunks):
     spawns = "(" + ", ".join(f"spawn_drone({prefix}_{i:02d})" for i in range(len(starts))) + ",)"
     fbs = "(" + ", ".join(f"{prefix}_{i:02d}" for i in range(len(starts))) + ",)"
     return "\n\n\n".join(funcs), spawns, fbs
+
+
+def link_dt_row(row):
+    codes = []
+    for c, bit in enumerate(row):
+        if bit == '2':
+            codes.append('S')
+        else:
+            _, i, _, j, _ = TABLE[c][int(bit)]
+            codes.append(chr(65 + 9 * int(bit) + 3 * int(row[i]) + int(row[j])))
+    return ''.join(codes)
+
+
+def dt_links_source():
+    # Build only 18 combinations per cell on each decoder drone.
+    lines = []
+    for bit in range(2):
+        lines.extend([
+            f"        h{bit} = opts['{bit}']",
+            f"        key, f, i, x, g, j, y = h{bit}",
+            "        left = pairs[i]",
+            "        right = pairs[j]",
+        ])
+        for k in range(3):
+            lines.append(f"        a{bit}{k} = left['{k}']")
+            lines.append(f"        b{bit}{k} = right['{k}']")
+    lines.append("        links.append({")
+    for n in range(18):
+        bit, rem = divmod(n, 9)
+        a, b = divmod(rem, 3)
+        lines.append(f"            '{chr(65 + n)}': (h{bit}, a{bit}{a}, b{bit}{b}),")
+    lines.append("            'S': stop_link})")
+    return "\n".join(lines)
 
 
 def dt_transitions_source():
@@ -518,6 +551,7 @@ def generate(params, template=None):
     pol0 = weighted_pursuit_rows(w0, hb0, ip0)
     pol1 = weighted_pursuit_rows(w1, hb1, ip1)
     dt_rows = dt_policy_rows(dt_side, dt_w, dt_bias, dt_hb)
+    dt_rows = [link_dt_row(row) for row in dt_rows]
     follows = comb_follows(comb_side)
 
     p1_funcs, p1_spawns, p1_fbs = chunk_funcs_source("unpack_p1", "unpack_p1_chunk", pol1, p1_chunks)
@@ -638,9 +672,27 @@ def lb_dinosaur():
     first = t - eaten
     if c != ac:
         row = dt_rows[ac]
-        for first in range(first, first + 1024):
-            key, f, i, x, g, j, y = row[c]
+        for first in range(first, first + 1024, 2):
+            head, left, right = row[c]
+            key, f, i, x, g, j, y = head
             if stamps[key] < first:
+                f()
+                stamps[x] = t
+                c = i
+                nxt = left
+            elif g():
+                stamps[y] = t
+                c = j
+                nxt = right
+            elif f():
+                stamps[x] = t
+                c = i
+                nxt = left
+            else:
+                break
+            t += 1
+            key, f, i, x, g, j, y = nxt
+            if stamps[key] <= first:
                 f()
                 stamps[x] = t
                 c = i
@@ -664,7 +716,8 @@ def lb_dinosaur():
         ax, ay = measure()
         ac = ax + 32 * ay
         row = dt_rows[ac]
-        key, f, i, x, g, j, y = row[c]
+        head, left, right = row[c]
+        key, f, i, x, g, j, y = head
         if stamps[key] < first:
             f()
             stamps[x] = t
@@ -677,9 +730,27 @@ def lb_dinosaur():
             stamps[x] = t
             c = i
         t += 1
-        for first in range(first, first + 1024):
-            key, f, i, x, g, j, y = row[c]
+        for first in range(first, first + 1024, 2):
+            head, left, right = row[c]
+            key, f, i, x, g, j, y = head
             if stamps[key] < first:
+                f()
+                stamps[x] = t
+                c = i
+                nxt = left
+            elif g():
+                stamps[y] = t
+                c = j
+                nxt = right
+            elif f():
+                stamps[x] = t
+                c = i
+                nxt = left
+            else:
+                break
+            t += 1
+            key, f, i, x, g, j, y = nxt
+            if stamps[key] <= first:
                 f()
                 stamps[x] = t
                 c = i
@@ -759,11 +830,16 @@ def at_apple():
 
 def unpack_dt_chunk(rows):
     pairs = dt_transitions()
+    stop = pairs[0]['2']
+    stop_link = (stop, stop, stop)
+    links = []
+    for opts in pairs:
+{dt_links_source()}
     out = []
     for row in rows:
         arr = []
         for c in range(1024):
-            arr.append(pairs[c][row[c]])
+            arr.append(links[c][row[c]])
         out.append(arr)
     return out
 
