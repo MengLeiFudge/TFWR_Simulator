@@ -44,9 +44,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 164.569s：vm50 +2.30s(+1.4%)；move50 +25.57s(+15.5%)；harv50 +44.80s(+27.2%)；vm50+move50 +25.67s(I=-2.21s,overlap)；move50+harv50 +60.58s(I=-9.79s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "收+44.8s/移+25.6s(合并+60.6s)，压降伴生无产出重抽与换位步数"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（干草组）：草地自动再生+伴生仅查实体类型，固定支撑/主动兑现/原地重抽最优组合未定；收+移+60.6s"
     },
     "lb_hay": {
       "label": "干草·多机",
@@ -90,9 +90,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 106.731s：vm50 +0.82s(+0.8%)；move50 +12.35s(+11.6%)；harv50 +30.81s(+28.9%)；vm50+move50 +12.96s(I=-0.21s,overlap)；move50+harv50 +37.11s(I=-6.05s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "收+30.8s/移+12.4s，优化多机伴生目标共享与按水成熟分区退出暖机"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（干草组）：多机伴生共享、主动兑现与原地重抽的均衡点未定；收+30.8s/移+12.4s"
     },
     "lb_wood_single": {
       "label": "木头·单机",
@@ -136,9 +136,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 239.189s：vm50 +0.84s(+0.3%)；move50 +33.77s(+14.1%)；plant50 +29.09s(+12.2%)；harv50 +27.81s(+11.6%)；vm50+move50 +34.46s(I=-0.15s,overlap)；move50+harv50 +49.00s(I=-12.58s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "VM仅+0.8s不碰，移+33.8s/种+29.1s，优化树距2x减速与伴生延迟合并"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（木头组）：树:灌木5:1但相邻树生长期翻倍，混种/稀疏树阵/动态轮种需统一比较；VM仅+0.8s，移+种+62.9s"
     },
     "lb_wood": {
       "label": "木头·多机",
@@ -182,9 +182,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 203.580s：vm50 +1.30s(+0.6%)；move50 +19.99s(+9.8%)；plant50 +19.08s(+9.4%)；harv50 +18.72s(+9.2%)；vm50+move50 +20.87s(I=-0.42s,overlap)；move50+harv50 +31.67s(I=-7.04s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "移+20.0s/种+19.1s/收+18.7s，提高多机免费伴生兑现率、降重抽"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（木头组）：多机混种密度、免费伴生兑现与重抽路线待统一比较；移+20.0s/种+19.1s/收+18.7s"
     },
     "lb_carrots_single": {
       "label": "胡萝卜·单机",
@@ -228,9 +228,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 227.217s：vm50 +1.57s(+0.7%)；move50 +38.36s(+16.9%)；plant50 +35.43s(+15.6%)；harv50 +30.97s(+13.6%)；vm50+move50 +38.76s(I=-1.17s,overlap)；move50+plant50 +63.94s(I=-9.86s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "移+38.4s/种+35.4s(合并+63.9s)，缩短伴生兑现路径与支撑改写次数"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（胡萝卜组）：满级伴生160x且目标落曼哈顿距离3内，静态支撑 vs 动态改写覆盖率未联定；移+种+63.9s"
     },
     "lb_carrots": {
       "label": "胡萝卜·多机",
@@ -274,9 +274,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 181.205s：vm50 +1.47s(+0.8%)；move50 +15.01s(+8.3%)；plant50 +15.66s(+8.6%)；harv50 +15.38s(+8.5%)；vm50+move50 +16.22s(I=-0.26s,overlap)；move50+plant50 +24.20s(I=-6.47s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "移+15.0s/种+15.7s(重叠I=-6.5s)，优化稳定伴生布局与重种重叠"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（胡萝卜组）：多机静态支撑阵列 vs 动态伴生改写待比较；移+15.0s/种+15.7s(重叠I=-6.5s)"
     },
     "lb_pumpkins_single": {
       "label": "南瓜·单机",
@@ -329,9 +329,9 @@
           "stop_rule": "fast_screen 2 种子净省 >=1.5s 且合并面积无退化"
         }
       ],
-      "paradigm_stage": "aligned_tuning",
+      "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "移+78.7s/种+60.0s(合并+127.6s)，利用死瓜直接覆盖(F593)重排补种与下轮合流"
+      "bottleneck_next": "待定案：边长6倍率封顶+20%死率下大块统一补洞 vs 满倍率小块独立收(含死瓜直覆F593)；移+种合并+127.6s"
     },
     "lb_pumpkins": {
       "label": "南瓜·多机",
@@ -375,9 +375,9 @@
         "counterfactual_sensitivity": "Rust s1..2 基线 351.650s：vm50 +4.73s(+1.3%)；move50 +43.89s(+12.5%)；plant50 +25.49s(+7.2%)；vm50+move50 +44.68s(I=-3.95s,overlap)；move50+plant50 +62.17s(I=-7.21s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "移+43.9s/种+25.5s(合并+62.2s)，推进异步分块与末苗局部补洞减少巡检步数"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（南瓜组）：倍率封顶叠加多机末苗尾延迟，整田同步 vs 异步独立分块；移+种合并+62.2s"
     },
     "lb_cactus_single": {
       "label": "仙人掌·单机",
@@ -421,9 +421,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 11.141s：vm50 +0.08s(+0.7%)；move50 +1.85s(+16.6%)；swap50 +0.89s(+8.0%)；vm50+swap50 +0.97s(I=-0.00s,near_independent)；move50+swap50 +2.54s(I=-0.20s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "VM仅+0.08s不碰，移+1.85s/换+0.89s，压缩双批走换步数与排序链"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（仙人掌组）：Cactus.Pop按局部邻接递归连收且按连收数平方计产，源码不强制双批排序；移+1.85s/换+0.89s"
     },
     "lb_cactus": {
       "label": "仙人掌·多机",
@@ -476,9 +476,9 @@
           "stop_rule": "无新连通子图数学模型不启动脚本实验"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
+      "paradigm_stage": "unsettled",
       "priority": "P4",
-      "bottleneck_next": "VM极限<60ms且与swap50(+0.20s)重叠，暂缓微调，仅在有更少交换新拓扑时重启"
+      "bottleneck_next": "暂缓（待定案）：VM极限<60ms且与swap50(+0.20s)重叠，局部已近限但连收拓扑未证全球极值；无新拓扑不投入"
     },
     "lb_dinosaur": {
       "label": "恐龙",
@@ -531,9 +531,9 @@
           "stop_rule": "状态转移逐项等价核对 + fast_screen 2 种子净省 >=3.0s"
         }
       ],
-      "paradigm_stage": "aligned_tuning",
+      "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "VM+24.6s/移+160.5s强正协同(合并+204.5s)，压缩查表分支并优化中盘并环路径"
+      "bottleneck_next": "待定案：满长单局/分局与保活拓扑(目标32×1023²，进食改移速)；反事实VM+24.6s/移+160.5s(合并+204.5s)"
     },
     "lb_maze_single": {
       "label": "迷宫·单机",
@@ -577,9 +577,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 108.734s：vm50 +6.73s(+6.2%)；move50 +45.78s(+42.1%)；use50 FAIL；vm50+move50 +50.58s(I=-1.93s,overlap)；move50+use50 FAIL"
       },
       "hypotheses": [],
-      "paradigm_stage": "misaligned",
+      "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "移+45.8s/VM+6.7s，不早弃BFS全知底约1:19，待从源码重定合法早弃+低费建图范式"
+      "bottleneck_next": "待定案（迷宫组）：宝藏迁移即时入账、200t拆墙，早弃需权衡损失通道与重建代价(不早弃全知BFS约1:19)；移+45.8s"
     },
     "lb_maze": {
       "label": "迷宫·多机",
@@ -625,7 +625,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "vm50倒慢-43.5s且move/use失败，暴露多机强tick对齐脆性，待重定异步驻点协议"
+      "bottleneck_next": "待定案（迷宫组）：vm50倒慢-43.5s且move/use失败暴露强tick对齐脆性，待定异步驻点与重建早弃范式"
     },
     "lb_sunflowers_single": {
       "label": "向日葵·单机",
@@ -686,9 +686,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 234.673s：vm50 +4.86s(+2.1%)；move50 +51.41s(+21.9%)；plant50 +21.17s(+9.0%)；harv50 +19.41s(+8.3%)；vm50+move50 +55.77s(I=-0.50s,overlap)；move50+plant50 +68.18s(I=-4.40s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "移+51.4s/种+21.2s(合并+68.2s)，压缩跨瓣桶折返与跨批次复用路线"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（向日葵组）：全田最高瓣+10株门槛+一次性惩罚位(W2452)，单机跨批混种/受控错收尚未排除；移+种+68.2s"
     },
     "lb_sunflowers": {
       "label": "向日葵·多机",
@@ -758,9 +758,9 @@
           "stop_rule": "先以 9 档花瓣+惩罚位抽象状态机离线验证 13 波/跨波净电力过线"
         }
       ],
-      "paradigm_stage": "misaligned",
+      "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "移+种仅+6.5s强重叠(I=-3.2s)，固定9档时钟已锁死，待用一次性惩罚位(W2452)定跨波新范式"
+      "bottleneck_next": "待定案（向日葵组）：固定9档时钟锁死(移+种仅+6.5s)，需证一次性惩罚位跨波混种净电力与工期是否胜出"
     },
     "lb_fastest_reset": {
       "label": "快速重置",
@@ -815,7 +815,7 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "VM+移正协同+119.2s，待按免父科技(E1826)重构前缀资源流并重定全局科技路线"
+      "bottleneck_next": "待定案（重置组）：E1826解锁免父科技(requireParent:false)，待用前缀资源守恒模型重定全局科技路线；VM+移+119.2s"
     },
     "lb_rice_single": {
       "label": "稻米·单机",
@@ -878,7 +878,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "VM仅+0.09s，move50仅1/4成功暴露固定时刻失配，待复核两层黏土带挖掘与成熟同步"
+      "bottleneck_next": "待定案（稻米组）：VM仅+0.09s，move50仅1/4成功暴露定时失配，两层黏土带开挖与水成熟时钟同步范式待定"
     },
     "lb_rice": {
       "label": "稻米·多机",
@@ -941,7 +941,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "VM+0.07s/移+0.65s/种+2.28s极紧，待从源码重核两层黏土暴露与水成熟时钟墙"
+      "bottleneck_next": "待定案（稻米组）：VM+0.07s/移+0.65s/种+2.28s极紧，待从源码重核两层黏土暴露与多机水成熟时钟墙"
     },
     "lb_bamboo_single": {
       "label": "竹子·单机",
@@ -985,9 +985,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 157.988s：vm50 +1.27s(+0.8%)；move50 -411.44s(-260.4%)；harv50 +4.96s(+3.1%)；use50 +3.69s(+2.3%)；vm50+move50 -432.99s(I=-22.82s,overlap)；move50+harv50 -423.78s(I=-17.30s,overlap)"
       },
       "hypotheses": [],
-      "paradigm_stage": "misaligned",
+      "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "move50倒慢-411s暴露固定扫行相位失配，待按花位/移动切割Instagrow(WF590)重定反馈范式"
+      "bottleneck_next": "待定案（竹子组）：移动切割无成熟检查+正残桩Instagrow(WF590)，move50倒慢-411s仅证相位敏感，固定周期 vs 反馈切割待证"
     },
     "lb_bamboo": {
       "label": "竹子·多机",
@@ -1040,9 +1040,9 @@
           "stop_rule": "先建单株阶段状态机模型证明反馈切割净收益高于三趟固定扫行"
         }
       ],
-      "paradigm_stage": "misaligned",
+      "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "move50倒慢-373s暴露固定扫行相位失配，待用单株状态机重定按花位反馈切割范式"
+      "bottleneck_next": "待定案（竹子组）：move50倒慢-373s暴露相位敏感，需用单株状态机对比固定扫行与按花位反馈切割范式"
     },
     "lb_ores_single": {
       "label": "石英矿·单机",
@@ -1110,9 +1110,9 @@
           "stop_rule": "先统计覆土硬岩与勘探占比，单改须过独立留出块配对检验"
         }
       ],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "已证纯石英硬度底>=3:14.7(占64%)，移+12.3s/VM+4.1s，专攻压降非石英覆土与跨脉移动"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（石英组）：纯石英硬度底>=3:14.7(占64%)，但勘探仅返最近欧氏距离且矿脉横向偏移，最优勘探选脉未定；移+12.3s"
     },
     "lb_ores": {
       "label": "石英矿·多机",
@@ -1171,9 +1171,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 62.082s：vm50 +1.04s(+1.7%)；move50 +4.70s(+7.6%)；spawn50 +0.27s(+0.4%)；vm50+move50 +6.13s(I=+0.40s,synergy)；move50+spawn50 +4.94s(I=-0.04s,near_independent)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "移+4.7s/VM+1.0s，压降多机重复开挖覆土与末轮矿脉分配冗余"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（石英组）：多机欧氏勘探分工、横向矿脉追踪与末轮选脉范式未定；移+4.7s/VM+1.0s"
     },
     "lb_mushrooms_single": {
       "label": "蘑菇·单机",
@@ -1226,9 +1226,9 @@
           "stop_rule": "fast_screen 2 种子净省 >=2.0s 且 0 警告"
         }
       ],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "移+48.4s/VM+12.9s(+61.3s)，重排可匹配集合访问次序并评估跨地层配对(W1863)"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（蘑菇组）：W1863先发配对奖再查地层(跨层不计层进度)，跨层配对对匹配集合与开挖顺序影响未定；移+VM+61.3s"
     },
     "lb_mushrooms": {
       "label": "蘑菇·多机",
@@ -1272,9 +1272,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 73.500s：vm50 +4.05s(+5.5%)；move50 +14.75s(+20.1%)；spawn50 +1.83s(+2.5%)；vm50+move50 +18.86s(I=+0.06s,synergy)；move50+spawn50 +16.58s(I=+0.00s,near_independent)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "移+14.8s/VM+4.1s/派+1.8s，优化局部匹配边界、跨区接管与跨层配对收益"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（蘑菇组）：多机跨层配对(W1863)、局部匹配边界与跨区接管范式未定；移+14.8s/VM+4.1s"
     },
     "lb_dynamite_single": {
       "label": "炸药·单机",
@@ -1318,9 +1318,10 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 142.344s：vm50 +10.00s(+7.0%)；move50 +51.14s(+35.9%)；vm50+move50 +61.14s(I=-0.00s,near_independent)"
       },
       "hypotheses": [],
-      "paradigm_stage": "misaligned",
+      "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "移+51.1s/VM+10.0s(+61.1s)，按0硬度雷层+已包围雷平方奖重构主动早弃停机策略"
+      "bottleneck_next": "待定案：首挖点(W2809)+0硬度雷层+已包围雷平方奖(W2721)联合定案停机条件与清雷顺序；移+51.1s/VM+10.0s",
+      "randomness_type": "state_dependent"
     },
     "lb_dynamite": {
       "label": "炸药·多机",
@@ -1381,9 +1382,10 @@
           "stop_rule": "先用全知精确包围+早弃松弛模型验证上限，收益不足即 NO-GO"
         }
       ],
-      "paradigm_stage": "misaligned",
+      "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "VM+48.7s/移+58.8s正协同(+111.3s)，砍热环VM并按0硬度雷层+提前引爆平方奖(W2721)重构"
+      "bottleneck_next": "待定案：首挖点决定雷图(W2809排除3×3)+0硬度雷层+提前引爆平方奖(多围1雷+2k+1)，最优首挖与停机未定；VM+移+111.3s",
+      "randomness_type": "state_dependent"
     },
     "lb_treasure_map": {
       "label": "藏宝图",
@@ -1427,9 +1429,9 @@
         "counterfactual_sensitivity": "Rust s1..4 基线 21.193s：vm50 +1.47s(+6.9%)；move50 +3.19s(+15.0%)；vm50+move50 +4.66s(I=+0.00s,near_independent)"
       },
       "hypotheses": [],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P2",
-      "bottleneck_next": "移+3.2s/VM+1.5s(+4.7s)，联合优化路径图最短访问与低收益图早弃决策"
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "待定案（藏宝图）：路径按FindLastIndex(W3591)判定、奖励按原路径长结算，选图/合法捷径/早弃须联合定案；移+VM+4.7s"
     },
     "lb_pyramids_single": {
       "label": "金字塔·单机",
@@ -1474,8 +1476,8 @@
       },
       "hypotheses": [],
       "paradigm_stage": "unsettled",
-      "priority": "P2",
-      "bottleneck_next": "VM仅+4.2s，移+97.5s，对比固定5x5重开与其他世界尺寸并压降局部切角移动"
+      "priority": "P3",
+      "bottleneck_next": "待定案（金字塔组）：产量按底边平方增长，世界尺寸/固定重开与切角建造路线未定案；VM仅+4.2s，移+97.5s"
     },
     "lb_pyramids": {
       "label": "金字塔·多机",
@@ -1536,9 +1538,9 @@
           "stop_rule": "先做事件依赖松弛验证流水线与动态弃塔净收益，再写原型"
         }
       ],
-      "paradigm_stage": "aligned_tuning",
+      "paradigm_stage": "unsettled",
       "priority": "P1",
-      "bottleneck_next": "VM仅+1.7s封停，移+55.1s/派+12.0s正协同(+68.3s)，合并派机缩移动链并验同柱零等接力(F390)"
+      "bottleneck_next": "待定案：放沙即时提交(F390)+挖顶触发完成(E2158)+纯彩块可成塔(W2341)，待定最优任务依赖图；VM仅+1.7s，移+派+68.3s"
     },
     "lb_fastest_underground_reset": {
       "label": "地下重置",
@@ -1593,7 +1595,7 @@
       ],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "VM+移+78.4s，待按免父科技(E1826)重算竹子/炸药终点地下科技绕行与地上地下交叠"
+      "bottleneck_next": "待定案（重置组）：E1826免父科技，待重算竹子/炸药终点地下科技绕行与地上地下交叠资源流；VM+移+78.4s"
     }
   }
 }
