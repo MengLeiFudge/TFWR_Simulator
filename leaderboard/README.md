@@ -6,11 +6,11 @@ This directory holds [leaderboard scripts](scripts/README.md), [per-leaderboard 
 
 ## Leaderboard Status Reporting
 
-Whenever the user asks about leaderboards, both chat replies and the [progress summary table](leaderboard_progress.md) use a fixed six-column layout in the exact order below (click a leaderboard name to view its strategy and next steps in its dedicated `README.md`):
+Whenever the user asks about leaderboards, both chat replies and the [progress summary table](leaderboard_progress.md) use a fixed four-column layout in the exact order below (click a leaderboard name to view its strategy and next steps in its dedicated `README.md`):
 
-| Leaderboard | In-Game | Simulated | #1 | #3 | #10 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Name & single/multi-drone | Account best time (#rank) | Best valid simulation | Public #1 time (gap %) | Public #3 time (gap %) | Public #10 time (gap %) |
+| Leaderboard | In-Game | Simulated | #1 |
+| --- | ---: | ---: | ---: |
+| Name & single/multi-drone | Account best time (#rank) | Best valid simulation | Public #1 time (gap %) |
 
 - `#1`, `#3`, and `#10` show the corresponding public ranks. When fewer than 3 or 10 entries exist, the affected column shows the last-place time, gap, and rank—for example `9:10.000 (+50.0%) (#8, last)`—with the percentage computed against that last-place time. Empty leaderboards or missing data are marked `Unavailable`. Every leaderboard targets `#1`; `#3`, `#10`, and the top-rank distribution serve as benchmarks for achievable performance.
 - **In-Game** refers strictly to the current account's all-time best public record on that leaderboard, along with its rank. Recent local full-statistics runs, best single runs, short screens, and cache-estimated ranks are recorded separately and must never substitute for the account record. Confirmed absent records are marked `Unranked`; failed lookups without a usable prior value are marked `Unverified`.

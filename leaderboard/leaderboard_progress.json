@@ -5,241 +5,181 @@
       "label": "恐龙",
       "simulation_seconds": 437.114,
       "simulation_basis": "2026-12-23 v20（Right-Packed Dual-Tree + COMB_R + switch=470 + 2-step 预解包）Rust 默认自适应随机 17/17 满盘均值 7:17.114（437.114 秒，SD 11.953 秒，95% CI [430.969, 443.259] 秒，0 警告）；Rust dev16 472.688→430.753 秒（-41.935 秒，16/16 胜）、holdout16 474.366→433.811 秒（-40.555 秒，16/16 胜）；C# 4 种子配对 471.686→440.216 秒（-31.470 秒，4/4 胜）；原生 AST 43,219/100,000，generate.py --check 通过，待实机。",
-      "evidence": "research/lb_dinosaur/README.md",
-      "physics_floor_seconds": 83.92,
-      "physics_floor_note": "1023苹果L1球变速步"
+      "evidence": "research/lb_dinosaur/README.md"
     },
     "lb_cactus_single": {
       "label": "仙人掌·单机",
       "simulation_seconds": 11.173919738232557,
       "simulation_basis": "2026-12-09 原版场景游戏随机 645/645 轮各收 131792 Cactus，累计 7207.178 游戏秒，均值 11.174 秒，SD 0.310 秒，95% 自适应 CI [11.114, 11.234] 秒，范围 10.396–12.130 秒，墙钟 13.48 秒。零失败、零警告、零丢输出，原生 AST 50953。固定 seed 1–200 对旧版 200/200 提速，配对均值少 1.424 秒。回执 .codex/tmp/cactus-single-w42/accept_7200s.json。",
-      "evidence": "lb_cactus_single.md",
-      "physics_floor_seconds": 7.16,
-      "physics_floor_note": "64格翻种移+环面交换"
+      "evidence": "lb_cactus_single.md"
     },
     "lb_maze": {
       "label": "迷宫·多机",
       "simulation_seconds": 28.565,
       "simulation_basis": "2026-12-23 V3.3 B=205 5×41 [5×8,4,3,2,1] 不相交边界驻点 + 无死锁 wait-change：Rust 100/100 独立种子压测零死锁均值 28.565s（0:28.565，范围 25.735–32.066s），Rust 40 种子配对 29.306→28.347s（-0.959s，40/40 零死锁），C# 4 种子配对 30.276→29.402s（-0.874s，4/4 全胜）；精确原生 AST 38,172 / 100,000，零函数对象判真。",
-      "evidence": "lb_maze.md",
-      "physics_floor_seconds": 25.96,
-      "physics_floor_note": "301用物+32机L1球步"
+      "evidence": "lb_maze.md"
     },
     "lb_cactus": {
       "label": "仙人掌·多机",
       "simulation_seconds": 6.7171,
       "simulation_basis": "2026-12-25 micro_audit v2 热环清理（72 处 compare_zero_in_loop 改 not cur + 嵌套 if + 32 处链式比较，AST -308）：Rust 300 种子配对 6.7226→6.7171 秒（-5.5ms，160/300；40 种子 -26.2ms / 100 种子 -10.0ms），原版 C# 4 种子 6.7593→6.7513 秒（-8.0ms），0 失败，micro_audit 0 高/中告警。回执 .codex/tmp/micro_audit_cleanup/lb_cactus/。",
-      "evidence": "lb_cactus.md",
-      "physics_floor_seconds": 4.07,
-      "physics_floor_note": "32机翻种移+环面交换"
+      "evidence": "lb_cactus.md"
     },
     "lb_sunflowers_single": {
       "label": "向日葵·单机",
       "simulation_seconds": 235.009,
       "simulation_basis": "2026-12-25 v16（拆分 plen>=4 热环 + 成熟感知 3/2 格尾段精确 TSP）Rust 无偏随机 60 轮合并均值 3:55.009（正式 30 轮 3:55.180）；80 种配对 -0.869 秒（61/80，95% CI [-1.291, -0.448] 秒）、C# 12 种留出 -0.775 秒。实机完赛 3:55.276（#6）。",
-      "evidence": "research/lb_sunflowers_single/README.md",
-      "physics_floor_seconds": 125.37,
-      "physics_floor_note": "1266株移+种+收"
+      "evidence": "research/lb_sunflowers_single/README.md"
     },
     "lb_sunflowers": {
       "label": "向日葵·多机",
       "simulation_seconds": 136.964,
       "simulation_basis": "2026-12-25 v18（micro_audit v2 清理：SUN_DISTS 1024 项列表改为不可变元组，免除每轮建表开销）：Rust 无偏随机 30/30 轮均值 2:16.964（136.964 秒 ± 0.416 秒，首次压进 2:17）；Rust 100 种子配对 137.539→136.912 秒（-0.627 秒，87/100 胜，95% CI [-0.953, -0.301] 秒）、原版 C# 2 种子 137.207→136.610 秒（-0.597 秒，2/2 全胜），micro_audit 0 高/中告警。回执 .codex/tmp/micro_audit_cleanup/lb_sunflowers/。",
-      "evidence": "lb_sunflowers.md",
-      "physics_floor_seconds": 40.12,
-      "physics_floor_note": "32机移+种+收"
+      "evidence": "lb_sunflowers.md"
     },
     "lb_wood_single": {
       "label": "木头·单机",
       "simulation_seconds": 240.3628701444,
       "simulation_basis": "2026-12-22 Rust tfwr-sim 默认游戏随机 50/50 轮达标，均值 240.363 秒（4:00.363），SD 1.893 秒，SE 0.268 秒；原版 C# 默认游戏随机 16/16 轮均值 240.374 秒（与 Rust 吻合至 0.011 秒，较旧版 C# 随机 243.578 秒提速 3.204 秒，较实机 243.170 秒预期提速 ~2.8 秒），零失败、零警告、零丢输出。Rust 固定 s1..60 配对省 2.369 秒（44/60 胜，95% CI [-3.328, -1.411]），独立留出 s1001..1060 配对由 243.233 降至 240.295 秒（47/60 胜，省 2.938 秒，95% CI [-3.827, -2.049]）。核心改动：边框折半 8 格永久 k=0 核心(shift_x=1) + 首圈展开与前向拒胡萝卜 + 零开销布尔状态机与无轮询分层浇水 + 精确尾段配额 tail_need。报告 .codex/tests/lb_wood_single_batch2/l3_rust_rand50.json。",
-      "evidence": "lb_wood_single.md",
-      "physics_floor_seconds": 120.59,
-      "physics_floor_note": "1221棵移+种+收"
+      "evidence": "lb_wood_single.md"
     },
     "lb_maze_single": {
       "label": "迷宫·单机",
       "simulation_seconds": 108.129,
       "simulation_basis": "2026-12-23 v16（q1 延迟 Δf=0 静态 0t 递归消除双桶 A* 缺陷 + 0t 静态热切换 scan_step）原版 C# 自适应随机 67/67 轮均值 1:48.129（108.129 秒，95% CI ±2.861 秒，0 失败、0 警告）；C# dev20 110.163→107.239 秒（-2.924 秒，20/20 胜）、holdout20 111.324→108.156 秒（-3.167 秒，20/20 胜）；Rust 自适应随机 67 轮 1:48.967；原生 AST ≤100,000 通过，待实机。",
-      "evidence": "lb_maze_single.md",
-      "physics_floor_seconds": 61.76,
-      "physics_floor_note": "301箱无墙期望步+用"
+      "evidence": "lb_maze_single.md"
     },
     "lb_wood": {
       "label": "木头·多机",
       "simulation_seconds": 203.629,
       "simulation_basis": "2026-12-24 v19（G4_SL0_FL62，4 格永久草 + 4草最优 core_route + fast_laps=62，零生成器改动）Rust 无偏游戏随机 40/40 轮（8,145.1 游戏秒，0 失败、0 警告）均值 3:23.629（203.629 秒，SD 0.434 秒，95% CI [203.490, 203.767] 秒，较 v18 省 -0.523 秒）；Rust Dev 20 省 -0.418 秒（16/20）、留出 20 省 -0.695 秒（18/20，95% CI [-0.947, -0.442] 秒）；原版 C# 4 种子配对 204.534→204.018 秒（-0.516 秒，4/4 全胜，0 警告）；AST 49,993，generate.py --check、C# --syntax-only 与 micro_audit 全过。",
-      "evidence": "research/lb_wood/README.md",
-      "physics_floor_seconds": 75.36,
-      "physics_floor_note": "32机移+种+收"
+      "evidence": "research/lb_wood/README.md"
     },
     "lb_carrots": {
       "label": "胡萝卜·多机",
       "simulation_seconds": 181.066,
       "simulation_basis": "2026-12-25 v17（多入口交接扫描 + hol_slack=1.5 + 延迟外环翻土 + 补水阶梯重调）Rust 无偏随机 40/40 轮均值 3:01.066（181.066 秒，SD 0.318 秒）；40 种配对 -0.410 秒（32/40，95% CI [-0.572, -0.248] 秒）、C# 4 种 -0.455 秒（4/4）。实机完赛 3:00.982（#4）。",
-      "evidence": "research/lb_carrots/README.md",
-      "physics_floor_seconds": 76.41,
-      "physics_floor_note": "32机翻+移+种+收"
+      "evidence": "research/lb_carrots/README.md"
     },
     "lb_pumpkins_single": {
       "label": "南瓜·单机",
       "simulation_seconds": 361.635,
       "simulation_basis": "2026-12-23 v16 定点精简补水调度（detour_warm_start=45、warm_cells 21→10、early_period 3→4、warm_water 0.60、ETA 0.80）：Rust 随机 120/120 轮均值 361.635s（6:01.635，-1.582s，0 警告），Rust 180 种子（3 组独立 60 种子）配对均省 -1.896s（t=-5.32，116/180 胜，max_inf=145），C# 24 种子均省 -0.566s（24/24，0 警告）；精确原生 AST 59,035 / 100,000，generate.py --check 与 micro_audit 通过。",
-      "evidence": "lb_pumpkins_single.md",
-      "physics_floor_seconds": 272.43,
-      "physics_floor_note": "51波移+播收"
+      "evidence": "lb_pumpkins_single.md"
     },
     "lb_carrots_single": {
       "label": "胡萝卜·单机",
       "simulation_seconds": 227.491,
       "simulation_basis": "2026-12-23 原生 8×8 零桥接 16 站动态走廊多米诺 FSM（8x8_D16_w0_fh30）：Rust 自适应随机 32/32 轮均值 227.491s（3:47.491 ± 0.651s，0 警告），100 种子压测 100/100 通过（227.319s）；配对 Rust dev20 -3.769s（19/20）、holdout20 -4.348s（19/20）、C# 4 种子 -4.145s（4/4，226.996s）；精确原生 AST 83,525 / 100,000，generate.py --check 与 micro_audit 0 告警通过。",
-      "evidence": "lb_carrots_single.md",
-      "physics_floor_seconds": 121.02,
-      "physics_floor_note": "1221株移+种+收"
+      "evidence": "lb_carrots_single.md"
     },
     "lb_pumpkins": {
       "label": "南瓜·多机",
       "simulation_seconds": 350.916,
       "simulation_basis": "2026-12-25 v16（零回退换道 Pass 2 + finish() 零步离场判定 + 等待期免费站位）Rust 无偏随机 30/30 轮均值 5:50.916（350.916 秒，SD 0.984 秒）；留出 30 种配对 -1.138 秒（21/30）、合并 60 种 -0.630 秒（36/60）、C# 4 种 5:49.869（-2.268 秒，3/4）。实机完赛 5:50.988（#5）。",
-      "evidence": "lb_pumpkins.md",
-      "physics_floor_seconds": 169.68,
-      "physics_floor_note": "32机64波移+播"
+      "evidence": "lb_pumpkins.md"
     },
     "lb_hay": {
       "label": "干草·多机",
       "simulation_seconds": 106.7366,
       "simulation_basis": "2026-12-24 v12（cand_flat_opt1，扁平半空派机 + SA 均衡灌木开端路径 + 零费 continue/嵌套 if）Rust 无偏随机 68/68 轮（7,258.1 游戏秒，0 失败、0 警告）均值 1:46.737（106.737 秒，SD 0.401 秒，95% CI [106.640, 106.834] 秒，较 v11 省 -0.284 秒）；Rust Dev 20 省 -0.360 秒（15/20）、留出 20 省 -0.232 秒（13/20）；原版 C# 4 种子 107.254→107.040 秒（-0.214 秒，0 警告）；AST 34,473，generate.py --check、C# --syntax-only 与 micro_audit 0 告警。",
-      "evidence": "research/lb_hay/README.md",
-      "physics_floor_seconds": 50.24,
-      "physics_floor_note": "32机移动+收割"
+      "evidence": "research/lb_hay/README.md"
     },
     "lb_hay_single": {
       "label": "干草·单机",
       "simulation_seconds": 164.12434700175,
       "simulation_basis": "2026-12-09 原版游戏随机 200/200 完整轮，累计 32824.869 游戏秒，均值 2:44.124，SD 2.092 秒，95% CI [2:43.833, 2:44.416]，墙钟 6.590 秒（首过 7200 秒 2.702 秒），并行 20。与 ba13e08 固定种子 1–256 配对 167/256 更快（2:45.047→2:44.061），均省 0.986 秒，95% CI [0.742, 1.230]。256/256 库存达标，零失败、零警告、零丢输出。报告 .codex/tmp/hay-single-5p/official_accept200.json。",
-      "evidence": "lb_hay_single.md",
-      "physics_floor_seconds": 80.4,
-      "physics_floor_note": "1221次移动+收割"
+      "evidence": "lb_hay_single.md"
     },
     "lb_fastest_reset": {
       "label": "快速重置",
       "simulation_seconds": 1104.3981268875834,
       "simulation_basis": "2026-12-17 原版 C# 游戏随机固定 12/12 轮，均值 18:24.398，SD 14.428188 秒，SE 4.165059 秒，95% t 区间 [1095.230894, 1113.565360] 秒，最快 17:57.961，墙钟 91.23 秒。固定 seed 1–12 配对均值 18:48.714→18:21.384，11/12 更快，均差 −27.330489 秒，95% 配对 t 区间 [−36.6714, −17.9895] 秒。原生 RegisterLeaderboardCode <= 100000 通过，零失败、零丢输出。适配 u9g@58bbb77。",
-      "evidence": "lb_fastest_reset.md",
-      "physics_floor_seconds": 181.89,
-      "physics_floor_note": "关键科技链+2M骨1M金"
+      "evidence": "lb_fastest_reset.md"
     },
     "lb_mushrooms": {
       "label": "蘑菇·多机",
       "simulation_seconds": 73.847,
       "simulation_basis": "2026-12-25 v13（内芯重力高 z 空闲堆叠 + Ring-2/3 bf 救场与 z>=1 空列融合 + 水平 12 挖 5×6 揭盖 + 严格 K=7 产额门控）：Rust 无偏随机 80/80 轮均值 73.847s（1:13.847 ± 0.399s，SD 1.792s，最快 1:09.796，较 v12 再省 -2.690s），Rust 40 种子配对 40/40 全胜（dev20 -2.805s / holdout20 -2.813s），原版 C# 4 种子均值 73.577s（-2.889s，4/4 全胜）；预估原生 AST ~88,063 / 100,000（较 v12 少 1,319 节点），generate.py --check、C# --syntax-only 与 micro_audit 0 高/中告警通过。",
-      "evidence": "research/lb_mushrooms/README.md",
-      "physics_floor_seconds": 30.86,
-      "physics_floor_note": "32机15k推+移"
+      "evidence": "research/lb_mushrooms/README.md"
     },
     "lb_mushrooms_single": {
       "label": "蘑菇·单机",
       "simulation_seconds": 250.03726898175,
       "simulation_basis": "2026-12-17 原版构建 26732695，默认游戏随机固定抽样 40/40 轮，累计 10001.491 游戏秒。均值 250.037 秒（4:10.037），SD 5.469 秒，SE 0.865 秒，95% 区间 [248.288, 251.786] 秒，墙钟 14.22 秒，预估实机 ~1m10s。零失败、零警告、零丢输出，micro_audit 0 遗漏。固定 seed 1–24 配对 256.516→252.958 秒（20/24 胜，均省 3.558 秒，95% t-CI [-4.911, -2.205]s）。核心改动：移植多机世界 #1 的 bda>=2 静态 Ring-1 截胡 + 0t 嵌套元组计数（pk=8/quota）+ 零弹出重插 be。报告 .codex/tmp/subagent_wave5/mush_single/l3_v4a_rand40.json。",
-      "evidence": "lb_mushrooms_single.md",
-      "physics_floor_seconds": 123.46,
-      "physics_floor_note": "1875次推+移"
+      "evidence": "lb_mushrooms_single.md"
     },
     "lb_dynamite": {
       "label": "炸药·多机",
       "simulation_seconds": 299.750332608,
       "simulation_basis": "2026-12-22 Rust tfwr-sim 默认游戏随机 30/30 轮达标，累计 8992.510 游戏秒，均值 299.750 秒（4:59.750，较同后端 v11 30 轮随机均值 308.716 秒净省 8.966 秒，较实机纪录 5:08.599 预期省约 8.8–11.6 秒，95% 区间覆盖公开 #1 4:56.984），SD 9.527 秒，SE 1.739 秒，95% 区间 [296.193, 303.308] 秒，范围 276.330–316.350 秒，零失败、零警告、零丢输出。同后端固定 s1..20 配对由 306.224 降至 294.590 秒（20/20 全胜，省 11.634 秒，95% CI [-14.431, -8.837]），独立留出 s7..20 配对省 11.019 秒（14/14 全胜）；原版 C# seed 1 热点复核 295.472 → 291.765 秒（-3.707 秒）。核心改动：1-tick 跨区边界 measure(dir) 即时直读 + 单波解析 geometry() + 4 轮 15 层二项多米诺钻井 + 紧缩尾盘停滞阈值。报告 .codex/tests/lb_dynamite_batch1/final_v12_random30.json。",
-      "evidence": "lb_dynamite.md",
-      "physics_floor_seconds": 30.1,
-      "physics_floor_note": "32盘31机纯走挖"
+      "evidence": "lb_dynamite.md"
     },
     "lb_dynamite_single": {
       "label": "炸药·单机",
       "simulation_seconds": 147.514,
       "simulation_basis": "2026-12-23 v12 开局 9 格静态 8 步环（enable_open9_ring=True，零函数比较纯整数哨兵）：Rust 自适应随机 49/49 轮均值 147.514s（2:27.514 ± 1.386s，0 警告）；Rust 配对 dev20 -3.550s（17/20）、holdout20 -2.296s（12/20，合并 40 种子 -2.923s / 29/40 胜），C# 4 种子 -1.452s；精确原生 AST 98,104 / 100,000，generate.py --check 与 micro_audit 0 告警通过。",
-      "evidence": "lb_dynamite_single.md",
-      "physics_floor_seconds": 46.25,
-      "physics_floor_note": "36盘8×8扫雷最小走挖"
+      "evidence": "lb_dynamite_single.md"
     },
     "lb_treasure_map": {
       "label": "藏宝图",
       "simulation_seconds": 21.268,
       "simulation_basis": "2026-12-23 v9 64 格平面状态机 + 统一 0t 标量移层 + 延续传递 FIFO 队列 BFS + 64 格静态父链：原生 C# 随机 289/289 轮均值 21.268s（±0.250s，SD 2.159s，距 #1 +9.4%），Rust 随机 286/286 轮均值 21.051s（±0.249s，SD 2.141s，距 #1 +8.3%）；零分歧配对 44/44 全胜（Rust dev20 -1.073s、holdout20 -1.176s、C# 4 种子 -1.095s）；原生 AST 44,727 / 100,000，generate.py --check 与 micro_audit 通过。",
-      "evidence": "lb_treasure_map.md",
-      "physics_floor_seconds": 15.36,
-      "physics_floor_note": "全知3D最短挖步+收"
+      "evidence": "lb_treasure_map.md"
     },
     "lb_bamboo": {
       "label": "竹子·多机",
       "simulation_seconds": 176.904,
       "simulation_basis": "2026-12-25 PairHybridV5（延迟 m=2→4 转化进首轮等熟窗 + 按周期分档控水）Rust 无偏随机 8/8 轮均值 2:56.904（176.904 秒，SD 0.528 秒）；40 种配对 -0.511 秒（27/40，留出 95% CI [-0.937, -0.103] 秒）、C# 2 种 -0.564 秒（2/2）。实机完赛 2:57.024（#5）。",
-      "evidence": "lb_bamboo.md",
-      "physics_floor_seconds": 53.13,
-      "physics_floor_note": "32机纯切调高"
+      "evidence": "lb_bamboo.md"
     },
     "lb_bamboo_single": {
       "label": "竹子·单机",
       "simulation_seconds": 163.076,
       "simulation_basis": "2026-12-25 v09（跳过 y<4 冗余探图浇水 + 提前停水线 wstop_hi=50000，AST 11,782→11,741）Rust 120 种配对 163.486→163.076 秒（-0.411 秒，96/120=80%，95% CI [-0.697, -0.124] 秒）、C# 2 种 -0.573 秒（2/2）。实机完赛 2:43.146（#5）。",
-      "evidence": "lb_bamboo_single.md",
-      "physics_floor_seconds": 85.01,
-      "physics_floor_note": "满密纯切调高"
+      "evidence": "lb_bamboo_single.md"
     },
     "lb_pyramids": {
       "label": "金字塔·多机",
       "simulation_seconds": 268.343,
       "simulation_basis": "2026-12-25 v15（31机非对称射线 5R/3D + 安全岩区2t多米诺紧密自旋 + O(M)外圈优先[2,2,4,8] P3派发 + 校准单锥权重表与4等式黑格邻域瘦身）Rust 无偏随机 30/30 轮均值 4:28.343（268.343 秒，较 v14 再省 21.881 秒，SD 11.078 秒，95% CI [264.207, 272.479] 秒）；开发 10 种 -16.336 秒（10/10）、留出 10 种 -16.173 秒（10/10）、压力 20 种 -17.371 秒（20/20 零警告）、原版 C# 2 种 4:33.219（-25.185 秒，2/2 全胜）、崩溃复现 3/3 通过。",
-      "evidence": "research/lb_pyramids/README.md",
-      "physics_floor_seconds": 15.0,
-      "physics_floor_note": "32机放沙挖柱"
+      "evidence": "research/lb_pyramids/README.md"
     },
     "lb_pyramids_single": {
       "label": "金字塔·单机",
       "simulation_seconds": 675.459,
       "simulation_basis": "2026-12-24 v08（0-tick 静态函数外环状态机 + 热分支换序 + 3 态 cen_state 特化 + MFN/TO_CEN/D8 展开尾段）Rust OS 熵随机 30/30 轮（20,263.8 游戏秒）均值 11:15.459（675.459 秒，95% CI [671.913, 679.005] 秒，较 v07 再省 -4.649 秒）；Rust Dev 20 680.064→675.437 秒（-4.627 秒，20/20）、留出 20 678.944→674.286 秒（-4.659 秒，20/20）、未见 25 种子 670.827 秒（-4.639 秒，25/25）；原版 C# 4 种子配对 674.783→670.205 秒（-4.578 秒，4/4 全胜，较 v06 累计净省 -12.426 秒，0 警告）；AST 11,685，C# --syntax-only 与 micro_audit 0 告警，预计实机约 11:11.5 稳压新 #1（11:15.15）。",
-      "evidence": "research/lb_pyramids_single/README.md",
-      "physics_floor_seconds": 182.5,
-      "physics_floor_note": "154座7×7塔挖放收"
+      "evidence": "research/lb_pyramids_single/README.md"
     },
     "lb_ores_single": {
       "label": "石英矿·单机",
       "simulation_seconds": 306.725,
       "simulation_basis": "2026-12-24 v05（Chunk-2 目标匹配 place(Dirt)+dig 塌方接力链 + 蓝图修复）Rust 随机 24/24 轮（7,361.4 游戏秒，0 失败）均值 5:06.725（306.725 秒，SD 5.424 秒，95% CI [304.434, 309.016] 秒，大幅领先公开新 #1 313.58 秒约 6.86 秒）；Rust 开发 20 种子 336.579→305.197 秒（-31.382 秒，20/20 全胜）、留出 20 种子 341.500→308.788 秒（-32.712 秒，20/20 全胜）；原版 C# 4 种子 340.182→308.163 秒（-32.020 秒，4/4 全胜，0 警告）；AST 5,033，C# --syntax-only 与 micro_audit 0 告警，待实机重夺 #1。",
-      "evidence": "research/lb_ores_single/README.md",
-      "physics_floor_seconds": 195.15,
-      "physics_floor_note": "500块纯矿挖掘"
+      "evidence": "research/lb_ores_single/README.md"
     },
     "lb_ores": {
       "label": "石英矿·多机",
       "simulation_seconds": 61.996,
       "simulation_basis": "2026-12-25 v12（统一玄武岩末步塌方桥接 + get_hardness 多放估值 + 热路径 VM 瘦身 + 6 轮防滑截止）Rust 116 轮无偏随机均值 1:01.996（61.996 秒，SD 1.164 秒，95% CI [61.781, 62.210] 秒，全区间低于新 #1 1:02.452）；120 种子配对 -0.212 秒（75/120，开发 40 种 -0.270 秒、留出 40 种 -0.286 秒，双 95% CI 严格为负）；原版 C# 4 种配对 -0.733 秒（4/4 全胜，95% CI [-1.110, -0.357] 秒）。",
-      "evidence": "research/lb_ores/README.md",
-      "physics_floor_seconds": 30.49,
-      "physics_floor_note": "32机纯矿均摊"
+      "evidence": "research/lb_ores/README.md"
     },
     "lb_rice": {
       "label": "稻米·多机",
       "simulation_seconds": 104.1067599273,
       "simulation_basis": "2026-12-14 原版构建 26732695，游戏随机 30 轮均值 104.179 秒，另取独立 100 轮更新总表，均值 104.107 秒（1:44.107），SD 0.220 秒，SE 0.022 秒，95% t 区间 [104.063, 104.150] 秒，范围 103.575–104.649 秒，墙钟 77.84 秒。固定种子 1–24 全部提速，均值 104.396 → 104.061 秒。固定种子 1–100 均值 104.430 → 104.116 秒，98 轮更快，配对差 −0.314 秒，95% t 区间 [−0.348, −0.279] 秒。留出 101–150、151–200 分别省 0.306、0.301 秒。各组均达标，零失败、零警告、零丢输出。B4–B6 首播优先浇前六行，复种第 26–28 行分档补水。末带收完前三行再估算缺口，每列至少复种七行。报告 .codex/tmp/l1-rice-multi/r3/random100.json。",
-      "evidence": "research/lb_rice/README.md",
-      "physics_floor_seconds": 49.28,
-      "physics_floor_note": "32机移+种+收"
+      "evidence": "research/lb_rice/README.md"
     },
     "lb_rice_single": {
       "label": "稻米·单机",
       "simulation_seconds": 133.467,
       "simulation_basis": "2026-12-24 v06（Torus-22 9带零内跨 A22/B42 双环）Rust 55 轮随机（7,340.7 游戏秒，0 失败）均值 2:13.467（133.467 秒，SD 0.450 秒，95% CI ±0.122 秒，领先公开新 #1 134.808 秒达 -1.341 秒）；Rust 100 种子配对 137.405→133.520 秒（-3.885 秒，100/100 全胜）；Rust 1,000 种子零掉产压测 1000/1000 达标（均值 133.530 秒，最差 134.770 秒仍快于 #1）；原版 C# 8 种子配对 137.398→133.766 秒（-3.632 秒，8/8 全胜，严格 100,096 Rice）；AST 12,567，generate.py --check、C# --syntax-only 与 micro_audit 全过，待实机重夺 #1。",
-      "evidence": "research/lb_rice_single/README.md",
-      "physics_floor_seconds": 77.66,
-      "physics_floor_note": "782株移+种+收"
+      "evidence": "research/lb_rice_single/README.md"
     },
     "lb_fastest_underground_reset": {
       "label": "地下重置",
       "simulation_seconds": 1088.262,
       "simulation_basis": "2026-12-23 v27：Rust 自适应随机 7/7 轮均值 1,088.262s（18:08.262，SD 20.98s，范围 17:44.74–18:38.84，0 警告），Rust 固定 24 种子配对 22/24 胜均省 -13.272s（holdout12 18:17.783），原生 C# seed 1 交叉复核 18:22.205（1,102.205s，0 错误、0 警告），精确原生 AST 91,360 / 100,000，零函数对象判真。",
-      "evidence": "lb_fastest_underground_reset.md",
-      "physics_floor_seconds": 138.39,
-      "physics_floor_note": "关键科技链+地下解锁"
+      "evidence": "lb_fastest_underground_reset.md"
     }
   }
 }
