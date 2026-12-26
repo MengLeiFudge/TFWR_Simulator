@@ -1946,6 +1946,10 @@ public abstract class Node
 
 	public bool CheckIncrementOpCount(ProgramState state, Execution execution, double ops, bool apiCall = false)
 	{
+		if (!apiCall && ops > 0.0 && SimulationMonitor.Current?.Oracle is { VmScale: not null } oracle)
+		{
+			ops = oracle.ScaleVm(state, ops);
+		}
 		SimulationMonitor.Current?.Charge(this, state, ops, apiCall);
 		state.OpCount += ops;
 		if (!(state.OpCount >= state.TargetOpCount) && !state.hitBreakpoint && !state.hitStoppingPoint)

@@ -74,7 +74,11 @@ The tool aligns runs by seed, lists runs that failed on either side, and compute
 
 `--act-cost swap=0.05` scales the native action cost of successful swaps to 5%. `--act-cost move:lb_dinosaur.py:10-200=0.5` scales only successful moves within the specified line range of that module. Supported actions are `move`, `swap`, `plant`, `harvest`, `till`, `use_item`, `unlock`, and `spawn_drone`. A factor of `1` preserves the original cost; other factors round to the nearest integer with a minimum of 1 tick. When multiple rules match, the last specified rule wins.
 
-`--poll-ripe MODULE.py:LINE` immediately executes the crop's native maturation logic whenever `can_harvest()` at that line encounters an unripe crop, which may alter maturity-driven RNG outcomes and states seen by other drones. Multiple rules can target separate source locations. Both flags can be passed directly to the simulator or combined with `session.py --extra "--act-cost swap=0.05" --sample-runs 20 --seed-start 1` for paired counterfactual experiments.
+`--poll-ripe MODULE.py:LINE` immediately executes the crop's native maturation logic whenever `can_harvest()` at that line encounters an unripe crop, which may alter maturity-driven RNG outcomes and states seen by other drones. Multiple rules can target separate source locations.
+
+`--vm-scale FACTOR` scales strictly non-API interpreter AST/bytecode op costs by `FACTOR` (`0.01 <= FACTOR <= 10.0`, preserving native 1t/200t API costs) using a per-drone Bresenham integer accumulator so scheduler `OpCount` remains strictly integral and zero-tick busy-wait loops never hang.
+
+All three flags work directly on the simulator or via `session.py --extra "--vm-scale 0.5" --sample-runs 20 --seed-start 1`. For single-factor and paired-interaction sensitivity (`I_{A,B} = G_{AB} - (G_A + G_B)`), run `python local_simulator/headless/cf_diag.py <script> --leaderboard <board> --factor vm50="--vm-scale 0.5" --factor move50="--act-cost move=0.5" --pair vm50+move50`.
 
 Counterfactual reports are tagged `counterfactual`, recording configuration and per-run `counterfactual_hits`. `session.py` accepts only fixed samples for counterfactuals and leaves official mean fields empty. Paired differences reflect the intervention's effect under the given scenario and help identify mechanisms worth optimizing.
 

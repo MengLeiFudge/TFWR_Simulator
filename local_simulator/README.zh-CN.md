@@ -4,10 +4,10 @@
 
 `local_simulator/` 提供两套完整脚本模拟器，另配 Dinosaur、Cactus、Companion 简化动作模型用于预算筛选：
 
-- **[Rust 模拟器（`tfwr-sim/` Fork 子模块）](tfwr-sim/README.md)**：独立字节码 VM 模拟器，适合全部 30 个官方排行榜的快速筛选、固定种子配对、`--act-cost`/`--poll-ripe` 反事实上限测算与大样本随机抽样（克隆后执行 `git submodule update --init --recursive`，在 `local_simulator/tfwr-sim` 内用 `cargo build --release --locked --ignore-rust-version` 或 Rust 1.99+ 的 `cargo build --release --locked` 构建）。
+- **[Rust 模拟器（`tfwr-sim/` Fork 子模块）](tfwr-sim/README.md)**：独立字节码 VM 模拟器，适合全部 30 个官方排行榜的快速筛选、固定种子配对、`--vm-scale`/`--act-cost`/`--poll-ripe` 反事实上限测算与大样本随机抽样（克隆后执行 `git submodule update --init --recursive`，在 `local_simulator/tfwr-sim` 内用 `cargo build --release --locked --ignore-rust-version` 或 Rust 1.99+ 的 `cargo build --release --locked` 构建）。
 - **[C# 无界面模拟器（`headless/`）](headless/README.zh-CN.md)**：直接运行原版游戏语言、调度与世界源码；负责 `--syntax-only` 静态语法与未执行分支导入检查、`--hot-spots` 源码级热点、`--barrier-trace` 多机屏障诊断、自定义 `--preset`/`--save`/`--item`/`--unlock` 场景，以及游戏刚更新时的原版一致性兜底验证。
 
-`local_simulator/headless/session.py` 与 `fast_screen.py` 默认采用 `--backend auto`：Stage 0 语法门禁固定走原版 C# Parser，常规排行榜抽样及 `--act-cost`/`--poll-ripe` 反事实在检测到已编译的 `tfwr-sim` 时自动路由到 Rust，传入 `--hot-spots`/`--barrier-trace`/自定义 `--extra` 参数或显式 `--backend csharp` 时走 C#。两套模拟器在固定种子模式下的随机派生算法不同，同一组配对比较的基线与候选必须使用同一后端（`pair_report.py` 会通过 `environment.backend` 强制核对）。
+`local_simulator/headless/session.py` 与 `fast_screen.py` 默认采用 `--backend auto`：Stage 0 语法门禁固定走原版 C# Parser，常规排行榜抽样及 `--vm-scale`/`--act-cost`/`--poll-ripe` 反事实在检测到已编译的 `tfwr-sim` 时自动路由到 Rust，传入 `--hot-spots`/`--barrier-trace`/自定义 `--extra` 参数或显式 `--backend csharp` 时走 C#。两套模拟器在固定种子模式下的随机派生算法不同，同一组配对比较的基线与候选必须使用同一后端（`pair_report.py` 会通过 `environment.backend` 强制核对）。
 
 无需打开游戏即可运行，是脚本的主要验证方式；CPython 能力不能作为游戏语法依据。能力与精度分别说明：
 

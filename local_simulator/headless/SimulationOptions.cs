@@ -28,8 +28,10 @@ public sealed class SimulationOptions
     public string? BarrierTrace { get; private set; }
     internal List<Counterfactual.Rule> ActionCosts { get; } = [];
     internal List<(string Spec, Counterfactual.Site Site)> PollRipe { get; } = [];
-    public bool HasCounterfactual => ActionCosts.Count != 0 || PollRipe.Count != 0;
-    public object CounterfactualRules => new { act_cost = ActionCosts.Select(rule => rule.Spec), poll_ripe = PollRipe.Select(rule => rule.Spec) };
+    public double? VmScale { get; private set; }
+    public string? VmScaleSpec { get; private set; }
+    public bool HasCounterfactual => ActionCosts.Count != 0 || PollRipe.Count != 0 || VmScale.HasValue;
+    public object CounterfactualRules => new { act_cost = ActionCosts.Select(rule => rule.Spec), poll_ripe = PollRipe.Select(rule => rule.Spec), vm_scale = VmScale };
     public Dictionary<string, double> Items { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, int> Unlocks { get; } = new(StringComparer.OrdinalIgnoreCase);
     public static string Help => """
@@ -55,6 +57,7 @@ public sealed class SimulationOptions
           --hot-spots costs.json  源码行级实际费用与分机账单，不改变游戏计时
           --act-cost SPEC         反事实动作费用，如 move=0.5，可重复
           --poll-ripe MODULE:LINE  反事实提前结算该行 can_harvest() 的成熟，可重复
+          --vm-scale FACTOR       反事实纯解释器节点缩放因子（0.01..10.0，不含 API 调用）
           --json report.json      写报告（别名 --output）
         """;
 
@@ -103,6 +106,10 @@ public sealed class SimulationOptions
                 case "--poll-ripe":
                     if (result.PollRipe.Any(rule => rule.Spec == value)) throw new ArgumentException($"Duplicate ripening site: {value}");
                     result.PollRipe.Add((value, Counterfactual.ParsePoll(value)));
+                    break;
+                case "--vm-scale":
+                    result.VmScale = Counterfactual.ParseVmScale(value);
+                    result.VmScaleSpec = value;
                     break;
                 case "--item":
                     var item = Pair(value);
@@ -186,6 +193,7 @@ public sealed class SimulationOptions
         foreach (var unlock in Unlocks) { yield return "--unlock"; yield return $"{unlock.Key}={unlock.Value}"; }
         foreach (var rule in ActionCosts) { yield return "--act-cost"; yield return rule.Spec; }
         foreach (var rule in PollRipe) { yield return "--poll-ripe"; yield return rule.Spec; }
+        if (VmScale.HasValue) { yield return "--vm-scale"; yield return VmScaleSpec ?? VmScale.Value.ToString("R", CultureInfo.InvariantCulture); }
         if (SyntaxOnly) yield return "--syntax-only";
     }
     public string? SeedOutput(string? path, int seed) => path == null || Worker || (!WorkerBatch && Seeds.Length == 1) ? path

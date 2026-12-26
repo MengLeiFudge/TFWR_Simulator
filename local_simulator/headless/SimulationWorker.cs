@@ -56,7 +56,7 @@ public static class SimulationWorker
     {
         double[] initial = (double[])scenario.Items.items.Clone();
         var runner = new HeadlessRunner();
-        var oracle = options.HasCounterfactual ? new Counterfactual(options.ActionCosts, options.PollRipe) : null;
+        var oracle = options.HasCounterfactual ? new Counterfactual(options.ActionCosts, options.PollRipe, options.VmScale, options.VmScaleSpec) : null;
         using var barrier = barrierPath != null ? new BarrierTrace(barrierPath, seed, options.Script) : null;
         using var monitor = new SimulationMonitor(watch, options.WallSeconds, options.MaxCalls, options.MaxNodes, trace, profile, oracle, barrier);
         SimulationMonitor.Current = monitor;

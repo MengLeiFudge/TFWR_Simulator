@@ -88,24 +88,25 @@ def collect_local_modules(root: Path, entry_rel: Path) -> list[Path]:
 
 
 def _has_unsupported_extra(extra: list[str], board: str | None) -> bool:
-    """判断 --extra 中是否包含除 --leaderboard / --act-cost / --poll-ripe 之外的 C# 专属参数。"""
+    """判断 --extra 中是否包含除 --leaderboard / --act-cost / --poll-ripe / --vm-scale 之外的 C# 专属参数。"""
     idx = 0
     while idx < len(extra):
         token = extra[idx]
         if token == '--leaderboard' and board is not None and idx + 1 < len(extra):
             idx += 2
             continue
-        if token in ('--act-cost', '--poll-ripe') and idx + 1 < len(extra):
+        if token in ('--act-cost', '--poll-ripe', '--vm-scale') and idx + 1 < len(extra):
             idx += 2
             continue
         return True
     return False
 
 
-def extract_counterfactual_args(extra: list[str]) -> tuple[list[str], list[str]]:
-    """提取透传给 Rust 后端的 --act-cost / --poll-ripe 规则列表。"""
+def extract_counterfactual_args(extra: list[str]) -> tuple[list[str], list[str], str | None]:
+    """提取透传给 Rust 后端的 --act-cost / --poll-ripe / --vm-scale 规则。"""
     act_costs: list[str] = []
     poll_ripes: list[str] = []
+    vm_scale: str | None = None
     idx = 0
     while idx < len(extra):
         token = extra[idx]
@@ -117,8 +118,12 @@ def extract_counterfactual_args(extra: list[str]) -> tuple[list[str], list[str]]
             poll_ripes.append(extra[idx + 1])
             idx += 2
             continue
+        if token == '--vm-scale' and idx + 1 < len(extra):
+            vm_scale = extra[idx + 1]
+            idx += 2
+            continue
         idx += 1
-    return act_costs, poll_ripes
+    return act_costs, poll_ripes, vm_scale
 
 
 def resolve_backend(root: Path, requested: str, board: str | None, extra: list[str]) -> tuple[str, Path | None]:
@@ -242,6 +247,7 @@ def _build_normalized_report(
     module_paths: dict[str, str],
     act_costs: list[str],
     poll_ripes: list[str],
+    vm_scale: str | None,
 ) -> dict:
     status = row.get('status')
     stop_reason = _map_status(status)
@@ -262,8 +268,12 @@ def _build_normalized_report(
     if script_rel not in dependencies and len(raw_hashes) == 1:
         dependencies[script_rel] = next(iter(raw_hashes.values()))
 
-    has_cf = bool(act_costs or poll_ripes)
-    cf_rules = {'act_cost': act_costs, 'poll_ripe': poll_ripes} if has_cf else {}
+    has_cf = bool(act_costs or poll_ripes or vm_scale is not None)
+    cf_rules = {
+        'act_cost': act_costs,
+        'poll_ripe': poll_ripes,
+        'vm_scale': float(vm_scale) if vm_scale is not None else None,
+    } if has_cf else {}
     report = {
         'backend': RUST_BACKEND_NAME,
         'preset': None,
@@ -322,6 +332,7 @@ def _invoke_rust_batch(
     timeout: float,
     act_costs: list[str],
     poll_ripes: list[str],
+    vm_scale: str | None,
 ) -> tuple[list[dict], dict]:
     cmd = [
         str(binary),
@@ -344,6 +355,8 @@ def _invoke_rust_batch(
         cmd.extend(['--act-cost', spec])
     for spec in poll_ripes:
         cmd.extend(['--poll-ripe', spec])
+    if vm_scale is not None:
+        cmd.extend(['--vm-scale', vm_scale])
     for mod in dep_modules:
         cmd.extend(['--module', str(mod)])
 
@@ -409,7 +422,7 @@ def sample_rust_reports(
     for mod in dep_modules:
         module_paths[mod.stem] = str(mod.relative_to(root))
     build_id = _read_recorded_build_id(root)
-    act_costs, poll_ripes = extract_counterfactual_args(args.extra)
+    act_costs, poll_ripes, vm_scale = extract_counterfactual_args(args.extra)
 
     adaptive = getattr(args, 'adaptive', False)
     remaining = None if adaptive else (args.sample_runs or 30) - args.completed
@@ -464,14 +477,14 @@ def sample_rust_reports(
                 board=board, mining=mining, first_seed=first_seed, count=count,
                 jobs=args.jobs, repeatable=seeded, run_seconds=args.run_seconds,
                 fail_fast=args.fail_fast, timeout=min(rem_wall, args.wall_seconds * count),
-                act_costs=act_costs, poll_ripes=poll_ripes,
+                act_costs=act_costs, poll_ripes=poll_ripes, vm_scale=vm_scale,
             )
             for row in rows:
                 normalized.append(_build_normalized_report(
                     row, prov, script_rel=str(script), board=board, mining=mining,
                     random_mode=random_mode, run_seconds=args.run_seconds,
                     wall_seconds=args.wall_seconds, build_id=build_id, module_paths=module_paths,
-                    act_costs=act_costs, poll_ripes=poll_ripes,
+                    act_costs=act_costs, poll_ripes=poll_ripes, vm_scale=vm_scale,
                 ))
         else:
             with ThreadPoolExecutor(max_workers=min(args.jobs, len(groups))) as pool:
@@ -483,7 +496,7 @@ def sample_rust_reports(
                         jobs=max(1, args.jobs // len(groups)), repeatable=seeded,
                         run_seconds=args.run_seconds, fail_fast=args.fail_fast,
                         timeout=min(rem_wall, args.wall_seconds * count),
-                        act_costs=act_costs, poll_ripes=poll_ripes,
+                        act_costs=act_costs, poll_ripes=poll_ripes, vm_scale=vm_scale,
                     )
                     for first_seed, count in groups
                 ]
@@ -494,7 +507,7 @@ def sample_rust_reports(
                             row, prov, script_rel=str(script), board=board, mining=mining,
                             random_mode=random_mode, run_seconds=args.run_seconds,
                             wall_seconds=args.wall_seconds, build_id=build_id, module_paths=module_paths,
-                            act_costs=act_costs, poll_ripes=poll_ripes,
+                            act_costs=act_costs, poll_ripes=poll_ripes, vm_scale=vm_scale,
                         ))
 
         elapsed = time.monotonic() - started

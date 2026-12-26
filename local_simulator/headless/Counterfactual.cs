@@ -51,17 +51,42 @@ public sealed class Counterfactual
         return Site.Parse(target[0], target[1]);
     }
 
+    internal static double ParseVmScale(string spec)
+    {
+        if (!double.TryParse(spec, NumberStyles.Float, CultureInfo.InvariantCulture, out double factor) ||
+            !double.IsFinite(factor) || factor < 0.01 || factor > 10.0)
+            throw new ArgumentException($"Expected --vm-scale factor in [0.01, 10.0] (strictly positive to avoid zero-tick busy-wait hangs): {spec}");
+        return factor;
+    }
+
     private readonly Dictionary<SideEffect, Rule[]> actionRules;
     private readonly (string Spec, Site Site)[] pollRules;
+    public double? VmScale { get; }
+    private readonly string? vmScaleKey;
+    private readonly Dictionary<ProgramState, double> vmResiduals = new(ReferenceEqualityComparer.Instance);
     public Dictionary<string, long> Hits { get; }
 
-    internal Counterfactual(IEnumerable<Rule> actions, IEnumerable<(string Spec, Site Site)> polls)
+    internal Counterfactual(IEnumerable<Rule> actions, IEnumerable<(string Spec, Site Site)> polls, double? vmScale = null, string? vmScaleSpec = null)
     {
         // Later rules take precedence so a specific site can override a broad rule.
         actionRules = actions.Reverse().GroupBy(rule => rule.Action).ToDictionary(group => group.Key, group => group.ToArray());
         pollRules = polls.ToArray();
+        VmScale = vmScale;
+        vmScaleKey = vmScale.HasValue ? $"vm_scale:{vmScaleSpec ?? vmScale.Value.ToString(CultureInfo.InvariantCulture)}" : null;
         Hits = actions.Select(rule => $"act_cost:{rule.Spec}").Concat(pollRules.Select(rule => $"poll_ripe:{rule.Spec}"))
             .ToDictionary(rule => rule, _ => 0L);
+        if (vmScaleKey != null) Hits[vmScaleKey] = 0L;
+    }
+
+    public double ScaleVm(ProgramState state, double ticks)
+    {
+        if (!VmScale.HasValue || ticks <= 0) return ticks;
+        if (vmScaleKey != null) Hits[vmScaleKey]++;
+        // Bresenham 整数残差累加器：严格保持 OpCount 为整数，避免调度器 Math.Floor(GlobalOpCount + dt) 小数死锁。
+        double acc = vmResiduals.GetValueOrDefault(state) + ticks * VmScale.Value;
+        double whole = Math.Floor(acc + 1e-12);
+        vmResiduals[state] = Math.Max(0.0, acc - whole);
+        return whole;
     }
 
     public double Charge(SideEffect action, ProgramState state, double ticks)

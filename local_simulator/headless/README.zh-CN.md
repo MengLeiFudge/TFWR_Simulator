@@ -74,7 +74,11 @@ python local_simulator/headless/pair_report.py baseline.json candidate.json --js
 
 `--act-cost swap=0.05` 将成功交换的原生动作费用缩放到 5%。`--act-cost move:lb_dinosaur.py:10-200=0.5` 只缩放该模块指定行范围内的成功移动。支持 `move`、`swap`、`plant`、`harvest`、`till`、`use_item`、`unlock`、`spawn_drone`。因子 `1` 保留原费用，其余因子按最近整数计费，最低 1 tick。多条匹配时最后指定的规则生效。
 
-`--poll-ripe MODULE.py:LINE` 在该行的 `can_harvest()` 遇到未成熟作物时立即执行该作物的原生成熟逻辑，可能改变成熟事件驱动的随机结果及其他无人机所见的状态。多条规则可以分别指定源码位置。两类选项可直接传给模拟器，也可通过 `session.py --extra "--act-cost swap=0.05" --sample-runs 20 --seed-start 1` 做配对反事实实验。
+`--poll-ripe MODULE.py:LINE` 在该行的 `can_harvest()` 遇到未成熟作物时立即执行该作物的原生成熟逻辑，可能改变成熟事件驱动的随机结果及其他无人机所见的状态。多条规则可以分别指定源码位置。
+
+`--vm-scale FACTOR` 仅缩放非 API 的纯解释器 AST/字节码节点费用（合法范围 `0.01..10.0`，不改动 1t/200t 原生 API 费用），内部按机位使用整数残差累加器（Bresenham）确保调度器 `OpCount` 始终严格为整数，杜绝忙等循环零 tick 死锁。
+
+三类选项均可直接传给模拟器，或经 `session.py --extra "--vm-scale 0.5" --sample-runs 20 --seed-start 1` 配对实验；如需评估单项及成对交互收益 $I_{A,B} = G_{AB} - (G_A + G_B)$，直接运行 `python local_simulator/headless/cf_diag.py <script> --leaderboard <board> --factor vm50="--vm-scale 0.5" --factor move50="--act-cost move=0.5" --pair vm50+move50`。
 
 反事实报告标记 `counterfactual`，记录配置和每轮 `counterfactual_hits`。`session.py` 只接受固定样本并留空正式均值字段。配对差反映所设干预在给定场景下的效果，用于筛选值得优化的机制。
 
