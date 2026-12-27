@@ -79,6 +79,8 @@ Across 256 runs, average moves per run dropped **1,561.75 → 1,518.29**, suppor
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · After matching the C# seed 1 script hash, sum shortest distances from the origin through 3308 successful 200-tick non-movement actions on a 3×3 torus. Holding locations and order fixed requires at least 1564 steps against 1564 observed, leaving at most 0 steps (0.000000 s) at unchanged other costs. Skipping stations requires changing how companion requests are resolved. The current action order leaves no shorter transfer. This applies only to that trace. See ./.codex/tmp/all25_deep/lb_hay_single/base/bar.jsonl.
+
 | Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Add 0.85 / 0.98 gate to 2×2 in-place watering | Fixed-seed mean 2:45.897 / 2:45.711 vs native 2:45.707 | The 0.98 gate cut seed 1 in-place watering from 41 to 31 times, but in-place ripeness-wait APIs rose by 1,921t, offsetting most action savings | `.codex/tmp/hay-single-v3/{gate85,gate98}.json` |

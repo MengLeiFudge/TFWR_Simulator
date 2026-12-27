@@ -80,6 +80,8 @@ Paired runs, native hotspots, and per-run receipts are in `.codex/tmp/carrots-mu
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Lines 4064–4091 already reuse matching reservations. Earlier variant B4 assigned permanent grass to cell 8. On 20 development pairs the difference was −0.151 s, 95% interval [−0.442,0.140]. On 20 holdout pairs it was +0.064 s [−0.186,0.315]. Both intervals include zero. Charge lost dynamic choices against new availability across zone boundaries. See .codex/tests/attack/lb_carrots/l3_b4/.
+
 | Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | All drones racing for water at low stock | 1-tank reserve warned in 6/6 runs, 4-tank reserve warned in 4/6 runs; warm-up with 8-tank reserve warned in 1/12 runs | Water stock read concurrently can be consumed by another drone before use. Final version checks the low-stock tier first and sets the minimum release floor to 9 tanks | `.codex/tmp/carrots-multi-v1/` |

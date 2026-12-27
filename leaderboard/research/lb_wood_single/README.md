@@ -80,6 +80,8 @@ Seed 1 movement dropped **613,200 → 520,200t**, saving **465 steps**. Watering
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · After matching the C# seed 1 script hash, sum shortest distances from the origin through 4531 successful 200-tick non-movement actions on a 8×8 torus. Holding locations and order fixed requires at least 2654 steps against 2656 observed, leaving at most 2 steps (0.065844 s) at unchanged other costs. The only detour took five steps from (3,0) to (0,0) against a minimum of three. Reordering support changes also affects adjacent tree growth (World 3830–3856). This applies only to that trace. See ./.codex/tmp/all25_deep/lb_wood_single/base/bar.jsonl.
+
 | Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Astra R2 L1 alternative directions | 40-tree `k=2`, 32-domino fixed patrol, medium-water 5×5 / 6×6 / 7×7, unconditional core Carrots all failed screening | R3 switched to a 1-of-2 support corridor on the domino layout while keeping core tiles Carrot-free | Astra R2 L1 handoff |

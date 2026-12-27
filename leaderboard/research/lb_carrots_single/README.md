@@ -83,6 +83,8 @@ Fixed pairings, native hotspots, per-event audits, and official random reports a
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · After matching the C# seed 1 script hash, sum shortest distances from the origin through 4338 successful 200-tick non-movement actions on a 8×8 torus. Holding locations and order fixed requires at least 2402 steps against 2418 observed, leaving at most 16 steps (0.526752 s) at unchanged other costs. All eight two-step detours occurred by 8.190 s. Merging adjacent corridors requires checking whether an unharvested carrot still needs the grass about to be replaced. At 1221 full yields the margin is 24320, less than the 81408 lost on a single missing companion. This applies only to that trace. See ./.codex/tmp/all25_deep/lb_carrots_single/base/bar.jsonl.
+
 | Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Till empty Soil back to Grassland | Fixed seeds 1–30 mean `235.141s`, tilling `112,513t`/run | Empty Soil after harvesting a Carrot can plant Grass directly; tilling back to Grassland forces an extra till on the next Carrot planting. | `.codex/tmp/carrots-single-v2/pairs-summary.json` |

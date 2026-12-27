@@ -58,7 +58,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "双格重抽主体已超参考，求沿途换支撑将每收压至816t内",
+      "bottleneck_next": "固定动作间无绕路，比较重抽和改支撑对下一轮请求的价值",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -213,7 +213,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "预约每收7.391动作已超5.98，改算一次换站满足多个请求",
+      "bottleneck_next": "仅改路最多省两步，核算合并双支撑改写与相邻树减速的净代价",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -374,7 +374,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "预约每收6.702动作已超5.659，改算一次换站满足多个请求",
+      "bottleneck_next": "固定访问顺序仅余开场16步，双走廊改序须保住上圈支撑",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -452,7 +452,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "预约每收8.388动作已超7.208，改算一次换站满足多个请求",
+      "bottleneck_next": "同类预约已合并，先按同时可兑现的请求数重算永久草布局",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
