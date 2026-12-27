@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：2:13.305（2026-12-27 v07 非环 A22/B42 d2=6 exM=2 9带 Rust 随机 12 轮均值 ±0.321s；Rust 三独立块 400 种子全胜 1..100 -0.169s / 101..200 -0.071s / 201..400 -0.135s，1000 种子零掉产均值 2:13.399；C# 4 种子配对 -0.312s）。
+# 完整轮时间：2:13.305（2026-12-27 v07 非环 A22/B42 d2=6 exM=2 9带，1367 步以步换挖；Rust 随机 12 轮均值 ±0.321s，三独立块 400 对合计 -0.127s 246/400 胜 CI [-0.164,-0.091]s，1000 种子零掉产均值 2:13.399，C# 4 种子 -0.312s）。
 # 生成自：leaderboard/research/lb_rice_single/rice_single_gen.py
 # 生成配置：leaderboard/research/lb_rice_single/lb_rice_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。

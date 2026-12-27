@@ -5,7 +5,7 @@
     "retop_b4_count": 11,
     "b7_replant": 3,
     "b8_replant": 5,
-    "time": "2:13.305（2026-12-27 v07 非环 A22/B42 d2=6 exM=2 9带 Rust 随机 12 轮均值 ±0.321s；Rust 三独立块 400 种子全胜 1..100 -0.169s / 101..200 -0.071s / 201..400 -0.135s，1000 种子零掉产均值 2:13.399；C# 4 种子配对 -0.312s）。"
+    "time": "2:13.305（2026-12-27 v07 非环 A22/B42 d2=6 exM=2 9带，1367 步以步换挖；Rust 随机 12 轮均值 ±0.321s，三独立块 400 对合计 -0.127s 246/400 胜 CI [-0.164,-0.091]s，1000 种子零掉产均值 2:13.399，C# 4 种子 -0.312s）。"
   },
   "command": [
     "python3",
@@ -14,8 +14,8 @@
   ],
   "fingerprints": {
     "generator_sha256": "4741d8c1ab44c5ad2ac418395dc3cf68310e20c49ca7a35a25268aeca6cef63c",
-    "params_sha256": "2920fa18746d35aeef6105e64c40795ce2ae166865eafbbe6111ce58ec8659cd",
+    "params_sha256": "3063e547dd9ce327644bd9082ec72b5e4fcc97420b9bb5d9f25739350a231b85",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "ece8f3eae23b4cd9c82c174c4bc147951a368377fe3285829e9348e24794570f"
+    "output_sha256": "606fe1a4f7c53f87acd57ad6567992be2a358e2669b41dc590c677e0209c7918"
   }
 }

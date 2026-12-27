@@ -5,15 +5,15 @@ English | [简体中文](README.zh-CN.md)
 ## Current Strategy and Results
 
 On 2026-12-27, upgraded to **v07 (non-cycle `A22`/`B42`, `d2=6`, `exM=2` 9-band staggered-layer)** via [rice_single_gen.py](rice_single_gen.py) and [lb_rice_single.codegen.json](lb_rice_single.codegen.json) (passes `generate.py --check`, native `--syntax-only`, and `micro_audit.py` OK):
-- **Rust 3 disjoint fixed-seed paired blocks (`400` seeds total, `0` failures, `0` warnings)**:
+- **Rust 3 disjoint fixed-seed paired blocks (`400` pairs total, `0` failures, `0` warnings; combined `−0.1274 s`, 95% CI `[−0.1637, −0.0910] s`, `246/400` wins)**:
   - `seeds 1..100`: `133.520 s → 133.351 s` (**`−0.1694 s`**, 95% t-CI `[−0.2499, −0.0888] s`, `67/100` wins);
   - `seeds 101..200` (independent holdout): `133.480 s → 133.410 s` (**`−0.0708 s`**, 95% t-CI `[−0.1357, −0.0059] s`, `58/100` wins);
   - `seeds 201..400` (independent holdout): `133.536 s → 133.401 s` (**`−0.1346 s`**, 95% t-CI `[−0.1861, −0.0832] s`, `121/200` wins).
-- **Rust 1,000-seed zero-drop stress (`seeds 1..1000`)**: **`1000/1000` passed** (`0` drops, `0` failures), mean **`133.399 s`** (`2:13.399`, `SD = 0.373 s`, range `132.463–134.663 s`, `−0.131 s` vs v06 `133.530 s`).
+- **Rust 1,000-seed zero-drop stress (`seeds 1..1000`)**: **`1000/1000` passed** (`0` drops, `0` failures), mean **`133.399 s`** (`2:13.399`, `SD = 0.373 s`, range `132.463–134.663 s`).
 - **Rust random adaptive (`12` runs)**: **`2:13.305` (`133.305 s`) ± `0.321 s`** (`12/12` passed, `0` failures).
 - **Native C# 4-seed paired (`seeds 1..4`)**: `133.807 s → 133.495 s` (**`−0.3120 s`**, `3/4` wins, `0` failures).
 
-Key change over v06 (archived to `history/20261224_v06_2m13.467s_aefc43d1.py`): relaxing `A22` from a closed torus cycle to a non-wrapping path starting at `(0,0)` and ending at `(1,6)` trades `+2` transition moves/band (`+18` moves = `+0.593 s` total, since `1,349` is the exact 9-band move lower bound and 8×8 bipartite parity forbids `exM=1`) to cut non-wrapping `d >= 2` tiles in `B42` from `9` down to `6` (`d1: 33 -> 36`), eliminating ~`1.4–2.0` Dirt digs per band for a verified net `~ −0.13 s` gain. [Current Script](../../scripts/lb_rice_single.py) · [Progress Summary](../../leaderboard_progress.md)
+Key change over v06 (archived to `history/20261224_v06_2m13.467s_aefc43d1.py`): relaxing `A22` from a closed torus cycle to a non-wrapping path starting at `(0,0)` and ending at `(1,6)` trades `+2` transition moves/band (`1,349 → 1,367` total moves, `+18` moves ≈ `+0.593 s`) to cut non-wrapping `d >= 2` tiles in `B42` from `9` down to `6` (`d1: 33 -> 36`), eliminating ~`1.4–2.0` Dirt digs per band for a verified net `−0.127 s` gain across 400 pairs. [Current Script](../../scripts/lb_rice_single.py) · [Progress Summary](../../leaderboard_progress.md)
 
 Prior version **v06 (`Torus-22` 9-band, zero-internal-wrap `A22`/`B42` dual loop)** (2026-12-24):
 - **Rust 55-run random (`7,340.7 s` game time, OS entropy)**: **`2:13.467` (`133.467 s`) ± `0.122 s`** (95% CI, `SD = 0.450 s`, `SE = 0.0606 s`, `55/55` passed, `0` failures, range `132.447–134.337 s`) — **`−1.341 s` faster than Steam `#1` (`2:14.808` / `134.808 s`)** and **`−3.974 s` faster than prior live `2:17.441`**!
