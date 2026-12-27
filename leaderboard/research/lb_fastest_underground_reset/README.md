@@ -141,6 +141,8 @@ On seed1, first sunflower unlock occurred at 602.53 s, 2 drones at 984.62 s, 4 d
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Keep width 12 and 16 drones. Farm 607–609 charges rice at planting while World 842 and WorldFeatures 525–535 apply the cut-time multiplier. Keep Bamboo 1 for Mining 5. Stock 1416 rice for 108 plants with one reroll each. Join the planting workers, spend 1200 rice and 100 mushrooms to reach Bamboo 4, then dispatch cutters. This saves 840 rice against 1200+1056. Front-loading 830 mushrooms and combining rice purchases lost 3.496 and 1.304 s in screening. Paying 250 mushrooms for Mining 8 before stocking 580 saved 11.710 s on six pairs. Seeds 1–20 went from 1098.330 to 1086.307 s, 20 wins, −12.023 s, 95% interval [−15.496,−8.549], wall 2.45/2.53 s. Seeds 101–120 went from 1104.046 to 1089.749 s, 17 wins, −14.297 s [−21.472,−7.121], wall 2.36/2.59 s. Two random blocks of 30 averaged 1090.443 and 1082.081 s (5.03/4.35 s wall). C# seed 1 unlocked the goal in 1087.621 s (267.238 s wall), with two water shortages, a carrot planting shortage and one weird substance shortage on the surface. Both blocks missed 1080 s. Keep 92a142f2 as a candidate only. See .codex/tests/wave3/urBamboo/v2/ and urCheck/l3/.
+
 | Attempted Approach | Live / Sim Performance | Reason & Scope | Reference Code |
 | --- | --- | --- | --- |
 | Wave 4 `8d + 12×12 + Mazes 2 + Cactus 1` (`ureset_v6_8d_m2`) | Seed 1 finished **20:17.029 (1,217.029 s)**, 0 warnings (~`69 s` slower than contemporaneous 16-drone build) | Saved only `43 s` net on surface (785.4 s vs 828.6 s incl. power) while losing `~112 s` underground; `16d + 12×12 + Mazes 3` strictly dominates; 8-drone route closed | `.codex/tmp/subagent_wave4/ureset_v6/ureset_v6_8d_m2.py` |

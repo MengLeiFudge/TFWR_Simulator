@@ -846,7 +846,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "三版换环未过筛，拆分前200果绕行与换环后路径方差",
+      "bottleneck_next": "双步探障两版回退，先分离采样奇偶漏判与解包等待再选前段路线",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1097,7 +1097,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "24批每批297.43动作，按低瓣留种合并采收与回播",
+      "bottleneck_next": "留列补种未抵消低瓣绕路，改查高瓣连播期间肥料断供与空收",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1680,7 +1680,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "双扫须每图超29.19块，改算有铁定位与断铁无参扫层切换",
+      "bottleneck_next": "保留首井双球定位与顺路采铁，按剩余矿量核算最后一井的覆土成本",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2412,7 +2412,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "以4.67石英每秒为换级线，核首层雷数和跨科技预种竹",
+      "bottleneck_next": "保留一级播竹再升级，核算末批米二层等熟与整队重派能否重叠",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [

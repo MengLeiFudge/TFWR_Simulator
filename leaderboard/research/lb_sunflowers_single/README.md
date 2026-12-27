@@ -93,6 +93,8 @@ Seed 1 completed in 248.624960 s. Movement dropped from 3,774 to 3,524 steps, pl
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · The offline two-column model added 2.33 steps to save 0.52 on replanting. Two screens saved 0.213 and 0.499 s on eight pairs (1.60 and 1.57 s wall). Alternating columns, preferring row zero on ties and reserving two fertilizer doses averaged 233.752 s with six wins and a paired 95% interval of [−1.616,+0.617]. The 230 s target remains open. The third variant was never run. See .codex/tests/wave3/sunPatch/.
+
 | Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | High-frequency global-max sweep or max-only / high-petal skip harvest | Historical threshold candidates took ~27–28 min, slower than blind harvesting at 10:23 | Harvest density collapsed; querying and waiting for sparse high petals was too expensive; old penalty-chain explanation retracted | [Legacy Archive](history/) (multiple directions; see version table) |

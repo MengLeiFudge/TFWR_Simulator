@@ -84,6 +84,8 @@ Prior version (v04, 2026-12-16 live request `650` 22 official runs `5:37.567`, l
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · At depth five on the 8-wide map, exclude points inside either measured sphere and use a unique remaining target. The closest ore can change. Keep the funding shaft and check adjacent iron every three layers in the third variant. The three screens saved 3.197, 3.053 and 4.079 s on eight pairs. Variant three went from 305.196 to 302.037 s on 1–20 (15 wins, −3.159 s, 95% interval [−5.060,−1.259]) and from 308.786 to 305.349 s on 101–120 (17 wins, −3.438 s [−4.745,−2.130]). Each side took 0.18 s wall. Default and separate 30-run random means were 302.547 and 305.189 s (0.82/0.23 s wall). Both missed 300 s. Retain 20c979e3 locally without promotion. Variant three finished C# seed 1 in 301.727 s with 4000 quartz (0.556 s wall). After 17 shafts the last 40 quartz still took 5.31 s. Evidence is under .codex/tests/wave3/oreFirst/ and ore3Check/l3/.
+
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Requiring three nearest-distance spheres to intersect the same ore block | Seed 1: 723.429 s | Each nearest ore block can differ, causing frequent mislocalization and fallbacks | [20261107_rejected_prospect_funded.py](history/20261107_rejected_prospect_funded.py) |
