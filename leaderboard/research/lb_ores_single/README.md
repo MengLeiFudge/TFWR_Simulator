@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_ores_single` · `Core:c40433ef7f29` · **quartz ≥ 4,000** · Single drone · Full unlocks · Starting stock power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 194.702 s. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+**Only L0.3 is open.** L=212.182 seconds, ε=0.001 seconds. The fallback is far outside tolerance. No target qualifies for implementation.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | dig() takes no direction. Prospecting spends iron and reveals information about the nearest deposit. Each max-level quartz block pays eight and requires digging on its column. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L111) · `(⌈500/1⌉−1) × 10/1.5⁸`. Ignore prospecting, overburden and travel. Waive the last cooldown and round down to milliseconds. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#quartz-proof) |
+| L0.2 | Proved | [Necessary time](#quartz-proof) ≥212.182 seconds |
+| L0.3 | Open | Close the gap including iron depletion, collapse and resets. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -32,7 +32,23 @@ Convert a reading to a candidate shell and an empty interior. The next nearest d
 
 Source lines · Farm 743–758,2595–2630 · Execution 961–965 · Simulation 270–273
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+### Quartz proof
+
+Core c40433ef7f29, one drone, at most 8×8. Astra reviewed the listed inventory and [session scoring](../README.md#session-scoring-proof). Fix ε=0.001 seconds at the submission unit before comparison. Expectations admit finer tolerances.
+
+**L0.1 Credits.** Filtering GroundSO and EntitySO in assets.json by dropItem=quartz leaves quartz ground only. Base one at level four gives eight. Initial quartz is zero. Core 1707–1717, 8053–8073, 10651–10719 and 16196–16249 read the current column, credit drops, remove ground and propagate collapse. Ordinary collapse has no collection callback. Quartz cannot be pushed, tilled or placed. Planting and jump are disabled (13290, 16332). Official starts filter explosive_drill (12340). Neither strata nor starting stock provide dynamite. Blast collection is unreachable. Water, fertilizer, hats, observations and regeneration add no quartz. Spending can only increase demand. At least 500 quartz credits are necessary.
+
+**L0.1 Transitions.** Track column depths, remaining blocks, veins, stock, clocks, streams and worker progress. Policies use only returned observations and local history. Charge digging at the current position and hardness. Collapse may destroy unmined deposits. Distinguish no iron from a paid probe with no nearby ore. Distances need not refer to the same deposit. Update power and states in clock order. Equal readings at one location with different bearings must induce the same decision until distinguished. Resizing and clearing regenerate terrain with stock retained. Clearing retains only the caller. Order simultaneous commits without sharing private information. Reject deficient exits, cancellation, code overflow, errors and nontermination.
+
+**L0.2 Necessary time.** Core 11137–11239 and 6237–6299 cycle through coal, iron and quartz in 16-level chunks. Vein count is area divided by 16 with a stochastic fractional roll. Each vein spans eight or nine cells. Overlap only lowers yield. Each dig advances one column by one. Collapse cannot exceed the deepest neighbor (10651–10719). Reachable hardness is at least one, quartz ten. Core 13392–13395 rounds ops upward, requiring at least h/1.5⁸ seconds for hardness h.
+
+At most four veins per 8×8 chunk give 36 blocks. At least ⌈500/36⌉=14 productive chunks require disjoint crossings of 32 non-quartz levels each, including after resets to depth zero. These 448 compulsory digs are serial with quartz digs. Waiving the last cooldown gives (448+499×10)/1.5⁸=212.182289… seconds. A single drone cannot change speed or clear mid-dig. The previous 194.702 seconds covered quartz alone.
+
+Multiply the per-run bound by N before converting to 100 ns ticks and averaging. The slack exceeds 0.28 ms. This preserves 212.182 seconds as a submitted lower bound. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L111).
+
+**L0.3 Fallback only, outside tolerance.** Use one drone on 4×4. Dig each cell once in row snake order, reverse on the next level and exit after 63 cycles of 48 levels. Depths differ by at most one. Stability is at least one and automatic clearing reaches at most the prior dig depth. No unvisited block is lost. Each third chunk generates exactly one vein with probability one. Hard patches at priority 200 do not block quartz at 160. Subsequent layering fills holes and stability noise preserves type (Core 4930, 5911, 6271–6298, 32021–32155). Vein depths are distinct. This guarantees 63×8×8=4032 quartz without prediction or probes.
+
+For 48384 digs at full power, budget 2,371 digging ops, 200 moving ops and 150 loop and call ops per cell plus 10,000 setup and exit ops. The budget is below 22,000 seconds. Two fixed direction sequences and one bounded loop suffice without tables or spawning. See Language 866–923 and 1370–1443. Use this to cap bad branches, not as a target. Reserve power, regenerate and charge the transition when switching.
 
 ### Existing implementation and observations
 
@@ -86,6 +102,6 @@ Document mechanisms, budgets, confidence levels, and stop conditions for new dir
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Only L0.3 is open. Bound the main policy by residual demand and switch unfinished cases to the fallback. Group by observation history, bound switch probabilities and include transition cost and worst-case tails. Do not condition on successful probes.
 
 At least 500 blocks. Compare deeper digging, relocation and restarts given known deposits, iron, depth and remaining demand. Condition on observations and charge the full tail after iron runs out.

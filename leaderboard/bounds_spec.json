@@ -1438,28 +1438,27 @@
       "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
-        "seconds": 194.702,
-        "short_tag": "1机纯石英硬度容量",
+        "seconds": 212.182,
+        "short_tag": "单机覆土与石英硬度",
         "objective": "pathwise_lower_bound",
         "components": {
           "n_quartz_blocks_min": 500,
           "max_drones": 1,
-          "t_per_quartz_block_s": 0.390184,
-          "serial_waves_minus_one": 499
+          "min_cover_digs": 448
         },
         "constraints": [
           "矿榜无炸药来源且禁止种植，每块石英满级产出严格为 8，至少需挖 500 块石英（assets.json, Simulation.cs:168）",
           "石英硬度 maxHardness=10，满级 mining=8 时单块最短耗时 10/1.5^8 = 0.390184s（Simulation.cs:270-273, Farm.cs:1306-1309）",
-          "最大并行机位 D=1，允许末块零冷却立即入账"
+          "至少 448 次跨层挖掘，各按硬度 1 计。放宽最后一块石英的冷却。"
         ],
         "relaxations": [
           "完全全知所有石英块三维坐标（零勘探、零寻路）",
-          "零覆土挖掘（假设 0 块 Rock/Dirt/Coal/Iron 覆土）、零移动、零派机、零 VM 解释器开销"
+          "忽略非必要覆土、移动和解释器开销，允许清场撤销其他机的未完动作"
         ],
         "assumptions": [
           "单次普通挖掘仅销毁并收取当前位置 1 块石英，无自然炸药触发爆破钻收集回调（LeaderboardSO.ores/ores_single）"
         ],
-        "proof_method": "逐样本成立的石英硬度并行容量守恒不等式",
+        "proof_method": "逐路径必要动作与清场分段，见单榜日志“石英证明”",
         "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
@@ -1490,7 +1489,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "界定勘探信息、缺铁与换井的必要工期",
+      "bottleneck_next": "以保底扫层封尾，按最近矿距离与缺铁观测求自适应换井策略",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1525,28 +1524,27 @@
       "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
-        "seconds": 30.434,
-        "short_tag": "32机纯石英硬度容量",
+        "seconds": 15.01,
+        "short_tag": "清场分段容量",
         "objective": "pathwise_lower_bound",
         "components": {
           "n_quartz_blocks_min": 2500,
           "max_drones": 32,
-          "t_per_quartz_block_s": 0.390184,
-          "serial_waves_minus_one": 78
+          "min_credit_windows": 79
         },
         "constraints": [
           "矿榜无炸药来源且禁止种植，每块石英满级产出严格为 8，至少需挖 2500 块石英（assets.json, Simulation.cs:168）",
           "石英硬度 maxHardness=10，满级 mining=8 时单块最短耗时 10/1.5^8 = 0.390184s（Simulation.cs:270-273, Farm.cs:1306-1309）",
-          "最大并行机位 D=32，允许末块零冷却立即入账"
+          "开场和每次清场后首块石英至少需 190ms，同段每个半开 190ms 窗口至多入账 32 块。"
         ],
         "relaxations": [
           "完全全知所有石英块三维坐标（零勘探、零寻路）",
-          "零覆土挖掘（假设 0 块 Rock/Dirt/Coal/Iron 覆土）、零移动、零派机、零 VM 解释器开销"
+          "忽略非必要覆土、移动和解释器开销，允许清场撤销其他机的未完动作"
         ],
         "assumptions": [
           "单次普通挖掘仅销毁并收取当前位置 1 块石英，无自然炸药触发爆破钻收集回调（LeaderboardSO.ores/ores_single）"
         ],
-        "proof_method": "逐样本成立的石英硬度并行容量守恒不等式",
+        "proof_method": "逐路径必要动作与清场分段，见单榜日志“石英证明”",
         "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
@@ -1577,7 +1575,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "联立铁库存、覆土和可见矿点约束并行开井",
+      "bottleneck_next": "联合约束清场重派、跨区矿点和铁余额，收紧并行开井区间",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [

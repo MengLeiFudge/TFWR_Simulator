@@ -7,7 +7,7 @@
 4. 宁缺毋滥：原 v1 中证明存在漏洞的向日葵旧蒸发界/策略族界、炸药错误 0-flood 界、金字塔错误分布/串行界已全部撤销。
 
 当前已签发 6 项严格全局可证下界（certified）：
-- lb_ores_single / lb_ores：石英矿硬度容量下界（Simulation.cs:270-273, Farm.cs:1306-1309, assets.json）
+- lb_ores_single / lb_ores：石英单机覆土与硬度界、多机清场分段界（Simulation.cs:270-273, Farm.cs:1306-1309, assets.json）
 - lb_sunflowers / lb_sunflowers_single：无蒸发+最有利生长因子+面积水守恒下界（Farm.cs:676,982,983,1674-1685, World.cs:1282,1359,1522,2452）
 - lb_rice / lb_rice_single：无蒸发+最有利生长因子+面积水守恒下界（同上 + assets.json EntitySO.rice meanGrowTime=6.0s）
 """
@@ -109,47 +109,47 @@ def solve_water_area_growth_lb(
 
 
 def solve_ores_hardness_lb(*, board: str, target_quartz: float, max_drones: int) -> dict[str, Any]:
-    """石英矿硬度容量严格全局下界（Simulation.cs:270-273, Farm.cs:1306-1309, World.cs:5742, assets.json）。
-
-    源码铁证：
-    - 矿榜白名单仅含 CoalFeature / IronVein / QuartzFeature，无自然炸药来源，且禁止种植（Simulation.cs:168）；
-    - 每块满级石英产出严格为 1 << (4 - 1) = 8 Quartz；
-    - 单块石英硬度 10，满级 mining=8 时 DiggingSpeedFactor = 1.5^7，GetDiggingOps(10) = ceil(10 / OpDuration / 1.5^8)，
-      单块实际耗时严格 >= 10 / 1.5^8 = 0.390184423... s；
-    - 允许全部 max_drones 架无人机免费瞬移至石英块上方且最后一块调用瞬间即结算（扣减 1 轮尾部冷却）：
-      T >= (ceil(N_blocks / max_drones) - 1) * (10 / 1.5^8)。
-    """
+    """两项矿榜的逐路径界。证明与原版计分转换见单榜日志的“石英证明”。"""
     n_blocks = math.ceil(target_quartz / QUARTZ_MAX_YIELD)
-    t_per_block = QUARTZ_HARDNESS / (1.5 ** MINING_MAX_LEVEL)
-    waves_minus_one = max(0, math.ceil(n_blocks / max_drones) - 1)
-    # 向下取整到毫秒保证严格保守
-    lb_seconds = math.floor((waves_minus_one * t_per_block) * 1000.0) / 1000.0
+    components = {"n_quartz_blocks_min": n_blocks, "max_drones": max_drones}
+    if max_drones == 1:
+        # 每个石英区块至多四脉、每脉至多九格。进入前跨过两个非石英区块。
+        cover = 32 * math.ceil(n_blocks / 36)
+        hardness = cover + QUARTZ_HARDNESS * max(0, n_blocks - 1)
+        millis = hardness * 1000 * 2**MINING_MAX_LEVEL // 3**MINING_MAX_LEVEL
+        components["min_cover_digs"] = cover
+        tag = "单机覆土与石英硬度"
+        constraint = f"至少 {cover} 次跨层挖掘，各按硬度 1 计。放宽最后一块石英的冷却。"
+    elif max_drones == 32:
+        # clear 会撤销其他机的待执行状态。按每次重新开场后的首次产出间隔分段。
+        waves = math.ceil(n_blocks / max_drones)
+        millis = 190 * waves
+        components["min_credit_windows"] = waves
+        tag = "清场分段容量"
+        constraint = "开场和每次清场后首块石英至少需 190ms，同段每个半开 190ms 窗口至多入账 32 块。"
+    else:
+        raise ValueError("石英证明仅覆盖原版单机和 32 机配置")
     return {
         "board": board,
         "global_lower_bound": {
             "status": "certified",
-            "seconds": lb_seconds,
-            "short_tag": f"{max_drones}机纯石英硬度容量",
+            "seconds": millis / 1000,
+            "short_tag": tag,
             "objective": "pathwise_lower_bound",
-            "components": {
-                "n_quartz_blocks_min": n_blocks,
-                "max_drones": max_drones,
-                "t_per_quartz_block_s": round(t_per_block, 6),
-                "serial_waves_minus_one": waves_minus_one,
-            },
+            "components": components,
             "constraints": [
                 f"矿榜无炸药来源且禁止种植，每块石英满级产出严格为 8，至少需挖 {n_blocks} 块石英（assets.json, Simulation.cs:168）",
                 "石英硬度 maxHardness=10，满级 mining=8 时单块最短耗时 10/1.5^8 = 0.390184s（Simulation.cs:270-273, Farm.cs:1306-1309）",
-                f"最大并行机位 D={max_drones}，允许末块零冷却立即入账",
+                constraint,
             ],
             "relaxations": [
                 "完全全知所有石英块三维坐标（零勘探、零寻路）",
-                "零覆土挖掘（假设 0 块 Rock/Dirt/Coal/Iron 覆土）、零移动、零派机、零 VM 解释器开销",
+                "忽略非必要覆土、移动和解释器开销，允许清场撤销其他机的未完动作",
             ],
             "assumptions": [
                 "单次普通挖掘仅销毁并收取当前位置 1 块石英，无自然炸药触发爆破钻收集回调（LeaderboardSO.ores/ores_single）",
             ],
-            "proof_method": "逐样本成立的石英硬度并行容量守恒不等式",
+            "proof_method": "逐路径必要动作与清场分段，见单榜日志“石英证明”",
             "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         },
     }
