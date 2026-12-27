@@ -113,6 +113,8 @@ The mean improved 111.604208250 → 110.797728990 s, a 0.72% reduction, with all
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · The 24-wide layout gives each of 32 regions four active cells and 14 bushes. Minimum cross-region distance is four. Eight warm-up laps and immediate scheduling added 0.052 and 0.471 s on the first two Rust seeds. Reserving the first five seconds of water by drone and cell saved 0.230 s on two pairs and 0.533 s on eight. Candidate `30154cae8a6f` saved 0.216 s on 1–20 but only 0.024 s on 101–120 with interval [−0.319,+0.272]. The holdout mean of 106.766 s missed 106.200 s. Keep the baseline. See `.codex/tests/wave3/{hay24,hayCheck/l3}/`.
+
 | Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | 4-tile targeted first tank & dry-tile revisit pricing | Seed 1 first-20s output 300,687,360; fixed 30-seed mean saved 0.190 s, 23/30 faster | Warm-up concentrates limited water on two tiles first, yielding a larger full-run gain. Adding only the targeted first tank saved 0.122 s on average | `.codex/tests/hay-multi-v2/{hybrid.py,variants.py}` |

@@ -101,6 +101,8 @@ Prior version (v05, 2026-12-16 live request `647` 53 runs `2:17.441`, C# random 
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · East and north differed at only 5 of 18 first shafts. On 1,024 approximate terrains, choosing the better orientation with hindsight reduced extra digs per band from 49.571 to 48.660, short of 47.2. This model gives no hard bound. Against 133.320 s on Rust seeds 1–2, dirt first, clay first with fixed watering and clay first with adaptive watering added 0.194, 0.454 and 0.191 s. All stopped there with 782 plants, 782 harvests and 1,367 moves each. Wall times were 1.02, 0.95 and 1.03 s. See `.codex/tests/wave3/riceTranspose/`.
+
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Finishing each column before moving to the next | First seed 723.207s vs. 175.910s | Serializes growth waits across different columns | [20261107_rejected_efficiency_rice_ring.py](history/20261107_rejected_efficiency_rice_ring.py) |

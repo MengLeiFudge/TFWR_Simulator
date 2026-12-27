@@ -135,7 +135,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "双格每收仅余23.8t，先查同批换支撑能否兼顾开场供水",
+      "bottleneck_next": "24边四格暖场留出未过，按最迟首桶和缺水重抽次数核对慢机尾部",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -927,7 +927,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "8边每迁移9步时余9.26秒，求缓存重测与首箱定位联合费用",
+      "bottleneck_next": "拆分探索与已知路程，固定开墙历史复核入口选择，防止把时序变化算作捷径",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1350,7 +1350,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "双层每柱首挖须低于0.83硬1等价，求邻列塌方代挖极限",
+      "bottleneck_next": "转置两向差距太小，改按已揭开的黏土边界局部换行，核算额外折返",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [

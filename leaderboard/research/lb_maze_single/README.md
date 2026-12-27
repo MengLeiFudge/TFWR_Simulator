@@ -78,6 +78,8 @@ On 2026-12-23, **v16 (`q1`-deferred static `0t` `Δf=0` recursion + `0t` `kill_v
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Flood unsensed cells from the goal and arm only frontier cells in that component. Candidate `ad601b035d3e` saved 4.164 and 8.816 s on two and eight Rust pairs. It saved 5.699 s on 1–20 but 0.875 s on 101–120 with interval [−5.170,+3.421]. The holdout mean of 110.836 s missed 107.140 s. Across eight pairs, exploration fell by just 0.5 steps and known paths by 257.125. Reducing only exploration move cost by 5% in baseline seed 6 left exploration at 181 steps but changed known travel from 3,767 to 3,992. Timing alone can confound the 39.525 s gain. Bound wall scans and scalar flood added 0.026 and 6.988 s at stage one. See `.codex/tests/wave3/{mazeFront/flood_opt,mazeCheck/l3}/`.
+
 | Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
 | DFS parent pointers replacing graph shortest paths | Historical short screen 277.846 s vs. bidirectional BFS 184.233 s at the time | Saves compute but walks longer tree paths, ignoring later wall-removal shortcuts | [Legacy Archive](history/) (see version table) |
