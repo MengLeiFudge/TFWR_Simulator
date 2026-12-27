@@ -20,6 +20,10 @@
 | L3 | 阻断 | 须有固定配对、独立留出、随机验收与目标兑现证据。 |
 | L4 | 阻断 | 按同版本完整实机统计核对目标偏差与失败记录。 |
 
+**大前提复核 · 仍在比较。** 至少 15625 株，每格两层黏土。每个满幅生成段最多 2048 株，至少 8 段；只取首层至少 16 段。段数不等于清场数。邻柱塌方可代挖，清场保留水量但撤机，改尺寸重生成保留执行状态。水量界 46.280 秒强于忽略派机的种收容量。比较重用湿格、追第二层和重抽浅层的临界成本，不能将满灌重复计费。
+
+依据 · WorldFeatures 686–701 · World 4932–4968 · Farm 1688–1725,1854–1922。这里只判断必要条件和分路代价，未给工程目标或判停。
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
 ### L0.1 取证方案

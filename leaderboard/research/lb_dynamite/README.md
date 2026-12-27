@@ -20,13 +20,17 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** Up to 138 planned mines. In the standard intact-layer model 16(d+m²) gives at most 318880, requiring 32 layers, or 32 if each loses one surrounded mine at fixed safe count. Even 137 surrounded per layer can suffice in 32 layers. Zero hardness does not cost 200 ticks. Flooding exposes cells without collecting them. Compare early scoring and further enclosure, accounting for failed placement, failures and spending. The live board filters the explosive drill.
+
+Evidence · World 2555–2584,2619–2751,2809–2857 · Core 12340. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2652,2691,2731,2747,5825](../../../local_simulator/headless/Native/World.cs#L2652) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan
 
 Up to 32×32, one to 32 drones · dig enabled, plant disabled · generation inputs DynamiteStratum (2, 32) · [Shared rules](../README.md#resource-board-premises)
 
-The board ratio is 0.135. Exclude the first cell and in-bounds neighbors. Each planned mine gets 100 attempts without duplicates. With f eligible cells of A the independent uniform model gives miss probability (1−f/A)¹⁰⁰. Placement uses the actual set but clearing uses the planned count. Each collected dud pays 16. Explosive drilling spends stock.
+The board ratio is 0.135. Exclude the first cell and in-bounds neighbors. Each planned mine gets 100 attempts without duplicates. With f eligible cells of A the independent uniform model gives miss probability (1−f/A)¹⁰⁰. Placement uses the actual set but clearing uses the planned count. Each collected dud pays 16. The official entry excludes the explosive drill.
 
 On 32×32 the plan is 138 mines. A perfect layer credits 16×(886+138²)=318,880. Raising enclosure from 137 to 138 adds 4,400 from the square term alone. Identify who observes the last neighbor and order border commits. Local decisions cannot read a pooled board.
 

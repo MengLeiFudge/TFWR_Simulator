@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** At 16 per pair at least 1875 pushes consume 3750 blocks. Waiving the last cooldown leaves 61.695828 seconds for pushes. A match advances the source by one and the destination by −1+2. The depth gap survives. Compare stationary four-neighbor pushes and cross-layer transfers without charging one move per pair.
+
+Evidence · Farm 446–496 · World 1720–1725,1844–1876. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1720,1822,1844,1872,5469](../../../local_simulator/headless/Native/World.cs#L1720) · [Farm.cs L446](../../../local_simulator/headless/Native/Farm.cs#L446) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

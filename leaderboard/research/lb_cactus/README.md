@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** A component of n gives at most 32n². Total plants ≥1024 by convexity. With cap 961, concentrating the first batch still needs 354 more plants, at least 291 extra plants plus one harvest versus one full field. Compare saved sorting, travel and maturity time. Test local connectivity before assuming every cell must move.
+
+Evidence · World 237–350,387–457 · Farm 1758–1805. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L237,313,326,387,450](../../../local_simulator/headless/Native/World.cs#L237) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** Do not assume a rewrite per request. At least 24415 full-yield plants, or 72338 fixed plants for mean output under uniform unfiltered fixed supports. One miss loses 81,408. A rewrite shared across h plants costs 200/h ticks each only with overlapping validity. Build a conflict graph before partitioning.
+
+Evidence · World 1287,1384–1413,1456–1502 · Farm 591–613. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L558,591](../../../local_simulator/headless/Native/Farm.cs#L558) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

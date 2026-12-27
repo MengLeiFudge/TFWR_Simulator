@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** At least 1250 full credits. Emptying 64 plants pays at most 449 per batch after nine low credits, requiring 23 before debits. Keeping nine anchors leaves at most 440 per cycle. Compare immediate replacement against sorted emptying, including higher petals arriving mid-cycle.
+
+Evidence · World 2424–2512 · Farm 982–984,1311–1325. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

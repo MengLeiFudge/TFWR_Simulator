@@ -8,17 +8,21 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_rice_single` · `Core:c40433ef7f29` · **rice ≥ 100,000** · Single drone · Full unlocks · Starting stock power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 15.541 s. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 51.457 s. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Open | Planting on clay creates a terrace that dries at maturity. Replanting must restore legal ground. A ripe harvest pays at most 128. Neighbor collapse and water change timing. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L33) · `g·max(0,N−0.8T) ≤ AT + 4∫₀ᵀ min(A,6.4t)dt, A=64, N=782, g=4.799s`. For T game seconds, ignore evaporation, redistribute water freely and grant a ripe plant per fertilizer. Round the earliest feasible T down to milliseconds. Recheck scope after L0.1 passes. |
+| L0.2 | Blocked | Take the larger of the planting and harvest bound below and the water relaxation in [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L33) · `g·max(0,N−0.8T) ≤ AT + 4∫₀ᵀ min(A,6.4t)dt, A=64, N=782, g=4.799s`. For T game seconds, ignore evaporation, redistribute water freely and grant a ripe plant per fertilizer. Round the earliest feasible T down to milliseconds. Recheck scope after L0.1 passes. |
 | L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+**Premise review · open.** At least 782 plants. Two clay levels allow at most 128 plants per full generation segment, requiring 7 segments or 13 using only the first level. Collapse can expose neighbors. Clear preserves water but removes workers, resizing keeps states. Only a ripe harvest pays rice. The dig callback is empty. No other worker can clear or reschedule this worker. Plant and harvest alone excluding the last charge need 1563×0.032922=51.457086 seconds, stronger than water alone. Compare wet-cell reuse, second layers and shallow resets.
+
+Evidence · Execution 1525–1556 · Farm 520–540 · World 912,1407–1413 · WorldFeatures 686–701 · World 4932–4968 · Farm 1688–1725,1854–1922. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 

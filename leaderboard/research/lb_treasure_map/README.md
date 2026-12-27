@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** Width ≤8. At least 7188 generated nodes are needed, independent of actual steps. With remaining r and path length p, collection leaves max(0,r−p). Valid shortcuts preserve rewards. Compare time to chest against abandonment. Beyond p≥r extra nodes have no terminal value.
+
+Evidence · World 3304–3378,3446–3498,3512–3548,3863–3876. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3346,3606,3863](../../../local_simulator/headless/Native/World.cs#L3346) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

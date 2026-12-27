@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** Grass regrows. At most 81,920 per harvest requires 24415 harvests. Fixed supports without selection match at most one of three species, giving mean ≤27,648 and at least 72338 fixed harvests to reach the goal in expectation under uniform requests. A square and a P with exterior bushes hit 21/72 and 20/72. The P needs internal hits or shared support savings. Compare rerolls, support rewrites and natural regrowth jointly.
+
+Evidence · World 1384–1413,1478–1502 · Farm 2011. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L2011](../../../local_simulator/headless/Native/Farm.cs#L2011) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

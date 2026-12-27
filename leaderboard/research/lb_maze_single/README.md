@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** At width 8 each credit is at most 2048, requiring 301. Width 7 needs 394. Credit precedes relocation. One full maze has 300 relocations. Uniform other cells have mean toroidal distance 256/63 even without walls, yielding 50.010 seconds in expected movement and relocation charges. Rebuilding escapes that model. No duplicate payment on cancellation.
+
+Evidence · World 174–209,3000–3075,3161–3169 · Execution 1667–1693. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L173,209,2988,3028,3098,3167](../../../local_simulator/headless/Native/World.cs#L173) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

@@ -8,17 +8,21 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_fastest_reset` · `Core:c40433ef7f29` · **Unlock leaderboard** · No single-drone restriction · Reset start · Starting stock empty
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Open | Unlock leaderboard for 1,000,000 gold and 2,000,000 bones. Parent links are optional, additional requirements and stock checks still apply. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
 | L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L0.3 | Blocked | Compare interleavings using available technology at each stage and establish feasibility for T. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+**Premise review · open.** The terminal test checks an actual unlock. Script calls can skip parents but still pay costs and check additional requirements. Pay one million gold and two million bones. Even at maximum upgrades this requires 31 full-board credits and 250 growth moves. Width 16 needs 123 credits but still permits a 255-tail snake. Compare expansion cost, maze payout and snake distance. Price actual unlock times. Compare interleaving, speed first and expansion first without assuming full speed or adding concurrent chains.
+
+Evidence · Core 12399–12404,14193–14199,14716–14718,15917 · Farm 1151–1166 · UnlockSO. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
 [LeaderboardSO + UnlockSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L1826](../../../local_simulator/headless/Native/Execution.cs#L1826) · [Farm.cs L1151,1187](../../../local_simulator/headless/Native/Farm.cs#L1151) · [Proof and admission](../README.md#proof-and-admission)
 

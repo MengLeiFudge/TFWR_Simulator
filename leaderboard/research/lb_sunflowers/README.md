@@ -8,17 +8,21 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_sunflowers` · `Core:c40433ef7f29` · **power ≥ 100,000** · No single-drone restriction · Full unlocks · Starting stock carrot=1000000000
 
-**Only L0.3 is open.** L=44.213 seconds, global stopping ε=0.001 seconds. The fallback does not establish the fastest route. T remains open.
+**Only L0.3 is open.** L=44.514 seconds, global stopping ε=0.001 seconds. The fallback does not establish the fastest route. T remains open.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and power](#sunflower-proof) |
-| L0.2 | Proved | [Necessary time](#sunflower-proof) ≥44.213 seconds |
+| L0.2 | Proved | [Necessary time](#sunflower-proof) ≥44.514 seconds |
 | L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+**Premise review · open.** An emptying batch pays at most 1015×8+9=8129. Twelve yield 97,548. Even perfect bonuses on 12×1024 plants give 98,304, requiring 212 more full credits before debits. Compare anchors, immediate replacement and global bins without imposing a common wave boundary.
+
+Evidence · World 2424–2512 · Farm 982–984,1311–1325. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [Proof and admission](../README.md#proof-and-admission)
 
@@ -40,9 +44,9 @@ Astra reviewed Core c40433ef7f29 with ε=0.001 seconds from [session scoring](..
 
 Retain species, petals, growth, water, infection, penalty, stock, unbilled work and timers. Decisions depend only on observations and history. Petals are drawn on planting and water changes remaining growth. Apply commits in Core 8722, 9007–9021 and 15580–15599 order. The first positive credit at the previous speed cap clears pending work and increases speed. Debit every 0.2 seconds, clamping insufficient power to zero. A debit before exit can undo a crossing. Include resizing, clearing, replanting, submaximal harvests and early cuts. Reject deficient exits, cancellation, overflow, errors and unbounded waiting.
 
-**L0.2 Multi-drone.** Let a=0.032922 seconds. Live flowers at t are at most B(t)=min(1024,32×(1+t/a)). Each slot can have one pending planting and all others require 200 ops. Clearing workers also destroys their crops. Compared with an instantly full field, at least 992×31a/2=506.208672 cell-seconds are lost over the first 31a seconds. Even with instantaneous water redistribution, no evaporation and a free ripe plant per fertilizer, 5.599×(12500−0.8T) ≤ ∫₀ᵀ [B(t)+4min(1024,6.4t)]dt. Reserve 1 ms from the favorable 7×0.8 seconds for floating-point and timer truncation. Between 31a and 160 seconds the right side is 1024T−506.208672+12.8T². The root gives T≥44.213117… seconds.
+**L0.2 Multi-drone.** No initial power. Natural maturity needs at least 5.599/5 seconds and fertilizer arrives at 1.25 seconds (Farm 982–983). Set a=0.032921 seconds. The first 16 slots each last 2a, totaling 1.053472 seconds, then use a. No digging can reschedule work. Planting and spawning delay reuse and child activation by at least one slot (Execution 1546–1556, 1917–1940). With n slots left, one root can plant at most q(n)=max(1+q(n−1),2q(n−1)), q(0)=0, including planting before branching. Bound occupancy by 1,2,4,8,16 for slots 1–5 and Bₙ=min(1024,32(n−5)) thereafter. Clearing removes all flowers. The first 36 slots lose at least Σ(1024−Bₙ)×width=1158.885042 cell-seconds. Even granting free instantaneous watering, zero evaporation and a full plant per fertilizer, 5.599(12500−0.8T)≤1024T−1158.885042+12.8T² at the root after slot 36 and before 160 seconds. Hence T≥44.514696… seconds.
 
-After conversion, slack above the lower millisecond exceeds 100 microseconds, covering truncation below 100 nanoseconds followed by tick rounding. Submitted lower bound 44.213 seconds. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py#L33).
+After conversion, slack above the lower millisecond exceeds 100 microseconds, covering truncation below 100 nanoseconds followed by tick rounding. Submitted lower bound 44.514 seconds. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py#L33).
 
 **L0.3 Tail policy, outside tolerance.** Use one drone on 8×8. Clear each batch, till and plant all cells, then wait with ten one-second flips (Execution 2045–2050), exceeding the 8.401-second growth ceiling. Traverse once per petal count from 15 down to seven and collect matches only. The first 55 qualify, at worst the first carries a penalty. Nine fail the population test. Healthy gross yield is at least 54×8+10=442. Each batch uses at most 64 tills, 64 plantings, 64 harvests, 640 moves, 576 measurements, one clear and ten flips. Allow 6,076 ops per flip and 150 extra per cell per pass. Fewer than 360,000 ops cost at most 60 power equivalents per batch in aggregate. Allow 5,000 more ops for setup and exit. After 262 batches at least 100084−1 power remains. Even at unpowered speed the budget stays below 31,060 seconds. A switch requires a clean field and a separate transition budget.
 
@@ -50,7 +54,7 @@ After conversion, slack above the lower millisecond exceeds 100 microseconds, co
 
 This analytical budget still needs branch-by-branch VM costing before certification.
 
-**Remaining proof.** The 1610 s fallback budget is 1565.787 s above the lower bound. Global precision applies only to stopping. Derive the engineering target from session costs across competing routes. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
+**Remaining proof.** The 1610 s fallback budget is 1565.486 s above the lower bound. Global precision applies only to stopping. Derive the engineering target from session costs across competing routes. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
 
 ### Existing implementation and observations
 

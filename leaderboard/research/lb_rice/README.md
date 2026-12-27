@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** At least 15625 plants. Two clay levels allow at most 2048 plants per full generation segment, requiring 8 segments or 16 using only the first level. Collapse can expose neighbors. Clear preserves water but removes workers, resizing keeps states. The 46.280-second water bound beats raw planting and harvest capacity. Compare wet-cell reuse, second layers and shallow resets.
+
+Evidence · WorldFeatures 686–701 · World 4932–4968 · Farm 1688–1725,1854–1922. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

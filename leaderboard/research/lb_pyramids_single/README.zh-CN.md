@@ -20,6 +20,10 @@
 | L3 | 阻断 | 须有固定配对、独立留出、随机验收与目标兑现证据。 |
 | L4 | 阻断 | 按同版本完整实机统计核对目标偏差与失败记录。 |
 
+**大前提复核 · 仍在比较。** 最大塔边 7，单花至多 196 电，忽略耗电至少 154 座。每塔缺 3–6 个互异整柱，最低补块数按缺柱高度之和计。给定边长 s，均匀缺柱的期望为 4.5Σⱼ(s−2j)²/s²（仅正边），最大塔为 7.714 块。筛掉深孔塔会改变分布。发现首孔即可开挖，挖顶也能验成，收花另计。比较探测即修与筛完再修，按到中心的剩余路程决定末孔次序。
+
+依据 · World 2325–2392,2424–2440,5624–5676 · Farm 390 · Execution 2158。这里只判断必要条件和分路代价，未给工程目标或判停。
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
 ### L0.1 取证方案

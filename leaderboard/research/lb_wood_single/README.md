@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** A tree or bush yields at most 409,600 or 81,920. At least 1221 tree equivalents. Replacing one tree with five bushes adds four plants and four harvests, 0.263376 seconds at fastest speed. At equal support and zero water a bush gives 7/20 of an isolated tree per nominal second, ahead of a two-neighbor tree at 1/4. Compare rotation and mixed harvests by integrated adjacency.
+
+Evidence · World 1287,1384–1413,3827–3856. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [World.cs L3827](../../../local_simulator/headless/Native/World.cs#L3827) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** For 1024 points (97+x/2,97+y/2) take absolute local coordinates u,v per Noise 674–708 for offsets (1,0),(0,1),(0,0),(1,1),(1,−1),(−1,1),(2,0),(0,2). The maximum sum of max(0,2−u²−v²)⁴(5max(u,v)+2min(u,v))/47 is below 0.865, so rounding gives zero or one. Flower indices 0,1,2 cap heights at 6,11,16. A cut of k pays 128k². Advancing, staying, dropping one or dropping two indices bounds k by 1,5,10,15, hence 3k²+224Δi≤227 for a retained root. With index reset and a planting, a full cut permits 454. Telescoping implies at least 51625 planting and cutting events under these transitions. Entry can perform a cut. Compare regeneration and full removal.
+
+Evidence · Noise 144–148,189–228,674–708 · WorldFeatures 525–645,668–678 · Farm 309,773. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L525,573,595,625,668](../../../local_simulator/headless/Native/WorldFeatures.cs#L525) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

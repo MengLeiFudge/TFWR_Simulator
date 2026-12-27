@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** Allow mixed sizes. In units of 512 use D(0)=0 and D(r)=minₛ[s²+1+D(max(0,r−s²min(s,6)))] for s=1…32, ignoring deaths and travel. For r=390625 the minimum is 65169 actions (61 of size 32, two 30 and one 29), versus 65174 capped at 31. With independent retries to success, replace the plant charge by 1.25s² for 81445.25 expected actions. Compare overwrite routes, partial harvests and batch transitions. Restart and scheduling remain open.
+
+Evidence · World 1921–1958,2067–2088 · Farm 593. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

@@ -9,7 +9,7 @@
 当前已签发 6 项严格全局可证下界（certified）：
 - lb_ores_single / lb_ores：石英单机覆土与硬度界、多机清场分段界（Simulation.cs:270-273, Farm.cs:1306-1309, assets.json）
 - lb_sunflowers / lb_sunflowers_single：播种容量与水守恒、单机连续有效播种下界（Farm.cs:676,982,983,1674-1685, World.cs:1282,1359,1522,2452）
-- lb_rice / lb_rice_single：无蒸发+最有利生长因子+面积水守恒下界（同上 + assets.json EntitySO.rice meanGrowTime=6.0s）
+- lb_rice / lb_rice_single：单机种收容量与面积水守恒下界（同上 + assets.json EntitySO.rice meanGrowTime=6.0s）
 """
 from __future__ import annotations
 
@@ -56,17 +56,24 @@ def solve_water_area_growth_lb(
     g_min = mean_grow_time * (1.0 - grow_dev_pct) - safety_margin_s
     t_sat = area_tiles / WATER_UNITS_PER_SEC  # 全图水满所需最早时刻
 
-    # 仅多机向日葵使用播种容量。放宽为 32 个机位在零时刻各有一株。
     action_s = 200 * 164_610 / 1_000_000_000
-    ramp_s = (area_tiles / 32 - 1) * action_s if board == "lb_sunflowers" else 0.0
+    # 最早自然产电 5.599/5 秒，第一袋肥料在 1.25 秒。前 16 档必定无电。
+    startup = []
+    if board == "lb_sunflowers":
+        for slot in range(36):
+            live = 2**slot if slot < 5 else 32 * (slot - 4)
+            width = 0.032921 * (2 if slot < 16 else 1)
+            startup.append((width, area_tiles - live))
 
     def supply_work(t: float) -> float:
         if t <= t_sat:
             int_w = 0.5 * WATER_UNITS_PER_SEC * t * t
         else:
             int_w = 0.5 * WATER_UNITS_PER_SEC * t_sat * t_sat + area_tiles * (t - t_sat)
-        ramp = min(t, ramp_s)
-        lost = (area_tiles - 32) * ramp - 16 * ramp * ramp / action_s
+        lost = elapsed = 0.0
+        for width, missing in startup:
+            lost += missing * min(width, max(0.0, t - elapsed))
+            elapsed += width
         return area_tiles * t - lost + 4.0 * int_w
 
     def demand_work(t: float) -> float:
@@ -86,9 +93,13 @@ def solve_water_area_growth_lb(
         tag = "单机有效播种间隔"
         lo = max(lo, (3 * n_min - 2) * action_s)
         extra.append("每次有效播种和收获各 200 操作，两次有效播种之间另需一个标准动作等价时间，末收免冷却。")
+    elif board == "lb_rice_single":
+        tag = "单机种收与供水"
+        lo = max(lo, (2 * n_min - 1) * action_s)
+        extra.append("只有种在黏土上的稻株可收稻米，每株种收各 200 操作，免末收冷却。")
     elif board == "lb_sunflowers":
         tag = "播种容量与供水"
-        extra.append("时刻 t 仍在场的花至多 32×(1+t/0.032922)，另受面积上限约束。")
+        extra.append("在田容量按单机起步分裂树计算，前 16 档无电，累计缺口至少 1158.885042 格秒。")
     lb_seconds = math.floor(lo * 1000.0) / 1000.0
     return {
         "board": board,

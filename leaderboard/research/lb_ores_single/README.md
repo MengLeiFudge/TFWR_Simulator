@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** At most four veins of nine blocks on width 8 require 14 ore segments. Width 4 needs 56, hence at least (56×32+499×10)/1.5⁸ seconds even with free locations. Compare prospecting, tracking and restarting. A full sweep is only a fallback.
+
+Evidence · Core 6237–6299,8060,8455,9062,15454–15468,15891–15906. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L166,961](../../../local_simulator/headless/Native/Execution.cs#L166) · [Farm.cs L743,1854](../../../local_simulator/headless/Native/Farm.cs#L743) · [Simulation.cs L168,270](../../../local_simulator/headless/Native/Simulation.cs#L168) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan
@@ -44,7 +48,7 @@ Core c40433ef7f29, one drone, at most 8×8. Astra reviewed the listed inventory 
 
 At most four veins per 8×8 chunk give 36 blocks. At least ⌈500/36⌉=14 productive chunks require disjoint crossings of 32 non-quartz levels each, including after resets to depth zero. These 448 compulsory digs are serial with quartz digs. Waiving the last cooldown gives (448+499×10)/1.5⁸=212.182289… seconds. A single drone cannot change speed or clear mid-dig. The previous 194.702 seconds covered quartz alone.
 
-Multiply the per-run bound by N before converting to 100 ns ticks and averaging. The slack exceeds 0.28 ms. This preserves 212.182 seconds as a submitted lower bound. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L127).
+Multiply the per-run bound by N before converting to 100 ns ticks and averaging. The slack exceeds 0.28 ms. This preserves 212.182 seconds as a submitted lower bound. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L138).
 
 **L0.3 Fallback only, outside tolerance.** Use one drone on 4×4. Dig each cell once in row snake order, reverse on the next level and exit after 63 cycles of 48 levels. Depths differ by at most one. Stability is at least one and automatic clearing reaches at most the prior dig depth. No unvisited block is lost. Each third chunk generates exactly one vein with probability one. Hard patches at priority 200 do not block quartz at 160. Subsequent layering fills holes and stability noise preserves type (Core 4930, 5911, 6271–6298, 32021–32155). Vein depths are distinct. This guarantees 63×8×8=4032 quartz without prediction or probes.
 

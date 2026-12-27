@@ -974,7 +974,7 @@
       "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
-        "seconds": 44.213,
+        "seconds": 44.514,
         "short_tag": "播种容量与供水",
         "objective": "pathwise_lower_bound",
         "components": {
@@ -988,7 +988,7 @@
           "最大地块面积 1024 格，线性水速律 1+4w（World.cs:1282,1359）",
           "被动水罐上限 6.40 水量/秒（Farm.cs:676,982）与被动肥料上限 0.80 袋/秒（Farm.cs:983）",
           "最有利单株生长时间下界 g=5.599s（meanGrowTime=7.0s × 0.8 扣截断余量，World.cs:1522）",
-          "时刻 t 仍在场的花至多 32×(1+t/0.032922)，另受面积上限约束。"
+          "在田容量按单机起步分裂树计算，前 16 档无电，累计缺口至少 1158.885042 格秒。"
         ],
         "relaxations": [
           "完全忽略水随机蒸发（Farm.cs:1674-1685），允许水罐免费暂存与瞬时跨格调水",
@@ -1130,8 +1130,8 @@
       "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
-        "seconds": 15.541,
-        "short_tag": "无蒸发最有利生长水守恒",
+        "seconds": 51.457,
+        "short_tag": "单机种收与供水",
         "objective": "pathwise_lower_bound",
         "components": {
           "n_min_plants": 782,
@@ -1143,7 +1143,8 @@
           "目标产量闭包：单株合法产出 <= 128，至少需成熟收获 782 株（Native 产出写入闭包核实）",
           "最大地块面积 64 格，线性水速律 1+4w（World.cs:1282,1359）",
           "被动水罐上限 6.40 水量/秒（Farm.cs:676,982）与被动肥料上限 0.80 袋/秒（Farm.cs:983）",
-          "最有利单株生长时间下界 g=4.799s（meanGrowTime=6.0s × 0.8 扣截断余量，World.cs:1522）"
+          "最有利单株生长时间下界 g=4.799s（meanGrowTime=6.0s × 0.8 扣截断余量，World.cs:1522）",
+          "只有种在黏土上的稻株可收稻米，每株种收各 200 操作，免末收冷却。"
         ],
         "relaxations": [
           "完全忽略水随机蒸发（Farm.cs:1674-1685），允许水罐免费暂存与瞬时跨格调水",
@@ -1153,7 +1154,7 @@
         "assumptions": [
           "正式排行榜正常采收倍率为 1，不生成地底 Loam/金字塔等白名单外特征（Farm.cs:2364-2444）"
         ],
-        "proof_method": "无蒸发最有利生长水守恒逐路径松弛",
+        "proof_method": "单机种收与供水逐路径松弛",
         "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },

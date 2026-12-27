@@ -20,6 +20,10 @@ English | [简体中文](README.zh-CN.md)
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
+**Premise review · open.** One hat, payout 32Σn². At cap b fill q=⌊1023²/b²⌋ segments by convexity. At least qb+⌈√(1023²−qb²)⌉ growth moves are required. Caps 470,750,1023 give 2284,1446,1023 even with unequal lengths. With step costs declining from 400 to 33 compare restart, local cycle changes and continued detours at the same visible state.
+
+Evidence · World 3894–3963,3978–4024. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3898,3959,3978,4065](../../../local_simulator/headless/Native/World.cs#L3898) · [Farm.cs L275](../../../local_simulator/headless/Native/Farm.cs#L275) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan
