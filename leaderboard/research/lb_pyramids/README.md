@@ -108,6 +108,8 @@ Prior version (v11 / `cand_v17b_w19`, 2026-12-22 live `5:54.586` `#2`, Rust rand
 
 ## Eliminated and Unused Approaches
 
+**Width 27 rerolls (Rust).** A spawned workers twice and could wait 3 s after rejection. It lost 40.633 s over two seeds. B (`cfaf1346`) reused workers, split edge and scan work 16/16 and resized on failed corner checks. Two seeds improved from 260.291 to 250.792 s. Eight-seed screening timed out on seed 1 with five workers. With one worker the first three finished in 253.024, 248.560 and 247.326 s before seed 4 hit the 5 s wall cap at 188.633 game seconds. Commands took 15.51/14.95 s. Seed 2 gave identical game times with one worker but used 4.495/0.643 wall seconds. Scheduling, interpreter fallback and script waits remain unresolved. No larger sample or verified 250 s target.
+
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | `L=2..4` 5-drone headstart (`cand3_rep_corefirst`), steeper `aw_tbl` (`r2b`), `onsite_dig` pre-`L=3` (`r3b`), & Phase 3 long-half-first (`r3c`) | Rust `fast_screen`: `cand3` `+3.454 s`, `r2b` `+4.752 s`; `r3b` S2 `−4.850 s`, `r3c` S2 `−2.197 s` (both trailing `r3a` `−7.794 s`) | Diverting 5 drones or steep weighting starves mid-layers/cones; `onsite_dig` delays slot release; long-half-first deepens outer-strip dispatch and extends host return | `.codex/tests/attack/lb_pyramids/` |

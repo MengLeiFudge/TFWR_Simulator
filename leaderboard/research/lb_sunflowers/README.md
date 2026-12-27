@@ -86,6 +86,8 @@ This version (v15 / `sun_multi_v11`) introduces six structural upgrades atop the
 
 ## Eliminated and Unused Approaches
 
+**Closed regions and final-rank handoff (Rust).** Resume sowing at the previous endpoint on a 32-cell cycle and choose bucket orientation by predicted arrival. R1 stopped at +0.338 s after three pairs. R2 (`02823d60`) widened regular slots and sowing, allowing 0.43 s for the last rank. Six seeds gave five wins and −1.897 s. Seeds 1–20 improved from 137.542 to 136.576 s with 12 wins and paired 95% interval [−2.195,+0.263] s. Holdout 101–120 improved from 137.317 to 136.794 s with 13 wins and interval [−1.240,+0.196] s. Wall times were 6.410/8.307 s. All reached the goal without warnings or dropped output. Both intervals include zero, missing the 3.51 s saving. Sampling stopped. At most nine remaining flowers at handoff is still unproved.
+
 | Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Absolute Hay inventory-threshold barrier | Existing stock in normal runs can release early and leave slow drones waiting forever | `clear` preserves inventory; max-tech yields and seed costs cannot be hardcoded as scenario-independent constants; current source accounts by increment from start | [Legacy Archive](history/) (multiple directions; see version table) |

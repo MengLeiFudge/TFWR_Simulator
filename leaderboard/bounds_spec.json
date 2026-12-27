@@ -846,7 +846,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "固定环移动已超3.9倍，优先求前200尾保出口的可变环",
+      "bottleneck_next": "三版换环未过筛，拆分前200果绕行与换环后路径方差",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1185,7 +1185,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "14批4×8主体已超，求13批净电缺口与分档间补种时机",
+      "bottleneck_next": "闭环双组区间跨零，核算交接时未收株数与下一波失奖代价",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "29塔每座至多5.85秒，按慢柱核筛孔与同柱接力净值",
+      "bottleneck_next": "27边保机复用首筛快9.499秒，先定位同种子吞吐波动和筛图等待",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [

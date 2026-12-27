@@ -91,6 +91,8 @@ Every paired round collected **33,488,928 Bone** with zero failures, zero warnin
 
 ## Eliminated and Unused Approaches
 
+**Completable suffixes (Rust).** Starting at 470 apples lost 0.441 s over two seeds. Starting at 465 timed out. Tracking from 463 and switching at 470 (`b2fc8d38`) passed generation checks and 50444 short prefixes. Two initial wins averaged −7.165 s. Stage two timed out with five workers. At two workers seeds 1–4 all reached the goal with differences −5.490, −8.840, +0.802 and +26.781 s. Screening stopped at +3.313 s. Wall times were 6.33/14.63 s. The 7200/595 game-second caps differed, so the formal comparison was rejected. The 433.5 s target and long-tail safety remain unverified.
+
 | Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Forced-exit penalty / two-step wall slide | +23.283 / +31.267 s on seeds 1–2 | Both increased completion time. Eight decoding chunks also lost the initial gain on seed 4. | v21 trials |
