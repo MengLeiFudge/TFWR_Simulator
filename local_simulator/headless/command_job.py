@@ -90,9 +90,16 @@ def hook(event):
     # 已被全局守卫或本守卫包装过时跳过，避免双层套娃。
     if re.search(r'command_job(?:_guard)?\.py', command, re.I):
         return {}
-    # 实机批次可能持续数小时。仅放行固定入口和简单参数，组合命令仍受限。
-    if re.fullmatch(r'\s*(?:py|python)(?:\.exe)?\s+(?:\.[/\\])?game_mcp[/\\]tools[/\\]'
-                    r'run_(?:leaderboard_batch|real_game_script|real_game_queue)\.py(?:[ \t]+[\w.,:/\\=-]+)*\s*', command, re.I):
+    # 实机批次与 PiDesk 零 CPU 异步监听可能持续数小时。仅放行固定入口和简单参数，组合命令仍受限。
+    if re.fullmatch(
+        r'(?:\s*(?:py|python)(?:\.exe)?\s+(?:\.[/\\])?game_mcp[/\\]tools[/\\]'
+        r'run_(?:leaderboard_batch|real_game_script|real_game_queue)\.py(?:[ \t]+[\w.,:/\\=-]+)*\s*'
+        r'|\s*node(?:\.exe)?\s+(?:"[A-Za-z0-9_ .:/\\-]*pidesk-ctl\.mjs"'
+        r"|'[A-Za-z0-9_ .:/\\-]*pidesk-ctl\.mjs'|[A-Za-z0-9_.:/\\-]*pidesk-ctl\.mjs)"
+        r'\s+wait(?:-many)?(?:[ \t]+[\w.,:/\\@=-]+)*\s*)',
+        command,
+        re.I,
+    ):
         return {}
 
     def literal(text):
