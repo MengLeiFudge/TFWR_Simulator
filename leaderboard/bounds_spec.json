@@ -1295,8 +1295,8 @@
       "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
-        "seconds": 55.705,
-        "short_tag": "单机种收与播后间隔",
+        "seconds": 101.215,
+        "short_tag": "单机种收间隔与蛇帽摊销",
         "objective": "pathwise_lower_bound",
         "components": {
           "n_min_plants": 782,
@@ -1309,7 +1309,7 @@
           "最大地块面积 64 格，线性水速律 1+4w（World.cs:1282,1359）",
           "被动水罐上限 6.40 水量/秒（Farm.cs:676,982）与被动肥料上限 0.80 袋/秒（Farm.cs:983）",
           "最有利单株生长时间下界 g=4.799s（meanGrowTime=6.0s × 0.8 扣截断余量，World.cs:1522）",
-          "有效种收各 200 操作，免末收冷却。每次有效播种后至下一次有效种收至少另隔 33 操作等价时间。"
+          "每个相邻种收事件之间另计 200 操作。每段苹果步抵消已有在田稻的蛇帽折扣，每袋肥料至多再省 129 操作。"
         ],
         "relaxations": [
           "完全忽略水随机蒸发（Farm.cs:1674-1685），允许水罐免费暂存与瞬时跨格调水",
@@ -1319,7 +1319,7 @@
         "assumptions": [
           "正式排行榜正常采收倍率为 1，不生成地底 Loam/金字塔等白名单外特征（Farm.cs:2364-2444）"
         ],
-        "proof_method": "单机种收与播后间隔逐路径松弛",
+        "proof_method": "单机种收间隔与蛇帽摊销逐路径松弛",
         "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },

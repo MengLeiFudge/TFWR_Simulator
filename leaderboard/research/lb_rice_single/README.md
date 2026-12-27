@@ -8,12 +8,12 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_rice_single` · `Core:c40433ef7f29` · **rice ≥ 100,000** · Single drone · Full unlocks · Starting stock power=1000000000
 
-**Only L0.3 is open.** L=55.705 s, global stopping ε=0.001 s. Engineering target pending.
+**Only L0.3 is open.** L=101.215 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#rice-proof) |
-| L0.2 | Proved | [Necessary time](#rice-proof) ≥55.705 s |
+| L0.2 | Proved | [Necessary time](#rice-proof) ≥101.215 s |
 | L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
@@ -50,7 +50,13 @@ Source lines · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution
 
 World 4932–4968 samples column depth via chunk noise. Failed placement and collapse can remove capacity. World 1516–1525 samples growth on restart. Farm 1674–1725 applies random decay every 0.1 s and retains cell water across clearing while removing plants. Use observed ground, depth, inventory, water, maturity and action returns without hidden layers, future draws or shared locals. Canceled workers retain only posted credits. Timers win ties. Check final stock after all workers exit. Shortfall, cancellation or code overflow invalidates the session. Infinite retries cannot score. Include the last round at 7200 s and retain seed dependence.
 
-**L0.2.** Each round needs at least 782 plants. Even waiving the last cooldown leaves (2×782−1)×200×164610 ns=51.457086 s on one drone. Free digging, waiting and resets cannot replace credited plantings and harvests. Keep only plantings and harvests yielding rice. Each planting has a successor. Different cells require movement. Even the dinosaur hat starts at 400 and subtracts the floor of 3% each time, never going below 33 operations (Farm 277–309, World 3893, 3977–4063). At the same cell the plant must ripen. Natural growth takes at least 4.799/5 s, longer than 233 operations, or fertilizer costs 200 more. Clear and resize cannot preserve this plant and relocate for free (Execution 1800, 1898). Gaps after credited plantings are disjoint. Add 782×33×164610 ns to obtain 55.70501166 s. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L33). The bound holds per round. Conversion of the mean to 100 ns ticks loses at most 150 ns before millisecond truncation at this threshold. Thus L=55.705 s. U, Δ and T remain open. Only L0.3 may proceed.
+**L0.2 · Charging the harvest gaps.** Keep only plant and harvest events contributing rice. There are at least 782 pairs. Waive the last cooldown. Reserve 200 ticks for each other event and 200 more for each interval between successive events. This gives (4×782−2)×200 ticks or 102.914172 s before discounts.
+
+After planting, a discounted dinosaur departure writes a segment over the crop (World 3978–4030). Rice cannot be swapped. Staying on the plant takes at least 4.799/5 s of natural growth or another 200-tick fertilizer action. After harvest the dry terrace cannot take a seed. Restoring clay or resetting costs at least one action (WorldFeatures 686–701, Farm 558–614, Execution 1800, 1898, 2108). Moving can be cheaper only under the dinosaur hat.
+
+Treat each hat separately. New instances start at 400 (World 3894, 4181). Each acceleration requires an apple departure, cᵢ=cᵢ₋₁−⌊3cᵢ₋₁/100⌋. The tail grows on each such departure, so n≤64. A credited rice harvest cannot simultaneously leave an apple. Re-equipping on that cell already pays a full action. Thus apple steps are separate from the charged first departure or ground restoration. For n=1…64, Σᵢ₌₁ⁿ cᵢ≥64 max(0,200−cₙ), with c₆₄=71. This covers all discounts for plants already present at the first growth, even if all 64 cells held rice.
+
+Any new rice harvested while the same tail persists must have grown in place. Natural waiting covers the extra discount. Otherwise allow one 129-tick discount per bag. Farm 982–983, 1336–1344 and Execution 1660–1719 supply at most 80 bags before 101.25 s. Later finishes already exceed the bound. Earlier finishes require ≥102.914172−80×129×0.00016461=101.2153968 s. Session rounding and truncation give **L=101.215 s**. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py). U, Δ and T remain open.
 
 ### Existing implementation and observations
 

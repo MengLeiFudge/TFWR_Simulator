@@ -100,9 +100,22 @@ def solve_water_area_growth_lb(
         lo = max(lo, (3 * n_min - 2) * action_s)
         extra.append("每次有效播种和收获各 200 操作，两次有效播种之间另需一个标准动作等价时间，末收免冷却。")
     elif board == "lb_rice_single":
-        tag = "单机种收与播后间隔"
-        lo = max(lo, (2 * n_min - 1 + 33 * n_min / 200) * action_s)
-        extra.append("有效种收各 200 操作，免末收冷却。每次有效播种后至下一次有效种收至少另隔 33 操作等价时间。")
+        tag = "单机种收间隔与蛇帽摊销"
+        # 先付苹果步才能降价。区间开始前已在田的稻至多占满一张图。
+        move = 400
+        growth_cost = 0
+        for _ in range(area_tiles):
+            move -= 3 * move // 100
+            growth_cost += move
+            if growth_cost < area_tiles * max(0, 200 - move):
+                raise ValueError("蛇帽加速费用不足以覆盖原有植株，须重新推导收后间隔")
+        base = (4 * n_min - 2) * action_s
+        saving = (200 - move) * 164610 / 1_000_000_000
+        # 同一帽段内新种且原地催熟的稻，按每袋最多省一次收后移动。
+        relaxed = base / (1 + FERT_PER_SEC * saving)
+        lo = max(lo, min(base - math.floor(FERT_PER_SEC * relaxed) * saving,
+                         (math.floor(FERT_PER_SEC * relaxed) + 1) / FERT_PER_SEC))
+        extra.append("每个相邻种收事件之间另计 200 操作。每段苹果步抵消已有在田稻的蛇帽折扣，每袋肥料至多再省 129 操作。")
     elif board == "lb_rice":
         tag = "稻米播种容量与供水"
         extra.append("允许开场已有 32 机，每 32.921 毫秒每机至多新增一株在田稻，累计缺口至少 522.522112 格秒。")
