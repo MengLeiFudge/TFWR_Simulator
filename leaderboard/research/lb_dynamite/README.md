@@ -91,6 +91,8 @@ Reports are stored in `.codex/tests/lb_dynamite_batch1/` (`final_v12_pair_1_20.j
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · **Subscription cursors, target 286.489 s.** A neighbor can restart, so skipping to the newest log end can lose clues. Advancing to the last drained generation saved 1.017 s over two Rust pairs but lost 1.048 s after four and stopped. Rescue packets enter the log outside the original handle chain. Version two disabled skipping after a rescue packet with concurrent work and marked exhausted feeds by signing the remaining count. Two and eight pairs saved 3.155 and 1.371 s. Seeds 1–20 improved from 289.780 to 287.430 s with paired 95% CI [−4.199, −0.501] s. Seeds 101–120 improved from 289.539 to 287.148 s with CI [−3.812, −0.971] s. Each block won 16 pairs. Two random blocks of 30 finished without warnings or dropped output and averaged 291.171 and 293.193 s, missing the target at 292.182 s combined. Micro audit completed. A third version stored the flag in the saved tuple and saved 1.357 s over two pairs but lost 0.133 s after four and stopped. Screening took 4.56, 4.55 and 4.45 wall seconds. Version two took 33.44 s for pairs and 14.95 s for sampling. See `.codex/tests/wave8/{dyCursor,dyCheck/l3}`.
+
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code / Reconstruction Basis |
 | --- | --- | --- | --- |
 | Independent dispatch per quadrant or full-region soot patrol | Seed 1 first two boards ~`21.14/19.60s` and `20.70/21.11s` respectively | Exchanging border clues only after regions progressed independently caused second-phase rework that offset short-range dispatch gains. | `.codex/tests/s-dynamite/regional.py`, `survey.py` |

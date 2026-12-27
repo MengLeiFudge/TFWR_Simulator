@@ -97,6 +97,8 @@ Run `python leaderboard/research/generate.py leaderboard/research/lb_rice/lb_ric
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · **Delayed harvest alone does not explain two seconds.** In the 103.821 s run in `.codex/tests/attack/lb_rice/ledger_table.txt`, mean second-crop waits summed over rows 12–15 were 0.584, 0.074 and 0.007 s for the first three bands. Filling just those waits with digging saves 0.665 s in the mean ledger if other costs stay fixed. An extra 32 moves cost 1.054 s. This does not bound the slowest worker. Cave-ins can also propagate to adjacent columns under Farm 1854–1922. First-crop waits total 1.816 s in the first two rows of band zero and 1.775 s across band one. Check the later water cost before shifting supply forward.
+
 **2026-12-28** · Seven full bands yield 14336 plants, leaving 1289. The last first layer holds at most 1024, so at least 265 plants still need a second layer. Rows 12–15 of the first band’s second crop account for 0.584 s of mean waiting per drone in .codex/tests/attack/lb_rice/ledger_table.txt. Deferring unripe plants to the second northbound pass requires neighboring columns to respect the row-12 digging limit against cave-ins (Farm 1854–1922). Allowing 0.02 s for checks, 0.19 for revisits and 0.14 for late ripening leaves a projected 0.234 s. Untested.
 
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |

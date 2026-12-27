@@ -846,7 +846,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "两种回接均慢，转查中段长绕行集中在哪些果位及可提前预解的替代出口",
+      "bottleneck_next": "先分离换向后首个分歧果位和后续重抽，核何时能沿原尾释放方向提前回接",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1436,7 +1436,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "首带二茬第12至15行可延收，邻列须共用最早未收行的预挖上限",
+      "bottleneck_next": "优先比较首带前两行和次带首茬配水，按慢列等熟与次茬失水净差裁决",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2087,7 +2087,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "复盘救援阶段的重复派机和区内往返，分离轮询耗费与关键路径",
+      "bottleneck_next": "将救援补包与普通广播分账，按区记录首个未读补包，避免全图退回重扫",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "三远角已共挖，按硬斑深度分离最迟扫描机离角与补柱等邻的尾部耗时",
+      "bottleneck_next": "保留50毫秒分片候选，核查硬岩迟到后错过改图的队伍和首格支撑等待",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
