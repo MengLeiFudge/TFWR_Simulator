@@ -1596,7 +1596,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "供水模型只余32.4秒，核各行局部早切和筛选尾部重叠",
+      "bottleneck_next": "先量低段每轮实际切长和主段缺水次数，再判定分段升高的净产阈值",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [

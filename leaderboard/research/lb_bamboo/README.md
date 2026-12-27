@@ -67,6 +67,8 @@ Public data sourced from the [Steam leaderboard](https://steamcommunity.com/stat
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Leave a gap before the longest low-flower segment of a high row. Cross it at 4 and 7 on the first two passes and climb to 5 and 10. The estimate of 24.37 million extra bamboo assumes 82 cells, 86 extra units per cycle, 27 cycles and a multiplier of 128. Both cuts require growth above flight height, as shown in WorldFeatures 553–607 and 668–683. Against 177.185 s on Rust seeds 1–2, fixed reserves added 1.017 s. Watering based on the high segment minimum saved 0.097 s but stopped after three pairs at +0.444 s. Compensating for climb time added 0.441 s at the first screen. All missed 173 s. Water and timing effects remain confounded. See `.codex/tests/wave3/bambooSteps/`. Screening took 1.49, 1.04, 2.84 and 0.95 wall seconds.
+
 | Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Per-plant two-flower cut then full replant; star-shaped empty-center traversal | Legacy official 978.167 s; star-shaped 705.024 s, watered variant 618.822 s | Repeated ascent/descent, replanting, and rescreening per plant; replaced by unified flower-node stump-preserving batching | [Legacy Archive](history/) (see version table) |
