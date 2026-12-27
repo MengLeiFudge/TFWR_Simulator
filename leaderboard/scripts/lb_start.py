@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 公开数据 UTC 范围：2026-12-24T09:44:12.454443+00:00 至 2026-12-27T03:14:26.220404+00:00。
+# 公开数据 UTC 范围：2026-12-24T09:44:12.454443+00:00 至 2026-12-27T03:51:17.492063+00:00。
 
 # leaderboard_run(Leaderboards.Hay_Single, "lb_hay_single", 10000)
 # 目标：num_items(Items.Hay) >= 100_000_000 | 我方：实机 2:44.237（#6） / 模拟 2:44.124
@@ -114,8 +114,8 @@ from __builtins__ import *
 # 榜单：#1 11:01.434（+1.5%） | #3 11:11.284（+0.0%） | #10 18:57.743（-41.0%）
 
 # leaderboard_run(Leaderboards.Pyramids, "lb_pyramids", 10000)
-# 目标：num_items(Items.Power) >= 150_000 | 我方：实机 4:28.867（#2） / 模拟 4:23.224
-# 榜单：#1 3:43.526（+17.8%） | #3 4:44.942（-7.6%） | #10 18:04.182（-75.7%）
+# 目标：num_items(Items.Power) >= 150_000 | 我方：实机 4:20.279（#2） / 模拟 4:23.224
+# 榜单：#1 3:43.526（+16.4%） | #3 4:42.140（-7.7%） | #10 18:04.182（-76.0%）
 
 # leaderboard_run(Leaderboards.Fastest_Underground_Reset, "lb_fastest_underground_reset", 10000)
 # 目标：num_unlocked(Unlocks.Underground_Leaderboard) > 0 | 我方：实机 18:18.173（#2） / 模拟 18:08.262
