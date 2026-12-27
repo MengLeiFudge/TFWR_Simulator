@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留分片与50毫秒筛图，按共享支撑格的等待次数比较放沙次序",
+      "bottleneck_next": "保留跨层轮转，按实际孔间重叠统计各机空片与末柱等待，比较按净面积分机",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
