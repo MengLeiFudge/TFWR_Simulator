@@ -28,7 +28,7 @@ Evidence · World 1921–1958,2067–2088 · Farm 593. These are necessary condi
 
 **Interleaved inspection.** Use rows 0,2,4,6,1,3,5,7,2,6, planting on the first eight passes and inspecting adjacent rows. World 1921–1989 assigns numbers before maturity. A 22-action lag is 0.724 seconds, below 0.76 even at full water. Track planting time and hydration. Under independent 80% success the last success round has mean Σₖ≥₀[1−(1−0.2ᵏ)⁶⁴]=3.4514. Route only through failed cells. With 51 fields the 27008 spare covers only 17 infected cells losing 1536 each.
 
-**Internal comparison (361.635 s simulated reference).** Of 215.38 actions per field, 128 plant and travel actions leave 87.38 for repairs, harvest, control and waits.
+**Internal comparison (361.635 s simulated reference).** For v16, 361.635 / 52 / 0.032922 gives 211.24 standard actions per field. Allowing 128 for planting and travel leaves 83.24 for repairs, harvest, control and waits. The 51-field alternative allows 215.38.
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
@@ -69,6 +69,8 @@ Neighbor-first forced ripening activates once cumulative tail replants across th
 The official generated script is 7,306 lines with 65,791 CPython AST nodes, passing both `generate.py --check` and native `--syntax-only`. SHA256 is `e2c22c4d2a3e0f5bf9efa67cb71a73af60bf4230fc23b4d982d1beefc6bfbe41` (only line 2's live-time comment updated; executable body is byte-identical to L3-accepted artifact `e15dd472c9d09f57816a8630ccb87ff05e2de7e424d7e473b4221cff0d654ce7`).
 
 ## Eliminated and Unused Approaches
+
+**2026-12-28 · Higher infection caps failed screening.** Adding a 6×6 finish after 52 fields allows 110,592 more pumpkins and raises the cap from 145 to 217. The first variant spent the original quota first and filled any shortfall with a fixed 6×6. The second spent extra quota on late dead plants first and chose the smallest square covering the deficit. Both passed native syntax. On Rust seeds 1 and 2 the baseline averaged 355.789 s. The variants took 361.201 s (+5.412 s, 1.15 s wall) and 359.797 s (+4.009 s before rounding, 1.19 s wall). Even with a 3×3 finish or none, the second variant lost with final inventories of 10,004,736 and 10,000,896. Both stopped at two seeds. Other partitions remain open. See `.codex/tests/limitPumpkin/`.
 
 ### Per-Wave Water-Check Throttling and v14 Ablations (2026-12-10)
 
