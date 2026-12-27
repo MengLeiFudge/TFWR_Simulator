@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_maze` · `Core:c40433ef7f29` · **gold ≥ 9,863,168** · No single-drone restriction · Full unlocks · Starting stock weird_substance=1000000000, power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=0.427 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | At maximum level each legal payout is 32s² for side s. The factor starts at 1 and stops relocation at 301, allowing 300 relocations plus one harvest. The chest rejects further relocation during its 200-tick delay. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥0.427 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -28,11 +28,11 @@ Evidence · World 174–209,3000–3075,3161–3169 · Execution 1667–1693. Th
 
 **Global pursuit versus local service.** Sixteen disjoint size-8 mazes with 301 credits each equal 301 size-32 credits. Use two drones per zone, one credit per chest, and approach only observable targets. Assume 35 deployment, 126 survey, 63 first-search and 301 payment actions plus 60000 control ticks on the slowest lane. Its time is (825+300d)×0.032922 s, or 96.30/116.05 s for 7/9 moves per relocation. On a 64-node chain two stationary centers cost at least 512 total distance. Excluding the old chest where one drone stands leaves a mean of at least 512/63 under uniform demand. Seven is unsafe as a guarantee. Resolve isolation, ownership, wall updates and the maximum across 16 zones together (World 3028–3171).
 
-**Internal comparison (28.565 s simulated reference).** Subtracting 825 actions leaves only 0.142 moves per relocation. Drop this deployment budget and check global staging against available preview time.
+**Internal comparison (28.565 s simulated reference).** Subtracting 825 actions leaves only 0.142 moves per relocation. Drop this deployment budget. World 1641–1655 and 3131–3171 expose only the current chest, so use callback time for coverage. With one full maze, conditionally uniform relocations and ordinary movement, 32 centers cover at most 32, 160, 416 and 800 cells within radii 0–3 even without walls. Subtracting each capacity from 1023 candidates and summing gives mean distance at least 2684/1023. Including the 200-operation callback, 300 relocations take at least 35.78 s in this model. Investigate first-chest resets and separate mazes. This excludes only that family.
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L173,209,2988,3028,3098,3167](../../../local_simulator/headless/Native/World.cs#L173) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
 
@@ -44,7 +44,11 @@ Source lines · World 174–209,3000–3075,3090–3106,3161–3169 · Execution
 
 **Conditional check.** Size 31 alone requires 321 payouts. Four size-16 mazes with 301 each meet the goal exactly. Each has a local chain of 300 relocations like the full maze. Compare crew splits and the slowest arrival.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the header build, stock and limits and [shared scoring](../README.md#resource-board-premises). The global stopping unit is 0.001 s. Plant a bush and use substance to start. World 84–223, 3000–3075 and Execution 1667–1718 pay 32s² per chest or relocation, s bounded by side length. Credit precedes the 200-operation relocation callback and survives cancellation. No duplicate credit or underground chest. Require 301 credits plus planting and building. Core 12342 disables mining DLC. Farm 2327–2340 and Execution 2108, 2244 rule out boosted underground soils and jumps. No starting target stock. Spending never increases net output. Asset drops and callbacks, World 842, 1287, 1384–1413, 1456–1525 and Farm 520–614, 1328–1343 exclude passive target income. Only visible histories, successful returns and observed stock may guide actions. Account for draws on restart and timer ordering. Canceled workers retain only posted income. Exit all workers with enough inventory. Shortfall, cancellation, code overflow or nontermination cannot score. Retain dependent seeds through the last round at 7200 s.
+
+**L0.2.** At least 303 successful standard actions. Execution 1410–1506, 1525–1572, 1917–1945 and 2288 charge 200 operations each. Half-open 200-operation windows permit one submission per slot. Replacement costs a spawn delay. Clearing destroys siblings and costs another window. Even granting free forks the first five windows hold at most 1+2+4+8+16 submissions, then 32 each. Waive the last window. At 164610 ns per operation, 2600 ticks give L=0.427 s after conservative millisecond truncation. The margin exceeds 150 ns for session conversion. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). U, Δ and T remain open.
 
 ### Existing implementation and observations
 
@@ -168,6 +172,6 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 On 32×32 each chest pays 32,768 and 301 meet the target. Compare rebuilds, relocations and adaptive switching using separate initial and later placement laws. Charge failed returns and rebuild intervals. Never double-collect or multiply the chest delay by every drone.

@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_maze_single` · `Core:c40433ef7f29` · **gold ≥ 616,448** · Single drone · Full unlocks · Starting stock weird_substance=1000000000, power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=9.942 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | At maximum level each legal payout is 32s² for side s. The factor starts at 1 and stops relocation at 301, allowing 300 relocations plus one harvest. The chest rejects further relocation during its 200-tick delay. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥9.942 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -32,7 +32,7 @@ Evidence · World 174–209,3000–3075,3161–3169 · Execution 1667–1693. Th
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L173,209,2988,3028,3098,3167](../../../local_simulator/headless/Native/World.cs#L173) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
 
@@ -44,7 +44,11 @@ Source lines · World 174–209,3000–3075,3090–3106,3161–3169 · Execution
 
 **Conditional check.** Only size seven needs ⌈301×64/49⌉=394 payouts and at least two mazes. Replacing even one size-eight payout with size seven loses 480 gold and breaks a 301-payout plan.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the header build, stock and limits and [shared scoring](../README.md#resource-board-premises). The global stopping unit is 0.001 s. Plant a bush and use substance to start. World 84–223, 3000–3075 and Execution 1667–1718 pay 32s² per chest or relocation, s bounded by side length. Credit precedes the 200-operation relocation callback and survives cancellation. No duplicate credit or underground chest. Require 301 credits plus planting and building. Core 12342 disables mining DLC. Farm 2327–2340 and Execution 2108, 2244 rule out boosted underground soils and jumps. No starting target stock. Spending never increases net output. Asset drops and callbacks, World 842, 1287, 1384–1413, 1456–1525 and Farm 520–614, 1328–1343 exclude passive target income. Only visible histories, successful returns and observed stock may guide actions. Account for draws on restart and timer ordering. Canceled workers retain only posted income. Exit all workers with enough inventory. Shortfall, cancellation, code overflow or nontermination cannot score. Retain dependent seeds through the last round at 7200 s.
+
+**L0.2.** At least 303 successful standard actions. Execution 1410–1506, 1525–1572, 1917–1945 and 2288 charge 200 operations each. One worker, waive the final cooldown. At 164610 ns per operation, 60400 ticks give L=9.942 s after conservative millisecond truncation. The margin exceeds 150 ns for session conversion. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). U, Δ and T remain open.
 
 ### Existing implementation and observations
 
@@ -121,6 +125,6 @@ Record mechanisms, budgets, confidence levels, and stopping criteria for new dir
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 On 8×8 each chest pays 2,048 and 301 meet the target exactly. Compare reuse and rebuilds using known edges and observable updates. Check decisions under identical observations. Hidden openings cannot enter the known graph.

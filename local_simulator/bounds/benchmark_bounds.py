@@ -6,7 +6,8 @@
 3. 数学认证：全部为无策略前提的闭式或单调积分守恒不等式，不依赖任何蒙特卡洛采样均值、固定分区/波次或启发式假设；
 4. 宁缺毋滥：原 v1 中证明存在漏洞的向日葵旧蒸发界/策略族界、炸药错误 0-flood 界、金字塔错误分布/串行界已全部撤销。
 
-当前已签发 6 项严格全局可证下界（certified）：
+严格全局可证下界（certified）：
+- 干草、木头、胡萝卜、南瓜、仙人掌与迷宫双榜：必要动作窗口与有效播种间隔，见对应研究日志。
 - lb_ores_single / lb_ores：石英单机覆土与硬度界、多机清场分段界（Simulation.cs:270-273, Farm.cs:1306-1309, assets.json）
 - lb_sunflowers / lb_sunflowers_single：播种容量与水守恒、单机连续有效播种下界（Farm.cs:676,982,983,1674-1685, World.cs:1282,1359,1522,2452）
 - lb_rice / lb_rice_single：单机种收容量与面积水守恒下界（同上 + assets.json EntitySO.rice meanGrowTime=6.0s）
@@ -189,6 +190,49 @@ def solve_ores_hardness_lb(*, board: str, target_quartz: float, max_drones: int)
     }
 
 
+def solve_action_bounds() -> dict[str, Any]:
+    """普通地面资源榜。只计必经的成功动作，跳过最后一个收费窗口。"""
+    result = {}
+    for single in (True, False):
+        side, drones = (8, 1) if single else (32, 32)
+        crops = 1221 if single else 24415
+        # 以 512 为产量单位。单机 51 收必须全为八边，52 收的最小可行面积为 3257。
+        pumpkin = 3309 if single else 65169
+        for key, actions, rule in (
+            ("hay", crops, "每收至多 81920，草再生免费"),
+            ("wood", 2 * crops, "树至多 409600，灌木至多 81920，均需种收"),
+            ("carrots", 2 * crops, "每株至多 81920，均需种收"),
+            ("pumpkins", pumpkin, "每个 s 边方阵至多 512s²min(s,6)，至少种 s² 株并收一次"),
+            ("cactus", side * side + 1, "每批 n 株至多 32n²，按总株数平方放宽"),
+            ("maze", 303, "每笔至多 32 倍面积，至少 301 笔、一次种灌木及一次建阵"),
+        ):
+            board = f"lb_{key}" + ("_single" if single else "")
+            # 第 i 个半开窗最多 2**i 个执行者。前五窗即使不扣派机也只有 31 个槽。
+            windows = actions - 1 if single else 5 + (actions - 32) // drones
+            ticks = windows * 200
+            constraints = [rule, f"至少 {actions} 个标准动作，最后一窗免费"]
+            if single and key in ("wood", "carrots", "cactus"):
+                plants = side * side if key == "cactus" else crops
+                ticks += (plants - 1) * 200
+                constraints.append("相邻有效播种间，保留植株的移动、交换、施肥或自然生长另需至少 200 操作等价时间")
+            result[board] = {
+                "board": board,
+                "global_lower_bound": {
+                    "status": "certified",
+                    "seconds": ticks * 164610 // 1_000_000 / 1000,
+                    "short_tag": "有效播种间隔" if ticks > windows * 200 else "必要动作容量",
+                    "objective": "pathwise_lower_bound",
+                    "components": {"min_actions": actions, "max_drones": drones, "min_ticks": ticks},
+                    "constraints": constraints,
+                    "relaxations": ["赠满倍率、最有利随机与免费控制，不计最后窗口冷却"],
+                    "assumptions": ["普通资源榜禁挖，原版正常计时与收获倍率"],
+                    "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+                    "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
+                },
+            }
+    return result
+
+
 def compute_all() -> dict[str, Any]:
     core_hash = json.loads(NATIVE_SOURCE_JSON.read_text(encoding="utf-8"))["Core"][:12]
     boards = {
@@ -223,6 +267,7 @@ def compute_all() -> dict[str, Any]:
             mean_grow_time=6.0,
         ),
     }
+    boards.update(solve_action_bounds())
     for r in boards.values():
         r["global_lower_bound"]["game_build"] = core_hash
     return {"game_build": f"Core:{core_hash}", "boards": boards}

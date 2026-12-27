@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pumpkins_single` · `Core:c40433ef7f29` · **pumpkin ≥ 10,000,000** · Single drone · Full unlocks · Starting stock carrot=1000000000, power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=108.905 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | A growth attempt dies with probability 0.2. A square of side s with i infected cells pays 512×min(s,6)×(s²−i/2), at most 3,072 per cell. Retrying every death takes 1/0.8=1.25 plantings per success in expectation. The last cell needs a separate distribution. This cap requires at least 3256 productive cells. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥108.905 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -32,7 +32,7 @@ Evidence · World 1921–1958,2067–2088 · Farm 593. These are necessary condi
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
 
@@ -44,7 +44,11 @@ Source lines · World 1921–1964,2172 · Farm 591–613
 
 **Conditional check.** Under independent death probability 0.2 the chance of an unfilled cell after k attempts each is 1−(1−0.2ᵏ)⁶⁴. At k=4 this is about 9.74%. The full-square retry tail differs from mean attempts per cell.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the header build, stock and limits and [shared scoring](../README.md#resource-board-premises). The global stopping unit is 0.001 s. Each seed costs 512 carrots. Death is drawn at maturity and pays nothing. Only the actual removed square pays (World 1921–1964, 2067–2088, 2110–2158). Infection only reduces yield. Digging is disabled so petrified pumpkins are excluded. Use D(r) above without deaths or expected retry charges. Core 12342 disables mining DLC. Farm 2327–2340 and Execution 2108, 2244 rule out boosted underground soils and jumps. No starting target stock. Spending never increases net output. Asset drops and callbacks, World 842, 1287, 1384–1413, 1456–1525 and Farm 520–614, 1328–1343 exclude passive target income. Only visible histories, successful returns and observed stock may guide actions. Account for draws on restart and timer ordering. Canceled workers retain only posted income. Exit all workers with enough inventory. Shortfall, cancellation, code overflow or nontermination cannot score. Retain dependent seeds through the last round at 7200 s.
+
+**L0.2.** At least 3309 successful standard actions. Execution 1410–1506, 1525–1572, 1917–1945 and 2288 charge 200 operations each. One worker, waive the final cooldown. At 164610 ns per operation, 661600 ticks give L=108.905 s after conservative millisecond truncation. The margin exceeds 150 ns for session conversion. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). U, Δ and T remain open.
 
 ### Existing implementation and observations
 
@@ -330,6 +334,6 @@ Ordered by initial commit date, with archived source code for each version. Full
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 51 healthy 8×8 squares pay 10,027,008. At 1,536 lost per infected cell, only 17 fit the margin. Compare mixed sizes, full merges and early splits by remaining target and observed deaths. Price the extra harvest when infection exceeds the margin.

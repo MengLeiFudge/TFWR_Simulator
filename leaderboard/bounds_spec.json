@@ -8,15 +8,27 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 40.164,
+        "short_tag": "必要动作容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 1221,
+          "max_drones": 1,
+          "min_ticks": 244000
+        },
+        "constraints": [
+          "每收至多 81920，草再生免费",
+          "至少 1221 个标准动作，最后一窗免费"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -73,15 +85,27 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 25.218,
+        "short_tag": "必要动作容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 24415,
+          "max_drones": 32,
+          "min_ticks": 153200
+        },
+        "constraints": [
+          "每收至多 81920，草再生免费",
+          "至少 24415 个标准动作，最后一窗免费"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -138,15 +162,28 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 120.527,
+        "short_tag": "有效播种间隔",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 2442,
+          "max_drones": 1,
+          "min_ticks": 732200
+        },
+        "constraints": [
+          "树至多 409600，灌木至多 81920，均需种收",
+          "至少 2442 个标准动作，最后一窗免费",
+          "相邻有效播种间，保留植株的移动、交换、施肥或自然生长另需至少 200 操作等价时间"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -206,15 +243,27 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 50.337,
+        "short_tag": "必要动作容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 48830,
+          "max_drones": 32,
+          "min_ticks": 305800
+        },
+        "constraints": [
+          "树至多 409600，灌木至多 81920，均需种收",
+          "至少 48830 个标准动作，最后一窗免费"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -274,15 +323,28 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 120.527,
+        "short_tag": "有效播种间隔",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 2442,
+          "max_drones": 1,
+          "min_ticks": 732200
+        },
+        "constraints": [
+          "每株至多 81920，均需种收",
+          "至少 2442 个标准动作，最后一窗免费",
+          "相邻有效播种间，保留植株的移动、交换、施肥或自然生长另需至少 200 操作等价时间"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -340,15 +402,27 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 50.337,
+        "short_tag": "必要动作容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 48830,
+          "max_drones": 32,
+          "min_ticks": 305800
+        },
+        "constraints": [
+          "每株至多 81920，均需种收",
+          "至少 48830 个标准动作，最后一窗免费"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -406,15 +480,27 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 108.905,
+        "short_tag": "必要动作容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 3309,
+          "max_drones": 1,
+          "min_ticks": 661600
+        },
+        "constraints": [
+          "每个 s 边方阵至多 512s²min(s,6)，至少种 s² 株并收一次",
+          "至少 3309 个标准动作，最后一窗免费"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -474,15 +560,27 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 67.16,
+        "short_tag": "必要动作容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 65169,
+          "max_drones": 32,
+          "min_ticks": 408000
+        },
+        "constraints": [
+          "每个 s 边方阵至多 512s²min(s,6)，至少种 s² 株并收一次",
+          "至少 65169 个标准动作，最后一窗免费"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -543,15 +641,28 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 4.181,
+        "short_tag": "有效播种间隔",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 65,
+          "max_drones": 1,
+          "min_ticks": 25400
+        },
+        "constraints": [
+          "每批 n 株至多 32n²，按总株数平方放宽",
+          "至少 65 个标准动作，最后一窗免费",
+          "相邻有效播种间，保留植株的移动、交换、施肥或自然生长另需至少 200 操作等价时间"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -610,15 +721,27 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 1.185,
+        "short_tag": "必要动作容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 1025,
+          "max_drones": 32,
+          "min_ticks": 7200
+        },
+        "constraints": [
+          "每批 n 株至多 32n²，按总株数平方放宽",
+          "至少 1025 个标准动作，最后一窗免费"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -745,15 +868,27 @@
       "rng_class": "state_dependent_event",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 9.942,
+        "short_tag": "必要动作容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 303,
+          "max_drones": 1,
+          "min_ticks": 60400
+        },
+        "constraints": [
+          "每笔至多 32 倍面积，至少 301 笔、一次种灌木及一次建阵",
+          "至少 303 个标准动作，最后一窗免费"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -815,15 +950,27 @@
       "rng_class": "state_dependent_event",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 0.427,
+        "short_tag": "必要动作容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 303,
+          "max_drones": 32,
+          "min_ticks": 2600
+        },
+        "constraints": [
+          "每笔至多 32 倍面积，至少 301 笔、一次种灌木及一次建阵",
+          "至少 303 个标准动作，最后一窗免费"
+        ],
+        "relaxations": [
+          "赠满倍率、最有利随机与免费控制，不计最后窗口冷却"
+        ],
+        "assumptions": [
+          "普通资源榜禁挖，原版正常计时与收获倍率"
+        ],
+        "proof_method": "见单榜必要工期证明及共用动作窗口推导",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -853,7 +1000,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "16区预算每迁移仅余0.142步，改算全图预告驻点与交接",
+      "bottleneck_next": "迁移不预告，比较首箱重开分布与多阵独立取箱",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [

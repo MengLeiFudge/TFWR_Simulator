@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_carrots` · `Core:c40433ef7f29` · **carrot ≥ 2,000,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000, hay=1000000000, wood=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=50.337 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | A healthy matched harvest on ordinary soil yields at most 512×160=81,920. Planting requires valid ground and stock. Tilling changes the target cell. Matching is checked at harvest, so successive requests need not hold simultaneously. This cap requires at least 24415 productive harvests. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥50.337 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -34,7 +34,7 @@ Charge two actions per trial and 0/1/2 for no change, a grass transition or repl
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L558,591](../../../local_simulator/headless/Native/Farm.cs#L558) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
 
@@ -46,7 +46,11 @@ Source lines · World 1456–1522 · Farm 591–613,2011
 
 **Conditional check.** 24,415 perfect harvests leave 76,800 spare. One half yield fits, two lose 81,920. One mismatch loses 81,408 and leaves 4,608 outstanding. A single border conflict can force another harvest.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the header build, stock and limits and [shared scoring](../README.md#resource-board-premises). The global stopping unit is 0.001 s. Each carrot costs 512 hay and wood each and pays at most 512×160. Waive materials and tilling. Dinosaur tails may also alter soil (World 518–525). Core 12342 disables mining DLC. Farm 2327–2340 and Execution 2108, 2244 rule out boosted underground soils and jumps. No starting target stock. Spending never increases net output. Asset drops and callbacks, World 842, 1287, 1384–1413, 1456–1525 and Farm 520–614, 1328–1343 exclude passive target income. Only visible histories, successful returns and observed stock may guide actions. Account for draws on restart and timer ordering. Canceled workers retain only posted income. Exit all workers with enough inventory. Shortfall, cancellation, code overflow or nontermination cannot score. Retain dependent seeds through the last round at 7200 s.
+
+**L0.2.** At least 48830 successful standard actions. Execution 1410–1506, 1525–1572, 1917–1945 and 2288 charge 200 operations each. Half-open 200-operation windows permit one submission per slot. Replacement costs a spawn delay. Clearing destroys siblings and costs another window. Even granting free forks the first five windows hold at most 1+2+4+8+16 submissions, then 32 each. Waive the last window. At 164610 ns per operation, 305800 ticks give L=50.337 s after conservative millisecond truncation. The margin exceeds 150 ns for session conversion. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). U, Δ and T remain open.
 
 ### Existing implementation and observations
 
@@ -127,6 +131,6 @@ New directions follow the [Shared Strategy Selection Workflow](../../README.md#s
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 Build a timed graph of crop cells and mutable supports. Compare isolated zones, staggered shared borders and unequal partitions with contention and stragglers. Optimizing the order on one core set does not establish the optimality of 32 zones with paired supports.
