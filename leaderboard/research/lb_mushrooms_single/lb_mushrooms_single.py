@@ -1,6 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：4:10.037（2026-12-17 原版 C# 游戏随机 40/40 轮均值 250.037s，SD 5.469s，SE 0.865s，95% CI [248.288, 251.786]s，0 警告；固定 seed 1–24 配对 20/24 胜，均省 3.558s）。
-# 生成自：.codex/tmp/subagent_wave5/mush_single/gen_ms_single_v4.py
+# 完整轮时间：4:12.802（2026-12-27 末场局部揭层 1/2 带与逐带精确扩展，Rust 默认随机 30/30 轮均值 252.802s，SD 6.049s，零警告；相对前版固定 1–20 对 250.409→250.022s / -0.387s，留出 101–120 对 250.920→250.329s / -0.591s，两组 95% CI 均严格 < 0；C# seed 1 249.454→248.818s / -0.636s）。
 
 def lb_mushrooms_single():
     routes = MOVE_ROUTE
@@ -38,20 +37,76 @@ def lb_mushrooms_single():
         if h < 5:
             continue
 
+        ready = []
+        stage = 3
         if h == 5:
             dig()
-            init_z_h5()
-            field_quota = min(rem_matches, 102)
+            if rem_matches >= 102:
+                init_z_h5()
+                uncover_field()
+                init_ready(ready)
+                field_quota = 102
+                cur = 7
+            elif rem_matches <= 24:
+                bottom_z = get_pos_z() - 1
+                init_z_b1_h5()
+                uncover_b1()
+                init_ready_b1(ready)
+                field_quota = rem_matches
+                cur = 58
+                stage = 1
+                vis = VIS_B1
+                acts = ACT_B1
+            elif rem_matches <= 52:
+                bottom_z = get_pos_z() - 1
+                init_z_b2_h5()
+                uncover_b12()
+                init_ready_b2(ready)
+                field_quota = rem_matches
+                cur = 12
+                stage = 2
+                vis = VIS_B2
+                acts = ACT_B2
+            else:
+                init_z_h5()
+                uncover_field()
+                init_ready(ready)
+                field_quota = rem_matches
+                cur = 7
         else:
-            init_z_h6()
-            field_quota = min(rem_matches, 134)
+            if rem_matches >= 134:
+                init_z_h6()
+                uncover_field()
+                init_ready(ready)
+                field_quota = 134
+                cur = 7
+            elif rem_matches <= 32:
+                bottom_z = get_pos_z()
+                init_z_b1_h6()
+                uncover_b1()
+                init_ready_b1(ready)
+                field_quota = rem_matches
+                cur = 58
+                stage = 1
+                vis = VIS_B1
+                acts = ACT_B1
+            elif rem_matches <= 68:
+                bottom_z = get_pos_z()
+                init_z_b2_h6()
+                uncover_b12()
+                init_ready_b2(ready)
+                field_quota = rem_matches
+                cur = 12
+                stage = 2
+                vis = VIS_B2
+                acts = ACT_B2
+            else:
+                init_z_h6()
+                uncover_field()
+                init_ready(ready)
+                field_quota = rem_matches
+                cur = 7
 
-        uncover_field()
-
-        ready = []
-        init_ready(ready)
-
-        cur = 7
         idle = 0
         scan_cur = 1
         q = q_tup[field_quota]
@@ -102,7 +157,6 @@ def lb_mushrooms_single():
                             bi = i
 
             if be:
-                # dist>=3 (bda>=2) 时先不弹 be，优先静态 Ring-1 截胡再博弈蓄色
                 if bda >= 2:
                     r1 = r1bf_fn[cur]()
                     if r1:
@@ -146,6 +200,22 @@ def lb_mushrooms_single():
 
             # --- 5. 全场无就绪边与邻桥/邻汇：原地 -> 0t 静态 Ring-1 -> 轮扫 scan_cur ---
             if idle >= 6:
+                if stage == 1:
+                    routes[cur][59]()
+                    expand_b2(bottom_z, h, ready)
+                    cur = 12
+                    stage = 2
+                    vis = VIS_B2
+                    acts = ACT_B2
+                    idle = 0
+                    continue
+                if stage == 2:
+                    routes[cur][13]()
+                    expand_b3(bottom_z, h, ready)
+                    cur = 7
+                    stage = 3
+                    idle = 0
+                    continue
                 break
             se = stk_fn[cur]()
             if se:
@@ -156,17 +226,36 @@ def lb_mushrooms_single():
                 idle += 1
                 continue
 
-            se = r1stk_fn[cur]()
+            if stage == 3:
+                se = r1stk_fn[cur]()
+                if not se:
+                    tries = 64
+                    while tries:
+                        tries -= 1
+                        a1 = scan_cur
+                        scan_cur = (scan_cur % 64) + 1
+                        se = stk_fn[a1]()
+                        if se:
+                            break
+            else:
+                se = find_stk_partial(cur, vis, acts)
             if not se:
-                tries = 64
-                while tries:
-                    tries -= 1
-                    a1 = scan_cur
-                    scan_cur = (scan_cur % 64) + 1
-                    se = stk_fn[a1]()
-                    if se:
-                        break
-            if not se:
+                if stage == 1:
+                    routes[cur][59]()
+                    expand_b2(bottom_z, h, ready)
+                    cur = 12
+                    stage = 2
+                    vis = VIS_B2
+                    acts = ACT_B2
+                    idle = 0
+                    continue
+                if stage == 2:
+                    routes[cur][13]()
+                    expand_b3(bottom_z, h, ready)
+                    cur = 7
+                    stage = 3
+                    idle = 0
+                    continue
                 break
             sa1, sd, _, sdcf, _, siaf = se
             routes[cur][sa1]()

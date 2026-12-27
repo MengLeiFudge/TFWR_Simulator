@@ -1951,7 +1951,7 @@
         "evidence": ""
       },
       "diagnostics": {
-        "actual_cost": "C# seed 1 249.454 秒。全机 VM 157,048 tick，API 1,358,374 tick。move 2893。API 热行按 tick 计为第 31 行 105,450、133 行 84,600、12388 行 75,800、12396 行 46,600。",
+        "actual_cost": "C# seed 1 从 249.454 降至 248.818 秒（-0.636s），Rust 固定 1–20 / 留出 101–120 均差 -0.387 / -0.591 秒（95% CI 均 < 0）。",
         "critical_path": "2893步约95.24秒占38.2%，其中揭层416步、两类exec合计536步。31行探岩105450 tick约17.36秒，133行推送84600 tick。",
         "counterfactual_sensitivity": "Rust s1..4 基线 248.023s：vm50 +12.89s(+5.2%)；move50 +48.42s(+19.5%)；vm50+move50 +61.31s(I=-0.00s,near_independent)"
       },
@@ -1975,7 +1975,7 @@
       ],
       "paradigm_stage": "aligned_tuning",
       "priority": "P3",
-      "bottleneck_next": "按起点分桶取合法推对，尾场按剩余配对数局部揭层",
+      "bottleneck_next": "尾场局部揭层已入库；后续改用 0t 标量槽起点分桶消除 while bq 开销后与局部揭层叠加",
       "randomness_type": "static_terrain",
       "locked_paradigm": "保厚五与厚六主场，排除退出后跨带补一对。",
       "rejected_alternatives": [

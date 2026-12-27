@@ -1,9 +1,8 @@
 from __builtins__ import *
-# 完整轮时间：4:10.037（2026-12-17 原版 C# 游戏随机 40/40 轮均值 250.037s，SD 5.469s，SE 0.865s，95% CI [248.288, 251.786]s，0 警告；固定 seed 1–24 配对 20/24 胜，均省 3.558s）。
+# 完整轮时间：4:12.802（2026-12-27 末场局部揭层 1/2 带与逐带精确扩展，Rust 默认随机 30/30 轮均值 252.802s，SD 6.049s，零警告；相对前版固定 1–20 对 250.409→250.022s / -0.387s，留出 101–120 对 250.920→250.329s / -0.591s，两组 95% CI 均严格 < 0；C# seed 1 249.454→248.818s / -0.636s）。
 # 生成自：leaderboard/research/lb_mushrooms_single/mushroom_single_gen.py + leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.py
 # 生成配置：leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
-# 生成自：.codex/tmp/subagent_wave5/mush_single/gen_ms_single_v4.py
 
 def lb_mushrooms_single():
     routes = MOVE_ROUTE
@@ -41,20 +40,76 @@ def lb_mushrooms_single():
         if h < 5:
             continue
 
+        ready = []
+        stage = 3
         if h == 5:
             dig()
-            init_z_h5()
-            field_quota = min(rem_matches, 102)
+            if rem_matches >= 102:
+                init_z_h5()
+                uncover_field()
+                init_ready(ready)
+                field_quota = 102
+                cur = 7
+            elif rem_matches <= 24:
+                bottom_z = get_pos_z() - 1
+                init_z_b1_h5()
+                uncover_b1()
+                init_ready_b1(ready)
+                field_quota = rem_matches
+                cur = 58
+                stage = 1
+                vis = VIS_B1
+                acts = ACT_B1
+            elif rem_matches <= 52:
+                bottom_z = get_pos_z() - 1
+                init_z_b2_h5()
+                uncover_b12()
+                init_ready_b2(ready)
+                field_quota = rem_matches
+                cur = 12
+                stage = 2
+                vis = VIS_B2
+                acts = ACT_B2
+            else:
+                init_z_h5()
+                uncover_field()
+                init_ready(ready)
+                field_quota = rem_matches
+                cur = 7
         else:
-            init_z_h6()
-            field_quota = min(rem_matches, 134)
+            if rem_matches >= 134:
+                init_z_h6()
+                uncover_field()
+                init_ready(ready)
+                field_quota = 134
+                cur = 7
+            elif rem_matches <= 32:
+                bottom_z = get_pos_z()
+                init_z_b1_h6()
+                uncover_b1()
+                init_ready_b1(ready)
+                field_quota = rem_matches
+                cur = 58
+                stage = 1
+                vis = VIS_B1
+                acts = ACT_B1
+            elif rem_matches <= 68:
+                bottom_z = get_pos_z()
+                init_z_b2_h6()
+                uncover_b12()
+                init_ready_b2(ready)
+                field_quota = rem_matches
+                cur = 12
+                stage = 2
+                vis = VIS_B2
+                acts = ACT_B2
+            else:
+                init_z_h6()
+                uncover_field()
+                init_ready(ready)
+                field_quota = rem_matches
+                cur = 7
 
-        uncover_field()
-
-        ready = []
-        init_ready(ready)
-
-        cur = 7
         idle = 0
         scan_cur = 1
         q = q_tup[field_quota]
@@ -105,7 +160,6 @@ def lb_mushrooms_single():
                             bi = i
 
             if be:
-                # dist>=3 (bda>=2) 时先不弹 be，优先静态 Ring-1 截胡再博弈蓄色
                 if bda >= 2:
                     r1 = r1bf_fn[cur]()
                     if r1:
@@ -149,6 +203,22 @@ def lb_mushrooms_single():
 
             # --- 5. 全场无就绪边与邻桥/邻汇：原地 -> 0t 静态 Ring-1 -> 轮扫 scan_cur ---
             if idle >= 6:
+                if stage == 1:
+                    routes[cur][59]()
+                    expand_b2(bottom_z, h, ready)
+                    cur = 12
+                    stage = 2
+                    vis = VIS_B2
+                    acts = ACT_B2
+                    idle = 0
+                    continue
+                if stage == 2:
+                    routes[cur][13]()
+                    expand_b3(bottom_z, h, ready)
+                    cur = 7
+                    stage = 3
+                    idle = 0
+                    continue
                 break
             se = stk_fn[cur]()
             if se:
@@ -159,17 +229,36 @@ def lb_mushrooms_single():
                 idle += 1
                 continue
 
-            se = r1stk_fn[cur]()
+            if stage == 3:
+                se = r1stk_fn[cur]()
+                if not se:
+                    tries = 64
+                    while tries:
+                        tries -= 1
+                        a1 = scan_cur
+                        scan_cur = (scan_cur % 64) + 1
+                        se = stk_fn[a1]()
+                        if se:
+                            break
+            else:
+                se = find_stk_partial(cur, vis, acts)
             if not se:
-                tries = 64
-                while tries:
-                    tries -= 1
-                    a1 = scan_cur
-                    scan_cur = (scan_cur % 64) + 1
-                    se = stk_fn[a1]()
-                    if se:
-                        break
-            if not se:
+                if stage == 1:
+                    routes[cur][59]()
+                    expand_b2(bottom_z, h, ready)
+                    cur = 12
+                    stage = 2
+                    vis = VIS_B2
+                    acts = ACT_B2
+                    idle = 0
+                    continue
+                if stage == 2:
+                    routes[cur][13]()
+                    expand_b3(bottom_z, h, ready)
+                    cur = 7
+                    stage = 3
+                    idle = 0
+                    continue
                 break
             sa1, sd, _, sdcf, _, siaf = se
             routes[cur][sa1]()
@@ -699,6 +788,812 @@ def init_z_h6():
     z61 = 6
     z62 = 5
     z63 = 6
+
+def init_z_b1_h5():
+    global c0
+    global c3
+    global c4
+    global c5
+    global c6
+    global c7
+    global c11
+    global c12
+    global c13
+    global c14
+    global c15
+    global c19
+    global c20
+    global c21
+    global c22
+    global c23
+    global c27
+    global c28
+    global c29
+    global c30
+    global c31
+    global c35
+    global c36
+    global c37
+    global c38
+    global c39
+    global c43
+    global c44
+    global c45
+    global c46
+    global c47
+    global c51
+    global c52
+    global c53
+    global c54
+    global c55
+    global c58
+    global c59
+    global c60
+    global c61
+    global c62
+    global c63
+    global z0
+    global z1
+    global z2
+    global z3
+    global z4
+    global z5
+    global z6
+    global z7
+    global z8
+    global z9
+    global z10
+    global z11
+    global z12
+    global z13
+    global z14
+    global z15
+    global z16
+    global z17
+    global z18
+    global z19
+    global z20
+    global z21
+    global z22
+    global z23
+    global z24
+    global z25
+    global z26
+    global z27
+    global z28
+    global z29
+    global z30
+    global z31
+    global z32
+    global z33
+    global z34
+    global z35
+    global z36
+    global z37
+    global z38
+    global z39
+    global z40
+    global z41
+    global z42
+    global z43
+    global z44
+    global z45
+    global z46
+    global z47
+    global z48
+    global z49
+    global z50
+    global z51
+    global z52
+    global z53
+    global z54
+    global z55
+    global z56
+    global z57
+    global z58
+    global z59
+    global z60
+    global z61
+    global z62
+    global z63
+    c0 = -2
+    c3 = -13
+    c4 = -14
+    c5 = -15
+    c6 = -16
+    c7 = -17
+    c11 = -21
+    c12 = -22
+    c13 = -23
+    c14 = -24
+    c15 = -25
+    c19 = -29
+    c20 = -30
+    c21 = -31
+    c22 = -32
+    c23 = -33
+    c27 = -37
+    c28 = -38
+    c29 = -39
+    c30 = -40
+    c31 = -41
+    c35 = -45
+    c36 = -46
+    c37 = -47
+    c38 = -48
+    c39 = -49
+    c43 = -53
+    c44 = -54
+    c45 = -55
+    c46 = -56
+    c47 = -57
+    c51 = -61
+    c52 = -62
+    c53 = -63
+    c54 = -64
+    c55 = -65
+    c58 = -68
+    c59 = -69
+    c60 = -70
+    c61 = -71
+    c62 = -72
+    c63 = -73
+    z0 = -1
+    z1 = 2
+    z2 = 5
+    z3 = 99
+    z4 = 99
+    z5 = 99
+    z6 = 99
+    z7 = 99
+    z8 = 2
+    z9 = 4
+    z10 = 5
+    z11 = 99
+    z12 = 99
+    z13 = 99
+    z14 = 99
+    z15 = 99
+    z16 = 5
+    z17 = 4
+    z18 = 5
+    z19 = 99
+    z20 = 99
+    z21 = 99
+    z22 = 99
+    z23 = 99
+    z24 = 5
+    z25 = 4
+    z26 = 5
+    z27 = 99
+    z28 = 99
+    z29 = 99
+    z30 = 99
+    z31 = 99
+    z32 = 5
+    z33 = 4
+    z34 = 5
+    z35 = 99
+    z36 = 99
+    z37 = 99
+    z38 = 99
+    z39 = 99
+    z40 = 5
+    z41 = 4
+    z42 = 5
+    z43 = 99
+    z44 = 99
+    z45 = 99
+    z46 = 99
+    z47 = 99
+    z48 = 5
+    z49 = 4
+    z50 = 5
+    z51 = 99
+    z52 = 99
+    z53 = 99
+    z54 = 99
+    z55 = 99
+    z56 = 5
+    z57 = 4
+    z58 = 99
+    z59 = 99
+    z60 = 99
+    z61 = 99
+    z62 = 99
+    z63 = 99
+
+def init_z_b1_h6():
+    global c0
+    global c3
+    global c4
+    global c5
+    global c6
+    global c7
+    global c11
+    global c12
+    global c13
+    global c14
+    global c15
+    global c19
+    global c20
+    global c21
+    global c22
+    global c23
+    global c27
+    global c28
+    global c29
+    global c30
+    global c31
+    global c35
+    global c36
+    global c37
+    global c38
+    global c39
+    global c43
+    global c44
+    global c45
+    global c46
+    global c47
+    global c51
+    global c52
+    global c53
+    global c54
+    global c55
+    global c58
+    global c59
+    global c60
+    global c61
+    global c62
+    global c63
+    global z0
+    global z1
+    global z2
+    global z3
+    global z4
+    global z5
+    global z6
+    global z7
+    global z8
+    global z9
+    global z10
+    global z11
+    global z12
+    global z13
+    global z14
+    global z15
+    global z16
+    global z17
+    global z18
+    global z19
+    global z20
+    global z21
+    global z22
+    global z23
+    global z24
+    global z25
+    global z26
+    global z27
+    global z28
+    global z29
+    global z30
+    global z31
+    global z32
+    global z33
+    global z34
+    global z35
+    global z36
+    global z37
+    global z38
+    global z39
+    global z40
+    global z41
+    global z42
+    global z43
+    global z44
+    global z45
+    global z46
+    global z47
+    global z48
+    global z49
+    global z50
+    global z51
+    global z52
+    global z53
+    global z54
+    global z55
+    global z56
+    global z57
+    global z58
+    global z59
+    global z60
+    global z61
+    global z62
+    global z63
+    c0 = -2
+    c3 = -13
+    c4 = -14
+    c5 = -15
+    c6 = -16
+    c7 = -17
+    c11 = -21
+    c12 = -22
+    c13 = -23
+    c14 = -24
+    c15 = -25
+    c19 = -29
+    c20 = -30
+    c21 = -31
+    c22 = -32
+    c23 = -33
+    c27 = -37
+    c28 = -38
+    c29 = -39
+    c30 = -40
+    c31 = -41
+    c35 = -45
+    c36 = -46
+    c37 = -47
+    c38 = -48
+    c39 = -49
+    c43 = -53
+    c44 = -54
+    c45 = -55
+    c46 = -56
+    c47 = -57
+    c51 = -61
+    c52 = -62
+    c53 = -63
+    c54 = -64
+    c55 = -65
+    c58 = -68
+    c59 = -69
+    c60 = -70
+    c61 = -71
+    c62 = -72
+    c63 = -73
+    z0 = 0
+    z1 = 3
+    z2 = 6
+    z3 = 99
+    z4 = 99
+    z5 = 99
+    z6 = 99
+    z7 = 99
+    z8 = 3
+    z9 = 5
+    z10 = 6
+    z11 = 99
+    z12 = 99
+    z13 = 99
+    z14 = 99
+    z15 = 99
+    z16 = 6
+    z17 = 5
+    z18 = 6
+    z19 = 99
+    z20 = 99
+    z21 = 99
+    z22 = 99
+    z23 = 99
+    z24 = 6
+    z25 = 5
+    z26 = 6
+    z27 = 99
+    z28 = 99
+    z29 = 99
+    z30 = 99
+    z31 = 99
+    z32 = 6
+    z33 = 5
+    z34 = 6
+    z35 = 99
+    z36 = 99
+    z37 = 99
+    z38 = 99
+    z39 = 99
+    z40 = 6
+    z41 = 5
+    z42 = 6
+    z43 = 99
+    z44 = 99
+    z45 = 99
+    z46 = 99
+    z47 = 99
+    z48 = 6
+    z49 = 5
+    z50 = 6
+    z51 = 99
+    z52 = 99
+    z53 = 99
+    z54 = 99
+    z55 = 99
+    z56 = 6
+    z57 = 5
+    z58 = 99
+    z59 = 99
+    z60 = 99
+    z61 = 99
+    z62 = 99
+    z63 = 99
+
+def init_z_b2_h5():
+    global c0
+    global c4
+    global c5
+    global c6
+    global c7
+    global c12
+    global c13
+    global c14
+    global c15
+    global c21
+    global c22
+    global c23
+    global c29
+    global c30
+    global c31
+    global c37
+    global c38
+    global c39
+    global c45
+    global c46
+    global c47
+    global c53
+    global c54
+    global c55
+    global c61
+    global c62
+    global c63
+    global z0
+    global z1
+    global z2
+    global z3
+    global z4
+    global z5
+    global z6
+    global z7
+    global z8
+    global z9
+    global z10
+    global z11
+    global z12
+    global z13
+    global z14
+    global z15
+    global z16
+    global z17
+    global z18
+    global z19
+    global z20
+    global z21
+    global z22
+    global z23
+    global z24
+    global z25
+    global z26
+    global z27
+    global z28
+    global z29
+    global z30
+    global z31
+    global z32
+    global z33
+    global z34
+    global z35
+    global z36
+    global z37
+    global z38
+    global z39
+    global z40
+    global z41
+    global z42
+    global z43
+    global z44
+    global z45
+    global z46
+    global z47
+    global z48
+    global z49
+    global z50
+    global z51
+    global z52
+    global z53
+    global z54
+    global z55
+    global z56
+    global z57
+    global z58
+    global z59
+    global z60
+    global z61
+    global z62
+    global z63
+    c0 = -2
+    c4 = -14
+    c5 = -15
+    c6 = -16
+    c7 = -17
+    c12 = -22
+    c13 = -23
+    c14 = -24
+    c15 = -25
+    c21 = -31
+    c22 = -32
+    c23 = -33
+    c29 = -39
+    c30 = -40
+    c31 = -41
+    c37 = -47
+    c38 = -48
+    c39 = -49
+    c45 = -55
+    c46 = -56
+    c47 = -57
+    c53 = -63
+    c54 = -64
+    c55 = -65
+    c61 = -71
+    c62 = -72
+    c63 = -73
+    z0 = -1
+    z1 = 2
+    z2 = 5
+    z3 = 5
+    z4 = 99
+    z5 = 99
+    z6 = 99
+    z7 = 99
+    z8 = 2
+    z9 = 4
+    z10 = 5
+    z11 = 4
+    z12 = 99
+    z13 = 99
+    z14 = 99
+    z15 = 99
+    z16 = 5
+    z17 = 4
+    z18 = 5
+    z19 = 4
+    z20 = 5
+    z21 = 99
+    z22 = 99
+    z23 = 99
+    z24 = 5
+    z25 = 4
+    z26 = 5
+    z27 = 4
+    z28 = 5
+    z29 = 99
+    z30 = 99
+    z31 = 99
+    z32 = 5
+    z33 = 4
+    z34 = 5
+    z35 = 4
+    z36 = 5
+    z37 = 99
+    z38 = 99
+    z39 = 99
+    z40 = 5
+    z41 = 4
+    z42 = 5
+    z43 = 4
+    z44 = 5
+    z45 = 99
+    z46 = 99
+    z47 = 99
+    z48 = 5
+    z49 = 4
+    z50 = 5
+    z51 = 4
+    z52 = 5
+    z53 = 99
+    z54 = 99
+    z55 = 99
+    z56 = 5
+    z57 = 4
+    z58 = 4
+    z59 = 4
+    z60 = 5
+    z61 = 99
+    z62 = 99
+    z63 = 99
+
+def init_z_b2_h6():
+    global c0
+    global c4
+    global c5
+    global c6
+    global c7
+    global c12
+    global c13
+    global c14
+    global c15
+    global c21
+    global c22
+    global c23
+    global c29
+    global c30
+    global c31
+    global c37
+    global c38
+    global c39
+    global c45
+    global c46
+    global c47
+    global c53
+    global c54
+    global c55
+    global c61
+    global c62
+    global c63
+    global z0
+    global z1
+    global z2
+    global z3
+    global z4
+    global z5
+    global z6
+    global z7
+    global z8
+    global z9
+    global z10
+    global z11
+    global z12
+    global z13
+    global z14
+    global z15
+    global z16
+    global z17
+    global z18
+    global z19
+    global z20
+    global z21
+    global z22
+    global z23
+    global z24
+    global z25
+    global z26
+    global z27
+    global z28
+    global z29
+    global z30
+    global z31
+    global z32
+    global z33
+    global z34
+    global z35
+    global z36
+    global z37
+    global z38
+    global z39
+    global z40
+    global z41
+    global z42
+    global z43
+    global z44
+    global z45
+    global z46
+    global z47
+    global z48
+    global z49
+    global z50
+    global z51
+    global z52
+    global z53
+    global z54
+    global z55
+    global z56
+    global z57
+    global z58
+    global z59
+    global z60
+    global z61
+    global z62
+    global z63
+    c0 = -2
+    c4 = -14
+    c5 = -15
+    c6 = -16
+    c7 = -17
+    c12 = -22
+    c13 = -23
+    c14 = -24
+    c15 = -25
+    c21 = -31
+    c22 = -32
+    c23 = -33
+    c29 = -39
+    c30 = -40
+    c31 = -41
+    c37 = -47
+    c38 = -48
+    c39 = -49
+    c45 = -55
+    c46 = -56
+    c47 = -57
+    c53 = -63
+    c54 = -64
+    c55 = -65
+    c61 = -71
+    c62 = -72
+    c63 = -73
+    z0 = 0
+    z1 = 3
+    z2 = 6
+    z3 = 6
+    z4 = 99
+    z5 = 99
+    z6 = 99
+    z7 = 99
+    z8 = 3
+    z9 = 5
+    z10 = 6
+    z11 = 5
+    z12 = 99
+    z13 = 99
+    z14 = 99
+    z15 = 99
+    z16 = 6
+    z17 = 5
+    z18 = 6
+    z19 = 5
+    z20 = 6
+    z21 = 99
+    z22 = 99
+    z23 = 99
+    z24 = 6
+    z25 = 5
+    z26 = 6
+    z27 = 5
+    z28 = 6
+    z29 = 99
+    z30 = 99
+    z31 = 99
+    z32 = 6
+    z33 = 5
+    z34 = 6
+    z35 = 5
+    z36 = 6
+    z37 = 99
+    z38 = 99
+    z39 = 99
+    z40 = 6
+    z41 = 5
+    z42 = 6
+    z43 = 5
+    z44 = 6
+    z45 = 99
+    z46 = 99
+    z47 = 99
+    z48 = 6
+    z49 = 5
+    z50 = 6
+    z51 = 5
+    z52 = 6
+    z53 = 99
+    z54 = 99
+    z55 = 99
+    z56 = 6
+    z57 = 5
+    z58 = 5
+    z59 = 5
+    z60 = 6
+    z61 = 99
+    z62 = 99
+    z63 = 99
+
+VIS_B1 = (0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0)
+
+VIS_B2 = (0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0)
+
+ACT_B1 = (2, 3, 9, 10, 11, 17, 18, 19, 25, 26, 27, 33, 34, 35, 41, 42, 43, 49, 50, 51, 57, 58)
+
+ACT_B2 = (2, 3, 4, 9, 10, 11, 12, 17, 18, 19, 20, 21, 25, 26, 27, 28, 29, 33, 34, 35, 36, 37, 41, 42, 43, 44, 45, 49, 50, 51, 52, 53, 57, 58, 59, 60, 61)
+
+ADJ1 = (None, (9, 2, 57, 8), (10, 3, 58, 1), (11, 4, 59, 2), (12, 5, 60, 3), (13, 6, 61, 4), (14, 7, 62, 5), (15, 8, 63, 6), (16, 1, 64, 7), (17, 10, 1, 16), (18, 11, 2, 9), (19, 12, 3, 10), (20, 13, 4, 11), (21, 14, 5, 12), (22, 15, 6, 13), (23, 16, 7, 14), (24, 9, 8, 15), (25, 18, 9, 24), (26, 19, 10, 17), (27, 20, 11, 18), (28, 21, 12, 19), (29, 22, 13, 20), (30, 23, 14, 21), (31, 24, 15, 22), (32, 17, 16, 23), (33, 26, 17, 32), (34, 27, 18, 25), (35, 28, 19, 26), (36, 29, 20, 27), (37, 30, 21, 28), (38, 31, 22, 29), (39, 32, 23, 30), (40, 25, 24, 31), (41, 34, 25, 40), (42, 35, 26, 33), (43, 36, 27, 34), (44, 37, 28, 35), (45, 38, 29, 36), (46, 39, 30, 37), (47, 40, 31, 38), (48, 33, 32, 39), (49, 42, 33, 48), (50, 43, 34, 41), (51, 44, 35, 42), (52, 45, 36, 43), (53, 46, 37, 44), (54, 47, 38, 45), (55, 48, 39, 46), (56, 41, 40, 47), (57, 50, 41, 56), (58, 51, 42, 49), (59, 52, 43, 50), (60, 53, 44, 51), (61, 54, 45, 52), (62, 55, 46, 53), (63, 56, 47, 54), (64, 49, 48, 55), (1, 58, 49, 64), (2, 59, 50, 57), (3, 60, 51, 58), (4, 61, 52, 59), (5, 62, 53, 60), (6, 63, 54, 61), (7, 64, 55, 62), (8, 57, 56, 63))
 
 Q_0 = None
 
@@ -6897,6 +7792,433 @@ def uncover_field():
     c6 = measure()
     c7 = measure(East)
 
+def uncover_b1():
+    global c1
+    global c2
+    global c8
+    global c9
+    global c10
+    global c16
+    global c17
+    global c18
+    global c24
+    global c25
+    global c26
+    global c32
+    global c33
+    global c34
+    global c40
+    global c41
+    global c42
+    global c48
+    global c49
+    global c50
+    global c56
+    global c57
+    c8 = measure(North)
+    move(East)
+    c1 = measure()
+    c2 = measure(East)
+    move(North)
+    dig()
+    c9 = measure()
+    c10 = measure(East)
+    move(North)
+    dig()
+    c17 = measure()
+    c18 = measure(East)
+    c16 = measure(West)
+    move(North)
+    dig()
+    c25 = measure()
+    c26 = measure(East)
+    c24 = measure(West)
+    move(North)
+    dig()
+    c33 = measure()
+    c34 = measure(East)
+    c32 = measure(West)
+    move(North)
+    dig()
+    c41 = measure()
+    c42 = measure(East)
+    c40 = measure(West)
+    move(North)
+    dig()
+    c49 = measure()
+    c50 = measure(East)
+    c48 = measure(West)
+    move(North)
+    dig()
+    c57 = measure()
+    c56 = measure(West)
+
+def uncover_b12():
+    global c1
+    global c2
+    global c3
+    global c8
+    global c9
+    global c10
+    global c11
+    global c16
+    global c17
+    global c18
+    global c19
+    global c20
+    global c24
+    global c25
+    global c26
+    global c27
+    global c28
+    global c32
+    global c33
+    global c34
+    global c35
+    global c36
+    global c40
+    global c41
+    global c42
+    global c43
+    global c44
+    global c48
+    global c49
+    global c50
+    global c51
+    global c52
+    global c56
+    global c57
+    global c58
+    global c59
+    global c60
+    c8 = measure(North)
+    move(East)
+    c1 = measure()
+    c2 = measure(East)
+    move(North)
+    dig()
+    c9 = measure()
+    c10 = measure(East)
+    move(North)
+    dig()
+    c17 = measure()
+    c18 = measure(East)
+    c16 = measure(West)
+    move(North)
+    dig()
+    c25 = measure()
+    c26 = measure(East)
+    c24 = measure(West)
+    move(North)
+    dig()
+    c33 = measure()
+    c34 = measure(East)
+    c32 = measure(West)
+    move(North)
+    dig()
+    c41 = measure()
+    c42 = measure(East)
+    c40 = measure(West)
+    move(North)
+    dig()
+    c49 = measure()
+    c50 = measure(East)
+    c48 = measure(West)
+    move(North)
+    dig()
+    c57 = measure()
+    c56 = measure(West)
+    move(East)
+    dig()
+    c58 = measure()
+    move(East)
+    dig()
+    c59 = measure()
+    c60 = measure(East)
+    move(South)
+    dig()
+    c51 = measure()
+    c52 = measure(East)
+    move(South)
+    dig()
+    c43 = measure()
+    c44 = measure(East)
+    move(South)
+    dig()
+    c35 = measure()
+    c36 = measure(East)
+    move(South)
+    dig()
+    c27 = measure()
+    c28 = measure(East)
+    move(South)
+    dig()
+    c19 = measure()
+    c20 = measure(East)
+    move(South)
+    dig()
+    c11 = measure()
+    c3 = measure(South)
+
+def expand_b2(bottom_z, h, ready):
+    global c3
+    global z3
+    global c11
+    global z11
+    global c19
+    global z19
+    global c20
+    global z20
+    global c27
+    global z27
+    global c28
+    global z28
+    global c35
+    global z35
+    global c36
+    global z36
+    global c43
+    global z43
+    global c44
+    global z44
+    global c51
+    global z51
+    global c52
+    global z52
+    global c58
+    global z58
+    global c59
+    global z59
+    global c60
+    global z60
+    dig()
+    z58 = bottom_z - get_pos_z()
+    c58 = measure()
+    move(East)
+    dig()
+    z59 = bottom_z - get_pos_z()
+    c59 = measure()
+    c60 = measure(East)
+    z60 = h
+    move(South)
+    dig()
+    z51 = bottom_z - get_pos_z()
+    c51 = measure()
+    c52 = measure(East)
+    z52 = h
+    move(South)
+    dig()
+    z43 = bottom_z - get_pos_z()
+    c43 = measure()
+    c44 = measure(East)
+    z44 = h
+    move(South)
+    dig()
+    z35 = bottom_z - get_pos_z()
+    c35 = measure()
+    c36 = measure(East)
+    z36 = h
+    move(South)
+    dig()
+    z27 = bottom_z - get_pos_z()
+    c27 = measure()
+    c28 = measure(East)
+    z28 = h
+    move(South)
+    dig()
+    z19 = bottom_z - get_pos_z()
+    c19 = measure()
+    c20 = measure(East)
+    z20 = h
+    move(South)
+    dig()
+    z11 = bottom_z - get_pos_z()
+    c11 = measure()
+    c3 = measure(South)
+    z3 = h
+    if z2 + 3 < z3:
+        z3 = z2 + 3
+    ae_3(ready)
+    ae_11(ready)
+    ae_19(ready)
+    ae_20(ready)
+    ae_27(ready)
+    ae_28(ready)
+    ae_35(ready)
+    ae_36(ready)
+    ae_43(ready)
+    ae_44(ready)
+    ae_51(ready)
+    ae_52(ready)
+    ae_58(ready)
+    ae_59(ready)
+    ae_60(ready)
+
+def expand_b3(bottom_z, h, ready):
+    global c4
+    global z4
+    global c5
+    global z5
+    global c6
+    global z6
+    global c7
+    global z7
+    global c12
+    global z12
+    global c13
+    global z13
+    global c14
+    global z14
+    global c15
+    global z15
+    global c21
+    global z21
+    global c22
+    global z22
+    global c23
+    global z23
+    global c29
+    global z29
+    global c30
+    global z30
+    global c31
+    global z31
+    global c37
+    global z37
+    global c38
+    global z38
+    global c39
+    global z39
+    global c45
+    global z45
+    global c46
+    global z46
+    global c47
+    global z47
+    global c53
+    global z53
+    global c54
+    global z54
+    global c55
+    global z55
+    global c61
+    global z61
+    global c62
+    global z62
+    global c63
+    global z63
+    dig()
+    z12 = bottom_z - get_pos_z()
+    c12 = measure()
+    c4 = measure(South)
+    z4 = h
+    if z3 + 3 < z4:
+        z4 = z3 + 3
+    move(East)
+    dig()
+    z13 = bottom_z - get_pos_z()
+    c13 = measure()
+    c21 = measure(North)
+    z21 = h
+    if z20 + 3 < z21:
+        z21 = z20 + 3
+    c5 = measure(South)
+    z5 = h
+    move(East)
+    dig()
+    z14 = bottom_z - get_pos_z()
+    c14 = measure()
+    c15 = measure(East)
+    z15 = h
+    move(North)
+    dig()
+    z22 = bottom_z - get_pos_z()
+    c22 = measure()
+    c23 = measure(East)
+    z23 = h
+    move(North)
+    dig()
+    z30 = bottom_z - get_pos_z()
+    c30 = measure()
+    c31 = measure(East)
+    z31 = h
+    c29 = measure(West)
+    z29 = h
+    if z28 + 3 < z29:
+        z29 = z28 + 3
+    move(North)
+    dig()
+    z38 = bottom_z - get_pos_z()
+    c38 = measure()
+    c39 = measure(East)
+    z39 = h
+    c37 = measure(West)
+    z37 = h
+    if z36 + 3 < z37:
+        z37 = z36 + 3
+    move(North)
+    dig()
+    z46 = bottom_z - get_pos_z()
+    c46 = measure()
+    c47 = measure(East)
+    z47 = h
+    c45 = measure(West)
+    z45 = h
+    if z44 + 3 < z45:
+        z45 = z44 + 3
+    move(North)
+    dig()
+    z54 = bottom_z - get_pos_z()
+    c54 = measure()
+    c55 = measure(East)
+    z55 = h
+    c53 = measure(West)
+    z53 = h
+    if z52 + 3 < z53:
+        z53 = z52 + 3
+    move(North)
+    dig()
+    z62 = bottom_z - get_pos_z()
+    c62 = measure()
+    c63 = measure(East)
+    z63 = h
+    c61 = measure(West)
+    z61 = h
+    if z60 + 3 < z61:
+        z61 = z60 + 3
+    move(North)
+    dig()
+    z6 = bottom_z - get_pos_z()
+    c6 = measure()
+    c7 = measure(East)
+    z7 = h
+    ae_4(ready)
+    ae_5(ready)
+    ae_6(ready)
+    ae_7(ready)
+    ae_12(ready)
+    ae_13(ready)
+    ae_14(ready)
+    ae_15(ready)
+    ae_21(ready)
+    ae_22(ready)
+    ae_23(ready)
+    ae_29(ready)
+    ae_30(ready)
+    ae_31(ready)
+    ae_37(ready)
+    ae_38(ready)
+    ae_39(ready)
+    ae_45(ready)
+    ae_46(ready)
+    ae_47(ready)
+    ae_53(ready)
+    ae_54(ready)
+    ae_55(ready)
+    ae_61(ready)
+    ae_62(ready)
+    ae_63(ready)
+
 def init_ready(ready):
     if c9 == c1:
         ready.append(E_38)
@@ -7004,6 +8326,110 @@ def init_ready(ready):
         ready.append(E_245)
     if c63 == c62:
         ready.append(E_255)
+
+def init_ready_b1(ready):
+    if c9 == c1:
+        ready.append(E_38)
+    if c2 == c1:
+        ready.append(E_11)
+    if c16 == c8:
+        ready.append(E_66)
+    if c9 == c8:
+        ready.append(E_39)
+    if c10 == c9:
+        ready.append(E_43)
+    if c16 == c17:
+        ready.append(E_65)
+    if c18 == c17:
+        ready.append(E_75)
+    if c24 == c25:
+        ready.append(E_97)
+    if c26 == c25:
+        ready.append(E_107)
+    if c32 == c33:
+        ready.append(E_129)
+    if c34 == c33:
+        ready.append(E_139)
+    if c40 == c41:
+        ready.append(E_161)
+    if c42 == c41:
+        ready.append(E_171)
+    if c48 == c49:
+        ready.append(E_193)
+    if c50 == c49:
+        ready.append(E_203)
+    if c56 == c57:
+        ready.append(E_225)
+    if c57 == c1:
+        ready.append(E_228)
+
+def init_ready_b2(ready):
+    if c9 == c1:
+        ready.append(E_38)
+    if c2 == c1:
+        ready.append(E_11)
+    if c3 == c11:
+        ready.append(E_12)
+    if c16 == c8:
+        ready.append(E_66)
+    if c9 == c8:
+        ready.append(E_39)
+    if c10 == c9:
+        ready.append(E_43)
+    if c10 == c11:
+        ready.append(E_41)
+    if c16 == c17:
+        ready.append(E_65)
+    if c18 == c17:
+        ready.append(E_75)
+    if c18 == c19:
+        ready.append(E_73)
+    if c20 == c19:
+        ready.append(E_83)
+    if c24 == c25:
+        ready.append(E_97)
+    if c26 == c25:
+        ready.append(E_107)
+    if c26 == c27:
+        ready.append(E_105)
+    if c28 == c27:
+        ready.append(E_115)
+    if c32 == c33:
+        ready.append(E_129)
+    if c34 == c33:
+        ready.append(E_139)
+    if c34 == c35:
+        ready.append(E_137)
+    if c36 == c35:
+        ready.append(E_147)
+    if c40 == c41:
+        ready.append(E_161)
+    if c42 == c41:
+        ready.append(E_171)
+    if c42 == c43:
+        ready.append(E_169)
+    if c44 == c43:
+        ready.append(E_179)
+    if c48 == c49:
+        ready.append(E_193)
+    if c50 == c49:
+        ready.append(E_203)
+    if c50 == c58:
+        ready.append(E_200)
+    if c50 == c51:
+        ready.append(E_201)
+    if c52 == c51:
+        ready.append(E_211)
+    if c56 == c57:
+        ready.append(E_225)
+    if c57 == c1:
+        ready.append(E_228)
+    if c2 == c58:
+        ready.append(E_10)
+    if c3 == c59:
+        ready.append(E_14)
+    if c60 == c59:
+        ready.append(E_243)
 
 def bf_0():
     fus = None
@@ -19917,6 +21343,18 @@ def r1stk_63():
     r = stk_62()
     if r:
         return r
+    return None
+
+def find_stk_partial(cur, vis, acts):
+    for nb1 in ADJ1[cur]:
+        if vis[nb1]:
+            r = STK[nb1]()
+            if r:
+                return r
+    for a1 in acts:
+        r = STK[a1]()
+        if r:
+            return r
     return None
 
 STK = (None, stk_0, stk_1, stk_2, stk_3, stk_4, stk_5, stk_6, stk_7, stk_8, stk_9, stk_10, stk_11, stk_12, stk_13, stk_14, stk_15, stk_16, stk_17, stk_18, stk_19, stk_20, stk_21, stk_22, stk_23, stk_24, stk_25, stk_26, stk_27, stk_28, stk_29, stk_30, stk_31, stk_32, stk_33, stk_34, stk_35, stk_36, stk_37, stk_38, stk_39, stk_40, stk_41, stk_42, stk_43, stk_44, stk_45, stk_46, stk_47, stk_48, stk_49, stk_50, stk_51, stk_52, stk_53, stk_54, stk_55, stk_56, stk_57, stk_58, stk_59, stk_60, stk_61, stk_62, stk_63)
