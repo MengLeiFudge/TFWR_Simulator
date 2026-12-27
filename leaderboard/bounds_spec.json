@@ -1009,7 +1009,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "迁移不预告，比较首箱重开分布与多阵独立取箱",
+      "bottleneck_next": "保留共享邻格，按堵墙清场费和空窗漏收联合选择驻点",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1680,7 +1680,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "避免逐层复测，利用已有测距排除可能藏矿的垫土高度，保留双球首井",
+      "bottleneck_next": "保留双球首井，按剩余铁和隐脉转场挖填费比较续采与重开",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2412,7 +2412,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留晚升竹，核算铁井附带煤量能否合并采煤末批，计入勘探消耗",
+      "bottleneck_next": "先消除低电补种自锁并追踪地表交接，再核四井分流的补煤与空井批次",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [

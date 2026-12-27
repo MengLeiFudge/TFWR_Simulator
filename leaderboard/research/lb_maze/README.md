@@ -70,6 +70,8 @@ On 2026-12-23, upgraded to **V3.3 (`B=205` `5×41` `[5×8,4,3,2,1]` disjoint bou
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Dispersed corners. At the same 205-tick schedule the 22 stations eliminated 12 shared neighbors. Across 260,000 static samples reachable coverage rose from 4.95846% to 5.02038%, but blocked cases rose from 0.81885% to 5.83269%. Deployment cost another 0.155 s. With 4300 ticks for startup and exit, T=27.425 requires at most 23.256 nonwalking ticks per maze. Both Rust pairs lost, 28.867→31.925 s, stopping after 1.55 wall seconds. Static coverage alone cannot explain dynamic costs. See .codex/tests/wave5/mazeCross.
+
 | Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
 | 32×32 shared maze with unique ownership & dynamic stations | Unique-coverage official 127.169105 s; parallel-branch representative 115.858938 s | Real chain of exploring, stationing, responding, and returning remained slower than independent small mazes | [20261029_rejected_branch_team_team.py](history/20261029_rejected_branch_team_team.py) |
