@@ -610,7 +610,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "32边每轮166.55动作，31边须低于156.75，核慢区隔离代价",
+      "bottleneck_next": "达标后已撤机，比较末段两处远距死苗分工与单机回访成本",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -619,7 +619,7 @@
         "地表榜关闭地下生成，无法挖石化南瓜补产。",
         "S1(2) 351.64992→489.88726，32列各自补苗，整田到齐统一收获。"
       ],
-      "script_gap": "将分区数量、隔离格、每区机数与收获相位全部放开。比较静态隔离、错相共边与动态调配。用合并矩形不可部分重叠的规则排除非法时序，按累计净产首次达标计时。16 块、852 格和固定双机均待证，主机等待总和不能直接算作可省时间。",
+      "script_gap": "v17 保留分区双机，达标清场，40 对全胜。跨区修补曾落败，仍需核算两处死苗独立交接。",
       "l0_source_refs": [
         "Native/World.cs:1921",
         "Native/World.cs:1973",

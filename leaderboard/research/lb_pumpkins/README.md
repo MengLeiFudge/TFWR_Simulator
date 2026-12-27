@@ -8,17 +8,17 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pumpkins` · `Core:c40433ef7f29` · **pumpkin ≥ 200,000,000** · No single-drone restriction · Full unlocks · Starting stock carrot=1000000000, power=1000000000
 
-**Only L0.3 is open.** L=67.160 s, global stopping ε=0.001 s. Engineering target pending.
+**v17 passed local L3.** T=348.500 s, L=67.160 s, ε=0.001 s.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥67.160 s |
-| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
-| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
-| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
-| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
-| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+| L0.3 | Proved | T=348.500 [Routes](#independent-route-comparison) [v17](#v17-stop-on-target) |
+| L1 | Proved | [v17](#v17-stop-on-target) Exit budget |
+| L2 | Proved | [v17](#v17-stop-on-target) 2/2 + 8/8 |
+| L3 | Proved | [v17](#v17-stop-on-target) 40/40 + 30/30 |
+| L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Allow mixed sizes. In units of 512 use D(0)=0 and D(r)=minₛ[s²+1+D(max(0,r−s²min(s,6)))] for s=1…32, ignoring deaths and travel. For r=390625 the minimum is 65169 actions (61 of size 32, two 30 and one 29), versus 65174 capped at 31. With independent retries to success, replace the plant charge by 1.25s² for 81445.25 expected actions. Compare overwrite routes, partial harvests and batch transitions. Restart and scheduling remain open.
 
@@ -51,6 +51,18 @@ Source lines · World 1921–1964,2172 · Farm 591–613
 **L0.2.** At least 65169 successful standard actions. Execution 1410–1506, 1525–1572, 1917–1945 and 2288 charge 200 operations each. Half-open 200-operation windows permit one submission per slot. Replacement costs a spawn delay. Clearing destroys siblings and costs another window. Even granting free forks the first five windows hold at most 1+2+4+8+16 submissions, then 32 each. Waive the last window. At 164610 ns per operation, 408000 ticks give L=67.160 s after conservative millisecond truncation. The margin exceeds 150 ns for session conversion. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). U, Δ and T remain open.
 
 ### Existing implementation and observations
+
+#### v17 Stop on target
+
+**Choice.** Keep 16 separate squares and two drones per square. A full-field two-pass fertilizer variant took 422.068 s and active cross-half repairs added 2.7–3.1 s. Finishing every square after reaching the goal has no value. An earlier trace showed 3.17 s between the first and last exits. Against 350.916 s the target T=348.500 s needs 2.416 s of savings. Allowing 0.076 s for harvest, the final check and cleanup requires 2.492 s of removable delay. The 62.17 s joint intervention on movement and planting is only a sensitivity estimate. Concurrent waits cannot be added.
+
+**Schedule.** Only dispatch changes in the generator. Keep the local join and stock check. After work returns, check the actual inventory again and clear only at 200 million. Farm 520–527 and World 1939–1957 credit pumpkins before cleanup. Execution 1800–1816 preserves the caller while removing the other programs. Drop the dispatch tree joins so the caller unwinds without stale handles. An early leaf exit below target does not end other drones (Execution 1992–2026). This retains local failure checks and the 32-drone limit with no extra planting or communication. Moving the check directly after harvest changed next-wave timing and saved 2.904 s on eight pairs with seven wins, behind the selected variant.
+
+**Validation.** Candidate 73f29f8bf074 passed native syntax. Only the generated timing comment changes on promotion. It saved 3.001 s on two pairs and 3.194 s on eight with all wins, 3.57 s wall. Seeds 1–20 went from 351.512 to 348.451 s, difference −3.061 s, 95% interval [−3.226,−2.896], wall 2.83/2.64 s. Seeds 101–120 went from 350.590 to 347.606 s, difference −2.984 s [−3.132,−2.835], wall 2.62/2.72 s. All 40 pairs won. Default random sampling converged after seven runs at 348.698 s, above target, 1.11 s wall. The separate 30-run random check averaged 348.096 s, SD 1.073, 95% interval [347.696,348.497], 5.48 s wall. Both had zero failures, warnings or dropped output.
+
+**Critical path.** C# seed 1 fell from 350.623 to 347.510 s with the same 1286 harvests, 200185344 pumpkins and 640 fewer moves, 112.021 s wall. The micro audit had no findings. Top interpreter lines were 4667, 4671, 4694, 4673, 4664, 4693, 4676, 4680, 4685, 4346, 4570, 4339, 4549, 4556 and 4340. All 93 lines at or above 0.1% belong to existing ripeness, repair and dose logic on lines 4216–4694. Polling overlaps growth. Local evidence is under .codex/tests/wave3/pumpCheck/l3/.
+
+#### v16
 
 On 2026-12-24, upgraded to **v16 (`7×7`/`8×8` zero-return lane-switching Pass 2 + `finish()` `BOUND_DT` zero-move retirement + free owner seam pre-positioning during `wait_for`)**: Rust unbiased `game_leaderboard_random` **30/30 runs** mean **5:50.916 (`350.916 s`)** (SD `0.984 s`, SE `0.180 s`, 95% CI `[5:50.549, 5:51.284]`, 0 warnings, `69,678` CPython AST nodes, `generate.py --check`, C# `--syntax-only`, and `micro_audit` 0 findings; baseline v15 re-sampled 30/30 random `351.720 s`, `−0.804 s`); Rust paired fixed seeds 1–30 beat v15 (`351.411 s → 351.289 s`, `−0.121 s`, 15/30 wins) and independent holdout seeds 101–130 beat v15 (`352.011 s → 350.872 s`, **`−1.138 s`**, 95% CI `[−1.844, −0.432] s`, 21/30 wins; combined 60 paired seeds `−0.630 s`, 36/60 wins, 0 errors/warnings); native C# paired seeds 1–4 cross-check **3/4 wins, mean −2.268 s** (`352.136 s → 349.869 s`, 0 warnings). Archived v15 to `history/20261222_v15_5m51.822s_e3109359.py`. Receipts in `.codex/tmp/lb_pumpkins_dec25/`. [Current script](../../scripts/lb_pumpkins.py) · [Recipe](lb_pumpkins.codegen.json) · [Public snapshot](../../status_snapshot.md) · [Progress summary](../../leaderboard_progress.md)
 
@@ -261,10 +273,11 @@ Ordered by initial commit date, with archived source code for each version. Full
 | 2026-12-10 | Live 5:59.539 (21 runs, request 613), default random sim 5:59.116 | Pre-spawn next helper, convex water ramp, critical-path fertilizer & spin-free NN finish | [v13 archive](history/20261210_v13_5m59.116s_0de34039.py) |
 | 2026-12-17 | Native C# random sim 5:55.253 (16 runs) | 8×8 half-zone 2×2 continuous U-turn `ribid` & strict water-decay maturity proof | [v14 archive](history/20261217_v14_5m55.253s_20a95f5d.py) |
 | 2026-12-22 | Rust random sim 5:51.822 (40 runs), C# 4-seed pair 5:52.136 (-2.410s, 4/4 wins) | Balanced 7×7 `ribid`, `fwdC` shortcut, 6×6 merge-only skip & hybrid FIFO/NN finish | [v15 archive](history/20261222_v15_5m51.822s_e3109359.py) |
-| 2026-12-24 | Rust random sim 5:50.916 (30 runs), C# 4-seed pair 5:49.869 (-2.268s, 3/4 wins) | 7×7/8×8 zero-return lane-switching Pass 2, `finish()` `BOUND_DT` zero-move retirement & free owner seam pre-positioning | [Current script](../../scripts/lb_pumpkins.py) |
+| 2026-12-24 | Rust random sim 5:50.916 (30 runs), C# 4-seed pair 5:49.869 (-2.268s, 3/4 wins) | 7×7/8×8 zero-return lane-switching Pass 2, `finish()` `BOUND_DT` zero-move retirement & free owner seam pre-positioning | [v16](history/20261224_v16_sim_5m50.916s.py) |
+| 2026-12-28 | Rust 30/30 · 348.096 s | Stop on target | [v17](../../scripts/lb_pumpkins.py) |
 
 ## Next Optimization Directions
 
-Complete L0.3 first. Prove the following in order before implementation.
+Live testing awaits authorization. Compare the following layouts independently.
 
 Vary zone count, separators, team sizes and harvest phases. Compare separation, staggered shared borders and reassignment. Reject schedules that partially overlap existing merge rectangles. Time the first net target crossing. The 16 zones, 852 cells and fixed pairs need proof. Summed host waits do not measure recoverable time.

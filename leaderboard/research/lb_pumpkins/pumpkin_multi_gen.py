@@ -375,11 +375,12 @@ TARGET = 200000000
 def dispatch(lo, hi):
     if hi - lo == 1:
         work(JOBS[lo])
+        if num_items(Items.Pumpkin) >= TARGET:
+            clear()
         return
     mid = (lo + hi) // 2
     child = spawn_drone(dispatch, mid, hi)
     dispatch(lo, mid)
-    wait_for(child)
 
 
 def get_w():

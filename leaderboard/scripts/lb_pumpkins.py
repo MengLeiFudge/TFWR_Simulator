@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：5:50.916（2026-12-24 v16 Rust 随机 30 轮均值；固定 1-30/101-130 共 60 对 -0.630s 36/60 胜，C# 4 种子配对 5:52.136→5:49.869，-2.268s，3/4 胜；待实机）。
+# 完整轮时间：5:48.096（2026-12-28 v17 Rust 随机 30 轮均值，固定 1–20 和留出 101–120 共 40 对全胜，C# 种子 1 净产 200185344）。
 # 生成自：leaderboard/research/lb_pumpkins/pumpkin_multi_gen.py
 # 生成配置：leaderboard/research/lb_pumpkins/lb_pumpkins.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -4157,11 +4157,12 @@ TARGET = 200000000
 def dispatch(lo, hi):
     if hi - lo == 1:
         work(JOBS[lo])
+        if num_items(Items.Pumpkin) >= TARGET:
+            clear()
         return
     mid = (lo + hi) // 2
     child = spawn_drone(dispatch, mid, hi)
     dispatch(lo, mid)
-    wait_for(child)
 
 
 def get_w():
