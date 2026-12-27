@@ -846,7 +846,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "前79果四向追击后接回单向网格，计入出口判定、重合尾段及失配回退",
+      "bottleneck_next": "两种回接均慢，转查中段长绕行集中在哪些果位及可提前预解的替代出口",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2412,7 +2412,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "补电先解除低电门槛，保留分批采稻，分离补煤与缺石块导致的额外开井",
+      "bottleneck_next": "补电改由power_round统一备种，保留原石英井位，核测距耗铁与跨矿层转场",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
