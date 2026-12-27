@@ -1,6 +1,6 @@
 from __builtins__ import *
-# 完整轮时间：4:26.811（2026-12-27 v16 完塔即收，Rust 默认随机 30/30 轮均值，零警告。固定和留出各 20 对全胜，分别快 1.126、1.092 秒）。
-# v16: harvest on completion, join before the next shaft. Retains v15 31-drone asymmetric rays (5 Rock stride-5 / 3 Dirt stride-3 on long rays + 4 Rock / 3 Dirt via idle w=31 on short ray + skip Stop_Block at world edge)
+# 完整轮时间：4:23.224（2026-12-27 v17 非对称射线 Stop_Block 续传与早落标 + 补柱单表白黑合一统一切片与轻量化规划，Rust 默认随机 30/30 轮均值 263.224s，SD 9.422s，零警告；固定 1–20 对 268.601→260.664s / -7.937s 20/20 全胜，留出 101–120 对 272.054→264.199s / -7.855s 20/20 全胜；C# seed 1 270.108→263.423s，净电 152,529.62）。
+# v17: asymmetric ray role=0 Stop_Block relay + r_end+1 early stop + unified single-list layers[L] serpentine repair slicing (zero W/B mismatch bounce, 2x upper-layer parallelism) + hoisted col_top/row_top planner; retains v16 harvest-on-completion & v15 31-drone rays.
 # + O(M) zero-sort outermost-first Phase 3 fast-path & weighted [2, 2, 4, 8] binomial dispatch + lean Phase 3 scan loop + Host O(1) ray_raw parse & conditional apex depth-sync
 # + Calibrated O(1) cone weight table + cone-priority P4 ordering + lean max_cL A2 planner + first_col early-break / step-off / 4-equality black-cell req + single-read z_after repair loop + safe rock-zone tight domino shaft spin.
 
@@ -706,6 +706,7 @@ def pyramid_ray_worker(sx, sy, z_start, dx, dy, direction, back, chunk_bot, chun
     while r <= max_r:
         z_prev = z_start
         stop_now = False
+        saw_stop = False
         if r > 1:
             z_back0 = get_pos_z(back)
             until = get_time() + 0.35
@@ -724,14 +725,15 @@ def pyramid_ray_worker(sx, sy, z_start, dx, dy, direction, back, chunk_bot, chun
                             stop_now = True
                         break
                 elif gb == Stop_Block:
-                    if get_pos_z(back) <= chunk_top + 22:
+                    if get_pos_z(back) <= chunk_top + 26:
                         stop_now = True
+                        saw_stop = True
                         break
                 if get_time() > until:
                     stop_now = True
                     break
         if stop_now:
-            if role == 1 and r < max_r and get_pos_z() <= safe_z and get_ground_type() != Stop_Block:
+            if (role == 1 or saw_stop) and r < max_r and get_pos_z() <= safe_z and get_ground_type() != Stop_Block:
                 place(Stop_Block)
             break
 
@@ -744,6 +746,8 @@ def pyramid_ray_worker(sx, sy, z_start, dx, dy, direction, back, chunk_bot, chun
                 dig()
             g = get_ground_type()
             if g == Rock or g == Limestone or g == Stop_Block:
+                if r < max_r and get_pos_z() < chunk_top and g != Stop_Block:
+                    place(Stop_Block)
                 break
             if g == Sand and get_pos_z() <= min_sand_z:
                 break
@@ -1281,11 +1285,9 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
     hm1 = H - 1
     max_cL = min(e_top + e_top - 1, hm1)
 
-    w_layers = []
-    b_layers = []
+    layers = []
     for _ in range(max_cL + 1):
-        w_layers.append([])
-        b_layers.append([])
+        layers.append([])
 
     competitors = []
     safe_d = radius + 1
@@ -1327,9 +1329,16 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
             else:
                 ys = range(y_hi, y_lo - 1, -1)
             serp = 1 - serp
+            col_top = max_top_col
+            if col_top > hm1:
+                col_top = hm1
             if not has_comp:
                 for y in ys:
-                    top = min(H - max(dx_c, abs(y - cy)), hm1)
+                    ay = abs(y - cy)
+                    if ay > dx_c:
+                        top = H - ay
+                    else:
+                        top = col_top
                     dist = adx + abs(y - ey)
                     if dist:
                         bottom = dist + dist
@@ -1337,15 +1346,15 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                         bottom = 1
                     if bottom < top:
                         cell = (x, y)
-                        if not ((x + y) % 2):
-                            for L in range(bottom + 1, top + 1):
-                                w_layers[L].append(cell)
-                        else:
-                            for L in range(bottom + 1, top + 1):
-                                b_layers[L].append(cell)
+                        for L in range(bottom + 1, top + 1):
+                            layers[L].append(cell)
             else:
                 for y in ys:
-                    top = min(H - max(dx_c, abs(y - cy)), hm1)
+                    ay = abs(y - cy)
+                    if ay > dx_c:
+                        top = H - ay
+                    else:
+                        top = col_top
                     dist = adx + abs(y - ey)
                     if dist:
                         bottom = dist + dist
@@ -1361,12 +1370,8 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                             if not keep:
                                 continue
                         cell = (x, y)
-                        if not ((x + y) % 2):
-                            for L in range(bottom + 1, top + 1):
-                                w_layers[L].append(cell)
-                        else:
-                            for L in range(bottom + 1, top + 1):
-                                b_layers[L].append(cell)
+                        for L in range(bottom + 1, top + 1):
+                            layers[L].append(cell)
     else:
         dy_lo = max(-radius, y0 + 1 - ey)
         dy_hi = min(radius, y1 - 1 - ey)
@@ -1388,9 +1393,16 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
             else:
                 xs = range(x_hi, x_lo - 1, -1)
             serp = 1 - serp
+            row_top = max_top_row
+            if row_top > hm1:
+                row_top = hm1
             if not has_comp:
                 for x in xs:
-                    top = min(H - max(abs(x - cx), dy_c), hm1)
+                    ax = abs(x - cx)
+                    if ax > dy_c:
+                        top = H - ax
+                    else:
+                        top = row_top
                     dist = ady + abs(x - ex)
                     if dist:
                         bottom = dist + dist
@@ -1398,15 +1410,15 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                         bottom = 1
                     if bottom < top:
                         cell = (x, y)
-                        if not ((x + y) % 2):
-                            for L in range(bottom + 1, top + 1):
-                                w_layers[L].append(cell)
-                        else:
-                            for L in range(bottom + 1, top + 1):
-                                b_layers[L].append(cell)
+                        for L in range(bottom + 1, top + 1):
+                            layers[L].append(cell)
             else:
                 for x in xs:
-                    top = min(H - max(abs(x - cx), dy_c), hm1)
+                    ax = abs(x - cx)
+                    if ax > dy_c:
+                        top = H - ax
+                    else:
+                        top = row_top
                     dist = ady + abs(x - ex)
                     if dist:
                         bottom = dist + dist
@@ -1422,13 +1434,9 @@ def pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H):
                             if not keep:
                                 continue
                         cell = (x, y)
-                        if not ((x + y) % 2):
-                            for L in range(bottom + 1, top + 1):
-                                w_layers[L].append(cell)
-                        else:
-                            for L in range(bottom + 1, top + 1):
-                                b_layers[L].append(cell)
-    return w_layers, b_layers
+                        for L in range(bottom + 1, top + 1):
+                            layers[L].append(cell)
+    return layers
 
 def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadline):
     owner, wi, nw, dig_n = job
@@ -1503,34 +1511,30 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
     else:
         swi = wi
 
-    w_layers, b_layers = pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H)
+    layers = pyramid_plan_cone_a2(eroded, owner, x0, x1, y0, y1, floor, cx, cy, H)
 
     half_nw = nw // 2
     first_col = None
-    n_wl = len(w_layers)
+    n_wl = len(layers)
     min_L = n_wl
     max_L = n_wl - 1
     off_cur = half_nw % nw
     for L in range(2, n_wl):
-        aw = w_layers[L]
-        n_aw = len(aw)
-        if n_aw:
-            ws = (swi * n_aw + off_cur) // nw
-            we = ((swi + 1) * n_aw + off_cur) // nw
-            if ws < we:
+        ac = layers[L]
+        n_ac = len(ac)
+        if n_ac:
+            cs = (swi * n_ac + off_cur) // nw
+            ce = ((swi + 1) * n_ac + off_cur) // nw
+            if cs < ce:
                 min_L = L
-                px, py = aw[ws]
-                first_col = (px, py, L - 1)
-                break
-        ab = b_layers[L]
-        n_ab = len(ab)
-        if n_ab:
-            bs = (swi * n_ab + off_cur) // nw
-            be = ((swi + 1) * n_ab + off_cur) // nw
-            if bs < be:
-                min_L = L
-                c0 = ab[be - 1]
-                first_col = (c0[0], c0[1], L - 1)
+                fx0, fy0 = ac[cs]
+                for j in range(cs, ce):
+                    tx0, ty0 = ac[j]
+                    if not ((tx0 + ty0) % 2):
+                        fx0 = tx0
+                        fy0 = ty0
+                        break
+                first_col = (fx0, fy0, L - 1)
                 break
         off_cur += 5
         if off_cur >= nw:
@@ -1563,167 +1567,274 @@ def pyramid_run_repair_v8(job, eroded, x0, x1, y0, y1, floor, cx, cy, H, deadlin
 
     off = off_cur
     for L in range(min_L, max_L + 1):
-        tz = floor + L
-        tz_m1 = tz - 1
-
-        aw = w_layers[L]
-        n_aw = len(aw)
-        if n_aw:
-            ws = (swi * n_aw + off) // nw
-            we = ((swi + 1) * n_aw + off) // nw
-            if ws < we:
-                if we - ws > 1:
-                    ax0, ay0 = aw[ws]
-                    ax1, ay1 = aw[we - 1]
+        ac = layers[L]
+        n_ac = len(ac)
+        if n_ac:
+            cs = (swi * n_ac + off) // nw
+            ce = ((swi + 1) * n_ac + off) // nw
+            if cs < ce:
+                tz = floor + L
+                tz_m1 = tz - 1
+                cnt_c = ce - cs
+                if cnt_c == 1:
+                    px, py = ac[cs]
+                    if cur_x != px or cur_y != py:
+                        pyramid_move_from_to_30(cur_x, cur_y, px, py)
+                        cur_x = px
+                        cur_y = py
+                    if not ((px + py) % 2):
+                        spins = 0
+                        while get_pos_z() < tz:
+                            if get_pos_z() <= floor:
+                                return True
+                            while get_pos_z(E) < tz_m1:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(W) < tz_m1:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(N) < tz_m1:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(S) < tz_m1:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            place(Sand)
+                            za = get_pos_z()
+                            if za >= tz:
+                                break
+                            if za <= floor:
+                                return True
+                            if not num_items(Items.Block):
+                                return False
+                            spins += 1
+                            if spins > 2000:
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                    else:
+                        hl = H - L
+                        req_e = tz
+                        if px == cx + hl:
+                            req_e = tz_m1
+                        req_w = tz
+                        if px == cx - hl:
+                            req_w = tz_m1
+                        req_n = tz
+                        if py == cy + hl:
+                            req_n = tz_m1
+                        req_s = tz
+                        if py == cy - hl:
+                            req_s = tz_m1
+                        spins = 0
+                        while get_pos_z() < tz:
+                            if get_pos_z() <= floor:
+                                return True
+                            while get_pos_z(E) < req_e:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(W) < req_w:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(N) < req_n:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(S) < req_s:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            place(Sand)
+                            za = get_pos_z()
+                            if za >= tz:
+                                break
+                            if za <= floor:
+                                return True
+                            if not num_items(Items.Block):
+                                return False
+                            spins += 1
+                            if spins > 2000:
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
+                else:
+                    ax0, ay0 = ac[cs]
+                    ax1, ay1 = ac[ce - 1]
                     if abs(ax1 - cur_x) + abs(ay1 - cur_y) < abs(ax0 - cur_x) + abs(ay0 - cur_y):
-                        w_rng = range(we - 1, ws - 1, -1)
+                        w_rng = range(ce - 1, cs - 1, -1)
+                        b_rng = range(cs, ce)
                     else:
-                        w_rng = range(ws, we)
-                else:
-                    w_rng = range(ws, we)
-                for j in w_rng:
-                    px, py = aw[j]
-                    if cur_x != px or cur_y != py:
-                        pyramid_move_from_to_30(cur_x, cur_y, px, py)
-                        cur_x = px
-                        cur_y = py
-                    spins = 0
-                    while get_pos_z() < tz:
-                        if get_pos_z() <= floor:
-                            return True
-                        while get_pos_z(E) < tz_m1:
-                            spins += 1
-                            if spins > 128:
-                                if get_pos_z() <= floor:
-                                    return True
-                                if get_time() > deadline or not num_items(Items.Block):
-                                    return False
-                                spins = 0
-                        while get_pos_z(W) < tz_m1:
-                            spins += 1
-                            if spins > 128:
-                                if get_pos_z() <= floor:
-                                    return True
-                                if get_time() > deadline or not num_items(Items.Block):
-                                    return False
-                                spins = 0
-                        while get_pos_z(N) < tz_m1:
-                            spins += 1
-                            if spins > 128:
-                                if get_pos_z() <= floor:
-                                    return True
-                                if get_time() > deadline or not num_items(Items.Block):
-                                    return False
-                                spins = 0
-                        while get_pos_z(S) < tz_m1:
-                            spins += 1
-                            if spins > 128:
-                                if get_pos_z() <= floor:
-                                    return True
-                                if get_time() > deadline or not num_items(Items.Block):
-                                    return False
-                                spins = 0
-                        place(Sand)
-                        za = get_pos_z()
-                        if za >= tz:
-                            break
-                        if za <= floor:
-                            return True
-                        if not num_items(Items.Block):
-                            return False
-                        spins += 1
-                        if spins > 2000:
-                            if get_time() > deadline or not num_items(Items.Block):
+                        w_rng = range(cs, ce)
+                        b_rng = range(ce - 1, cs - 1, -1)
+                    for j in w_rng:
+                        px, py = ac[j]
+                        if (px + py) % 2:
+                            continue
+                        if cur_x != px or cur_y != py:
+                            pyramid_move_from_to_30(cur_x, cur_y, px, py)
+                            cur_x = px
+                            cur_y = py
+                        spins = 0
+                        while get_pos_z() < tz:
+                            if get_pos_z() <= floor:
+                                return True
+                            while get_pos_z(E) < tz_m1:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(W) < tz_m1:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(N) < tz_m1:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(S) < tz_m1:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            place(Sand)
+                            za = get_pos_z()
+                            if za >= tz:
+                                break
+                            if za <= floor:
+                                return True
+                            if not num_items(Items.Block):
                                 return False
-                            spins = 0
-
-        ab = b_layers[L]
-        n_ab = len(ab)
-        if n_ab:
-            bs = (swi * n_ab + off) // nw
-            be = ((swi + 1) * n_ab + off) // nw
-            if bs < be:
-                if be - bs > 1:
-                    c0 = ab[bs]
-                    c1 = ab[be - 1]
-                    if abs(c1[0] - cur_x) + abs(c1[1] - cur_y) < abs(c0[0] - cur_x) + abs(c0[1] - cur_y):
-                        b_rng = range(be - 1, bs - 1, -1)
-                    else:
-                        b_rng = range(bs, be)
-                else:
-                    b_rng = range(bs, be)
-                hl = H - L
-                bx_hi = cx + hl
-                bx_lo = cx - hl
-                by_hi = cy + hl
-                by_lo = cy - hl
-                for j in b_rng:
-                    px, py = ab[j]
-                    if cur_x != px or cur_y != py:
-                        pyramid_move_from_to_30(cur_x, cur_y, px, py)
-                        cur_x = px
-                        cur_y = py
-                    req_e = tz
-                    if px == bx_hi:
-                        req_e = tz_m1
-                    req_w = tz
-                    if px == bx_lo:
-                        req_w = tz_m1
-                    req_n = tz
-                    if py == by_hi:
-                        req_n = tz_m1
-                    req_s = tz
-                    if py == by_lo:
-                        req_s = tz_m1
-                    spins = 0
-                    while get_pos_z() < tz:
-                        if get_pos_z() <= floor:
-                            return True
-                        while get_pos_z(E) < req_e:
                             spins += 1
-                            if spins > 128:
-                                if get_pos_z() <= floor:
-                                    return True
+                            if spins > 2000:
                                 if get_time() > deadline or not num_items(Items.Block):
                                     return False
                                 spins = 0
-                        while get_pos_z(W) < req_w:
-                            spins += 1
-                            if spins > 128:
-                                if get_pos_z() <= floor:
-                                    return True
-                                if get_time() > deadline or not num_items(Items.Block):
-                                    return False
-                                spins = 0
-                        while get_pos_z(N) < req_n:
-                            spins += 1
-                            if spins > 128:
-                                if get_pos_z() <= floor:
-                                    return True
-                                if get_time() > deadline or not num_items(Items.Block):
-                                    return False
-                                spins = 0
-                        while get_pos_z(S) < req_s:
-                            spins += 1
-                            if spins > 128:
-                                if get_pos_z() <= floor:
-                                    return True
-                                if get_time() > deadline or not num_items(Items.Block):
-                                    return False
-                                spins = 0
-                        place(Sand)
-                        za = get_pos_z()
-                        if za >= tz:
-                            break
-                        if za <= floor:
-                            return True
-                        if not num_items(Items.Block):
-                            return False
-                        spins += 1
-                        if spins > 2000:
-                            if get_time() > deadline or not num_items(Items.Block):
+                    hl = H - L
+                    bx_hi = cx + hl
+                    bx_lo = cx - hl
+                    by_hi = cy + hl
+                    by_lo = cy - hl
+                    for j in b_rng:
+                        px, py = ac[j]
+                        if not ((px + py) % 2):
+                            continue
+                        if cur_x != px or cur_y != py:
+                            pyramid_move_from_to_30(cur_x, cur_y, px, py)
+                            cur_x = px
+                            cur_y = py
+                        req_e = tz
+                        if px == bx_hi:
+                            req_e = tz_m1
+                        req_w = tz
+                        if px == bx_lo:
+                            req_w = tz_m1
+                        req_n = tz
+                        if py == by_hi:
+                            req_n = tz_m1
+                        req_s = tz
+                        if py == by_lo:
+                            req_s = tz_m1
+                        spins = 0
+                        while get_pos_z() < tz:
+                            if get_pos_z() <= floor:
+                                return True
+                            while get_pos_z(E) < req_e:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(W) < req_w:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(N) < req_n:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            while get_pos_z(S) < req_s:
+                                spins += 1
+                                if spins > 128:
+                                    if get_pos_z() <= floor:
+                                        return True
+                                    if get_time() > deadline or not num_items(Items.Block):
+                                        return False
+                                    spins = 0
+                            place(Sand)
+                            za = get_pos_z()
+                            if za >= tz:
+                                break
+                            if za <= floor:
+                                return True
+                            if not num_items(Items.Block):
                                 return False
-                            spins = 0
+                            spins += 1
+                            if spins > 2000:
+                                if get_time() > deadline or not num_items(Items.Block):
+                                    return False
+                                spins = 0
         off += 5
         if off >= nw:
             off = off % nw

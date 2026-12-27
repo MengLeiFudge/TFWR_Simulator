@@ -42,7 +42,7 @@ from __builtins__ import *
 # 榜单：#1 0:06.711（+0.1%） | #3 0:06.718（-0.0%） | #10 0:11.685（-42.5%）
 
 # leaderboard_run(Leaderboards.Dinosaur, "lb_dinosaur", 1000)
-# 目标：num_items(Items.Bone) >= 33_488_928 | 我方：实机 7:13.375（#7） / 模拟 7:17.114
+# 目标：num_items(Items.Bone) >= 33_488_928 | 我方：实机 7:13.375（#7） / 模拟 7:15.151
 # 榜单：#1 5:14.900（+37.6%） | #3 6:31.397（+10.7%） | #10 8:06.900（-11.0%）
 
 # leaderboard_run(Leaderboards.Maze_Single, "lb_maze_single", 1000)
@@ -114,8 +114,8 @@ from __builtins__ import *
 # 榜单：#1 11:14.907（+0.0%） | #3 11:35.626（-3.0%） | #10 18:57.743（-40.7%）
 
 # leaderboard_run(Leaderboards.Pyramids, "lb_pyramids", 10000)
-# 目标：num_items(Items.Power) >= 150_000 | 我方：实机 4:28.867（#2） / 模拟 4:28.343
-# 榜单：#1 3:43.526（+20.1%） | #3 4:44.942（-5.8%） | #10 18:04.182（-75.2%）
+# 目标：num_items(Items.Power) >= 150_000 | 我方：实机 4:28.867（#2） / 模拟 4:23.224
+# 榜单：#1 3:43.526（+17.8%） | #3 4:44.942（-7.6%） | #10 18:04.182（-75.7%）
 
 # leaderboard_run(Leaderboards.Fastest_Underground_Reset, "lb_fastest_underground_reset", 10000)
 # 目标：num_unlocked(Unlocks.Underground_Leaderboard) > 0 | 我方：实机 18:18.173（#2） / 模拟 18:08.262
