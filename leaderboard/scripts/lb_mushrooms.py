@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：Rust 原版随机 80 轮均值 1:13.847（73.847s ± 0.399s，SD 1.792s，min 69.796s，原生 C# 4 种子均值 1:13.577，2026-12-25，0 失败/0 警告）；近正方形铺砖(5×6水平12挖) + 16→32 回收式多米诺探层 + 统一 6×7 0t 标量引擎(核心重力高柱蓄色 + Ring-2/3 bf 恢复 + z>=1 跨空柱融合) + 严格 K=7 实时产量门控。
+# 完整轮时间：1:13.256（2026-12-28 v14 Rust 随机 30+30 轮均值，固定与留出 39/40 胜，C# 种子 1 净产 240000）。
 # 生成自：leaderboard/research/lb_mushrooms/mushroom_multi_gen.py + leaderboard/research/lb_mushrooms/lb_mushrooms.py
 # 生成配置：leaderboard/research/lb_mushrooms/lb_mushrooms.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -74,10 +74,30 @@ def lb_mushrooms():
 
 
 def launch_pair(slot, top, deadline, check_goal, fgoal, is_d0):
-    sb1, sb2 = get_slot_blocks()
-    b_self = sb1[slot]
-    b_part = sb2[slot]
+    b_self, b_part, threshold, route, step, unc_a, unc_b = SEAMS[slot]
     bottom = top - 6
+    if top <= threshold:
+        cutoff = get_time() + 2
+        def assist():
+            route()
+            while True:
+                z = get_pos_z()
+                if z < top or get_time() >= cutoff:
+                    break
+                if (z - top) % 2:
+                    dig()
+            move(step)
+            run_block(unc_b, top, bottom, deadline, check_goal, fgoal, False)
+        spawn_drone(assist)
+        route()
+        while True:
+            z = get_pos_z()
+            if z <= top or get_time() >= cutoff + 0.02:
+                break
+            if not (z - top) % 2:
+                dig()
+        run_block(unc_a, top, bottom, deadline, check_goal, fgoal, is_d0)
+        return
     def partner():
         work_block(b_part, top, bottom, deadline, check_goal, fgoal, False)
     spawn_drone(partner)
@@ -704,6 +724,12 @@ def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, s
 
 
 def work_block(block, top, bottom, deadline, check_goal, fgoal, is_d0):
+    move_world, unc_fns = get_world_tables()
+    move_world[block]()
+    run_block(unc_fns[block], top, bottom, deadline, check_goal, fgoal, is_d0)
+
+
+def run_block(uncover, top, bottom, deadline, check_goal, fgoal, is_d0):
     global BOT
     BOT = bottom
     d0_fgoal = 0
@@ -711,10 +737,8 @@ def work_block(block, top, bottom, deadline, check_goal, fgoal, is_d0):
         d0_fgoal = fgoal
     elif check_goal:
         d0_fgoal = fgoal
-    move_world, unc_fns = get_world_tables()
-    move_world[block]()
     ready = []
-    cur = unc_fns[block](top, bottom, ready)
+    cur = uncover(top, bottom, ready)
     routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn = get_tables_42()
     if check_goal:
         pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn)
@@ -18166,6 +18190,283 @@ def get_slot_blocks():
         (31, 1, 3, 5, 7, 10, 21, 23, 26, 27, 29, 17, 19, 15, 13, 11),
         (30, 0, 2, 4, 6, 9, 20, 22, 24, 25, 28, 16, 18, 14, 12, 8),
     )
+
+
+def seam_0():
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+
+def seam_10():
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+
+def seam_9():
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+
+def seam_8():
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+
+def seam_7():
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+
+def seam_6():
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+
+def seam_11():
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+
+def seam_12():
+    move(West)
+    move(West)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+
+def seam_13():
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+
+def seam_14():
+    move(East)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+    move(South)
+
+def seam_15():
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+
+def seam_5():
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+    move(North)
+
+def seam_4():
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(South)
+    move(South)
+
+def seam_3():
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(West)
+    move(North)
+
+def seam_2():
+    move(East)
+    move(East)
+    move(East)
+    move(East)
+    move(South)
+    move(South)
+
+SEAMS = (
+    (30, 31, -6, seam_0, North, unc_v_6x6_4_1_1, unc_v_6x6_4_1_0),
+    (4, 0, -99, None, None, None, None),
+    (1, 6, -3, seam_2, East, unc_h_5x6_4_1_1, unc_h_5x6_4_1_0),
+    (2, 7, -3, seam_3, West, unc_h_5x6_1_4_0, unc_h_5x6_1_4_1),
+    (3, 9, -3, seam_4, West, unc_h_5x6_4_1_0, unc_h_5x6_4_1_1),
+    (5, 13, -3, seam_5, East, unc_h_5x6_1_4_1, unc_h_5x6_1_4_0),
+    (15, 24, -3, seam_6, North, unc_v_6x5_4_1_1, unc_v_6x5_4_1_0),
+    (18, 26, -3, seam_7, South, unc_v_6x5_4_1_0, unc_v_6x5_4_1_1),
+    (17, 25, -5, seam_8, South, unc_v_5x7_1_3_0, unc_v_5x7_1_3_1),
+    (20, 27, -5, seam_9, South, unc_v_5x7_3_1_0, unc_v_5x7_3_1_1),
+    (28, 29, -6, seam_10, North, unc_v_6x6_1_4_1, unc_v_6x6_1_4_0),
+    (14, 23, -3, seam_11, South, unc_v_6x5_1_4_0, unc_v_6x5_1_4_1),
+    (11, 21, -5, seam_12, South, unc_v_5x7_3_1_0, unc_v_5x7_3_1_1),
+    (12, 22, -3, seam_13, North, unc_v_6x5_1_4_1, unc_v_6x5_1_4_0),
+    (8, 16, -5, seam_14, South, unc_v_5x7_1_3_0, unc_v_5x7_1_3_1),
+    (10, 19, -3, seam_15, West, unc_h_5x6_1_4_0, unc_h_5x6_1_4_1)
+)
 
 
 T42_ROUTES = (

@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：Rust 原版随机 80 轮均值 1:13.847（73.847s ± 0.399s，SD 1.792s，min 69.796s，原生 C# 4 种子均值 1:13.577，2026-12-25，0 失败/0 警告）；近正方形铺砖(5×6水平12挖) + 16→32 回收式多米诺探层 + 统一 6×7 0t 标量引擎(核心重力高柱蓄色 + Ring-2/3 bf 恢复 + z>=1 跨空柱融合) + 严格 K=7 实时产量门控。
+# 完整轮时间：1:13.256（2026-12-28 v14 Rust 随机 30+30 轮均值，固定与留出 39/40 胜，C# 种子 1 净产 240000）。
 
 
 def lb_mushrooms():
@@ -71,10 +71,30 @@ def lb_mushrooms():
 
 
 def launch_pair(slot, top, deadline, check_goal, fgoal, is_d0):
-    sb1, sb2 = get_slot_blocks()
-    b_self = sb1[slot]
-    b_part = sb2[slot]
+    b_self, b_part, threshold, route, step, unc_a, unc_b = SEAMS[slot]
     bottom = top - 6
+    if top <= threshold:
+        cutoff = get_time() + 2
+        def assist():
+            route()
+            while True:
+                z = get_pos_z()
+                if z < top or get_time() >= cutoff:
+                    break
+                if (z - top) % 2:
+                    dig()
+            move(step)
+            run_block(unc_b, top, bottom, deadline, check_goal, fgoal, False)
+        spawn_drone(assist)
+        route()
+        while True:
+            z = get_pos_z()
+            if z <= top or get_time() >= cutoff + 0.02:
+                break
+            if not (z - top) % 2:
+                dig()
+        run_block(unc_a, top, bottom, deadline, check_goal, fgoal, is_d0)
+        return
     def partner():
         work_block(b_part, top, bottom, deadline, check_goal, fgoal, False)
     spawn_drone(partner)
@@ -701,6 +721,12 @@ def pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, s
 
 
 def work_block(block, top, bottom, deadline, check_goal, fgoal, is_d0):
+    move_world, unc_fns = get_world_tables()
+    move_world[block]()
+    run_block(unc_fns[block], top, bottom, deadline, check_goal, fgoal, is_d0)
+
+
+def run_block(uncover, top, bottom, deadline, check_goal, fgoal, is_d0):
     global BOT
     BOT = bottom
     d0_fgoal = 0
@@ -708,10 +734,8 @@ def work_block(block, top, bottom, deadline, check_goal, fgoal, is_d0):
         d0_fgoal = fgoal
     elif check_goal:
         d0_fgoal = fgoal
-    move_world, unc_fns = get_world_tables()
-    move_world[block]()
     ready = []
-    cur = unc_fns[block](top, bottom, ready)
+    cur = uncover(top, bottom, ready)
     routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn = get_tables_42()
     if check_goal:
         pair_loop_last(cur, ready, fgoal, routes, dist_m1, adj_nb, db_fn, r1bf_fn, stk_fn, bfr_nb, bf_fn, dcae_fn, gc_fn, dc_fn)

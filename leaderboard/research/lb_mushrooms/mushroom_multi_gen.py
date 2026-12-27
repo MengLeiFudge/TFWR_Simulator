@@ -1,7 +1,7 @@
 """
-Generator for lb_mushrooms.py (v13) — Interior-Gravity High-Z Stack + Ring-2/3 BF Recovery + Horizontal 12-Dig 5x6 + Strict K=7!
+Generator for lb_mushrooms.py (v14) — Shared entry shafts — Interior-Gravity High-Z Stack + Ring-2/3 BF Recovery + Horizontal 12-Dig 5x6 + Strict K=7!
 
-Key Upgrades over v12 (1:16.537 sim, K=8, 89,382 native AST):
+Inherited v13 upgrades over v12 (1:16.537 sim, K=8, 89,382 native AST):
   1. INTERIOR-GRAVITY HIGH-Z IDLE STACKING (`T42_ADJ` full distance/interior-weighted order, `w=1.2` + interior-sink `stk42` + max-z>=4 selection):
      - Replaces raster `scan_cur` with distance-and-interior-weighted `T42_ADJ[cur]` (prioritizing degree-4 interior core cells over dead borders/corners).
      - Orders `stk42` target directions toward interior hubs and returns `z{a}` so Step 5 preferentially stacks high (`z>=4`, else `z==3`, else `z==2`) interior cells, eliminating flat-plateau deadlocks.
@@ -110,6 +110,50 @@ def build_slot_block_pairs():
 
 
 SLOT_B1, SLOT_B2 = build_slot_block_pairs()
+def shared_entries():
+    by_origin = {item[1:3]: i for i, item in enumerate(BLOCKS)}
+    pairs = []
+    for i, block in enumerate(BLOCKS):
+        _, bx, by, gw, gh, ex, ey, p0, p1, _, horizontal = block
+        if horizontal:
+            if bx not in (0, 22) or (bx, by) == (0, 0):
+                continue
+            j = by_origin[bx + gw, by]
+            first, second = (bx + gw - 1, ey), (bx + gw, ey)
+        else:
+            if by not in (0, 12, 22, 10):
+                continue
+            j = by_origin[bx, by + gh]
+            first, second = (ex, by + gh - 1), (ex, by + gh)
+        assert BLOCKS[j][3:5] == (gw, gh) and BLOCKS[j][7:9] == (p0, p1)
+        assert sum(abs(a - b) for a, b in zip(first, second)) == 1
+        choices = []
+        for idx, point, st in ((i, first, True), (j, second, False)):
+            assert (gw, gh, p0, p1, st, horizontal) in {b[3:5] + b[7:] for b in BLOCKS}
+            choices.append((sum(abs(world_delta(k)) for k in point), idx, point, st))
+        (dist, a, point, st_a), (_, b, _, st_b) = sorted(choices)
+        direction = ('East' if horizontal else 'North') if a == i else ('West' if horizontal else 'South')
+        depth = {(5, 6): 3, (6, 5): 3, (5, 7): 5, (6, 6): 6}[gw, gh]
+        pairs.append((dist, gw * gh, a, b, point, st_a, st_b, direction, depth))
+    assert sorted([v for pair in pairs for v in pair[2:4]] + [BLOCK0_IDX, by_origin[5, 0]]) == list(range(32))
+    return sorted(pairs, reverse=True), by_origin[5, 0]
+
+
+def shared_tables():
+    pairs, partner = shared_entries()
+    rows = [None] * 16
+    rows[1] = f'({partner}, {BLOCK0_IDX}, -99, None, None, None, None)'
+    routes = []
+    for slot, pair in zip([0, 10, 9, 8, 7, 6, 11, 12, 13, 14, 15, 5, 4, 3, 2], pairs):
+        dist, area, a, b, point, st_a, st_b, direction, depth = pair
+        gw, gh = BLOCKS[a][3:5]
+        p0, p1, _, horizontal = BLOCKS[a][7:]
+        prefix = f"unc_{'h' if horizontal else 'v'}_{gw}x{gh}_{p0}_{p1}_"
+        routes.append(route_fn(f'seam_{slot}', *map(world_delta, point)))
+        rows[slot] = f'({a}, {b}, -{depth}, seam_{slot}, {direction}, {prefix}{int(st_a)}, {prefix}{int(st_b)})'
+    return '\n\n'.join(routes) + '\n\nSEAMS = (\n    ' + ',\n    '.join(rows) + '\n)'
+
+
 
 
 def build_adj_42():
@@ -740,6 +784,7 @@ def generate(params, source):
         gen_engine_42(),
         unc_code,
         build_world_getter(blk_unc_fn),
+        shared_tables(),
         build_table_getter_42(),
     ]
     return source.replace(MARKER, "\n\n\n".join(blocks))

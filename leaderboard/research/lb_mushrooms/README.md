@@ -8,17 +8,17 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_mushrooms` · `Core:c40433ef7f29` · **mushroom ≥ 240,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
 
-**Only L0.3 is open.** L=15.407 s, global stopping ε=0.001 s. Engineering target pending.
+**v14 passed local L3.** T=73.300 s, L=15.407 s, ε=0.001 s. U and Δ remain open.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥15.407 s |
-| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
-| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
-| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
-| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
-| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+| L0.3 | Proved | T=73.300 [Routes](#independent-route-comparison) [v14](#v14-shared-entry-shafts) |
+| L1 | Proved | [v14](#v14-shared-entry-shafts) Shaft budget |
+| L2 | Proved | [v14](#v14-shared-entry-shafts) 2/2 + 8/8 |
+| L3 | Proved | [v14](#v14-shared-entry-shafts) 39/40 + 30/30 + 30/30 |
+| L4 | Open | Live run pending authorization |
 
 **Premise review · open.** At 16 per pair at least 15000 pushes consume 30000 blocks. The ideal average is 468.75 pushes per worker. A match advances the source by one and the destination by −1+2. The depth gap survives. Compare stationary four-neighbor pushes and cross-layer transfers without charging one move per pair.
 
@@ -51,6 +51,18 @@ Source lines · Farm 446–495 · World 1822–1876,5470–5506
 **L0.2.** At least 1875 pairs solo or 15000 with workers. Execution 2222 and Farm 496 charge 200 per successful push. With 32 slots, 15000 actions need ≥93600 ticks even granting all workers up front and waiving the last window. Each slot submits once per 200 ticks. Replacing it incurs spawn delay. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=15.407 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v14 Shared entry shafts
+
+**Decision and scope.** Each match pays 16, so 240,000 needs 15,000 matches. Keep the six-layer, seven-field pacing and dual spines. Eight fields previously added 0.292 s on development and saved 0.047 s on holdout. Boundary recovery tied on three pairs. Share only the cover shaft. The template launch_pair and generator shared_entries leave the origin and (5,0) independent. The 5×6, 6×5, 5×7 and 6×6 blocks form 5, 4, 4 and 2 pairs with minimum depths 3, 3, 5 and 6. Use independent entries on shallow fields. A digs even remaining depths and breaks the first mushroom. B digs odd depths and steps back across the seam after the cave-in. Both reread depth and fall back to normal uncovering after 2.02 and 2 s respectively. Each works locally within the 32-drone limit. Probe again on a shortfall and allow thinner fields at 21,000 remaining or less. Check actual stock before finishing. See Farm 1854–1871 and World 1844–1892, 5241–5278. Retries have no deterministic cap.
+
+**Budget and review.** Astra, 2026-12-28. At 475 ticks per rock layer and 200 per move, subtract 4, 4, 8 or 10 extra moves per pair. Seven fields save an estimated 7×(9×0.301+4×0.194+2×0.148)/32≈0.828 s. Allow 0.28 s for synchronization, setup, order and tail effects. From 73.847 s this gives T=73.30 s. Halving move, VM or both in four baseline seeds saved 14.75, 4.05 and 18.86 s respectively. None enters this budget. In C# seed 1 the seventh field’s main partner launched at 63.022 instead of 63.350 s and the remaining time fell from 10.077 to 9.753 s. Digs fell from 4,203 to 3,802 and moves rose from 28,420 to 28,798 with 532 spawns each. API cost fell 122,163 ticks and VM cost rose 3,237. Time fell from 73.427 to 72.775 s with 240,000 credited in 100.057 wall seconds. The branch function flagged by the audit was defined only 52 times. Parity and deadline guards prevent extra digs. The top fifteen interpreter lines below cover existing matching, validation and routing. Native syntax and node limits passed along with 478 layout, timing and fallback checks.
+
+**Local validation.** Candidate 26607af5d062 saved 0.597 s on two pairs and 0.578 s on eight with eight wins in 2.66 wall seconds. Rust 1–20 took 73.884→73.255 s with 19 wins and a paired 95% interval of [−0.819,−0.441]. Seeds 101–120 took 73.941→73.251 s with 20 wins and [−0.845,−0.534]. Default random sampling averaged 72.906 s over 30 runs. Another 30 averaged 73.605 s and missed the target. Wall times were 3.42 and 2.73 s. All 60 averaged 73.256 s, SD 1.659, approximate 95% interval [72.827,73.684]. Both paired means, the default and the pooled point estimate met the forecast. The interval crosses T. No failures, warnings or dropped output. See `.codex/tests/wave3/{mushShare/v1,mushCheck/l3}/`.
+
+Candidate line and interpreter ticks · `453=29788, 472=22666, 474=15936, 454=14839, 553=13126, 469=11333, 470=11333, 564=10179, 498=8554, 473=7968, 519=7905, 486=7280, 461=7086, 496=7086, 491=6730`
+
+#### v13
 
 On 2026-12-25, upgrading to **interior-gravity high-z idle stacking (`T42_ADJ` weighted `w=1.2` + interior-sink `stk42` + `z>=4` priority) + Ring-2/3 `bf` match recovery (`T42_BFR` / `exec_bf_at`) + `z>=1` empty-column fusion + horizontal 12-dig `5×6` uncover + strict `K=7` yield gating (`v13`)** lowered the Rust unbiased random mean across **80/80 runs** to **1:13.847** (`73.847s ± 0.399s`, SD `1.792s`, 95% CI `[1:13.448, 1:14.246]`, min **`1:09.796`** sub-1:10, 0 failures, 0 warnings, **`−2.690s`** vs prior `1:16.537`). Fixed-seed pairing won **40/40** (Rust dev20 **`1:13.885`**, **`−2.805s`** 95% CI `[−3.106, −2.505]s` 20/20; holdout20 **`1:13.941`**, **`−2.813s`** 95% CI `[−3.251, −2.375]s` 20/20); native C# 4-seed averaged **`1:13.577`** (`73.427 / 75.001 / 74.025 / 71.856s`, **`−2.889s`** vs `1:16.466`, 0 failures, 0 warnings); estimated native AST is **`~88,063 / 100,000`** (smaller than prior `89,382`), with `--syntax-only`, `generate.py --check`, and `micro_audit` (0 warnings) passing cleanly. [Current Script](../../scripts/lb_mushrooms.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
@@ -127,7 +139,8 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-12 | Simulated 1:46.739 (24 runs); 2026-12-13 live 1:47.207 (#3, 68 runs, request 633). | Nearest-corner entry into U-shaped spine, per-cell generated neighbor probing, retired buried-stack cache, retuned cutoffs by layer thickness. | [20261213_v07_1m47.207s_c64f64d.py](history/20261213_v07_1m47.207s_c64f64d.py) |
 | 2026-12-16 | Random sim **1:17.782** (16 runs, SD `2.039s`, 95% CI `[76.696, 78.868]s`); 6-seed holdout `−32.976s` (6/6, beating public `#1 1:20.684` by `2.90s`). | Near-square `Tiling C` + dual-spine bridge uncover + recycled 16→32 Domino Jackhammer + unified `6×7` `0t` scalar engine + strict `K=8` live yield gate (`v12`). | [20261222_prev_sim_1m17.782s.py](history/20261222_prev_sim_1m17.782s.py) |
 | 2026-12-23 | Rust random **1:16.537** (95 runs, ±0.347s); native C# 4-seed **1:16.466**; live **1:16.841**. | Lean do-while uncover + 3 specialized loops + 4-peek + top-level immutable `T42_*` tables + zero `def_in_branch` (`v12+`). | [20261225_prev_sim_1m16.537s.py](history/20261225_prev_sim_1m16.537s.py) |
-| 2026-12-25 | Rust random **1:13.847** (80 runs, ±0.399s, min `1:09.796`); Dev20/Holdout20 **40/40 win** (`−2.805s / −2.813s`); native C# 4-seed **1:13.577** (`−2.889s`). | Interior-gravity high-z stacking (`T42_ADJ w=1.2` + interior-sink `stk42` + `z>=4` priority) + Ring-2/3 `bf` recovery + `z>=1` empty-column fusion + horizontal 12-dig `5×6` uncover + strict `K=7` yield gate (`v13`). | [Current Script](../../scripts/lb_mushrooms.py) |
+| 2026-12-25 | Rust random **1:13.847** (80 runs, ±0.399s, min `1:09.796`); Dev20/Holdout20 **40/40 win** (`−2.805s / −2.813s`); native C# 4-seed **1:13.577** (`−2.889s`). | Interior-gravity high-z stacking (`T42_ADJ w=1.2` + interior-sink `stk42` + `z>=4` priority) + Ring-2/3 `bf` recovery + `z>=1` empty-column fusion + horizontal 12-dig `5×6` uncover + strict `K=7` yield gate (`v13`). | [v13](history/20261225_v13_sim_1m13.847s.py) |
+| 2026-12-28 | Rust 30 + 30 · 73.256 s | Shared entry shafts | [v14](../../scripts/lb_mushrooms.py) |
 
 <details>
 <summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
@@ -140,6 +153,6 @@ Document mechanisms, budgets, confidence levels, and stop conditions for new dir
 
 ## Next Optimization Directions
 
-Complete L0.3 first. Prove the following in order before implementation.
+Live testing awaits authorization. Compare the following layouts independently.
 
 Require 15,000 pairs. Compare variable teams, cross-border matches and independent digging. Label each edge with observer, push direction and occupancy interval. Bound concurrency and construct a decentralized policy.

@@ -1928,7 +1928,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "十字续井每对杂费超757.05t，求浅层共揭与同色连推",
+      "bottleneck_next": "共钻减少揭岩但增加绕路，按探井返回先后匹配接缝和远区",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1937,7 +1937,7 @@
         "任意同色两点直接配对忽略四邻方向和目标深差，静态匹配数只能作乐观估计。",
         "S1(2) 73.65071→73.64857 / S2(3) 73.82715→73.82715，厚六父机在子机退出后沿共有边补对。"
       ],
-      "script_gap": "至少 15,000 对。比较可变小队、跨区留对与独立掘进。对每条配对边标注可见者、推移方向和占格时段，给出冲突无关的并发上限，再构造合法分布式决策。",
+      "script_gap": "v14 用相邻两区共钻覆岩，固定和留出共 39/40 胜。比较深井迟到工人与原点近区交换任务的尾部成本。",
       "l0_source_refs": [
         "Native/World.cs:1693",
         "Native/World.cs:1822",

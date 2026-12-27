@@ -99,8 +99,8 @@
     },
     "lb_mushrooms": {
       "label": "蘑菇·多机",
-      "simulation_seconds": 73.847,
-      "simulation_basis": "2026-12-25 v13（内芯重力高 z 空闲堆叠 + Ring-2/3 bf 救场与 z>=1 空列融合 + 水平 12 挖 5×6 揭盖 + 严格 K=7 产额门控）：Rust 无偏随机 80/80 轮均值 73.847s（1:13.847 ± 0.399s，SD 1.792s，最快 1:09.796，较 v12 再省 -2.690s），Rust 40 种子配对 40/40 全胜（dev20 -2.805s / holdout20 -2.813s），原版 C# 4 种子均值 73.577s（-2.889s，4/4 全胜）；预估原生 AST ~88,063 / 100,000（较 v12 少 1,319 节点），generate.py --check、C# --syntax-only 与 micro_audit 0 高/中告警通过。",
+      "simulation_seconds": 73.25564481149999,
+      "simulation_basis": "2026-12-28 v14 相邻分区共钻。Rust 默认 30 轮 72.906 秒，另 30 轮 73.605 秒。合计 60/60 均值 73.256 秒，SD 1.659，95% 区间约 [72.827,73.684]，墙钟 6.15 秒。固定和留出共 39/40 胜，分别省 0.630、0.689 秒。C# 种子 1 用时 72.775 秒，净产 240000。",
       "evidence": "research/lb_mushrooms/README.md"
     },
     "lb_mushrooms_single": {

@@ -9,10 +9,10 @@
     "leaderboard/research/lb_mushrooms/lb_mushrooms.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "2d361b6a6baff5b097e7d8def2b52f4ad6c303d6a42f1f963e86f3dccb6e446a",
-    "generator_sha256": "8dc8785937c67fd94660059318487fe032572d9f20a4996f2562f7cffeeb30df",
+    "template_sha256": "47a4916d9412e9a0918c6b9790431376bdd7715647812d0e5f0227dad9e8ed29",
+    "generator_sha256": "537750874511399d22faf170b3b429c62f10adcf9af36723aaaa98e8783fbf88",
     "params_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "c8e248643a44d44e8272ec9116218e9d1e0b14d059d7edf459e059a8aae4354c"
+    "output_sha256": "1ac424a53065982c17d4ef1559bc6ca4e59995cefa6deaf13ca763a7ad3e8815"
   }
 }
