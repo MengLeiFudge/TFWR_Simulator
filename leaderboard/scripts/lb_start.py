@@ -34,8 +34,8 @@ from __builtins__ import *
 # 榜单：#1 5:40.452（+3.1%） | #3 5:43.332（+2.2%） | #10 5:54.960（-1.1%）
 
 # leaderboard_run(Leaderboards.Cactus_Single, "lb_cactus_single", 10000)
-# 目标：num_items(Items.Cactus) >= 131_072 | 我方：实机 0:11.194（#6） / 模拟 0:11.174
-# 榜单：#1 0:10.515（+6.3%） | #3 0:10.703（+4.4%） | #10 0:12.214（-8.5%）
+# 目标：num_items(Items.Cactus) >= 131_072 | 我方：实机 0:11.194（#6） / 模拟 0:11.095
+# 榜单：#1 0:10.515（+5.5%） | #3 0:10.703（+3.7%） | #10 0:12.214（-9.2%）
 
 # leaderboard_run(Leaderboards.Cactus, "lb_cactus", 10000)
 # 目标：num_items(Items.Cactus) >= 33_554_432 | 我方：实机 0:06.717（#2） / 模拟 0:06.717
