@@ -1,9 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：2:17.402（Rust 游戏随机 30/30 轮，vs v16 2:17.600 省 -0.199s；固定 seed 1..32 配对 29/32 胜 -0.276s；C# 2-seed 配对 -0.279s，0 警告，2026-12-25）。
-# 1. Post-plant 9-rank 2-endpoint DP (runs during existing wait window before harvest_start) chooses forward/reverse traversal per rank to minimize cross-rank travel and end-of-wave corner return.
-# 2. Wet-wave rank slot tightened safely under DP: C4-C12 rd 0.54s -> 0.53s (keeping dry C0-C3 at 0.54s); C0 extra trimmed 0.40s -> 0.20s.
-# 3. Early growth-borrowing cap raised 0.45s -> 1.20s (C0-C4 free growth slack) to reduce premature cutoff abandons at zero wave-clock cost.
-# 4. Inherits v16 boot carry-over, safe cutoff abandon (0 leaked plants), and race-free staggered fertilizer rescue.
+# 完整轮时间：2:15.932（2026-12-28 v18 Rust 随机 30 轮均值，固定与留出 38/40 胜，C# 种子 1 净电 100056.405）。
 
 
 def lb_sunflowers():
@@ -139,6 +135,9 @@ def sunflower_worker(owner, began):
         last_row = d_mat[first + (k_tiles - 1) * stride]
         current = sunflower_local(first, current)
         cutoff = eff_cut_end - (k_tiles - 1) * 0.078
+        if cycle >= 5 and cycle <= 13:
+            # Leave 0.47s from rank 7 opening before the first new plant can change the maximum.
+            sunflower_wait(began + 0.03)
         for offset in range(k_tiles):
             index = first + offset * stride
             if offset:
@@ -302,7 +301,27 @@ def sunflower_worker(owner, began):
                 for position in positions:
                     current = sunflower_local(position, current)
                     if not can_harvest():
-                        if num_items(Items.Fertilizer) > fert_thr and get_time() < stage_end - 0.06:
+                        if rank:
+                            nxt = rank - 1
+                            while nxt >= 0 and not buckets[nxt]:
+                                nxt -= 1
+                            if nxt >= 0:
+                                target = buckets[nxt][-dp_rev[nxt]]
+                                deadline = stage_end - 0.048 - d_mat[positions[-1]][target] * 0.034
+                                j = len(positions) - 1
+                                while positions[j] != position:
+                                    deadline -= 0.040 + d_mat[positions[j]][positions[j - 1]] * 0.034
+                                    j -= 1
+                                wait_end = deadline
+                                if num_items(Items.Fertilizer) > fert_thr:
+                                    wait_end -= 0.034
+                                while get_time() < wait_end and not can_harvest():
+                                    pass
+                                if not can_harvest() and num_items(Items.Fertilizer) > fert_thr and get_time() < deadline - 0.032:
+                                    use_item(Items.Fertilizer)
+                            elif num_items(Items.Fertilizer) > fert_thr and get_time() < stage_end - 0.06:
+                                use_item(Items.Fertilizer)
+                        elif num_items(Items.Fertilizer) > fert_thr and get_time() < stage_end - 0.06:
                             use_item(Items.Fertilizer)
                     harvest()
                     if finish and num_items(Items.Power) >= 100010:
@@ -312,8 +331,14 @@ def sunflower_worker(owner, began):
             current = sunflower_local(31, current)
         else:
             current = sunflower_local(0, current)
-        sunflower_wait(stage_end)
         began = stage_end
+        if cycle >= 4 and cycle < 13:
+            began -= 0.09
+            # From C10 the workers must read remaining power at the same wave boundary.
+            if cycle >= 9:
+                sunflower_wait(began)
+        else:
+            sunflower_wait(began)
 
 
 def _m0():

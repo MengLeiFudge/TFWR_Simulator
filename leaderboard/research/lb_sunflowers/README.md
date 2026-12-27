@@ -8,17 +8,17 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_sunflowers` · `Core:c40433ef7f29` · **power ≥ 100,000** · No single-drone restriction · Full unlocks · Starting stock carrot=1000000000
 
-**Only L0.3 is open.** L=44.514 seconds, global stopping ε=0.001 seconds. The fallback does not establish the fastest route. T remains open.
+**v18 passed local L3.** T=136.000 s, L=44.514 s, ε=0.001 s. The fallback bound does not certify the v18 mean.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and power](#sunflower-proof) |
 | L0.2 | Proved | [Necessary time](#sunflower-proof) ≥44.514 seconds |
-| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
-| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
-| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
-| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
-| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+| L0.3 | Proved | T=136.000 [Routes](#independent-route-comparison) [v18](#v18-wait-within-ranks-and-overlap-transitions) |
+| L1 | Proved | [v18](#v18-wait-within-ranks-and-overlap-transitions) Rank deadlines |
+| L2 | Proved | [v18](#v18-wait-within-ranks-and-overlap-transitions) 2/2 + 8/8 |
+| L3 | Proved | [v18](#v18-wait-within-ranks-and-overlap-transitions) 38/40 + 8/8 + 30/30 |
+| L4 | Open | Live run pending authorization |
 
 **Premise review · open.** An emptying batch pays at most 1015×8+9=8129. Twelve yield 97,548. Even perfect bonuses on 12×1024 plants give 98,304, requiring 212 more full credits before debits. Compare anchors, immediate replacement and global bins without imposing a common wave boundary.
 
@@ -63,6 +63,20 @@ This analytical budget still needs branch-by-branch VM costing before certificat
 **Remaining proof.** The 1610 s fallback budget is 1565.486 s above the lower bound. Global precision applies only to stopping. Derive the engineering target from session costs across competing routes. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
 
 ### Existing implementation and observations
+
+#### v18 Wait within ranks and overlap transitions
+
+**Decision.** Keep 32 regions of 4×8 cells, nine descending ranks and the two-endpoint route planner. The previous 13-wave attempt reached 99,356 power by wave 13 and finished in 148.07 s. Replanting during harvest can raise the global maximum and spoil consecutive bonuses (World 2446–2458). For an unripe flower with another nonempty rank to follow, count backwards from the slot end. Reserve 0.048 s plus 0.034 s per move and 0.040 s per remaining flower, including travel to the next rank’s actual starting cell. Reserve another 0.034 s if fertilizer is available. Poll until ripe or out of slack and fertilize only if still needed and affordable. Keep the previous fallback on the last active rank. Cycles 4–12 bring the next wave forward by 0.09 s with a 0.03 s guard before planting. Synchronize power reads from cycle 10 and clear at 100,010. These estimates assume 0.032922 s per powered action. Late arrivals can still cost bonuses or force another wave.
+
+**Budget.** Astra, 2026-12-28. C# seed 1 had 636 empty harvests in the main pass. The estimated 91 drone-seconds of slack across 549 affected slots overlap. The target of 136.000 s from 137.402 s allows 0.810 s from nine transitions. At 100,000/137.402 power per second the rest requires about 431 net power or 54 full harvests. Bonuses and tail length interact. Halving movement and planting separately saved 5.08 and 4.61 s in four baseline seeds but only 6.53 s together. None enters this budget. Waiting only on the last flower, waiting on each flower and then overlapping transitions saved 2.155, 2.121 and 4.710 s on two Rust pairs and 0.580, 0.795 and 1.690 s on eight. The eight-pair screens took 1.79, 1.24 and 1.32 wall seconds. The first two versions averaged 136.714 and 136.196 s in separate 30-run samples.
+
+**Validation.** Candidate b9dc600f7b0b passed native syntax and node limits. Rust 1–20 fell from 137.542 to 135.775 s with 20 wins and paired 95% interval [−2.586,−0.948]. Seeds 101–120 fell from 137.317 to 135.980 s with 18 wins and [−2.307,−0.366]. Runs taking at least 139 s fell from 11/40 to 1/40. The eight default random runs averaged 135.669 s. Another 30 averaged 135.932 s with SD 0.872 and interval [135.606,136.257]. Wall times were 0.35 and 0.97 s. Point estimates met the target but the interval crosses it. No failures, warnings or dropped output.
+
+**Critical path.** C# seed 1 fell from 136.509 to 135.848 s in 34.392 wall seconds with 100,056.405 net power and 999,981,139 carrots left. At main harvest lines 307 and 326 the counts for 0, 1, 4 and 8 power changed from 636, 247, 99 and 12,903 to 635, 173, 80 and 12,923. Earlier transitions and fewer lost bonuses explain the sample better than 54 rescued flowers. VM ticks fell from 5,312,606 to 5,194,467. Audit line 319 polls against an absolute deadline. Saving a tick per poll can increase the number of polls without shortening growth. Other hotspots cover scheduled waits, insertion costs, water and coordinates. See `.codex/tests/wave4/{sunSlack,sunOverlapCheck/l3}/`.
+
+Candidate line and interpreter ticks · `504=3343847, 184=129648, 318=127681, 189=95334, 319=62636, 149=58594, 162=56493, 481=56235, 484=56235, 224=44384, 183=43216, 185=43216, 486=33219, 176=30318, 146=29696`
+
+#### v17
 
 On 2026-12-25, upgraded to **v17 (`G10_DP_late53_e20`)**: Rust game-random **30/30 runs** mean **2:17.402 (`137.402 s`)** (SD `1.043 s`, 95% CI `±0.390 s`, 0 errors, 0 warnings) vs v16 **2:17.600 (`137.600 s`)** (`−0.199 s`); paired fixed dev seeds `1..16` beat v16 **15/16 wins, mean −0.328 s** (`137.302` vs `137.630 s`, best `−1.107 s`, 0 warnings); independent holdout seeds `17..32` beat v16 **14/16 wins, mean −0.224 s** (combined `1..32`: **29/32 wins, mean −0.276 s**); C# 2-seed parity (`1..2`) beat v16 **137.207 vs 137.486 s (`−0.279 s`, 0 warnings)**; C# `--syntax-only` valid; AST `4,355` nodes. Upgrades: (1) post-plant 9-rank 2-endpoint DP hidden inside the pre-harvest wait window choosing forward/reverse bucket traversal to minimize cross-rank moves and end-of-wave corner return; (2) DP-enabled wet-wave rank slot tightening on `C4–C12` (`rd` `0.54 → 0.53 s`, keeping dry `C0–C3` at `0.54 s`) and `C0` `extra` `0.40 → 0.20 s`; (3) raised early growth-borrowing cutoff cap (`0.45 → 1.20 s`) utilizing free early-wave growth slack. Archived v16 to `history/20261217_v16_2m17.589s_2ed798d7.py`.
 
@@ -128,7 +142,8 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 | 2026-12-10 | Live **2:25.185 (#4, request 610, 50 runs)**; sim 2:25.277 (50 random runs, 0 warnings) | Wave-1 2× full-speed cold start, bidirectional snake static tables, inter-tier pre-move, 0.65s tight tier width, shared water guard, race-free short final wave | [20261210_v14_2m25.185s_85b6e96.py](history/20261210_v14_2m25.185s_85b6e96.py) |
 | 2026-12-16 | Random sim **2:19.264** (30/30 runs, SD `1.332 s`, 0 warnings); 24-seed holdout `−6.064 s` (24/24) | All-9-rank online Cheapest-Insertion Open-TSP, race-free staggered fertilizer rescue, 22 flat move functions, growth-borrowing cutoff & safe `K_last` | [20261216_v15_2m19.264s_c634177b.py](history/20261216_v15_2m19.264s_c634177b.py) |
 | 2026-12-17 | Native C# random **2:17.589** (30/30 runs, SD `0.264 s`, 0 warnings); Rust 30-run random `2:17.600` | Boot carry-over (retain 7–13 petals into C0), trimmed C0/C4–C12 sow windows, safe 2-condition cutoff abandon | [20261217_v16_2m17.589s_2ed798d7.py](history/20261217_v16_2m17.589s_2ed798d7.py) |
-| 2026-12-25 | Rust random **2:17.402** (30/30 runs, `−0.199 s`); 32-seed paired `−0.276 s` (29/32); C# 2-seed `−0.279 s` | Post-plant 9-rank 2-endpoint DP, DP-enabled C4–C12 `rd = 0.53 s`, C0 `extra = 0.20 s`, early `borrow = 1.20 s` | [Current Script](../../scripts/lb_sunflowers.py) |
+| 2026-12-25 | Rust random **2:17.402** (30/30 runs, `−0.199 s`); 32-seed paired `−0.276 s` (29/32); C# 2-seed `−0.279 s` | Post-plant 9-rank 2-endpoint DP, DP-enabled C4–C12 `rd = 0.53 s`, C0 `extra = 0.20 s`, early `borrow = 1.20 s` | [v17](history/20261225_v17_sim_2m17.402s_12ebd62.py) |
+| 2026-12-28 | Rust 30/30 · 135.932 s | Overlap rank transitions | [v18](../../scripts/lb_sunflowers.py) |
 
 <details>
 <summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
@@ -141,6 +156,6 @@ New directions follow the [Shared Strategy Selection Workflow](../../README.md#s
 
 ## Next Optimization Directions
 
-Work only on L0.3. Condition on observed petals, maturity intervals and debit phase. Include extra-wave probabilities and tail cost.
+Live testing awaits authorization. Condition on observed petals, maturity intervals and debit phase. Include extra-wave probabilities and tail cost.
 
 At least 12,500 full-yield equivalents are needed. Compare a global clock, groups and overlapping waves in commit order. Account for maximum changes caused by other planters, penalties and extra-wave probability.

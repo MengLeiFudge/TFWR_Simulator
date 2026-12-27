@@ -33,8 +33,8 @@
     },
     "lb_sunflowers": {
       "label": "向日葵·多机",
-      "simulation_seconds": 136.964,
-      "simulation_basis": "2026-12-25 v18（micro_audit v2 清理：SUN_DISTS 1024 项列表改为不可变元组，免除每轮建表开销）：Rust 无偏随机 30/30 轮均值 2:16.964（136.964 秒 ± 0.416 秒，首次压进 2:17）；Rust 100 种子配对 137.539→136.912 秒（-0.627 秒，87/100 胜，95% CI [-0.953, -0.301] 秒）、原版 C# 2 种子 137.207→136.610 秒（-0.597 秒，2/2 全胜），micro_audit 0 高/中告警。回执 .codex/tmp/micro_audit_cleanup/lb_sunflowers/。",
+      "simulation_seconds": 135.93195066503333,
+      "simulation_basis": "2026-12-28 v18 档内等熟与跨波转场。Rust 默认 8 轮 135.669 秒，另 30/30 轮均值 135.932 秒，SD 0.872，95% 区间 [135.606,136.257]，墙钟 0.97 秒。固定与留出 38/40 胜，分别省 1.767、1.337 秒。C# 种子 1 用时 135.848 秒，净电 100056.405。",
       "evidence": "lb_sunflowers.md"
     },
     "lb_wood_single": {
