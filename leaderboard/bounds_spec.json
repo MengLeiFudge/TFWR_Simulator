@@ -1264,7 +1264,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "以5851仙人掌每秒为换级线，联合核首蛇延迟升级和金骨分流",
+      "bottleneck_next": "保留四机南瓜五级，查首批仙人掌与扩地前木草订单的重叠窗口",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1515,7 +1515,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "35株主体仅余16秒，比较免筛混合花位与逐株筛4、8",
+      "bottleneck_next": "连续低噪段稀少，改算不加路程的主株覆盖率与绕行收益",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [

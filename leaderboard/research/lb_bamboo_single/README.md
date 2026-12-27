@@ -69,6 +69,8 @@ Built on the `WorldFeatures.cs` `bambooNoise` mechanic (~50% of tiles have `nois
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Only 15 of 2048 offline layouts met the three-cell low-noise condition. Mixing 4/8 and 5/10 flower heights and moving water to the first pass lost 0.813 and 0.950 s in screening. Adding a distance table and cycle pruning saved 0.154 s on eight pairs (six wins, 1.26 s wall). Seeds 1–20 went from 157.702 to 157.821 s, +0.119 s, 95% interval [−0.643,0.880], wall 0.12/0.13 s. Seeds 101–120 went from 162.803 to 162.777 s, −0.026 s [−0.349,0.297], wall 0.12/0.12 s. Neither block established a speedup. See .codex/tests/wave3/bambooMix/ and bambooCheck/l3/.
+
 | Attempted Approach | Live / Simulated Performance | Reason & Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Per-plant flower cutting and full replanting | Historical official 956.579 s; initial build 1095.017 s | Repeated altitude changes and rescreening overhead; structural gains came only from unified flower nodes and stump reuse | [Legacy Archive](history/) (see version table) |

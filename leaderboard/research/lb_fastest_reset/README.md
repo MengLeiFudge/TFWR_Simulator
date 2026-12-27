@@ -290,6 +290,8 @@ The dinosaur bucket saved 39.342s over timed A2, leaving a 330.573s gap to the 1
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Delay Pumpkins 5 to 16 drones and replace two level-five batches with four level-four batches on four drones. Equal gross yield still requires additional growth cycles. All three variants passed native syntax and lost against 1091.531 s on Rust seeds 1 and 2. Removing Carrots 6, replanting immediately, and buying Carrots 6 after a 16-drone wood order lost 23.288, 28.745 and 13.723 s respectively (2.67, 2.64 and 2.55 s wall). The first variant also captured raw receipts. The other two used only the standard CLI. No expanded trials. See .codex/tests/wave3/reset16/.
+
 ### Phase A1–A3 Recipe Comparisons
 
 A1 used the 1,618.148s frozen control as baseline, while `maze_fixed` paired against the inner-ring pipeline candidate. A2 and A3 used the 1,614.289s A2 route as baseline. Δ = candidate − control. Timed-out runs are excluded from full-run scores. Raw data live in `.codex/tmp/fastest-reset-v2/`.
