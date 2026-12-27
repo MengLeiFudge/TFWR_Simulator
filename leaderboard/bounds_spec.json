@@ -61,8 +61,8 @@
           "stop_rule": "额外两步即抵消一次等待，需顺路。检查欠收清零、水库存与实际干草达标。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：将草龄、下次需水与回退状态纳入同一离线动作收益模型，不增重抽下净省约 0.83 秒再重生成；停止扩表与就近抢收。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保留3边动态支撑与满伴生计数，淘汰单独重估支撑改写价格。",
@@ -142,8 +142,8 @@
           "stop_rule": "上两格切换前先兑现下格已有愿望。按每机首产时刻、满收率和总产20亿校验。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：五格 5_P 同口径同评价器扣新增查表与铺场后稳定净省至少 4.57t/满收且能过 100k AST 才重启；停止四格换型与 warm_pair 调参。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保留动态四格生产和短双格开场，排除全程双格固定支撑。",
@@ -223,8 +223,8 @@
           "stop_rule": "邻树后续再植会变慢，按总灌水加等待计，任何未熟误收即停。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：给出减少同走廊两支撑同时失效的配对，计入树龄、相邻惩罚及补水净省约 1.21 秒；停止轮换平移与间歇浇水。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保留多米诺走廊，不再静态切换棋盘32核。",
@@ -306,8 +306,8 @@
           "stop_rule": "早退不得造成未兑现愿望或种子库存不足，比较转稳态库存和终局净木材。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：新支撑布局扣等待后须净省约 1.02 秒；停止微调原支撑槽与暖场阈值。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保留352个无邻树核心，不跨机改写动态支撑。",
@@ -389,8 +389,8 @@
           "stop_rule": "不跨过仍待兑现的支撑，不改播种期。逐收检查成熟与产量，位图成本超过节省则停。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：给出支撑格最后一次被旧伴生依赖的时刻并证可安全提前释放，全程净省超约 1.13 秒；停止重排同类圈与无依赖尾收。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保留8边动态走廊及互斥重抽，不合并木本冲突请求。",
@@ -470,8 +470,8 @@
           "stop_rule": "只交换相同服务区间，不提前覆盖仍有待收株的支撑，验产量和最短回访。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：提出不同的核格与支撑联合布局，按伴生冲突、重抽和最慢机周期总账净省超约 0.9 秒；停止原布局暖场与永久草调参。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保32区独立种收，不再按额外两步换木本单独拒抽。",
@@ -627,8 +627,8 @@
           "stop_rule": "不能共享变量。按净南瓜扣掉每株1536损失，检查肥料余量与其他尺寸的周期回退。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：用局部可见信息识别确在拖尾的块，证明同肥量下缩短最慢块且不拖累后波；停止倒扫、首步删除与固定挪肥。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保留带隔离的16块独立收获，不撤隔离带，不等整田。",
@@ -712,8 +712,8 @@
           "stop_rule": "只换无共享端点的边，交换后核全邻和deadline。若预期不足0.5%按当前策略族近限暂缓。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "已入库 v12（500/500 胜 -0.046s）。重启条件：新拓扑同时满足产量、成熟窗并稳定减至少 2 动作（约 0.056 秒）。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保留47加45双批基线，固定先行后列单收已排除，交错单收仍无全局证明。",
@@ -945,8 +945,8 @@
           "stop_rule": "只用can_move确认开放，不能预知随机。逐箱核301箱616448金，比较新边减少的实际步数。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：先对齐同种子首个分歧宝箱/开墙/边/动作，发现可合法消掉的重复探边或绕行且净值超约 17 步再派工程。",
       "randomness_type": "state_dependent",
       "locked_paradigm": "单个8边迷宫连续迁移300次再收，不缩图重建。",
@@ -1028,8 +1028,8 @@
           "stop_rule": "核每个保留格均有可达认领者，非保留格有拆宫人，跟踪每箱P95及返程失败。vm50反慢43.54秒，禁止直接删延迟。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "永久淘汰单迁（200t 锁 + 均匀迁箱）。重启条件：合法拓扑证回位成功、41t/205t 相位一致、单箱单次结算且整轮净省至少 0.15 秒。",
       "randomness_type": "state_dependent",
       "locked_paradigm": "保留直收重建。淘汰上轮未校验返程的单迁实现，安全单迁收益尚未证实。",
@@ -1128,8 +1128,8 @@
           "stop_rule": "避免未熟误收和下一次罚位，单独统计4电、8电和0电次数及总轮数。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：按可知信息同时改变整波补播与下波首收，扣 VM 后超 36 步等价收益并核电量与轮数；停止尾部 TSP 和施肥阈值。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保九株再补播，不清七瓣全田重开。",
@@ -1229,8 +1229,8 @@
           "stop_rule": "各机读取库存可能错相，边界留保守余量，档期不能由机内读数分叉。检查第13波和留出组。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：先有按机、波、瓣桶记账的提前判定，能降末波缺口且不增前波误收；停止交换首两株与统一缩格。",
       "randomness_type": "action_stream",
       "locked_paradigm": "保持九档统一时钟，末档不提前播下一波。",
@@ -1321,8 +1321,8 @@
           "stop_rule": "记录武装失败原因、最后一条蛇用时及首箱时刻。禁止越过蛇占用格，端到端计入备料时间。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "Wave-2 已证按苗龄跳过普通回访 40 种子全 6 段隔离基准仅 -0.014s。重启条件：须在真实关键路径找到至少 5.5 秒可重叠工期。",
       "randomness_type": "hybrid",
       "locked_paradigm": "保留五级迷宫、五级恐龙及混种接南瓜的升级链。",
@@ -1422,8 +1422,8 @@
           "stop_rule": "若成熟时间不足或无可消转场则按当前策略族近限暂缓。核100096稻米与每带有效收数。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "已入库 v07 非环 A22/B42（1,367 步，400 对 -0.127s）。重启条件：新带型或步挖交换扣蒸发后净省至少 0.67 秒。",
       "randomness_type": "hybrid",
       "locked_paradigm": "保留九次开井，782株总额固定，排除十带重开。",
@@ -1522,8 +1522,8 @@
           "stop_rule": "不得越过未收旧苗保护范围。核相邻列坍塌、各带有效株数与是否多开一带。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：在相同产水量下最慢列交接净省至少 0.52 秒才重启；停止同框架分水门槛与 lead 调参。",
       "randomness_type": "hybrid",
       "locked_paradigm": "保留32列连续深挖，不在第七带重派。",
@@ -1605,8 +1605,8 @@
           "stop_rule": "逐步核实库存，蒸发或未锁株导致不足时保留补种。轨迹普通收获gain未含飞越切竹，勿当总产量。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：提出能取消一整回访环的跨相位安排，按逐柱龄核满产且不转移等待；停止调跳相阈值和末圈等一段。",
       "randomness_type": "hybrid",
       "locked_paradigm": "保留三段留桩，以整圈产量和到达相位共同决策。",
@@ -1690,8 +1690,8 @@
           "stop_rule": "各机仅读库存和本地相位，避免同步误判导致全场重播。核最慢完成、未达标重播次数和清场顺序。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：跨环消掉一段完整关键路径且无首轮额外重筛，净省约 0.89 秒；停止 HH 矩形与切零阈值微调。",
       "randomness_type": "hybrid",
       "locked_paradigm": "保双行联排与留桩，不再按第三花位统一延等。",
@@ -1790,8 +1790,8 @@
           "stop_rule": "保总截止和单场上限，验证空探、募铁次数、余铁最低点和4000石英。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：能在定位首脉之前复用已有深坑，扣横移、探测、补铁后每场净省超约 0.09 秒；停止调 44 步和中继深度。",
       "randomness_type": "static_terrain",
       "locked_paradigm": "保留同脉追踪和邻矿优先，取消断脉额外旁测。",
@@ -1889,8 +1889,8 @@
           "stop_rule": "并发挖后高度会变，不能把挖成功当采到矿。按全局库存20000与额外开场判停。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "永久淘汰 dig(dir)（NoParams 源码实锤）；低铁裸露邻矿核查 60 种子净退化 +0.031s/+0.039s（拖慢活跃机数换场）。无关键路径新方向暂缓。",
       "randomness_type": "static_terrain",
       "locked_paradigm": "保16对井与现有分散规则，排除追加半区所有权限制。",
@@ -1973,8 +1973,8 @@
           "stop_rule": "未揭格不能当作空柱或同色，保留原全场退路，验证厚5补挖偏移和三万目标。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "已入库 B2 末场局部揭层；Wave-2 已撤销多开场假说。重启条件：保住局部连消前提下净省至少约 38 次移动或推送等价费用。",
       "randomness_type": "static_terrain",
       "locked_paradigm": "保厚五与厚六主场，排除退出后跨带补一对。",
@@ -2056,8 +2056,8 @@
           "stop_rule": "两推改变高度和颜色，不跨块读写；核实奖次数、单位配额和是否额外开场。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：能削掉整段揭层或推送，七场合计净省超 0.37 秒（约 12 串行动作）才重启；停止槽位重排与 bf42 落点复查。",
       "randomness_type": "static_terrain",
       "locked_paradigm": "保留厚六七场动态配额和原井复用，不等退出后跨界补对。",
@@ -2139,8 +2139,8 @@
           "stop_rule": "防止active交换删除后索引失效，按格号存活性过滤。核同盘每次猜前的可推安全格，原生AST不得越界。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：能在原有状态写入点消除重复行走，提供至少约 22 步净等价收益且容得下原生 AST；停止加权选点与全局唤醒。",
       "randomness_type": "hybrid",
       "locked_paradigm": "保内点首挖与非末盘全清，末盘按真实缺口收束。",
@@ -2310,8 +2310,8 @@
           "stop_rule": "新图出口未知，只可用已有信息。核验不误破宝图和最后库存115000。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "重启条件：出现新跨图解码或续井机制全程净省至少 0.10 秒才重启；停止调同门槛表与同域续井。",
       "randomness_type": "hybrid",
       "locked_paradigm": "按原路线点数结算，保留分层解码，淘汰跨八层交点搜索。",
@@ -2396,8 +2396,8 @@
           "stop_rule": "首个分叉若邻面无区分能力立即停止，先核转置状态可逆、每塔毛电和原生节点上限。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "已入库 v09（-0.159s / 留出 -0.216s）；全知早弃收益 0.000s、30k 塔 DP 上限 0.32s。无新拓扑暂缓。",
       "randomness_type": "static_terrain",
       "locked_paradigm": "保留五宽浅塔与 v09 交错修复，排除七宽浅塔预筛。",
@@ -2568,8 +2568,8 @@
           "stop_rule": "检查同井重复挖空、煤耗与石英补铁次数，不能牺牲后程库存。"
         }
       ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
       "bottleneck_next": "Wave-2 已证 8 井去重横扫 12/12 淘汰（5 格十字已覆 142/144）。重启条件：须稳定少一次近满 6 秒清场且石英启动不推迟。",
       "randomness_type": "hybrid",
       "locked_paradigm": "保留12边16机交接，扫雷前不扩地。",

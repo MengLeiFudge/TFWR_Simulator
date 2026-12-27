@@ -17,13 +17,13 @@
 
 ## 五层验证工作流（能算死绝不写脚本）
 
-1. **L0 源码公理与大方向定案**：从 `Native/*.cs`、`assets.json` 与三大硬约束（多机无共享内存、100k AST 上限、真实随机与尾延迟）出发，不看旧脚本直接从零反推唯一最优战略范式；区分静态地形、动作顺序随机流与状态依赖随机。引入外部源码须先写分析报告再适配，无明确开源许可严禁对外 `push` 或发布。
+1. **L0 源码公理与大方向定案**：从 `Native/*.cs`、`assets.json` 与三大硬约束（多机无共享内存、100k AST 上限、真实随机与尾延迟）出发，不看旧脚本直接从零反推唯一最优战略范式；区分静态地形、动作顺序随机流与状态依赖随机。**严禁拿现脚本局部补丁冒充 L0 大方向定案**；`locked_paradigm` 若仅源于旧框架失败经验而非源码公理证明，须标明“仅现框架经验，可推翻重算”。引入外部源码须先写分析报告再适配，无明确开源许可严禁对外 `push` 或发布。
 2. **L1 现脚本判别与三套账**：大方向偏离则直接推翻换范式；已对齐再查**实际费用账**（`--hot-spots`）、**关键路径账**（`--barrier-trace`）与**反事实敏感性账**（`--vm-scale`/`--act-cost`/`--poll-ripe` 单项及成对交互 $I_{A,B}$，禁强行线性相加）。数学松弛或联合反事实净空间不足直接 NO-GO；合法脚本击穿已记下界立即标 `invalidated` 并排查模型。
 3. **L2 最小原型硬门禁**：先过原版 `--syntax-only`（禁三元、推导式、lambda 等 CPython 专属写法）；必走 `fast_screen.py`（或 `session.py` 墙钟/早停参数）两阶段门禁——Stage 1 仅跑 2 种子（默认 30s 硬上限、1.35× 封顶单轮游戏秒），慢或失败立停杀进程，**严禁对 Stage 1 未提速原型扩跑 8/20 种子或全量逐事件轨迹**。探针放 `.codex/tests/<主题>/`，超 60s 须有进度、连续 30s 无有效输出即停并缩规模。
 4. **L3 正式本地验收与入库**：
    - 主判据为同后端固定配对 `pair_report.py` 严格提速（高方差榜加独立留出 seed 块），辅以随机抽样 `session.py`（满 6 轮起评、95% CI 收敛即停、最多 30 轮，不硬凑 7200s；C# 仅 1–4 种子核一致）。不设“0 警告”硬门禁，须 0 失败、0 丢产、无非预期异常警告；去掉安全检查须追加大样本逐轮压测确认零掉产。
    - 准备最终入库前跑 `python local_simulator/headless/micro_audit.py <script>` 并核对 1-seed `--hot-spots` 纯解释器 Top-15（单行 `≥0.1%` 须清账）；随后归档旧版至 `history/`，更新单榜研究文档、`leaderboard_progress.json`（禁写 `#1`/排名）与 `bounds_spec.json`，执行 `python game_mcp/tools/build_research_dashboard.py --build --verify-internal` 重建驾驶舱并做内部证伪校验，再离线重建人类总表与 `lb_start.py`。
-   - 禁止笼统宣称“已封箱”，停机状态须归类为三态之一：**已证近全局极限** / **当前策略族近极限** / **暂无有效方向**（保留未决问题与重启条件）。
+   - 禁止笼统宣称“已封箱”，停机状态须归类为三态之一：**已证近全局极限**（`near_global_limit`）/ **当前策略族近极限**（`near_family_limit`）/ **暂无有效方向**（`paused_no_lead`），并保留未决问题与重启条件。**严禁把“旧框架内局部微调 NO-GO”错标为 `paused_near_limit`（近限·暂缓）或降 `P4`**：`near_family_limit` 代表停旧框架微调、转 L0 换范式探索，在 `bounds_spec.json` 中保持 `paradigm_stage="unsettled"`（或 `"misaligned"`）与 `P2/P3`；仅当存在**紧致已证 `global_lower_bound` 贴近实测**，或**多范式探索已穷尽且反事实动作空间极窄**时，才允许标 `paused_near_limit` / `P4`。
 5. **L4 自动实机验证**：本地模拟相对账号当前实机纪录取得明显突破（通过 L3）即自动发起实机打榜并提交完整统计，无需再问（小幅微调暂不实机）；完赛后刷新该榜公开缓存、重建进度表与 `lb_start.py`，并在游戏 `idle` 时执行 `python game_mcp/tools/sync_leaderboard_scripts.py push-start` 同步面板到存档。
 
 ## 主控路由与 Pi GPT 分工
