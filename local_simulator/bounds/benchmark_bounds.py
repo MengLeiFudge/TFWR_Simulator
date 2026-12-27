@@ -7,6 +7,7 @@
 4. 宁缺毋滥：原 v1 中证明存在漏洞的向日葵旧蒸发界/策略族界、炸药错误 0-flood 界、金字塔错误分布/串行界已全部撤销。
 
 严格全局可证下界（certified）：
+- 恐龙、竹子、蘑菇、金字塔、炸药、藏宝图和重置：见 solve_special_bounds 与对应单榜证明。
 - 干草、木头、胡萝卜、南瓜、仙人掌与迷宫双榜：必要动作窗口与有效播种间隔，见对应研究日志。
 - lb_ores_single / lb_ores：石英单机覆土与硬度界、多机清场分段界（Simulation.cs:270-273, Farm.cs:1306-1309, assets.json）
 - lb_sunflowers / lb_sunflowers_single：播种容量与水守恒、单机连续有效播种下界（Farm.cs:676,982,983,1674-1685, World.cs:1282,1359,1522,2452）
@@ -233,6 +234,79 @@ def solve_action_bounds() -> dict[str, Any]:
     return result
 
 
+def bamboo_capacity_ms(area: int, drones: int, target: int) -> int:
+    """每刀宽免一节，其余须成熟或施肥。取容量仍不足的最后一个整毫秒。"""
+    def sufficient(ms: int) -> bool:
+        wet = min(ms, area * 10000 // 64)
+        # 格微秒。满水前额外生长积分为 12.8 t²，满水后接切线。
+        work = area * ms * 1000 + 128 * wet * wet // 10 + 4000 * area * (ms - wet)
+        cuts = drones * (1 + ms * 1_000_000 // (33 * 164610))
+        growth = work // 999_000 + 8 * ms // 10000
+        return 128 * (cuts + 17 * growth) >= target
+
+    lo, hi = 0, 1
+    while not sufficient(hi):
+        lo, hi = hi, hi * 2
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if sufficient(mid):
+            hi = mid
+        else:
+            lo = mid
+    return lo
+
+
+def solve_special_bounds() -> dict[str, Any]:
+    """按单帽串行、竹节再生、地下动作与重置前置材料分别计价。"""
+    result = {}
+
+    def register(key: str, ms: int, tag: str, rule: str, **parts: int) -> None:
+        board = "lb_" + key
+        result[board] = {
+            "board": board,
+            "global_lower_bound": {
+                "status": "certified",
+                "seconds": ms / 1000,
+                "short_tag": tag,
+                "objective": "pathwise_lower_bound",
+                "components": parts,
+                "constraints": [rule],
+                "relaxations": ["只收必要事件，未计部分免费，赠最有利随机和调度"],
+                "assumptions": ["原版正常计时，禁用计时异常与重复结算漏洞"],
+                "proof_method": "见对应研究日志的必要工期证明",
+                "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
+            },
+        }
+
+    ticks, move = 200, 400
+    for _ in range(1022):
+        move -= move * 3 // 100
+        ticks += move
+    register("dinosaur", ticks * 164610 // 1_000_000, "单帽分段平方界",
+             "各段长度平方和至少 1023²，末步免冷却，单位平方工时随长度递减", min_ticks=ticks)
+    for suffix, area, drones, bamboo, pushes, towers in (
+        ("_single", 64, 1, 25_000_000, 1875, 154), ("", 1024, 32, 500_000_000, 15000, 45),
+    ):
+        register("bamboo" + suffix, bamboo_capacity_ms(area, drones, bamboo), "竹节再生与供水",
+                 "每刀 k²≤1+17(k−1)，累计超出刀数的节数受生长量限制",
+                 area=area, max_drones=drones, target=bamboo)
+        for name, count, tag, rule in (
+            ("mushrooms", pushes, "同色配对容量", "每次成功同色配对至多 16，允许跨层"),
+            ("pyramids", towers * 4, "缺柱与收花容量", "每塔至少三列补块并收花，忽略耗电"),
+        ):
+            ticks = (count - 1) // drones * 200
+            register(name + suffix, ticks * 164610 // 1_000_000, tag, rule,
+                     min_actions=count, max_drones=drones, min_ticks=ticks)
+        register("dynamite" + suffix, 32, "首次揭层前置",
+                 "初始无炸药，地表无雷，首次揭层前至少一个收费窗口", min_ticks=200)
+    register("treasure_map", 390, "到箱必经深度",
+             "首图深度至少 2，另有 8 次必经下降，硬度按 1，每次只计 39 毫秒", depth=10)
+    for name in ("fastest_reset", "fastest_underground_reset"):
+        register(name, 40000, "首次种植和扩地",
+                 "必须取得种植与一扩，共需 80 草，先买一速另付 20 草", hay=80)
+    return result
+
+
 def compute_all() -> dict[str, Any]:
     core_hash = json.loads(NATIVE_SOURCE_JSON.read_text(encoding="utf-8"))["Core"][:12]
     boards = {
@@ -268,6 +342,7 @@ def compute_all() -> dict[str, Any]:
         ),
     }
     boards.update(solve_action_bounds())
+    boards.update(solve_special_bounds())
     for r in boards.values():
         r["global_lower_bound"]["game_build"] = core_hash
     return {"game_build": f"Core:{core_hash}", "boards": boards}

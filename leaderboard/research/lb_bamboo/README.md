@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_bamboo` · `Core:c40433ef7f29` · **bamboo ≥ 500,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000, rice=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=90.673 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | A cut of length k pays 128k². Equal height does nothing and cutting to zero removes the plant. Low hovering can block growth. Measurement reveals the next flowering height minus one. Equal total length can yield different rewards. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥90.673 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -32,7 +32,7 @@ Evidence · Noise 144–148,189–228,674–708 · WorldFeatures 525–645,668�
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L525,573,595,625,668](../../../local_simulator/headless/Native/WorldFeatures.cs#L525) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
 
@@ -44,7 +44,11 @@ Source lines · WorldFeatures 525–645,668–683 · Farm 307,595
 
 **Conditional check.** Lengths (2,6) and (4,4) have the same mean but pay 5,120 and 4,096, a 25% difference. Preserve the length distribution and growth blockers.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the build, stock and limits above and [session scoring](../README.md). WorldFeatures 511–645, 668–683. Planting draws three flower positions. Cutting k pays 128k² once. Start at height one, i indexes the next flower. No digging means no perlite. A surviving cut can force at most one growth. Unblocking cannot duplicate maturation. Only observable states and returns are available. Preserve draw order and timer priority. Core 12387–12437 checks net inventory after all workers exit. Cancellation, overflow, shortfall and nontermination cannot score. Include the last round crossing 7200 s with dependent seeds. Global stopping precision is one score unit, 0.001 s.
+
+**L0.2.** Give the initial unit to the last cut and each earlier cut one forced regrowth. Thus Σ(k−1)≤G, the natural and fertilized growth count. For 1≤k≤16 above, k²≤1+17(k−1). Farm 251–323, 520–540, 760–778 and Execution 1898–1911 disallow hovering through bamboo. Resizing can cut at the origin once, spawning does not cut. Grant one immediate cut per slot then the fastest dinosaur step. C≤slots×(1+⌊T/0.00543213⌋). World 1282, 1328–1381, 1522 and Farm 982–983, 1328–1343 give zero growth variance. Allow 0.999 dry seconds per stage, one stage per bag and no evaporation. For area A and s=min(T,A/6.4), G≤⌊(AT+12.8s²+4A(T−s))/0.999⌋+⌊0.8T⌋. Find the last whole millisecond with insufficient 128(C+17G). At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=90.673 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
 
@@ -98,6 +102,6 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 Require Σk²≥3,906,250. Compare unequal regions and asynchronous handoffs using the time between departure and reentry, shared-cell blocking and final crossing. Threshold tests cover only the chosen partition.

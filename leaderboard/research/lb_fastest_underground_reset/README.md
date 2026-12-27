@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_fastest_underground_reset` · `Core:c40433ef7f29` · **Unlock underground_leaderboard** · No single-drone restriction · Reset start · Starting stock empty
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=40.000 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | Unlock underground_leaderboard with simulation level one, 20,000 dynamite and 200,000 bamboo. Separate required levels and spending from optional parent links. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare interleavings using available technology at each stage and establish feasibility for T. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥40.000 s |
+| L0.3 | Open | Compare interleavings using available technology at each stage and establish feasibility for T. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -29,6 +29,12 @@ Evidence · Core 12399–12404,14193–14199,14716–14718,15917 · Farm 1151–
 **Skipping a parent does not unlock a feature.** Farm 2456–2476 still gates strata. Check expansion 4, 80 mushrooms and 4000 gold. Width 16 has at least 26 mines. Level four pays 7248 per full clear, requiring three. Level five needs two, or one with at least 33 mines yielding 20992. Paying 800 extra quartz to save one layer breaks even at 4.67 quartz/s for 120 seconds per attempt, 70% success and no failure reward. Recompute by depth. Compare planting bamboo at low level before upgrading to cut, accounting for 200 bamboo spent on mining.
 
 **Internal comparison (1088.262 s simulated reference).** At 120 s per layer and 0.7 success probability, three successes average 514.29 s leaving 573.97 s for other serial work.
+
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the build, stock and limits above and [session scoring](../README.md). Farm 924, 1065–1091, 1151–1166, Execution 1826 and Core 14193. One cell and worker, grass level one, no power or speed. Script unlocks skip parents but enforce extra requirements and payment. Underground leaderboard needs simulation, 20000 dynamite and 200000 bamboo. Dynamite requires expansion four. Mining requires 20 carrots and carrots require 50 wood. Digging cannot bypass planting. Only observable states and returns are available. Preserve draw order and timer priority. Core 12387–12437 checks the actual unlock after all workers exit. Cancellation, overflow, shortfall and nontermination cannot score. Include the last round crossing 7200 s with dependent seeds. Global stopping precision is one score unit, 0.001 s.
+
+**L0.2.** UnlockSO requires 80 hay for planting and first expansion. Until both, one cell precludes cross-species support or planting is locked. Each harvest pays one. Grass upgrades cost 300, water and higher speed need wood. Base harvest costs 0.5 s. Buying speed first requires 100 harvests. Same-cell regrowth takes 0.5 s and changing cells costs harvest plus move at 2/3 s (World 1287, 1456, Farm 1296, 2011, deterministic grass). Early speed two would require 20 wood from one-cell bushes taking ≥20×3.199 s. Charge only 40 s and waive both unlocks and all later work. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=40.000 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 [LeaderboardSO + UnlockSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L1826](../../../local_simulator/headless/Native/Execution.cs#L1826) · [Farm.cs L1151,1187](../../../local_simulator/headless/Native/Farm.cs#L1151) · [Proof and admission](../README.md#proof-and-admission)
 
@@ -228,6 +234,6 @@ Ordered by initial commit date, with archived source code for each version. Full
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 Enumerate upgrade subsets meeting additional requirements. Compare inventory, crews, depth, bamboo and minefield states for dominance. Vary expansion, drone count, descent and overlapping production. Include regeneration and restart tails.

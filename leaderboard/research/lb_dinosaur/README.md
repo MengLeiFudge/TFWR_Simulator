@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_dinosaur` · `Core:c40433ef7f29` · **bone ≥ 33,488,928** · No single-drone restriction · Full unlocks · Starting stock cactus=1000000000, power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=7.261 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | At maximum level n dinosaur cells at unequip give 32n² bones. The target equals 32×1,023², so several runs require Σn²≥1,023². Longer snakes score more per fruit, but travel depends on length, visible fruit and free cells. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥7.261 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -38,7 +38,7 @@ Using the integer recurrence from 400 ticks, segments 1–200, 201–470, 471–
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3898,3959,3978,4065](../../../local_simulator/headless/Native/World.cs#L3898) · [Farm.cs L275](../../../local_simulator/headless/Native/Farm.cs#L275) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
 
@@ -50,7 +50,11 @@ Source lines · World 40–69,530–546,3904–3959,3978–4118
 
 **Conditional check.** Equal runs require ⌈1023/√k⌉ per run. Two at 724, three at 591 and five at 458 require 1,448, 1,773 and 2,290 total increments. These figures cannot exclude unequal splits. Carry residual squared demand.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the build, stock and limits above and [session scoring](../README.md). World 529–546, 886, 3904–4062. Preview pays nothing. Unequipping pays 32n² for n live segments. Only one hat can be active. Each apple departure adds at most one segment, including runs cut short by another drone. Only observable states and returns are available. Preserve draw order and timer priority. Core 12387–12437 checks net inventory after all workers exit. Cancellation, overflow, shortfall and nontermination cannot score. Include the last round crossing 7200 s with dependent seeds. Global stopping precision is one score unit, 0.001 s.
+
+**L0.2.** Execution 1756–1774 charges 200 to equip. Grant growth and a new target every step. Set c₀=400 and cᵢ=cᵢ₋₁−⌊0.03cᵢ₋₁⌋. Waive each final cooldown. C(n)=200+Σ₁ⁿ⁻¹cᵢ≥(n−½)cₙ so C(n)/n² decreases. One segment run reaching 1023 already costs C(1023). Otherwise multiply Σn²≥1023² by the smallest ratio. Runs cannot overlap. Total ≥44114 ticks. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=7.261 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
 
@@ -170,6 +174,6 @@ Record mechanisms, budgets, confidence levels, and stopping criteria for new dir
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 Model length, endpoints, reachable space and current fruit. Compare restarts, dynamic reconnection and order-preserving cycles with a policy that cannot see future apples. Include hats, restarts and speed changes. The reward identity proves neither a single run nor a switch at 470.

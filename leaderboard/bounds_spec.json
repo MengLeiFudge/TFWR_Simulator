@@ -799,15 +799,24 @@
       "rng_class": "state_dependent_event",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 7.261,
+        "short_tag": "单帽分段平方界",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_ticks": 44114
+        },
+        "constraints": [
+          "各段长度平方和至少 1023²，末步免冷却，单位平方工时随长度递减"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -1208,15 +1217,24 @@
       "rng_class": "mixed",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 40,
+        "short_tag": "首次种植和扩地",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "hay": 80
+        },
+        "constraints": [
+          "必须取得种植与一扩，共需 80 草，先买一速另付 20 草"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -1448,15 +1466,26 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 38.474,
+        "short_tag": "竹节再生与供水",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "area": 64,
+          "max_drones": 1,
+          "target": 25000000
+        },
+        "constraints": [
+          "每刀 k²≤1+17(k−1)，累计超出刀数的节数受生长量限制"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -1518,15 +1547,26 @@
       "rng_class": "action_driven_stream",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 90.673,
+        "short_tag": "竹节再生与供水",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "area": 1024,
+          "max_drones": 32,
+          "target": 500000000
+        },
+        "constraints": [
+          "每刀 k²≤1+17(k−1)，累计超出刀数的节数受生长量限制"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -1760,15 +1800,26 @@
       "rng_class": "static_terrain",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 61.695,
+        "short_tag": "同色配对容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 1875,
+          "max_drones": 1,
+          "min_ticks": 374800
+        },
+        "constraints": [
+          "每次成功同色配对至多 16，允许跨层"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -1828,15 +1879,26 @@
       "rng_class": "static_terrain",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 15.407,
+        "short_tag": "同色配对容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 15000,
+          "max_drones": 32,
+          "min_ticks": 93600
+        },
+        "constraints": [
+          "每次成功同色配对至多 16，允许跨层"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -1896,15 +1958,24 @@
       "rng_class": "static_terrain",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 0.032,
+        "short_tag": "首次揭层前置",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_ticks": 200
+        },
+        "constraints": [
+          "初始无炸药，地表无雷，首次揭层前至少一个收费窗口"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -1969,15 +2040,24 @@
       "rng_class": "static_terrain",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 0.032,
+        "short_tag": "首次揭层前置",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_ticks": 200
+        },
+        "constraints": [
+          "初始无炸药，地表无雷，首次揭层前至少一个收费窗口"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -2041,15 +2121,24 @@
       "rng_class": "static_terrain",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 0.39,
+        "short_tag": "到箱必经深度",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "depth": 10
+        },
+        "constraints": [
+          "首图深度至少 2，另有 8 次必经下降，硬度按 1，每次只计 39 毫秒"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -2112,15 +2201,26 @@
       "rng_class": "static_terrain",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 20.247,
+        "short_tag": "缺柱与收花容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 616,
+          "max_drones": 1,
+          "min_ticks": 123000
+        },
+        "constraints": [
+          "每塔至少三列补块并收花，忽略耗电"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -2183,15 +2283,26 @@
       "rng_class": "static_terrain",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 0.164,
+        "short_tag": "缺柱与收花容量",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "min_actions": 180,
+          "max_drones": 32,
+          "min_ticks": 1000
+        },
+        "constraints": [
+          "每塔至少三列补块并收花，忽略耗电"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {
@@ -2254,15 +2365,24 @@
       "rng_class": "mixed",
       "research_status": "active_optimization",
       "global_lower_bound": {
-        "status": "unestablished",
-        "seconds": null,
-        "short_tag": "",
+        "status": "certified",
+        "seconds": 40,
+        "short_tag": "首次种植和扩地",
         "objective": "pathwise_lower_bound",
-        "constraints": [],
-        "relaxations": [],
-        "assumptions": [],
-        "proof_method": "",
-        "evidence_script": "",
+        "components": {
+          "hay": 80
+        },
+        "constraints": [
+          "必须取得种植与一扩，共需 80 草，先买一速另付 20 草"
+        ],
+        "relaxations": [
+          "只收必要事件，未计部分免费，赠最有利随机和调度"
+        ],
+        "assumptions": [
+          "原版正常计时，禁用计时异常与重复结算漏洞"
+        ],
+        "proof_method": "见对应研究日志的必要工期证明",
+        "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
       "family_lower_bound": {

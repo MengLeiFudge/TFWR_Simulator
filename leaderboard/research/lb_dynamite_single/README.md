@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_dynamite_single` · `Core:c40433ef7f29` · **dynamite ≥ 100,000** · Single drone · Full unlocks · Starting stock power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=0.032 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | Account for collected duds, ⌈m²×factor⌉ for m enclosed surviving mines at settlement and expenditure. Eight-neighbor checks do not wrap. A zero clears cover without automatically collecting nearby duds. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥0.032 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -34,7 +34,7 @@ On 500 width-8 layouts with 9 uniform mines outside the center protection, close
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2652,2691,2731,2747,5825](../../../local_simulator/headless/Native/World.cs#L2652) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 8×8, one drone · dig enabled, plant disabled · generation inputs DynamiteStratum (2, 32) · [Shared rules](../README.md#resource-board-premises)
 
@@ -46,7 +46,11 @@ Source lines · World 2553–2578,2604–2652,2691–2751,2809–2857,4134
 
 **Conditional check.** Under full placement and perfect settlement, 46 layers pay 100,096 with 96 spare. Losing one enclosure reduces 81 to 64 and costs 272, exceeding the margin. Condition risk decisions on remaining demand.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the build, stock and limits above and [session scoring](../README.md). World 2555–2584, 2619–2777, 2809–2857. First contact registers the puzzle. Each safe dig earns 16 and settlement pays 16m² for actual surrounded mines. Subtract spending and count actual entity harvests separately. Residual blocks after blasts preclude assuming one payment per depth. Core 12340 excludes the drill hat. Only observable states and returns are available. Preserve draw order and timer priority. Core 12387–12437 checks net inventory after all workers exit. Cancellation, overflow, shortfall and nontermination cannot score. Include the last round crossing 7200 s with dependent seeds. Global stopping precision is one score unit, 0.001 s.
+
+**L0.2.** World 5042, 5806–5844 and Core 5787–5825 exclude mines at the surface. No starting dynamite or planting. Even instant exposure needs a first covering dig or spawn delay before a worker can score, both ≥200 ticks (Simulation 270, Execution 1917–1946, 2108). Later mines can have zero hardness. Grant all later work for free. This cannot decide the solver. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.032 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
 
@@ -121,6 +125,6 @@ Document mechanisms, budgets, confidence levels, and stop conditions for new dir
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 Value clearing, triggering settlement and restarting conditional on clues, mine count and frontier constraints. Weight layouts without replacement and with the first-dig exclusion zone. Hidden cells are dependent.

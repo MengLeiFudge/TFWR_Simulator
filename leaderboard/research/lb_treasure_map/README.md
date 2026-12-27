@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_treasure_map` · `Core:c40433ef7f29` · **gold ≥ 115,000** · Single drone · Full unlocks · Starting stock power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=0.390 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | A path string of length p pays 16(p+1) gold. Shortcuts do not shorten the reward string. Account for obtaining the map and opening the chest. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥0.390 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -32,7 +32,7 @@ Evidence · World 3304–3378,3446–3498,3512–3548,3863–3876. These are nec
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3346,3606,3863](../../../local_simulator/headless/Native/World.cs#L3346) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 8×8, one drone · dig enabled, plant disabled · generation inputs TreasureMapFeature (2, 32) · [Shared rules](../README.md#resource-board-premises)
 
@@ -44,7 +44,11 @@ Source lines · World 3304–3378,3512–3548,3589–3620,3863–3876
 
 **Conditional check.** At 160 gold remaining, nine characters give ten nodes and suffice. Eight give 144 and require another chest. Test terminal feasibility against ⌈r/16⌉ nodes.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the build, stock and limits above and [session scoring](../README.md). Simulation 168 excludes maze bushes. World 3264, 3304–3413, 3446–3504, 3586–3646, 3863–3876. Measurement generates the path, digging binds it and leaving it invalidates it. Arrival makes a chest. Harvest pays 16 per node, requiring 7188 nodes. Only observable states and returns are available. Preserve draw order and timer priority. Core 12387–12437 checks net inventory after all workers exit. Cancellation, overflow, shortfall and nontermination cannot score. Include the last round crossing 7200 s with dependent seeds. Global stopping precision is one score unit, 0.001 s.
+
+**L0.2.** World 5042, 5858–5890. Reserved surface and basalt over the map give depth ≥2. Eight mandatory descents remain even if the last optional step fails. Pre-digging counts toward maximum depth. Revelation clears the same level and collapse cannot deepen the maximum (Farm 1854). No pushable blocks or initial explosives. Grant hardness one at top digging speed, at least 1/1.5⁸ seconds per dig rounded down to 39 ms. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.390 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
 
@@ -116,6 +120,6 @@ New directions follow the [shared strategy selection process](../../README.md#st
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 With chest income alone and no spending, Σ(p+1)≥7,188. Optimize acceptance, abandonment, detours and reuse conditional on revealed paths, position and remaining demand. Do not inspect the next draw.

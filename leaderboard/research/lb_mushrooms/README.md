@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_mushrooms` · `Core:c40433ef7f29` · **mushroom ≥ 240,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=15.407 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | A valid same-type match removes two mushrooms for 16 at full level. Cross-layer matches count. A policy cannot route using hidden types. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥15.407 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -32,7 +32,7 @@ Evidence · Farm 446–496 · World 1720–1725,1844–1876. These are necessary
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1720,1822,1844,1872,5469](../../../local_simulator/headless/Native/World.cs#L1720) · [Farm.cs L446](../../../local_simulator/headless/Native/Farm.cs#L446) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 32×32, one to 32 drones · dig enabled, plant disabled · generation inputs MushroomFeature (2, 32) · [Shared rules](../README.md#resource-board-premises)
 
@@ -44,7 +44,11 @@ Source lines · Farm 446–495 · World 1822–1876,5470–5506
 
 **Conditional check.** A maximum six-layer stratum holds 6,144 blocks. Four leave 5,424 missing. Five leave only 720 blocks spare. Exceeding that loss through digging, collapse or unmatched blocks forces a sixth source.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the build, stock and limits above and [session scoring](../README.md). World 1720, 1844–1892, 5469–5510 and Farm 446–496. Colors are drawn on generation. Push toward a column at least one deeper. Only matching pairs pay 16, even across strata. Digging, mismatch and collapse pay nothing. Both depths increase by one so a move after each pair is optional. Only observable states and returns are available. Preserve draw order and timer priority. Core 12387–12437 checks net inventory after all workers exit. Cancellation, overflow, shortfall and nontermination cannot score. Include the last round crossing 7200 s with dependent seeds. Global stopping precision is one score unit, 0.001 s.
+
+**L0.2.** At least 1875 pairs solo or 15000 with workers. Execution 2222 and Farm 496 charge 200 per successful push. With 32 slots, 15000 actions need ≥93600 ticks even granting all workers up front and waiving the last window. Each slot submits once per 200 ticks. Replacing it incurs spawn delay. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=15.407 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
 
@@ -136,6 +140,6 @@ Document mechanisms, budgets, confidence levels, and stop conditions for new dir
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 Require 15,000 pairs. Compare variable teams, cross-border matches and independent digging. Label each edge with observer, push direction and occupancy interval. Bound concurrency and construct a decentralized policy.

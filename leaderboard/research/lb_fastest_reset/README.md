@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_fastest_reset` · `Core:c40433ef7f29` · **Unlock leaderboard** · No single-drone restriction · Reset start · Starting stock empty
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=40.000 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | Unlock leaderboard for 1,000,000 gold and 2,000,000 bones. Parent links are optional, additional requirements and stock checks still apply. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare interleavings using available technology at each stage and establish feasibility for T. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
+| L0.2 | Proved | [Necessary time](#necessary-time) ≥40.000 s |
+| L0.3 | Open | Compare interleavings using available technology at each stage and establish feasibility for T. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -29,6 +29,12 @@ Evidence · Core 12399–12404,14193–14199,14716–14718,15917 · Farm 1151–
 **Separate feeding from upgrading.** World 3898–3902 bills apples on spawn, 3954–3963 prices bones on unequip. At width 16 a 250-tail snake yields 500000 at level four. Four snakes suffice versus two at level five. Levels 1–4 cost 518000 cacti, the fifth adds 2590000 per Farm 1065–1090. Test upgrading before the first payout, charging the preview apple too. At 221.3 seconds per snake, saving two requires over 5851 cacti per second for the upgrade alone. Level-four width-16 mazes pay 2048, requiring 489 credits before drone purchases. The 245-credit estimate assumes level five.
 
 **Internal comparison (1104.398 s simulated reference).** Four assumed runs consume 885.2 s leaving 219.20 s of other critical work. Verify overlap and payment order before the first payout.
+
+#### Necessary time
+
+**L0.1 · Astra, 2026-12-27.** Use the build, stock and limits above and [session scoring](../README.md). Farm 924, 1065–1091, 1151–1166, Execution 1826 and Core 14193. One cell and worker, grass level one, no power or speed. Script unlocks skip parents but enforce extra requirements and payment. Surface leaderboard costs one million gold and two million bones. Without mining one must plant bushes and expand. A single cell cannot spawn another apple (World 4107). Only observable states and returns are available. Preserve draw order and timer priority. Core 12387–12437 checks the actual unlock after all workers exit. Cancellation, overflow, shortfall and nontermination cannot score. Include the last round crossing 7200 s with dependent seeds. Global stopping precision is one score unit, 0.001 s.
+
+**L0.2.** UnlockSO requires 80 hay for planting and first expansion. Until both, one cell precludes cross-species support or planting is locked. Each harvest pays one. Grass upgrades cost 300, water and higher speed need wood. Base harvest costs 0.5 s. Buying speed first requires 100 harvests. Same-cell regrowth takes 0.5 s and changing cells costs harvest plus move at 2/3 s (World 1287, 1456, Farm 1296, 2011, deterministic grass). Early speed two would require 20 wood from one-cell bushes taking ≥20×3.199 s. Charge only 40 s and waive both unlocks and all later work. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=40.000 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 [LeaderboardSO + UnlockSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L1826](../../../local_simulator/headless/Native/Execution.cs#L1826) · [Farm.cs L1151,1187](../../../local_simulator/headless/Native/Farm.cs#L1151) · [Proof and admission](../README.md#proof-and-admission)
 
@@ -634,6 +640,6 @@ Removing dwell loses 433s, proving Hay is the bottleneck across stages 7–12 (`
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 Work backwards from both costs through feasible upgrade sets. Compare bones first, gold first and interleaving. Include expansion resets, speed, drones, power and surplus on one timeline. Prune only by full-state dominance.
