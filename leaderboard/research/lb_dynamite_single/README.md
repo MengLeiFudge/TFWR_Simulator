@@ -79,6 +79,8 @@ On seed 1, total time dropped from `175.46s` to **`145.100s`** (46 boards, `-30.
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Check 2×2 U-shaped continuations using known safe exits only. Edge, inner-ring and central variants added 0.349, 0.443 and 6.964 s to 145.206 s on Rust seeds 1–2. Screens took 1.25, 0.94 and 0.92 wall seconds. The central version also changed the direction sentinel. Later visits do not establish earlier safety, and a net reduction of 110 moves remains unproven. See `.codex/tests/wave4/bombExit/paired.csv`.
+
 **2026-12-28** · World 2691–2699 and 2731–2747 check for unrevealed safe neighbors separately for each mine. Locating all mines does not guarantee the full square bonus on early settlement. Even skipping three safe stops while retaining the nine-mine reward saves 600 ticks against about 475 for soot, leaving 125 ticks at a loss of 48 dynamite. Replacing that output at the earlier seed 1 average of about 137 ticks per 16 dynamite costs more. Changing the corner opening exit still needs to cover later travel along both edges. Untested.
 
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code / Reconstruction Basis |

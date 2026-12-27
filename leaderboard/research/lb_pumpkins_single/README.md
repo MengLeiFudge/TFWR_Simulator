@@ -70,6 +70,8 @@ The official generated script is 7,306 lines with 65,791 CPython AST nodes, pass
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Defer revisits after early replants until a seam check fails, either on the first 45 cells or only on nine cells at least three steps from the tail. Keep infection limits, cold sowing, ripening and fallback logic. Rust seeds 1–2 rose from 355.789 to 365.807 and 357.274 s in 1.06 and 1.13 wall seconds. The second version beat the 358 s forecast but lost both pairs, so neither advanced. See `.codex/tests/wave4/pumpDefer/verify.log`.
+
 **2026-12-28 · Higher infection caps failed screening.** Adding a 6×6 finish after 52 fields allows 110,592 more pumpkins and raises the cap from 145 to 217. The first variant spent the original quota first and filled any shortfall with a fixed 6×6. The second spent extra quota on late dead plants first and chose the smallest square covering the deficit. Both passed native syntax. On Rust seeds 1 and 2 the baseline averaged 355.789 s. The variants took 361.201 s (+5.412 s, 1.15 s wall) and 359.797 s (+4.009 s before rounding, 1.19 s wall). Even with a 3×3 finish or none, the second variant lost with final inventories of 10,004,736 and 10,000,896. Both stopped at two seeds. Other partitions remain open. See `.codex/tests/limitPumpkin/`.
 
 ### Per-Wave Water-Check Throttling and v14 Ablations (2026-12-10)

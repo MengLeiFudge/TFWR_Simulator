@@ -290,6 +290,8 @@ The dinosaur bucket saved 39.342s over timed A2, leaving a 330.573s gap to the 1
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · At level five on a 16-wide field, tails of 255 and 245 yield 16×(255²+245²)=2,000,800 bones. Full dual-tree routing, helpers for 25 legs and helpers for 34 legs with three-step codes used 89,614, 94,832 and 95,759 native nodes. Against 1,091.531 s on Rust seeds 1–2 they lost 16.275, 7.188 and 6.517 s and stopped there. Screens took 2.36, 1.30 and 1.27 wall seconds. The third variant covered all 65,536 head and target combinations with 57 symbols but saved 8.166 s on one seed and lost 21.200 s on the other. Geometry alone omits purchases, concurrent setup and execution costs. See `.codex/tests/wave4/resetTree/verification.log`.
+
 **2026-12-28** · Delay Pumpkins 5 to 16 drones and replace two level-five batches with four level-four batches on four drones. Equal gross yield still requires additional growth cycles. All three variants passed native syntax and lost against 1091.531 s on Rust seeds 1 and 2. Removing Carrots 6, replanting immediately, and buying Carrots 6 after a 16-drone wood order lost 23.288, 28.745 and 13.723 s respectively (2.67, 2.64 and 2.55 s wall). The first variant also captured raw receipts. The other two used only the standard CLI. No expanded trials. See .codex/tests/wave3/reset16/.
 
 ### Phase A1–A3 Recipe Comparisons

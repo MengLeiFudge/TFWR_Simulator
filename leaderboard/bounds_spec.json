@@ -530,7 +530,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "52田每田211.24动作，按成熟时刻合并隔行复查与死苗绕行",
+      "bottleneck_next": "保留主动复查，按再次死亡风险比较提前绕行与顺路补种",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -846,7 +846,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "双步探障两版回退，先分离采样奇偶漏判与解包等待再选前段路线",
+      "bottleneck_next": "保留时间链，核双步行查表能否再合并一跳，先扣副机解表和等待",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1264,7 +1264,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留四机南瓜五级，查首批仙人掌与扩地前木草订单的重叠窗口",
+      "bottleneck_next": "保留早段助手，拆出旧蛇末段三步编码与原路径的相容条件",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2005,7 +2005,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "余雷归零不保证满奖，先核九宫出口改线对整盘折返的影响",
+      "bottleneck_next": "先还原断路时已经证安全的出口，再估计可删的两步跳和远跳",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
