@@ -2412,7 +2412,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "先消除低电补种自锁并追踪地表交接，再核四井分流的补煤与空井批次",
+      "bottleneck_next": "补电先解除低电门槛，保留分批采稻，分离补煤与缺石块导致的额外开井",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
