@@ -1130,8 +1130,8 @@
       "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
-        "seconds": 51.457,
-        "short_tag": "单机种收与供水",
+        "seconds": 55.705,
+        "short_tag": "单机种收与播后间隔",
         "objective": "pathwise_lower_bound",
         "components": {
           "n_min_plants": 782,
@@ -1144,7 +1144,7 @@
           "最大地块面积 64 格，线性水速律 1+4w（World.cs:1282,1359）",
           "被动水罐上限 6.40 水量/秒（Farm.cs:676,982）与被动肥料上限 0.80 袋/秒（Farm.cs:983）",
           "最有利单株生长时间下界 g=4.799s（meanGrowTime=6.0s × 0.8 扣截断余量，World.cs:1522）",
-          "只有种在黏土上的稻株可收稻米，每株种收各 200 操作，免末收冷却。"
+          "有效种收各 200 操作，免末收冷却。每次有效播种后至下一次有效种收至少另隔 33 操作等价时间。"
         ],
         "relaxations": [
           "完全忽略水随机蒸发（Farm.cs:1674-1685），允许水罐免费暂存与瞬时跨格调水",
@@ -1154,7 +1154,7 @@
         "assumptions": [
           "正式排行榜正常采收倍率为 1，不生成地底 Loam/金字塔等白名单外特征（Farm.cs:2364-2444）"
         ],
-        "proof_method": "单机种收与供水逐路径松弛",
+        "proof_method": "单机种收与播后间隔逐路径松弛",
         "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
@@ -1216,8 +1216,8 @@
       "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
-        "seconds": 46.28,
-        "short_tag": "无蒸发最有利生长水守恒",
+        "seconds": 46.516,
+        "short_tag": "稻米播种容量与供水",
         "objective": "pathwise_lower_bound",
         "components": {
           "n_min_plants": 15625,
@@ -1229,7 +1229,8 @@
           "目标产量闭包：单株合法产出 <= 128，至少需成熟收获 15625 株（Native 产出写入闭包核实）",
           "最大地块面积 1024 格，线性水速律 1+4w（World.cs:1282,1359）",
           "被动水罐上限 6.40 水量/秒（Farm.cs:676,982）与被动肥料上限 0.80 袋/秒（Farm.cs:983）",
-          "最有利单株生长时间下界 g=4.799s（meanGrowTime=6.0s × 0.8 扣截断余量，World.cs:1522）"
+          "最有利单株生长时间下界 g=4.799s（meanGrowTime=6.0s × 0.8 扣截断余量，World.cs:1522）",
+          "允许开场已有 32 机，每 32.921 毫秒每机至多新增一株在田稻，累计缺口至少 522.522112 格秒。"
         ],
         "relaxations": [
           "完全忽略水随机蒸发（Farm.cs:1674-1685），允许水罐免费暂存与瞬时跨格调水",
@@ -1239,7 +1240,7 @@
         "assumptions": [
           "正式排行榜正常采收倍率为 1，不生成地底 Loam/金字塔等白名单外特征（Farm.cs:2364-2444）"
         ],
-        "proof_method": "无蒸发最有利生长水守恒逐路径松弛",
+        "proof_method": "稻米播种容量与供水逐路径松弛",
         "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },

@@ -8,12 +8,12 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_rice_single` · `Core:c40433ef7f29` · **rice ≥ 100,000** · Single drone · Full unlocks · Starting stock power=1000000000
 
-**Only L0.3 is open.** L=51.457 s, global stopping ε=0.001 s. Engineering target pending.
+**Only L0.3 is open.** L=55.705 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#rice-proof) |
-| L0.2 | Proved | [Necessary time](#rice-proof) ≥51.457 s |
+| L0.2 | Proved | [Necessary time](#rice-proof) ≥55.705 s |
 | L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
@@ -50,7 +50,7 @@ Source lines · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution
 
 World 4932–4968 samples column depth via chunk noise. Failed placement and collapse can remove capacity. World 1516–1525 samples growth on restart. Farm 1674–1725 applies random decay every 0.1 s and retains cell water across clearing while removing plants. Use observed ground, depth, inventory, water, maturity and action returns without hidden layers, future draws or shared locals. Canceled workers retain only posted credits. Timers win ties. Check final stock after all workers exit. Shortfall, cancellation or code overflow invalidates the session. Infinite retries cannot score. Include the last round at 7200 s and retain seed dependence.
 
-**L0.2.** Each round needs at least 782 plants. Even waiving the last cooldown leaves (2×782−1)×200×164610 ns=51.457086 s on one drone. Free digging, waiting and resets cannot replace credited plantings and harvests. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L33). The bound holds per round. Conversion of the mean to 100 ns ticks loses at most 150 ns before millisecond truncation at this threshold. Thus L=51.457 s. U, Δ and T remain open. Only L0.3 may proceed.
+**L0.2.** Each round needs at least 782 plants. Even waiving the last cooldown leaves (2×782−1)×200×164610 ns=51.457086 s on one drone. Free digging, waiting and resets cannot replace credited plantings and harvests. Keep only plantings and harvests yielding rice. Each planting has a successor. Different cells require movement. Even the dinosaur hat starts at 400 and subtracts the floor of 3% each time, never going below 33 operations (Farm 277–309, World 3893, 3977–4063). At the same cell the plant must ripen. Natural growth takes at least 4.799/5 s, longer than 233 operations, or fertilizer costs 200 more. Clear and resize cannot preserve this plant and relocate for free (Execution 1800, 1898). Gaps after credited plantings are disjoint. Add 782×33×164610 ns to obtain 55.70501166 s. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L33). The bound holds per round. Conversion of the mean to 100 ns ticks loses at most 150 ns before millisecond truncation at this threshold. Thus L=55.705 s. U, Δ and T remain open. Only L0.3 may proceed.
 
 ### Existing implementation and observations
 

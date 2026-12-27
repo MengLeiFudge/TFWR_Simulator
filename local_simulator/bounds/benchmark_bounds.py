@@ -57,9 +57,13 @@ def solve_water_area_growth_lb(
     t_sat = area_tiles / WATER_UNITS_PER_SEC  # 全图水满所需最早时刻
 
     action_s = 200 * 164_610 / 1_000_000_000
-    # 最早自然产电 5.599/5 秒，第一袋肥料在 1.25 秒。前 16 档必定无电。
     startup = []
-    if board == "lb_sunflowers":
+    if board == "lb_rice":
+        # 允许 32 机从零时刻起免费到位。每个半开窗每机至多新增一株存活稻。
+        for missing in range(area_tiles - 32, 0, -32):
+            startup.append((0.032921, missing))
+    elif board == "lb_sunflowers":
+        # 最早自然产电 5.599/5 秒，第一袋肥料在 1.25 秒。前 16 档必定无电。
         for slot in range(36):
             live = 2**slot if slot < 5 else 32 * (slot - 4)
             width = 0.032921 * (2 if slot < 16 else 1)
@@ -94,9 +98,12 @@ def solve_water_area_growth_lb(
         lo = max(lo, (3 * n_min - 2) * action_s)
         extra.append("每次有效播种和收获各 200 操作，两次有效播种之间另需一个标准动作等价时间，末收免冷却。")
     elif board == "lb_rice_single":
-        tag = "单机种收与供水"
-        lo = max(lo, (2 * n_min - 1) * action_s)
-        extra.append("只有种在黏土上的稻株可收稻米，每株种收各 200 操作，免末收冷却。")
+        tag = "单机种收与播后间隔"
+        lo = max(lo, (2 * n_min - 1 + 33 * n_min / 200) * action_s)
+        extra.append("有效种收各 200 操作，免末收冷却。每次有效播种后至下一次有效种收至少另隔 33 操作等价时间。")
+    elif board == "lb_rice":
+        tag = "稻米播种容量与供水"
+        extra.append("允许开场已有 32 机，每 32.921 毫秒每机至多新增一株在田稻，累计缺口至少 522.522112 格秒。")
     elif board == "lb_sunflowers":
         tag = "播种容量与供水"
         extra.append("在田容量按单机起步分裂树计算，前 16 档无电，累计缺口至少 1158.885042 格秒。")

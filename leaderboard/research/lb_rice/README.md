@@ -8,12 +8,12 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_rice` · `Core:c40433ef7f29` · **rice ≥ 2,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
 
-**Only L0.3 is open.** L=46.280 s, global stopping ε=0.001 s. Engineering target pending.
+**Only L0.3 is open.** L=46.516 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#rice-proof) |
-| L0.2 | Proved | [Necessary time](#rice-proof) ≥46.280 s |
+| L0.2 | Proved | [Necessary time](#rice-proof) ≥46.516 s |
 | L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
@@ -50,7 +50,7 @@ Source lines · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution
 
 World 4932–4968 samples column depth via chunk noise. Failed placement and collapse can remove capacity. World 1516–1525 samples growth on restart. Farm 1674–1725 applies random decay every 0.1 s and retains cell water across clearing while removing plants. Use observed ground, depth, inventory, water, maturity and action returns without hidden layers, future draws or shared locals. Canceled workers retain only posted credits. Timers win ties. Check final stock after all workers exit. Shortfall, cancellation or code overflow invalidates the session. Infinite retries cannot score. Include the last round at 7200 s and retain seed dependence.
 
-**L0.2.** Each round needs at least 15625 plants. At most one plant occupies each cell. Ignore evaporation and redistribute water freely. At t seconds water is at most 6.4t and growth rate at most 1024+25.6t. Grant one plant per fertilizer and 4.799 s per remaining plant (6×0.8 less timing slack). Then 4.799(15625−0.8t)≤1024t+12.8t² with positive root 46.280201 s before saturation at 160 s. Clearing, loss, shrinking and spawning cannot increase cumulative water. See Farm 676, 982–983 and World 1282, 1359. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L33). The bound holds per round. Conversion of the mean to 100 ns ticks loses at most 150 ns before millisecond truncation at this threshold. Thus L=46.280 s. U, Δ and T remain open. Only L0.3 may proceed.
+**L0.2.** Each round needs at least 15625 plants. At most one plant occupies each cell. Ignore evaporation and redistribute water freely. At t seconds water is at most 6.4t and growth rate at most 1024+25.6t. Grant one plant per fertilizer and 4.799 s per remaining plant (6×0.8 less timing slack). Then 4.799(15625−0.8t)≤1024t+12.8t² with positive root 46.280201 s before saturation at 160 s. Clearing, loss, shrinking and spawning cannot increase cumulative water. See Farm 676, 982–983 and World 1282, 1359. Grant 32 drones at time zero. In a half-open 0.032921 s window each can plant at most once. A replacement starts after 200 operations (Execution 1546–1556, 1917–1942). Clearing discards plants and resizing adds no workers. Initial power cannot run out during this opening second. A standard cooldown takes at least 0.032922 s. Window j from 1 has at most 32j plants. Deduct 0.032921×Σ(1024−32j)=522.522112 tile-seconds from base supply over 32 windows, leaving water untouched. The original root exceeds this interval. The corrected root is 46.5160357 s. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L33). The bound holds per round. Conversion of the mean to 100 ns ticks loses at most 150 ns before millisecond truncation at this threshold. Thus L=46.516 s. U, Δ and T remain open. Only L0.3 may proceed.
 
 ### Existing implementation and observations
 
