@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 2325–2392,2424–2440,5624–5676 · Farm 390 · Execution 2158. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Width 29 fails to guarantee a 29 tower.** The 29×29×16 exact fit returns the overlap predicate (Core 5787–5812), false without conflicting features. On width 30 the uniform first draw hits 29 with probability 1/13. All translations cover (1,1) and (28,28). Smaller towers cannot cover both. Test nearby first and distinguish limestone from sand. Ordinary planting is disabled.
+
+**Deep-hole selection.** In a four-neighbor model with sand stability two, no extra supports and holes dug to the foundation, replace sand at height k>2d from a hole at distance d. Layer k has (30−2k)² cells. The radius r=⌊(k−1)/2⌋ diamond has b=1+2r(r+1) cells. Weight by 1−C(841−b,m)/C(841,m), sum k=1…15 and average m=3…6. Modeled volume grows from 24.052 to 267.014. Limiting holes to height ≤10 restricts positions to the exterior 760 cells. Intersect diamonds with that set. Acceptance 63.74% gives 182.161 blocks conditional mean. Rejecting 0.569 additional large towers pays only if the critical path saves more than the screening cost. Farm 1854–1923 also has automatic clearing. Work order and relays remain unresolved.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

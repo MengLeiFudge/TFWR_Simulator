@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 2424–2512 · Farm 982–984,1311–1325. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Keep nine versus emptying.** Holding the nine smallest preserves population but replanting may raise the maximum. Keeping nine yields at most 10560 over 24 batches of 55. Emptying gives 449 then 442 under repeated ideal sorting, only 173 spare over 23 batches. The 23×128 planting and harvest actions alone represent 98.13 power equivalents before billing phase adjustments.
+
+For 1000 independent uniform petal grids, use descending bins, nearest toroidal cell with row-major ties and return to origin. Emptying costs a mean 222.59 moves and harvests, p95 234. Adding 128 planting and travel actions per batch gives 277.01 seconds at full speed over 24 batches before setup, water, waiting, VM and early cutoff. Compare merging the low-petal return with replanting.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

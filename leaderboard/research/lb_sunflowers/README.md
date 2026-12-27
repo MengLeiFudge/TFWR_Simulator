@@ -24,6 +24,10 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 2424–2512 · Farm 982–984,1311–1325. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Partitions and synchronization.** Assign 32 cells per worker. On 1000 independent uniform petal grids use descending bins and nearest cells with row-major ties, starting at each zone origin and returning after the last bin. Sum per-bin maxima across workers. Mean moves plus harvests are 324.239, 291.579, 234.773 and 234.930 for 1×32, 2×16, 4×8 and 8×4. On 4×8 the p95 total is 249 and a bin reached 46, defeating a fixed 24-action window. Adding 64 planting and travel actions gives a powered 14-batch subtotal of 137.71 seconds. Charge growth, watering, setup, scheduling and the terminal batch separately. Farm 982 and 1328 plus Core 13423–13435 allow water accounting. A barrier requires successful debits, separated irrigation, reading time before inventory and conservative arrival rounding. Compare against absolute deadlines.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

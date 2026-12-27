@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 3894–3963,3978–4024. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Finite ring recurrence.** For an unobstructed fixed cycle and uniform draws let m=1024−i after growth i, with distance d in [1,m], initially uniform. A preview excludes d. Departing a preview cell r<d redraws among r+1…r+m−1 excluding d. Summing redraws in order gives P(y|d)=[a^(d−1)−1{d+y>m}a^(d+y−m)]/(m−1) for m≥3, a=(m−1)/(m−2), 1≤y<m. Handle two free cells separately. The last departure still grows the tail.
+
+Using the integer recurrence from 400 ticks, segments 1–200, 201–470, 471–750 and 751–1022 need about 69476, 69844, 43556 and 14159 steps, or 1013,379,237,77 seconds. Including the last departure gives 1706.25 seconds, or 1803.55 with 3 extra ticks per step. The first segment costs 59.4% of movement in this reference. A variable loop cannot assume free fallback after the exit is blocked. Prove access to free cells and the tail exit at each splice.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3898,3959,3978,4065](../../../local_simulator/headless/Native/World.cs#L3898) · [Farm.cs L275](../../../local_simulator/headless/Native/Farm.cs#L275) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

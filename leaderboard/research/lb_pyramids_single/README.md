@@ -24,6 +24,10 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 2325–2392,2424–2440,5624–5676 · Farm 390 · Execution 2158. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Fixed width 5 versus selective width 7.** Core 13290 and 15639 forbid planting. Farm 2396–2429 forces the selected feature. World 5617–5678 gives only size 5 on width 5. Among 13 depth offsets, accepting the top two with an intact center has uniform probability (2/13)(1−4.5/25), or 7.93 draws per acceptance. Four exterior holes occur with conditional probability C(16,4)/C(25,4)=14.39%. The two widths give 100 and 196 power. Compare total cycle time per net power, including selection and retirement. At equal power drain rates width 7 must finish in less than 1.96 times the width-5 cycle. Account for collateral collapse by depth before choosing.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan
