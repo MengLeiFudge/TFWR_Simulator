@@ -1,6 +1,6 @@
 from __builtins__ import *
-# 完整轮时间：4:51.415（2026-12-28 Rust 默认随机 30/30 轮均值，SD 9.121 秒，固定及留出各 20 对全胜）
-# v13：每轮只建一次分区初态。每盘 wait_for 取独立副本，盘内句柄、日志与游标互不复用。
+# 完整轮时间：4:46.340（2026-12-28 v14，Rust 随机 60 轮均值，SD 10.185 秒，固定与留出各 19/20 胜）
+# v14：按订阅代次跳过已读广播。救援补包另存，残局只重建未决线索及其邻格。
 # 状态 0 未知，1 安全，2 雷，3 已开零或已证内部零，4..11 已开数字。
 
 
@@ -170,36 +170,19 @@ def fly(a, b):
             move(South)
 
 
+BAND = (0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5)
+SECTORS = (
+    (32, 32, 32, 32, 32, 32, 24, 24, 24, 24, 24, 24, 16, 16, 16, 16, 17, 17, 17, 17, 25, 25, 25, 25, 25, 25, 33, 33, 33, 33, 33, 33),
+    (28, 28, 28, 28, 28, 28, 12, 12, 12, 12, 12, 12, 4, 4, 4, 4, 5, 5, 5, 5, 13, 13, 13, 13, 13, 13, 29, 29, 29, 29, 29, 29),
+    (20, 20, 20, 20, 20, 20, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 1, 1, 1, 1, 9, 9, 9, 9, 9, 9, 21, 21, 21, 21, 21, 21),
+    (22, 22, 22, 22, 22, 22, 10, 10, 10, 10, 10, 10, 2, 2, 2, 2, 3, 3, 3, 3, 11, 11, 11, 11, 11, 11, 23, 23, 23, 23, 23, 23),
+    (30, 30, 30, 30, 30, 30, 14, 14, 14, 14, 14, 14, 6, 6, 6, 6, 7, 7, 7, 7, 15, 15, 15, 15, 15, 15, 31, 31, 31, 31, 31, 31),
+    (34, 34, 34, 34, 34, 34, 26, 26, 26, 26, 26, 26, 18, 18, 18, 18, 19, 19, 19, 19, 27, 27, 27, 27, 27, 27, 35, 35, 35, 35, 35, 35),
+)
+
+
 def sector(c):
-    # 36-zone 3x3 grid per 16x16 quadrant (4+6+6): sizes [16, 24, 24, 36, 24, 24, 36, 36, 36] -> max zone = 36!
-    x = c % 32
-    y = c // 32
-    q = 0
-    if x >= 16:
-        x = 31 - x
-        q += 1
-    if y >= 16:
-        y = 31 - y
-        q += 2
-    u = 15 - x
-    v = 15 - y
-    if u < 4:
-        if v < 4:
-            return q
-        if v < 10:
-            return 4 + q
-        return 16 + q
-    if u < 10:
-        if v < 4:
-            return 8 + q
-        if v < 10:
-            return 12 + q
-        return 24 + q
-    if v < 4:
-        return 20 + q
-    if v < 10:
-        return 28 + q
-    return 32 + q
+    return SECTORS[BAND[c // 32]][c % 32]
 
 
 def ring_of(g):
@@ -217,6 +200,8 @@ def ring_of(g):
 def cell_near(c):
     x = c % 32
     y = c // 32
+    if x and x < 31 and y and y < 31:
+        return (c - 33, c - 32, c - 31, c - 1, c + 1, c + 31, c + 32, c + 33)
     ns = []
     y0 = y - 1
     if y0 < 0:
@@ -386,30 +371,13 @@ def zone_map_direct(g):
     # Exact O(1) probes matching v11's dist>=2 closest-to-495 (includes diagonal strict_int probe!)
     probes = []
     if g >= 4:
-        chosen = [entry]
-        # Candidate 2: diagonal (ex+dx_out, ey+dy_out) has dist=2 from entry and dist=min+2 from 495,
-        # OR (ex+2*dx_out, ey) / (ex, ey+2*dy_out) — let's match v11's exact loop cleanly!
-        nst = 2
+        # Row-major ties at distance two choose the negative-y or horizontal step first.
+        if dy_out < 0:
+            chosen = [entry, entry - 64]
+        else:
+            chosen = [entry, entry + 2 * dx_out]
         if g >= 12:
-            nst = 3
-        for _ in range(nst - 1):
-            best_c = -1
-            best_d = 80
-            for c in cells:
-                cx = c % 32
-                cy = c // 32
-                ok = True
-                for prev_p in chosen:
-                    if abs(cx - prev_p % 32) + abs(cy - prev_p // 32) < 2:
-                        ok = False
-                        break
-                if ok:
-                    dc = abs(cx - 15) + abs(cy - 15)
-                    if dc < best_d:
-                        best_d = dc
-                        best_c = c
-            if best_c >= 0:
-                chosen.append(best_c)
+            chosen.append(entry + dx_out + 32 * dy_out)
         for p in chosen:
             px = p % 32
             py = p // 32
@@ -891,7 +859,7 @@ def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, tar
                     if read_ext_at(pos, ext_dir, depth, state, near, live, watch, todo):
                         diff_ok = True
                         continue
-                return pub, None, skipped, rem_loc, (state, targets, todo, live, watch, rem_loc, started)
+                return pub, None, skipped, -rem_loc, (state, targets, todo, live, watch, rem_loc, started)
             if started:
                 if has_all:
                     nd = get_time() + 3.50
@@ -977,6 +945,8 @@ def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, tar
                         pass
                         pass
             if not received:
+                if not nf:
+                    return pub, None, skipped, -rem_loc, (state, targets, todo, live, watch, rem_loc, started)
                 return pub, None, skipped, rem_loc, (state, targets, todo, live, watch, rem_loc, started)
             diff_ok = True
             continue
@@ -1138,50 +1108,58 @@ def pick_o1_edge_cands(saved, maps, edges, rem, guessed, max_k):
     return cands
 
 
-def pick_rescue_cands(saved, logs, maps, links, edges, rem, done, guessed, fp_state):
+def pocket_state(saved, rescues, maps, rem):
+    # At deadlock, live constraints retain their eight-cell neighborhoods.
+    state = {}
+    clues = {}
+    for g in range(36):
+        if rem[g]:
+            sv = saved[g]
+            if sv != None:
+                st = sv[0]
+                near = maps[g][1]
+                for c in sv[3]:
+                    neighbors = near[c]
+                    clues[c] = neighbors
+                    state[c] = st[c]
+                    for n in neighbors:
+                        v = st[n]
+                        if n not in state or v > state[n]:
+                            state[n] = v
+                for c in maps[g][0]:
+                    v = st[c]
+                    if c not in state or v > state[c]:
+                        state[c] = v
+    for pkt in rescues:
+        for c in pkt:
+            if c not in state or pkt[c] > state[c]:
+                state[c] = pkt[c]
+    return state, clues
+
+
+def pick_rescue_cands(saved, rescues, maps, edges, rem, done, guessed, fp_state):
     if done < 720:
         return pick_o1_edge_cands(saved, maps, edges, rem, guessed, 5)
     if fp_state != None:
-        state = fp_state
+        state, clues = fp_state
     else:
-        state = {}
-        seen_log = set()
-        for g in range(36):
-            if rem[g]:
-                if saved[g] != None:
-                    st = saved[g][0]
-                    for c in st:
-                        v = st[c]
-                        if c not in state or v > state[c]:
-                            state[c] = v
-                for k in links[g]:
-                    if k not in seen_log:
-                        seen_log.add(k)
-                        for pkt in logs[k]:
-                            for c in pkt:
-                                v = pkt[c]
-                                if c not in state or v > state[c]:
-                                    state[c] = v
+        state, clues = pocket_state(saved, rescues, maps, rem)
     risk = {}
-    for c in state:
+    for c in clues:
         v = state[c]
-        if v >= 4:
-            unk = []
-            m = 0
-            for n in cell_near(c):
-                if n in state:
-                    sv = state[n]
-                else:
-                    sv = 0
-                if not sv:
-                    unk.append(n)
-                elif sv == 2:
-                    m += 1
-            if unk:
-                r = ((v - 3) - m) / len(unk)
-                for n in unk:
-                    if n not in risk or r > risk[n]:
-                        risk[n] = r
+        unk = []
+        m = 0
+        for n in clues[c]:
+            sv = state[n]
+            if not sv:
+                unk.append(n)
+            elif sv == 2:
+                m += 1
+        if unk:
+            r = ((v - 3) - m) / len(unk)
+            for n in unk:
+                if n not in risk or r > risk[n]:
+                    risk[n] = r
     best_f = -1
     best_p = 1.0
     for n in risk:
@@ -1233,52 +1211,24 @@ def spawn_r2_quad(q, rm, depth, cutoff, safe_probe, h_in, h4a, h4b, h8a, h8b, de
     return h12, h16, h20, h24
 
 
-def finish_pockets(saved, logs, maps, links, rem, dirty):
-    state = {}
-    seen_log = set()
+def finish_pockets(saved, rescues, maps, rem, dirty):
+    state, clues = pocket_state(saved, rescues, maps, rem)
     missing = set()
-    for g in range(36):
-        if rem[g]:
-            if saved[g] != None:
-                st = saved[g][0]
-                for c in st:
-                    v = st[c]
-                    if c not in state or v > state[c]:
-                        state[c] = v
-            for k in links[g]:
-                if k not in seen_log:
-                    seen_log.add(k)
-                    for pkt in logs[k]:
-                        for c in pkt:
-                            v = pkt[c]
-                            if c not in state or v > state[c]:
-                                state[c] = v
     for g in range(36):
         if rem[g]:
             for c in maps[g][0]:
                 if c not in state or state[c] < 2:
                     missing.add(c)
-    if not missing or len(missing) > 120:
-        return 0, None, state
+    if not missing or len(missing) > 120 or not clues:
+        return 0, None, (state, clues)
     live = {}
     watch = {}
     todo = []
-    clues = []
-    for c in state:
-        if state[c] >= 4:
-            for n in cell_near(c):
-                if n in missing and (n not in state or not state[n]):
-                    clues.append(c)
-                    break
-    if not clues:
-        return 0, None, state
     for c in clues:
-        for n in cell_near(c):
-            if n not in state:
-                state[n] = 0
-        nc_map = {}
-        nc_map[c] = cell_near(c)
-        add_clue(c, state, nc_map, live, watch, todo)
+        for n in clues[c]:
+            if n in missing and not state[n]:
+                add_clue(c, state, clues, live, watch, todo)
+                break
     targets = []
     pub = {}
     empty_set = set()
@@ -1290,7 +1240,7 @@ def finish_pockets(saved, logs, maps, links, rem, dirty):
     if todo:
         infer(todo, state, missing, empty_set, empty_set, targets, pub, live, watch)
     if len(targets) < 3:
-        return 0, None, state
+        return 0, None, (state, clues)
     extra = {}
     for c in targets:
         extra[c] = 1
@@ -1298,7 +1248,7 @@ def finish_pockets(saved, logs, maps, links, rem, dirty):
     for c in missing:
         if c in state and state[c] == 2:
             extra[c] = 2
-    return len(targets), extra, state
+    return len(targets), extra, (state, clues)
 
 
 def board_template(maps, links):
@@ -1310,6 +1260,10 @@ def board_template(maps, links):
     launched = []
     watch_dead = []
     cursor = []
+    ends = []
+    subscriptions = []
+    # start_zone, spawn_r1_pair and spawn_r2_quad initial feed IDs by zone.
+    first = [[], [0], [0, 1], [0, 1, 2], [0, 1], [1, 0, 4], [2, 3], [3, 2, 6], [0, 2], [1, 3], [2, 0, 8], [3, 1, 9], [0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 5, 12], [5, 4, 13], [6, 7, 14], [7, 6, 15], [8, 10, 12], [9, 11, 13], [10, 8, 14], [11, 9, 15], [4, 12, 16], [5, 13, 17], [6, 14, 18], [7, 15, 19]]
     for g in range(36):
         handles.append(None)
         rem.append(maps[g][10])
@@ -1322,7 +1276,14 @@ def board_template(maps, links):
         for k in links[g]:
             cur[k] = 0
         cursor.append(cur)
-    return handles, rem, logs, extra_pkts, saved, launched, watch_dead, cursor
+        ends.append([])
+        subs = []
+        if g < 28:
+            for k in first[g]:
+                if k in cur:
+                    subs.append((k, 0))
+        subscriptions.append(subs)
+    return handles, rem, logs, extra_pkts, saved, launched, watch_dead, cursor, ends, subscriptions
 
 
 def solve_board(geo, depth, before, safe_probe, template):
@@ -1353,7 +1314,7 @@ def solve_board(geo, depth, before, safe_probe, template):
     elif need_dyn <= 274000:
         goal_done = 880
     deadline = get_time() + 4.5
-    handles, rem, logs, extra_pkts, saved, launched, watch_dead, cursor = wait_for(template)
+    handles, rem, logs, extra_pkts, saved, launched, watch_dead, cursor, ends, subscriptions = wait_for(template)
     # Staggered Wave 0 + Wave 1 (zones 0..11)
     h0 = spawn_drone(start_zone, 0, maps[0], depth, cutoff, False, [], deadline, False)
     while h0 == None:
@@ -1448,6 +1409,7 @@ def solve_board(geo, depth, before, safe_probe, template):
     dug = 0
     done = 0
     idle_chk = 0
+    rescues = []
     for turn in range(4000):
         i = 0
         changed = False
@@ -1472,6 +1434,7 @@ def solve_board(geo, depth, before, safe_probe, template):
                                 for c in pub:
                                     if c in stk:
                                         if pub[c] > stk[c]:
+                                            cursor[k][g] = len(logs[g]) - 1
                                             dirty.add(k)
                                             watch_dead[k] = False
                                             dead_cnt -= 1
@@ -1490,11 +1453,24 @@ def solve_board(geo, depth, before, safe_probe, template):
                 act_h[i] = act_h[nr]
                 active.pop()
                 act_h.pop()
+                ends[g].append(len(logs[g]))
+                # Negative remaining count marks fully drained chains.
+                drained = rem_loc < 0
+                if drained:
+                    rem_loc = -rem_loc
                 rem[g] = rem_loc
                 if rem_loc > 0 and save != None:
                     saved[g] = save
                     st_g = save[0]
                     cur_g = cursor[g]
+                    if drained:
+                        for k, generation in subscriptions[g]:
+                            ek = ends[k]
+                            if generation < len(ek):
+                                cur_g[k] = ek[generation]
+                            else:
+                                # The host has collected only a prefix of this chain.
+                                cur_g[k] = len(logs[k])
                     found_new = False
                     if extra_pkts[g]:
                         found_new = True
@@ -1541,35 +1517,40 @@ def solve_board(geo, depth, before, safe_probe, template):
                 if gstat == -2:
                     return True
                 if gpkt:
+                    # One archive entry for the global solver, one pending copy per recipient.
+                    rescues.append(gpkt)
                     touched = set()
+                    recipients = set()
                     for c in gpkt:
-                        touched.add(sector(c))
-                    for gg in touched:
-                        logs[gg].append(gpkt)
-                        extra_pkts[gg].append(gpkt)
-                        if watch_dead[gg]:
-                            dirty.add(gg)
-                            watch_dead[gg] = False
-                            dead_cnt -= 1
-                        for k in links[gg]:
+                        gg = sector(c)
+                        if gg not in touched:
+                            touched.add(gg)
+                            recipients.add(gg)
+                            for k in links[gg]:
+                                recipients.add(k)
+                    for k in recipients:
+                        if not rem[k]:
+                            continue
+                        relevant = k in touched
+                        if not relevant:
+                            if saved[k] != None:
+                                stk = saved[k][0]
+                                for c in gpkt:
+                                    if c in stk and gpkt[c] > stk[c]:
+                                        relevant = True
+                                        break
+                            else:
+                                sk = scopes[k]
+                                for c in gpkt:
+                                    if c in sk:
+                                        relevant = True
+                                        break
+                        if relevant:
+                            extra_pkts[k].append(gpkt)
                             if watch_dead[k]:
-                                svk = saved[k]
-                                if svk != None:
-                                    stk = svk[0]
-                                    for c in gpkt:
-                                        if c in stk and gpkt[c] > stk[c]:
-                                            dirty.add(k)
-                                            watch_dead[k] = False
-                                            dead_cnt -= 1
-                                            break
-                                else:
-                                    sk = scopes[k]
-                                    for c in gpkt:
-                                        if c in sk:
-                                            dirty.add(k)
-                                            watch_dead[k] = False
-                                            dead_cnt -= 1
-                                            break
+                                dirty.add(k)
+                                watch_dead[k] = False
+                                dead_cnt -= 1
                     now_g = get_time()
                     last_prog_t = now_g
                     last_any_t = now_g
@@ -1630,27 +1611,26 @@ def solve_board(geo, depth, before, safe_probe, template):
                         ui += 1
                         continue
                     feeds = []
-                    catchup = []
+                    subs = []
+                    catchup = extra_pkts[g]
                     cur_g = cursor[g]
                     for k in links[g]:
                         hk = handles[k]
                         if hk != None:
                             feeds.append(hk)
+                            subs.append((k, len(ends[k])))
                         lk = logs[k]
                         idx = cur_g[k]
                         nlk = len(lk)
+                        cur_g[k] = nlk
                         while idx < nlk:
                             catchup.append(lk[idx])
                             idx += 1
-                    if extra_pkts[g]:
-                        for ep in extra_pkts[g]:
-                            catchup.append(ep)
                     h = spawn_drone(launch_deferred, g, maps[g], depth, cutoff, safe_probe, catchup, feeds, now + 4.5, g >= 32)
                     if h != None:
-                        for k in links[g]:
-                            cur_g[k] = len(logs[k])
                         if extra_pkts[g]:
                             extra_pkts[g] = []
+                        subscriptions[g] = subs
                         handles[g] = h
                         active.append(g)
                         act_h.append(h)
@@ -1682,41 +1662,24 @@ def solve_board(geo, depth, before, safe_probe, template):
                 if not rem[g]:
                     continue
                 feeds = []
+                subs = []
                 cur_g = cursor[g]
                 ep_g = extra_pkts[g]
                 sv_g = saved[g]
-                if sv_g != None:
-                    st_g = sv_g[0]
-                    for k in links[g]:
-                        hk = handles[k]
-                        if hk != None:
-                            feeds.append(hk)
-                        lk = logs[k]
-                        idx = cur_g[k]
-                        nlk = len(lk)
-                        if idx < nlk:
-                            while idx < nlk:
-                                pkt = lk[idx]
-                                for c in pkt:
-                                    if c in st_g:
-                                        if pkt[c] > st_g[c]:
-                                            ep_g.append(pkt)
-                                            break
-                                idx += 1
-                            cur_g[k] = nlk
-                else:
-                    for k in links[g]:
-                        hk = handles[k]
-                        if hk != None:
-                            feeds.append(hk)
-                        lk = logs[k]
-                        idx = cur_g[k]
-                        nlk = len(lk)
-                        if idx < nlk:
-                            while idx < nlk:
-                                ep_g.append(lk[idx])
-                                idx += 1
-                            cur_g[k] = nlk
+                # The wakeup already proved novelty. Workers filter the unread suffix.
+                for k in links[g]:
+                    hk = handles[k]
+                    if hk != None:
+                        feeds.append(hk)
+                        subs.append((k, len(ends[k])))
+                    lk = logs[k]
+                    idx = cur_g[k]
+                    nlk = len(lk)
+                    if idx < nlk:
+                        while idx < nlk:
+                            ep_g.append(lk[idx])
+                            idx += 1
+                        cur_g[k] = nlk
                 if not ep_g:
                     watch_dead[g] = True
                     dead_cnt += 1
@@ -1728,6 +1691,7 @@ def solve_board(geo, depth, before, safe_probe, template):
                 else:
                     continue
                 if h != None:
+                    subscriptions[g] = subs
                     extra_pkts[g] = []
                     handles[g] = h
                     active.append(g)
@@ -1740,7 +1704,7 @@ def solve_board(geo, depth, before, safe_probe, template):
         if not nr:
             if not guessing:
                 if endgame < 0 and done >= 780 and done < 875:
-                    endgame, pocket_pkt, fp_state = finish_pockets(saved, logs, maps, links, rem, dirty)
+                    endgame, pocket_pkt, fp_state = finish_pockets(saved, rescues, maps, rem, dirty)
                     if endgame:
                         for g in dirty:
                             extra_pkts[g].append(pocket_pkt)
@@ -1753,7 +1717,7 @@ def solve_board(geo, depth, before, safe_probe, template):
                 if done < 220:
                     return False
                 if done < 850 and guesses < 4:
-                    cands = pick_rescue_cands(saved, logs, maps, links, edges, rem, done, guessed, fp_state)
+                    cands = pick_rescue_cands(saved, rescues, maps, edges, rem, done, guessed, fp_state)
                     fp_state = None
                     if cands:
                         gh = spawn_drone(guess_cells, cands, depth, cutoff)

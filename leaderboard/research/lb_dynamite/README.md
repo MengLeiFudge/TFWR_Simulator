@@ -8,16 +8,16 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_dynamite` · `Core:c40433ef7f29` · **dynamite ≥ 10,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
 
-**v13 passed L3 locally.** T=295.22 s, L=0.032 s, ε=0.001 s. L4 awaits authorization.
+**v14 passed L3 locally.** T=286.489 s, L=0.032 s, ε=0.001 s. L4 awaits authorization.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥0.032 s |
-| L0.3 | Proved | T=295.22 [Routes](#independent-route-comparison) [v13](#v13-template-reuse) |
-| L1 | Proved | [v13](#v13-template-reuse) Initialization budget |
-| L2 | Proved | [v13](#v13-template-reuse) 2/2 + 6/6 |
-| L3 | Proved | [v13](#v13-template-reuse) 40/40 + 30/30 |
+| L0.3 | Proved | T=286.489 [Routes](#independent-route-comparison) [v14](#v14-sparse-endgame-and-map-setup) |
+| L1 | Proved | [v14](#v14-sparse-endgame-and-map-setup) Initialization budget |
+| L2 | Proved | [v14](#v14-sparse-endgame-and-map-setup) 2/2 + 7/8 |
+| L3 | Proved | [v14](#v14-sparse-endgame-and-map-setup) 38/40 + 30/30 + 30/30 |
 | L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Up to 138 planned mines. In the standard intact-layer model 16(d+m²) gives at most 318880, requiring 32 layers, or 32 if each loses one surrounded mine at fixed safe count. Even 137 surrounded per layer can suffice in 32 layers. Zero hardness does not cost 200 ticks. Flooding exposes cells without collecting them. Compare early scoring and further enclosure, accounting for failed placement, failures and spending. The live board filters the explosive drill.
@@ -51,6 +51,16 @@ Source lines · World 2553–2578,2604–2652,2691–2751,2809–2857,4134
 **L0.2.** World 5042, 5806–5844 and Core 5787–5825 exclude mines at the surface. No starting dynamite or planting. Even instant exposure needs a first covering dig or spawn delay before a worker can score, both ≥200 ticks (Simulation 270, Execution 1917–1946, 2108). Later mines can have zero hardness. Grant all later work for free. This cannot decide the solver. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.032 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v14 Sparse endgame and map setup
+
+**Route.** At most 886 safe cells and 138 credited mines give 16×(886+138²)=318880 gross dynamite. The last credited mine contributes 4400, so remaining cell count alone is insufficient for abandoning a board. Keep 36 zones, protected opening and existing endgame cutoffs. Once a receiver drains a handle chain, skip only the known broadcasts of that generation. A relaunched neighbor can still supply new clues. Retain rescue packets separately. At deadlock rebuild only unresolved clues, their neighbors and unfinished zones. Early rescue by zone connectivity lost 1.755 s over two pairs against the sparse candidate. Grouping zones at deadlock saved 0.131 s on two but lost 0.098 s after six. Both stopped in 2.58 and 4.43 wall seconds.
+
+**Budget.** Retain T=286.489 s. The sparse endgame saved 4.055 s of the projected 4.926 s on fixed pairs. The v13 host waited 1.726 s for map workers on C# seed 1. Saving 0.871 s would close the paired gap. Use six row bands to index sectors, fixed offsets for interior neighbors and row-major ties at distance two for probes. Checked all 1024 cells and 32 outer zone probe sequences. The additional saving averaged 1.056 s with 39 wins in 40 pairs against the sparse version. Concurrent worker costs overlap.
+
+**Validation.** Only comments differ from candidate 11c95a3bafa7. Rust screening against v13 saved 3.768 and 5.236 s on two and eight pairs in 5.61 wall seconds. Seeds 1–20 improved from 289.780 to 283.892 s with paired 95% CI [−7.822, −3.954] s. Seeds 101–120 improved from 289.539 to 285.204 s with CI [−5.853, −2.817] s. Each won 19 pairs in 31.49 wall seconds combined. The default 30 random runs averaged 283.786 s and another 30 averaged 288.893 s. Combined mean 286.340 s, SD 10.185 s in 14.52 wall seconds. The second block missed the target. The combined point estimate beat it by only 0.149 s and does not establish a population mean below target. No failures, warnings or dropped output. C# seed 1 went from 286.657 to 287.522 s with 10064544 dynamite in 238.365 wall seconds. See .codex/tests/wave10/{dyEnd,dyGeo,dyCheck/l3}.
+
+**Hot spots.** The corresponding host wait for paired zones was 0.632 s. Polling and feed checks affect message timing. Shorter polling previously lost time. Difference tests and unknown-cell updates still support inference. The audit had no high or medium findings. Of 152 lines at or above 0.1% of interpreter ticks, 62 handle geometry and inference on lines 1–708, 76 handle zone actions and packets on lines 709–1031 and 14 handle scheduling from line 1289. C# setup wait fell by 1.094 s but the solver started 36 boards versus 35. This seed lost 0.866 s overall. C# confirms completion and yield. Speed evidence comes from the Rust pairs. Line numbers and interpreter ticks · `941=706380, 942=706380, 943=706380, 944=706380, 945=706380, 946=706380, 923=310652, 589=296936, 517=291636, 820=281649, 922=281263, 670=275656, 561=236830, 514=220234, 515=220234`
 
 #### v13 template reuse
 
@@ -130,7 +140,8 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-16 | Live 6:48.832 (#2, 18 runs, wall-clock 18m 54s, request 655); random sim 6:43.011 (12 runs, SD 10.810s); 4-seed paired −46.299s (4/4 faster) | 24-zone persistent relay & peer-handle subscription architecture (`v08`) | [20261216_v08_6m48.832s_4286038.py](history/20261216_v08_6m48.832s_4286038.py) |
 | 2026-12-16 | C# random sim **5:01.363** (12 runs, `301.363s`, SD `8.170s`); Rust random30 `308.716s` (live `308.6s`) | 36-zone dynamic pre-spawn, `Δdepth>=8` `0`-flood instant-safe probe, early walled-off abort, 31-worker `geometry()` & 3-spawn 17-layer Domino Jackhammer (`v11`) | [20261216_v11_sim_5m01.363s.py](history/20261216_v11_sim_5m01.363s.py) |
 | 2026-12-22 | Rust random30 **4:59.750** (`299.750s`, SD `9.527s`, 95% CI `[296.193, 303.308]s`, 0 warnings); 20-seed paired **`−11.634s`** (20/20, holdout `7..20` `−11.019s` 14/14); C# seed 1 `291.765s` (`−3.707s`) | 1-tick cross-zone border `measure(dir)` direct sensing, single-wave overlapped analytical `geometry()`, 4-round 15-layer binomial Domino Jackhammer (`edge+4`), tightened tail-stall cutoffs (`v12`) | [v12](history/20261222_v12_sim_4m59.750s.py) |
-| 2026-12-28 | Rust 30/30 · 291.415 s | Reuse initial zone state | [v13](../../scripts/lb_dynamite.py) |
+| 2026-12-28 | Rust 30/30 · 291.415 s | Reuse initial zone state | [v13](history/20261228_v13_sim_4m51.415s.py) |
+| 2026-12-28 | Rust 60/60 · 286.340 s | Sparse endgame | [v14](../../scripts/lb_dynamite.py) |
 
 <details>
 <summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
@@ -143,6 +154,6 @@ Document mechanisms, budgets, confidence levels, and stop conditions for new dir
 
 ## Next Optimization Directions
 
-Live verification requires authorization. For the next route, investigate repeated dispatch and travel in the rescue phase.
+Live verification requires authorization. Check connectivity between unresolved cells before dispatching another zone.
 
 Compare partitions, shared fronts and asynchronous stopping. Restrict each drone to local observations and track the last enclosing edge. Use pooled knowledge only for a relaxation. Charge duplicate work and accidental triggers.

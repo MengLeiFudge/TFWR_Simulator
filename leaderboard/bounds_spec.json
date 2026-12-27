@@ -2087,7 +2087,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留稀疏残局候选，按未决连通块统计救援失败损失，再比较提前换盘",
+      "bottleneck_next": "分区连通近似已落败，按实际未决格连接关系核算邻区回访与有效雷增益",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2095,7 +2095,7 @@
         "只按已处理格数推断平方奖会漏掉邻接关系，两个未清安全格最多可阻断 16 雷。",
         "仅靠普通爆破收炸药不可行，奖励来自控制器，使用炸药会扣库存。"
       ],
-      "script_gap": "v13 复用空白分区模板，40 对全胜。邻机接力与提前结算未胜，继续比较跨区信息流和救援调度。",
+      "script_gap": "v14 压缩开局建图并保留稀疏残局，固定和留出各 19 胜，随机 286.340 秒。追加组仍高于目标。",
       "l0_source_refs": [
         "Native/World.cs:5825",
         "Native/World.cs:2572",
