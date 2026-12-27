@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留每格单次报孔，核算奇偶组轮换能否隔离补挖冷却与撤图信号",
+      "bottleneck_next": "五边点火等内圈返回后按实时高度补塔尖，先核15和920误弃次数，再用新留出组",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
