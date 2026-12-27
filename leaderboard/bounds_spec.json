@@ -846,7 +846,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留时间链，核双步行查表能否再合并一跳，先扣副机解表和等待",
+      "bottleneck_next": "四步双树后主机四处时间戳判断占95397 tick，查免比较的过期标记与改路收益",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -855,7 +855,7 @@
         "固定苹果序列离线最短路忽略经过预告点后的重抽，不能作为在线可执行路线。",
         "五局各 458 尾在 Rust 种子 1–2 平均慢 648.313 秒，保留单局满长主线。"
       ],
-      "script_gap": "按尾长、头尾位置、可达空域和当前果构造状态。比较多局分拆、动态重连和保序环，给出不预知下一个苹果的安全策略。计入换帽、重启与每段移速。不能由骨量等式推出单局最快或 470 尾必切换。",
+      "script_gap": "v22 单局满长，双时钟四步查表，固定及留出 40 对全胜。单侧占用改向落败，分局与动态重连仍须独立比较。",
       "l0_source_refs": [
         "Native/World.cs:35",
         "Native/World.cs:3894",

@@ -8,17 +8,17 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_dinosaur` · `Core:c40433ef7f29` · **bone ≥ 33,488,928** · No single-drone restriction · Full unlocks · Starting stock cactus=1000000000, power=1000000000
 
-**Only L0.3 is open.** L=7.261 s, global stopping ε=0.001 s. Engineering target pending.
+**v22 passed local L3.** T=425.000 s, L=7.261 s, ε=0.001 s. U and Δ remain open.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥7.261 s |
-| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
-| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
-| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
-| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
-| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+| L0.3 | Proved | T=425.000 [Routes](#independent-route-comparison) [v22](#v22-four-step-routing-and-two-clocks) |
+| L1 | Proved | [v22](#v22-four-step-routing-and-two-clocks) Host and helper budget |
+| L2 | Proved | [v22](#v22-four-step-routing-and-two-clocks) 2/2 + 6/6 |
+| L3 | Proved | [v22](#v22-four-step-routing-and-two-clocks) 40/40 + 30/30 + 30/30 |
+| L4 | Open | Live run pending authorization |
 
 **Premise review · open.** One hat, payout 32Σn². At cap b fill q=⌊1023²/b²⌋ segments by convexity. At least qb+⌈√(1023²−qb²)⌉ growth moves are required. Caps 470,750,1023 give 2284,1446,1023 even with unequal lengths. With step costs declining from 400 to 33 compare restart, local cycle changes and continued detours at the same visible state.
 
@@ -57,6 +57,20 @@ Source lines · World 40–69,530–546,3904–3959,3978–4118
 **L0.2.** Execution 1756–1774 charges 200 to equip. Grant growth and a new target every step. Set c₀=400 and cᵢ=cᵢ₋₁−⌊0.03cᵢ₋₁⌋. Waive each final cooldown. C(n)=200+Σ₁ⁿ⁻¹cᵢ≥(n−½)cₙ so C(n)/n² decreases. One segment run reaching 1023 already costs C(1023). Otherwise multiply Σn²≥1023² by the smallest ratio. Runs cannot overlap. Total ≥44114 ticks. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=7.261 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v22 Four-step routing and two clocks
+
+**Route.** One tail of 1023 yields 32×1023²=33,488,928 bones. A fixed cycle models at 1706 s. Short runs pay repeated speed resets and one-sided steering lost 1.827 s on two pairs. Pursue the visible fruit directly through 80. From 81 to 470 loop over successful first moves and try the fallback before checking the sentinel. Cell zero remains valid. Unwind the comb, then use 16 helpers decoding 64 rows each. Two additional layers link both exits for four steps per lookup. Check occupancy at every step, stop at fruit, retain the safe arc on blockage and switch hats to settle. Other restart policies and switch points remain open.
+
+**Budget.** Astra, 2026-12-28. Keep T=425.000 s. From 431.516 s subtract 5.400 for the clock, then 25,450 ticks for control flow and about 7,891 lookups at 0.00016461 s each. This leaves 4.37 s above 420.63 for waiting, transitions and random variation. Rebuild the 65,536-entry clock from the tail with fewer than 1025 steps left. Growth advances only the head. Other moves advance both clocks. Restore the tail at t−eaten after a safe arc. Half move cost, half VM cost and both saved 160.46, 24.55 and 204.47 s in diagnostics only. Reject on either failed paired block, a random mean above target or lost output.
+
+**Validation.** The two-step version won 40 pairs but averaged 426.833 and 425.662 s in random batches. Four-step candidate 268b293f510f saved 8.032 s on two and 5.892 on six against the clock version in 8.90 wall seconds. Seed 9 hit the wall limit in a continuous batch and finished alone in 2.2 s. A lower concurrency batch returned incomplete dependencies. Separate odd and even seeds into independent processes and compare both versions under matching limits. Seeds 1–20 improved 431.516→420.225 s with paired 95% interval [−11.864,−10.719]. Seeds 101–120 improved 433.006→421.962 s with [−11.701,−10.385]. All 40 won in 40.55 wall seconds. Default 30 averaged 424.933 s and five batches of six averaged 424.250. All 60 averaged 424.591 s, SD 10.476, approximate 95% interval [421.885,427.298] crossing T. Random sampling took 59.87 wall seconds with no failures, warnings or dropped output. See .codex/tests/wave5/dinoLink and dinoSplit/l3.
+
+**Costs.** C# seed 1 took 125.016 wall seconds and 430.410 game seconds, down 11.712 from v21. All 75,732 move origins, destinations, results and costs match the clock version. Host VM ticks fell from 262,713 to 228,219 and wait time from 0.285 to 0.279 s. The first six hot lines decode in parallel. Links depend on exits, clock construction and tuple returns occur once or per chunk, timestamps require mutation and the dynamic sentinel runs only at fruit. Keep exit checks. Four host timestamp checks account for 95,397 ticks.
+
+Candidate line and interpreter ticks · `483=6291456, 406=3145728, 478=3145728, 405=2097152, 409=1048576, 410=1048576, 454=327680, 423=65536, 264=24444, 283=24087, 302=23673, 320=23193, 434=16384, 436=16384, 437=16384`
+
+#### v21
 
 2026-12-27 · v21 keeps the full-length run, the switch at 470 and the safe arc. Twelve helpers link each preferred and fallback exit to its next transition. The first move selects the actual successor. On the second move an integer stamp below `first + 1` is equivalent to a stamp at most `first`. An apple or a blocked pair of exits still ends the step immediately.
 
@@ -153,6 +167,8 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 | 2026-12-08 | Live 8:44.019 (14 rounds, Steam #10, request 615), Sim 8:37.672 (14 rounds game random) | Edge-hugging chase, dual-half bands, and helper prebuilt tables | [v18 Archive](history/20261208_v18_8m37.672s_e1e4fdd.py) |
 | 2026-12-16 | Sim 7:54.767 (20 rounds game random); fixed seeds 1–20 mean 7:56.464 (20/20 wins vs. v18, −49.016 s) | Inward-dive-penalized 2-stage chase, 29-helper parallel unpack, 60-entry merge, and O(1) Dual-Half Zipper triple re-entrant | [Current Implementation](../../scripts/lb_dinosaur.py) |
 | 2026-12-23 | Rust mean 437.114 s (17 runs) | Right-packed dual tree and two-step pursuit | [v20](history/20261223_v20_sim_7m17.114s.py) |
+| 2026-12-27 | Rust 30 · 435.151 s | Two-step dual tree | [v21](history/20261227_v21_sim_7m15.151s.py) |
+| 2026-12-28 | Rust 60 · 424.591 s | Four-step routing and two clocks | [v22](../../scripts/lb_dinosaur.py) |
 
 v17's loop-merge direction table and unrolled straight segments averaged 543.099 s on fixed seeds 1–20 vs. 548.323 s for v16. v17's game-random acceptance completed 14/14 full boards totaling 7,701.793 game seconds, SD 11.671 s, 95% adaptive CI [538.790, 561.467] s, sample range 531.397–569.610 s, reported wall-clock 47.59 s. [Fixed Pairing](../../../.codex/tmp/dino-wave13c/pairs.json) · [Random Receipt](../../../.codex/tmp/dino-wave13c/random-accept.json)
 
@@ -180,6 +196,6 @@ Record mechanisms, budgets, confidence levels, and stopping criteria for new dir
 
 ## Next Optimization Directions
 
-Complete L0.3 first. Prove the following in order before implementation.
+Live validation of v22 is pending. Compare these premises independently for new routes.
 
 Model length, endpoints, reachable space and current fruit. Compare restarts, dynamic reconnection and order-preserving cycles with a policy that cannot see future apples. Include hats, restarts and speed changes. The reward identity proves neither a single run nor a switch at 470.

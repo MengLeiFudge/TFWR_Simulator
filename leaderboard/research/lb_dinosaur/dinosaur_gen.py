@@ -1,7 +1,4 @@
-"""Self-contained v21 Dinosaur generator:
-2-stage staggered pursuit + k-step unpacked Phase 1b hot loop + Comb unwind + two-step Dual-Tree contour.
-The two linked exits share the original transition table.
-"""
+"""v22 pursuit with short-circuit fallbacks, four-step routing and two clocks."""
 import heapq
 
 SIZE = 32
@@ -234,7 +231,8 @@ def chunk_funcs_source(prefix, helper_name, rows, n_chunks):
         en = min(CELLS, st + chunk_size)
         chunk = rows[st:en]
         rows_lit = "(\n" + ",\n".join("        " + repr(r) for r in chunk) + ",\n    )"
-        funcs.append(f"def {prefix}_{idx:02d}():\n    return {helper_name}({rows_lit})")
+        include_pairs = ', True' if prefix == 'unpack_dt' and idx == 0 else ''
+        funcs.append(f"def {prefix}_{idx:02d}():\n    return {helper_name}({rows_lit}{include_pairs})")
     spawns = "(" + ", ".join(f"spawn_drone({prefix}_{i:02d})" for i in range(len(starts))) + ",)"
     fbs = "(" + ", ".join(f"{prefix}_{i:02d}" for i in range(len(starts))) + ",)"
     return "\n\n\n".join(funcs), spawns, fbs
@@ -315,7 +313,7 @@ def comb_table_source(follows):
     return "\n".join(lines)
 
 
-def phase1b_loop_and_unpacker(kstep, switch_apples):
+def phase1b_loop_and_unpacker(kstep, switch_apples, split1):
     if kstep == 1:
         loop = f"""    row = fast_pol1[ac]
     while eaten < {switch_apples}:
@@ -353,39 +351,40 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
         return loop, unpacker
 
     if kstep == 2:
-        loop = f"""    row = fast_pol1[ac]
-    while eaten < {switch_apples}:
-        for _ in range(100000):
+        loop = f"""    for eaten in range({split1 + 1}, {switch_apples + 1}):
+        row = fast_pol1[ac]
+        while True:
             f1, fb1, a1, f2, c2, fb2, a2 = row[c]
-            if f1():
+            while f1():
                 if f2():
                     c = c2
-                    continue
-                if a2 > -100:
-                    if fb2():
-                        c = a2
-                        continue
+                elif fb2():
+                    c = a2
+                elif a2 > -100:
                     change_hat(Hats.Brown_Hat)
                     return
-                c = c2
-            elif a1 > -100:
-                if fb1():
-                    c = a1
-                    continue
+                else:
+                    c = c2
+                    fb1 = at_apple
+                    a1 = a2
+                    break
+                f1, fb1, a1, f2, c2, fb2, a2 = row[c]
+            if fb1():
+                c = a1
+                continue
+            if a1 > -100:
                 change_hat(Hats.Brown_Hat)
                 return
-            eaten += 1
-            ax, ay = measure()
-            ac = ax + 32 * ay
-            if eaten == {switch_apples}:
-                break
-            row = fast_pol1[ac]"""
+            break
+        ax, ay = measure()
+        ac = ax + 32 * ay
+    eaten = {switch_apples}"""
         unpacker = """def unpack_p1_chunk(rows):
     n = North.move
     e = East.move
     s = South.move
     w = West.move
-    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, 0, -2000)}
+    p = {'0': (n, 32, e, 1), '1': (n, 32, w, -1), '2': (e, 1, n, 32), '3': (e, 1, s, -32), '4': (s, -32, e, 1), '5': (s, -32, w, -1), '6': (w, -1, n, 32), '7': (w, -1, s, -32), '8': (at_apple, 0, at_apple, -2000)}
     out = []
     for row in rows:
         arr = []
@@ -529,6 +528,38 @@ def phase1b_loop_and_unpacker(kstep, switch_apples):
     raise ValueError(kstep)
 
 
+def four_step_arc():
+    lines = ['        for _ in groups:']
+    for step in range(4):
+        source = 'row[c]' if step == 0 else 'nxt'
+        if step < 3:
+            lines.append(f'            head, left, right = {source}')
+            source = 'head'
+        lines.append(f'            key, f, i, x, g, j, y = {source}')
+        for condition, dest, stamp, branch in (
+            ('if stamps[key] < first', 'i', 'x', 'left'),
+            ('elif g()', 'j', 'y', 'right'),
+            ('elif f()', 'i', 'x', 'left'),
+        ):
+            lines.append(f'            {condition}:')
+            if condition.startswith('if '):
+                lines.append('                f()')
+            lines.append(f'                stamps[{stamp}] = t')
+            lines.append(f'                c = {dest}')
+            if step < 3:
+                lines.append(f'                nxt = {branch}')
+        lines.extend(['            else:', '                break',
+                      '            t, clock = clock', '            first, tail_clock = tail_clock'])
+    return '\n'.join(lines) + """
+        if c != ac:
+            t = finish_arc(c, ac, t, eaten, dt_pairs, stamps)
+            first = t - eaten
+            if t <= renew:
+                clock = times[last - t]
+                tail_clock = times[last - first]
+            c = ac"""
+
+
 def generate(params, template=None):
     split1 = params['split1']
     switch = params['switch']
@@ -556,7 +587,7 @@ def generate(params, template=None):
 
     p1_funcs, p1_spawns, p1_fbs = chunk_funcs_source("unpack_p1", "unpack_p1_chunk", pol1, p1_chunks)
     dt_funcs, dt_spawns, dt_fbs = chunk_funcs_source("unpack_dt", "unpack_dt_chunk", dt_rows, dt_chunks)
-    p1b_loop, p1_unpacker = phase1b_loop_and_unpacker(p1_kstep, switch)
+    p1b_loop, p1_unpacker = phase1b_loop_and_unpacker(p1_kstep, switch, split1)
     pol0_lit = "(\n" + ",\n".join("        " + repr(r) for r in pol0) + ",\n    )"
     opposite_lit = "(" + ", ".join(str(x) for x in PARTNER) + ",)"
 
@@ -613,6 +644,7 @@ def lb_dinosaur():
         idx += 1
 
     comb_h = spawn_drone(comb_table)
+    time_h = spawn_drone(make_clock)
     dt_jobs = {dt_spawns}
     dt_fbs = {dt_fbs}
 
@@ -623,6 +655,13 @@ def lb_dinosaur():
     else:
         follows, stamps = comb_table()
 
+    if time_h:
+        times = wait_for(time_h)
+    else:
+        times = make_clock()
+    last = 65535
+    renew = 64511
+
     dt_rows = []
     idx = 0
     for h in dt_jobs:
@@ -630,6 +669,8 @@ def lb_dinosaur():
             chunk = wait_for(h)
         else:
             chunk = dt_fbs[idx]()
+        if not idx:
+            chunk, dt_pairs = chunk
         for r in chunk:
             dt_rows.append(r)
         idx += 1
@@ -668,54 +709,28 @@ def lb_dinosaur():
         if unwound < need:
             t += 1
 
-    dt_pairs = None
     first = t - eaten
+    groups = range(256)
+    if t > renew:
+        times = clock_from(first)
+        last = first + 65535
+        renew = first + 64511
+    clock = times[last - t]
+    tail_clock = times[last - first]
     if c != ac:
         row = dt_rows[ac]
-        for first in range(first, first + 1024, 2):
-            head, left, right = row[c]
-            key, f, i, x, g, j, y = head
-            if stamps[key] < first:
-                f()
-                stamps[x] = t
-                c = i
-                nxt = left
-            elif g():
-                stamps[y] = t
-                c = j
-                nxt = right
-            elif f():
-                stamps[x] = t
-                c = i
-                nxt = left
-            else:
-                break
-            t += 1
-            key, f, i, x, g, j, y = nxt
-            if stamps[key] <= first:
-                f()
-                stamps[x] = t
-                c = i
-            elif g():
-                stamps[y] = t
-                c = j
-            elif f():
-                stamps[x] = t
-                c = i
-            else:
-                break
-            t += 1
-        if c != ac:
-            if dt_pairs == None:
-                dt_pairs = dt_transitions()
-            t = finish_arc(c, ac, t, eaten, dt_pairs, stamps)
-            c = ac
-        first = t - eaten
+{four_step_arc()}
 
     for eaten in range(eaten + 1, 1023):
         ax, ay = measure()
         ac = ax + 32 * ay
         row = dt_rows[ac]
+        if t > renew:
+            times = clock_from(first)
+            last = first + 65535
+            renew = first + 64511
+            clock = times[last - t]
+            tail_clock = times[65535]
         head, left, right = row[c]
         key, f, i, x, g, j, y = head
         if stamps[key] < first:
@@ -729,49 +744,9 @@ def lb_dinosaur():
             f()
             stamps[x] = t
             c = i
-        t += 1
-        for first in range(first, first + 1024, 2):
-            head, left, right = row[c]
-            key, f, i, x, g, j, y = head
-            if stamps[key] < first:
-                f()
-                stamps[x] = t
-                c = i
-                nxt = left
-            elif g():
-                stamps[y] = t
-                c = j
-                nxt = right
-            elif f():
-                stamps[x] = t
-                c = i
-                nxt = left
-            else:
-                break
-            t += 1
-            key, f, i, x, g, j, y = nxt
-            if stamps[key] <= first:
-                f()
-                stamps[x] = t
-                c = i
-            elif g():
-                stamps[y] = t
-                c = j
-            elif f():
-                stamps[x] = t
-                c = i
-            else:
-                break
-            t += 1
-        if c != ac:
-            if dt_pairs == None:
-                dt_pairs = dt_transitions()
-            t = finish_arc(c, ac, t, eaten, dt_pairs, stamps)
-            c = ac
-        first = t - eaten
+        t, clock = clock
+{four_step_arc()}
 
-    if dt_pairs == None:
-        dt_pairs = dt_transitions()
     key, f, i, x, g, j, y = dt_pairs[c]['0']
     if not f():
         g()
@@ -828,7 +803,20 @@ def at_apple():
 {p1_unpacker}
 
 
-def unpack_dt_chunk(rows):
+def make_clock():
+    return clock_from(0)
+
+
+def clock_from(start):
+    times = []
+    link = None
+    for step in range(start + 65536, start, -1):
+        link = (step, link)
+        times.append(link)
+    return times
+
+
+def unpack_dt_chunk(rows, include_pairs=False):
     pairs = dt_transitions()
     stop = pairs[0]['2']
     stop_link = (stop, stop, stop)
@@ -840,7 +828,15 @@ def unpack_dt_chunk(rows):
         arr = []
         for c in range(1024):
             arr.append(links[c][row[c]])
+        for depth in range(2):
+            more = []
+            for head, left, right in arr:
+                key, f, i, x, g, j, y = head
+                more.append((head, arr[i], arr[j]))
+            arr = more
         out.append(arr)
+    if include_pairs:
+        return out, pairs
     return out
 
 
