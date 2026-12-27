@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "27边保机复用首筛快9.499秒，先定位同种子吞吐波动和筛图等待",
+      "bottleneck_next": "27 边查小塔误筛撤销，量化最慢扫描线与剥边重叠时间",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2341,7 +2341,7 @@
         "仅用19宽以上全彩塔，按32机均摊材料和放置工时至少约311秒。",
         "首个具备支撑的浅柱交给扫描机提前修复，种子 1–2 反慢 8.341 秒。"
       ],
-      "script_gap": "无耗电时 Σs²≥37,500。对采沙、同柱接力、挖顶与收花建资源依赖图，比较动态分组与固定工区。按实际提交先后证明最早成塔和最后收花时刻。",
+      "script_gap": "v18 原点筛图并复用工人，两组配对均提速。随机均值 249.234 秒，尚未排除迟到工人错过撤销的风险。",
       "l0_source_refs": [
         "Native/World.cs:5241",
         "Native/World.cs:5596",

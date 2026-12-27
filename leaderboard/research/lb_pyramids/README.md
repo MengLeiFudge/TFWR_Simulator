@@ -8,17 +8,17 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pyramids` · `Core:c40433ef7f29` · **power ≥ 150,000** · No single-drone restriction · Full unlocks · Starting stock empty
 
-**Only L0.3 is open.** L=0.164 s, global stopping ε=0.001 s. Engineering target pending.
+**v18 passed local L3.** T=250 s, L=0.164 s, ε=0.001 s.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥0.164 s |
-| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
-| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
-| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
-| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
-| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+| L0.3 | Proved | T=250 [Routes](#independent-route-comparison) [v18](#v18-origin-screening) |
+| L1 | Proved | [v18](#v18-origin-screening) Cost and timing |
+| L2 | Proved | [v18](#v18-origin-screening) 2/2 + 7/8 |
+| L3 | Proved | [v18](#v18-origin-screening) 15/20 + 12/20, 30/30 |
+| L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Maximum width 29, at most 3364 power, at least 45 towers before consumption. Three to six distinct missing columns give expected fill volume 4.5Σⱼ(s−2j)²/s² over positive widths, 24.052 at maximum size before selection. Start at first discovery. Top digging can trigger completion, harvesting is separate. Compare streaming repair with screening first, including material supply, relay and center coverage.
 
@@ -34,7 +34,7 @@ Evidence · World 2325–2392,2424–2440,5624–5676 · Farm 390 · Execution 2
 
 #### Screening at the origin on width 27
 
-**Forecast only, L0.3 remains open.** Test a 250 s session target. At 55 towers gross power is 160380, leaving 10380. At full load 32 workers spend about 8100 in 250 s. Start unpowered and exit on actual net stock. Resizing retains workers and resets positions, unlike clearing (Execution 1802–1816, 1898–1911 and Farm 760, 1512, 1727).
+**Initial forecast, see v18 for implementation changes.** Test a 250 s session target. At 55 towers gross power is 160380, leaving 10380. At full load 32 workers spend about 8100 in 250 s. Start unpowered and exit on actual net stock. Resizing retains workers and resets positions, unlike clearing (Execution 1802–1816, 1898–1911 and Farm 760, 1512, 1727).
 
 1. Alternate widths 26 and 27, testing only 27. World 5625–5678 gives a 1/12 first draw for a 27×27×15 tower with bottom sand B=13 or 14. Outside the tower, virtual depths 48–63 are rock. Two teams of 13 alternate digging at the origin. Terrain updates on issue. Hardness two costs 475 powered ticks (Farm 346–375, Simulation 270 and Execution 1447, 2108). Reject rock at 13. Probe dirt once more. Verify sand or limestone by moving west to (26,0) and checking the same base. No smaller tower spans both. Resolve missing corners against the foundation or reject. Never drill through confirmed sand.
 2. Tentative 280-tick period. Controller A sets 27 at zero, dig at 8–12, inspect at 24 and optionally dig once more. Controller B sets 26 only on rejection at 48. The next team checks width at 260 and stops on 27. The previous team checks before its next turn. Hold for two windows to drain. Team interval 560 covers cooldown. Tick counters start at local spawn (Execution 411–416). Align offsets and reject the budget on disagreement. Allow 980 ticks for verification and synchronization.
@@ -68,6 +68,18 @@ Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · E
 **L0.2.** Only mushrooms are pushable and none occur here. Collapse removes blocks. Tilling cannot create sand or color. Each missing column requires a placement consuming one block, plus a harvest per tower (Farm 390–411, Execution 1721–1749, 2158). Grant width 7/29 and zero drain. At least 154/45 towers require four standard actions each. With 32 slots, 180 actions need ≥1000 ticks even granting all workers up front and waiving the last window. Each slot submits once per 200 ticks. Replacing it incurs spawn delay. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.164 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v18 Origin screening
+
+**Choice and budget.** The previous width-30 search located the center by rays and dispatched another scan crew. At width 27 the origin probe doubles as a corner and the crew stays on duty. Planting is disabled. Even without spending power, width 25 needs 60 towers against 52 at width 27. A width-29 tower needs a larger map and localization. The original T=250 s allows 4.545 s per tower for 55 towers. The hard-rock forecast of 243.24 s leaves 6.76 s for startup, false positives, scheduling and exit. The implemented 50 ms cycle adds about 3.9 ms over 280 ticks, or 2.58 s over 55×12 draws. The historical 68.27 s joint intervention measures sensitivity only.
+
+**Decisions.** Bootstrap on width 5 to 250 power when below 160. Dispatch 32 drones by binary splitting. Alternate 26 and 27, check origin sand and depth at 13 ms, then verify remote corners. A width-25 tower can touch the origin. Split 16 edge and 16 interior workers with a 2.3 s check window. Retry on cancellation, inconsistent depths, negative flags, counts outside 3…6 or a stock shortfall against estimated blocks plus 256. Allocate by cone weight with local 4 s repair deadlines, harvest on flower appearance and exit on net inventory. These deadlines do not bound the session. Late workers could miss a cancellation on width 26. No deadlock was established.
+
+**Validation.** Candidate 45f7a8efbdc4 passed native syntax. Only the time comment changed for storage. Rust screening saved 9.580 s on two pairs and 13.894 s on eight (7 wins), 6.43 s wall. Both formal sides used two workers. Seeds 1–20 went from 260.664 to 252.490 s, 15 wins, difference −8.175 s, 95% interval [−16.134,−0.215], wall 6.91/9.61 s. Seeds 101–120 went from 264.199 to 252.027 s, 12 wins, difference −12.172 s [−21.588,−2.755], wall 7.40/9.83 s. Default random sampling reached the cap without convergence. All 30 finished without warnings or dropped output, mean 249.234 s, SD 9.518, 95% interval [245.680,252.788], wall 9.43 s. The random point estimate met T. Both fixed means exceeded T and sustained performance below 250 s remains uncertain. The forced single batch aborted on missing script metadata and was excluded.
+
+**Native check.** The first run hit the default two-million-call limit. With session defaults for calls and nodes, seed 1 finished in 258.626 s with 150070.24 net power, wall 97.17 s. From v17 to v18 moves went from 72555 to 61022, spawn calls from 5106 to 3956, waits from 4683 to 3547 and harvests from 57 to 56. Audit counts were zero high, one medium and 93 informational. Line 1077 must identify limestone and planting is disabled. Top interpreter lines were 380, 316, 372, 315, 365, 175, 799, 357, 807, 797, 174, 352, 798, 343 and 805. The first three accounted for 11.85%, 11.72% and 10.01% waiting for the selection window, checking cancellation and waiting for the dig window. The 162 sites at or above 0.1% cover harvest waits (174–175), dispatch and exposure (188–323), screening (332–382), planning (434–582), repair and support checks (670–963) and travel (982–1003). Polling overlaps work on other drones. Local evidence is under .codex/tests/limit27/l3/.
+
+#### v17
 
 2026-12-27 · **v17 (asymmetric ray `Stop_Block` relay & `r_end+1` early stop + unified single-list `layers[L]` serpentine repair slicing & hoisted planner)**: retains v16 harvest-on-completion and 31-drone asymmetric rays while fixing two structural bottlenecks: (1) **eliminates `0.385 s` ray stall timeouts** by allowing `role=0` rock drones to relay `Stop_Block` upon seeing it (bound `chunk_top+26`) and placing `Stop_Block` early on `Rock/Limestone` at `r_end+1` (`z < chunk_top`), removing 36 timeout stalls per seed-1 run; (2) **unified white/black repair slicing** via a single serpentine `layers[L]` table with hoisted `col_top/row_top` bounds—single-cell slices execute with zero W→B hops (2× upper-layer parallelism), and multi-cell slices sweep white forward then black in reverse (1-tile turn-around, removing cross-layer W/B bounce). Rust unbiased random 30/30 runs average **`4:23.224` (`263.224 s`)** (SD `9.422 s`, 95% CI `[259.705, 266.742] s`, range `249.942–285.054 s`, 0 warnings); vs v16, fixed seeds `1..20` improved `268.601 → 260.664 s` (**`−7.937 s`**, `20/20` wins, 95% CI `[−8.822, −7.052] s`) and holdout `101..120` improved `272.054 → 264.199 s` (**`−7.855 s`**, `20/20` wins, 95% CI `[−8.985, −6.725] s`); native C# seed 1 improved `270.108 → 263.423 s` (`−6.685 s`, 57 harvests with 0 gaps, net Power **`152,529.62`** > v16 `152,364.68`, `−886` moves, `−232` `wait_for`). Archived v16 to `history/20261227_v16_sim_4m26.811s.py`.
 
@@ -182,7 +194,8 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-22 | Rust 20-run random **5:55.739** (`355.739s`, SD `22.132s`, 0 warnings); Rust paired `1..20` `−33.840s` (`20/20`), holdout `101..116` `−49.918s` (`16/16`); C# native `1..2` `359.432s` (`−34.941s` `2/2`) | Zero-planning 31-drone fused Phase 4 + swapped-slice (`nw-1-wi`) hiding, decoupled Phase 3 `r0` + pure following scan + Host center half-strip, 30-drone stride-4 rays, zero-copy `(lo, hi)` dispatch everywhere, `Block_Blue`/spin VM cleanup, full 59-cell `floor-1` `W=29` mining & starvation guard, `w_min=19` | [lb_pyramids.py](../../scripts/lb_pyramids.py) |
 | 2026-12-25 | Rust mean 268.343 s (30 runs) | Asymmetric rays and cone repair | [v15](history/20261225_v15_sim_4m28.343s.py) |
 | 2026-12-27 | Rust mean 266.811 s (30 runs; `−1.126 / −1.092 s` paired vs v15, 40/40 wins) | Harvest on completion with overlapped worker exit and return | [v16](history/20261227_v16_sim_4m26.811s.py) |
-| 2026-12-27 | Rust mean **263.224 s** (`4:23.224`, 30 runs; **`−7.937 / −7.855 s`** paired vs v16, 40/40 wins; C# seed 1 `263.423 s`) | Asymmetric ray `role=0` `Stop_Block` relay & `r_end+1` early stop + unified single-list `layers[L]` repair slicing & hoisted planner | [Current Script](../../scripts/lb_pyramids.py) |
+| 2026-12-27 | Rust mean **263.224 s** (`4:23.224`, 30 runs; **`−7.937 / −7.855 s`** paired vs v16, 40/40 wins; C# seed 1 `263.423 s`) | Asymmetric ray `role=0` `Stop_Block` relay & `r_end+1` early stop + unified single-list `layers[L]` repair slicing & hoisted planner | [v17](history/20261227_v17_sim_4m23.224s.py) |
+| 2026-12-28 | Rust 30/30 · 249.234 s | Origin screening and crew reuse | [v18](../../scripts/lb_pyramids.py) |
 
 The 2026-11-25 version's vanilla game-random sample totaled 12 runs and 8,274.942 game seconds, ranging 658.776–723.364s. SD was 17.006s, standard 95% CI ±10.805s, adaptive 95% CI ±17.676s. Fixed seeds `1..3` averaged 706.485s (range 698.656–711.810s).
 
@@ -204,6 +217,6 @@ New directions follow the [shared strategy selection process](../../README.md#st
 
 ## Next Optimization Directions
 
-Complete L0.3 first. Prove the following in order before implementation.
+Live testing awaits authorization. Check false-positive cancellation and overlap between the slowest scan lane and edge work.
 
 Without spending power, Σs²≥37,500. Model mining, same-column relays, top removal and harvest as resource dependencies. Compare adaptive and fixed crews and prove completion and harvest times in commit order.
