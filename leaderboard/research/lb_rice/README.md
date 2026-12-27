@@ -97,6 +97,8 @@ Run `python leaderboard/research/generate.py leaderboard/research/lb_rice/lb_ric
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Seven full bands yield 14336 plants, leaving 1289. The last first layer holds at most 1024, so at least 265 plants still need a second layer. Rows 12–15 of the first band’s second crop account for 0.584 s of mean waiting per drone in .codex/tests/attack/lb_rice/ledger_table.txt. Deferring unripe plants to the second northbound pass requires neighboring columns to respect the row-12 digging limit against cave-ins (Farm 1854–1922). Allowing 0.02 s for checks, 0.19 for revisits and 0.14 for late ripening leaves a projected 0.234 s. Untested.
+
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Final-band floor of only 3 rows, or reserving 2 rows directly before first-crop harvest | The 3-row variant harvested `1,999,360` rice on seed 69, falling 5 plants short and opening an extra band at `108.717`s. The 7-row variant finished the same seed in `104.386`s. The 2-row-margin variant took `108.439`s on seed 3 | When column arrival spread is large, slow columns underestimate replant needs. The 7-row floor bounds this bias | [3-row stress test](../../../.codex/tmp/l1-rice-multi/r3/first/stress100.json) · [7-row retest](../../../.codex/tmp/l1-rice-multi/r3/fixed69.json) · [2-row margin](../../../.codex/tmp/l1-rice-multi/r3/quota/fast_screen_summary.json) |

@@ -82,6 +82,8 @@ Proactive Hay-harvest thresholds of `32,768 / 49,152 / 65,536` gave 6-seed fixed
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · On the earlier C# seed 1 run, warmup line 10938 issued 2773 harvest calls, worth up to 1.136 billion wood at full yield. Production overlaps setup. For trees still unripe after watering, initially below 0.65 water and without a reservation, consider retaining the growing flag and renewing the support request. If 130 cases save 0.19 s each at two extra moves, the 32-drone average is only 0.50 s before conflicts and water shortages. Untested. See .codex/tmp/all25_deep/lb_wood/base/hs.json.
+
 | Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Skip already-satisfied non-growing cores | Full-tour skipping `213.367s` vs same-parameter fixed tour `213.023s`. Skipping only in windows that shorten turnarounds reached `213.149s` vs current fixed tour `212.976s` | Both skipping schemes increased native full-run mean | Fixed seeds 1–12, `.codex/tmp/wood-multi-v2/` |

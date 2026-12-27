@@ -79,6 +79,8 @@ On seed 1, total time dropped from `175.46s` to **`145.100s`** (46 boards, `-30.
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · World 2691–2699 and 2731–2747 check for unrevealed safe neighbors separately for each mine. Locating all mines does not guarantee the full square bonus on early settlement. Even skipping three safe stops while retaining the nine-mine reward saves 600 ticks against about 475 for soot, leaving 125 ticks at a loss of 48 dynamite. Replacing that output at the earlier seed 1 average of about 137 ticks per 16 dynamite costs more. Changing the corner opening exit still needs to cover later travel along both edges. Untested.
+
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code / Reconstruction Basis |
 | --- | --- | --- | --- |
 | Skipping provable interior 0 cells + in-place `dig(soot)` after boxing all 9 mines (`v4`) | C# 12-seed `172.331s` (`+9.89s` slower than `v3` `162.441s`) | `dig(soot)` costs `475t` and chain-blast left shallow rock (+42 dive digs = `+5.81s`); skipping zeros added `+3` boards and `+10.75s` VM | `.codex/tmp/subagent_wave2/dyn_single/dyn_single_v4.py` |

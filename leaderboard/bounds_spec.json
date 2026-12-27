@@ -293,7 +293,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "预约每收8.819动作已超8.107，改算一次换站满足多个请求",
+      "bottleneck_next": "暖场已产木，核缺水树跨圈重新预约动态支撑的冲突与空访成本",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1436,7 +1436,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "七满图加末图，倒推双层慢行13秒内的蓄水与重派策略",
+      "bottleneck_next": "首带二茬第12至15行可延收，邻列须共用最早未收行的预挖上限",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1849,7 +1849,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "十字续井每对杂费超610.56t，求浅层共揭与同色连推",
+      "bottleneck_next": "零深度必被占用，保留探岩，比较揭盖时保留同色边与直接推合",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2005,7 +2005,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "8边差集每图须低于80.10动作，按首挖位置和早结算重算",
+      "bottleneck_next": "余雷归零不保证满奖，先核九宫出口改线对整盘折返的影响",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [

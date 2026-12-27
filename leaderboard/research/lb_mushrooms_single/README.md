@@ -74,6 +74,8 @@ Per-run receipts, vanilla AST counts, and hot-spot reports are saved in `.codex/
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · Reject direct surface screening. Farm 2237–2246 and 2394–2438 insert the surface feature first. World 5042–5063, 5139 and 5473 reserve depth zero and reject overlapping mushrooms. Pretended depth 32 does not change the actual chunk origin. Seeds 1 and 2 went from 248.028 to 301.901 s, +53.873 s, 1.25 s wall. Drop the dependent alternate-cell digging variant. Assuming uniform height h from 3 to 6 and top depth z from 1 to 16−h, each draw costs 200+475 min(z,k) ticks at cutoff k. Add 238h when reached and 475 for height five. Divide by the probability of reaching height five or six to obtain 16387 ticks at k=1 versus 8684 at k=10, before control, travel and lost matches. See .codex/tests/wave3/mushSurface/surface/.
+
 | Attempted Approach | Live / Simulated Performance | Reason and Applicability | Reference Code |
 | --- | --- | --- | --- |
 | Zero-Spine wavefront / 1-Row / Cross15 / 5×5–7×7 worlds | 30-seed API 234.34–270.85s (vs. `S25_64` 228.12s) | Low stability-dig coverage inflated travel; smaller worlds suffered `(0,0)` probe amortization | `.codex/tmp/subagent_wave2/mush_single/design.md` |
