@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 174–209,3000–3075,3161–3169 · Execution 1667–1693. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Global pursuit versus local service.** Sixteen disjoint size-8 mazes with 301 credits each equal 301 size-32 credits. Use two drones per zone, one credit per chest, and approach only observable targets. Assume 35 deployment, 126 survey, 63 first-search and 301 payment actions plus 60000 control ticks on the slowest lane. Its time is (825+300d)×0.032922 s, or 96.30/116.05 s for 7/9 moves per relocation. On a 64-node chain two stationary centers cost at least 512 total distance. Excluding the old chest where one drone stands leaves a mean of at least 512/63 under uniform demand. Seven is unsafe as a guarantee. Resolve isolation, ownership, wall updates and the maximum across 16 zones together (World 3028–3171).
+
+**Internal comparison (28.565 s simulated reference).** Subtracting 825 actions leaves only 0.142 moves per relocation. Drop this deployment budget and check global staging against available preview time.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L173,209,2988,3028,3098,3167](../../../local_simulator/headless/Native/World.cs#L173) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

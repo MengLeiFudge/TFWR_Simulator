@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 3304–3378,3446–3498,3512–3548,3863–3876. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Erase loops before paying for shortest paths.** World 3446–3548, 3586–3646 and 3681–3826 reward the original path. Accumulate 7188 nodes. In 512 synthetic size-8 trials, start coordinates 2–5, eight levels with 1–8 features each, mix random targets, returns and loops 5:3:2 and ignore generation rejection. Mean maps 9.584. Horizontal moves average 7533.77 raw, 565.16 following each cell’s last exit per level, and 355.00 by toroidal BFS on same-level path cells. BFS gains just 6.92 s over last exits, erased by 5.58 extra ticks per raw horizontal character. Check depth, retained hardness, 0.02 s polling and invalidation recovery before taking shortcuts. Search and digging are outside this geometric model.
+
+**Internal comparison (21.268 s simulated reference).** Loop erasure leaves 646.01−565.16=80.85 actions, insufficient even for nine standard actions per map. Compress both movement and decoding.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3346,3606,3863](../../../local_simulator/headless/Native/World.cs#L3346) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

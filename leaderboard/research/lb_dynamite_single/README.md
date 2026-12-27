@@ -30,6 +30,8 @@ Evidence · World 2555–2584,2619–2751,2809–2857 · Core 12340. These are n
 
 On 500 width-8 layouts with 9 uniform mines outside the center protection, close zero and full constraints and then subset differences. Mean D+K² grows from 97.016 to 111.728. Total cycle cost may grow by less than 15.16%. To beat a conditional 341.18 seconds, width 8 must stay below 185.26 action equivalents per board. This omits travel, inference and scoring overhead.
 
+**Internal comparison (147.514 s simulated reference).** At 111.728 units per map only 80.10 actions fit before truncation. The 341.18 s size-4 assumption cannot establish competitiveness.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2652,2691,2731,2747,5825](../../../local_simulator/headless/Native/World.cs#L2652) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

@@ -28,6 +28,8 @@ Evidence · World 1384–1413,1478–1502 · Farm 2011. These are necessary cond
 
 **Two cells versus four.** Bush supports give 23/72 per redraw on an adjacent pair. Grass regenerates after harvest. Cut mismatches immediately and alternate when matched. Mean actions 72/23+1=4.1304 versus 72/21+1=4.4286. Extra waiting or control beyond 59.6 ticks per harvest erases the benefit. The minimum four-action revisit lasts 0.131688 seconds and needs water ≥0.700 throughout. Aligned pairs along the long axis of 32 regions of 8×4 stay four cells apart. Ideal pooled work is 103.75 seconds, 108.77 with 40 ticks per harvest. Three bottles for each of 64 cells need 7.5 seconds of supply before evaporation. The full VM path is unverified.
 
+**Internal comparison (106.737 s simulated reference).** The ideal share is 849.87 ticks per credit with 23.78 left after actions. Overlapping setup cannot rescue 40 control ticks.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L2011](../../../local_simulator/headless/Native/Farm.cs#L2011) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

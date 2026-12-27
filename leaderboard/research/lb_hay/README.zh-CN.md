@@ -30,6 +30,8 @@
 
 32 个 8×4 区沿长边放同位草对，跨区草距至少 4。按库存停止，24415 收理想均摊 103.75 秒。控制 40 tick/收后 108.77 秒。64 格各三瓶供给需 7.5 秒，须和铺场重叠，还要计蒸发。这是有条件的工期预算，未核定完整解释器路径。
 
+**内部对照（模拟参考 106.737 秒）。** 均摊 849.87 tick/收，纯动作后仅余 23.78。40 tick 控制方案已超，不能靠铺场重叠补足。
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L2011](../../../local_simulator/headless/Native/Farm.cs#L2011) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
 ### L0.1 取证方案

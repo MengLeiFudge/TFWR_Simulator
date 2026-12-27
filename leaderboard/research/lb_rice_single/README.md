@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_rice_single` · `Core:c40433ef7f29` · **rice ≥ 100,000** · Single drone · Full unlocks · Starting stock power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 51.457 s. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=51.457 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | Planting on clay creates a terrace that dries at maturity. Replanting must restore legal ground. A ripe harvest pays at most 128. Neighbor collapse and water change timing. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | Take the larger of the planting and harvest bound below and the water relaxation in [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L33) · `g·max(0,N−0.8T) ≤ AT + 4∫₀ᵀ min(A,6.4t)dt, A=64, N=782, g=4.799s`. For T game seconds, ignore evaporation, redistribute water freely and grant a ripe plant per fertilizer. Round the earliest feasible T down to milliseconds. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#rice-proof) |
+| L0.2 | Proved | [Necessary time](#rice-proof) ≥51.457 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -24,9 +24,15 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · Execution 1525–1556 · Farm 520–540 · World 912,1407–1413 · WorldFeatures 686–701 · World 4932–4968 · Farm 1688–1725,1854–1922. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Reset or reuse.** Let h₁ and h₂ be first-layer cover per column in hardness-1 digs for the two policies. Standard actions cost 200 ticks, hardness 1 costs 238 and dry terrace costs 475. Two single-layer plants cost 8×200+476h₁ versus 7×200+238h₂+475 with one move merged. Reuse requires 2h₁−h₂>275/238≈1.1555 plus differential waiting, reset and control ticks divided by 238. Collapse changes both means. Equal means of 1.1 give 136.68 versus 137.53 s for 782 plants, while 1.5 gives 148.93 versus 143.66 s. After six full double layers compare 14 fresh columns against seven replanted columns including last-plant delay.
+
+**Internal comparison (133.399 s simulated reference).** Before waits and control, pure single layers need h₁<0.993 and double layers h₂<0.831. Both scenarios miss. Count free neighboring exposure first.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 8×8, one drone · dig enabled, plant enabled · generation inputs ClayFeature (1, 16) · [Shared rules](../README.md#resource-board-premises)
 
@@ -38,7 +44,13 @@ Source lines · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution
 
 **Conditional check.** With 64 positions, 782 plants imply at least 718 repeat coordinates. This survives resets but does not imply 718 digs. Keep coordinate and world generation separate.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Rice proof
+
+**L0.1 · Astra, 2026-12-27.** Use the header build and [session rules](../README.md#resource-board-premises). Register ε=0.001 s for global stopping at submission resolution. Starting rice is zero. Only the rice entity drops rice. It has no seed cost, swap or companion. Clay and terraces give no boost. Level 8 yields 1×2⁷=128 or 64 infected. Occupied or unsuitable cells reject planting. Early harvest destroys without credit. Empty harvest, till, collapse, digging and reset pay no rice. Spending increases demand. Successful planting and harvesting cost 200 operations each, with credit before cooldown. See EntitySO.rice, UnlockSO.rice, GroundSO.dry_rice_terrace, World 842, 912, 1287, 1384–1413, Farm 520–540, 558–614, 1020–1040 and Execution 1525–1556.
+
+World 4932–4968 samples column depth via chunk noise. Failed placement and collapse can remove capacity. World 1516–1525 samples growth on restart. Farm 1674–1725 applies random decay every 0.1 s and retains cell water across clearing while removing plants. Use observed ground, depth, inventory, water, maturity and action returns without hidden layers, future draws or shared locals. Canceled workers retain only posted credits. Timers win ties. Check final stock after all workers exit. Shortfall, cancellation or code overflow invalidates the session. Infinite retries cannot score. Include the last round at 7200 s and retain seed dependence.
+
+**L0.2.** Each round needs at least 782 plants. Even waiving the last cooldown leaves (2×782−1)×200×164610 ns=51.457086 s on one drone. Free digging, waiting and resets cannot replace credited plantings and harvests. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L33). The bound holds per round. Conversion of the mean to 100 ns ticks loses at most 150 ns before millisecond truncation at this threshold. Thus L=51.457 s. U, Δ and T remain open. Only L0.3 may proceed.
 
 ### Existing implementation and observations
 
@@ -118,6 +130,6 @@ The table below is ordered by first commit date, and archives include the source
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 At least 782 plants. Nine bands covering 64 cells each with merged replanting require 9×64+782 visits and at least 1,349 steps after nine starts. This is conditional. Vary band count, revisits and transition times and price travel, digging and evaporation jointly.

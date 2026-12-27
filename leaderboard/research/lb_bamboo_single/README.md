@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · Noise 144–148,189–228,674–708 · WorldFeatures 525–645,668–678 · Farm 309,773. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Screening and travel.** WorldFeatures 525–683. Select readings 4 and 8 and cut at 4→8→1. For either noise bias the joint pass probability is 1/9 under independent uniform draws. The second check requires growth and a first cut. Third flowers stay fixed. With equal biases the mean sum of squares is 138.667. A size-8 torus has no odd cycle. Use 35 plants plus one height pivot on a 36-cell ring. At 37 actions per lap and 111 per cycle, core time is about 147 s. With 35 growth actions for five stages, water must stay above (5/(35×0.032922)−1)/4≈0.835. A 64-cell ring trades 28 extra screenings against waiting.
+
+**Internal comparison (163.076 s simulated reference).** About 16 s remain. Nine plantings per slot cost 10.37 s for 315 plantings alone. Price retaining nonstandard flowers.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L525,573,595,625,668](../../../local_simulator/headless/Native/WorldFeatures.cs#L525) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

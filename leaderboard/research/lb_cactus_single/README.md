@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 237–350,387–457 · Farm 1758–1805. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Two swaps from one position.** World 237–457. Sort rows then columns. Order statistics preserve row order. Look one cell ahead during column insertion and swap both ways before moving. For displacement k the extra actions including return drop from k+2max(k−1,0) to k+2max(k−2,0). On 1000 independent uniform digit grids of side 8, planting with row insertion adds 221.632 actions on average. Column work falls from 182.140 to 138.358. Reject if endpoints, transitions and branches cost another 8756 ticks (1.441 s). A westmost 9 followed by seven zeros costs 19 to retain versus 2+0.9×19=19.1 even with an independent redraw.
+
+**Internal comparison (11.095 s simulated reference).** The session allows 337.01 actions. Tilling and planting 128 plus row insertion 221.63 already exceed it. Seek swaps that repair both axes.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L237,313,326,387,450](../../../local_simulator/headless/Native/World.cs#L237) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

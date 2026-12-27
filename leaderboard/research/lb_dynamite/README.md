@@ -28,6 +28,8 @@ Evidence · World 2555–2584,2619–2751,2809–2857 · Core 12340. These are n
 
 **Information before sweep count.** On 120 uniform 32² layouts with 138 mines outside the protected square centered at (16,16), centralizing clues and repeatedly applying zero and full rules gives mean D=832.425 and E[K²]=16747.583. Subset differences give 840.425 and 17585.675, just 4.81% more reward. At a corner the totals instead rise from 10552.300 to 15385.633. Use E[K²], not the square of the mean. Compare central starts with local border reads against corner starts with difference constraints. Dividing the goal by mean credit gives 35.55 versus 33.92 board equivalents. Charge communication and terminal overshoot before turning this into T.
 
+**Internal comparison (299.750 s simulated reference).** At 33.92 maps allow 8.84 s each. Charge missing border information before comparing extra inference and communication with yield gain.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2652,2691,2731,2747,5825](../../../local_simulator/headless/Native/World.cs#L2652) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

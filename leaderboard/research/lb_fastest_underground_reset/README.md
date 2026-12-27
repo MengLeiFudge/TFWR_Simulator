@@ -28,6 +28,8 @@ Evidence · Core 12399–12404,14193–14199,14716–14718,15917 · Farm 1151–
 
 **Skipping a parent does not unlock a feature.** Farm 2456–2476 still gates strata. Check expansion 4, 80 mushrooms and 4000 gold. Width 16 has at least 26 mines. Level four pays 7248 per full clear, requiring three. Level five needs two, or one with at least 33 mines yielding 20992. Paying 800 extra quartz to save one layer breaks even at 4.67 quartz/s for 120 seconds per attempt, 70% success and no failure reward. Recompute by depth. Compare planting bamboo at low level before upgrading to cut, accounting for 200 bamboo spent on mining.
 
+**Internal comparison (1088.262 s simulated reference).** At 120 s per layer and 0.7 success probability, three successes average 514.29 s leaving 573.97 s for other serial work.
+
 [LeaderboardSO + UnlockSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L1826](../../../local_simulator/headless/Native/Execution.cs#L1826) · [Farm.cs L1151,1187](../../../local_simulator/headless/Native/Farm.cs#L1151) · [Proof and admission](../README.md#proof-and-admission)
 
 ### Existing implementation and observations

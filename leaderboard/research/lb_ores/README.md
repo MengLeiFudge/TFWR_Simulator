@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · Core 6237–6299,8060,8455,9062,15454–15468,15891–15906. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Continuous paired shafts versus reset teams.** Sixteen 4×4 zones on size 16 each share a shaft. Scan the middle rows at offsets 39, 43 and 47 every 48 levels. Alternate no-argument digs on long veins. Per drone budget 24 hardness-2 digs, three quartz, 30 moves, 1500 control ticks and 0.4 s waiting. With 1.5 s deployment, 27 cycles take 127.91 s. Nominal supply is 16×8.5 blocks per cycle, requiring 2500/(27×136)≈68.08% recovery. A pair facing nine blocks puts five on one drone, adding 0.781 s beyond the waiting allowance. Four teams of eight at 30% recovery and 4.1 s per reset including deployment need 62 maps or 254.2 s. Reprice overlap, collapse and worker removal. Full cooldown assumptions cannot raise the global bound (Core 6237–6299, 15891, 16216).
+
+**Internal comparison (61.996 s simulated reference).** At perfect balance only 2449.78 overhead ticks remain per block. The shared shaft uses 3800 on cover alone. Shorten empty shafts.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L166,961](../../../local_simulator/headless/Native/Execution.cs#L166) · [Farm.cs L743,1854](../../../local_simulator/headless/Native/Farm.cs#L743) · [Simulation.cs L168,270](../../../local_simulator/headless/Native/Simulation.cs#L168) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

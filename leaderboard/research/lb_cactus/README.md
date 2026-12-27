@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 237–350,387–457 · Farm 1758–1805. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Compare critical lines.** Split into positive and negative halves, moving one step on the negative side, then fork at 8, 4, 2 and 1. Longest deployment takes five forks plus 16 moves. Take separate row and column maxima. On 1000 independent uniform digit grids, mean maximum inversions sum to 287.100+204.325. Insertion including returns costs 807.371+563.716, or 757.550+521.665 with two swaps per stop. Assuming fixed costs of 1039 for bidirectional bubble and 200 for preplanted insertion gives 1530.425 versus 1479.215 actions. The latter can spend only 10242 additional ticks. Verify lookahead on both axes, endpoints, synchronization and ripeness (World 237–457).
+
+**Internal comparison (6.717 s simulated reference).** Only 204.03 critical actions across phases. Both line budgets exceed seven times this allowance. Partition by value and check seams.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L237,313,326,387,450](../../../local_simulator/headless/Native/World.cs#L237) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

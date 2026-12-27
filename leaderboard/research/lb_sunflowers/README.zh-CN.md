@@ -30,6 +30,8 @@
 
 Farm 982、1328 与 Core 13423–13435 支持按到账量减库存计算已用水。要作同步标记，必须证明扣水成功、所有非标记用水可区分、先读取时间后读库存并保守处理到账边界。比较分档短路与无水标记的绝对时窗，未证明前不得假定有共享计数器。
 
+**内部对照（模拟参考 136.964 秒）。** 14 批每批 297.16 动作，4×8 主体 298.77。13 批若毛电 105593，只能支出 5593 电，必须按实际活跃机时核账。
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
 ### L0.1 取证方案

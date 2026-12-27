@@ -30,6 +30,8 @@
 
 5 边与 7 边分别给 100、196 电。设完整接塔周期含筛选、清场、退场的均时为 c，净电为 g，按 c/g 比较。忽略耗电时，7 边必须小于 5 边工期的 1.96 倍。相同电耗率下阈值不变。只比较入选后的修复时间会漏掉筛图和定位。下一项计算是按偏移分层核验内孔引发的额外补砂，不能沿用仅修原始缺柱的预算。
 
+**内部对照（模拟参考 671.668 秒）。** 全取 5 边且无耗电也要 300 座，每座只容 2.24 秒，需含平均 7.93 图的筛选。
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
 ### L0.1 取证方案

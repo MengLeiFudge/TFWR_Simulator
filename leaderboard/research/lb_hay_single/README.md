@@ -28,6 +28,8 @@ Evidence · World 1384–1413,1478–1502 · Farm 2011. These are necessary cond
 
 **Two cells versus four.** Bush supports give 23/72 per redraw on an adjacent pair. Grass regenerates after harvest. Cut mismatches immediately and alternate when matched. Mean actions 72/23+1=4.1304 versus 72/21+1=4.4286. Extra waiting or control beyond 59.6 ticks per harvest erases the benefit. The minimum four-action revisit lasts 0.131688 seconds and needs water ≥0.700 throughout. 1221 harvests take 166.03 seconds before overhead or 174.07 with 40 ticks each. A 178-second budget leaves 3.93 for setup, water and retirement. The full VM path is unverified.
 
+**Internal comparison (164.124 s simulated reference).** Only 816.58 ticks per credit. The pair model already spends 826.09. Recover requests for other support types currently discarded.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L2011](../../../local_simulator/headless/Native/Farm.cs#L2011) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

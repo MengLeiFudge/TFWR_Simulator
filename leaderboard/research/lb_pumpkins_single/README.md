@@ -28,6 +28,8 @@ Evidence · World 1921–1958,2067–2088 · Farm 593. These are necessary condi
 
 **Interleaved inspection.** Use rows 0,2,4,6,1,3,5,7,2,6, planting on the first eight passes and inspecting adjacent rows. World 1921–1989 assigns numbers before maturity. A 22-action lag is 0.724 seconds, below 0.76 even at full water. Track planting time and hydration. Under independent 80% success the last success round has mean Σₖ≥₀[1−(1−0.2ᵏ)⁶⁴]=3.4514. Route only through failed cells. With 51 fields the 27008 spare covers only 17 infected cells losing 1536 each.
 
+**Internal comparison (361.635 s simulated reference).** Of 215.38 actions per field, 128 plant and travel actions leave 87.38 for repairs, harvest, control and waits.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

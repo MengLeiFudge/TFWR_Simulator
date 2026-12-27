@@ -30,6 +30,8 @@
 
 1221 收主体 166.03 秒。若每收另付 40 tick，主体 174.07 秒。要在 178 秒内结束，仅剩 3.93 秒用于铺场、蓄水及尾部。这是有条件的工期预算，未核定完整解释器路径。
 
+**内部对照（模拟参考 164.124 秒）。** 每收只有 816.58 tick。双格纯动作已需 826.09，排除这份预算。优先回收重抽时被丢弃的异类请求。
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L2011](../../../local_simulator/headless/Native/Farm.cs#L2011) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
 ### L0.1 取证方案

@@ -46,7 +46,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "合并环绕同落点后，求轮换支撑与固定支撑的最短周期",
+      "bottleneck_next": "双格重抽主体已超参考，求沿途换支撑将每收压至816t内",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -111,7 +111,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "联合约束活动格、支撑覆盖、共用水量与开场成本",
+      "bottleneck_next": "双格每收仅余23.8t，先查同批换支撑能否兼顾开场供水",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -176,7 +176,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按邻树变化积分树龄，界定变长巡回的最少绕行",
+      "bottleneck_next": "预约每收7.391动作已超5.98，改算一次换站满足多个请求",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -244,7 +244,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "证明树核密度、邻接持续时间和跨区共享的联合容量",
+      "bottleneck_next": "预约每收8.819动作已超8.107，改算一次换站满足多个请求",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -312,7 +312,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按愿望有效区间界定动态换站的最少改写与移动",
+      "bottleneck_next": "预约每收6.702动作已超5.659，改算一次换站满足多个请求",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -378,7 +378,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "证明不同分区下支撑冲突与慢机工期的联合下界",
+      "bottleneck_next": "预约每收8.388动作已超7.208，改算一次换站满足多个请求",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -444,7 +444,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按死亡集合和余量比较混合边长、分收与整块重种",
+      "bottleneck_next": "51田每田215.38动作内，求隔行复查与死亡集绕行合并",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -512,7 +512,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "联立方块合并、分区隔离和错相收获的时空约束",
+      "bottleneck_next": "32边每轮166.55动作，31边须低于156.75，核慢区隔离代价",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -581,7 +581,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "枚举可达批量，证明连通形的排序与移动联合下界",
+      "bottleneck_next": "337动作容不下逐行插排，求跨轴一次交换同时消除两向错序",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -648,7 +648,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "比较一次收齐和分批复用的最早成熟与接缝工期",
+      "bottleneck_next": "慢机204动作内排除整线往返，按值域分带并核跨带接缝",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -714,7 +714,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "联合求解分局、尾长速度与可见苹果下的安全路径",
+      "bottleneck_next": "固定环移动已超3.9倍，优先求前200尾保出口的可变环",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -783,7 +783,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按可见边和开墙信息证明迁移与重建的条件余时",
+      "bottleneck_next": "8边每迁移9步时余9.26秒，求缓存重测与首箱定位联合费用",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -853,7 +853,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "比较首箱与迁移分布下的并发覆盖、重建和回位",
+      "bottleneck_next": "16区预算每迁移仅余0.142步，改算全图预告驻点与交接",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -941,7 +941,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按瓣数和株龄求可见状态访问策略，计入产电前慢速与末轮扣电",
+      "bottleneck_next": "24批每批297.43动作，按低瓣留种合并采收与回播",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1029,7 +1029,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按提交顺序联合优化跨波面积、最大瓣更新和净电量尾部",
+      "bottleneck_next": "14批4×8主体已超，求13批净电缺口与分档间补种时机",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1099,7 +1099,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "从双资源支付倒推可行科技集合与金骨交错关键路径",
+      "bottleneck_next": "以5851仙人掌每秒为换级线，联合核首蛇延迟升级和金骨分流",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1185,7 +1185,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "解除九带假定，联合约束复种、换层和最少访问",
+      "bottleneck_next": "双层每柱首挖须低于0.83硬1等价，求邻列塌方代挖极限",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1270,7 +1270,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "以供水和跨列安全深差约束分组换井及最慢列",
+      "bottleneck_next": "七满图加末图，倒推双层慢行13秒内的蓄水与重派策略",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1338,7 +1338,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按花位与返程间隔求留桩、变长巡回的净产上限",
+      "bottleneck_next": "35株主体仅余16秒，比较免筛混合花位与逐株筛4、8",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1408,7 +1408,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按柱证明异步分工、阻长与切长平方的联合容量",
+      "bottleneck_next": "供水模型只余32.4秒，核各行局部早切和筛选尾部重叠",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1492,7 +1492,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "以保底扫层封尾，按最近矿距离与缺铁观测求自适应换井策略",
+      "bottleneck_next": "双扫须每图超29.19块，改算有铁定位与断铁无参扫层切换",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1578,7 +1578,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "联合约束清场重派、跨区矿点和铁余额，收紧并行开井区间",
+      "bottleneck_next": "每矿仅余2450t杂费，换井须按铁库存和最近矿距离触发",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1650,7 +1650,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按可见配对和剩余需求求跨层留对与重开代价",
+      "bottleneck_next": "十字续井每对杂费超610.56t，求浅层共揭与同色连推",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1718,7 +1718,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "界定跨区推移冲突和可见配对的并发容量",
+      "bottleneck_next": "十字续井每对杂费超757.05t，求浅层共揭与同色连推",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1786,7 +1786,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按无放回条件分布证明继续排雷与提前结算价值",
+      "bottleneck_next": "8边差集每图须低于80.10动作，按首挖位置和早结算重算",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1859,7 +1859,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按局部可见信息界定跨区包围与提前结算收益",
+      "bottleneck_next": "中央差集33.92图每图8.84秒，复核边界实际可见率",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1931,7 +1931,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按剩余金量和已知路径求放弃、复用与接图的条件价值",
+      "bottleneck_next": "删环后仅余80.85动作，优先压缩路径解析并核逐层失效",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2002,7 +2002,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按重抽分布与剩余电量比较动态接塔和固定尺寸",
+      "bottleneck_next": "5边无耗电每塔2.24秒，求偏移和内孔条件下的筛选工期",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2073,7 +2073,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "用资源依赖图证明采沙、接力、挖顶和收花最早时刻",
+      "bottleneck_next": "29塔每座至多5.85秒，按慢柱核筛孔与同柱接力净值",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2144,7 +2144,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "从附加要求倒推科技集合、扩地时点和竹雷交错工期",
+      "bottleneck_next": "以4.67石英每秒为换级线，核首层雷数和跨科技预种竹",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [

@@ -30,6 +30,8 @@ Evidence · World 2325–2392,2424–2440,5624–5676 · Farm 390 · Execution 2
 
 **Deep-hole selection.** In a four-neighbor model with sand stability two, no extra supports and holes dug to the foundation, replace sand at height k>2d from a hole at distance d. Layer k has (30−2k)² cells. The radius r=⌊(k−1)/2⌋ diamond has b=1+2r(r+1) cells. Weight by 1−C(841−b,m)/C(841,m), sum k=1…15 and average m=3…6. Modeled volume grows from 24.052 to 267.014. Limiting holes to height ≤10 restricts positions to the exterior 760 cells. Intersect diamonds with that set. Acceptance 63.74% gives 182.161 blocks conditional mean. Rejecting 0.569 additional large towers pays only if the critical path saves more than the screening cost. Farm 1854–1923 also has automatic clearing. Work order and relays remain unresolved.
 
+**Internal comparison (263.224 s simulated reference).** At 45 towers allow 5.85 s each, falling to 5.37 at 49 due to power drain. Charge hole screening against critical-column savings.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

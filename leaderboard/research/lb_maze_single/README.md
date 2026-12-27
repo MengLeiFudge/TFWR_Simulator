@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 174–209,3000–3075,3161–3169 · Execution 1667–1693. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**When to rebuild.** World 174–209 and 3028–3171 exclude the last candidate for a first chest with multiple choices and the current tile on relocation. Under independent opening trials, an interior wall opens with probability 1−0.998³⁰⁰≈45.15% after 300 trials. Cache open edges and retest closed ones en route. Size 8 needs 301 credits versus 394 across at least two size-7 mazes. Budget two actions per build and omit first searches and VM. At nine moves per relocation, size 8 costs 3003 actions (98.86 s). Size 7 needs 398+392d<3003 or d<6.646 before its extra search and cache rebuild. Credit each chest once.
+
+**Internal comparison (108.129 s simulated reference).** The nine-step model leaves 9.26 s shared by first search, wall retests and VM.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L173,209,2988,3028,3098,3167](../../../local_simulator/headless/Native/World.cs#L173) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

@@ -30,6 +30,8 @@
 
 均匀请求的离线工作量模型，每次尝试计种收两动作，草与其他种互换一动作，两种非草互换两动作。固定草每收 8.795，沿途预约抽样 2000 圈得 7.391，棋盘预约为 8.078。主体约 297.08 秒，暂未计水、控制、启动及等熟。相对固定草，预约总附加开销须低于约 281 tick/收。不得把未备料的胡萝卜当免费支撑。
 
+**内部对照（模拟参考 240.363 秒）。** 均摊每收 5.98 个标准动作，预约主体 7.391 已超。保留相同目标的请求簇，一次改写供多次采收，按覆盖窗口重算。
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [World.cs L3827](../../../local_simulator/headless/Native/World.cs#L3827) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
 ### L0.1 取证方案

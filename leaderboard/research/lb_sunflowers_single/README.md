@@ -30,6 +30,8 @@ Evidence · World 2424–2512 · Farm 982–984,1311–1325. These are necessary
 
 For 1000 independent uniform petal grids, use descending bins, nearest toroidal cell with row-major ties and return to origin. Emptying costs a mean 222.59 moves and harvests, p95 234. Adding 128 planting and travel actions per batch gives 277.01 seconds at full speed over 24 batches before setup, water, waiting, VM and early cutoff. Compare merging the low-petal return with replanting.
 
+**Internal comparison (235.009 s simulated reference).** At 24 batches the allowance is 297.43 actions against 350.59 for clearing. Merge replant travel while preserving the global maximum.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

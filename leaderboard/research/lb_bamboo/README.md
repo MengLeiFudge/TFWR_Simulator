@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · Noise 144–148,189–228,674–708 · WorldFeatures 525–645,668–678 · Farm 309,773. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Cut early while growth binds.** WorldFeatures 572–683. Reserve one pivot and 31 plants per row, screening for 4 and 8. Leaving after cutting to 8 raises height to 9. Three more stages suffice to cut from 12 to 1 and reset. Over 3+4+3 intervals, the cuts pay 1+1+121=123, or 12.30 per interval versus 138.667/12 for equal biases with a fixed full-growth allowance. Full flowers win when movement covers the two extra stages. Continuous equal water across 992 plants at 1% decay per second gives 3552t−256000(1−exp(−0.01t))=39062500/123 or about 144.5 s. Screening, occupancy and slow rows remain outside the model.
+
+**Internal comparison (176.904 s simulated reference).** About 32.4 s remain. Charge screening, watering and occupancy on the same slow row without assuming synchronized ages.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L525,573,595,625,668](../../../local_simulator/headless/Native/WorldFeatures.cs#L525) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

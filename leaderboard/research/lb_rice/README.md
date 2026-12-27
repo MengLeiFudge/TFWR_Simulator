@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_rice` · `Core:c40433ef7f29` · **rice ≥ 2,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 46.280 s. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
+**Only L0.3 is open.** L=46.280 s, global stopping ε=0.001 s. Engineering target pending.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | Planting on clay creates a terrace that dries at maturity. Replanting must restore legal ground. A ripe harvest pays at most 128. Neighbor collapse and water change timing. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L33) · `g·max(0,N−0.8T) ≤ AT + 4∫₀ᵀ min(A,6.4t)dt, A=1024, N=15625, g=4.799s`. For T game seconds, ignore evaporation, redistribute water freely and grant a ripe plant per fertilizer. Round the earliest feasible T down to milliseconds. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
+| L0.1 | Proved | ε=0.001 [Scoring and credits](#rice-proof) |
+| L0.2 | Proved | [Necessary time](#rice-proof) ≥46.280 s |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -24,9 +24,15 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · WorldFeatures 686–701 · World 4932–4968 · Farm 1688–1725,1854–1922. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Price the slowest row.** In seconds let R be redeployment, A first planting, B harvest with replanting, C final harvest and T growth. With uniform same-direction passes and B>A>C, one layer takes R+A+max(C,T), two take R+max(A,T)+B+max(C,T). For T>A reuse wins against two resets when B<R+2A. At R=1, A=3.9, B=5.66, C=2.11, dry T=7.2 gives 12.10 versus 21.06 s per map, wet T=2 gives 7.01 versus 12.67 s. Water and collapse skew remain open. Seven double maps leave 1289 plants. On the last map replant nine cells on nine rows and eight on 23 rows before harvesting the rest of the first 1024. Correct infection losses from net stock.
+
+**Internal comparison (104.107 s simulated reference).** Eight maps allow 13.01 s each, only 0.34 s beyond the wet model. Recover startup costs through truncation or overlapping deployment.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
-### L0.1 evidence plan
+### L0.1 scope
 
 Up to 32×32, one to 32 drones · dig enabled, plant enabled · generation inputs ClayFeature (1, 16) · [Shared rules](../README.md#resource-board-premises)
 
@@ -38,7 +44,13 @@ Source lines · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution
 
 **Conditional check.** 15,625 plants on at most 1,024 coordinates force at least 16 plantings on one coordinate. A cap of 15 leaves 265 plants or 33,920 rice missing. Account for them across depth changes or resets.
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+#### Rice proof
+
+**L0.1 · Astra, 2026-12-27.** Use the header build and [session rules](../README.md#resource-board-premises). Register ε=0.001 s for global stopping at submission resolution. Starting rice is zero. Only the rice entity drops rice. It has no seed cost, swap or companion. Clay and terraces give no boost. Level 8 yields 1×2⁷=128 or 64 infected. Occupied or unsuitable cells reject planting. Early harvest destroys without credit. Empty harvest, till, collapse, digging and reset pay no rice. Spending increases demand. Successful planting and harvesting cost 200 operations each, with credit before cooldown. See EntitySO.rice, UnlockSO.rice, GroundSO.dry_rice_terrace, World 842, 912, 1287, 1384–1413, Farm 520–540, 558–614, 1020–1040 and Execution 1525–1556.
+
+World 4932–4968 samples column depth via chunk noise. Failed placement and collapse can remove capacity. World 1516–1525 samples growth on restart. Farm 1674–1725 applies random decay every 0.1 s and retains cell water across clearing while removing plants. Use observed ground, depth, inventory, water, maturity and action returns without hidden layers, future draws or shared locals. Canceled workers retain only posted credits. Timers win ties. Check final stock after all workers exit. Shortfall, cancellation or code overflow invalidates the session. Infinite retries cannot score. Include the last round at 7200 s and retain seed dependence.
+
+**L0.2.** Each round needs at least 15625 plants. At most one plant occupies each cell. Ignore evaporation and redistribute water freely. At t seconds water is at most 6.4t and growth rate at most 1024+25.6t. Grant one plant per fertilizer and 4.799 s per remaining plant (6×0.8 less timing slack). Then 4.799(15625−0.8t)≤1024t+12.8t² with positive root 46.280201 s before saturation at 160 s. Clearing, loss, shrinking and spawning cannot increase cumulative water. See Farm 676, 982–983 and World 1282, 1359. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L33). The bound holds per round. Conversion of the mean to 100 ns ticks loses at most 150 ns before millisecond truncation at this threshold. Thus L=46.280 s. U, Δ and T remain open. Only L0.3 may proceed.
 
 ### Existing implementation and observations
 
@@ -143,6 +155,6 @@ Reconstructed from each tile's last water-level reading, added water, and expect
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Complete L0.3 first. Prove the following in order before implementation.
 
 At least 15,625 plants. Compare columns, staggered fronts and grouped resets. Bound water availability over time, safe neighboring depths and last-column completion. Count overlapping waits and digging only on the critical path.

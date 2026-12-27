@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · Core 6237–6299,8060,8455,9062,15454–15468,15891–15906. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Iron-free fallback versus probing.** Core 6237–6299, 16202–16233 and Farm 743–759, 2595–2638. On size 8 drill centrally to depths 39 and 45, scan rows 1, 4 and 7 with neighbor checks, enter veins and dig without arguments. Side digs pay only the top block. Charge collapse losses. At 45 hardness-2 digs, 79 actions and 2400 control ticks, overhead is 39575 ticks per map plus 2371 per quartz block. Twenty blocks per map give 358.01 s for 500. A third sweep costing two digs, 30 steps and 800 control ticks needs four extra blocks at 7750 ticks or five with one more step. Distinguish iron exhaustion from empty probes. Fall back to two sweeps and compare skipped searches against lost blocks.
+
+**Internal comparison (306.725 s simulated reference).** Of 3726.69 ticks per block, 1355.69 remain after drilling. The sweep needs over 29.19 blocks per map. Reject the 20-block budget.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L166,961](../../../local_simulator/headless/Native/Execution.cs#L166) · [Farm.cs L743,1854](../../../local_simulator/headless/Native/Farm.cs#L743) · [Simulation.cs L168,270](../../../local_simulator/headless/Native/Simulation.cs#L168) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

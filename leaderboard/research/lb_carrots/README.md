@@ -30,6 +30,8 @@ Evidence · World 1287,1384–1413,1456–1502 · Farm 591–613. These are nece
 
 Charge two actions per trial and 0/1/2 for no change, a grass transition or replacing one non-grass species with another. Fixed grass costs 9.045 actions per harvest. Screening 4096 masks ignoring conflicts and sampling the candidate for 10000 cycles gives 8.388 versus 8.511 with every visited support mutable. Core work ≈210.7 seconds before setup, water, VM and maturity tails. Extra overhead must stay below about 131 ticks per harvest versus fixed grass. Till main cells first and pay for retries.
 
+**Internal comparison (181.066 s simulated reference).** Available actions per credit average 7.208 versus 8.388 for reservations alone. Cluster identical requests to share one rewrite across harvests and price the overlap window.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L558,591](../../../local_simulator/headless/Native/Farm.cs#L558) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

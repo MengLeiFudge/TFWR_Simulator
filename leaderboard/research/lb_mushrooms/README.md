@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · Farm 446–496 · World 1720–1725,1844–1876. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Independent shafts versus four directions.** Checkerboard each 4×8 zone and use internal edges only. Sixteen fixed edges average 16/6 matches under fresh independent colors. Approximating prior survival per endpoint by q=5/6 gives (14+14q²+12q⁴+12q⁶)/6≈5.59 pairs across four passes. Depth and contention can break this estimate. Alternatively use 32 shafts, repeating on the same arm, with 24 quotas of 469 and eight of 468. At 4128 overhead ticks per segment, 1.75 pairs and 200 ticks per push, the slow quota needs about 197.55 s. At 5.59 pairs a sweep must cost under about 13186 non-push ticks per zone round. Check cascading collapse, barriers and the final deficit (Farm 1854–1923, World 1844–1876).
+
+**Internal comparison (73.847 s simulated reference).** After pushing, only 757.05 overhead ticks remain per pair. Reject the 2359-tick model and share shallow exposure across columns.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1720,1822,1844,1872,5469](../../../local_simulator/headless/Native/World.cs#L1720) · [Farm.cs L446](../../../local_simulator/headless/Native/Farm.cs#L446) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

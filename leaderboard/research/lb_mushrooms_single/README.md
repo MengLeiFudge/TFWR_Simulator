@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · Farm 446–496 · World 1720–1725,1844–1876. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Cross station versus sweeping.** Farm 446–496 and World 1844–1876, 5469–5514. Four independent fresh legal neighbors match with probability 1−(5/6)⁴≈51.77%. A match preserves depth difference. Within a stratum both fresh successors exclude the last color. Conditional independence gives 1/5 for a repeat and mean run length at most 1.25. Budget 16 digs at 238 ticks plus 320 control ticks per station segment and 200 per pair. At 1.75 pairs this gives about 789.78 s of core work. Compare sweep overhead against 4128/1.75≈2359 ticks per pair before mismatch travel and opening. Neighbors collapsed to equal depth still require a step of separation.
+
+**Internal comparison (250.175 s simulated reference).** After pushing, only 610.56 overhead ticks remain per pair. Reject the 2359-tick model and share shallow exposure across columns.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1720,1822,1844,1872,5469](../../../local_simulator/headless/Native/World.cs#L1720) · [Farm.cs L446](../../../local_simulator/headless/Native/Farm.cs#L446) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

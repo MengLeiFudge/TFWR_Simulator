@@ -28,6 +28,8 @@ Evidence · World 1921–1958,2067–2088 · Farm 593. These are necessary condi
 
 **Reject 25 isolated width-6 plots.** Five plots plus gaps need 34 cells per axis. Without gaps World 2110–2158 permits unintended merges. Width 32 needs 64 rounds, versus 68 for 31 with a signaling row. The latter must average below 94.12% of full-field cycle time. Independent death tails give 5.165 versus 5.125 rounds to last success, insufficient alone. Grass signals need stable yield. After 63 full fields, widths 23 and 8 separated by one cell supply the last 593 cells.
 
+**Internal comparison (350.916 s simulated reference).** The two wave counts allow 166.55 and 156.75 critical actions per wave. Separate signaling benefits from a shorter row.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan
