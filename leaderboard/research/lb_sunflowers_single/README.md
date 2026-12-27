@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+Petals are drawn from 7 through 15 on restart. Let q mean eligible and b mean penalized before harvest. Boost requires q and not b. The next b equals not q. Include immature plants in the maximum. Separate the first power credit from subsequent debits.
+
+For healthy ripe plants with at least ten present before each harvest, a wrong–right–right sequence from no penalty credits 1+1+8. Retain locations and maturity intervals per petal count. Compare nine survivors plus replenishment with mixed waves.
+
+Source lines · World 2446–2467,2510–2520 · Farm 1026–1034,1311–1325
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-24, upgraded to **v16 (split `while plen >= 4:` hot-path + maturity-aware 3-tile/2-tile tail TSP `tail_ripe`/`tail_fast` + `buckets[level] = set()` tail clear + dead-branch removal in bucket 7)**:

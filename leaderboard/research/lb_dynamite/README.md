@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2652,2691,2731,2747,5825](../../../local_simulator/headless/Native/World.cs#L2652) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig enabled, plant disabled · generation inputs DynamiteStratum (2, 32) · [Shared rules](../README.md#resource-board-premises)
+
+The board ratio is 0.135. Exclude the first cell and in-bounds neighbors. Each planned mine gets 100 attempts without duplicates. With f eligible cells of A the independent uniform model gives miss probability (1−f/A)¹⁰⁰. Placement uses the actual set but clearing uses the planned count. Each collected dud pays 16. Explosive drilling spends stock.
+
+On 32×32 the plan is 138 mines. A perfect layer credits 16×(886+138²)=318,880. Raising enclosure from 137 to 138 adds 4,400 from the square term alone. Identify who observes the last neighbor and order border commits. Local decisions cannot read a pooled board.
+
+Source lines · World 2553–2578,2604–2652,2691–2751,2809–2857,4134
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 The current version upgrades to **1-tick cross-zone border `measure(dir)` direct sensing + single-wave overlapped analytical `geometry()` + 4-round 15-layer binomial Domino Jackhammer + tightened tail-stall cutoffs (`v12`)**, breaking the 5-minute mark on the Rust backend: 30/30 unbiased game-random runs average **4:59.750** (`299.750s`, SD `9.527s`, SE `1.739s`, 95% t-CI `[296.193, 303.308]s`, 0 warnings; **`−8.966s`** faster than same-backend `v11` `308.716s`), 20-seed paired mean diff **`−11.634s`** (`20/20`, independent holdout `7..20` **`−11.019s`** `14/14`), and native C# seed 1 drops to `291.765s` (`−3.707s` vs `v11` `295.472s`). Not yet live-verified; the current live record is `v11` `308.6s` (public `#1` is `296.984s`). [Current Script](../../scripts/lb_dynamite.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)

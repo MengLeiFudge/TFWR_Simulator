@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig enabled, plant enabled · generation inputs ClayFeature (1, 16) · [Shared rules](../README.md#resource-board-premises)
+
+Rice requires clay. Planting makes a terrace and maturity makes it dry. Till requests soil and cannot be assumed to restore clay. Track ground, depth, water and maturity separately.
+
+782 healthy harvests leave 96 spare. A loss of 64 per infected plant permits only one. Compare deeper digging, switching columns and resets by next plantable depth. Preserve the last dig and ripening order when one plant short.
+
+Source lines · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution 1570–1574
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-27, upgraded to **v07 (non-cycle `A22`/`B42`, `d2=6`, `exM=2` 9-band staggered-layer)** via [rice_single_gen.py](rice_single_gen.py) and [lb_rice_single.codegen.json](lb_rice_single.codegen.json) (passes `generate.py --check`, native `--syntax-only`, and `micro_audit.py` OK):

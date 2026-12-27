@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L558,591](../../../local_simulator/headless/Native/Farm.cs#L558) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+At entity restart, reject offsets wrapping to self or exceeding Manhattan radius three before wrapping. Count accepted offsets per destination and choose among three other species. Check support species at harvest and charge seed, occupancy and rewrites.
+
+A support can serve successive species. Assign harvest order and writer to every border request. Reject only conflicts lacking a legal rewrite window. Merge net credits in commit order and compare shared and dedicated supports. Reject incompatible permanent uses of one cell.
+
+Source lines · World 1456–1522 · Farm 591–613,2011
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-24, upgraded to **v17 (`multi_p0_handoff` + `hol_slack=1.5` + `defer_outer_untill=True` + earlier water release `(4,8,14,20)` / `bulk_stock=20` + 2-tank bulk `steady_ceil=0.72` / `non_wasting_bulk=False` + compressed warmup `t_open=32` / `ramp_laps=9`)**:

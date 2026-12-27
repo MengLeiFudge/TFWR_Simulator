@@ -22,6 +22,18 @@
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
+### L0.1 取证方案
+
+最多 32×32，1 至 32 机 · 可挖掘，可种植。生成参数 ClayFeature (1, 16) · [共同计分与可行域](../README.zh-CN.md#资源榜共同前提)
+
+种稻只接受黏土，种后变梯田，成熟即变干田。till 请求的是 soil，不能假定翻一次恢复黏土。将地面类型、柱深、水量和成熟回调分开记录。
+
+15,625 株满产正好达标，任一半产都会增加需求。为两相邻列交换挖掘与成熟事件的顺序，核对塌方、水量和黏土可用性。用这对局面判别错层波和整列推进能否共用同一状态。
+
+复核入口 · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution 1570–1574
+
+**放行前**，按上述分支列出动作前可见信息、合法动作、状态变化、净库存、时间和失败去向。对照共同前提补齐计分与尾部证据，缺任一项仍停在 L0.1。
+
 ### 现版与历史实测
 
 [当前脚本](../../scripts/lb_rice.py) 的本地原版随机 100 轮均值为 **1:44.107**，其中 29 轮低于 1:44.000。与[上版](history/20261214_v06_1m44.390s_6e1f964.py) 按固定种子 1–200 配对，195 轮更快，平均省 **0.309 秒**。

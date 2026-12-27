@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig enabled, plant disabled · generation inputs PyramidFeature (3, 32) · [Shared rules](../README.md#resource-board-premises)
+
+Draw an odd width under the current cap and reduce the cap on placement failure. Accepted widths need not be uniform. Track column deficits, material class, support and top clearance. Do not mix sand and color. Separate completion, flower creation, harvest and power debit.
+
+On side eight, widths five and seven pay 100 and 196. Even with only sevens and no drain, 154 towers are needed. Condition acceptance on discovery time, exposed column holes and net remaining power. Charge empty searches and late discovery of deep holes separately.
+
+Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · Execution 2158
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-27, upgraded to **v09 (interleaved L2 endgame unrolling in `s2_intact`/`s2_repaired` + exact 3-tile TSP)**: under the physical support invariant `(ADJ_MASK[q] & mid_m) == 0`, directly unrolls interleaved `n_rem=1,2` + unlocked `n2_m` endgames (skipping tail `s3` calls) and exact `n2==3` TSP while preserving `get_pos_z() == -3` completion detection and `s2_cen0` invariants.

@@ -22,6 +22,18 @@
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L166,961](../../../local_simulator/headless/Native/Execution.cs#L166) · [Farm.cs L743,1854](../../../local_simulator/headless/Native/Farm.cs#L743) · [Simulation.cs L168,270](../../../local_simulator/headless/Native/Simulation.cs#L168) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
+### L0.1 取证方案
+
+最多 8×8，1 机 · 可挖掘，禁种植。生成参数 CoalFeature (1, 0) → IronVein (2, 32) → QuartzFeature (3, 128) · [共同计分与可行域](../README.zh-CN.md#资源榜共同前提)
+
+勘探先扣铁，返回欧氏距离。仅搜索所在区块前后各两块、半径 32 内仍存在的石英。不可从空返回推断全图无矿。dig() 无参。按当前柱硬度向上取整操作数。
+
+把一次距离观测转成候选球面及内部排空约束。第二次最近点可能已换矿，禁止直接按同一球心三角定位。按采出、塌方或换井更新候选集，用相同距离不同朝向的矿图检查探测与盲挖的动作选择。
+
+复核入口 · Farm 743–758,2595–2630 · Execution 961–965 · Simulation 270–273
+
+**放行前**，按上述分支列出动作前可见信息、合法动作、状态变化、净库存、时间和失败去向。对照共同前提补齐计分与尾部证据，缺任一项仍停在 L0.1。
+
 ### 现版与历史实测
 
 2026-12-24 升级 **v05（Chunk-2 目标匹配 `place(Dirt)+dig()` 塌方接力链 + 蓝图修复）**：Rust 随机抽样（`24/24` 轮，累计 `7,361.4` 游戏秒，0 失败）均值 **`5:06.725`（`306.725s`）**（SD `5.424s`，SE `1.107s`，**95% CI `[304.434, 309.016]s`，领先公开 `#1` `313.58s` 约 `6.86s`！**）；Rust 开发 20 种子配对（`1..20`）`336.579s → 305.197s`（**`−31.382s`**，**`20/20` 全胜**）；Rust 独立留出 20 种子（`101..120`）`341.500s → 308.788s`（**`−32.712s`**，**`20/20` 全胜**）；原版 C# 4 种子配对（`1..4`）`340.182s → 308.163s`（**`−32.020s`**，**`4/4` 全胜**，0 失败、0 警告）。原生 C# `--syntax-only` 零错，精确原生 AST `5,033`（上限 `100,000`），`micro_audit` 0 高/中告警。核心改动：① 在 `ore_approach_target()` 接入目标深度匹配的 `place(Grounds.Dirt) + dig()` 塌方接力链（`z_want = max(z_here + 1, tz - (rem - 1))`，末步按 `ore_est_dig_h` 成本门控，含 2 步深坑入口，将 2 号及后续矿针覆土耗时从 `~63s` 压至 `~18.3s`、接力成本仅 `~8.8s`，净省 `~29s`）；② 末步及 `r0 == 1` 零移动直穿启用最小硬度本地开挖；③ 修复 `get_pos_z() <= tz`（`−1.14s`）与 `ore_track_shift()` 失败旧坐标复用（`−0.30s`），引入 4 点一致性 `ore_triangulate()`（`−0.44s`）、判别式 `O(1)` `ore_solve_l_shape()`（`−0.47s`）及 `-5` 浅锚（`−0.54s`）。v04 已归档至 `history/20261206_v04_5m37.567s_b4a0f91.py`。 [当前脚本](../../scripts/lb_ores_single.py) · [Steam 榜单](https://steamcommunity.com/stats/2060160/leaderboards/21444637/) · [公开快照](../../status_snapshot.md)

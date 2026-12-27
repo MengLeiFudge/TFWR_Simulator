@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [World.cs L3827](../../../local_simulator/headless/Native/World.cs#L3827) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+At entity restart, reject offsets wrapping to self or exceeding Manhattan radius three before wrapping. Count accepted offsets per destination and choose among three other species. Check support species at harvest and charge seed, occupancy and rewrites.
+
+Integrate Δt(1+4w)/2ᵏ between changes in neighbor count k. Half-time adjacency differs from permanent adjacency. Maintain separate nonwrapping tree and wrapping request graphs for rotating supports, fixed cores and mixed tree/bush harvests. See World 3827.
+
+Source lines · World 1456–1522 · Farm 591–613,2011
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-17, added a dedicated `fast-lap` loop (`visit_fast_*` while `num_items(Wood) < 481649920`, skipping per-tree target/finish checks and fixing `pass`/modulo-zero micro-overhead): native C# game-random **40/40** runs mean **4:03.578** (SE 0.350 s, 95% CI `[242.870, 244.285]` s, 0 warnings; paired fixed seeds 1–24 improved **−1.080 s** over `4:03.385`, 23/24 wins, 95% paired CI `[−1.312, −0.847]` s; grass-only 2nd-slot `slot2` was rejected in C# Stage 2 at `+0.155 s`). Previous version archived to `history/20261207_v12_4m04.632s_a1ab98d2.py`.

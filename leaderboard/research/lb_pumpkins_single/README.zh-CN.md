@@ -22,6 +22,18 @@
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
+### L0.1 取证方案
+
+最多 8×8，1 机 · 禁挖掘 · [共同计分与可行域](../README.zh-CN.md#资源榜共同前提)
+
+每次播种扣 512 胡萝卜，死亡判定在成熟回调，死亡实体可覆盖。转移须保存已合并矩形和感染位，不能仅保存存活格数。收割后按实际移除的方块扣格。
+
+令一轮 64 格各有一次独立成熟机会。全部首轮成功的理想概率仅 0.8⁶⁴≈6.28×10⁻⁷。对相同死苗数但聚集和分散两种落点，分别列已知死格、尚未复查格和当前位置。验证在下一次观测前，两种隐藏情况不能分用不同路径。
+
+复核入口 · World 1921–1964,2172 · Farm 591–613
+
+**放行前**，按上述分支列出动作前可见信息、合法动作、状态变化、净库存、时间和失败去向。对照共同前提补齐计分与尾部证据，缺任一项仍停在 L0.1。
+
 ### 现版与历史实测
 
 2026-12-23 升级至 **v16（定点精简补水调度：`detour_warm_start=45`、`warm_cells 21→10`、`early_period 3→4`、`warm_water 0.55→0.60`、`ETA 0.82→0.80`）**：将 C# seed 1 的 `get_water()` 调用削减 **−31%**（`2,488 → 1,720`），把补水集中到末 10 格与晚段绕路/修补。Rust `game_leaderboard_random` **120/120 轮**均值降至 **`6:01.635`（`361.635s ± 0.81s`，较基线 `−1.582s`，0 警告）**；Rust 3 组独立 60 种子合并 **180 对**均省 **`−1.896s`**（`t = −5.32`，dev60 `−1.791s` / holdout60 `−1.930s` / test60 `−1.967s`，116/180 更快，0 警告，最大感染 145）；原生 C# 24 种子均省 **`−0.566s`**（24/24 达标、0 警告）；精确原生 AST **`59,035 / 100,000`**，`generate.py --check` 与 `micro_audit` 0 告警通过。账号现行实机纪录为 v15 的 **6:02.695（Steam #3）**。[lb_pumpkins_single.py](../../scripts/lb_pumpkins_single.py) · [生成配方](lb_pumpkins_single.codegen.json) · [进度总表](../../leaderboard_progress.md)

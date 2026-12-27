@@ -12,7 +12,7 @@ English | [简体中文](README.zh-CN.md)
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | At maximum level n occupied tail cells give 32n² bones. The target equals 32×1,023², so several runs require Σn²≥1,023². Longer snakes score more per fruit, but travel depends on length, visible fruit and free cells. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.1 | Open | At maximum level n dinosaur cells at unequip give 32n² bones. The target equals 32×1,023², so several runs require Σn²≥1,023². Longer snakes score more per fruit, but travel depends on length, visible fruit and free cells. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
 | L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
 | L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
@@ -21,6 +21,18 @@ English | [简体中文](README.zh-CN.md)
 | L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3898,3959,3978,4065](../../../local_simulator/headless/Native/World.cs#L3898) · [Farm.cs L275](../../../local_simulator/headless/Native/Farm.cs#L275) · [Proof and admission](../README.md#proof-and-admission)
+
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+Only one dinosaur hat may be active. Growth occurs on leaving an apple. A successful new target reduces step cost by floor(0.03×current cost). Unequipping counts dinosaur cells on the field. Each spawned apple costs 64 cactus.
+
+Use distinct tail orders on identical occupied sets. Update tip entry, reachable surface, apple and measured target. Model target reselection explicitly. Compare continuing and cashing out by remaining squared demand. Check whether helper occupancy changes invalidate fruit.
+
+Source lines · World 40–69,530–546,3904–3959,3978–4118
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations
 

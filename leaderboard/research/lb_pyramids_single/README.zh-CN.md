@@ -22,6 +22,18 @@
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
+### L0.1 取证方案
+
+最多 8×8，1 机 · 可挖掘，禁种植。生成参数 PyramidFeature (3, 32) · [共同计分与可行域](../README.zh-CN.md#资源榜共同前提)
+
+生成器在当前上限内抽奇数边长，放置失败就缩小上限，不能把成功塔当均匀样本。按柱记录缺口高度、材料类别、支撑和顶端净空。沙与彩色不能混填。完成、生成花、收花、扣电分时入账。
+
+8 边仅 5、7 两种塔，毛电分别 100、196。即便全是 7 边且无耗电也要 154 座。按首次探知尺寸、逐列揭孔和剩余净电列接塔与放弃条件，分别核对未发现塔和探测后发现深孔的成本。
+
+复核入口 · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · Execution 2158
+
+**放行前**，按上述分支列出动作前可见信息、合法动作、状态变化、净库存、时间和失败去向。对照共同前提补齐计分与尾部证据，缺任一项仍停在 L0.1。
+
 ### 现版与历史实测
 
 2026-12-27 升级 **v09（`s2_intact`/`s2_repaired` 交错 L2 终局展开 + 3 格精确 TSP）**：在物理支撑不变量 `(ADJ_MASK[q] & mid_m) == 0` 下，直接内联展开 `n_rem=1,2` 与已解锁 `n2_m` 的交错终局并省去尾段 `s3` 调用，同时补齐 `n2==3` 精确 TSP 展开（保留 `get_pos_z() == -3` 完塔检测与 `s2_cen0` 不变式）。

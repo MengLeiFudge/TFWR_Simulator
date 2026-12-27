@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L2011](../../../local_simulator/headless/Native/Farm.cs#L2011) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+At entity restart, reject offsets wrapping to self or exceeding Manhattan radius three before wrapping. Count accepted offsets per destination and choose among three other species. Check support species at harvest and charge seed, occupancy and rewrites.
+
+On 3×3 four of 24 offsets return to self. Each axial destination has weight two and each diagonal three out of 20. Enumerate support graphs with these weights and track age, water and known requests. Advance all other ages when choosing between waiting and cutting for regrowth.
+
+Source lines · World 1456–1522 · Farm 591–613,2011
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 Uses a **5-P 5-tile dynamic active zone** `((0,2),(1,2),(2,2),(0,1),(1,1))` on a 3×3 field (only 4 fixed Bushes), preserving horizontal mirror symmetry `x'=(1-x) mod 3` and three canonical landing decode tables (sharing 9 coordinates and 27 companion-request keys). By embedding fidelity-preserving fallback projection (`max_keep=2600`, `wait=370`) inside Bellman RVI iterations, the original 29,080 read states are losslessly compressed into **857 minimized read states, 71 actions, and 224 dedicated successors**, maintaining 100% entity and companion soundness well below the 100,000 native AST limit. The opening walks East, East, North, North from `(0,0)` to plant all four Bushes and arrive directly at `(2,2)`, saving another move and plant (400t) over the previous T-shaped layout. [Current Script](../../scripts/lb_hay_single.py) · [Generator](hay_single_gen.py) · [Recipe](lb_hay_single.codegen.json) · [Frozen State Table](lb_hay_single.policy.json)

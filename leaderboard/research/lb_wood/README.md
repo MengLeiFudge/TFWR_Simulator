@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [World.cs L3827](../../../local_simulator/headless/Native/World.cs#L3827) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+At entity restart, reject offsets wrapping to self or exceeding Manhattan radius three before wrapping. Count accepted offsets per destination and choose among three other species. Check support species at harvest and charge seed, occupancy and rewrites.
+
+Track two consecutive rows of ages, active intervals and supports. Recompute both neighbor counts at each seam. One fully matched tree equals five matched bushes in output. Compare staggered density and sparse planting under one water budget and last readiness time. See World 3827.
+
+Source lines · World 1456–1522 · Farm 591–613,2011
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-24, upgraded to **v19 (`G4_SL0_FL62`, 3 recipe params only — zero generator edits)**:

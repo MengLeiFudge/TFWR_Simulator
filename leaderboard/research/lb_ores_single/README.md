@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L166,961](../../../local_simulator/headless/Native/Execution.cs#L166) · [Farm.cs L743,1854](../../../local_simulator/headless/Native/Farm.cs#L743) · [Simulation.cs L168,270](../../../local_simulator/headless/Native/Simulation.cs#L168) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig enabled, plant disabled · generation inputs CoalFeature (1, 0) → IronVein (2, 32) → QuartzFeature (3, 128) · [Shared rules](../README.md#resource-board-premises)
+
+Prospecting pays iron first and returns Euclidean distance. It scans only the current chunk and two on either side, with radius 32 and live quartz required. Empty results cannot exclude distant ore. dig() takes no arguments. Round hardness cost up in ops.
+
+Convert a reading to a candidate shell and an empty interior. The next nearest deposit may differ, so avoid assuming a common target. Update after extraction, collapse or relocation. Check probing versus blind digging on equal readings with different bearings.
+
+Source lines · Farm 743–758,2595–2630 · Execution 961–965 · Simulation 270–273
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-24, upgraded to **v05 (Chunk-2 `place(Dirt)+dig()` target-matched relay chain + blueprint fixes)**: Rust random sampling (`24/24` runs, `7,361.4` game-s, `0` failures) averaged **`5:06.725` (`306.725 s`)** (SD `5.424 s`, SE `1.107 s`, **95% CI `[304.434, 309.016] s` — `~6.86 s` faster than Steam `#1` `313.58 s`!**); Rust Dev 20 paired (`seeds 1..20`) beat v04 (`336.579 s → 305.197 s`, **`−31.382 s`**, **`20/20` wins**); Rust Holdout 20 paired (`seeds 101..120`) beat v04 (`341.500 s → 308.788 s`, **`−32.712 s`**, **`20/20` wins**); Native C# 4-seed paired cross-check (`seeds 1..4`) beat v04 (`340.182 s → 308.163 s`, **`−32.020 s`**, **`4/4` wins**, `0` failures, `0` warnings). Native `--syntax-only` passed, exact native AST count is `5,033` (`<= 100,000`), and `micro_audit` reported `0` high/medium findings. Core changes: ① target-matched `place(Grounds.Dirt) + dig()` relay chain in `ore_approach_target()` (`z_want = max(z_here + 1, tz - (rem - 1))`, cost-gated against `ore_est_dig_h`, plus 2-step deeper-pit entry, cutting needles `#2+` overburden from `~63s` to `~18.3s` for `~8.8s` relay cost, `~−29s` net); ② min-hardness local dig on final step & `r0 == 1` zero-move pass-through; ③ fixed `get_pos_z() <= tz` (`−1.14s`), `ore_track_shift()` stale-coord re-read/re-prospect (`−0.30s`), 4-point consistency in `ore_triangulate()` (`−0.44s`), discriminant `O(1)` `ore_solve_l_shape()` (`−0.47s`), and shallow anchor `-5` (`−0.54s`). Archived v04 to `history/20261206_v04_5m37.567s_b4a0f91.py`. [Current Script](../../scripts/lb_ores_single.py) · [Steam Leaderboard](https://steamcommunity.com/stats/2060160/leaderboards/21444637/) · [Public Snapshot](../../status_snapshot.md)

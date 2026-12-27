@@ -22,6 +22,18 @@
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
+### L0.1 取证方案
+
+最多 8×8，1 机 · 可挖掘，可种植。生成参数 ClayFeature (1, 16) · [共同计分与可行域](../README.zh-CN.md#资源榜共同前提)
+
+种稻只接受黏土，种后变梯田，成熟即变干田。till 请求的是 soil，不能假定翻一次恢复黏土。将地面类型、柱深、水量和成熟回调分开记录。
+
+782 株健康稻只比目标多 96。若每株感染少 64，则最多容一株感染。按每列当前可播深度比较原地继续挖、换列与重置，保留缺一株时的最后一次挖掘和成熟次序。
+
+复核入口 · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution 1570–1574
+
+**放行前**，按上述分支列出动作前可见信息、合法动作、状态变化、净库存、时间和失败去向。对照共同前提补齐计分与尾部证据，缺任一项仍停在 L0.1。
+
 ### 现版与历史实测
 
 2026-12-27 升级 **v07（非环 `A22`/`B42` `d2=6, exM=2` 9 带错层）**，由独立生成器 [rice_single_gen.py](rice_single_gen.py) 与配方 [lb_rice_single.codegen.json](lb_rice_single.codegen.json) 生成（通过 `generate.py --check`、原生 `--syntax-only` 与 `micro_audit.py` OK）：

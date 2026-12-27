@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1720,1822,1844,1872,5469](../../../local_simulator/headless/Native/World.cs#L1720) · [Farm.cs L446](../../../local_simulator/headless/Native/Farm.cs#L446) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig enabled, plant disabled · generation inputs MushroomFeature (2, 32) · [Shared rules](../README.md#resource-board-premises)
+
+Consecutive types differ vertically within a generated stratum. A wrapped push requires the destination at least one deeper. Matching the block below pays 16 and clears both. Observe newly exposed types without assuming independence.
+
+1,875 pairs consume at least 3,750 blocks. Enumerate depth differences 0, 1 and 2, reject illegal pushes and update both tops for matches and misses. Compare local reveals and resets until the last pair, including extra-field probability.
+
+Source lines · Farm 446–495 · World 1822–1876,5470–5506
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-27, upgraded to **final-field partial band uncovering (1/2 bands + zero non-final overhead + exact band expansion)**: retains the 1-based static `db_a` + 0t scalar + 25-dig `S25_64` spine while triggering partial uncovering on the final field by `rem_matches` (`<=24 / <=52` for h5, `<=32 / <=68` for h6), avoiding full 64-cell uncovering and expanding via `expand_b2`/`expand_b3` when exhausted. Against the prior version: Rust fixed `1..20` improved `250.409 → 250.022 s` (**`−0.387 s`**, 95% CI `[−0.632, −0.142] s`), holdout `101..120` improved `250.920 → 250.329 s` (**`−0.591 s`**, 95% CI `[−0.895, −0.286] s`), triggered tail fields save `0.7–1.8 s` each; Rust default random 30/30 runs averaged `252.802 s` (SD `6.049 s`, 0 warnings); C# seed 1 improved `249.454 → 248.818 s` (**`−0.636 s`**, 0 warnings), `micro_audit` 0 HIGH/MEDIUM, `generate.py --check` passed. Archived previous version to `history/20261217_sim_4m10.037s.py`.

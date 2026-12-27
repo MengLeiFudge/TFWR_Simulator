@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L173,209,2988,3028,3098,3167](../../../local_simulator/headless/Native/World.cs#L173) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+The initial chest uses Next(Count−1) over a randomized DFS backtrack list. Relocation samples inside the maze excluding the old cell. Gold precedes the 200-op relocation. Even cells attempt openings at threshold 0.002 per direction. Unobserved openings remain hidden.
+
+Track each drone’s last observed target and edges. For two arrivals on one chest, check the second call’s result, latency and stock debit in commit order. Creation plus 300 full-size relocations at 1,024 cost 308,224 substance. Include parallel smaller mazes.
+
+Source lines · World 174–209,3000–3075,3090–3106,3161–3169 · Execution 1667–1693
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-23, upgraded to **V3.3 (`B=205` `5×41` `[5×8,4,3,2,1]` disjoint boundary stations + deadlock-free `wait-change` protocol)**: 100-seed Rust stress passed **100/100 with zero deadlocks** averaging **0:28.565** (`28.565s`, range `25.735–32.066s`); paired Rust 40-seed improved `29.306s → 28.347s` (**−0.959s**, 40/40 zero deadlocks), and paired native C# 4-seed improved `30.276s → 29.402s` (**−0.874s**, 4/4 faster, zero deadlocks), totaling **144/144 zero-deadlock runs**; exact native AST is **`38,172 / 100,000`**, zero function-object checks. Latest live record is **0:29.447 (Steam #3)**, queued for live refresh. [Current Script](../../scripts/lb_maze.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)

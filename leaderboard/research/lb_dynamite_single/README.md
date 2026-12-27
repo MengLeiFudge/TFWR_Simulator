@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2652,2691,2731,2747,5825](../../../local_simulator/headless/Native/World.cs#L2652) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig enabled, plant disabled · generation inputs DynamiteStratum (2, 32) · [Shared rules](../README.md#resource-board-premises)
+
+The board ratio is 0.135. Exclude the first cell and in-bounds neighbors. Each planned mine gets 100 attempts without duplicates. With f eligible cells of A the independent uniform model gives miss probability (1−f/A)¹⁰⁰. Placement uses the actual set but clearing uses the planned count. Each collected dud pays 16. Explosive drilling spends stock.
+
+On 8×8 the plan is nine mines. Placing and enclosing all nine and collecting 55 duds pays 16×(55+81)=2,176. Include eight actual mines with the same 55-dud trigger. Condition possible maps on counts and first dig before comparing one more dig, detonation and descent.
+
+Source lines · World 2553–2578,2604–2652,2691–2751,2809–2857,4134
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-23, **v12 (standalone opening-9 static 8-step ring `op_s()` + extracted `0t` `clue_i()` / `dec_rem8()`)** lowered the Rust adaptive random mean across **49/49 runs** to **2:27.514** (`147.514s ± 1.386s`, SD `4.826s`, 0 failures, 0 warnings). Paired fixed seeds won **17/20** on Rust dev20 (**−3.550s**), **12/20** on holdout20 (**−2.296s**; combined 40 seeds **−2.923s**, **29/40** wins), and saved **−1.452s** on native C# 4-seed (seed 1 `−2.739s`: VM `−1.68s` + moves `−0.955s`). Exact native AST is **`98,104 / 100,000`**, `generate.py --check` and `micro_audit` clean, preserving `bd`/`jbd` integer sentinels for real-game safety. Latest live record is v11's **2:27.904** (Steam **#4**, request `782`, 49 runs). [Current Script](../../scripts/lb_dynamite_single.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)

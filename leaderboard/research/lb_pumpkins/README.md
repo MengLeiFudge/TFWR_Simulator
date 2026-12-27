@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+A planting spends 512 carrots. Death is drawn at maturation and dead plants can be overwritten. Retain merged rectangles and infection bits, not just live count. Remove only the harvested square.
+
+At the healthy cap, 65,105 cells are required, equivalent to 64 rounded-up fields. Enumerate both orders of repairs around a 2×2 seam and resulting larger merges. Check immediate versus delayed harvest output. This count does not impose 64 barriers.
+
+Source lines · World 1921–1964,2172 · Farm 591–613
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-24, upgraded to **v16 (`7×7`/`8×8` zero-return lane-switching Pass 2 + `finish()` `BOUND_DT` zero-move retirement + free owner seam pre-positioning during `wait_for`)**: Rust unbiased `game_leaderboard_random` **30/30 runs** mean **5:50.916 (`350.916 s`)** (SD `0.984 s`, SE `0.180 s`, 95% CI `[5:50.549, 5:51.284]`, 0 warnings, `69,678` CPython AST nodes, `generate.py --check`, C# `--syntax-only`, and `micro_audit` 0 findings; baseline v15 re-sampled 30/30 random `351.720 s`, `−0.804 s`); Rust paired fixed seeds 1–30 beat v15 (`351.411 s → 351.289 s`, `−0.121 s`, 15/30 wins) and independent holdout seeds 101–130 beat v15 (`352.011 s → 350.872 s`, **`−1.138 s`**, 95% CI `[−1.844, −0.432] s`, 21/30 wins; combined 60 paired seeds `−0.630 s`, 36/60 wins, 0 errors/warnings); native C# paired seeds 1–4 cross-check **3/4 wins, mean −2.268 s** (`352.136 s → 349.869 s`, 0 warnings). Archived v15 to `history/20261222_v15_5m51.822s_e3109359.py`. Receipts in `.codex/tmp/lb_pumpkins_dec25/`. [Current script](../../scripts/lb_pumpkins.py) · [Recipe](lb_pumpkins.codegen.json) · [Public snapshot](../../status_snapshot.md) · [Progress summary](../../leaderboard_progress.md)

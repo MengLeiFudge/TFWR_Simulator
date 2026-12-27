@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1720,1822,1844,1872,5469](../../../local_simulator/headless/Native/World.cs#L1720) · [Farm.cs L446](../../../local_simulator/headless/Native/Farm.cs#L446) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig enabled, plant disabled · generation inputs MushroomFeature (2, 32) · [Shared rules](../README.md#resource-board-premises)
+
+Consecutive types differ vertically within a generated stratum. A wrapped push requires the destination at least one deeper. Matching the block below pays 16 and clears both. Observe newly exposed types without assuming independence.
+
+15,000 pairs require 30,000 blocks. Direct edges by legal push and include source, destination and lower block in conflicts. Recheck the second edge after a competing push changes depth. Compare shared border pairs and independent clearing.
+
+Source lines · Farm 446–495 · World 1822–1876,5470–5506
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-25, upgrading to **interior-gravity high-z idle stacking (`T42_ADJ` weighted `w=1.2` + interior-sink `stk42` + `z>=4` priority) + Ring-2/3 `bf` match recovery (`T42_BFR` / `exec_bf_at`) + `z>=1` empty-column fusion + horizontal 12-dig `5×6` uncover + strict `K=7` yield gating (`v13`)** lowered the Rust unbiased random mean across **80/80 runs** to **1:13.847** (`73.847s ± 0.399s`, SD `1.792s`, 95% CI `[1:13.448, 1:14.246]`, min **`1:09.796`** sub-1:10, 0 failures, 0 warnings, **`−2.690s`** vs prior `1:16.537`). Fixed-seed pairing won **40/40** (Rust dev20 **`1:13.885`**, **`−2.805s`** 95% CI `[−3.106, −2.505]s` 20/20; holdout20 **`1:13.941`**, **`−2.813s`** 95% CI `[−3.251, −2.375]s` 20/20); native C# 4-seed averaged **`1:13.577`** (`73.427 / 75.001 / 74.025 / 71.856s`, **`−2.889s`** vs `1:16.466`, 0 failures, 0 warnings); estimated native AST is **`~88,063 / 100,000`** (smaller than prior `89,382`), with `--syntax-only`, `generate.py --check`, and `micro_audit` (0 warnings) passing cleanly. [Current Script](../../scripts/lb_mushrooms.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)

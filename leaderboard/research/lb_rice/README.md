@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig enabled, plant enabled · generation inputs ClayFeature (1, 16) · [Shared rules](../README.md#resource-board-premises)
+
+Rice requires clay. Planting makes a terrace and maturity makes it dry. Till requests soil and cannot be assumed to restore clay. Track ground, depth, water and maturity separately.
+
+15,625 full harvests meet the goal exactly. Any half yield adds demand. Reverse adjacent digging and maturation events and check collapse, water and clay availability. Use this pair to decide whether staggered and column schedules can share a state.
+
+Source lines · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution 1570–1574
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 The [current script](../../scripts/lb_rice.py) achieves a local vanilla random 100-run mean of **1:44.107**, with 29 runs below 1:44.000. Paired against the [previous version](history/20261214_v06_1m44.390s_6e1f964.py) on fixed seeds 1–200, it is faster on 195 runs, saving **0.309 seconds** on average.

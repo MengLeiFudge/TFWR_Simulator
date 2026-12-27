@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L525,573,595,625,668](../../../local_simulator/headless/Native/WorldFeatures.cs#L525) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+Each plant spends 128 rice. Position noise and draws determine flowers. Measurement gives the next flower level minus one. Entry cuts by flight height and exit can advance growth immediately. Explicit harvesting separately checks Harvestable.
+
+Retain multiple heights for one reading. Two cuts of three earn 1,152 each while one of six earns 4,608. Check waiting, flowering stalls and return time before comparing removal and stumps. Earlier arrival need not pay more.
+
+Source lines · WorldFeatures 525–645,668–683 · Farm 307,595
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 Current script: [lb_bamboo_single.py](../../scripts/lb_bamboo_single.py). 2026-12-24 L3 acceptance: Rust 120-seed paired (`s1..120`) **2:43.076 (163.076 s)** vs. prior **2:43.486 (163.486 s)** (**−0.4105 s**, SD `1.5850 s`, SE `0.1447 s`, 95% t-CI **`[−0.6970, −0.1240] s`**, **96/120 faster**; dev `s1..30` `−0.2528 s`, holdout `s31..60` `−0.5210 s`, unseen holdout `s61..120` `−0.4340 s`); Rust random 30-run **2:42.442** / 60-run **2:43.528** (SD `9.993 s`); vanilla C# 2-seed parity (`s1..2`) **−0.5731 s** (2/2 faster, 0 failures, 0 warnings); AST `11,741`, `micro_audit.py` 0 high/medium. Account public best **2:43.745 (#3)** (2026-12-16 live request `651`, 44 official runs).

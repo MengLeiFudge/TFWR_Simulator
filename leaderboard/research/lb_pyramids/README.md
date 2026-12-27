@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig enabled, plant disabled · generation inputs PyramidFeature (2, 48) · [Shared rules](../README.md#resource-board-premises)
+
+Draw an odd width under the current cap and reduce the cap on placement failure. Accepted widths need not be uniform. Track column deficits, material class, support and top clearance. Do not mix sand and color. Separate completion, flower creation, harvest and power debit.
+
+Width 31 needs 17 levels and exceeds 16. The maximum width 29 gives at most 3,364 power and requires 45 towers even without drain. Order mining, same-column placement and top removal. Recheck inventory, height and support after each commit before allowing an immediate relay.
+
+Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · Execution 2158
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 2026-12-27 · **v17 (asymmetric ray `Stop_Block` relay & `r_end+1` early stop + unified single-list `layers[L]` serpentine repair slicing & hoisted planner)**: retains v16 harvest-on-completion and 31-drone asymmetric rays while fixing two structural bottlenecks: (1) **eliminates `0.385 s` ray stall timeouts** by allowing `role=0` rock drones to relay `Stop_Block` upon seeing it (bound `chunk_top+26`) and placing `Stop_Block` early on `Rock/Limestone` at `r_end+1` (`z < chunk_top`), removing 36 timeout stalls per seed-1 run; (2) **unified white/black repair slicing** via a single serpentine `layers[L]` table with hoisted `col_top/row_top` bounds—single-cell slices execute with zero W→B hops (2× upper-layer parallelism), and multi-cell slices sweep white forward then black in reverse (1-tile turn-around, removing cross-layer W/B bounce). Rust unbiased random 30/30 runs average **`4:23.224` (`263.224 s`)** (SD `9.422 s`, 95% CI `[259.705, 266.742] s`, range `249.942–285.054 s`, 0 warnings); vs v16, fixed seeds `1..20` improved `268.601 → 260.664 s` (**`−7.937 s`**, `20/20` wins, 95% CI `[−8.822, −7.052] s`) and holdout `101..120` improved `272.054 → 264.199 s` (**`−7.855 s`**, `20/20` wins, 95% CI `[−8.985, −6.725] s`); native C# seed 1 improved `270.108 → 263.423 s` (`−6.685 s`, 57 harvests with 0 gaps, net Power **`152,529.62`** > v16 `152,364.68`, `−886` moves, `−232` `wait_for`). Archived v16 to `history/20261227_v16_sim_4m26.811s.py`.

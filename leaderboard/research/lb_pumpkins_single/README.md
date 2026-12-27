@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+A planting spends 512 carrots. Death is drawn at maturation and dead plants can be overwritten. Retain merged rectangles and infection bits, not just live count. Remove only the harvested square.
+
+Under independent trials a clean first pass has probability 0.8⁶⁴≈6.28×10⁻⁷. Compare clustered and scattered holes with equal counts, tracking observed deaths, unchecked cells and position. Indistinguishable hidden layouts must share a decision until observed.
+
+Source lines · World 1921–1964,2172 · Farm 591–613
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-23, **v16 (targeted watering-schedule redesign: `detour_warm_start=45`, `warm_cells 21→10`, `early_period 3→4`, `warm_water 0.55→0.60`, `ETA 0.82→0.80`)** cut seed-1 `get_water()` calls by **−31%** (`2,488 → 1,720`), lowering Rust `game_leaderboard_random` **120/120 runs** to **`6:01.635` (`361.635s`, `−1.582s` vs v15, 0 warnings)** and winning **−1.896s** across **180 paired Rust seeds** (3 independent 60-seed blocks: dev60 `−1.791s`, holdout60 `−1.930s`, test60 `−1.967s`, `t = −5.32`, 116/180 faster, max infected 145, 0 warnings); native C# 24-seed cross-check saved **−0.566s** (24/24 ok, 0 warnings). Exact native AST is **`59,035 / 100,000`**, `generate.py --check` and `micro_audit` clean. Latest live record is v15's **6:02.695 (Steam #3)**. [lb_pumpkins_single.py](../../scripts/lb_pumpkins_single.py) · [recipe](lb_pumpkins_single.codegen.json) · [Progress summary](../../leaderboard_progress.md)

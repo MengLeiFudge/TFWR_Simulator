@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3346,3606,3863](../../../local_simulator/headless/Native/World.cs#L3346) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig enabled, plant disabled · generation inputs TreasureMapFeature (2, 32) · [Shared rules](../README.md#resource-board-premises)
+
+Measuring basalt locates a map. Measuring the map generates a path if uncached. Active paths are reused by origin. Check path validity and goal terrain at arrival, then harvest the chest separately.
+
+Track node count n and remaining gold r. 7,187 nodes pay 114,992 and 7,188 pay 115,008. For one direction string compare a valid shortcut and a broken path. Track visited cells, furthest progress, collapse and invalidation. Compare continuing, abandoning and seeking a new map. Repeated observation is not a free redraw.
+
+Source lines · World 3304–3378,3512–3548,3589–3620,3863–3876
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-23, **v9 (64-cell planar state machine + unified `0t` scalar layer-shift `shift_in()` + continuation-passing FIFO queue BFS + 64 static parent chains `via_i` + 16 unrolled fresh-well walks)** broke cleanly below the `+10%` line (`21.377s`) on both backends: native C# adaptive random averaged **0:21.268** across **289/289 runs** (`21.268s ± 0.250s`, SD `2.159s`, **`+9.4%`** vs `#1` `19.434s`), and Rust adaptive random averaged **0:21.051** across **286/286 runs** (`21.051s ± 0.249s`, SD `2.141s`, **`+8.3%`** vs `#1`). Paired zero-divergence validation won **44/44**: Rust dev20 **−1.0726s** (20/20), holdout20 **−1.1764s** (20/20), and C# 4-seed **−1.0947s** (4/4; C# seed 1 dropped from `19.919s / 121,008t` to **`18.939s / 115,054t`**, with init `3,684t → 907t`, BFS+backtrack `4,432t → 1,342t`, exact `2.000t/char` parse, and `shift_in = 0t`). Native AST is **`44,727 / 100,000`**, with `generate.py --check` and `micro_audit` clean, 0 failures, 0 warnings. The latest official live record is v8's **0:22.076** (Steam **#4**, request `659`, 328 runs), awaiting live refresh. [Current Script](../../scripts/lb_treasure_map.py) · [Generator](treasure_map_gen.py) · [Recipe](lb_treasure_map.codegen.json)

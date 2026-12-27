@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L173,209,2988,3028,3098,3167](../../../local_simulator/headless/Native/World.cs#L173) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+The initial chest uses Next(Count−1) over a randomized DFS backtrack list. Relocation samples inside the maze excluding the old cell. Gold precedes the 200-op relocation. Even cells attempt openings at threshold 0.002 per direction. Unobserved openings remain hidden.
+
+Track known edges, last inspection, position and relocation count. Pair histories differing only in a hidden wall opening. Compare probing, following known paths and rebuilding. At 256 substance per request, creation plus 300 relocations spend 77,056.
+
+Source lines · World 174–209,3000–3075,3090–3106,3161–3169 · Execution 1667–1693
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-23, **v16 (`q1`-deferred static `0t` `Δf=0` recursion + `0t` `kill_v()` + dead-end skip `v{u}=d{u}` + `0t` hot-swapped `scan_step`)** reduced the native C# adaptive random mean across **67/67 rounds** to **1:48.129** (`108.129s ± 2.861s`), with Rust adaptive random **67/67** at **1:48.967** (vs v15 `1:54.682`). Native C# paired fixed seeds won **20/20** on dev20 (**−2.924s**, `110.16→107.24s`), **20/20** on holdout20 (**−3.167s**, `111.32→108.16s`; combined **40/40 wins, mean −3.046s**), and **4/4** on C# 4-seed check (**−3.420s**); native AST `< 100,000` passed and `micro_audit` reported 0 HIGH/MEDIUM/LOW. The latest live record is v15's **1:49.631** (Steam **#16**, request `665`, 65 runs, 2026-12-16), queued for automatic live refresh. [Current Script](../../scripts/lb_maze_single.py) · [Generator](maze_single_gen.py) · [Public Snapshot](../../status_snapshot.md)

@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L525,573,595,625,668](../../../local_simulator/headless/Native/WorldFeatures.cs#L525) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+Each plant spends 128 rice. Position noise and draws determine flowers. Measurement gives the next flower level minus one. Entry cuts by flight height and exit can advance growth immediately. Explicit harvesting separately checks Harvestable.
+
+Consider a departing drone while another hovers low. Record all entries and exits per stalk. Restart the growth window at the last blocker’s departure. Compare private short loops and relays, including blocked planting at zero height.
+
+Source lines · WorldFeatures 525–645,668–683 · Farm 307,595
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 Current script: [lb_bamboo.py](../../scripts/lb_bamboo.py). Account public best **3:01.444 (#3)**, faster than the previous account record of 3:50.962 by 49.518 s; latest headless simulation reaches **2:56.904 (176.904 s, Rust unbiased random 8/8 mean)**, improving on `PairHybridV4` (`2:57.454`) by ~0.50–0.56 s (not yet run live).

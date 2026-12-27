@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L237,313,326,387,450](../../../local_simulator/headless/Native/World.cs#L237) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+Draw 0 through 9 only for an unset cache. Maturation invalidates it. Swaps move cached numbers. Pop counts the current ripe plant before requiring all same-depth neighbors to be sorted for recursion. Score the actual traversal rather than a preview or global inversion count.
+
+Order same-depth seam edges by writer, last swap and maturity. Two batches of 724 provide 1,048,352 squared units, short by 224. Two of 725 pass the quantity test. Check reuse, asynchronous batches and a single full harvest against seam reachability.
+
+Source lines · World 237–260,326–348,387–459 · Farm 1782–1784
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-04, with explicit author permission and following a deep source audit ([u9g/the-farmer-was-replaced](../../github_strategy_research.md#2026-12-04u9gthe-farmer-was-replaced-深度拆解四路源码审计与工作流吸收), commit `18e47e6`, `post20`; still not pushed externally per repository policy), its `cactus_lb_entry.py` was directly adapted as a strong local baseline (static inspection confirmed the same 725 tiles, reduced the largest mixed-node connected component from `71` tiles in the previous version to `4` tiles, and showed that full-action 32-drone amortization in the old version was already `6.932s`, exceeding the new version's full-run `6.717s`):

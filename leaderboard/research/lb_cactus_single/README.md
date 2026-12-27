@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L237,313,326,387,450](../../../local_simulator/headless/Native/World.cs#L237) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+Draw 0 through 9 only for an unset cache. Maturation invalidates it. Swaps move cached numbers. Pop counts the current ripe plant before requiring all same-depth neighbors to be sorted for recursion. Score the actual traversal rather than a preview or global inversion count.
+
+Place the same numbers on two shapes with different missing corners. List readiness, observed values and exchange edges. Compare 64 against 56+31 carrying forward the actual cache. Replanting without invalidation is not a fresh draw.
+
+Source lines · World 237–260,326–348,387–459 · Farm 1782–1784
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 2026-12-27 **v12 (binary `pos_dispatch`, multiply-free edge scoring, deterministic maturity margin tightening)** — passes native `--syntax-only` (Python AST `71,546` < prior `74,671`) and `micro_audit.py` OK, keeping the `47+45` `FWFF/WFF` recipe (`131,792` Cactus/round, `+720` safety margin):

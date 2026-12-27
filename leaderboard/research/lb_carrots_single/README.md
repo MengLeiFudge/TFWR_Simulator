@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L558,591](../../../local_simulator/headless/Native/Farm.cs#L558) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 8×8, one drone · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+At entity restart, reject offsets wrapping to self or exceeding Manhattan radius three before wrapping. Count accepted offsets per destination and choose among three other species. Check support species at harvest and charge seed, occupancy and rewrites.
+
+Each planting spends 512 hay and 512 wood. Timestamp request revelation, last support rewrite and harvest. Compare en-route and return writes with foregoing the boost. Include the case where saving one final detour requires another plant.
+
+Source lines · World 1456–1522 · Farm 591–613,2011
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-23, rewritten to a **native 8×8 zero-bridge 16-station dynamic-corridor domino FSM (`8x8_D16_w0_fh30`)**: Rust adaptive random **32/32 runs** dropped to **3:47.491** (`227.491s ± 0.651s`, SD `1.805s`, 0 warnings), 100-seed stress passed **100/100** (`227.319s`, range `222.113–231.527s`, 0 warnings); paired validation won **19/20** on Rust dev20 (**−3.769s**), **19/20** on holdout20 (**−4.348s**), and **4/4** on native C# 4-seed (**−4.145s**, mean `226.996s`); exact native AST is **`83,525 / 100,000`**, with `generate.py --check` and `micro_audit` clean. Latest live record is **3:51.257 (Steam #7)** on the old 5×5 script. [Current Script](../../scripts/lb_carrots_single.py) · [Generator](carrots_single_gen.py) · [Recipe](lb_carrots_single.codegen.json) · [Public Snapshot](../../status_snapshot.md) · [Progress Summary](../../leaderboard_progress.md)

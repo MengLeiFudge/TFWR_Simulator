@@ -22,6 +22,18 @@ English | [简体中文](README.zh-CN.md)
 
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [Proof and admission](../README.md#proof-and-admission)
 
+### L0.1 evidence plan
+
+Up to 32×32, one to 32 drones · dig disabled · [Shared rules](../README.md#resource-board-premises)
+
+Petals are drawn from 7 through 15 on restart. Let q mean eligible and b mean penalized before harvest. Boost requires q and not b. The next b equals not q. Include immature plants in the maximum. Separate the first power credit from subsequent debits.
+
+At ten plants, let two drones harvest tied maxima. The first leaves nine, so the second loses eligibility and sets the penalty. Insert replanting between commits and branch on the new petal count. Evaluate the net target on the global power clock.
+
+Source lines · World 2446–2467,2510–2520 · Farm 1026–1034,1311–1325
+
+**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+
 ### Existing implementation and observations
 
 On 2026-12-25, upgraded to **v17 (`G10_DP_late53_e20`)**: Rust game-random **30/30 runs** mean **2:17.402 (`137.402 s`)** (SD `1.043 s`, 95% CI `±0.390 s`, 0 errors, 0 warnings) vs v16 **2:17.600 (`137.600 s`)** (`−0.199 s`); paired fixed dev seeds `1..16` beat v16 **15/16 wins, mean −0.328 s** (`137.302` vs `137.630 s`, best `−1.107 s`, 0 warnings); independent holdout seeds `17..32` beat v16 **14/16 wins, mean −0.224 s** (combined `1..32`: **29/32 wins, mean −0.276 s**); C# 2-seed parity (`1..2`) beat v16 **137.207 vs 137.486 s (`−0.279 s`, 0 warnings)**; C# `--syntax-only` valid; AST `4,355` nodes. Upgrades: (1) post-plant 9-rank 2-endpoint DP hidden inside the pre-harvest wait window choosing forward/reverse bucket traversal to minimize cross-rank moves and end-of-wave corner return; (2) DP-enabled wet-wave rank slot tightening on `C4–C12` (`rd` `0.54 → 0.53 s`, keeping dry `C0–C3` at `0.54 s`) and `C0` `extra` `0.40 → 0.20 s`; (3) raised early growth-borrowing cutoff cap (`0.45 → 1.20 s`) utilizing free early-wave growth slack. Archived v16 to `history/20261217_v16_2m17.589s_2ed798d7.py`.
