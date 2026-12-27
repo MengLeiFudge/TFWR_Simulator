@@ -1680,7 +1680,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留首井双球定位与顺路采铁，按剩余矿量核算最后一井的覆土成本",
+      "bottleneck_next": "避免逐层复测，利用已有测距排除可能藏矿的垫土高度，保留双球首井",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2412,7 +2412,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留一级播竹再升级，核算末批米二层等熟与整队重派能否重叠",
+      "bottleneck_next": "保留晚升竹，核算铁井附带煤量能否合并采煤末批，计入勘探消耗",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
