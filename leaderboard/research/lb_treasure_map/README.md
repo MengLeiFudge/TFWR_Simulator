@@ -30,6 +30,8 @@ Evidence · World 3304–3378,3446–3498,3512–3548,3863–3876. These are nec
 
 **Internal comparison (21.268 s simulated reference).** Loop erasure leaves 646.01−565.16=80.85 actions, insufficient even for nine standard actions per map. Compress both movement and decoding.
 
+**Value of planning descents globally.** Width eight, 32-bit recurrence x←1664525x+1013904223 from 11421, drawing ⌊nx/2³²⌋. Approximate World 3446–3504, 3660–3809 with eight levels, 1…8 features each, random targets, returns and loops weighted 5:3:2. Assume the final descent succeeds with no obstacles. Accumulate 7188 generated nodes. Across 512 trials and 4907 maps the mean horizontal length is 7533.77. Use wrapped cardinal edges within each footprint. Intersections with the next footprint permit descent. Last-occurrence traversal costs 565.16 steps, shortest paths to fixed exits 355, nearest intersections 127.695. Propagating all intersection costs by multi-source relaxation gives 109.320. This leaves only 3675 extra ticks per trial, 0.488 per horizontal character or about 48 per level. Breaking ties by future straight drops gives roughly 124.77 steps, worth under 0.1 s. Generation failures, collapse and dependent seeds are outside this model.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3346,3606,3863](../../../local_simulator/headless/Native/World.cs#L3346) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 scope

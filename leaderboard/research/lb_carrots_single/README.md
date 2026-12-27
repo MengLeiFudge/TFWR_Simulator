@@ -32,6 +32,8 @@ Charge two actions per trial and 0/1/2 for no change, a grass transition or repl
 
 **Internal comparison (227.491 s simulated reference).** Available actions per credit average 5.659 versus 6.702 for reservations alone. Cluster identical requests to share one rewrite across harvests and price the overlap window.
 
+**Dynamic full-field reservations.** Follow a serpentine cycle without fixed supports. Honor reservations, otherwise plant a carrot. Reroll conflicts immediately, merge identical requests and overwrite grass directly. Visit the support before returning to the source. Under independent occupancy let a be attempts per stop, p productive fraction and q=1−p. Conflicts outnumber merges two to one in expectation, giving a=5p−2 and p≈(1−a/24)²⁴. With independent successive support states, (1+2a+5q/3−5q²/9)/p≈5.565 actions per harvest versus about 5.741 retaining conflicts. Only about 9 ticks per stop remain at 5.65. Tilling 64 cells alone adds about 2.11 s. Correlated reservations and adaptive bypasses may change the result.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L558,591](../../../local_simulator/headless/Native/Farm.cs#L558) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 scope
