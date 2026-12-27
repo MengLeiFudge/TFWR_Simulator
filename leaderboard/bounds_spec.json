@@ -6,7 +6,7 @@
       "label": "干草·单机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "paused_no_lead",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -43,36 +43,19 @@
         "critical_path": "83行分派共4092次API调用，含1244次重抽收割，单次200 tick 的部分累计40.95秒。94行1160次跨站满收，103行61次原地等熟，后者整个函数占3.8%。",
         "counterfactual_sensitivity": "Rust s1..4 基线 164.569s：vm50 +2.30s(+1.4%)；move50 +25.57s(+15.5%)；harv50 +44.80s(+27.2%)；vm50+move50 +25.67s(I=-2.21s,overlap)；move50+harv50 +60.58s(I=-9.79s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "细分冲突愿望的目标格",
-          "evidence": "C# seed 1，166.015 秒。83行分派共4092次API调用，含1244次重抽收割，单次200 tick 的部分累计40.95秒。",
-          "expected_gain": "条件估计，若少100次重抽且新增移动小于45步，扣分派后约1–1.8秒",
-          "cost": "高",
-          "stop_rule": "必须重新生成冻结表，禁止把不可种的胡萝卜算作可满足。逐边核镜向、种类、满收计数。"
-        },
-        {
-          "track": "exploration",
-          "title": "利用待熟空档跨站收割",
-          "evidence": "C# seed 1，166.015 秒。83行分派共4092次API调用，含1244次重抽收割，单次200 tick 的部分累计40.95秒。",
-          "expected_gain": "条件估计，61次等待若有20次遮住0.06秒且不另绕路，约0.6–1.2秒",
-          "cost": "中",
-          "stop_rule": "额外两步即抵消一次等待，需顺路。检查欠收清零、水库存与实际干草达标。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：将草龄、下次需水与回退状态纳入同一离线动作收益模型，不增重抽下净省约 0.83 秒再重生成；停止扩表与就近抢收。",
+      "bottleneck_next": "合并环绕同落点后，求轮换支撑与固定支撑的最短周期",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保留3边动态支撑与满伴生计数，淘汰单独重估支撑改写价格。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "全田只种草无法满足异类请求，基础产量每次仅 512。",
         "等支撑株成熟对伴生倍率没有贡献，只有主株需要成熟。",
         "固定支撑盲收且每收移动一次，折合每满倍至少 5.93 动作，已慢于现有两榜。",
         "S1(2) 165.31470→163.50168 / S2(6) 165.08268→164.12273 / 固定(12) 164.51038→164.18544 / 留出(8) 164.46776→164.00384，支撑改写重估。独立201–320复核163.51036→163.62027，59/120胜。"
       ],
-      "script_gap": "Farm.cs 第2011–2020行草地移除后立即补草，World.cs 第1287、1456–1495行按收时类型和环绕偏移判伴生，胡萝卜支撑须土壤。hay_single_gen.py 的 decoder_sources 和冻结 rows 从十类中只拆高频木本冲突类，保留原目标格和镜向，用距离3的偏移重数重算下一站可兑现的二步策略，允许把一次支撑改写推迟到顺路经过。action_source 给无路程 earned 边增设另一条跨站取熟草再回来的后继。仅在另一站已知满伴生且待熟格不会被改写时交换收序，记录欠收格，否则沿用 harvest_wait。",
+      "script_gap": "3×3 上先把 24 个偏移按落点合并，扣掉回到自身而被重抽的偏移。以站位、各格草龄、愿望及可见水量为状态，比较固定支撑、轮换支撑和跨站收割。把未观测愿望视为已知只能用于下界。证明省下的等熟能覆盖往返和下一轮缺水。",
       "l0_source_refs": [
         "Native/World.cs:842",
         "Native/World.cs:1287",
@@ -80,14 +63,15 @@
         "Native/World.cs:1456",
         "Native/Farm.cs:558",
         "Native/Farm.cs:2011",
-        "Native/Execution.cs:1817"
+        "Native/Execution.cs:1817",
+        "Native/World.cs:1478"
       ]
     },
     "lb_hay": {
       "label": "干草·多机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -124,36 +108,19 @@
         "critical_path": "85行触发35737次收割，95行满收24359次。横向18132步、纵向8335步合占90.6%。开场warm_roll重抽3705次。",
         "counterfactual_sensitivity": "Rust s1..4 基线 106.731s：vm50 +0.82s(+0.8%)；move50 +12.35s(+11.6%)；harv50 +30.81s(+28.9%)；vm50+move50 +12.96s(I=-0.21s,overlap)；move50+harv50 +37.11s(I=-6.05s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按支撑覆盖重排四格",
-          "evidence": "C# seed 1，107.655 秒。85行触发35737次收割，95行满收24359次。",
-          "expected_gain": "条件估计，35737次收割少5–8%，扣增走500步，折算约1.3–2.4秒",
-          "cost": "高",
-          "stop_rule": "重建镜向索引及四格相对位置，核实外部永久灌木，不可把胡萝卜请求当可满足。"
-        },
-        {
-          "track": "exploration",
-          "title": "按实际等熟时间切换四格",
-          "evidence": "C# seed 1，107.655 秒。85行触发35737次收割，95行满收24359次。",
-          "expected_gain": "条件估计，开场3705次重抽少20–30%，扣切换成本约0.5–1秒",
-          "cost": "中",
-          "stop_rule": "上两格切换前先兑现下格已有愿望。按每机首产时刻、满收率和总产20亿校验。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：五格 5_P 同口径同评价器扣新增查表与铺场后稳定净省至少 4.57t/满收且能过 100k AST 才重启；停止四格换型与 warm_pair 调参。",
+      "bottleneck_next": "联合约束活动格、支撑覆盖、共用水量与开场成本",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保留动态四格生产和短双格开场，排除全程双格固定支撑。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "全田只种草无法满足异类请求，基础产量每次仅 512。",
         "等支撑株成熟对伴生倍率没有贡献，只有主株需要成熟。",
         "固定支撑盲收且每收移动一次，折合每满倍至少 5.93 动作，已慢于现有两榜。",
         "S1(2) 106.73255→109.18087，固定双草格与23个灌木支撑，按库存判停。"
       ],
-      "script_gap": "World.cs 第1287、1456–1497行伴生按指定位置和物种判定，草不请求草。Farm.cs 第2011–2019行草地清实体后返草。生成器151行decoder_sources枚举四格的长条与折角布局，按半径3外部固定灌木命中和内部换种距离重解policy.rows，再用flat_startup_sources检查32个区域无交叉写入。第51行warm_pair每四次轮收记录实耗与水库存，若下两格已能稳定成熟则提前释放上两格，否则保持双格到原上限。按实际已满收数调整预检。",
+      "script_gap": "2×2 的每格有 3 个内部目标，五格 P 形有 4 个。外围全灌木时直接命中率分别为 21/72 和 20/72。比较不同活动格数、跨区支撑和自适应分工，统一用可达状态稳态分布计入铺场、共用水箱及解码。五格抽样与四格稳态不能直接判胜。",
       "l0_source_refs": [
         "Native/World.cs:842",
         "Native/World.cs:1287",
@@ -161,14 +128,15 @@
         "Native/World.cs:1456",
         "Native/Farm.cs:558",
         "Native/Farm.cs:2011",
-        "Native/Execution.cs:1817"
+        "Native/Execution.cs:1817",
+        "Native/World.cs:1478"
       ]
     },
     "lb_wood_single": {
       "label": "木头·单机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -205,36 +173,19 @@
         "critical_path": "lap_dry 2178步占81.99%，lap_wet 248步。958行等固定桥各44步，169次道具在全成本下约5.56秒。",
         "counterfactual_sensitivity": "Rust s1..4 基线 239.189s：vm50 +0.84s(+0.3%)；move50 +33.77s(+14.1%)；plant50 +29.09s(+12.2%)；harv50 +27.81s(+11.6%)；vm50+move50 +34.46s(I=-0.15s,overlap)；move50+harv50 +49.00s(I=-12.58s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按最短回访间隔重排双树站",
-          "evidence": "C# seed 1，241.500 秒。lap_dry 2178步占81.99%，lap_wet 248步。",
-          "expected_gain": "条件估计，44圈平均少2–4步，扣附加等熟约1.5–4秒",
-          "cost": "高",
-          "stop_rule": "站覆盖与伴生解码保持一一对应。按邻树数分档比较最短回访、实际等待和补种成本。"
-        },
-        {
-          "track": "exploration",
-          "title": "按在田邻树分配轮灌",
-          "evidence": "C# seed 1，241.500 秒。lap_dry 2178步占81.99%，lap_wet 248步。",
-          "expected_gain": "条件估计，若169次中节约30–55次且不补等，扣判断约0.7–1.5秒",
-          "cost": "中",
-          "stop_rule": "邻树后续再植会变慢，按总灌水加等待计，任何未熟误收即停。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：给出减少同走廊两支撑同时失效的配对，计入树龄、相邻惩罚及补水净省约 1.21 秒；停止轮换平移与间歇浇水。",
+      "bottleneck_next": "按邻树变化积分树龄，界定变长巡回的最少绕行",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保留多米诺走廊，不再静态切换棋盘32核。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "全灌木即使免移动、免等待且满伴生，也会超过两榜现有用时。",
         "四邻树惩罚不绕边，不能把环绕伴生邻域直接用于树生长模型。",
         "固定支撑且逐次拒抽的非跨边稀疏简单环，理想动作数已超过现行折算值。",
         "S1(2) 238.28038→256.94946，棋盘32个无相邻树核心，保留动态双支撑。"
       ],
-      "script_gap": "World.cs 第3827–3856及1282行每个相邻树使生长时间翻倍，水量加速，邻树增删触发重排。Farm.cs 第2084–2105行四邻不跨边。生成器30行domino_stations 增加纵横混排候选，按实际四邻边与双dirty概率选择站顺序，把免相邻跨边放在最短回访路径。用958–966段的双脏绕路作附加代价。生成器62行后static_k仅筛候选。对可能相邻的核读同伴growing标记，邻树改作支撑时跳过本次计划灌水，转给仍成对且最晚到期的核，保留4023行未熟兜底。",
+      "script_gap": "比较短圈、多米诺与变长访问序列。按每次增删邻树切分生长区间，累积有效树龄。给出绕路支撑与延迟收获的联合下界，再构造可执行巡回。只枚举固定 48 步且至多一邻核的圈不能排除其他长度。",
       "l0_source_refs": [
         "Native/World.cs:3827",
         "Native/World.cs:1277",
@@ -244,14 +195,16 @@
         "Native/Farm.cs:607",
         "Native/Farm.cs:2011",
         "Native/World.cs:842",
-        "Native/World.cs:1384"
+        "Native/World.cs:1384",
+        "Native/World.cs:1287",
+        "Native/World.cs:1478"
       ]
     },
     "lb_wood": {
       "label": "木头·多机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -288,36 +241,19 @@
         "critical_path": "稳态47116步占67.2%，暖场13450步占19.2%。暖场第10881–10885行就绪比较虽热，vm50仅省1.3秒，优先减少重复改写和移动。",
         "counterfactual_sensitivity": "Rust s1..4 基线 203.580s：vm50 +1.30s(+0.6%)；move50 +19.99s(+9.8%)；plant50 +19.08s(+9.4%)；harv50 +18.72s(+9.2%)；vm50+move50 +20.87s(I=-0.42s,overlap)；move50+harv50 +31.67s(I=-7.04s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按服务区间重排支撑槽",
-          "evidence": "C# seed 1，203.970 秒。稳态47116步占67.2%，暖场13450步占19.2%。",
-          "expected_gain": "条件估计，稳态步数下降4–7%且不增重抽，约1.5–3秒",
-          "cost": "高",
-          "stop_rule": "每格仅本区可写，保留静态草共享，记录实际翻地和因延迟支撑而重抽的次数。"
-        },
-        {
-          "track": "exploration",
-          "title": "暖场外核按末次兑现时间退场",
-          "evidence": "C# seed 1，203.970 秒。稳态47116步占67.2%，暖场13450步占19.2%。",
-          "expected_gain": "条件估计，若暖场少6–10%空走和过渡种收，扣掉减产目标0.8–2秒",
-          "cost": "中",
-          "stop_rule": "早退不得造成未兑现愿望或种子库存不足，比较转稳态库存和终局净木材。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：新支撑布局扣等待后须净省约 1.02 秒；停止微调原支撑槽与暖场阈值。",
+      "bottleneck_next": "证明树核密度、邻接持续时间和跨区共享的联合容量",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保留352个无邻树核心，不跨机改写动态支撑。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "全灌木即使免移动、免等待且满伴生，也会超过两榜现有用时。",
         "四邻树惩罚不绕边，不能把环绕伴生邻域直接用于树生长模型。",
         "固定支撑且逐次拒抽的非跨边稀疏简单环，理想动作数已超过现行折算值。",
         "当前352个核心四邻均无树，排除靠消除现存邻树惩罚提速。"
       ],
-      "script_gap": "World.cs 第3827–3856、1456–1467行邻树影响生长，伴生只核指定格物种。Farm.cs 第2084–2105行查实际四邻。生成器133行build_edge_plan和第360–375行core_to_supp_slot把最近前序槽改为同种有效期最大化。每个双槽支撑离线枚举核心分界，先约束最迟服务时刻，再最小化同圈两次改写概率。生成器376行warm_tree_cells按到稳态首个支撑访问前可完成的满收次数挑外核。warmup 第10931行附近对不足一轮的外核不续种，保留未兑现请求并提前就位。",
+      "script_gap": "同时优化树核密度、邻接持续时间和支撑所有权。对静态无邻树、错时密植和跨区复用计算单位机时净木量。要排除密植，须证明额外产出抵不过最慢区的生长与搬移损失。352 个树核仅是现版选择。",
       "l0_source_refs": [
         "Native/World.cs:3827",
         "Native/World.cs:1277",
@@ -327,14 +263,16 @@
         "Native/Farm.cs:607",
         "Native/Farm.cs:2011",
         "Native/World.cs:842",
-        "Native/World.cs:1384"
+        "Native/World.cs:1384",
+        "Native/World.cs:1287",
+        "Native/World.cs:1478"
       ]
     },
     "lb_carrots_single": {
       "label": "胡萝卜·单机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -371,36 +309,19 @@
         "critical_path": "sweep 第151行起2082步占全部移动86.1%，_pc 和 _pct 合计重抽204次，额外种收13.43秒。sweep_tail 176步。产量100024320。",
         "counterfactual_sensitivity": "Rust s1..4 基线 227.217s：vm50 +1.57s(+0.7%)；move50 +38.36s(+16.9%)；plant50 +35.43s(+15.6%)；harv50 +30.97s(+13.6%)；vm50+move50 +38.76s(I=-1.17s,overlap)；move50+plant50 +63.94s(I=-9.86s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "重排双臂同时激活的站点",
-          "evidence": "C# seed 1，226.053 秒。sweep 第151行起2082步占全部移动86.1%，_pc 和 _pct 合计重抽204次，额外种收13.43秒。",
-          "expected_gain": "条件估计，每圈少1–2次双臂多走两步，约40圈扣查表后2–4秒",
-          "cost": "高",
-          "stop_rule": "先离线核最短回访成熟裕量，过早回访恢复安全收法，按实际每株81920和整轮水耗验收。"
-        },
-        {
-          "track": "exploration",
-          "title": "末圈跳过空站",
-          "evidence": "C# seed 1，226.053 秒。sweep 第151行起2082步占全部移动86.1%，_pc 和 _pct 合计重抽204次，额外种收13.43秒。",
-          "expected_gain": "条件估计，末段176步省25–50步扣0.3秒约0.5–1.3秒",
-          "cost": "中",
-          "stop_rule": "不跨过仍待兑现的支撑，不改播种期。逐收检查成熟与产量，位图成本超过节省则停。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：给出支撑格最后一次被旧伴生依赖的时刻并证可安全提前释放，全程净省超约 1.13 秒；停止重排同类圈与无依赖尾收。",
+      "bottleneck_next": "按愿望有效区间界定动态换站的最少改写与移动",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保留8边动态走廊及互斥重抽，不合并木本冲突请求。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "静态支撑的盲收种移轮转每满倍花费至少 8.889 个期望动作，高于两榜现有折算值。",
         "顶着未收胡萝卜再种会失败，不能按一次动作重抽。",
         "只按请求位置分派而忽略类型，会在同格异类冲突时丢掉 160 倍加成。",
         "S1(2) 227.19159→230.20659，双格走廊合并同类，拒绝额外木本互换并实查成熟。"
       ],
-      "script_gap": "World.cs 第1287、1456–1487行在收获时按目标格类型结算，偏移半径3。Farm.cs 第558、2011行翻地清实体，草地移除后会返草。生成器29行 find_cycle 保留16站和零桥，按相邻站到两臂的请求偏移重数及双臂同时改写的期望次数选闭环，374行保留双激活回退分支。551行 sweep_tail 在 remaining 归零时生成最后一圈活动位图，保留未执行的支撑改写，沿原序把无任务站间路径折叠为环面最短跳。",
+      "script_gap": "为每次请求写出从获知到收获的有效区间，比较固定走廊、动态换站和末段提前释放。同格异种若区间交叠，必须给出改写时序或计入重抽。用真实净收检查最后一圈，不能预设 16 站。",
       "l0_source_refs": [
         "Native/World.cs:842",
         "Native/World.cs:1287",
@@ -408,14 +329,16 @@
         "Native/World.cs:1456",
         "Native/Farm.cs:558",
         "Native/Farm.cs:1655",
-        "Native/Execution.cs:1455"
+        "Native/Execution.cs:1455",
+        "Native/World.cs:1478",
+        "Native/Farm.cs:591"
       ]
     },
     "lb_carrots": {
       "label": "胡萝卜·多机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -452,36 +375,19 @@
         "critical_path": "warmup 共13924步，占全机25.1%，4674行移动2771000 tick。sweep_fast 共33996步，占61.3%。主机无返回等待，末轮看全场累计产出2000158720。",
         "counterfactual_sensitivity": "Rust s1..4 基线 181.205s：vm50 +1.47s(+0.8%)；move50 +15.01s(+8.3%)；plant50 +15.66s(+8.6%)；harv50 +15.38s(+8.5%)；vm50+move50 +16.22s(I=-0.26s,overlap)；move50+plant50 +24.20s(I=-6.47s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按抵达时刻选暖场目标",
-          "evidence": "C# seed 1，181.165 秒。warmup 共13924步，占全机25.1%，4674行移动2771000 tick。",
-          "expected_gain": "条件估计，若暖场少8–12%移动且扣除提前到场空等，约0.8–1.5秒",
-          "cost": "中",
-          "stop_rule": "不能越过外圈停播时刻，分机比较失败回访次数、翻地数和切稳态时库存。"
-        },
-        {
-          "track": "exploration",
-          "title": "按双支撑激活概率选插入边",
-          "evidence": "C# seed 1，181.165 秒。warmup 共13924步，占全机25.1%，4674行移动2771000 tick。",
-          "expected_gain": "条件估计，33996步少5–8%按32机折算，扣调度约1.2–2.4秒",
-          "cost": "高",
-          "stop_rule": "只交换相同服务区间，不提前覆盖仍有待收株的支撑，验产量和最短回访。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：提出不同的核格与支撑联合布局，按伴生冲突、重抽和最慢机周期总账净省超约 0.9 秒；停止原布局暖场与永久草调参。",
+      "bottleneck_next": "证明不同分区下支撑冲突与慢机工期的联合下界",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保32区独立种收，不再按额外两步换木本单独拒抽。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "静态支撑的盲收种移轮转每满倍花费至少 8.889 个期望动作，高于两榜现有折算值。",
         "顶着未收胡萝卜再种会失败，不能按一次动作重抽。",
         "只按请求位置分派而忽略类型，会在同格异类冲突时丢掉 160 倍加成。",
         "S1(2) 180.97092→181.39396，仅在额外两步且换树灌时按可用率拒抽。"
       ],
-      "script_gap": "World.cs 第1282、1287、1456–1487行水分只影响生长，伴生看收时目标实体。Farm.cs 第558–581行翻地会清实体。生成器1642–1652改暖场 WARM_NEAR，预编译每条路径的到达时间下界，只允许已满足支撑且未到期的胡萝卜提前出发，抵达仍走4680行验熟和失败重排。生成器151行 build_edge_plan 按请求偏移重数算同边同时激活概率，961行 emit_sweep_fast_inlined 为两支撑均激活的边生成两种访问顺序，保留跨圈占用期限。",
+      "script_gap": "把种植核与可改写支撑连成带时限的图。比较独立分区、错峰共享边界和不等面积分区，计入争用及最终慢机。一个固定核集上的访问顺序最优，不能证明 32 区双支撑最优。",
       "l0_source_refs": [
         "Native/World.cs:842",
         "Native/World.cs:1287",
@@ -489,7 +395,9 @@
         "Native/World.cs:1456",
         "Native/Farm.cs:558",
         "Native/Farm.cs:1655",
-        "Native/Execution.cs:1455"
+        "Native/Execution.cs:1455",
+        "Native/World.cs:1478",
+        "Native/Farm.cs:591"
       ]
     },
     "lb_pumpkins_single": {
@@ -533,27 +441,18 @@
         "critical_path": "",
         "counterfactual_sensitivity": "Rust s1..2 基线 355.789s：vm50 +0.86s(+0.2%)；move50 +78.74s(+22.1%)；plant50 +59.98s(+16.9%)；vm50+move50 +80.35s(I=+0.75s,synergy)；move50+plant50 +127.58s(I=-11.14s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "deterministic",
-          "title": "按死亡集合重排补种路线，合并收获与下轮播种访问",
-          "evidence": "move50 +78.74s、plant50 +59.98s，move50+plant50 合并 +127.58s；死南瓜支持直接覆盖(F593)",
-          "expected_gain": "6–15s",
-          "cost": "中",
-          "stop_rule": "fast_screen 2 种子净省 >=1.5s 且合并面积无退化"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
-      "priority": "P1",
-      "bottleneck_next": "同感染预算配对7边与8边，核算末苗等待和补洞折返",
+      "priority": "P3",
+      "bottleneck_next": "按死亡集合和余量比较混合边长、分收与整块重种",
       "randomness_type": "action_stream",
-      "locked_paradigm": "在只能容纳一个满倍率方块的 8×8 田上，比较 8 边整收与 7 边缩短补洞路径。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "超过 6 边没有额外单格倍率，扩大方块只能靠省收获、提高覆盖率或摊薄行走成本获益。",
         "先收死苗再原位补种多付一次成功动作费，直接覆盖合法。",
         "地表榜关闭地下生成，无法挖石化南瓜补产。"
       ],
-      "script_gap": "lb_pumpkins_single.py 第 13–38、998–1054、1560–1581、6097–6137 行以 8 边播种穿插补洞，跨边同号且成熟就收。51 收最多容 17 个感染格，52 收容 145 个，两种边界产量均为 10000896。编号随机，碰撞风险不能用同号逻辑消除。若按 145 个感染格预留产量，7 / 6 边须 68 / 93 收，打平首注 361.635 秒需平均低于 5.318 / 3.889 秒。8 边放不下两个并列 6 边块，但该几何事实无法定出最佳周转尺寸。只比较 7 边和 8 边，统一累计感染上限与补苗规则，记录每收的补洞步数、等待和最终收数。选择 7 边作最近的降尺度对照。",
+      "script_gap": "51 个无感染 8×8 方块合计 10,027,008，每感染一格损失 1,536，最多容 17 格。比较混合边长、整块与提前分收，用剩余目标和已知死苗集合递推；跨过感染额度时必须计入多收一块的代价。",
       "l0_source_refs": [
         "Native/World.cs:1921",
         "Native/World.cs:1973",
@@ -565,14 +464,15 @@
         "Native/Farm.cs:2364",
         "Native/World.cs:842",
         "Native/World.cs:1287",
-        "Native/World.cs:1416"
+        "Native/World.cs:1416",
+        "Native/World.cs:1954"
       ]
     },
     "lb_pumpkins": {
       "label": "南瓜·多机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -609,36 +509,19 @@
         "critical_path": "按收获坐标归块，6/7/8边分别432/329/525收，平均周期3.153/4.135/5.183秒，P95为4.547/5.915/7.451秒。8边贡献51.5%产量，等副机均值0.363秒。finish 全机23001步。主机 wait_for 32.834 秒，P95 1.229 秒，最长 2.046 秒。",
         "counterfactual_sensitivity": "Rust s1..2 基线 351.650s：vm50 +4.73s(+1.3%)；move50 +43.89s(+12.5%)；plant50 +25.49s(+7.2%)；vm50+move50 +44.68s(I=-3.95s,overlap)；move50+plant50 +62.17s(I=-7.21s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "八边半区分批复查补苗",
-          "evidence": "C# seed 1，350.623 秒。按收获坐标归块，6/7/8边分别432/329/525收，平均周期3.153/4.135/5.183秒，P95为4.547/5.915/7.451秒。",
-          "expected_gain": "条件估计，八边平均周期缩短0.06–0.12秒，乘产量权重后约2–4秒",
-          "cost": "中",
-          "stop_rule": "保留未到期格和真实 DEAD 二次覆盖，核末苗P95和每块收获边长。"
-        },
-        {
-          "track": "exploration",
-          "title": "按连续拖尾情况分配催熟机会",
-          "evidence": "C# seed 1，350.623 秒。按收获坐标归块，6/7/8边分别432/329/525收，平均周期3.153/4.135/5.183秒，P95为4.547/5.915/7.451秒。",
-          "expected_gain": "条件估计，若8边均等少0.08–0.15秒，扣半产与争肥后目标1–3秒",
-          "cost": "中",
-          "stop_rule": "不能共享变量。按净南瓜扣掉每株1536损失，检查肥料余量与其他尺寸的周期回退。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：用局部可见信息识别确在拖尾的块，证明同肥量下缩短最慢块且不拖累后波；停止倒扫、首步删除与固定挪肥。",
+      "bottleneck_next": "联立方块合并、分区隔离和错相收获的时空约束",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保留带隔离的16块独立收获，不撤隔离带，不等整田。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "超过 6 边没有额外单格倍率，扩大方块只能靠省收获、提高覆盖率或摊薄行走成本获益。",
         "先收死苗再原位补种多付一次成功动作费，直接覆盖合法。",
         "地表榜关闭地下生成，无法挖石化南瓜补产。",
         "S1(2) 351.64992→489.88726，32列各自补苗，整田到齐统一收获。"
       ],
-      "script_gap": "World.cs 第1921–1931、1954–1962、2177–2202行成长期末20%死亡，跨块成方后可能阻断原块合并，六边后单位格倍率封顶。生成器728行finish在active≥3时用预编译paths比较队首队尾的观察步数，按bounds分刚补种和已到期两组，从近端扫旧苗后再访新苗，先限8边半区。394行work在派机时传入上轮实际等待分档和两半起点差。871行settle_last让连续拖尾的副机更早取得一次催熟机会，主机仍按has_finished决定。",
+      "script_gap": "将分区数量、隔离格、每区机数与收获相位全部放开。比较静态隔离、错相共边与动态调配。用合并矩形不可部分重叠的规则排除非法时序，按累计净产首次达标计时。16 块、852 格和固定双机均待证，主机等待总和不能直接算作可省时间。",
       "l0_source_refs": [
         "Native/World.cs:1921",
         "Native/World.cs:1973",
@@ -650,14 +533,15 @@
         "Native/Farm.cs:2364",
         "Native/World.cs:842",
         "Native/World.cs:1287",
-        "Native/World.cs:1416"
+        "Native/World.cs:1416",
+        "Native/World.cs:1954"
       ]
     },
     "lb_cactus_single": {
       "label": "仙人掌·单机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -694,29 +578,12 @@
         "critical_path": "6679行首收68432，含冷启动6.654秒占60.6%。12573行再收63360，约4.334秒。119步59换，合计约5.86秒。",
         "counterfactual_sensitivity": "Rust s1..4 基线 11.141s：vm50 +0.08s(+0.7%)；move50 +1.85s(+16.6%)；swap50 +0.89s(+8.0%)；vm50+swap50 +0.97s(I=-0.00s,near_independent)；move50+swap50 +2.54s(I=-0.20s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "非对称双批先核翻地和感染账",
-          "evidence": "C# seed 1，10.988 秒。6679行首收68432，含冷启动6.654秒占60.6%。",
-          "expected_gain": "条件估计，省7次道具且走换持平仅3动作约0.10秒，不能省则停",
-          "cost": "高",
-          "stop_rule": "只余32产量，不能感染。最迟种植成熟窗需由后续排序覆盖，先算清再做。"
-        },
-        {
-          "track": "exploration",
-          "title": "尾段独立逆序边衔接次批入口",
-          "evidence": "C# seed 1，10.988 秒。6679行首收68432，含冷启动6.654秒占60.6%。",
-          "expected_gain": "条件估计，省3–6步扣等待约0.05–0.15秒",
-          "cost": "中",
-          "stop_rule": "只换无共享端点的边，交换后核全邻和deadline。若预期不足0.5%按当前策略族近限暂缓。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "已入库 v12（500/500 胜 -0.046s）。重启条件：新拓扑同时满足产量、成熟窗并稳定减至少 2 动作（约 0.056 秒）。",
+      "bottleneck_next": "枚举可达批量，证明连通形的排序与移动联合下界",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保留47加45双批基线，固定先行后列单收已排除，交错单收仍无全局证明。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "未熟时反复拔种不能独立刷新数字。",
         "隔空跨边换位和不连通地块一次递归收完都不符合邻接检查。",
@@ -724,7 +591,7 @@
         "固定逐行播种、插入排完各行再逐列交换的单收方案，期望工时下界 12.354 秒，超过现行双批均值 11.174 秒。",
         "固定先行后列单收期望至少12.354秒，按预设条件静态停止，其他单收布局未决。"
       ],
-      "script_gap": "World.cs 第313–344和412–435行按连收株数平方减感染损失，未成熟邻株会断连。Farm.cs 第2084行四邻不环绕。lb_cactus_single 第6–6679与6680–12573行先离线枚举非对称连通形。56加31无感染得131104，少5种但多9翻，必须少用至少5次道具且走换不增才进原型。保47加45与感染3加2。第3183–6679和11569–12573尾修把最后两条互不相交逆序边按当前位置和下一批首播入口联合选序，末批则按剩余成熟窗选。",
+      "script_gap": "56+31 批次无感染共 131,104，余量仅 32，任一感染至少损失 496。比较单收、非对称双批与多批时先验产量，再用连通形、逆序及成熟窗口求移动交换代价。边数下界不能推出具体连通形。",
       "l0_source_refs": [
         "Native/World.cs:237",
         "Native/World.cs:313",
@@ -733,14 +600,15 @@
         "Native/World.cs:450",
         "Native/Farm.cs:1758",
         "Native/Farm.cs:2084",
-        "Native/Farm.cs:1346"
+        "Native/Farm.cs:1346",
+        "Native/World.cs:326"
       ]
     },
     "lb_cactus": {
       "label": "仙人掌·多机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "paused_no_lead",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -777,28 +645,19 @@
         "critical_path": "32 机分区最慢机尾延迟与 swap 步数",
         "counterfactual_sensitivity": "Rust s1..2 基线 6.706s：vm50 +0.06s(+0.9%)；vm10 +0.06s(+0.9%)；swap50 +0.20s(+3.0%)；vm50+swap50 +0.21s(I=-0.05s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "暂缓常规微调，仅当发现更少 swap 或更少同步的新连通有序结构时重启",
-          "evidence": "vm50 +0.059s、vm10 +0.057s（总 VM 天花板 <60ms），swap50 +0.202s 且与 vm50 重叠",
-          "expected_gain": "<0.1s（暂缓）",
-          "cost": "高",
-          "stop_rule": "无新连通子图数学模型不启动脚本实验"
-        }
-      ],
-      "paradigm_stage": "paused_near_limit",
-      "priority": "P4",
-      "bottleneck_next": "双批窄带暂缓微调，新拓扑能缩短最慢机路径时重启",
+      "hypotheses": [],
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "比较一次收齐和分批复用的最早成熟与接缝工期",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保留两轮复用耕地的窄连通带、分机并行局部排序及末段协助，暂缓在现拓扑上微调。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "未熟时反复拔种不能独立刷新数字。",
         "隔空跨边换位和不连通地块一次递归收完都不符合邻接检查。",
         "只按行排好仍可能留有纵向逆序，无法保证满田一次连收。",
         "无筛图和重抽的满田单收期望至少约7.34秒，高于现有双批。"
       ],
-      "script_gap": "lb_cactus.py 第 45–127、133–160、608–650、1063–1083、5906–5923、18478–18494、18881–18889 行配合研究 README 第 8–11 行，采用 725+725 株，交错窄带、用水计数同步、换位补种和尾段派助手。无感染得 33640000，合计 3 株感染也有 33605200。不筛图、不重抽的满田单收期望下界比首注 6.717 秒慢约 0.62 秒。矩阵 VM 减半省 0.059 秒，连同交换减半共省 0.21 秒，局部投入暂缓。仅当新连通形状、非对称分批或可证的更短派机关键路径出现时重启。先核平方和、感染余量及最慢机动作数，再决定是否进入配对。当前暂停只针对既有布局。",
+      "script_gap": "无感染时须满足 Σn²≥1,048,576。一次收齐恰需 1,024 株，两次各 725 株也满足。对所有可行批次数比较耕地复用、排序依赖与最晚接缝，证明其他布局无法超越目标后才能据此判近限。",
       "l0_source_refs": [
         "Native/World.cs:237",
         "Native/World.cs:313",
@@ -807,7 +666,8 @@
         "Native/World.cs:450",
         "Native/Farm.cs:1758",
         "Native/Farm.cs:2084",
-        "Native/Farm.cs:1346"
+        "Native/Farm.cs:1346",
+        "Native/World.cs:326"
       ]
     },
     "lb_dinosaur": {
@@ -851,28 +711,19 @@
         "critical_path": "v20 C# seed 1 的 470–749 尾共 23191 步，耗时 153.014 秒，最长追击 652 步。v21 移动序列不变，44 次 wait_for 合计 0.287 秒。",
         "counterfactual_sensitivity": "v20 Rust s1..2 基线 431.195s：vm50 +24.55s(+5.7%)；move50 +160.46s(+37.2%)；vm50+move50 +204.47s(I=+19.46s,synergy)"
       },
-      "hypotheses": [
-        {
-          "track": "deterministic",
-          "title": "保持决策语义下压缩查表、分支与过渡阶段重复计算",
-          "evidence": "vm50 +24.55s(+5.7%) 与 move50 +160.46s 呈强正协同 I=+19.46s（合并 +204.47s）",
-          "expected_gain": "10–25s",
-          "cost": "中",
-          "stop_rule": "状态转移逐项等价核对 + fast_screen 2 种子净省 >=3.0s"
-        }
-      ],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P1",
-      "bottleneck_next": "优先缩短470至750尾的长绕行，保留双步链接与安全弧",
+      "hypotheses": [],
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "联合求解分局、尾长速度与可见苹果下的安全路径",
       "randomness_type": "state_dependent",
-      "locked_paradigm": "单局满长，前段交错追击，470 尾并入梳形环，后段按双树时间戳切换路径并保留安全弧。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "多蛇并行受帽子唯一性限制，其他机只能辅助准备和计算。",
         "单向固定环走满的期望移动时间已超过当前整轮均值。",
         "固定苹果序列离线最短路忽略经过预告点后的重抽，不能作为在线可执行路线。",
         "五局各 458 尾在 Rust 种子 1–2 平均慢 648.313 秒，保留单局满长主线。"
       ],
-      "script_gap": "v21 保留单局满长、470 尾切换与安全弧。12 台副机把双树每格的首选和备用出口各链接到下一步。主机第一步按实际出口取后继，第二步把整数时间戳小于 `first + 1` 改写为小于等于 `first`。遇到苹果或双路受阻仍立即退出当前步。固定与留出各 20 对均差分别为 −2.473 和 −2.564 秒。",
+      "script_gap": "按尾长、头尾位置、可达空域和当前果构造状态。比较多局分拆、动态重连和保序环，给出不预知下一个苹果的安全策略。计入换帽、重启与每段移速。不能由骨量等式推出单局最快或 470 尾必切换。",
       "l0_source_refs": [
         "Native/World.cs:35",
         "Native/World.cs:3894",
@@ -883,14 +734,16 @@
         "Native/Execution.cs:1756",
         "Native/World.cs:529",
         "Native/World.cs:886",
-        "Native/Farm.cs:187"
+        "Native/Farm.cs:187",
+        "Native/World.cs:3898",
+        "Native/World.cs:3959"
       ]
     },
     "lb_maze_single": {
       "label": "迷宫·单机",
       "category": "normal",
       "rng_class": "state_dependent_event",
-      "research_status": "paused_no_lead",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -927,35 +780,18 @@
         "critical_path": "按迁移与末收发起时刻切分，106次探索1480步58.316秒占49.7%，164次周期扫描1233步49.304秒，余31箱228步9.007秒。",
         "counterfactual_sensitivity": "Rust s1..4 基线 108.734s：vm50 +6.73s(+6.2%)；move50 +45.78s(+42.1%)；use50 FAIL；vm50+move50 +50.58s(I=-1.93s,overlap)；move50+use50 FAIL"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "未知宝址按两层前沿选入口",
-          "evidence": "C# seed 1，117.311 秒。按迁移与末收发起时刻切分，106次探索1480步58.316秒占49.7%，164次周期扫描1233步49.304秒，余31箱228步9.007秒。",
-          "expected_gain": "条件估计，探索少80–150步，扣额外搜索约1.5–3.8秒",
-          "cost": "中",
-          "stop_rule": "不得把未知边当通路。核首次64格感知时刻、探索步数和每箱重规划费。"
-        },
-        {
-          "track": "exploration",
-          "title": "优先复查绕行最长的墙",
-          "evidence": "C# seed 1，117.311 秒。按迁移与末收发起时刻切分，106次探索1480步58.316秒占49.7%，164次周期扫描1233步49.304秒，余31箱228步9.007秒。",
-          "expected_gain": "条件估计，中段少45–85步，扣复查约0.7–2秒",
-          "cost": "中",
-          "stop_rule": "只用can_move确认开放，不能预知随机。逐箱核301箱616448金，比较新边减少的实际步数。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：先对齐同种子首个分歧宝箱/开墙/边/动作，发现可合法消掉的重复探边或绕行且净值超约 17 步再派工程。",
+      "bottleneck_next": "按可见边和开墙信息证明迁移与重建的条件余时",
       "randomness_type": "state_dependent",
-      "locked_paradigm": "单个8边迷宫连续迁移300次再收，不缩图重建。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "迁移中的原箱没有第二份奖励，采篱笆只会拆阵。",
         "单机固定 3 至 5 边且用尽每阵的无墙期望工期已高于 108.129 秒。",
         "S1(2) 103.86858→132.89253，7边两阵301加93箱，重建探图缓存。"
       ],
-      "script_gap": "World.cs 第3028–3050、3071–3107行迁移到301封顶，200 tick 后改址，单边以0.002概率尝试双向开墙，旧通路持续有效。33839–33870行未知目标的frontier搜索由首个可达改为最浅层加一层，按已走距离加到目标非环绕曼哈顿下界、再按邻接未知数选入口，碰见已知目标立即转原A星。33608、33885行在全图已知后按墙两端旧图距离标记绕行长边，开墙后仅惰性更新相邻候选，经过端点按距上次检查的迁移次数复查，保留末段停扫。",
+      "script_gap": "8×8 每箱 2,048，301 箱恰好达标。比较一阵复用与多阵重建，状态只保留可见目标、已探边与开墙后可更新的信息。以相同观测下的路径分歧检验策略，禁止把未探开的墙直接写入可走图。",
       "l0_source_refs": [
         "Native/World.cs:84",
         "Native/World.cs:173",
@@ -966,14 +802,18 @@
         "Native/World.cs:3161",
         "Native/Execution.cs:1667",
         "Native/Execution.cs:672",
-        "Native/Helper.cs:99"
+        "Native/Helper.cs:99",
+        "Native/World.cs:209",
+        "Native/World.cs:3028",
+        "Native/World.cs:3098",
+        "Native/World.cs:3167"
       ]
     },
     "lb_maze": {
       "label": "迷宫·多机",
       "category": "normal",
       "rng_class": "state_dependent_event",
-      "research_status": "paused_no_lead",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -1010,35 +850,18 @@
         "critical_path": "基线301次有金收获，首末0.627至28.702秒，箱距P50/P95为0.075/0.239秒，返程失败0。失败存本第1389行23号机9.8848305秒测空，9.88515972秒13号机建宫先提交，23号东返失败仍返回，实际(3,3)而第15065行驻点为(4,3)。15.696至40秒该机600次测得(4,3)，600次脚下为篱笆，第6855–6867行空等，其他站认可其归属。共两次返程失败，最后有金收获在15.519秒。同脚本 C# 复现驻点错位活锁，Rust 原轮无逐帧记录。",
         "counterfactual_sensitivity": "Rust s1..4 基线 28.217s：vm50 -43.54s(-154.3%)；move50 FAIL；use50 FAIL；vm50+move50 FAIL；move50+use50 FAIL"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "回站失败先恢复驻点再认领",
-          "evidence": "失败存本的 C# 复现中，23 号机东返失败后误认已归位，连续 600 次读到原驻点宝箱却站在篱笆上。",
-          "expected_gain": "条件估计，回位仅保正确性，净省按0计；若单迁免去10–20次平均重建，扣迁移后约0.5–1.2秒",
-          "cost": "中",
-          "stop_rule": "失败后不得用原near表。先验驻点坐标、无错收和无长期停金。保留迁移期不重复收取，任何卡死即停。"
-        },
-        {
-          "track": "exploration",
-          "title": "按有效退路重分驻点边界",
-          "evidence": "C# seed 1，28.772 秒。基线301次有金收获，首末0.627至28.702秒，箱距P50/P95为0.075/0.239秒，返程失败0。",
-          "expected_gain": "条件估计，若每箱平均少15–25 tick，约0.7–1.2秒",
-          "cost": "高",
-          "stop_rule": "核每个保留格均有可达认领者，非保留格有拆宫人，跟踪每箱P95及返程失败。vm50反慢43.54秒，禁止直接删延迟。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "永久淘汰单迁（200t 锁 + 均匀迁箱）。重启条件：合法拓扑证回位成功、41t/205t 相位一致、单箱单次结算且整轮净省至少 0.15 秒。",
+      "bottleneck_next": "比较首箱与迁移分布下的并发覆盖、重建和回位",
       "randomness_type": "state_dependent",
-      "locked_paradigm": "保留直收重建。淘汰上轮未校验返程的单迁实现，安全单迁收益尚未证实。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "多机单阵满图连续迁移的理想期望时间已高于 28.565 秒。",
         "迁移中的原箱没有第二份奖励，采篱笆只会拆阵。",
         "S1 未完成，驻点确认首箱命中后只迁一次。seed 1 触发 Rust 单轮墙钟上限，本轮已复现回位失败。"
       ],
-      "script_gap": "World.cs 第1589–1594、1640–1654行收篱笆拆宫且测量读全宫宝址，3028–3050行迁移延迟200 tick。失败存本与Rust回执SHA256一致。C#离线重放40秒用时32.658秒。Rust 无逐帧记录。正式版1362行等home41各返回点检查move(back)，失败只进入有界回位状态，见空再试，超界由单一指定站拆宫恢复；用等tick分支保住41拍。先只验证回位，再考虑恢复本格单迁。直收版make_keep与boot映射按成功直达、邻格受墙阻挡和拆宫概率重算站点。保持建宫机与41拍时序，离线枚举相邻两站互换一个边界格，只接受有合法退路且覆盖不减的配置。",
+      "script_gap": "32×32 每箱 32,768，301 箱恰好达标。比较重建、连续迁移和按观测切换，分别使用首箱生成和后续选址分布。按真实并发提交计回位失败与建宫间隔，严禁重复结算或把 200t 乘以全体机数。",
       "l0_source_refs": [
         "Native/World.cs:84",
         "Native/World.cs:173",
@@ -1049,14 +872,18 @@
         "Native/World.cs:3161",
         "Native/Execution.cs:1667",
         "Native/Execution.cs:672",
-        "Native/Helper.cs:99"
+        "Native/Helper.cs:99",
+        "Native/World.cs:209",
+        "Native/World.cs:3028",
+        "Native/World.cs:3098",
+        "Native/World.cs:3167"
       ]
     },
     "lb_sunflowers_single": {
       "label": "向日葵·单机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
         "seconds": 25.513,
@@ -1110,36 +937,19 @@
         "critical_path": "3524步约116.02秒占49.4%。777、798行共663次播种约21.83秒，336–337行181对收播。毛电10240，不能拿毛电直接代替库存。",
         "counterfactual_sensitivity": "Rust s1..4 基线 234.673s：vm50 +4.86s(+2.1%)；move50 +51.41s(+21.9%)；plant50 +21.17s(+9.0%)；harv50 +19.41s(+8.3%)；vm50+move50 +55.77s(I=-0.50s,overlap)；move50+plant50 +68.18s(I=-4.40s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "补播终点衔接最高瓣入口",
-          "evidence": "C# seed 1，234.993 秒。3524步约116.02秒占49.4%。",
-          "expected_gain": "条件估计，13次补播每次省3–6步扣查表，约0.8–2秒",
-          "cost": "中",
-          "stop_rule": "新花瓣在线出现才可更新，保持既有九株、桶计数和末档同瓣上限。联查下轮首收时间。"
-        },
-        {
-          "track": "exploration",
-          "title": "按净电损失判是否施肥",
-          "evidence": "C# seed 1，234.993 秒。3524步约116.02秒占49.4%。",
-          "expected_gain": "条件估计，净速约43电每秒，4电约0.094秒。若30–50株各净赚0.04秒，约1.2–2秒",
-          "cost": "中",
-          "stop_rule": "避免未熟误收和下一次罚位，单独统计4电、8电和0电次数及总轮数。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：按可知信息同时改变整波补播与下波首收，扣 VM 后超 36 步等价收益并核电量与轮数；停止尾部 TSP 和施肥阈值。",
+      "bottleneck_next": "联立留株、成熟与惩罚状态，约束末波净电量",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保九株再补播，不清七瓣全田重开。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "分区内最高瓣无法保证全田最高，低瓣机抢先收会连带损失下一株增益。",
         "用 13 个满波且每九株约错一株的固定计划无法达标。",
         "低瓣一直重抽到更低在七瓣处无法终止。",
         "S1(2) 234.93328→249.44826，清七瓣尾株后按蛇形环重播64格。"
       ],
-      "script_gap": "World.cs 第2424–2458、2512行至少十株且全场最高才有八倍，上次错收还会罚本次。第1391–1397、1416–1427行施肥推进生长并导致半产。生成器generate对应母版755–837行。剩约8个free时用位掩码选择下一格，终点费用加上到已知最高瓣桶最近点的路程。最后三格重抽更新终点，保留原rp_near兜底。母版326–349、456–469将施肥分成当前最大株与重抽株两类。按近一轮净电速度折算损失4电的工时，同瓣有熟株先换目标，否则仅在等待超过折时才施肥。",
+      "script_gap": "至少 1,250 次满额等价收获。比较留株补播、连续混播与整波重启，状态含各瓣数、成熟时刻、惩罚位和剩余电。下一株瓣数揭晓前不得据此优化路线。",
       "l0_source_refs": [
         "Native/World.cs:2424",
         "Native/World.cs:2446",
@@ -1150,14 +960,17 @@
         "Native/Execution.cs:1455",
         "Native/Farm.cs:1311",
         "Native/World.cs:1517",
-        "Native/World.cs:1277"
+        "Native/World.cs:1277",
+        "Native/World.cs:2512",
+        "Native/World.cs:1391",
+        "Native/Farm.cs:982"
       ]
     },
     "lb_sunflowers": {
       "label": "向日葵·多机",
       "category": "normal",
       "rng_class": "action_driven_stream",
-      "research_status": "paused_no_lead",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
         "seconds": 43.978,
@@ -1211,36 +1024,19 @@
         "critical_path": "307行正式收获中636次零电、247次一电、99次四电。205与215行另有4828次零电重抽，不能混算。毛电103931。479行等待消耗3695618 VM tick，主要受共同档期约束。",
         "counterfactual_sensitivity": "Rust s1..4 基线 138.079s：vm50 +3.05s(+2.2%)；vm10 FAIL；move50 +5.08s(+3.7%)；plant50 +4.61s(+3.3%)；vm50+move50 +5.56s(I=-2.57s,overlap)；move50+plant50 +6.53s(I=-3.16s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按到达时成熟概率翻转档内收序",
-          "evidence": "C# seed 1，136.509 秒。307行正式收获中636次零电、247次一电、99次四电。",
-          "expected_gain": "条件估计，636次零电中挽回两至三成，每株最多8电，按净速折合约1–2秒",
-          "cost": "高",
-          "stop_rule": "未熟不能拖进下一档引发全田连罚。按档分离零电、一电和四电，核实增产是否减少末波。"
-        },
-        {
-          "track": "exploration",
-          "title": "按余电分配末波额外列",
-          "evidence": "C# seed 1，136.509 秒。307行正式收获中636次零电、247次一电、99次四电。",
-          "expected_gain": "条件估计，若少播一至三格每机且缩短公共播种窗，目标0.1–0.4秒；能避免完整补波才上调",
-          "cost": "中",
-          "stop_rule": "各机读取库存可能错相，边界留保守余量，档期不能由机内读数分叉。检查第13波和留出组。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：先有按机、波、瓣桶记账的提前判定，能降末波缺口且不增前波误收；停止交换首两株与统一缩格。",
+      "bottleneck_next": "按提交顺序证明跨波补播、连罚与耗电的联合代价",
       "randomness_type": "action_stream",
-      "locked_paradigm": "保持九档统一时钟，末档不提前播下一波。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "分区内最高瓣无法保证全田最高，低瓣机抢先收会连带损失下一株增益。",
         "用 13 个满波且每九株约错一株的固定计划无法达标。",
         "低瓣一直重抽到更低在七瓣处无法终止。",
         "S1(2) 140.01855→136.46438 / S2(6) 137.48172→136.34981 / 固定(12) 137.40733→137.28527 / 留出(8) 137.34140→137.79819，末档预播首株，留出慢0.457秒。"
       ],
-      "script_gap": "World.cs 第2446–2458行全场最高且存量至少十株才有八倍，错档连罚下一收。第1391、1416行施肥有半产成本。222–285行DP在两种方向的距离代价上加入预计到时未熟株数，用播种时间与水位近似。首株未熟且同档邻株已熟时换序，再在档尾处理，保留硬截止。第82–117行尾波按统一时刻库存缺口及上波净电估计每机最小覆盖。保持所有机相同档长，按owner确定额外一列由谁承担，避免12至24格整档跳增。",
+      "script_gap": "至少 12,500 次满额等价收获。按全场提交次序建模，比较统一时钟、局部分组和跨波补播。须证明其他机抢先补花时全局最高瓣与连罚如何变化，并扣除新增末波概率。",
       "l0_source_refs": [
         "Native/World.cs:2424",
         "Native/World.cs:2446",
@@ -1251,14 +1047,17 @@
         "Native/Execution.cs:1455",
         "Native/Farm.cs:1311",
         "Native/World.cs:1517",
-        "Native/World.cs:1277"
+        "Native/World.cs:1277",
+        "Native/World.cs:2512",
+        "Native/World.cs:1391",
+        "Native/Farm.cs:982"
       ]
     },
     "lb_fastest_reset": {
       "label": "快速重置",
       "category": "normal",
       "rng_class": "mixed",
-      "research_status": "paused_no_lead",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -1295,44 +1094,19 @@
         "critical_path": "pk_pass 全机15035步占25.9%，10728行单占9135步。play 第16770行起11557步，首个长段961.50–1010.58秒走5842步。等待仅占0.33%。主机 wait_for 3.684 秒，P95 0.246 秒，最长 1.080 秒。",
         "counterfactual_sensitivity": "Rust s1..2 基线 1091.531s：vm50 +11.11s(+1.0%)；move50 +100.33s(+9.2%)；plant50 +14.39s(+1.3%)；harv50 FAIL；vm50+move50 +119.20s(I=+7.76s,synergy)；move50+harv50 FAIL"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "补苗分批后从近端复查",
-          "evidence": "C# seed 1，1103.004 秒。pk_pass 全机15035步占25.9%，10728行单占9135步。",
-          "expected_gain": "条件估计，82.57秒窗口缩短6–12%扣1秒约4–9秒",
-          "cost": "中",
-          "stop_rule": "分12与16边统计，每轮核合并、肥料副产和扩地时刻，不能拖慢后继仙人掌播种。"
-        },
-        {
-          "track": "exploration",
-          "title": "按剩余骨量截短末蛇追击",
-          "evidence": "C# seed 1，1103.004 秒。pk_pass 全机15035步占25.9%，10728行单占9135步。",
-          "expected_gain": "条件估计，若末段减少300–600步按约0.009秒每步，扣规划约2–5秒",
-          "cost": "中",
-          "stop_rule": "先核长度变量与实际尾数的偏移，核骨头、苹果余材和最终购买成功。无可截短路径即停。"
-        },
-        {
-          "track": "exploration",
-          "title": "末蛇前补齐迷宫开场缺口",
-          "evidence": "C# seed 1，1103.004 秒。pk_pass 全机15035步占25.9%，10728行单占9135步。",
-          "expected_gain": "条件估计，若能重叠末蛇与下一波供电且不额外开场，约1–4秒",
-          "cost": "高",
-          "stop_rule": "记录武装失败原因、最后一条蛇用时及首箱时刻。禁止越过蛇占用格，端到端计入备料时间。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "Wave-2 已证按苗龄跳过普通回访 40 种子全 6 段隔离基准仅 -0.014s。重启条件：须在真实关键路径找到至少 5.5 秒可重叠工期。",
+      "bottleneck_next": "从双资源支付倒推可行科技集合与金骨交错关键路径",
       "randomness_type": "hybrid",
-      "locked_paradigm": "保留五级迷宫、五级恐龙及混种接南瓜的升级链。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "按普通父科技全买会多算费用，跳过额外前置或同一笔库存重复付款又会少算。",
         "终点只核最终累计产量会漏掉采购顺序、耗材和扩地损失。",
         "16边恐龙五级单局最多255尾，无法一次取得200万骨。",
         "S1(2) 1091.53115→1107.46101，迷宫只升四级，按余金续阵并重估备料。"
       ],
-      "script_gap": "Execution.cs 第1826行与Farm.cs 第1151行仍要求逐笔付费。World.cs 第3898–3902、3959–3964行苹果成本与骨量倍率随科技翻倍，骨量按实际尾数平方结算。pk_pass 第10719–10741行在第一次多点回访前就按ax到两端距离选序，给nt保留补种轮次，优先旧苗，跳过未到观察窗的新苗，接回原tf和末苗兜底。17813行dino_round由余骨求最小整数尾长并反验平方；16770行play在最后若干苹果只对余量足够的路径取消下一果铺路，保留安全弧、dm_shutdown和末次换帽。294–337行 ls_arm/ls_go 在末蛇前按真实余金计算宝箱数与对应异物、电力、胡萝卜缺口。只在能利用上个生产批次余量时提前补足，沿用已有安全启动窗口。",
+      "script_gap": "从初始库存倒推每个合法科技组合的累计净需求，比较先骨、先金与交错生产。把扩地清场、速度升级、增机、供电和终局余料计入同一时间线。只有全状态支配才能剪枝。",
       "l0_source_refs": [
         "Native/Execution.cs:100",
         "Native/Execution.cs:623",
@@ -1343,14 +1117,15 @@
         "Native/Farm.cs:1187",
         "Native/World.cs:3028",
         "Native/World.cs:3898",
-        "Native/Execution.cs:2106"
+        "Native/Execution.cs:2106",
+        "Native/Execution.cs:1826"
       ]
     },
     "lb_rice_single": {
       "label": "稻米·单机",
       "category": "underground",
       "rng_class": "static_terrain",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
         "seconds": 15.541,
@@ -1404,35 +1179,18 @@
         "critical_path": "1111次种植含329次失败探地，成功782次，收获782次。_band_early 三带258收42.91秒，_band_late 两带172收28.95秒。1349步占33.3%。",
         "counterfactual_sensitivity": "Rust s1..4 基线 133.657s：vm50 +0.09s(+0.1%)；move50 +20.71s(+15.5%)；plant50 +12.36s(+9.2%)；harv50 +11.58s(+8.7%)；vm50+move50 +21.36s(I=+0.53s,synergy)；move50+plant50 FAIL"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "联合选择坍塌支点和回程端点",
-          "evidence": "C# seed 1，133.475 秒。1111次种植含329次失败探地，成功782次，收获782次。",
-          "expected_gain": "条件估计，每带少2–4步或等价少挖，扣额外等待约0.4–1.1秒",
-          "cost": "高",
-          "stop_rule": "原路径接近逐点必经，先证可省转接步数或挖数才写。改回访顺序须重验全部成熟。"
-        },
-        {
-          "track": "exploration",
-          "title": "把八次复种合到高水带",
-          "evidence": "C# seed 1，133.475 秒。1111次种植含329次失败探地，成功782次，收获782次。",
-          "expected_gain": "条件估计，撤掉一次B3转场加低水等待，目标0.1–0.5秒，仅在可合并路径时做",
-          "cost": "中",
-          "stop_rule": "若成熟时间不足或无可消转场则按当前策略族近限暂缓。核100096稻米与每带有效收数。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "已入库 v07 非环 A22/B42（1,367 步，400 对 -0.127s）。重启条件：新带型或步挖交换扣蒸发后净省至少 0.67 秒。",
+      "bottleneck_next": "解除九带假定，联合约束复种、换层和最少访问",
       "randomness_type": "hybrid",
-      "locked_paradigm": "保留九次开井，782株总额固定，排除十带重开。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "同一干梯田直接无限复种不符合种植地表检查。",
         "加速移动后沿用原来所有无检查早收时刻会缩短成熟窗口，单机联合干预已有失败。",
         "S1(2) 133.80192→137.08021，十带合计782株，逐株验熟并减少64次复种。"
       ],
-      "script_gap": "WorldFeatures.cs 第686–700行黏土种稻变梯田，成熟变干田，Farm.cs 第591和1854行约束种植与坍塌。生成器56–152行把A22/B42的覆盖与路径一起枚举，约束A2挖干田后B区邻接暴露，按实际直边坍塌选A3回程与B2出口组合。允许非环路径，末格不必回原点。153行generate将末两带3+5补植移至一条前段湿带，B2中选与A3末端近且早种的8格，按A3穿插成熟顺序收，最后一带只收86株。",
+      "script_gap": "至少 782 株。若九带每带覆盖 64 格、同格收种合并，需 9×64+782 次访问，扣九个起点至少 1,349 步。这个界只覆盖该族。放开带数、重复访问和换层时机，比较步数、挖掘与蒸发的联合工期。",
       "l0_source_refs": [
         "Native/World.cs:4718",
         "Native/World.cs:4761",
@@ -1443,14 +1201,16 @@
         "Native/World.cs:1407",
         "Native/Farm.cs:1655",
         "Native/Farm.cs:1688",
-        "Native/Execution.cs:1800"
+        "Native/Execution.cs:1800",
+        "Native/World.cs:1282",
+        "Native/World.cs:1322"
       ]
     },
     "lb_rice": {
       "label": "稻米·多机",
       "category": "underground",
       "rng_class": "static_terrain",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
         "seconds": 46.28,
@@ -1504,35 +1264,18 @@
         "critical_path": "rice_wait 与尾等待函数主机合11.574秒含动作，占11.1%。全机两函数分别638与407收，补水616与374次。15658次种植、15625收正好200万，单纯省VM无空间。",
         "counterfactual_sensitivity": "Rust s1..4 基线 103.960s：vm50 +0.07s(+0.1%)；move50 +0.65s(+0.6%)；plant50 +2.28s(+2.2%)；harv50 +1.53s(+1.5%)；vm50+move50 +0.73s(I=+0.01s,near_independent)；move50+plant50 +1.87s(I=-1.05s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按实际回访窗口前置分水",
-          "evidence": "C# seed 1，103.821 秒。rice_wait 与尾等待函数主机合11.574秒含动作，占11.1%。",
-          "expected_gain": "条件估计，两等待函数扣去种收动作后若能覆盖1–2秒，目标0.5–1.4秒",
-          "cost": "中",
-          "stop_rule": "比较各列到达时水位、等熟与补水动作合计，监测抢水、零告警和末带复种缺口。"
-        },
-        {
-          "track": "exploration",
-          "title": "按列进度选择跨带预挖长度",
-          "evidence": "C# seed 1，103.821 秒。rice_wait 与尾等待函数主机合11.574秒含动作，占11.1%。",
-          "expected_gain": "条件估计，前三次交接每次隐藏0.2–0.4秒等熟，扣分支和回程约0.4–1秒",
-          "cost": "高",
-          "stop_rule": "不得越过未收旧苗保护范围。核相邻列坍塌、各带有效株数与是否多开一带。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：在相同产水量下最慢列交接净省至少 0.52 秒才重启；停止同框架分水门槛与 lead 调参。",
+      "bottleneck_next": "以供水和跨列安全深差约束分组换井及最慢列",
       "randomness_type": "hybrid",
-      "locked_paradigm": "保留32列连续深挖，不在第七带重派。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "同一干梯田直接无限复种不符合种植地表检查。",
         "多机先全灌满再开工仅供水等待就超时。",
         "S1(2) 104.03047→105.42382，第七带前汇合、保水清场，再派32列浅井。"
       ],
-      "script_gap": "WorldFeatures.cs 第686–700行成熟后转干田，World.cs 第1282及1322–1345行补水后按已长比例重排，Farm.cs 第1854行坍塌会波及邻柱。母版77行water按157行overlap的实际cut、lead和复种顺序预编译回访窗，对预计最迟成熟的格首播先发一桶，调低等待现场补水总额，保留rank库存保护。157–180行overlap为每个带编译长短两套lead。在收完旧带前缀后按本列实际已耗时决定是否先多播一小段，严格沿用安全深度和resume边界。",
+      "script_gap": "至少 15,625 株。比较逐列推进、斜向错层与分组换井。按时刻列水量守恒、跨列最大安全深差与最慢列达标时间；等待与挖掘有重叠时只计关键路径。",
       "l0_source_refs": [
         "Native/World.cs:4718",
         "Native/World.cs:4761",
@@ -1543,14 +1286,16 @@
         "Native/World.cs:1407",
         "Native/Farm.cs:1655",
         "Native/Farm.cs:1688",
-        "Native/Execution.cs:1800"
+        "Native/Execution.cs:1800",
+        "Native/World.cs:1282",
+        "Native/World.cs:1322"
       ]
     },
     "lb_bamboo_single": {
       "label": "竹子·单机",
       "category": "underground",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -1587,36 +1332,19 @@
         "critical_path": "659、717、787行三段移动分别884、850、816次，共83.95秒占52.5%。711行空转8173 VM tick。加速移动反慢411.44秒，需检查抵达时是否已越花位，不能沿用原周期直接压缩。",
         "counterfactual_sensitivity": "Rust s1..4 基线 157.988s：vm50 +1.27s(+0.8%)；move50 -411.44s(-260.4%)；harv50 +4.96s(+3.1%)；use50 +3.69s(+2.3%)；vm50+move50 -432.99s(I=-22.82s,overlap)；move50+harv50 -423.78s(I=-17.30s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "重筛密集时跳过二花巡回",
-          "evidence": "C# seed 1，159.924 秒。659、717、787行三段移动分别884、850、816次，共83.95秒占52.5%。",
-          "expected_gain": "条件估计，一圈约34步省1.12秒，1–3次扣减延迟约0.5–2秒",
-          "cost": "中",
-          "stop_rule": "跳过时不把state=3误作已锁，核实下一轮花序和新株相位。按全程库存和重筛数判胜。"
-        },
-        {
-          "track": "exploration",
-          "title": "按路径前缀确定末圈切高",
-          "evidence": "C# seed 1，159.924 秒。659、717、787行三段移动分别884、850、816次，共83.95秒占52.5%。",
-          "expected_gain": "条件估计，末趟少15–34步扣新增等待约0.3–0.9秒",
-          "cost": "中",
-          "stop_rule": "逐步核实库存，蒸发或未锁株导致不足时保留补种。轨迹普通收获gain未含飞越切竹，勿当总产量。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：提出能取消一整回访环的跨相位安排，按逐柱龄核满产且不转移等待；停止调跳相阈值和末圈等一段。",
+      "bottleneck_next": "按花位与返程间隔求留桩、变长巡回的净产上限",
       "randomness_type": "hybrid",
-      "locked_paradigm": "保留三段留桩，以整圈产量和到达相位共同决策。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "仅收首花全拔重种的种收动作已超出两榜基线。",
         "仅留 1 桩且从不越过首花的动作或水量下界也超出基线。",
         "仅按移动速度同比压缩生长等待会错过花位，矩阵移动减半两榜分别倒慢 411.44 和 372.74 秒。",
         "S1(2) 163.36868→163.51444，逐格计算生长约束，扣去调高和回飞时间。"
       ],
-      "script_gap": "WorldFeatures.cs 第525–534、573–607、625–647、668–683行按切长平方计奖，同高不切，离格可恢复生长。measure 返回下一花高减一。661–736行依据state中待淘汰和已锁株数分流。高重筛圈比较跳过hover(10)整趟、提前留1更新与当前三趟稳态，只有预期损失小于下轮提前收益时跳过。676–704及738–758行按step_idx顺序建锁定株分高度收益前缀表，枚举等待1至5段后达标所需步数，比较等熟加步行总时间。",
+      "script_gap": "比较不同留桩高度、变长巡回与一次拔尽。用逐柱可见花位、生长进度和返程时刻计算下一次切长，先证 Σk²≥195,313，再核算末圈等待是否只是提前到上一圈。",
       "l0_source_refs": [
         "Native/WorldFeatures.cs:525",
         "Native/WorldFeatures.cs:573",
@@ -1628,14 +1356,16 @@
         "Native/Farm.cs:1328",
         "Native/Farm.cs:1655",
         "Native/World.cs:1277",
-        "Native/World.cs:1517"
+        "Native/World.cs:1517",
+        "Native/WorldFeatures.cs:595",
+        "Native/WorldFeatures.cs:625"
       ]
     },
     "lb_bamboo": {
       "label": "竹子·多机",
       "category": "underground",
       "rng_class": "action_driven_stream",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -1672,36 +1402,19 @@
         "critical_path": "全机行环87974步占77.3%，矩形环24530步占21.6%，本次主机负责矩形。bamboo_wait 占VM的88.4%，vm50却只省0.368秒，move50慢372.74秒，必须维持两花到达相位。主机 wait_for 0.000 秒，P95 0.000 秒，最长 0.000 秒。",
         "counterfactual_sensitivity": "Rust s1..4 基线 176.537s：vm50 +0.37s(+0.2%)；move50 -372.74s(-211.1%)；harv50 +0.56s(+0.3%)；use50 +0.95s(+0.5%)；vm50+move50 FAIL；move50+harv50 -375.43s(I=-3.24s,overlap)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "两片矩形各自评估高花收益",
-          "evidence": "C# seed 1，178.028 秒。全机行环87974步占77.3%，矩形环24530步占21.6%，本次主机负责矩形。",
-          "expected_gain": "条件估计，若四对行占总产四分之一且净吞吐升4–7%，整轮约1.7–3秒",
-          "cost": "高",
-          "stop_rule": "不能让两机用同一份水量预算。按矩形宽度核实每一轮实际增量和首轮重筛耗时。"
-        },
-        {
-          "track": "exploration",
-          "title": "短环先切零，长环保留补产",
-          "evidence": "C# seed 1，178.028 秒。全机行环87974步占77.3%，矩形环24530步占21.6%，本次主机负责矩形。",
-          "expected_gain": "条件估计，早半个末环，32步约1.05秒，目标0.5–1.5秒",
-          "cost": "中",
-          "stop_rule": "各机仅读库存和本地相位，避免同步误判导致全场重播。核最慢完成、未达标重播次数和清场顺序。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：跨环消掉一段完整关键路径且无首轮额外重筛，净省约 0.89 秒；停止 HH 矩形与切零阈值微调。",
+      "bottleneck_next": "按柱证明异步分工、阻长与切长平方的联合容量",
       "randomness_type": "hybrid",
-      "locked_paradigm": "保双行联排与留桩，不再按第三花位统一延等。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "仅收首花全拔重种的种收动作已超出两榜基线。",
         "仅留 1 桩且从不越过首花的动作或水量下界也超出基线。",
         "仅按移动速度同比压缩生长等待会错过花位，矩阵移动减半两榜分别倒慢 411.44 和 372.74 秒。",
         "S1(2) 177.18513→176.80423 / S2(4) 176.53739→176.60130，高花环读第三花位，按增产覆盖工期才延等。"
       ],
-      "script_gap": "WorldFeatures.cs 第525–534、573–607、625–647、668–683行入格按切长平方结算，同格低飞阻长，等高无推进。World.cs 第1282行生长速率随水量变化。run_pair 第154–183行在原行对与高低矩形之外加双高矩形。按两片各自高花前缀数扣去空位，计各自重筛与初始水箱成本，对比两片合计每秒产量，仍全覆盖。run_fast_row_here 和 run_rect_drone 第389与650行附近，把484M固定切零改为本机两轮库存斜率与余量判断，仅先让短环提前拔，长环保留生产和补种兜底。",
+      "script_gap": "须有 Σk²≥3,906,250。允许不等长工作区和异步交接。按每柱离格到下次入格的间隔证明净产，计入同格阻长与末批冲线。固定两行换阈值只能评价原分区。",
       "l0_source_refs": [
         "Native/WorldFeatures.cs:525",
         "Native/WorldFeatures.cs:573",
@@ -1713,14 +1426,16 @@
         "Native/Farm.cs:1328",
         "Native/Farm.cs:1655",
         "Native/World.cs:1277",
-        "Native/World.cs:1517"
+        "Native/World.cs:1517",
+        "Native/WorldFeatures.cs:595",
+        "Native/WorldFeatures.cs:625"
       ]
     },
     "lb_ores_single": {
       "label": "石英矿·单机",
       "category": "underground",
       "rng_class": "static_terrain",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
         "seconds": 194.702,
@@ -1772,36 +1487,19 @@
         "critical_path": "18场合计4000石英。113与151行采矿合195.14秒占62.9%，121行覆土56.75秒，697步约22.95秒。末场只补72。",
         "counterfactual_sensitivity": "Rust s1..2 基线 309.806s：vm50 +4.07s(+1.3%)；move50 +12.29s(+4.0%)；vm50+move50 +16.36s(I=+0.00s,near_independent)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "复用已知覆土和旧井深度",
-          "evidence": "C# seed 1，310.208 秒。18场合计4000石英。",
-          "expected_gain": "条件估计，121行覆土下降8–15%扣查表约3–7秒",
-          "cost": "高",
-          "stop_rule": "塌方使旧深度失效，禁以缓存代替临挖检查。核漏矿、耗材和每块覆土tick。"
-        },
-        {
-          "track": "exploration",
-          "title": "按铁余量与边际产量延长采场",
-          "evidence": "C# seed 1，310.208 秒。18场合计4000石英。",
-          "expected_gain": "条件估计，若少2–4场各少约1秒开井与定位，净约1–3秒",
-          "cost": "中",
-          "stop_rule": "保总截止和单场上限，验证空探、募铁次数、余铁最低点和4000石英。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：能在定位首脉之前复用已有深坑，扣横移、探测、补铁后每场净省超约 0.09 秒；停止调 44 步和中继深度。",
+      "bottleneck_next": "界定勘探信息、缺铁与换井的必要工期",
       "randomness_type": "static_terrain",
-      "locked_paradigm": "保留同脉追踪和邻矿优先，取消断脉额外旁测。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "矿榜无初始炸药或雷层，无法靠爆破钻免费连收石英。",
         "看到直列终止就判整脉耗尽会漏掉横移段。",
         "三次距离读数无条件交会会把不同最近矿拼成虚假坐标。",
         "S1(2) 309.80557→309.86211，断脉覆土昂贵时旁测一次，按单位有效矿块成本换柱。"
       ],
-      "script_gap": "Farm.cs 第743–759行每次石英探测耗铁且返回最近矿欧氏距离。第1854行起塌方依地层，Execution.cs 第2112–2126行定向挖须邻列更低。206–361行ore_approach_target扩展原末步中继。将已有路径上实际见过的列深和硬度存本场稀疏表，比较两条轴序的覆土、垫块与返程费用，到邻位重读再决定，不增加探测次数。28–43行将44次硬切改为分段续采。矿柱连续成功、余铁过安全线且单位收益高于本轮重置加重锚成本才延长一段，低收益场仍重开。",
+      "script_gap": "至少 500 块。以可见矿点、铁、深度和剩余量为状态，比较继续下挖、换井和重开。按探测结果更新其余矿点的条件分布，计入缺铁分支的全部余时。",
       "l0_source_refs": [
         "Native/World.cs:4974",
         "Native/World.cs:5523",
@@ -1812,14 +1510,19 @@
         "Native/Farm.cs:2595",
         "Native/Farm.cs:2861",
         "Native/Execution.cs:2214",
-        "Native/Simulation.cs:270"
+        "Native/Simulation.cs:270",
+        "Native/Execution.cs:166",
+        "Native/Execution.cs:961",
+        "Native/Farm.cs:743",
+        "Native/Farm.cs:1854",
+        "Native/Simulation.cs:168"
       ]
     },
     "lb_ores": {
       "label": "石英矿·多机",
       "category": "underground",
       "rng_class": "static_terrain",
-      "research_status": "paused_no_lead",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
         "seconds": 30.434,
@@ -1871,36 +1574,19 @@
         "critical_path": "186次派机相当于6轮×31。527行裸矿挖掘占全机API的42.9%，503行覆土占13.3%。接近、移动到井和三角定位合计10034步，不能用主机窗口代替纯飞行。",
         "counterfactual_sensitivity": "Rust s1..4 基线 62.082s：vm50 +1.04s(+1.7%)；move50 +4.70s(+7.6%)；spawn50 +0.27s(+0.4%)；vm50+move50 +6.13s(I=+0.40s,synergy)；move50+spawn50 +4.94s(I=-0.04s,near_independent)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按库存增速决定末场前续挖",
-          "evidence": "C# seed 1，63.399 秒。186次派机相当于6轮×31。",
-          "expected_gain": "条件估计，若每十轮完整统计少一次额外开场且开场耗5–10秒，折合0.5–1秒",
-          "cost": "中",
-          "stop_rule": "只由主机判切换。按完整轮数、末场铁耗与第七场发生率核算，不能凭活跃机数推断产速。"
-        },
-        {
-          "track": "exploration",
-          "title": "在深井内侧挖裸露石英",
-          "evidence": "C# seed 1，63.399 秒。186次派机相当于6轮×31。",
-          "expected_gain": "条件估计，若能免去500–1000个跨列步，扣多机争挖约0.3–0.8秒；先数可触发量",
-          "cost": "中",
-          "stop_rule": "并发挖后高度会变，不能把挖成功当采到矿。按全局库存20000与额外开场判停。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "永久淘汰 dig(dir)（NoParams 源码实锤）；低铁裸露邻矿核查 60 种子净退化 +0.031s/+0.039s（拖慢活跃机数换场）。无关键路径新方向暂缓。",
+      "bottleneck_next": "联立铁库存、覆土和可见矿点约束并行开井",
       "randomness_type": "static_terrain",
-      "locked_paradigm": "保16对井与现有分散规则，排除追加半区所有权限制。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "矿榜无初始炸药或雷层，无法靠爆破钻免费连收石英。",
         "看到直列终止就判整脉耗尽会漏掉横移段。",
         "三次距离读数无条件交会会把不同最近矿拼成虚假坐标。",
         "S1(2) 62.30456→61.86348 / S2(6) 61.81366→61.73931 / 固定(12) 61.73228→61.71944 / 留出(8) 62.40952→62.19093，共井分区。独立201–320复核62.36103→62.51135，48/120胜。"
       ],
-      "script_gap": "Execution.cs 第2112–2131行定向挖只能作用于深度值更小的邻列，按目标硬度收费。Farm.cs 第743–758行探矿耗铁。lb_ores 第55–71行与ore_main_hold第183行在第五轮以后取两段全场石英净增量及余铁，比较延一小段后落入3950末场线的概率和重开成本，保留原最晚撤退。ore_worker 第378及515行前遇下凹相邻裸石英时，先核方向高度和矿种再dig方向，成功后重读相邻深度，失败立即走原移动路线。",
+      "script_gap": "至少 2,500 块。比较独立井、共享边界与动态收缩工区，按提交顺序做铁库存守恒。证明缺铁后继续盲挖或退场的价值，按全队达标时刻计费，禁止相加各机空等。",
       "l0_source_refs": [
         "Native/World.cs:4974",
         "Native/World.cs:5523",
@@ -1911,14 +1597,19 @@
         "Native/Farm.cs:2595",
         "Native/Farm.cs:2861",
         "Native/Execution.cs:2214",
-        "Native/Simulation.cs:270"
+        "Native/Simulation.cs:270",
+        "Native/Execution.cs:166",
+        "Native/Execution.cs:961",
+        "Native/Farm.cs:743",
+        "Native/Farm.cs:1854",
+        "Native/Simulation.cs:168"
       ]
     },
     "lb_mushrooms_single": {
       "label": "蘑菇·单机",
       "category": "underground",
       "rng_class": "static_terrain",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -1955,36 +1646,19 @@
         "critical_path": "2893步约95.24秒占38.2%，其中揭层416步、两类exec合计536步。31行探岩105450 tick约17.36秒，133行推送84600 tick。",
         "counterfactual_sensitivity": "Rust s1..4 基线 248.023s：vm50 +12.89s(+5.2%)；move50 +48.42s(+19.5%)；vm50+move50 +61.31s(I=-0.00s,near_independent)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按起点距离分桶选择合法推对",
-          "evidence": "C# seed 1，249.454 秒。2893步约95.24秒占38.2%，其中揭层416步、两类exec合计536步。",
-          "expected_gain": "条件估计，少走100–160步扣1秒维护约2.3–4.3秒",
-          "cost": "高",
-          "stop_rule": "推后同时失效两端旧条目，不能信任缓存颜色。核每次奖励、远跳与每场空转。"
-        },
-        {
-          "track": "exploration",
-          "title": "按剩余配对数局部揭层",
-          "evidence": "C# seed 1，249.454 秒。2893步约95.24秒占38.2%，其中揭层416步、两类exec合计536步。",
-          "expected_gain": "条件估计，只省最后一场约15–28步及覆土，预计0.7–1.4秒",
-          "cost": "高",
-          "stop_rule": "未揭格不能当作空柱或同色，保留原全场退路，验证厚5补挖偏移和三万目标。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "已入库 B2 末场局部揭层；Wave-2 已撤销多开场假说。重启条件：保住局部连消前提下净省至少约 38 次移动或推送等价费用。",
+      "bottleneck_next": "按可见配对和剩余需求求跨层留对与重开代价",
       "randomness_type": "static_terrain",
-      "locked_paradigm": "保厚五与厚六主场，排除退出后跨带补一对。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "普通挖菌块没有蘑菇掉落，只有成功推叠才得配对奖。",
         "为追求层内 95% 而拒绝所有跨带同色配对没有额外产量依据。",
         "任意同色两点直接配对忽略四邻方向和目标深差，静态匹配数只能作乐观估计。",
         "S1(2) 248.88217→250.20325，首个厚六场退出后复用残菌跨带配一次。"
       ],
-      "script_gap": "World.cs 第1822–1866行只测当前块，推到同类下层才可配对。Farm.cs 第446–477行验证推入条件。第64–133行保留db_fn。生成器gen_init_ready和gen_cell_ops_and_tuples按起点划分就绪队列，预存当前格距离壳，近壳非空先验vfn，远壳才进原截胡分支。gen_uncover_field 与第45–52行在末场按rem_matches选连通子区，先揭两条相邻带并建独立可见掩码，无可推对时逐条扩到全田。",
+      "script_gap": "至少 1,875 对。对可见种类、深度、推移通道和余量求继续揭层或重开的条件代价。允许逐格揭层、跨层留对和整层清空。尾部须积分多开一场的概率与费用。",
       "l0_source_refs": [
         "Native/World.cs:1693",
         "Native/World.cs:1822",
@@ -1994,14 +1668,16 @@
         "Native/Execution.cs:2222",
         "Native/Farm.cs:1854",
         "Native/Farm.cs:2394",
-        "Native/WorldFeatures.cs:24"
+        "Native/WorldFeatures.cs:24",
+        "Native/World.cs:1720",
+        "Native/World.cs:1872"
       ]
     },
     "lb_mushrooms": {
       "label": "蘑菇·多机",
       "category": "underground",
       "rng_class": "static_terrain",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -2038,36 +1714,19 @@
         "critical_path": "exec_bf 和 exec_r1bf 合4417步占15.6%。主机 w_31 8.284秒，揭层函数unc_v_6x6_4_1_1 7.091秒。上轮边界补对扩大到三种子即打平。",
         "counterfactual_sensitivity": "Rust s1..4 基线 73.500s：vm50 +4.05s(+5.5%)；move50 +14.75s(+20.1%)；spawn50 +1.83s(+2.5%)；vm50+move50 +18.86s(I=+0.06s,synergy)；move50+spawn50 +16.58s(I=+0.00s,near_independent)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按到场至首对成本匹配派机",
-          "evidence": "C# seed 1，73.427 秒。exec_bf 和 exec_r1bf 合4417步占15.6%。",
-          "expected_gain": "条件估计，每场若缩短0.12–0.25秒，七场约0.8–1.7秒",
-          "cost": "中",
-          "stop_rule": "各块恰好覆盖一次，检查先出井槽位实际可用率和到达配额时刻，首对提前但整场不快即停。"
-        },
-        {
-          "track": "exploration",
-          "title": "过桥后优先衔接下一次直推",
-          "evidence": "C# seed 1，73.427 秒。exec_bf 和 exec_r1bf 合4417步占15.6%。",
-          "expected_gain": "条件估计，若少600–1200步，32机均摊扣检查约0.4–1秒",
-          "cost": "中",
-          "stop_rule": "两推改变高度和颜色，不跨块读写；核实奖次数、单位配额和是否额外开场。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：能削掉整段揭层或推送，七场合计净省超 0.37 秒（约 12 串行动作）才重启；停止槽位重排与 bf42 落点复查。",
+      "bottleneck_next": "界定跨区推移冲突和可见配对的并发容量",
       "randomness_type": "static_terrain",
-      "locked_paradigm": "保留厚六七场动态配额和原井复用，不等退出后跨界补对。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "普通挖菌块没有蘑菇掉落，只有成功推叠才得配对奖。",
         "为追求层内 95% 而拒绝所有跨带同色配对没有额外产量依据。",
         "任意同色两点直接配对忽略四邻方向和目标深差，静态匹配数只能作乐观估计。",
         "S1(2) 73.65071→73.64857 / S2(3) 73.82715→73.82715，厚六父机在子机退出后沿共有边补对。"
       ],
-      "script_gap": "World.cs 第5469–5484行按整层绘制，1844–1885行推后同类上下叠放清两格并计奖。脚本87–144行各探机错位共用井，不能按16根独立井估挖掘量。生成器91行build_slot_block_pairs现按通勤远近排序。把槽出井时刻、76行子机派发一动作、516行emit_uncover至首对成本合成32列代价表，按最迟首对时间匹配，固定主机靠近配额观测点。355行gen_engine_42在等价两推候选间按终点能否直推下一对排序。先离线列落点和受影响邻格，执行后只复核未失效的本地候选，保留原回退。",
+      "script_gap": "至少 15,000 对。比较可变小队、跨区留对与独立掘进。对每条配对边标注可见者、推移方向和占格时段，给出冲突无关的并发上限，再构造合法分布式决策。",
       "l0_source_refs": [
         "Native/World.cs:1693",
         "Native/World.cs:1822",
@@ -2077,14 +1736,16 @@
         "Native/Execution.cs:2222",
         "Native/Farm.cs:1854",
         "Native/Farm.cs:2394",
-        "Native/WorldFeatures.cs:24"
+        "Native/WorldFeatures.cs:24",
+        "Native/World.cs:1720",
+        "Native/World.cs:1872"
       ]
     },
     "lb_dynamite_single": {
       "label": "炸药·单机",
       "category": "underground",
       "rng_class": "static_terrain",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -2121,36 +1782,19 @@
         "critical_path": "3061次移动按每步200 tick 合100.775秒（71.5%），180次下潜爆破5.926秒，179行下挖9.109秒。reset_board 16001 VM tick，run_sub 第1373行1287 tick。",
         "counterfactual_sensitivity": "Rust s1..4 基线 142.344s：vm50 +10.00s(+7.0%)；move50 +51.14s(+35.9%)；vm50+move50 +61.14s(I=-0.00s,near_independent)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "安全格同价时预看下一跳",
-          "evidence": "C# seed 1，140.983 秒。3061次移动按每步200 tick 合100.775秒（71.5%），180次下潜爆破5.926秒，179行下挖9.109秒。",
-          "expected_gain": "条件估计，减少70–130步扣0.6秒调度，约1.7–3.7秒",
-          "cost": "中",
-          "stop_rule": "保留bs对应覆土语义，不用环绕邻域推雷，对比盘数、爆雷与每盘步数。"
-        },
-        {
-          "track": "exploration",
-          "title": "按受影响线索增量消元",
-          "evidence": "C# seed 1，140.983 秒。3061次移动按每步200 tick 合100.775秒（71.5%），180次下潜爆破5.926秒，179行下挖9.109秒。",
-          "expected_gain": "条件估计，VM共19.26秒，净削减4–8%约0.8–1.5秒",
-          "cost": "高",
-          "stop_rule": "防止active交换删除后索引失效，按格号存活性过滤。核同盘每次猜前的可推安全格，原生AST不得越界。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：能在原有状态写入点消除重复行走，提供至少约 22 步净等价收益且容得下原生 AST；停止加权选点与全局唤醒。",
+      "bottleneck_next": "按无放回条件分布证明继续排雷与提前结算价值",
       "randomness_type": "hybrid",
-      "locked_paradigm": "保内点首挖与非末盘全清，末盘按真实缺口收束。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "零区自动批量得分与清层深度及实开计数冲突。",
         "只按已处理格数推断平方奖会漏掉邻接关系，两个未清安全格最多可阻断 16 雷。",
         "仅靠普通爆破收炸药不可行，奖励来自控制器，使用炸药会扣库存。",
         "S1(2) 145.20627→147.29624，九雷已围且预留后续耗材时挖烟灰跳过孤格。"
       ],
-      "script_gap": "World.cs 第2691–2699、2731–2747行每格即时奖与八邻围雷平方奖独立，移动环绕不代表雷邻域环绕。生成器390行前 pick_best_safe 的同分支保留两名候选，用槽号索引预编译下一安全格最小距离与新增可见邻格数；只在距离相等且安全格至少3个时选低后续代价。生成器690行 run_sub 维护待重算线索栈和去重标志，开格或标雷只唤醒共享未知格的约束，栈空时先全扫复核再猜。",
+      "script_gap": "给定已揭数字、剩余雷数与边界约束，求继续清格、引爆结算、重开的条件价值。按无放回布雷和首挖排除区加权，不能把每个未知格当独立抽签。",
       "l0_source_refs": [
         "Native/World.cs:5825",
         "Native/World.cs:2572",
@@ -2163,7 +1807,11 @@
         "Native/Farm.cs:1820",
         "Native/Execution.cs:1703",
         "Native/Execution.cs:961",
-        "Native/World.cs:5241"
+        "Native/World.cs:5241",
+        "Native/World.cs:2652",
+        "Native/World.cs:2691",
+        "Native/World.cs:2731",
+        "Native/World.cs:2747"
       ]
     },
     "lb_dynamite": {
@@ -2207,35 +1855,18 @@
         "critical_path": "高 VM 解释器开销与区内复访移动形成正协同长链，并非等待受限",
         "counterfactual_sensitivity": "Rust s1..4 基线 285.505s：vm50 +48.65s(+17.0%)；move50 +58.81s(+20.6%)；spawn50 +11.55s(+4.0%)；vm50+move50 +111.28s(I=+3.81s,synergy)；move50+spawn50 +73.15s(I=+2.78s,synergy)"
       },
-      "hypotheses": [
-        {
-          "track": "deterministic",
-          "title": "削减热环重复状态访问、远距复访与中继生命周期",
-          "evidence": "vm50 +48.65s(+17.0%)、move50 +58.81s(+20.6%) 正协同 I=+3.81s（合并 +111.28s）",
-          "expected_gain": "15–35s",
-          "cost": "中",
-          "stop_rule": "等价状态转换验证 + fast_screen 2 种子净省 >=2.0s 且 0 警告"
-        },
-        {
-          "track": "exploration",
-          "title": "基于真实计分语义（0硬度雷层 + 已包围雷平方奖）重构主动提前引爆策略",
-          "evidence": "源码核实 GroundSO.dynamite.maxHardness=0 且 W2721-2755 提前引爆仍算已包围雷平方奖",
-          "expected_gain": "20–50s（CEGAR）",
-          "cost": "高",
-          "stop_rule": "先用全知精确包围+早弃松弛模型验证上限，收益不足即 NO-GO"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
-      "priority": "P1",
-      "bottleneck_next": "以围雷增益替代开格进度判停，核算跨区回传与换层成本",
+      "priority": "P3",
+      "bottleneck_next": "按局部可见信息界定跨区包围与提前结算收益",
       "randomness_type": "hybrid",
-      "locked_paradigm": "中心首挖分区推理后，比较按开格进度止损与按可确认的围雷增益止损。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "零区自动批量得分与清层深度及实开计数冲突。",
         "只按已处理格数推断平方奖会漏掉邻接关系，两个未清安全格最多可阻断 16 雷。",
         "仅靠普通爆破收炸药不可行，奖励来自控制器，使用炸药会扣库存。"
       ],
-      "script_gap": "lb_dynamite.py 第 19–64、488–497、1303–1330、1574–1605 行已把飞往 495 号格与准备工作重叠，每 18 轮或下潜失败时重开。`done=dug+skipped` 的常规门槛为 884，停滞门槛最低 140 ms。即使跳过的全是已证零格，884 也只保证完整 138 雷中至少围住 122 雷。矩阵中 VM 与移动联合净省 111.28 秒，只有改变实际尾盘用时才可兑现。固定首挖和分区，仅把尾盘门槛改成由已返回边界信息认证的 k 下界及剩余缺口。计入回传、误爆和额外下潜，比较达标总时间。",
+      "script_gap": "比较分区、共享前沿和异步提前结算。按各机可见信息限定动作，逐次追踪谁能完成最后一条包围边。全知合并只作松弛，合法策略须计边界重复与误爆损失。",
       "l0_source_refs": [
         "Native/World.cs:5825",
         "Native/World.cs:2572",
@@ -2248,14 +1879,18 @@
         "Native/Farm.cs:1820",
         "Native/Execution.cs:1703",
         "Native/Execution.cs:961",
-        "Native/World.cs:5241"
+        "Native/World.cs:5241",
+        "Native/World.cs:2652",
+        "Native/World.cs:2691",
+        "Native/World.cs:2731",
+        "Native/World.cs:2747"
       ]
     },
     "lb_treasure_map": {
       "label": "藏宝图",
       "category": "underground",
       "rng_class": "static_terrain",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -2292,36 +1927,19 @@
         "critical_path": "8收毛金127728，超目标12728。89行解码15950 tick约2.63秒占13.9%。26与36行垂直挖掘合20900 tick，164步约5.4秒。",
         "counterfactual_sensitivity": "Rust s1..4 基线 21.193s：vm50 +1.47s(+6.9%)；move50 +3.19s(+15.0%)；vm50+move50 +4.66s(I=+0.00s,near_independent)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按末图有效金量计重开成本",
-          "evidence": "C# seed 1，18.929 秒。8收毛金127728，超目标12728。",
-          "expected_gain": "条件估计，仅在能少重开或少解长图的尾局获益，若平均少5–12步等价工时约0.1–0.35秒",
-          "cost": "中",
-          "stop_rule": "不能只凭过冲判弃，核实16倍含起点、补图率和慢尾。"
-        },
-        {
-          "track": "exploration",
-          "title": "按井位与覆土选择隧道复用",
-          "evidence": "C# seed 1，18.929 秒。8收毛金127728，超目标12728。",
-          "expected_gain": "条件估计，每轮多一次有利复用省约0.15–0.4秒",
-          "cost": "中",
-          "stop_rule": "新图出口未知，只可用已有信息。核验不误破宝图和最后库存115000。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "重启条件：出现新跨图解码或续井机制全程净省至少 0.10 秒才重启；停止调同门槛表与同域续井。",
+      "bottleneck_next": "按剩余金量和已知路径求放弃、复用与接图的条件价值",
       "randomness_type": "hybrid",
-      "locked_paradigm": "按原路线点数结算，保留分层解码，淘汰跨八层交点搜索。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "逐字执行的移动和挖掘加终收按每点至少 200 tick 估计就超过 236 秒。",
         "重复测同一入口无法刷新在用路径，必须计入清场和重新寻图费用。",
         "任意穿越非路径格会断图，最后出现索引只允许在合法路径格内缩短行程。",
         "S1(2) 20.41362→20.91263，八层交点搜索，按原图奖励及解码、重开成本选图。"
       ],
-      "script_gap": "World.cs 第3452、3606–3613、3863–3870行初始点计入奖励，到目标后记录原路径点数，实际少走不减奖。生成器306行入口对应38–87行。按剩余金和pl分段算接受后还需几图，给末图过冲只计目标内收益。比较直接解当前图、重开和两张短图的条件期望，不额外解码弃图。第117–149行以当前深度模16、距中心、已挖隧道坐标为键预编译复用与清场工期，450行tunnel_reuse 保留真实深度复核，省新场固定六步和部分开挖。",
+      "script_gap": "若只靠宝箱且没有消耗，Σ(p+1)≥7,188。按已知路径、当前位置和剩余需求求接图、放弃、绕行与复用的最小期望余时。下张图揭晓前不得用其价值决策。",
       "l0_source_refs": [
         "Native/World.cs:3264",
         "Native/World.cs:3304",
@@ -2334,14 +1952,16 @@
         "Native/World.cs:5864",
         "Native/Simulation.cs:168",
         "Native/World.cs:3216",
-        "Native/World.cs:3782"
+        "Native/World.cs:3782",
+        "Native/World.cs:3346",
+        "Native/World.cs:3606"
       ]
     },
     "lb_pyramids_single": {
       "label": "金字塔·单机",
       "category": "underground",
       "rng_class": "static_terrain",
-      "research_status": "near_family_limit",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -2378,36 +1998,19 @@
         "critical_path": "2235行3888次重清约128秒占18.8%，加2233行305次共138秒。305次收获毛电30500。相邻波首发间隔P95为3.241秒，最大4.758秒。",
         "counterfactual_sensitivity": "Rust s1..2 基线 683.332s：vm50 +4.17s(+0.6%)；move50 +97.45s(+14.3%)；vm50+move50 +101.61s(I=-0.01s,near_independent)"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "按缺柱工时判断早弃",
-          "evidence": "v08 C# seed 1，680.420 秒。2235行3888次重清约128秒占18.8%，加2233行305次共138秒。",
-          "expected_gain": "条件估计，若最慢5%每塔可净省0.2–0.5秒则约3–8秒，门槛无命中即停",
-          "cost": "中",
-          "stop_rule": "只比较剩余成本，不追计沉没工时，重开含约0.45秒筛选和额外耗电，检查尾部塔数。"
-        },
-        {
-          "track": "exploration",
-          "title": "根据两侧可见沙面选外环方向",
-          "evidence": "v08 C# seed 1，680.420 秒。2235行3888次重清约128秒占18.8%，加2233行305次共138秒。",
-          "expected_gain": "条件估计，若三成塔各少1步，扣选择成本约2–3秒",
-          "cost": "高",
-          "stop_rule": "首个分叉若邻面无区分能力立即停止，先核转置状态可逆、每塔毛电和原生节点上限。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "已入库 v09（-0.159s / 留出 -0.216s）；全知早弃收益 0.000s、30k 塔 DP 上限 0.32s。无新拓扑暂缓。",
+      "bottleneck_next": "按重抽分布与剩余电量比较动态接塔和固定尺寸",
       "randomness_type": "static_terrain",
-      "locked_paradigm": "保留五宽浅塔与 v09 交错修复，排除七宽浅塔预筛。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "沙和彩块混塔无法通过材料一致性检查。",
         "普通花电力加成被塔花的产量覆盖，且榜内禁种。",
         "空仓全彩单机重建按材料和放置工时至少约755秒。",
         "S1(2) 683.33157→1118.65299，7宽浅塔预筛、两角验底与分层补柱。"
       ],
-      "script_gap": "v09 已完成二三层交错和三格最短路。World.cs 第2341–2389行逐柱核材质、净高与上层空位。Farm.cs 第390–445行放沙需支撑，Execution.cs 第2158–2166行挖顶可立即完塔。v09第2804行 c1_oc_n 及对称入口累计已见缺柱数和剩余必挖动作下界，仅当可证剩余动作下界高于重开含筛选总期望才弃；先离线按305塔回算命中率。v09 第2935–3000行 s10_s、s10_n 根据相邻两边的已知沙面选择顺时针或转置后的逆时针外环，从缺柱较多的一侧出发，把末次落脚点放到尚需修补的内圈附近，转置时同步变换掩码。",
+      "script_gap": "无耗电时 Σs²≥7,500。以观测成本和剩余电为状态，比较固定尺寸、动态接塔与重抽。按生成失败后的条件分布计算等待，串行计入采沙、运沙与收花。",
       "l0_source_refs": [
         "Native/World.cs:5241",
         "Native/World.cs:5596",
@@ -2420,7 +2023,9 @@
         "Native/Execution.cs:2158",
         "Native/World.cs:1170",
         "Native/Farm.cs:2394",
-        "Native/Simulation.cs:168"
+        "Native/Simulation.cs:168",
+        "Native/World.cs:2328",
+        "Native/World.cs:2384"
       ]
     },
     "lb_pyramids": {
@@ -2464,36 +2069,19 @@
         "critical_path": "v17 消除非对称射线 36 次 0.385s 岩机假超时死等，并合并白黑切片消除 2,501 次跨层折返与高层并行度折半；固定与留出 40 对全胜均快约 7.9 秒。",
         "counterfactual_sensitivity": "v15 Rust s1..4 基线 266.166s：vm50 +1.73s(+0.7%)；move50 +55.05s(+20.7%)；spawn50 +11.97s(+4.5%)；vm50+move50 +55.99s(I=-0.79s,overlap)；move50+spawn50 +68.27s(I=+1.25s,synergy)"
       },
-      "hypotheses": [
-        {
-          "track": "deterministic",
-          "title": "封停纯 VM 微调，合并相邻派机与返程缩短最长移动链",
-          "evidence": "vm50 仅 +1.73s(+0.7%)且与 move50 重叠；move50+spawn50 正协同 I=+1.25s（合并 +68.27s）",
-          "expected_gain": "15–35s",
-          "cost": "中高",
-          "stop_rule": "纯 VM 改动 NO-GO；任务图改造须过 fast_screen >=3.0s 净省"
-        },
-        {
-          "track": "exploration",
-          "title": "利用放沙即时提交与挖顶触发完成（F390,E2158），探索事件驱动流水线与动态弃塔",
-          "evidence": "源码核实同柱多机可零等接力放沙、挖掘可触发完成且支持纯彩块免8邻域重建(W2341)",
-          "expected_gain": "20–45s（CEGAR）",
-          "cost": "高",
-          "stop_rule": "先做事件依赖松弛验证流水线与动态弃塔净收益，再写原型"
-        }
-      ],
-      "paradigm_stage": "aligned_tuning",
-      "priority": "P1",
-      "bottleneck_next": "保留 v17 完塔即收与白黑合一单表切片，转攻 Phase 3 外带角距下界、高层多锥收尾空转与跨塔预派竖井树",
+      "hypotheses": [],
+      "paradigm_stage": "unsettled",
+      "priority": "P3",
+      "bottleneck_next": "用资源依赖图证明采沙、接力、挖顶和收花最早时刻",
       "randomness_type": "static_terrain",
-      "locked_paradigm": "筛选大塔，射线定位、分带扫描、分锥修复，主机在塔尖确认完成后立即收获。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "沙和彩块混塔无法通过材料一致性检查。",
         "普通花电力加成被塔花的产量覆盖，且榜内禁种。",
         "仅用19宽以上全彩塔，按32机均摊材料和放置工时至少约311秒。",
         "首个具备支撑的浅柱交给扫描机提前修复，种子 1–2 反慢 8.341 秒。"
       ],
-      "script_gap": "v17 保留完塔即收与 31 机非对称射线，修复 role=0 岩机 Stop_Block 续传与 r_end+1 早落标，补柱改为单一蛇形表 layers[L] 白黑合一统一切片与外提 col_top/row_top 规划；相对 v16 固定与留出 20 对全胜，均差 -7.937 / -7.855 秒，随机 30 轮均值 263.224 秒。",
+      "script_gap": "无耗电时 Σs²≥37,500。对采沙、同柱接力、挖顶与收花建资源依赖图，比较动态分组与固定工区。按实际提交先后证明最早成塔和最后收花时刻。",
       "l0_source_refs": [
         "Native/World.cs:5241",
         "Native/World.cs:5596",
@@ -2506,14 +2094,16 @@
         "Native/Execution.cs:2158",
         "Native/World.cs:1170",
         "Native/Farm.cs:2394",
-        "Native/Simulation.cs:168"
+        "Native/Simulation.cs:168",
+        "Native/World.cs:2328",
+        "Native/World.cs:2384"
       ]
     },
     "lb_fastest_underground_reset": {
       "label": "地下重置",
       "category": "underground",
       "rng_class": "mixed",
-      "research_status": "paused_no_lead",
+      "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "unestablished",
         "seconds": null,
@@ -2550,36 +2140,19 @@
         "critical_path": "地下专用函数首次动作在811.778秒，之前占73.7%，之后290.427秒。mixed_ham 全机4491步，ur_d_move_to 13697步，其中14311、14314两行合计2739400 tick。主机 wait_for 28.094 秒，P95 0.172 秒，最长 6.498 秒。",
         "counterfactual_sensitivity": "Rust s1..2 基线 1083.880s：vm50 +6.02s(+0.6%)；move50 +75.92s(+7.0%)；harv50 FAIL；vm50+move50 +78.38s(I=-3.56s,overlap)；move50+harv50 FAIL"
       },
-      "hypotheses": [
-        {
-          "track": "exploration",
-          "title": "同倍率科技分段合筹",
-          "evidence": "C# seed 1，1102.205 秒。地下专用函数首次动作在811.778秒，之前占73.7%，之后290.427秒。",
-          "expected_gain": "条件估计，90.17秒窗口缩短8–15%，扣2秒盘点约5–11秒",
-          "cost": "高",
-          "stop_rule": "不能用当前同级价格连乘。逐笔核草木与种子余额，12边16机单主机交接，比较地下终点。"
-        },
-        {
-          "track": "exploration",
-          "title": "按剩余铁矿量缩减远井",
-          "evidence": "C# seed 1，1102.205 秒。地下专用函数首次动作在811.778秒，之前占73.7%，之后290.427秒。",
-          "expected_gain": "条件估计，若13697步缩减一成且16路均摊，约2–3秒，加少一次重置目标3–6秒",
-          "cost": "中",
-          "stop_rule": "检查同井重复挖空、煤耗与石英补铁次数，不能牺牲后程库存。"
-        }
-      ],
+      "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "Wave-2 已证 8 井去重横扫 12/12 淘汰（5 格十字已覆 142/144）。重启条件：须稳定少一次近满 6 秒清场且石英启动不推迟。",
+      "bottleneck_next": "从附加要求倒推科技集合、扩地时点和竹雷交错工期",
       "randomness_type": "hybrid",
-      "locked_paradigm": "保留12边16机交接，扫雷前不扩地。",
+      "locked_paradigm": "",
       "rejected_alternatives": [
         "按普通父科技全买会多算费用，跳过额外前置或同一笔库存重复付款又会少算。",
         "终点只核最终累计产量会漏掉采购顺序、耗材和扩地损失。",
         "资源榜的固定雷率和强制地层不适用于地下重置，榜内也不能 jump 跳层。",
         "S1(2) 1083.87974→1106.47268，扫雷前扩16边并支付南瓜，竹子恢复12边。"
       ],
-      "script_gap": "Execution.cs 第1826行跳过普通父科技，Farm.cs 第1151–1167行仍核额外前置和真实扣款，扩地在第1187行重建。7668–7724 的 set_need/run_plan 改为同倍率采购段。用各级真实 cost 和待扣种子建有序缺口表，截在下次产量升级或扩地前，3651 mixed_ham 一轮填多项，成交后重算。14913–14978 铁井按剩余块数分满井和尾井。成对同井下掘，首机见铁后同伴沿反方向查邻柱，末批减少远井。由派发参数传井号和方向，15337石英保留铁底。",
+      "script_gap": "枚举满足附加要求的科技子集，以库存、机数、地层、余竹和雷区状态作支配判断。比较不同扩地、增机、转地下时点和竹雷交错，计入扩地重生成与重开的尾部。",
       "l0_source_refs": [
         "Native/Execution.cs:100",
         "Native/Execution.cs:623",
@@ -2596,7 +2169,8 @@
         "Native/WorldFeatures.cs:530",
         "Native/World.cs:2712",
         "Native/World.cs:3863",
-        "Native/Execution.cs:2242"
+        "Native/Execution.cs:2242",
+        "Native/Execution.cs:1826"
       ]
     }
   },

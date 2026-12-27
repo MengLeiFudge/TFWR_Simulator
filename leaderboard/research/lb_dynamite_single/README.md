@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_dynamite_single` · `Core:c40433ef7f29` · **dynamite ≥ 100,000** · Single drone · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Account for collected duds, ⌈m²×factor⌉ for m enclosed surviving mines at settlement and expenditure. Eight-neighbor checks do not wrap. A zero clears cover without automatically collecting nearby duds. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2652,2691,2731,2747,5825](../../../local_simulator/headless/Native/World.cs#L2652) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-23, **v12 (standalone opening-9 static 8-step ring `op_s()` + extracted `0t` `clue_i()` / `dec_rem8()`)** lowered the Rust adaptive random mean across **49/49 runs** to **2:27.514** (`147.514s ± 1.386s`, SD `4.826s`, 0 failures, 0 warnings). Paired fixed seeds won **17/20** on Rust dev20 (**−3.550s**), **12/20** on holdout20 (**−2.296s**; combined 40 seeds **−2.923s**, **29/40** wins), and saved **−1.452s** on native C# 4-seed (seed 1 `−2.739s`: VM `−1.68s` + moves `−0.955s`). Exact native AST is **`98,104 / 100,000`**, `generate.py --check` and `micro_audit` clean, preserving `bd`/`jbd` integer sentinels for real-game safety. Latest live record is v11's **2:27.904** (Steam **#4**, request `782`, 49 runs). [Current Script](../../scripts/lb_dynamite_single.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)
 
 - **v12 Opening-9 Static 8-Step Ring (`enable_open9_ring=True`)**: Extracts `step_i()` post-dig clue logic into `0t` static `clue_i()`, adds 36 per-start `op_s()` rings digging the guaranteed-0 center without `measure()` and walking Warnsdorff-aligned 8 steps (skipping `clue_c()` on 0-outer-neighbor cells) before seamlessly handing off to `step_{r8}()`.
@@ -64,8 +84,17 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-05 | Live 3:12.735 (#6, 38 runs, request 652); random sim 3:12.301 (38 runs) | Static short-hop tables and exact deduction for 1–2 remaining mines | [20261205_v08_3m12.735s_c64f64d.py](history/20261205_v08_3m12.735s_c64f64d.py) |
 | 2026-12-16 | Random sim 2:30.852 (48 runs, 95% CI ±1.393s); holdout 24-seed paired −42.744s (24/24 faster) | Per-cell statically specialized 0t scalar state machine + 0t Peano tuple counters + adaptive 3-row blast descent + in-place swap-pop reverse `run_sub` | Current [lb_dynamite_single.py](../../scripts/lb_dynamite_single.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - VM is now down from `44s` to `21.89s` and `dig+use_item` down to `19.92s`; the largest remaining component is movement at `101.96s` (`3,097` steps, ~613 steps / `20.2s` above the 46-board 54-step Hamiltonian floor). Further breakthroughs require a low-VM near-Hamiltonian routing paradigm cutting cross-board jumps below `2,800` steps; current version is ready for authorized live benchmark submission to replace the `3:12.735` record.
 
 Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Value clearing, triggering settlement and restarting conditional on clues, mine count and frontier constraints. Weight layouts without replacement and with the first-dig exclusion zone. Hidden cells are dependent.

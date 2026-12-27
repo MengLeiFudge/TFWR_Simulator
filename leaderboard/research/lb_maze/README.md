@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_maze` · `Core:c40433ef7f29` · **gold ≥ 9,863,168** · No single-drone restriction · Full unlocks · Starting stock weird_substance=1000000000, power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | At maximum level each legal payout is 32s² for side s. The factor starts at 1 and stops relocation at 301, allowing 300 relocations plus one harvest. The chest rejects further relocation during its 200-tick delay. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L173,209,2988,3028,3098,3167](../../../local_simulator/headless/Native/World.cs#L173) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-23, upgraded to **V3.3 (`B=205` `5×41` `[5×8,4,3,2,1]` disjoint boundary stations + deadlock-free `wait-change` protocol)**: 100-seed Rust stress passed **100/100 with zero deadlocks** averaging **0:28.565** (`28.565s`, range `25.735–32.066s`); paired Rust 40-seed improved `29.306s → 28.347s` (**−0.959s**, 40/40 zero deadlocks), and paired native C# 4-seed improved `30.276s → 29.402s` (**−0.874s**, 4/4 faster, zero deadlocks), totaling **144/144 zero-deadlock runs**; exact native AST is **`38,172 / 100,000`**, zero function-object checks. Latest live record is **0:29.447 (Steam #3)**, queued for live refresh. [Current Script](../../scripts/lb_maze.py) · [Progress Summary](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
 *(Prior baseline: 41t `P10/G10/H10/F2`, `0:29.432` sim / `0:29.447` live #3.)*
@@ -124,6 +144,6 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 
 ## Next Optimization Directions
 
-- Gains from these wide-coverage layouts were eaten first by clearing and return-to-post overhead. Before expanding coverage further, calculate the per-maze build interval and effective treasure collection rate before and after handoff, comparing stationary clearers against off-post sniping on the exact same layout.
+Complete L0.1 first. Prove the following in order before implementation.
 
-Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.
+On 32×32 each chest pays 32,768 and 301 meet the target. Compare rebuilds, relocations and adaptive switching using separate initial and later placement laws. Charge failed returns and rebuild intervals. Never double-collect or multiply the chest delay by every drone.

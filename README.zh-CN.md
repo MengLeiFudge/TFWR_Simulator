@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-本仓库收录 *The Farmer Was Replaced* 的排行榜、资源生产与成就脚本，配套基于游戏原版源码构建的 **C# 无界面模拟器**（本地精准复现与性能拆账）以及 **BepInEx 模组控制端**（游戏内自动化验证与正式打榜）。排行榜优化以公开 `#1` 为参照、在合法游戏机制内持续追求更短用时，账号成绩以 Steam 公开记录为准。
+本仓库收录 *The Farmer Was Replaced* 的排行榜、资源生产与成就脚本，配套基于游戏原版源码构建的 **C# 无界面模拟器**（本地精准复现与性能拆账）以及 **BepInEx 模组控制端**（游戏内自动化验证与正式打榜）。排行榜以合法机制下最短用时为目标。研究依据是可复核的全局下界和合法策略上界。
 
 ## 快速开始：本地模拟
 
@@ -39,22 +39,11 @@ WSL 中请使用 Windows 的 `dotnet.exe` 并从仓库根目录传相对路径�
 
 ## 推荐优化工作流（五层验证闭环）
 
-为了把算力和精力集中在真正能提速的结构突破上，日常优化遵循“**先廉价证伪，再写码验证，最后实机提交**”的五层闭环：
+先在[单榜研究日志](leaderboard/research/README.zh-CN.md#逐层证明与放行)证明目标成绩，再进入工程。每层通过后才能做下一层。公开进度表与缓存仅供人类查阅。
 
-1. **看差距、刷单榜缓存**：先从[排行榜进度总表](leaderboard/leaderboard_progress.md)选定目标榜，阅读[共用方法](leaderboard/README.zh-CN.md)与对应 `leaderboard/research/<lb_xxx>/README.zh-CN.md`，刷新当前榜公开记录与账号成绩：
-
-   ```bash
-   python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_hay_single
-   python3 game_mcp/tools/refresh_leaderboard_cache.py --offline   # 更新本地数据后离线重建总表与面板
-   ```
-
-2. **L0/L1 源码核对 + 数学粗算 / 反事实测上限（不先写完整脚本）**：
-   - 对照反编译源码与 `#1` 成绩拆出理论动作底；
-   - 用闭式估算、轻量内存模型，或给现行脚本加 `--hot-spots`、`--act-cost`、`--poll-ripe`、`--barrier-trace` 直接测各瓶颈天花板；
-   - **账面净收益不足的方向直接止步**，不在已撞墙的旧结构上盲目微调。
-
-3. **L2 最小原型 + 固定种子配对筛选**：
-   - 只对通过粗算的方向写最小候选，先过 `--syntax-only` 语法检查，再用 `fast_screen.py`（两阶段硬门禁）或固定 seed 集配对比较：
+1. **L0 从源码推导成绩**。用[盲测驾驶舱](leaderboard/research_dashboard.md)定位榜键，先核原版规则，独立建立全局下界和合法策略上界。记录目标秒数、误差及可复核证据，区间未收紧到声明精度时继续推导。
+2. **L1 对照与预算**。证明通过后再读现脚本，按热点、关键路径和联合反事实核对可兑现的时间预算。放行记录必须指向同一版本和路线。
+3. **L2 最小原型与两阶段快筛**。仅对获准路线写候选，先过原版语法与 AST 检查。首轮两种子未严格提速或未达标立即停止。下方 `fast_screen.py` 两阶段通过后，才可执行后续 L3 配对示例。
 
    ```bash
    python3 local_simulator/headless/fast_screen.py --leaderboard hay_single --baseline leaderboard/scripts/lb_hay_single.py .codex/tmp/cand.py
@@ -64,14 +53,14 @@ WSL 中请使用 Windows 的 `dotnet.exe` 并从仓库根目录传相对路径�
    ```
 
 4. **L3 正式本地验收 + 代码生成校验**：
-   - 以固定 seed 配对证实提速为主判据（高方差榜加独立留出 seed 块），再用 `session.py` 跑固定轮数／墙钟封顶的原版默认随机抽样（快榜 30–100 轮、慢榜 12–20 轮、单次墙钟 ≤ 60–120s，0 失败）报无偏均值；不把有意为之的无害操作警告（如 `while not plant(Rice): dig()`）当作硬门禁，只需确认 0 失败、0 丢产、无非预期异常警告；涉及定次收获等激进优化时额外跑大样本压测。
+   - 以固定 seed 配对证实提速为主判据（另加独立留出 seed 块），再用 `session.py` 跑固定轮数／墙钟封顶的原版默认随机抽样（6 轮起评，95% CI 收敛即停，最多 30 轮，0 失败）报无偏均值；不把有意为之的无害操作警告（如 `while not plant(Rice): dig()`）当作硬门禁，只需确认 0 失败、0 丢产、无非预期异常警告；涉及定次收获等激进优化时额外跑大样本压测。
    - 若使用固定代码生成（如 `lb_hay_single`），改完母版/生成器后重建并校验指纹：
 
    ```bash
    python3 leaderboard/research/generate.py --check leaderboard/research/lb_hay_single/lb_hay_single.codegen.json
    ```
 
-   - 确认严格更快后，归档旧版至同榜 `history/`，更新研究记录与进度表并提交。详细替换与放行口径见[脚本验证与替换准入](docs/script-validation.md)。
+   - 确认严格更快且兑现已证目标后，归档旧版至同榜 `history/`，更新研究记录与进度表并提交。详细替换与放行口径见[脚本验证与替换准入](docs/script-validation.md)。
 
 5. **L4 实机部署与完整统计提交（仅限用户明确授权）**：
    - 获得用户明确授权后，在游戏空闲时同步已有脚本并提交执行（用 `submit` 返回的 `request_id` 替换 `123`）：

@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_hay` · `Core:c40433ef7f29` · **hay ≥ 2,000,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Grass returns after removal on grassland. The requested species must be present at harvest. With normal terrain and no infection, the maximum is 512×(5×2⁵)=81,920. The 24 offsets within radius three can map to duplicate cells on small fields. This cap requires at least 24415 productive harvests. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L2011](../../../local_simulator/headless/Native/Farm.cs#L2011) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-24, upgraded to **v12 (`cand_flat_opt1`, flat open-ended mid-flight startup `launch_0..launch_31` + SA-rebalanced bush assignments + 0-tick `continue` & nested `if` VM cleanup)**:
 - **Rust unbiased random (`68/68` runs, `7,258.1` game-s, `0` fails, `0` warns)**: **`1:46.737` (`106.737 s`)** (SD `0.401 s`, SE `0.049 s`, 95% CI `[106.640, 106.834] s`, **`−0.284 s`** vs v11 `107.020 s`).
 - **Rust 40-seed paired (`dev 1..20 + holdout 31..50`) vs v11**: Dev `107.196 s → 106.836 s` (`−0.360 s`, 95% CI `[−0.626, −0.094] s`, `15/20` wins), Holdout `107.107 s → 106.875 s` (`−0.232 s`, 95% CI `[−0.421, −0.042] s`, `13/20` wins), combined **`−0.296 s` (`28/40` wins)**.
@@ -103,6 +123,6 @@ The native random 67-run benchmark for `eec44b3` totaled 7,214.059 game seconds,
 
 ## Next Optimization Directions
 
-- Seed 1 maturity checks and ripeness waits are 0.681 s in this version, still concentrated in the first 20 s, with ~1.1 s remaining to public #1. When comparing short-horizon openings, also verify setup, major companion actions, and late-game throughput so ripeness-wait cost is not merely shifted onto other actions.
+Complete L0.1 first. Prove the following in order before implementation.
 
-New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.
+Each cell sees three internal targets in a 2×2 square and four in a P pentomino. With bushes outside, immediate external hits are 21/72 and 20/72. Compare active set sizes, shared supports and adaptive assignments under the same reachable-state evaluation. Include setup, water contention and decoding. A sampled five-cell cost cannot settle the comparison.

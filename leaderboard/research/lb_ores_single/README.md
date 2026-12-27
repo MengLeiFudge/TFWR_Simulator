@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_ores_single` · `Core:c40433ef7f29` · **quartz ≥ 4,000** · Single drone · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 194.702 s. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | dig() takes no direction. Prospecting spends iron and reveals information about the nearest deposit. Each max-level quartz block pays eight and requires digging on its column. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L111) · `(⌈500/1⌉−1) × 10/1.5⁸`. Ignore prospecting, overburden and travel. Waive the last cooldown and round down to milliseconds. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L166,961](../../../local_simulator/headless/Native/Execution.cs#L166) · [Farm.cs L743,1854](../../../local_simulator/headless/Native/Farm.cs#L743) · [Simulation.cs L168,270](../../../local_simulator/headless/Native/Simulation.cs#L168) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-24, upgraded to **v05 (Chunk-2 `place(Dirt)+dig()` target-matched relay chain + blueprint fixes)**: Rust random sampling (`24/24` runs, `7,361.4` game-s, `0` failures) averaged **`5:06.725` (`306.725 s`)** (SD `5.424 s`, SE `1.107 s`, **95% CI `[304.434, 309.016] s` — `~6.86 s` faster than Steam `#1` `313.58 s`!**); Rust Dev 20 paired (`seeds 1..20`) beat v04 (`336.579 s → 305.197 s`, **`−31.382 s`**, **`20/20` wins**); Rust Holdout 20 paired (`seeds 101..120`) beat v04 (`341.500 s → 308.788 s`, **`−32.712 s`**, **`20/20` wins**); Native C# 4-seed paired cross-check (`seeds 1..4`) beat v04 (`340.182 s → 308.163 s`, **`−32.020 s`**, **`4/4` wins**, `0` failures, `0` warnings). Native `--syntax-only` passed, exact native AST count is `5,033` (`<= 100,000`), and `micro_audit` reported `0` high/medium findings. Core changes: ① target-matched `place(Grounds.Dirt) + dig()` relay chain in `ore_approach_target()` (`z_want = max(z_here + 1, tz - (rem - 1))`, cost-gated against `ore_est_dig_h`, plus 2-step deeper-pit entry, cutting needles `#2+` overburden from `~63s` to `~18.3s` for `~8.8s` relay cost, `~−29s` net); ② min-hardness local dig on final step & `r0 == 1` zero-move pass-through; ③ fixed `get_pos_z() <= tz` (`−1.14s`), `ore_track_shift()` stale-coord re-read/re-prospect (`−0.30s`), 4-point consistency in `ore_triangulate()` (`−0.44s`), discriminant `O(1)` `ore_solve_l_shape()` (`−0.47s`), and shallow anchor `-5` (`−0.54s`). Archived v04 to `history/20261206_v04_5m37.567s_b4a0f91.py`. [Current Script](../../scripts/lb_ores_single.py) · [Steam Leaderboard](https://steamcommunity.com/stats/2060160/leaderboards/21444637/) · [Public Snapshot](../../status_snapshot.md)
 
 Prior version (v04, 2026-12-16 live request `650` 22 official runs `5:37.567`, local random `5:40.530`) established the underlying single-drone architecture:
@@ -43,8 +63,17 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-06 | Live **5:37.567** (22 official runs, request 650); local random 5:40.530 (22 runs) | Single shallow anchor shaft, in-place chained prospecting, `(±1,±1)` offset tracking, Voronoi gradient escape, safe Rock wavefront | [20261206_v04_5m37.567s_b4a0f91.py](history/20261206_v04_5m37.567s_b4a0f91.py) |
 | 2026-12-24 | Rust random **5:06.725** (`306.725 s`, 24/24 runs, 95% CI `[304.43, 309.02] s` vs `#1` `313.58 s`); 40-seed paired `−32.05 s` (`40/40`); C# 4-seed `−32.020 s` (`4/4`) | Target-matched `place(Dirt)+dig()` relay chain (`~−29 s` net), min-hardness local dig, `z <= tz` & `ore_track_shift` fixes, 4-pt triangulation, discriminant `O(1)` L-solver, `-5` shallow anchor | [Current Script](../../scripts/lb_ores_single.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - If further trimming the final ~5–10 seconds after live regression (currently pure mining of 500 quartz blocks has a lower bound of `195.1s`, remaining overburden is ~`127s`, movement `20s`, and interpreter only `~6s`): explore selecting lighter-overburden bridges via 1t `get_hardness(dir)` without losing ore, and exact deficit-based iron control on the final cycle.
 
 Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+At least 500 blocks. Compare deeper digging, relocation and restarts given known deposits, iron, depth and remaining demand. Condition on observations and charge the full tail after iron runs out.

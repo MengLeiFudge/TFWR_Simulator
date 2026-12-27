@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_dinosaur` · `Core:c40433ef7f29` · **bone ≥ 33,488,928** · No single-drone restriction · Full unlocks · Starting stock cactus=1000000000, power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | At maximum level n occupied tail cells give 32n² bones. The target equals 32×1,023², so several runs require Σn²≥1,023². Longer snakes score more per fruit, but travel depends on length, visible fruit and free cells. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3898,3959,3978,4065](../../../local_simulator/headless/Native/World.cs#L3898) · [Farm.cs L275](../../../local_simulator/headless/Native/Farm.cs#L275) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 2026-12-27 · v21 keeps the full-length run, the switch at 470 and the safe arc. Twelve helpers link each preferred and fallback exit to its next transition. The first move selects the actual successor. On the second move an integer stamp below `first + 1` is equivalent to a stamp at most `first`. An apple or a blocked pair of exits still ends the step immediately.
 
 All 30 random Rust runs reached the goal without warnings, averaging **435.151 s** (SD 13.967 s). Against v20, seeds 1–20 improved from 433.990 to 431.516 s with 19/20 wins and a paired 95% CI of [−3.159, −1.788] s. Holdout seeds 101–120 improved from 435.570 to 433.006 s with 18/20 wins and a CI of [−3.359, −1.770] s.
@@ -100,7 +120,8 @@ v16's 470-apple large table averaged 550.565 s on fixed seeds 1–6 vs. 657.539 
 
 v15's random acceptance completed 12/12 full boards totaling 7,652.889 game seconds, SD 16.836 s, 95% adaptive CI half-width 17.498 s; receipts at `.codex/tmp/leaderboard-closeout/dinosaur-release-random-{1..4}.json`. Earlier fixed seeds 1 and 2 ran 684.086/704.019 s while seed 3 hit the API call budget; under the same conditions v15 ran 661.370/651.505/622.568 s. Two earlier live full-leaderboard sessions were invalidated because a single round failed to finish.
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 Focus on long detours between lengths 470 and 750 while preserving the linked transitions and safe arc.
 
@@ -114,3 +135,11 @@ Continue shortening detours around the snake body before apple 470 and traversal
 - Official resource leaderboards drive `randomSnake` with `BufferedCryptoRandom`, sampling candidate empty tiles via `TryChooseTarget`. Fixed seeds are strictly for local pairing; official strategies can only react to the current apple and snake body.
 
 Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Model length, endpoints, reachable space and current fruit. Compare restarts, dynamic reconnection and order-preserving cycles with a policy that cannot see future apples. Include hats, restarts and speed changes. The reward identity proves neither a single run nor a switch at 470.

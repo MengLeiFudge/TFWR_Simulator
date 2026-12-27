@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_rice` · `Core:c40433ef7f29` · **rice ≥ 2,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 46.280 s. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Planting on clay creates a terrace that dries at maturity. Replanting must restore legal ground. A ripe harvest pays at most 128. Neighbor collapse and water change timing. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L33) · `g·max(0,N−0.8T) ≤ AT + 4∫₀ᵀ min(A,6.4t)dt, A=1024, N=15625, g=4.799s`. For T game seconds, ignore evaporation, redistribute water freely and grant a ripe plant per fertilizer. Round the earliest feasible T down to milliseconds. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 The [current script](../../scripts/lb_rice.py) achieves a local vanilla random 100-run mean of **1:44.107**, with 29 runs below 1:44.000. Paired against the [previous version](history/20261214_v06_1m44.390s_6e1f964.py) on fixed seeds 1–200, it is faster on 195 runs, saving **0.309 seconds** on average.
 
 The official live-game record is **1:44.107 (Steam #1)**, from the 70-run full-statistics run of request `645` on 2026-12-14 (range `1:43.653–1:44.904`, wall clock `356s`, zero log errors; the preceding first session request `644` also surpassed the previous #1 `1:44.397` with `1:44.111`, for a cumulative speedup of **0.372 seconds** over the previous live-game record `1:44.479`).
@@ -81,7 +101,8 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-14 | Local random 30 runs `1:46.013`, fixed 24 runs `1:46.041`. | `f466c30` introduced 4-drone shared shafts, 8-tier water drawing, first three interleaved band transitions, and pre-digging depth caps. | [20261214_v05_1m46.013s_f466c30.py](history/20261214_v05_1m46.013s_f466c30.py) |
 | 2026-12-14 | Live `1:44.479` (69 runs, request `642`, Steam #2), local random 30 runs `1:44.390`, fixed 24 runs `1:44.396`. | `6e1f964` segmented watering by revisit time, watered only the first 10 rows on final-band first planting, and estimated replant count before first harvest with a 3-row reserve. | [20261214_v06_1m44.390s_6e1f964.py](history/20261214_v06_1m44.390s_6e1f964.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 [Official release seed 1](../../../.codex/tmp/l1-rice-multi/r3/formal_ledger.json) took `103.821` seconds, with a simulation wall clock of `6.05` seconds including hot-spots and action tracing. End times in the table below reflect the last harvest of each band across the entire field, and the finish time for the final band. Because bands overlap during interleaving, per-band work time is amortized across 32 drones. Maturity wait is measured from the first immature check until harvest, excluding watering actions in between.
 
@@ -99,3 +120,11 @@ The table below is ordered by first commit date, and archives include the source
 Compared with the [previous version on the same seed](../../../.codex/tmp/l1-rice-multi/r2/formal_ledger.json), total second-crop wait on rows 26–28 of B6 dropped from `0.121` to `0.027` seconds. Excess plants planted in the final band dropped from 42 to 28, yielding exactly 2,000,000 rice. B0 and B1 combined account for `8.305` seconds of maturity wait—83% of the `10.009` seconds total wait. Next steps can group columns by their B2 entry time, inspect lost plants and dry-tile distribution during first-band interleaving, and prioritize narrowing the arrival time spread of slow columns reaching the final band.
 
 Reconstructed from each tile's last water-level reading, added water, and expected evaporation in the single-column version, the [mean water levels of even columns at the end of B4 and B5](../../../.codex/tmp/l1-rice-multi/r2/levels.json) are approximately `0.333` and `0.365`. Based on per-row revisit windows for 16-row staggered layering, merely covering slow plants in the first crop of even columns would require an extra `806` and `734` tanks of water. Any new routing must lengthen the second-crop revisit window of trailing columns while reducing concentrated water usage in leading columns.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+At least 15,625 plants. Compare columns, staggered fronts and grouped resets. Bound water availability over time, safe neighboring depths and last-column completion. Count overlapping waits and digging only on the critical path.

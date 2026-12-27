@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_pyramids_single` · `Core:c40433ef7f29` · **power ≥ 30,000** · Single drone · Full unlocks · Starting stock empty
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Check material, column height and overhead clearance. Check completion after placement and digging. Completion spawns a ripe flower with override 4s² for side s. Harvest it to credit power. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-27, upgraded to **v09 (interleaved L2 endgame unrolling in `s2_intact`/`s2_repaired` + exact 3-tile TSP)**: under the physical support invariant `(ADJ_MASK[q] & mid_m) == 0`, directly unrolls interleaved `n_rem=1,2` + unlocked `n2_m` endgames (skipping tail `s3` calls) and exact `n2==3` TSP while preserving `get_pos_z() == -3` completion detection and `s2_cen0` invariants.
 - **Rust default random (`30/30` runs)**: **`11:11.668` (`671.668 s`)** (SD `8.568 s`, range `657.782–691.777 s`, 0 warnings, 0 failures).
 - **Rust 40-seed paired vs v08**: fixed `1..20` `675.437 → 675.278 s` (**`−0.159 s`**, `19/20` wins, 95% CI `[−0.219, −0.100] s`); holdout `101..120` `670.223 → 670.007 s` (**`−0.216 s`**, `19/20` wins, 95% CI `[−0.287, −0.145] s`).
@@ -50,8 +70,17 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-24 | Rust OS-random **11:15.459** (`675.459 s`, 30/30 runs); unseen 25 `670.827 s`; C# 4-seed **`670.205 s`** (`−4.578 s` vs v07, **`−12.43 s` vs v06**) | 0-tick static-function outer-ring FSM, swapped branch ordering, 3-way `cen_state` Stage 2/3 specialization, `MFN`/`TO_CEN`/`D8` unrolled tails (`−4.21 s` VM, `0` micro_audit) | [20261224_v08_11m15.459s.py](history/20261224_v08_11m15.459s.py) |
 | 2026-12-27 | Rust default random **11:11.668** (`671.668 s`, 30/30 runs); 40 paired `−0.159 / −0.216 s` (`38/40` wins); C# seed 1 `680.255 s` (`−0.165 s`) | Interleaved L2 endgame unrolling in `s2_intact`/`s2_repaired` + exact `n2==3` TSP, approaching 30k-pyramid DP bound | [lb_pyramids_single.py](../../scripts/lb_pyramids_single.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - **Current strategy family (5×5 shallow reroll) is near family limit**: exact 30,000-pyramid DP caps non-interleaved endgames at `0.05 s` and interleaved endgames at `0.32 s` (mostly captured by v09), while oracle early-abort gain across steady-state pyramids is strictly `0.000 s`. Restart major work only with a new clearing/cross-layer topology or low-probe wider pyramid scheme.
 
 New directions follow the [shared strategy selection process](../../README.md#strategy-selection-and-elimination) to record mechanics, budgets, confidence levels, and stopping conditions; new results are written back to this page and the research state JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Without spending power, Σs²≥7,500. Compare fixed sizes, adaptive acceptance and rerolls given observation cost and residual power. Condition on generation failures and charge mining, transport and harvest.

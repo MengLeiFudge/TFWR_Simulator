@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_maze_single` · `Core:c40433ef7f29` · **gold ≥ 616,448** · Single drone · Full unlocks · Starting stock weird_substance=1000000000, power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | At maximum level each legal payout is 32s² for side s. The factor starts at 1 and stops relocation at 301, allowing 300 relocations plus one harvest. The chest rejects further relocation during its 200-tick delay. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L173,209,2988,3028,3098,3167](../../../local_simulator/headless/Native/World.cs#L173) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-23, **v16 (`q1`-deferred static `0t` `Δf=0` recursion + `0t` `kill_v()` + dead-end skip `v{u}=d{u}` + `0t` hot-swapped `scan_step`)** reduced the native C# adaptive random mean across **67/67 rounds** to **1:48.129** (`108.129s ± 2.861s`), with Rust adaptive random **67/67** at **1:48.967** (vs v15 `1:54.682`). Native C# paired fixed seeds won **20/20** on dev20 (**−2.924s**, `110.16→107.24s`), **20/20** on holdout20 (**−3.167s**, `111.32→108.16s`; combined **40/40 wins, mean −3.046s**), and **4/4** on C# 4-seed check (**−3.420s**); native AST `< 100,000` passed and `micro_audit` reported 0 HIGH/MEDIUM/LOW. The latest live record is v15's **1:49.631** (Steam **#16**, request `665`, 65 runs, 2026-12-16), queued for automatic live refresh. [Current Script](../../scripts/lb_maze_single.py) · [Generator](maze_single_gen.py) · [Public Snapshot](../../status_snapshot.md)
 
 **v16 Core Upgrades**
@@ -65,9 +85,18 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 | 2026-12-09 | Live account 1:56.450 (request 629, 62 rounds, #20); local game random 1:56.060 (63/63, 7311.780 game seconds) | Insertion-ordered direction wall table and closure-based scanning (incremental `D` table) | [Old Ordered-Wall Build](history/20261209_v14_1m56.060s_c64f64d.py) |
 | 2026-12-16 | Local game random 1:53.721 (160/160, 18195.286 game seconds); fixed seeds 1–60 paired 59/60 wins (mean -4.209 s) | ZeroTick 2-Bucket Dial `A*` + 64-entry `BIND_XY` + direct chain walking & flat zero-alloc `scan_post` | [Current Script](../../scripts/lb_maze_single.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - Further compress the remaining ~6–7 s interpreter cost in the `ZeroTickA*` kernel: investigate parent-omitting directed mask expansion (skipping the already-visited incoming edge on every expanded node) or higher-value wall-probe prioritization to push closer toward `#4 (1:41.322)`.
 - Run full live verification upon user authorization to refresh the Steam record (currently v14 at `1:56.450`).
 
 Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+On 8×8 each chest pays 2,048 and 301 meet the target exactly. Compare reuse and rebuilds using known edges and observable updates. Check decisions under identical observations. Hidden openings cannot enter the known graph.

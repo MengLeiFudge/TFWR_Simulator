@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_treasure_map` · `Core:c40433ef7f29` · **gold ≥ 115,000** · Single drone · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A path string of length p pays 16(p+1) gold. Shortcuts do not shorten the reward string. Account for obtaining the map and opening the chest. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3346,3606,3863](../../../local_simulator/headless/Native/World.cs#L3346) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-23, **v9 (64-cell planar state machine + unified `0t` scalar layer-shift `shift_in()` + continuation-passing FIFO queue BFS + 64 static parent chains `via_i` + 16 unrolled fresh-well walks)** broke cleanly below the `+10%` line (`21.377s`) on both backends: native C# adaptive random averaged **0:21.268** across **289/289 runs** (`21.268s ± 0.250s`, SD `2.159s`, **`+9.4%`** vs `#1` `19.434s`), and Rust adaptive random averaged **0:21.051** across **286/286 runs** (`21.051s ± 0.249s`, SD `2.141s`, **`+8.3%`** vs `#1`). Paired zero-divergence validation won **44/44**: Rust dev20 **−1.0726s** (20/20), holdout20 **−1.1764s** (20/20), and C# 4-seed **−1.0947s** (4/4; C# seed 1 dropped from `19.919s / 121,008t` to **`18.939s / 115,054t`**, with init `3,684t → 907t`, BFS+backtrack `4,432t → 1,342t`, exact `2.000t/char` parse, and `shift_in = 0t`). Native AST is **`44,727 / 100,000`**, with `generate.py --check` and `micro_audit` clean, 0 failures, 0 warnings. The latest official live record is v8's **0:22.076** (Steam **#4**, request `659`, 328 runs), awaiting live refresh. [Current Script](../../scripts/lb_treasure_map.py) · [Generator](treasure_map_gen.py) · [Recipe](lb_treasure_map.codegen.json)
 
 **v9 Paradigm Shift**:
@@ -56,7 +76,8 @@ The table below is ordered by first commit date, and archives include the source
 
 The 2026-11-15 five-run comparison used `fa567eb` as baseline: seeds 0 / 1 / 123 / 2 / 42 improved from 39.774 / 34.584 / 28.411 / 42.404 / 39.276s to 29.612 / 25.355 / 28.525 / 32.026 / 27.177s respectively. Raw reports were saved in `.codex/gemini-directions-20261115/` and cleaned up on 2026-11-17. [Source Record](../../github_strategy_research.md#gemini交接的公开机制)
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - **L0 Legal Physical Lower Bound Established** (`.codex/tmp/subagent_wave4/treasure_map/omniscient_bound.py`, 3,000-map exact waterfall):
   - Omniscient oracle (knowing `(tx, ty, z_b)` before moving, 0 VM, 3D-optimal, Bellman): **15.359s**.
@@ -66,3 +87,11 @@ The 2026-11-15 five-run comparison used `fa567eb` as baseline: seeds 0 / 1 / 123
 - At **21.924s**, local simulation sits right near the legal physical floor (0.91s from `#3 21.014s` and ~0.96s faster than the current live account record `#4 22.882s`). Further work should pause unless a genuinely new legal search structure emerges or the user authorizes a live-game submission.
 
 New directions follow the [shared strategy selection process](../../README.md#strategy-selection-and-elimination) to record mechanics, budgets, confidence levels, and stopping conditions; new results are written back to this page and the research state JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+With chest income alone and no spending, Σ(p+1)≥7,188. Optimize acceptance, abandonment, detours and reuse conditional on revealed paths, position and remaining demand. Do not inspect the next draw.

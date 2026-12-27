@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_carrots` · `Core:c40433ef7f29` · **carrot ≥ 2,000,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000, hay=1000000000, wood=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A healthy matched harvest on ordinary soil yields at most 512×160=81,920. Planting requires valid ground and stock. Tilling changes the target cell. Matching is checked at harvest, so successive requests need not hold simultaneously. This cap requires at least 24415 productive harvests. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L558,591](../../../local_simulator/headless/Native/Farm.cs#L558) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-24, upgraded to **v17 (`multi_p0_handoff` + `hol_slack=1.5` + `defer_outer_untill=True` + earlier water release `(4,8,14,20)` / `bulk_stock=20` + 2-tank bulk `steady_ceil=0.72` / `non_wasting_bulk=False` + compressed warmup `t_open=32` / `ramp_laps=9`)**:
 - **Rust unbiased random (`40/40` runs, `7,242.6` game-s)**: **`3:01.066` (`181.066 s`)** (SD `0.318 s`, SE `0.050 s`, 95% CI `[180.964, 181.168] s`, `0` failures, `0` warnings, `0` multiplier drops).
 - **Rust 40-seed paired (`dev 1..20 + holdout 31..50`) vs v16**: Dev `181.475 s → 181.113 s` (**`−0.363 s`**, 95% CI `[−0.610, −0.115] s`, `15/20` wins), Holdout `181.484 s → 181.027 s` (**`−0.457 s`**, 95% CI `[−0.689, −0.226] s`, `17/20` wins), combined **`−0.410 s`** (95% CI `[−0.572, −0.248] s`, **`32/40` wins**).
@@ -70,8 +90,17 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 | 2026-12-24 | Rust random 3:01.559 (40/40 runs); C# 4-seed 181.778s | Binary-tree `fast_spawn`, folded approach, `no_hol_block`/`prio_q`/`dyn_handoff`, `(6,10,18,32)` tiers | [20261224_v16_3m01.559s_c0bbf88.py](history/20261224_v16_3m01.559s_c0bbf88.py) |
 | 2026-12-24 | Rust random **3:01.066** (40/40 runs); Rust 40-seed `−0.410s` (`32/40`); C# 4-seed `181.323s` (`−0.455s`, `4/4`) | `multi_p0_handoff`, `hol_slack=1.5`, `defer_outer_untill`, `(4,8,14,20)` / `bulk_stock=20` tiers, `steady_ceil=0.72` / `b2=0.75`, `t_open=32` / `ramp_laps=9` | [Current Script](../../scripts/lb_carrots.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - Warm-up traded explicit ripeness waits for extra movement and task scanning. Next, compare filtering and dispatch costs for nearest-task selection, choosing by first-48s effective harvests and full-run net gain.
 
 New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Build a timed graph of crop cells and mutable supports. Compare isolated zones, staggered shared borders and unequal partitions with contention and stragglers. Optimizing the order on one core set does not establish the optimality of 32 zones with paired supports.

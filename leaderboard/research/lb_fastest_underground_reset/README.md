@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_fastest_underground_reset` · `Core:c40433ef7f29` · **Unlock underground_leaderboard** · No single-drone restriction · Reset start · Starting stock empty
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Unlock underground_leaderboard with simulation level one, 20,000 dynamite and 200,000 bamboo. Separate required levels and spending from optional parent links. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO + UnlockSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L1826](../../../local_simulator/headless/Native/Execution.cs#L1826) · [Farm.cs L1151,1187](../../../local_simulator/headless/Native/Farm.cs#L1151) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-23, **v27** lowered the Rust adaptive random mean (**7/7 runs**) to **`18:08.262` (1,088.262 s**, SD `20.98 s`, range `17:44.74–18:38.84`, 0 warnings), winning **22/24** paired Rust fixed seeds (**−13.272 s** vs v26; holdout12 `18:17.783`), with native C# seed 1 cross-check finishing cleanly at **`18:22.205` (1,102.205 s, 0 errors, 0 warnings)**, exact native AST **`91,360 / 100,000`**, and zero function-object comparisons. The live account record is v26's **`18:23.142` (Steam #1)**; v27 extends our `#1` lead by ~15 s. *(Note: retains local-research-only pruned `u9g@58bbb77` surface prefix — no redistribution license, never push publicly.)* [Execution script](../../scripts/lb_fastest_underground_reset.py) · [Progress summary](../../leaderboard_progress.md) · [Public snapshot](../../status_snapshot.md)
 
 *(Historical v25/v26 notes below.)*
@@ -198,4 +218,6 @@ Ordered by initial commit date, with archived source code for each version. Full
 
 ## Next Optimization Directions
 
-- Random mean is now down to **19:33.443** (best run **18:59.233**, fixed seeds 1–4 **19:10.265**, entire underground chain **~314 s**), only `~69.8 s` (`+6.3%`) behind public `#1` (`18:23.673`). The remaining gap sits overwhelmingly in the `~828 s` surface prefix (`0 → 4 drones → 16 drones + 12×12 + Mazes 3`): next steps toward `#1` are compressing the early/mid surface opener (`0 → 4 drones`, porting newer `lb_fastest_reset` surface gains, trimming remaining non-essential surface upgrades) and further reducing Coal/Iron variance.
+Complete L0.1 first. Prove the following in order before implementation.
+
+Enumerate upgrade subsets meeting additional requirements. Compare inventory, crews, depth, bamboo and minefield states for dominance. Vary expansion, drone count, descent and overlapping production. Include regeneration and restart tails.

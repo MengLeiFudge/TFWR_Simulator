@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_cactus` · `Core:c40433ef7f29` · **cactus ≥ 33,554,432** · No single-drone restriction · Full unlocks · Starting stock pumpkin=1000000000, power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | For n plants actually collected and i infected, yield is 32n²−16ni. Maturity, depth and ordering constrain connectivity. Planted area alone does not determine n. Wrapping travel does not add sorting edges. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L237,313,326,387,450](../../../local_simulator/headless/Native/World.cs#L237) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-04, with explicit author permission and following a deep source audit ([u9g/the-farmer-was-replaced](../../github_strategy_research.md#2026-12-04u9gthe-farmer-was-replaced-深度拆解四路源码审计与工作流吸收), commit `18e47e6`, `post20`; still not pushed externally per repository policy), its `cactus_lb_entry.py` was directly adapted as a strong local baseline (static inspection confirmed the same 725 tiles, reduced the largest mixed-node connected component from `71` tiles in the previous version to `4` tiles, and showed that full-action 32-drone amortization in the old version was already `6.932s`, exceeding the new version's full-run `6.717s`):
 - **Mixed-width chamfered anti-diagonal bands + zero 5-tile hub layout (`candG_18_26`, 725 tiles harvesting `33,640,000` over two rounds)**: Interleaves 2-wide and 3-wide bands and trims far-diagonal tiles next to junctions to eliminate large-hub variance; performs monotonic commutative CAS between pure-low and pure-high tiles, never cascading and requiring no wave lock.
 - **Decoupled planting & sorting + polar Steiner-Kraft spawn tree**: In Round-A, 32 drones fan out radially via a nested-function spawn tree (eliminating top-level `def` ticks before the first spawn), while an offline C VRP / KDE-CDF optimizer directly minimizes the 32-drone order-statistic expectation $E[\max_d T_d]$; in Round-B, blocks are reassigned by toroidal distance via the Hungarian algorithm, hiding commutes inside Round-A slack.
@@ -70,6 +90,6 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 
 ## Next Optimization Directions
 
-1. **Extract further gains atop the `6.717s` live `#1` baseline**: Reuse `u9g`'s head-of-line (HoL) blocking accounting and offline C optimizer workflow to investigate stochastic tail-repair variance on the 3 slowest Round-B drones, cross-round pre-watered tile coverage, and the edge-case watering attempt triggered on rare rounds at `w12`, aiming to widen the lead over `#2 (0:06.718)`.
+Complete L0.1 first. Prove the following in order before implementation.
 
-Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.
+Without infection, Σn² must reach 1,048,576. One harvest requires 1,024 plants. Two of 725 also qualify. Compare tilling reuse, sorting dependencies and the last seam across feasible batch counts before claiming proximity to the limit.

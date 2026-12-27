@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_mushrooms_single` · `Core:c40433ef7f29` · **mushroom ≥ 30,000** · Single drone · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A valid same-type match removes two mushrooms for 16 at full level. Cross-layer matches count. A policy cannot route using hidden types. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1720,1822,1844,1872,5469](../../../local_simulator/headless/Native/World.cs#L1720) · [Farm.cs L446](../../../local_simulator/headless/Native/Farm.cs#L446) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-27, upgraded to **final-field partial band uncovering (1/2 bands + zero non-final overhead + exact band expansion)**: retains the 1-based static `db_a` + 0t scalar + 25-dig `S25_64` spine while triggering partial uncovering on the final field by `rem_matches` (`<=24 / <=52` for h5, `<=32 / <=68` for h6), avoiding full 64-cell uncovering and expanding via `expand_b2`/`expand_b3` when exhausted. Against the prior version: Rust fixed `1..20` improved `250.409 → 250.022 s` (**`−0.387 s`**, 95% CI `[−0.632, −0.142] s`), holdout `101..120` improved `250.920 → 250.329 s` (**`−0.591 s`**, 95% CI `[−0.895, −0.286] s`), triggered tail fields save `0.7–1.8 s` each; Rust default random 30/30 runs averaged `252.802 s` (SD `6.049 s`, 0 warnings); C# seed 1 improved `249.454 → 248.818 s` (**`−0.636 s`**, 0 warnings), `micro_audit` 0 HIGH/MEDIUM, `generate.py --check` passed. Archived previous version to `history/20261217_sim_4m10.037s.py`.
 
 On 2026-12-16, switching to a **1-based static inlined execution engine (`db_a`) + pure 0t module-level globals (`c0..c63` / `z0..z63`) + deterministic 25-dig `S25_64` spine** lowered the local native game-random mean to **4:12.943** (`252.943s`, **−41.386s** faster than the prior **4:54.329**). The latest official live full run remains **4:53.783** from 2026-12-13 (Steam **#3**, request `625`, 25 runs, awaiting authorization to refresh), shrinking the local simulation gap to public snapshot `#1` (**3:47.961**) down to 24.982 seconds (+11.0%). [Current Script](../../scripts/lb_mushrooms_single.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
@@ -67,8 +87,17 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-17 | C# random 40 runs 4:10.037 (`250.037 s`); fixed 1–24 paired −3.558 s | `bda>=2` static Ring-1 intercept + 0t nested tuple counters + zero pop-reappend `be` | [20261217_sim_4m10.037s.py](history/20261217_sim_4m10.037s.py) |
 | 2026-12-27 | Rust 40 pairs strictly faster by **−0.387 / −0.591 s** (both CIs < 0); C# seed 1 **`248.818 s`** (−0.636 s); Rust random 30 runs `252.802 s` | Final-field 1/2-band partial uncovering with zero non-final overhead and exact band expansion | [Current Version](../../scripts/lb_mushrooms_single.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - Final-field partial band uncovering is now merged. Origin-bucketed distance-shell dispatch (`cand_a1`) cut C# seed 1 by `−7.093 s` (−24.5k VM, −18.6k API), though list-bucket `while bq:` still cost 9,287 VM ticks and high field-boundary variance hurt Rust seed 2; next explore **0t scalar-slot origin buckets** stacked onto partial band uncovering.
 
 Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Require 1,875 pairs. Price revealing versus restarting given visible types, depths, push lanes and remaining demand. Compare incremental exposure, cross-layer carry and full clearing. Include the probability and cost of an extra field.

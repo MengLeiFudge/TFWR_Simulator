@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_rice_single` · `Core:c40433ef7f29` · **rice ≥ 100,000** · Single drone · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 15.541 s. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Planting on clay creates a terrace that dries at maturity. Replanting must restore legal ground. A ripe harvest pays at most 128. Neighbor collapse and water change timing. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L33) · `g·max(0,N−0.8T) ≤ AT + 4∫₀ᵀ min(A,6.4t)dt, A=64, N=782, g=4.799s`. For T game seconds, ignore evaporation, redistribute water freely and grant a ripe plant per fertilizer. Round the earliest feasible T down to milliseconds. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-27, upgraded to **v07 (non-cycle `A22`/`B42`, `d2=6`, `exM=2` 9-band staggered-layer)** via [rice_single_gen.py](rice_single_gen.py) and [lb_rice_single.codegen.json](lb_rice_single.codegen.json) (passes `generate.py --check`, native `--syntax-only`, and `micro_audit.py` OK):
 - **Rust 3 disjoint fixed-seed paired blocks (`400` pairs total, `0` failures, `0` warnings; combined `−0.1274 s`, 95% CI `[−0.1637, −0.0910] s`, `246/400` wins)**:
   - `seeds 1..100`: `133.520 s → 133.351 s` (**`−0.1694 s`**, 95% t-CI `[−0.2499, −0.0888] s`, `67/100` wins);
@@ -71,6 +91,15 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-24 | Rust random `2:13.467` (`55/55`); 1,000-seed `133.530 s`; live `2:13.466` | 9-band `R9` (`Dry_Rice_Terrace` `378 → 206`), zero-internal-wrap `Torus-22` (`A22`/`B42`) dual loop, late-band replant split `[3, 5]`, minimal Band 4 re-top | [20261224_v06_2m13.467s_aefc43d1.py](history/20261224_v06_2m13.467s_aefc43d1.py) |
 | 2026-12-27 | Rust random **2:13.305** (`12/12`); 1,000-seed **`133.399 s`** (`1000/1000`); 3 disjoint blocks `400` seeds `−0.169 / −0.071 / −0.135 s`; C# 4-seed `133.495 s` (`−0.312 s`, `3/4`) | Non-cycle `A22`/`B42` (`d2: 9 → 6`, `d1: 33 → 36`, `exM=2`) trading `+18` transition moves for fewer Dirt digs across 9 bands | [Current Script](../../scripts/lb_rice_single.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - Under the 9-band 782-crop paradigm, `1,349` moves is the exact lower bound (`1,358` visits minus `9` free `clear()` origins) and 8×8 bipartite parity locks non-cycle transitions to `exM ∈ {0, 2}`. Only a fundamentally different topology or cross-band water/dig paradigm could yield >`0.5%` further gain.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+At least 782 plants. Nine bands covering 64 cells each with merged replanting require 9×64+782 visits and at least 1,349 steps after nine starts. This is conditional. Vary band count, revisits and transition times and price travel, digging and evaporation jointly.

@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_bamboo_single` · `Core:c40433ef7f29` · **bamboo ≥ 25,000,000** · Single drone · Full unlocks · Starting stock power=1000000000, rice=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A cut of length k pays 128k². Equal height does nothing and cutting to zero removes the plant. Low hovering can block growth. Measurement reveals the next flowering height minus one. Equal total length can yield different rewards. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L525,573,595,625,668](../../../local_simulator/headless/Native/WorldFeatures.cs#L525) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 Current script: [lb_bamboo_single.py](../../scripts/lb_bamboo_single.py). 2026-12-24 L3 acceptance: Rust 120-seed paired (`s1..120`) **2:43.076 (163.076 s)** vs. prior **2:43.486 (163.486 s)** (**−0.4105 s**, SD `1.5850 s`, SE `0.1447 s`, 95% t-CI **`[−0.6970, −0.1240] s`**, **96/120 faster**; dev `s1..30` `−0.2528 s`, holdout `s31..60` `−0.5210 s`, unseen holdout `s61..120` `−0.4340 s`); Rust random 30-run **2:42.442** / 60-run **2:43.528** (SD `9.993 s`); vanilla C# 2-seed parity (`s1..2`) **−0.5731 s** (2/2 faster, 0 failures, 0 warnings); AST `11,741`, `micro_audit.py` 0 high/medium. Account public best **2:43.745 (#3)** (2026-12-16 live request `651`, 44 official runs).
 
 Public data sourced from [the Steam leaderboard page](https://steamcommunity.com/stats/2060160/leaderboards/21444624/); see [Progress Summary](../../leaderboard_progress.md) and [Public Snapshot](../../status_snapshot.md) for the latest refresh timestamps, #1, #3, #10, and gaps.
@@ -52,7 +72,6 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 
 ## Next Optimization Directions
 
-- Local random means on both simulators now stand at **2:43.2 s** (C# `163.291 s` / Rust `163.171 s`, −4.262 s vs. prior C# sim and faster than live `#3 163.745 s`, with SD cut from `14.7 s` to `10–11 s`), leaving ~10.0 s (`+6.5%`) to `#1 (2:33.304)`.
-- The current full-probe + fixed 3-pass unified loop + f2-lock paradigm is close to its physical ceiling (16 s probe + 11.5 s f2 rerolls + 7.7 s water + 116 s moves + 3.4 s hover + 3.8 s pure VM + 1.5 s wait); further leaps toward 157 s or `#1` require a new paradigm beyond local parameter/VM tuning.
+Complete L0.1 first. Prove the following in order before implementation.
 
-Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.
+Compare stumps, variable tours and removal. Use observed flowering levels, growth and return times to prove Σk²≥195,313 and check whether last-lap waiting merely shifts earlier.

@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_mushrooms` · `Core:c40433ef7f29` · **mushroom ≥ 240,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A valid same-type match removes two mushrooms for 16 at full level. Cross-layer matches count. A policy cannot route using hidden types. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1720,1822,1844,1872,5469](../../../local_simulator/headless/Native/World.cs#L1720) · [Farm.cs L446](../../../local_simulator/headless/Native/Farm.cs#L446) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-25, upgrading to **interior-gravity high-z idle stacking (`T42_ADJ` weighted `w=1.2` + interior-sink `stk42` + `z>=4` priority) + Ring-2/3 `bf` match recovery (`T42_BFR` / `exec_bf_at`) + `z>=1` empty-column fusion + horizontal 12-dig `5×6` uncover + strict `K=7` yield gating (`v13`)** lowered the Rust unbiased random mean across **80/80 runs** to **1:13.847** (`73.847s ± 0.399s`, SD `1.792s`, 95% CI `[1:13.448, 1:14.246]`, min **`1:09.796`** sub-1:10, 0 failures, 0 warnings, **`−2.690s`** vs prior `1:16.537`). Fixed-seed pairing won **40/40** (Rust dev20 **`1:13.885`**, **`−2.805s`** 95% CI `[−3.106, −2.505]s` 20/20; holdout20 **`1:13.941`**, **`−2.813s`** 95% CI `[−3.251, −2.375]s` 20/20); native C# 4-seed averaged **`1:13.577`** (`73.427 / 75.001 / 74.025 / 71.856s`, **`−2.889s`** vs `1:16.466`, 0 failures, 0 warnings); estimated native AST is **`~88,063 / 100,000`** (smaller than prior `89,382`), with `--syntax-only`, `generate.py --check`, and `micro_audit` (0 warnings) passing cleanly. [Current Script](../../scripts/lb_mushrooms.py) · [Progress Overview](../../leaderboard_progress.md) · [Public Snapshot](../../status_snapshot.md)
 
 - **Key breakthroughs (`−2.69s` to `−2.89s`)**:
@@ -81,8 +101,17 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-23 | Rust random **1:16.537** (95 runs, ±0.347s); native C# 4-seed **1:16.466**; live **1:16.841**. | Lean do-while uncover + 3 specialized loops + 4-peek + top-level immutable `T42_*` tables + zero `def_in_branch` (`v12+`). | [20261225_prev_sim_1m16.537s.py](history/20261225_prev_sim_1m16.537s.py) |
 | 2026-12-25 | Rust random **1:13.847** (80 runs, ±0.399s, min `1:09.796`); Dev20/Holdout20 **40/40 win** (`−2.805s / −2.813s`); native C# 4-seed **1:13.577** (`−2.889s`). | Interior-gravity high-z stacking (`T42_ADJ w=1.2` + interior-sink `stk42` + `z>=4` priority) + Ring-2/3 `bf` recovery + `z>=1` empty-column fusion + horizontal 12-dig `5×6` uncover + strict `K=7` yield gate (`v13`). | [Current Script](../../scripts/lb_mushrooms.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - Offline oracle analysis shows a global min-cost `p+m` floor of `~2.98–3.00` on `5×6 / 6×6` blocks at 61% yield; `v13` (`1:13.85` Rust random, `1:09.80` best run, `1:13.58` C# 4-seed) approaches this family's ceiling. Breaking `< 1:10` consistently will likely require cutting the `~4.0s` `spawn_drone` probe critical path or discovering a zero-rescan cross-block cooperation paradigm.
 
 Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Require 15,000 pairs. Compare variable teams, cross-border matches and independent digging. Label each edge with observer, push direction and occupancy interval. Bound concurrency and construct a decentralized policy.

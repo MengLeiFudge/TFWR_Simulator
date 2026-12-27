@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_wood_single` · `Core:c40433ef7f29` · **wood ≥ 500,000,000** · Single drone · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A tree drops five base units and a bush one. A fully matched tree on normal ground yields at most 5×512×160=409,600. With k adjacent trees the growth time factor is 2ᵏ/(1+4w). Tree adjacency stops at the boundary while companion requests wrap. This cap requires at least 1221 productive harvests. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [World.cs L3827](../../../local_simulator/headless/Native/World.cs#L3827) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-17, added a dedicated `fast-lap` loop (`visit_fast_*` while `num_items(Wood) < 481649920`, skipping per-tree target/finish checks and fixing `pass`/modulo-zero micro-overhead): native C# game-random **40/40** runs mean **4:03.578** (SE 0.350 s, 95% CI `[242.870, 244.285]` s, 0 warnings; paired fixed seeds 1–24 improved **−1.080 s** over `4:03.385`, 23/24 wins, 95% paired CI `[−1.312, −0.847]` s; grass-only 2nd-slot `slot2` was rejected in C# Stage 2 at `+0.155 s`). Previous version archived to `history/20261207_v12_4m04.632s_a1ab98d2.py`.
 
 Retains 32 core tiles on an 8×8 torus, arranged into 16 pairs of adjacent trees by `(x // 2 + y) % 2 == 0`. Each station moves east from the left tree to the right tree, then crosses a corridor between two support tiles to enter the next station. The corridors of the 16 stations cover all 32 support tiles exactly. Replanting only one side takes 2 steps and replanting both sides takes 4 steps, giving a full-tour cost of **48 steps + 2 steps × number of both-side replant stations**. Already-matched entities release reservations as usual, and the four column-wrapping stations prefer the east side. [Official Script](../../scripts/lb_wood_single.py) · [Template](lb_wood_single.py) · [Generator](wood_single_gen.py) · [Codegen Recipe](lb_wood_single.codegen.json)
@@ -67,6 +87,6 @@ The initial seeds 1–6 comparison of the dual-column switchback lowered the mea
 
 ## Next Optimization Directions
 
-- Still 7.473 s behind public #1. Native cost accounting shows current detours still come from both-side replants, and watering cost comes mainly from periodic watering. On the same domino loop, compare the acceptance cost of reducing both-side replants against the ripeness-wait penalty of skipping one watering cycle.
+Complete L0.1 first. Prove the following in order before implementation.
 
-New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.
+Compare short tours, dominoes and variable visits. Integrate tree age between neighbor changes. Bound support detours and delayed harvests together, then exhibit a feasible tour. A search over 48 steps and at most one adjacent core excludes other tour lengths.

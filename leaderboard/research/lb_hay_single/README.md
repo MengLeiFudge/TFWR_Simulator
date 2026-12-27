@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_hay_single` · `Core:c40433ef7f29` · **hay ≥ 100,000,000** · Single drone · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Grass returns after removal on grassland. The requested species must be present at harvest. With normal terrain and no infection, the maximum is 512×(5×2⁵)=81,920. The 24 offsets within radius three can map to duplicate cells on small fields. This cap requires at least 1221 productive harvests. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L2011](../../../local_simulator/headless/Native/Farm.cs#L2011) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 Uses a **5-P 5-tile dynamic active zone** `((0,2),(1,2),(2,2),(0,1),(1,1))` on a 3×3 field (only 4 fixed Bushes), preserving horizontal mirror symmetry `x'=(1-x) mod 3` and three canonical landing decode tables (sharing 9 coordinates and 27 companion-request keys). By embedding fidelity-preserving fallback projection (`max_keep=2600`, `wait=370`) inside Bellman RVI iterations, the original 29,080 read states are losslessly compressed into **857 minimized read states, 71 actions, and 224 dedicated successors**, maintaining 100% entity and companion soundness well below the 100,000 native AST limit. The opening walks East, East, North, North from `(0,0)` to plant all four Bushes and arrive directly at `(2,2)`, saving another move and plant (400t) over the previous T-shaped layout. [Current Script](../../scripts/lb_hay_single.py) · [Generator](hay_single_gen.py) · [Recipe](lb_hay_single.codegen.json) · [Frozen State Table](lb_hay_single.policy.json)
 
 On 2026-12-09, native `hay_single` game-random sampling completed **200/200** runs, totaling **32,824.869 game seconds**, mean **2:44.124**, SD **2.092 s**, 95% CI **[2:43.833, 2:44.416]**, wall time **6.59 s** (first crossing 7200 game seconds in **2.702 s**, 20 parallel workers), zero failures, zero warnings, zero dropped output. Paired on fixed seeds 1–256 against the previous `ba13e08` version, **167/256** were faster (**2:45.047 → 2:44.061**), net average saving **0.986 s** (95% paired CI **[0.742, 1.230] s**), 256/256 passing, zero warnings. Both native `--syntax-only` and `generate.py --check` passed. Receipts are in `.codex/tmp/hay-single-5p/`.
@@ -71,6 +91,6 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 
 ## Next Optimization Directions
 
-- Already holds Steam world #1 (2:44.237); to widen the lead later, consider adding 2-step grass age or testing a 6-tile (3×2) active zone under the same projected RVI framework.
+Complete L0.1 first. Prove the following in order before implementation.
 
-New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.
+On 3×3, merge offsets by destination and condition on rejecting self hits. Compare fixed supports, rotating supports and moving to harvest at other stations using position, age, wishes and visible water. Hidden wishes may inform only the relaxation. Charge travel and later water deficits against waiting saved.

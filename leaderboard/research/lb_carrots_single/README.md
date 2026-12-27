@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_carrots_single` · `Core:c40433ef7f29` · **carrot ≥ 100,000,000** · Single drone · Full unlocks · Starting stock power=1000000000, hay=1000000000, wood=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A healthy matched harvest on ordinary soil yields at most 512×160=81,920. Planting requires valid ground and stock. Tilling changes the target cell. Matching is checked at harvest, so successive requests need not hold simultaneously. This cap requires at least 1221 productive harvests. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L558,591](../../../local_simulator/headless/Native/Farm.cs#L558) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-23, rewritten to a **native 8×8 zero-bridge 16-station dynamic-corridor domino FSM (`8x8_D16_w0_fh30`)**: Rust adaptive random **32/32 runs** dropped to **3:47.491** (`227.491s ± 0.651s`, SD `1.805s`, 0 warnings), 100-seed stress passed **100/100** (`227.319s`, range `222.113–231.527s`, 0 warnings); paired validation won **19/20** on Rust dev20 (**−3.769s**), **19/20** on holdout20 (**−4.348s**), and **4/4** on native C# 4-seed (**−4.145s**, mean `226.996s`); exact native AST is **`83,525 / 100,000`**, with `generate.py --check` and `micro_audit` clean. Latest live record is **3:51.257 (Steam #7)** on the old 5×5 script. [Current Script](../../scripts/lb_carrots_single.py) · [Generator](carrots_single_gen.py) · [Recipe](lb_carrots_single.codegen.json) · [Public Snapshot](../../status_snapshot.md) · [Progress Summary](../../leaderboard_progress.md)
 
 - **Native 8×8 Zero-Bridge Dynamic-Skip Corridors**: Covers all 64 tiles with 16 O-steps + 16 2-cell D-corridors and zero `set_world_size`; idle or already-matched corridor support tiles are skipped at 0 moves (preserving support and slashing rerolls), paired with a 17-state per-cell FSM, zero mid-run wet laps, a 30-lap fast-harvest window, and dynamic corridor skipping in `sweep_tail()`.
@@ -69,6 +89,6 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 
 ## Next Optimization Directions
 
-- Support overwrites remain one of the largest cost items. Compare acceptance orders that reduce support overwrites, accounting for actual full-multiplier yield, rerolls, and extra movement, then select by full-run results.
+Complete L0.1 first. Prove the following in order before implementation.
 
-New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.
+Track the interval from observing each request to harvest. Compare corridors, dynamic visits and early release. Overlapping species conflicts need a timed rewrite or a reroll. Verify final net stock without fixing the station count at 16.

@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_sunflowers` · `Core:c40433ef7f29` · **power ≥ 100,000** · No single-drone restriction · Full unlocks · Starting stock carrot=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 43.978 s. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Boost eligibility requires at least ten plants and a global maximum. A previous mistake suppresses this boost. At most eight power per normal harvest counts toward the net target. Charge power use, half yield and the penalty flag. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L33) · `g·max(0,N−0.8T) ≤ AT + 4∫₀ᵀ min(A,6.4t)dt, A=1024, N=12500, g=5.599s`. For T game seconds, ignore evaporation, redistribute water freely and grant a ripe plant per fertilizer. Round the earliest feasible T down to milliseconds. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-25, upgraded to **v17 (`G10_DP_late53_e20`)**: Rust game-random **30/30 runs** mean **2:17.402 (`137.402 s`)** (SD `1.043 s`, 95% CI `±0.390 s`, 0 errors, 0 warnings) vs v16 **2:17.600 (`137.600 s`)** (`−0.199 s`); paired fixed dev seeds `1..16` beat v16 **15/16 wins, mean −0.328 s** (`137.302` vs `137.630 s`, best `−1.107 s`, 0 warnings); independent holdout seeds `17..32` beat v16 **14/16 wins, mean −0.224 s** (combined `1..32`: **29/32 wins, mean −0.276 s**); C# 2-seed parity (`1..2`) beat v16 **137.207 vs 137.486 s (`−0.279 s`, 0 warnings)**; C# `--syntax-only` valid; AST `4,355` nodes. Upgrades: (1) post-plant 9-rank 2-endpoint DP hidden inside the pre-harvest wait window choosing forward/reverse bucket traversal to minimize cross-rank moves and end-of-wave corner return; (2) DP-enabled wet-wave rank slot tightening on `C4–C12` (`rd` `0.54 → 0.53 s`, keeping dry `C0–C3` at `0.54 s`) and `C0` `extra` `0.40 → 0.20 s`; (3) raised early growth-borrowing cutoff cap (`0.45 → 1.20 s`) utilizing free early-wave growth slack. Archived v16 to `history/20261217_v16_2m17.589s_2ed798d7.py`.
 
 Prior version (v16, 2026-12-17): native C# game-random **30/30 runs** mean **2:17.589 (`137.589 s`)** (SD `0.264 s`, SE `0.048 s`, 95% CI `[2:17.491, 2:17.688]`, 0 warnings, `micro_audit` 0 findings); paired fixed seeds 1–16 beat v15 (`2:19.269`) **16/16 wins, mean −1.744 s** (95% paired CI `[−2.493, −0.995]` s, slashing SD from `1.378 s` to `0.199 s`). Upgrades: (1) boot carry-over retaining initial 7–13 petal plants into C0; (2) C0 sow trimmed to `4.60 s` and C4–C12 sow trimmed `-0.12 s`; (3) physical 2-condition safe cutoff abandon preventing untracked flower leaks. Archived v15 to `history/20261216_v15_2m19.264s_c634177b.py`.
@@ -68,9 +88,17 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 | 2026-12-17 | Native C# random **2:17.589** (30/30 runs, SD `0.264 s`, 0 warnings); Rust 30-run random `2:17.600` | Boot carry-over (retain 7–13 petals into C0), trimmed C0/C4–C12 sow windows, safe 2-condition cutoff abandon | [20261217_v16_2m17.589s_2ed798d7.py](history/20261217_v16_2m17.589s_2ed798d7.py) |
 | 2026-12-25 | Rust random **2:17.402** (30/30 runs, `−0.199 s`); 32-seed paired `−0.276 s` (29/32); C# 2-seed `−0.279 s` | Post-plant 9-rank 2-endpoint DP, DP-enabled C4–C12 `rd = 0.53 s`, C0 `extra = 0.20 s`, early `borrow = 1.20 s` | [Current Script](../../scripts/lb_sunflowers.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - **2026-12-25 P2 L0/L1 conservation audit**: Decompiled source (`Core.decompiled.cs` `UsePower` L9007–9021, `Execution` L15545–15584, `ApplySideEffect` L16135–16155 & L16375–16382, `ChangeGround` L8267) and full-run instrumentation confirm max 32-drone active drain is **`32.40 Power/s`** (`6,075 ops/s/drone ÷ 6000`), with no `<1.0 s` zero-Power sleep and `wait_for()` still charging elapsed ops via unchanged `LastConsumedOpCount`. Over `C0..C12` (`128.89 s`), v17 drains `~3,889 Power` (sub-second busy-wait is only `584 Power`; useful actions and moves are `~3,305 Power`), while the real C12 deficit (`93,125` vs `100,010`) comes from `662` unrescued unripe harvests (`−5,296 Power`, 82% on petals 15–11, bounded by `25.6 tanks/s` water supply vs `1%/s` decay across 1,024 tiles leaving avg water at `0.39–0.60` through C12) plus `315` sow-cutoff abandons (`−2,520 Power`).
-- **9-rank `4×8` unified clock near paradigm limit**: v17's `0.53 s`/rank harvest already sits at `98.7%` of the zero-cost `wc=2800` Oracle dynamic barrier (`4.708 s` = `0.523 s`/rank). Rank-15 in-wave replanting (using `till(); till()` via `ChangeGround` L8267 to discard unwanted petals without setting `hadIncorrectSunflowerHarvest`) reliably lifts C12 to `95.8k–98.9k Power`, but its `extra` rank-slot cost cancels out the Wave-14 gain. Reaching 13 waves and `#1 (2:07.699)` requires **eliminating sowing `insert_tsp` VM and rerolls** (pushing `3.33 s` sowing down toward the `2.34 s` pure-action floor to unlock zero-abandon sowing + free Rank-15 replanting), or a **new non-lockstep / shared-sector scheduling topology**.
 
 New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+At least 12,500 full-yield equivalents are needed. Compare a global clock, groups and overlapping waves in commit order. Account for maximum changes caused by other planters, penalties and extra-wave probability.

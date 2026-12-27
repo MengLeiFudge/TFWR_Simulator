@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_fastest_reset` · `Core:c40433ef7f29` · **Unlock leaderboard** · No single-drone restriction · Reset start · Starting stock empty
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Unlock leaderboard for 1,000,000 gold and 2,000,000 bones. Parent links are optional, additional requirements and stock checks still apply. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO + UnlockSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L1826](../../../local_simulator/headless/Native/Execution.cs#L1826) · [Farm.cs L1151,1187](../../../local_simulator/headless/Native/Farm.cs#L1151) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-17, under the author's existing permission (upstream has no standalone open-source license; local benchmark/live use only, no external redistribution), upgraded to adapt [u9g's `run_reset.py`](https://github.com/u9g/the-farmer-was-replaced/blob/58bbb77/run_reset.py) (commit `58bbb77`, incorporating 38+ structural upgrades over `fa01a2a` with a minimal +14-node wrapper verified under native `RegisterLeaderboardCode <= 100,000`):
 - **Local Native C# L3 Acceptance (2026-12-17)**: 12 unbiased `game_leaderboard_random` runs **12/12 completed**, mean **18:24.398 (`1104.398 s`)**, SD `14.428 s`, SE `4.165 s`, 95% CI `[18:15.231, 18:33.565]`, fastest single run **`17:57.961`**, wall time `91.23 s`; paired fixed seeds 1–12 dropped from `18:48.714` to **`18:21.384`** (**11/12 faster, mean −27.331 s**, 95% paired CI `[−36.671, −17.990]` s, best `−52.31 s`). Live run pending (previous live `18:40.072 #5`, current Steam `#3 = 18:23.389`). Prior version archived to `history/20261204_u9g_fa01a2a_18m52.179s_8024a219.py`.
 - **Key Delta Mechanisms**: (1) zero-waste 3×3/4×4 column-snake entry, Trees 1 dead-transit skip, and `mh_init_12` 2×2 6×6 square blocks replacing 3×12 strips; (2) `sun_cut2(0)` 32-stage idle precaching and 157 post-Speed-5 deferred `def`s; (3) 16×16 195-tile cactus (41 batches vs 42) + binary-tree dispatch and 16×16 sunflower column-scheduled petal-cap rerolling; (4) 16×16 maze `(4,-1)/(1,4)` L1 diamond starts + zero-broadcast race-loss eviction + pre-walking `ls_main` quadrant anchors during Snake #2; (5) V2 lean prefix-tree `m6_rstr`/`m6_cstr` + 0-tick unpack + rare-seed deadlock/crash fixes (`6136 / 7266 / 20223 / 80561 / 80666 / 81934 / 800401 / 241893709`).
@@ -472,10 +492,10 @@ Ordered by initial commit date; archives preserve source code at each revision. 
 | After first power, buy Mazes + 2 drones before Watering 4, Grass 4, Speed 5 | 3-run full mean: original supply 1645.331s, tech-aware supply 1630.755s, baseline 1631.870s; adding carrot cap gave 1641.945s | Earlier first child drone still faced deferred supply debt. On seed 1, tech-aware supply reached 2 drones 27.10s earlier, 4 drones 12.22s later, Poly 1 13.49s later. Track both stock and milestones around power | `.codex/tests/reset-procurement/build.py`; `early-indexed`, `early-two`, `early-two-gate` |
 | Rush 4 drones, two-row sunflowers preserving orchard, cross-infection dedicated for first order | Rush 4 drones 1687.726s, two-row first power 1665.547s, plus early 2 drones 1680.808s, cross-infection 1637.059s (seeds 1–3 each, all passed) | Same 3-seed baseline was 1631.870s. Rushing drones must still be judged by downstream costs; none of the four shortened the full run | Same builder: `early4-indexed`, `part-solar`, `part-solar-early`, `early-weird-orchard` |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 1. **Continue trimming power refills and endgame tails.** Audit which of the 87 short-path advisories delay a harvest by one full cycle, and screen a minimal set of guards against real seed costs and extra interpreter ticks. Evaluate post-`Polyculture` power refills, the 16×16 maze, and dual snakes using upstream inventory shadow pricing, logging power-shortage recovery, actual payments, and native AST count.
-2. **Audit simulation-to-live variance.** Local mean is `18:52.179` (adaptive 95% CI upper bound `19:02.537`), while public snapshot previously showed `27:05.106` and `#1` at `19:37.135` (superseded in-game by 2026-12-13 request `630` at `18:40.072`).
 
 *(Legacy `26:51` split audit preserved below for historical reference:)* Against the 19:41.71 breakdown, the three largest gaps were Pre-Poly Farming (+161.9s), Pumpkins (+84.1s), and Mazes (+52.3s). Expanding the orchard and buying Expand 3 early were rolled back. For Pre-Poly, compare alternative initial crop layouts so Wood/Carrots for `Trees 1` and Wood sources for `Grass 3` / `Carrots 3` can be priced separately. The minimal route's 6×6 P1 throughput was insufficient—extra pumpkin batches without P2 erased early-Poly gains. For Pumpkins, measure actual per-field replant and seed costs before altering field size or payment grouping. Shared large-maze mapping scales with board size, so re-screen small-maze size and staging from per-chest real yields and Weird costs across all four drone-unlock purchases rather than comparing chest face values alone.
 
@@ -533,7 +553,7 @@ When a single 6×6 drone funds 2 drones, `Mazes 1` costs 1,000 Weird and the sma
 
 Mixed grass harvesting during dinosaur phases must ensure no other drone's harvest target becomes a live snake mid-schedule: vanilla `Execution.Harvest` schedules harvest side effects, entity lookup and harvest are separate calls in script, and `Dinosaur.OnFree` strips the Dinosaur Hat from a live snake. Only evaluate co-production gains after proving harvest zones are isolated from the live snake and final bones still settle.
 
-### Cactus Chain: Why It Is Already at the Floor
+### Cactus costs on the previous route
 
 2026-11-19 breakdown of `sp_pass` on `28:05` seed 1 (5,764,512 ticks, 17.3% of total):
 
@@ -572,7 +592,7 @@ Yet 153 is already near the reachable ceiling because `Cactus.IsSorted` requires
 
 Raising density under chain sorting requires satisfying 2D monotonicity simultaneously—not a parameter tweak; even reaching 180 tiles would give `(180/153)²` yield against 1.18× cost (~1.17× net), worth only ~40s on that 17% phase. Verdict: closed for now, not worth pursuing.
 
-### Opening Phase: Single-Drone Throughput Is Already at the Floor
+### Single-drone opening throughput on the previous route
 
 2026-11-19 `--seconds 600 --hot-spots` profile of the opening alone (seed 1, 612,063 ticks):
 
@@ -599,3 +619,11 @@ Both seemingly promising levers were tested to exhaustion:
 | Remove dwell across stages 7–12 | 2118.412 | +433.40 |
 
 Removing dwell loses 433s, proving Hay is the bottleneck across stages 7–12 (`Watering 1` through `Trees 3`) and this dwell knob—the single largest lever in the run—is already maxed out; pushing it further starves Wood and Carrots. Adding a second grass tile on 3×3 also fails: walking between the two tiles costs 200 ticks ≈ 0.4s of grass regrowth, yielding no extra Hay (`board3g` tested, +15s).
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Work backwards from both costs through feasible upgrade sets. Compare bones first, gold first and interleaving. Include expansion resets, speed, drones, power and surplus on one timeline. Prune only by full-state dominance.

@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_cactus_single` · `Core:c40433ef7f29` · **cactus ≥ 131,072** · Single drone · Full unlocks · Starting stock pumpkin=1000000000, power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | For n plants actually collected and i infected, yield is 32n²−16ni. Maturity, depth and ordering constrain connectivity. Planted area alone does not determine n. Wrapping travel does not add sorting edges. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L237,313,326,387,450](../../../local_simulator/headless/Native/World.cs#L237) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 2026-12-27 **v12 (binary `pos_dispatch`, multiply-free edge scoring, deterministic maturity margin tightening)** — passes native `--syntax-only` (Python AST `71,546` < prior `74,671`) and `micro_audit.py` OK, keeping the `47+45` `FWFF/WFF` recipe (`131,792` Cactus/round, `+720` safety margin):
 - **Rust 500-seed fixed paired (`seeds 1..500`, 0 failures, 0 warnings, 0 yield drops)**: `11.1404 s → 11.0946 s` (**`−0.0458 s`**, 95% t-CI `[−0.0468, −0.0448] s`, **`500/500` wins**, worst seed `−0.0176 s`).
 - **Rust 3 disjoint paired blocks**: `1..20` `−0.0455 s` (`20/20`), `101..120` `−0.0462 s` (`20/20`), `201..260` `−0.0459 s` (`60/60`, CI `[−0.0487, −0.0430] s`).
@@ -75,9 +95,18 @@ Three additional full-round seeds of the 47/44 version ran 16.52404563, 15.78297
 
 The unrolled variants matched the baseline in sequence, arguments, and return values for all physical actions and non-time observations. On baseline seed 1, maturity polling accounted for 11,890 / 17,724 ticks of interpreter cost. Prototypes, traces, and itemized cost audits are in `.codex/tests/tick-optimizer-cactus-20261113/`.
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - Jointly reduce cross-component movement and seam swaps. On the Wave 41 native holdout set, 47+45 averaged 182.800 moves+swaps. Given that set's water/fertilizer, interpreter, and wait costs, matching 10.545 s requires cutting this to roughly 164.147. [Action Budget](../../../.codex/tmp/cactus-single-w41/report.md)
 - A single 64-cactus harvest reaches 131,072 cacti, though existing single-pass online trials remain far from the action lower bound. If screening this direction further, model sizes as revealed at planting time and price movement, swaps, and maturity wait together. [Full-Field Online Comparison](../../../.codex/tmp/cactus-single-w40/report.md)
 
 Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Healthy batches of 56 and 31 give 131,104, only 32 spare. One infection costs at least 496. Check output first, then bound sorting, travel and maturation for single, asymmetric and multiple batches. An edge count cannot determine a component shape.

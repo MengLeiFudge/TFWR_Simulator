@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-This repository collects leaderboard, resource-farming, and achievement scripts for *The Farmer Was Replaced*, paired with a **native C# headless simulator** built directly from the game's original logic (for exact local reproduction and tick-level profiling) and a **BepInEx mod controller** (for automated in-game verification and official leaderboard submissions). Leaderboard optimization uses public `#1` times as a benchmark while continually targeting the shortest possible legal completion time, with Steam public records serving as the official source of truth.
+This repository collects leaderboard, resource-farming, and achievement scripts for *The Farmer Was Replaced*, paired with a **native C# headless simulator** built directly from the game's original logic (for exact local reproduction and tick-level profiling) and a **BepInEx mod controller** (for automated in-game verification and official leaderboard submissions). The goal is the shortest legal completion time. Research starts with a global lower bound and an attainable policy bound.
 
 > Note: Every `README.md` in this repository has a Simplified Chinese counterpart (`README.zh-CN.md`); a few deep-dive non-README notes remain in Simplified Chinese.
 
@@ -41,22 +41,11 @@ In WSL, use Windows `dotnet.exe` and pass relative paths from the repository roo
 
 ## Recommended Optimization Workflow (5-Layer Verification Loop)
 
-To focus compute and effort on genuine structural speedups, optimization follows a five-layer loop: **cheaply falsify first, prototype and pair-test second, submit in-game last**:
+Prove the target score in the [board research log](leaderboard/research/README.md#proof-and-admission) before implementation. Advance one approved stage at a time. Public standings and caches are for human reference only.
 
-1. **Inspect gaps & refresh leaderboard cache**: Pick a target board from the [Leaderboard Progress Summary](leaderboard/leaderboard_progress.md), read the [shared methodology](leaderboard/README.md) and `leaderboard/research/<lb_xxx>/README.md`, and refresh public standings:
-
-   ```bash
-   python3 game_mcp/tools/refresh_leaderboard_cache.py --script lb_hay_single
-   python3 game_mcp/tools/refresh_leaderboard_cache.py --offline   # Rebuild tables and lb_start.py offline after local updates
-   ```
-
-2. **L0/L1 Source audit + mathematical lower bounds / counterfactual ceilings (before writing full scripts)**:
-   - Derive theoretical action floors from decompiled source and public `#1` distributions.
-   - Use closed-form estimates, lightweight models, or run `--hot-spots`, `--act-cost`, `--poll-ripe`, and `--barrier-trace` on the current script to bound each bottleneck.
-   - **Drop any direction whose theoretical net gain is insufficient** instead of blindly tuning a capped skeleton.
-
-3. **L2 Minimal prototype + paired fixed-seed screening**:
-   - Build a minimal candidate only for ideas that pass L1, verify with `--syntax-only`, and run two-stage screening via `fast_screen.py` or fixed-seed pairing:
+1. **L0 Derive the score**. Find the board key on the [blind dashboard](leaderboard/research_dashboard.md). From the original rules, derive a global lower bound and an upper bound for a feasible policy. Record seconds, error and evidence. Refine the interval until it meets the declared tolerance.
+2. **L1 Compare and budget**. Only then inspect the current script. Use hot spots, the critical path and joint counterfactuals to check the budget for this revision and route.
+3. **L2 Prototype and screen**. Write only the approved candidate. Check native syntax and AST size first. Stop if the first two seeds fail or show no strict improvement. Run the L3 pairing examples below only after both `fast_screen.py` stages pass.
 
    ```bash
    python3 local_simulator/headless/fast_screen.py --leaderboard hay_single --baseline leaderboard/scripts/lb_hay_single.py .codex/tmp/cand.py
@@ -66,14 +55,14 @@ To focus compute and effort on genuine structural speedups, optimization follows
    ```
 
 4. **L3 Formal local acceptance + codegen verification**:
-   - Use paired fixed seeds (plus independent holdout seed blocks for high-variance boards) as the primary speedup criterion, accompanied by fixed-run / wall-capped `game_leaderboard_random` sampling via `session.py` (30–100 runs for fast boards, 12–20 for slow boards, wall cap 60–120s, 0 failures) for an unbiased mean. Harmless intentional action-refusal warnings (e.g. `while not plant(Rice): dig()`) are not errors and do not block acceptance as long as runs have 0 failures, 0 dropped output, and no unexpected warnings. Add large-sample stress tests when removing safety checks.
+   - Use paired fixed seeds (plus independent holdout seed blocks) as the primary speedup criterion, accompanied by fixed-run / wall-capped `game_leaderboard_random` sampling via `session.py` (assess convergence of the 95% CI from run 6 and stop by run 30, 0 failures) for an unbiased mean. Harmless intentional action-refusal warnings (e.g. `while not plant(Rice): dig()`) are not errors and do not block acceptance as long as runs have 0 failures, 0 dropped output, and no unexpected warnings. Add large-sample stress tests when removing safety checks.
    - For code-generated scripts (such as `lb_hay_single`), regenerate from the template/recipe and verify fingerprints before committing:
 
    ```bash
    python3 leaderboard/research/generate.py --check leaderboard/research/lb_hay_single/lb_hay_single.codegen.json
    ```
 
-   - Once strictly faster, archive the previous version under that board's `history/`, update research docs and progress tables, and commit. See [Script Validation & Replacement Gate](docs/script-validation.md) for full criteria.
+   - After meeting the proven target and establishing a strict speedup, archive the previous version under that board's `history/`, update research docs and progress tables, and commit. See [Script Validation & Replacement Gate](docs/script-validation.md) for full criteria.
 
 5. **L4 Real-game deployment & full-statistics submission (explicit user authorization required)**:
    - With explicit user approval and while the game is `idle`, sync the existing script and submit a run (replace `123` with the `request_id` returned by `submit`):

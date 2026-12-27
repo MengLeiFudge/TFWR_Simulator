@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_wood` · `Core:c40433ef7f29` · **wood ≥ 10,000,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A tree drops five base units and a bush one. A fully matched tree on normal ground yields at most 5×512×160=409,600. With k adjacent trees the growth time factor is 2ᵏ/(1+4w). Tree adjacency stops at the boundary while companion requests wrap. This cap requires at least 24415 productive harvests. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [World.cs L3827](../../../local_simulator/headless/Native/World.cs#L3827) · [Farm.cs L2084](../../../local_simulator/headless/Native/Farm.cs#L2084) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-24, upgraded to **v19 (`G4_SL0_FL62`, 3 recipe params only — zero generator edits)**:
 - **Rust unbiased random (`40/40` runs, `8,145.1` game-s)**: **`3:23.629` (`203.629 s`)** (SD `0.434 s`, SE `0.069 s`, 95% CI `[203.490, 203.767] s`, **`−0.523 s`** vs v18 `204.152 s`, `0` failures, `0` warnings).
 - **Rust 40-seed paired (`dev 1..20 + holdout 31..50`) vs v18**: Dev `204.005 s → 203.587 s` (`−0.418 s`, `16/20`), Holdout `204.329 s → 203.634 s` (**`−0.695 s`**, 95% CI `[−0.947, −0.442] s`, **`18/20` wins**), combined **`−0.556 s` (`34/40` wins)**.
@@ -73,7 +93,6 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 
 ## Next Optimization Directions
 
-- Both the simulated mean and 95% CI are faster than public #1; the next step is verifying this gap with a full live-game benchmark.
-- In-zone low-multiplier harvests come mainly from Bush fallback when Carrot materials run short. If modifying the strategy further, evaluate the cost of reducing fallback against actual material stock and yield.
+Complete L0.1 first. Prove the following in order before implementation.
 
-New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.
+Optimize density, duration of adjacency and support ownership jointly. Compare isolated trees, staggered dense planting and shared supports by net wood per drone-second. Bound the slowest zone and travel before excluding higher density. The current 352 cores are a design choice.

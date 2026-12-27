@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_pumpkins_single` · `Core:c40433ef7f29` · **pumpkin ≥ 10,000,000** · Single drone · Full unlocks · Starting stock carrot=1000000000, power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A growth attempt dies with probability 0.2. A square of side s with i infected cells pays 512×min(s,6)×(s²−i/2), at most 3,072 per cell. Retrying every death takes 1/0.8=1.25 plantings per success in expectation. The last cell needs a separate distribution. This cap requires at least 3256 productive cells. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-23, **v16 (targeted watering-schedule redesign: `detour_warm_start=45`, `warm_cells 21→10`, `early_period 3→4`, `warm_water 0.55→0.60`, `ETA 0.82→0.80`)** cut seed-1 `get_water()` calls by **−31%** (`2,488 → 1,720`), lowering Rust `game_leaderboard_random` **120/120 runs** to **`6:01.635` (`361.635s`, `−1.582s` vs v15, 0 warnings)** and winning **−1.896s** across **180 paired Rust seeds** (3 independent 60-seed blocks: dev60 `−1.791s`, holdout60 `−1.930s`, test60 `−1.967s`, `t = −5.32`, 116/180 faster, max infected 145, 0 warnings); native C# 24-seed cross-check saved **−0.566s** (24/24 ok, 0 warnings). Exact native AST is **`59,035 / 100,000`**, `generate.py --check` and `micro_audit` clean. Latest live record is v15's **6:02.695 (Steam #3)**. [lb_pumpkins_single.py](../../scripts/lb_pumpkins_single.py) · [recipe](lb_pumpkins_single.codegen.json) · [Progress summary](../../leaderboard_progress.md)
 
 *(Historical v14/v15 notes below.)*
@@ -286,7 +306,6 @@ Ordered by initial commit date, with archived source code for each version. Full
 
 ## Next Optimization Directions
 
-- On 2026-12-10, 20 live runs reached **6:06.168** for Steam **#3** (only 1.012 s behind #2 at `6:05.156` and 2.157 s behind #1 at `6:04.011`).
-- Reaching #1 requires further compressing per-wave tail steps (~1 step/wave) while keeping interpreter overhead low, focusing on cold/warm-wave tail revisit ordering and unmerged-seam recovery paths.
+Complete L0.1 first. Prove the following in order before implementation.
 
-Record mechanics, budgets, confidence, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.
+51 healthy 8×8 squares pay 10,027,008. At 1,536 lost per infected cell, only 17 fit the margin. Compare mixed sizes, full merges and early splits by remaining target and observed deaths. Price the extra harvest when infection exceeds the margin.

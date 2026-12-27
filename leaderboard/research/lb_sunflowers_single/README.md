@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_sunflowers_single` · `Core:c40433ef7f29` · **power ≥ 10,000** · Single drone · Full unlocks · Starting stock carrot=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 25.513 s. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Boost eligibility requires at least ten plants and a global maximum. A previous mistake suppresses this boost. At most eight power per normal harvest counts toward the net target. Charge power use, half yield and the penalty flag. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L33) · `g·max(0,N−0.8T) ≤ AT + 4∫₀ᵀ min(A,6.4t)dt, A=64, N=1250, g=5.599s`. For T game seconds, ignore evaporation, redistribute water freely and grant a ripe plant per fertilizer. Round the earliest feasible T down to milliseconds. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2424,2446,2512,1391](../../../local_simulator/headless/Native/World.cs#L2424) · [Farm.cs L982](../../../local_simulator/headless/Native/Farm.cs#L982) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-24, upgraded to **v16 (split `while plen >= 4:` hot-path + maturity-aware 3-tile/2-tile tail TSP `tail_ripe`/`tail_fast` + `buckets[level] = set()` tail clear + dead-branch removal in bucket 7)**:
 - **Rust 80-seed paired (`dev 1..40 + holdout 1001..1040`) vs v15**: Dev `235.539 s → 234.662 s` (**`−0.877 s`**, 95% CI `[−1.493, −0.262] s`, `30/40` wins), Holdout `235.588 s → 234.727 s` (**`−0.861 s`**, 95% CI `[−1.465, −0.257] s`, `31/40` wins), combined **`−0.869 s`** (95% CI **`[−1.291, −0.448] s`**, **`61/80` wins**, `0` warnings).
 - **Rust adaptive random (`30/30` runs, `0` warnings, `0` dropped)**: official generated run **`3:55.180` (`235.180 s`) ± `0.658 s`** (`SD = 1.763 s`); candidate pre-check `30/30` runs **`3:54.839` (`234.839 s`) ± `0.771 s`** (60-run pooled mean `3:55.009`).
@@ -69,8 +89,17 @@ Ordered by initial commit date; archives preserve the source code at the time. F
 
 In the 2026-11-15 seed 0/1/123 full comparison, v10 improved from `fa567eb`'s 294.318081 s down to 272.152114 s. After pre-generating wrap-around tables from the same template, the three seeds saved a further 5.749, 2.184, and 2.411 s respectively. [Historical Source](../../github_strategy_research.md#gemini交接的公开机制) · [Archive Index](../history_manifest.json)
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 - Compare high-petal reroll counts against travel costs between adjacent petal tiers while keeping full-run accounting for first Power, watering, and 10,000 net Power. Include intra-bucket planning interpreter overhead when valuing travel savings.
 
 New directions follow the [Shared Strategy Selection Workflow](../../README.md#strategy-selection-and-elimination) to record mechanisms, budgets, confidence levels, and stop conditions; new results are written back to this page and the research status JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+At least 1,250 full-yield equivalents are needed. Compare retained plants, continuous interleaving and batch restarts with petal counts, maturity times, penalty and power. Never route using an unrevealed petal count.

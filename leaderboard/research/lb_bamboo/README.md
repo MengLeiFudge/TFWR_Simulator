@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_bamboo` · `Core:c40433ef7f29` · **bamboo ≥ 500,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000, rice=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A cut of length k pays 128k². Equal height does nothing and cutting to zero removes the plant. Low hovering can block growth. Measurement reveals the next flowering height minus one. Equal total length can yield different rewards. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L525,573,595,625,668](../../../local_simulator/headless/Native/WorldFeatures.cs#L525) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 Current script: [lb_bamboo.py](../../scripts/lb_bamboo.py). Account public best **3:01.444 (#3)**, faster than the previous account record of 3:50.962 by 49.518 s; latest headless simulation reaches **2:56.904 (176.904 s, Rust unbiased random 8/8 mean)**, improving on `PairHybridV4` (`2:57.454`) by ~0.50–0.56 s (not yet run live).
 
 Public data sourced from the [Steam leaderboard](https://steamcommunity.com/stats/2060160/leaderboards/21488263/); fetch timestamp in [Public Snapshot](../../status_snapshot.md).
@@ -54,7 +74,6 @@ Ordered by first commit date; archives contain the corresponding source code. Fu
 
 ## Next Optimization Directions
 
-- This version decisively beats `#3 (3:04.628)` and strongly satisfies live-run eligibility (sim `3:01.292` is far faster than public live `3:50.962` and only `+7.4%` behind `#1 2:48.856`); prioritize an official live submission to break into the top 3.
-- To push toward `#1 (2:48.856)` next, ODE analysis indicates that decoupling the 32 drones across large high-/low-noise connected clusters into independent 3-pass loop pools (~16 drones on 503 high-noise `5->10->1` + ~16 drones on 489 low-noise `4->8->1` with zero collisions) has a theoretical ceiling around ~145 s, making collision-free cross-block routing worth pursuing.
+Complete L0.1 first. Prove the following in order before implementation.
 
-Record mechanisms, budgets, confidence levels, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination); write new results back to this page and the research state JSON.
+Require Σk²≥3,906,250. Compare unequal regions and asynchronous handoffs using the time between departure and reentry, shared-cell blocking and final crossing. Threshold tests cover only the chosen partition.

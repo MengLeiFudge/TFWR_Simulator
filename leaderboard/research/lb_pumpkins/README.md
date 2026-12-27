@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_pumpkins` · `Core:c40433ef7f29` · **pumpkin ≥ 200,000,000** · No single-drone restriction · Full unlocks · Starting stock carrot=1000000000, power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | A growth attempt dies with probability 0.2. A square of side s with i infected cells pays 512×min(s,6)×(s²−i/2), at most 3,072 per cell. Retrying every death takes 1/0.8=1.25 plantings per success in expectation. The last cell needs a separate distribution. This cap requires at least 65105 productive cells. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-24, upgraded to **v16 (`7×7`/`8×8` zero-return lane-switching Pass 2 + `finish()` `BOUND_DT` zero-move retirement + free owner seam pre-positioning during `wait_for`)**: Rust unbiased `game_leaderboard_random` **30/30 runs** mean **5:50.916 (`350.916 s`)** (SD `0.984 s`, SE `0.180 s`, 95% CI `[5:50.549, 5:51.284]`, 0 warnings, `69,678` CPython AST nodes, `generate.py --check`, C# `--syntax-only`, and `micro_audit` 0 findings; baseline v15 re-sampled 30/30 random `351.720 s`, `−0.804 s`); Rust paired fixed seeds 1–30 beat v15 (`351.411 s → 351.289 s`, `−0.121 s`, 15/30 wins) and independent holdout seeds 101–130 beat v15 (`352.011 s → 350.872 s`, **`−1.138 s`**, 95% CI `[−1.844, −0.432] s`, 21/30 wins; combined 60 paired seeds `−0.630 s`, 36/60 wins, 0 errors/warnings); native C# paired seeds 1–4 cross-check **3/4 wins, mean −2.268 s** (`352.136 s → 349.869 s`, 0 warnings). Archived v15 to `history/20261222_v15_5m51.822s_e3109359.py`. Receipts in `.codex/tmp/lb_pumpkins_dec25/`. [Current script](../../scripts/lb_pumpkins.py) · [Recipe](lb_pumpkins.codegen.json) · [Public snapshot](../../status_snapshot.md) · [Progress summary](../../leaderboard_progress.md)
 
 Prior version (v15): on 2026-12-22, upgraded to **v15 (balanced 7×7 `ribid` + `fwdC` shortcut + 6×6 merge-only skip + hybrid FIFO/NN finish)**: Rust unbiased game-random **40/40 runs** mean **5:51.822 (`351.822 s`)** (SD `1.211 s`, SE `0.191 s`, 95% CI `[5:51.435, 5:52.209]`, 0 warnings, `generate.py --check` and `micro_audit` 0 findings); Rust paired fixed seeds 1–60 beat v14 (`355.088 s`) **58/60 wins, mean −3.544 s** (95% paired CI `[−3.991, −3.097] s`); native C# paired seeds 1–4 cross-check **4/4 wins, mean −2.410 s** (`354.546 s → 352.136 s`, 95% paired CI `[−4.196, −0.625] s`, 0 warnings). Archived v14 to `history/20261217_v14_5m55.253s_20a95f5d.py`.
@@ -217,6 +237,6 @@ Ordered by initial commit date, with archived source code for each version. Full
 
 ## Next Optimization Directions
 
-- Currently at **5:50.916** sim (already faster than public #3 `5:51.224` on mean, `~10.5 s` behind Steam #1 `5:40.452`). Counterfactuals show the largest remaining levers inside the 852-tile 16-block structure are `settle_last` maturation wait (`−18.8 s`), `finish()` inter-tile jumps (`−12.6 s`), and Pass 2 movement (`−10.6 s`). Breaking below `5:45` toward `5:40` will require a deeper multi-drone cooperative paradigm (e.g., cross-half work handoff / dynamic load balancing or a higher-throughput tile/drone partition that cuts `wait_for` straggler gap and `finish()` jumps without breaking `BOUND_DT` soundness).
+Complete L0.1 first. Prove the following in order before implementation.
 
-Record mechanics, budgets, confidence, and stopping criteria for new directions per the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.
+Vary zone count, separators, team sizes and harvest phases. Compare separation, staggered shared borders and reassignment. Reject schedules that partially overlap existing merge rectangles. Time the first net target crossing. The 16 zones, 852 cells and fixed pairs need proof. Summed host waits do not measure recoverable time.

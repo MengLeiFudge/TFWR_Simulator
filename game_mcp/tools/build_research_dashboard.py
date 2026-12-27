@@ -4,9 +4,9 @@
 1. 模块 B（信息隔离）：生成 `leaderboard/research_dashboard.md` 时只做白名单字段提取——
    仅从 `leaderboard_progress.json` 读取 `label`/`simulation_seconds`/`evidence`（绝不读自由文本 `simulation_basis`），
    仅从 `load_live_records()` 读取当前账号自有实机成绩（绝不读 `#1` 或排名），
-   结合 `leaderboard/bounds_spec.json` 输出零公开榜污染的 AI 研发驾驶舱，并内置正则泄漏拦截。
+   结合单榜进度表的放行状态、界值与 `leaderboard/bounds_spec.json` 输出零公开榜污染的 AI 研发驾驶舱，并内置正则泄漏拦截。
 2. 模块 A（极限研究）内部校核 `--verify-internal`：零接触公开榜缓存，核对本仓库合法模拟与自有实机是否击穿
-   `global_lower_bound` 或 `family_lower_bound`；若击穿则立即报警并要求撤销对应证明。
+   全局逐路径下界。族内界另核适用范围，期望界不能用单次观测证伪。
 3. 独立外部线索校核 `--audit-external`：仅由人类侧后台运行，将公开榜异常线索写入 `.codex/tmp/bounds_external_audit.md`，
    绝不回流至 AI 研发驾驶舱或 `bounds_spec.json`。
 """
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+from decimal import Decimal
 import json
 from pathlib import Path
 import re
@@ -76,23 +77,9 @@ RNG_CLASS_LABELS = {
     "mixed": "混合随机",
 }
 
-RESEARCH_STATUS_LABELS = {
-    "active_optimization": "活跃优化",
-    "near_family_limit": "策略族近限(转探索)",
-    "near_global_limit": "已证近全局极限",
-    "paused_no_lead": "暂无有效方向(暂缓)",
-}
-
-PARADIGM_STAGE_LABELS = {
-    "aligned_tuning": "已对齐·压细节",
-    "misaligned": "偏离·待换范式",
-    "unsettled": "待定案",
-    "paused_near_limit": "近限·暂缓",
-}
-
 PRIORITY_LABELS = {
-    "P1": "P1 立刻推",
-    "P2": "P2 确定改善",
+    "P1": "P1 优先",
+    "P2": "P2 次优先",
     "P3": "P3 定大方向",
     "P4": "P4 暂缓",
 }
@@ -148,143 +135,130 @@ def format_bound_cell(bound: dict[str, Any] | None, *, prefix: str = "≥") -> s
     return "未建立"
 
 
-def format_oracle_cell(oracle: dict[str, Any] | None) -> str:
-    if not oracle or oracle.get("status") in (None, "none", "unestablished"):
-        return "—"
-    sec = oracle.get("seconds")
-    if isinstance(sec, (int, float)):
-        tag = f"（{oracle['short_tag']}）" if oracle.get("short_tag") else ""
-        return f"{format_clock(float(sec))}{tag}"
-    return "—"
-
-
-def format_gap_cell(current_s: float | None, bound: dict[str, Any] | None) -> str:
-    if current_s is None or not bound:
-        return "—"
-    if bound.get("status") not in ("certified", "loose"):
-        return "—"
-    sec = bound.get("seconds")
-    if not isinstance(sec, (int, float)) or sec <= 0:
-        return "—"
-    diff = current_s - float(sec)
-    pct = (current_s / float(sec) - 1.0) * 100.0
-    sign = "+" if diff >= 0 else ""
-    return f"{sign}{diff:.2f}s（{sign}{pct:.1f}%）"
-
-
 def best_legal_time(sim_s: float | None, own_live_s: float | None) -> float | None:
     vals = [v for v in (sim_s, own_live_s) if isinstance(v, (int, float))]
     return min(vals) if vals else None
 
 
-def render_dashboard(spec: dict[str, Any], progress: dict[str, dict[str, Any]], own_live: dict[str, dict[str, Any]]) -> str:
-    boards_spec: dict[str, Any] = spec.get("boards") or {}
-    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    game_build = spec.get("game_build", "unknown")
+STAGES = ("L0.1", "L0.2", "L0.3", "L1", "L2", "L3", "L4")
 
-    lines: list[str] = [
+
+def read_proof_progress(path: Path, build: str, lower: Decimal | None) -> tuple[str, Decimal | None, Decimal | None]:
+    """只取首个进度表的状态和数值，不把研究日志原文带入驾驶舱。"""
+    states = ("已证", "待证", "阻断") if path.name == "README.zh-CN.md" else ("Proved", "Open", "Blocked")
+    current = "完成"
+    upper = tolerance = None
+    with path.open(encoding="utf-8") as doc:
+        for line in doc:
+            if line.startswith("### "):
+                break
+        header = next((line for line in doc if line.strip()), "")
+        if not build or f"`{build}`" not in header or f"`{path.parent.name}`" not in header:
+            raise ValueError(f"{path} 榜键或游戏指纹不符")
+        for line in doc:
+            if line.startswith("| --- |"):
+                break
+            if line.startswith("##"):
+                raise ValueError(f"{path} 缺少推榜进度表")
+        for stage in STAGES:
+            row = next(doc, "").strip().strip("|").split("|", 2)
+            if len(row) != 3 or row[0].strip() != stage:
+                raise ValueError(f"{path} 缺少 {stage} 或层次顺序错误")
+            status, evidence = row[1].strip(), row[2].strip()
+            if current != "完成":
+                if status != states[2]:
+                    raise ValueError(f"{path} {current} 未通过，{stage} 必须阻断")
+                continue
+            if status == states[1]:
+                current = stage
+                continue
+            if status != states[0] or not re.search(r"\[[^\]]+\]\(\S+\)", evidence):
+                raise ValueError(f"{path} {stage} 状态错误或缺少证据链接")
+            if stage == "L0.1":
+                match = re.search(r"ε=(\d+(?:\.\d+)?)(?![\w.])", evidence)
+                if not match:
+                    raise ValueError(f"{path} 缺少预先登记的 ε（游戏秒）")
+                tolerance = Decimal(match[1])
+            if stage == "L0.2" and lower is None:
+                raise ValueError(f"{path} 缺少当前游戏版本的认证全局下界")
+            if stage == "L0.3":
+                match = re.search(r"U=(\d+(?:\.\d+)?) +ε=(\d+(?:\.\d+)?)(?![\w.])", evidence)
+                if not match:
+                    raise ValueError(f"{path} 缺少 U 和 ε（游戏秒）")
+                upper = Decimal(match[1])
+                if tolerance is None or Decimal(match[2]) != tolerance:
+                    raise ValueError(f"{path} 与 L0.1 登记的 ε 不一致")
+                if lower is None or not 0 <= upper - lower <= tolerance:
+                    raise ValueError(f"{path} 未满足 0 ≤ U−L ≤ ε")
+    return current, upper, tolerance
+
+
+def proof_summary(key: str, board: dict[str, Any], build: str) -> tuple[str, str]:
+    bound = board.get("global_lower_bound") or {}
+    lower = None
+    if bound.get("status") == "certified":
+        if bound.get("game_build") != build.removeprefix("Core:"):
+            raise ValueError(f"{key} 下界证明与游戏版本不一致")
+        lower = Decimal(str(bound["seconds"]))
+        if not lower.is_finite() or lower < 0:
+            raise ValueError(f"{key} 下界秒数无效")
+    folder = REPO_ROOT / "leaderboard" / "research" / key
+    progress = read_proof_progress(folder / "README.zh-CN.md", build, lower)
+    if read_proof_progress(folder / "README.md", build, lower) != progress:
+        raise ValueError(f"{key} 中英文证明进度或目标不一致")
+    stage, upper, tolerance = progress
+    if upper is None and (board.get("locked_paradigm") or board.get("paradigm_stage") == "aligned_tuning"):
+        raise ValueError(f"{key} 目标未证，不能锁定路线")
+    if (board.get("priority") == "P4" or board.get("paradigm_stage") == "paused_near_limit"
+            or board.get("research_status") == "near_global_limit"):
+        if stage != "完成":
+            raise ValueError(f"{key} 缺少完整验收，不得判近限")
+    if upper is None or lower is None:
+        return stage, "未证"
+    return stage, f"≤{upper}s（Δ={upper-lower}s，ε={tolerance}s）"
+
+
+def render_dashboard(spec: dict[str, Any], progress: dict[str, dict[str, Any]], own_live: dict[str, dict[str, Any]]) -> str:
+    boards_spec = spec["boards"]
+    if set(boards_spec) != set(BOARD_ORDER) or any(
+        b.get("category") not in ("normal", "underground") for b in boards_spec.values()
+    ):
+        raise ValueError("榜单清单或分类不完整")
+    now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    build = spec["game_build"]
+    lines = [
         "# AI 研发驾驶舱（白名单盲测视图）",
         "",
-        f"生成时间：`{now_utc}` ｜ 游戏核心指纹：`{game_build}` ｜ 数据源：[bounds_spec.json](bounds_spec.json) + 白名单本地模拟与账号自有实机时间。",
+        f"{now_utc} ｜ {build} ｜ [极限档案](bounds_spec.json) ｜ [逐层证明与放行](research/README.zh-CN.md#逐层证明与放行)",
         "",
-        "> 本表为 AI 推榜、L0–L3 查账、换范式与停机决策的**唯一准入面板**，严格隔离一切外部公开成绩。严禁将神谕参考（$O_h$）或未证明启发式视作硬下界；允许诚实标为“未建立”。",
+        "点击榜名查看证明。当前层是首个缺口，只能处理该层。L0.3 证明目标、L1 核准预算后才可写候选。",
         "",
-        "## 口径说明",
-        "",
-        "- **当前合法最优**：取本地有效模拟均值与当前账号自有实机纪录中的较快者（仅内部记录，零外部参照）。",
-        "- **全局可证底（$L_{\\text{global}}$）**：由真实必要约束松弛证明的理论下界，任何合法策略不可低于该值；未完成数学/求解器证明者标 `未建立`。",
-        "- **策略族底（$L_{\\text{family}}$）**：限定当前架构/路线族后的可证下界；当前耗时贴近该值而全局仍有空间时，立即停止旧结构微调并转入新范式探索。",
-        "- **神谕参考（$O_h$）**：放宽信息、算力或切换新拓扑后的可行解/反事实参考，**只用于发现机会，绝不当作不可突破的下界**。",
-        "- **可兑现假设（双通道）**：`[确定]` 已有明确合法实现路径与实测证据的改善项；`[探索]` 面向新拓扑/新机制的专项探索项。",
+        "L 是所有合法策略的用时下界。U 是具体合法策略的计分上界。模拟均值与自有实机纪录仅供回查。",
         "",
     ]
-
-    def emit_table(title: str, board_keys: list[str]) -> None:
-        ordered_keys = sorted(
-            board_keys,
-            key=lambda k: (PRIORITY_ORDER.get(str((boards_spec.get(k) or {}).get("priority") or "P3"), 9), BOARD_ORDER.index(k)),
-        )
-        lines.extend(
-            [
-                f"## {title}",
-                "",
-                "| 榜单 | 优先级 | 大方向进度 | 当前合法最优（模拟 / 自有实机） | 随机类型 | 当前瓶颈与下一步 | 源码认证底 |",
-                "| --- | --- | --- | ---: | --- | --- | ---: |",
-            ]
-        )
-        for key in ordered_keys:
-            p = progress.get(key) or {}
-            b = boards_spec.get(key) or {}
-            live_rec = own_live.get(key) or {}
-            label = b.get("label") or p.get("label") or key
-            sim_s = p.get("simulation_seconds")
-            own_s = live_rec.get("live_seconds")
-            cur_s = best_legal_time(sim_s, own_s)
-
-            rng_text = RNG_CLASS_LABELS.get(b.get("rng_class", ""), b.get("rng_class", "未分类"))
-            cur_cell = f"**{format_clock(cur_s)}**（{format_clock(sim_s)} / {format_clock(own_s)}）"
-            prio_text = PRIORITY_LABELS.get(str(b.get("priority") or "P3"), str(b.get("priority") or "P3"))
-            stage_text = PARADIGM_STAGE_LABELS.get(str(b.get("paradigm_stage") or "unsettled"), "待定案")
-            bottleneck = str(b.get("bottleneck_next") or "待补源码定案与三套账")
-            g_cell = format_bound_cell(b.get("global_lower_bound"))
-
-            doc_link = f"[{label}](research/{key}/README.md)"
+    for category, title in (("normal", "常规排行榜"), ("underground", "地下排行榜")):
+        keys = [k for k in BOARD_ORDER if boards_spec[k]["category"] == category]
+        keys.sort(key=lambda k: PRIORITY_ORDER[boards_spec[k]["priority"]])
+        lines.extend([
+            f"## {title}（{len(keys)} 榜）",
+            "",
+            "| 榜单 | 当前层 | 全局下界 L | 合法目标 U | 待证命题或获准任务 | 模拟 / 自有实机 | 随机类型 | 优先级 |",
+            "| --- | --- | ---: | ---: | --- | ---: | --- | --- |",
+        ])
+        for key in keys:
+            board = boards_spec[key]
+            stage, target = proof_summary(key, board, build)
+            label = board.get("label") or key
+            link = f"[{label}](research/{key}/README.zh-CN.md#推榜进度)"
+            lower = format_bound_cell(board.get("global_lower_bound"))
+            sim = format_clock((progress.get(key) or {}).get("simulation_seconds"))
+            live = format_clock((own_live.get(key) or {}).get("live_seconds"))
+            rng = RNG_CLASS_LABELS.get(board.get("rng_class"), "未分类")
+            priority = PRIORITY_LABELS[board["priority"]]
             lines.append(
-                f"| {doc_link} | {prio_text} | {stage_text} | {cur_cell} | {rng_text} | {bottleneck} | {g_cell} |"
+                f"| {link} | {stage} | {lower} | {target} | {board['bottleneck_next']} | {sim} / {live} | {rng} | {priority} |"
             )
         lines.append("")
-
-    normal_keys = [k for k in BOARD_ORDER if (boards_spec.get(k) or {}).get("category") != "underground"]
-    underground_keys = [k for k in BOARD_ORDER if (boards_spec.get(k) or {}).get("category") == "underground"]
-    emit_table("常规排行榜（16 榜）", normal_keys)
-    emit_table("地下排行榜（14 榜）", underground_keys)
-
-    # 双通道活跃假设总表（按具体假设而非空洞理论差排期）
-    det_rows: list[tuple[str, str, dict[str, Any]]] = []
-    exp_rows: list[tuple[str, str, dict[str, Any]]] = []
-    for key in BOARD_ORDER:
-        b = boards_spec.get(key) or {}
-        label = b.get("label") or (progress.get(key) or {}).get("label") or key
-        for h in b.get("hypotheses") or []:
-            if h.get("track") == "deterministic":
-                det_rows.append((key, label, h))
-            else:
-                exp_rows.append((key, label, h))
-
-    lines.extend(["## 独立研发决策双通道", ""])
-    lines.extend(
-        [
-            "### 通道一：确定性改善（已有三套账/反事实证据与明确合法路径）",
-            "",
-            "| 榜单 | 假设 | 证据来源 | 预计合法净收益 | 研发成本 | 停机/验证门槛 |",
-            "| --- | --- | --- | ---: | --- | --- |",
-        ]
-    )
-    if det_rows:
-        for key, label, h in det_rows:
-            lines.append(
-                f"| [{label}](research/{key}/README.md) | {h.get('title', '')} | {h.get('evidence', '')} | {h.get('expected_gain', '待量化')} | {h.get('cost', '中')} | {h.get('stop_rule', 'fast_screen 配对显著提速')} |"
-            )
-    else:
-        lines.append("| — | 暂无已登记确定性假设 | — | — | — | — |")
-    lines.append("")
-
-    lines.extend(
-        [
-            "### 通道二：新范式探索（策略族近限或机制/拓扑缺口专项突破）",
-            "",
-            "| 榜单 | 探索方向 | 触发依据（策略族底 / 神谕 / 关键路径） | 潜力窗口 | 研发成本 | 止损条件 |",
-            "| --- | --- | --- | ---: | --- | --- |",
-        ]
-    )
-    if exp_rows:
-        for key, label, h in exp_rows:
-            lines.append(
-                f"| [{label}](research/{key}/README.md) | {h.get('title', '')} | {h.get('evidence', '')} | {h.get('expected_gain', '待量化')} | {h.get('cost', '高')} | {h.get('stop_rule', '先用离线约束/反事实证伪，不盲写脚本')} |"
-            )
-    else:
-        lines.append("| — | 暂无已登记探索假设 | — | — | — | — |")
-    lines.append("")
 
     text = "\n".join(lines)
     # 白名单防泄漏硬门禁
@@ -296,7 +270,7 @@ def render_dashboard(spec: dict[str, Any], progress: dict[str, dict[str, Any]], 
 
 
 def verify_internal(spec: dict[str, Any], progress: dict[str, dict[str, Any]], own_live: dict[str, dict[str, Any]]) -> int:
-    """内部强证伪校验：严禁读公开榜；若本仓库合法实测击穿任何 certified 下界则报错。"""
+    """核对内部观测、全局逐路径界与上下层下界的关系。"""
     boards_spec = spec.get("boards") or {}
     violations: list[str] = []
     checked = 0
@@ -316,8 +290,9 @@ def verify_internal(spec: dict[str, Any], progress: dict[str, dict[str, Any]], o
                 violations.append(f"{key} {kind} 标为 certified 但缺少数值 seconds")
                 continue
             checked += 1
-            # 允许 0.05s 的随机抽样波动容差仅作提示；若明确低于下界即触发确定性/统计冲突告警
-            if cur_s + 1e-6 < float(sec):
+            # 只有逐路径界能由单场成绩直接证伪。族内证明还须人工确认实测属于同一策略族。
+            if (field == "global_lower_bound" and bound.get("objective") == "pathwise_lower_bound"
+                    and cur_s + 1e-6 < float(sec)):
                 violations.append(
                     f"INVALIDATED: {key} {kind} ({sec:.3f}s) 被本仓库合法实测 ({cur_s:.3f}s) 击穿！请立即撤销证明并重查约束。"
                 )
@@ -334,7 +309,7 @@ def verify_internal(spec: dict[str, Any], progress: dict[str, dict[str, Any]], o
         for v in violations:
             print(v, file=sys.stderr)
         return 1
-    print(f"INTERNAL_VERIFY_OK: 已核验 {checked} 项已证下界，全部满足合法实测约束与单调性。")
+    print(f"INTERNAL_VERIFY_OK: 已核验 {checked} 项已证下界，未发现全局逐路径界冲突或层级倒置。")
     return 0
 
 
@@ -405,12 +380,17 @@ def main(argv: list[str] | None = None) -> int:
     own_live = load_live_records()
 
     rc = 0
-    if args.build:
-        md = render_dashboard(spec, progress, own_live)
+    md = ""
+    if args.build or args.verify_internal:
+        try:
+            md = render_dashboard(spec, progress, own_live)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+    if args.verify_internal:
+        rc = verify_internal(spec, progress, own_live)
+    if args.build and rc == 0:
         LEADERBOARD_RESEARCH_DASHBOARD_PATH.write_text(md, encoding="utf-8")
         print(f"DASHBOARD_WRITTEN: {LEADERBOARD_RESEARCH_DASHBOARD_PATH}")
-    if args.verify_internal:
-        rc = max(rc, verify_internal(spec, progress, own_live))
     if args.audit_external:
         rc = max(rc, audit_external(spec, args.external_out))
     return rc

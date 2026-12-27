@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_pyramids` · `Core:c40433ef7f29` · **power ≥ 150,000** · No single-drone restriction · Full unlocks · Starting stock empty
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Check material, column height and overhead clearance. Check completion after placement and digging. Completion spawns a ripe flower with override 4s² for side s. Harvest it to credit power. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2304,2328,2341,2384,2424](../../../local_simulator/headless/Native/World.cs#L2304) · [Farm.cs L390](../../../local_simulator/headless/Native/Farm.cs#L390) · [Execution.cs L2158](../../../local_simulator/headless/Native/Execution.cs#L2158) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 2026-12-27 · **v17 (asymmetric ray `Stop_Block` relay & `r_end+1` early stop + unified single-list `layers[L]` serpentine repair slicing & hoisted planner)**: retains v16 harvest-on-completion and 31-drone asymmetric rays while fixing two structural bottlenecks: (1) **eliminates `0.385 s` ray stall timeouts** by allowing `role=0` rock drones to relay `Stop_Block` upon seeing it (bound `chunk_top+26`) and placing `Stop_Block` early on `Rock/Limestone` at `r_end+1` (`z < chunk_top`), removing 36 timeout stalls per seed-1 run; (2) **unified white/black repair slicing** via a single serpentine `layers[L]` table with hoisted `col_top/row_top` bounds—single-cell slices execute with zero W→B hops (2× upper-layer parallelism), and multi-cell slices sweep white forward then black in reverse (1-tile turn-around, removing cross-layer W/B bounce). Rust unbiased random 30/30 runs average **`4:23.224` (`263.224 s`)** (SD `9.422 s`, 95% CI `[259.705, 266.742] s`, range `249.942–285.054 s`, 0 warnings); vs v16, fixed seeds `1..20` improved `268.601 → 260.664 s` (**`−7.937 s`**, `20/20` wins, 95% CI `[−8.822, −7.052] s`) and holdout `101..120` improved `272.054 → 264.199 s` (**`−7.855 s`**, `20/20` wins, 95% CI `[−8.985, −6.725] s`); native C# seed 1 improved `270.108 → 263.423 s` (`−6.685 s`, 57 harvests with 0 gaps, net Power **`152,529.62`** > v16 `152,364.68`, `−886` moves, `−232` `wait_for`). Archived v16 to `history/20261227_v16_sim_4m26.811s.py`.
 
 2026-12-27 · v16 keeps the 30-tile world, ray search and cone repairs. The main drone returns to the apex while repairs are in progress and steps out and back if it needs to refresh its depth. It harvests as soon as the sunflower appears. Otherwise it still fills the apex and checks gaps. Other drones can finish during the harvest and return trip, but all must exit before the next shaft starts.
@@ -121,7 +141,8 @@ The 2026-11-25 version's vanilla game-random sample totaled 12 runs and 8,274.94
 
 `81f4184`'s 12 vanilla random samples totaled 7,908.176 game seconds, with SD 25.760s, fixed-sample 95% CI 642.648–675.382s, and 183.74s total wall clock across two batches. Its paired mean on seeds `1..6` was 646.264s. [Legacy Random Acceptance Report](../../../.codex/tmp/pyramids-wave12a/random-accept.json)
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
 Keep v17 immediate harvesting, asymmetric ray `Stop_Block` relay, and unified single-list repair slicing; next target Phase 3 center-origin corner distance, upper-layer multi-cone tail sharing, and cross-tower shaft pre-spawn overlap.
 
@@ -131,3 +152,11 @@ v15 pushes the unbiased random simulation mean to **`4:28.343` (`268.343 s`, Nat
 3. **Cross-Tower Shaft Pre-Spawn Overlap (`~5–10 s` headroom)**: Pre-spawning the next shaft tree during the final repair window to hide 5 serial spawn levels per tower.
 
 New directions follow the [shared strategy selection process](../../README.md#strategy-selection-and-elimination) to record mechanics, budgets, confidence levels, and stopping conditions; new results are written back to this page and the research state JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Without spending power, Σs²≥37,500. Model mining, same-column relays, top removal and harvest as resource dependencies. Compare adaptive and fixed crews and prove completion and harvest times in commit order.

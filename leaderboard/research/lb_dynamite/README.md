@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_dynamite` · `Core:c40433ef7f29` · **dynamite ≥ 10,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | Account for collected duds, ⌈m²×factor⌉ for m enclosed surviving mines at settlement and expenditure. Eight-neighbor checks do not wrap. A zero clears cover without automatically collecting nearby duds. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L2652,2691,2731,2747,5825](../../../local_simulator/headless/Native/World.cs#L2652) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 The current version upgrades to **1-tick cross-zone border `measure(dir)` direct sensing + single-wave overlapped analytical `geometry()` + 4-round 15-layer binomial Domino Jackhammer + tightened tail-stall cutoffs (`v12`)**, breaking the 5-minute mark on the Rust backend: 30/30 unbiased game-random runs average **4:59.750** (`299.750s`, SD `9.527s`, SE `1.739s`, 95% t-CI `[296.193, 303.308]s`, 0 warnings; **`−8.966s`** faster than same-backend `v11` `308.716s`), 20-seed paired mean diff **`−11.634s`** (`20/20`, independent holdout `7..20` **`−11.019s`** `14/14`), and native C# seed 1 drops to `291.765s` (`−3.707s` vs `v11` `295.472s`). Not yet live-verified; the current live record is `v11` `308.6s` (public `#1` is `296.984s`). [Current Script](../../scripts/lb_dynamite.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)
 
 - **1-tick cross-zone border `measure(dir)` direct sensing (`−9.65s` 6/6 standalone).** Per `Execution.cs:1850-1880`, `measure(dir)` and `get_pos_z(dir)` read an orthogonally adjacent dug Soot cell in 1 tick. `v12` precomputes `ext_dir` for all `rim` cells and invokes `read_ext_at()` (guarded by `get_pos_z(edir) == depth - 1` and `measure(edir) != None`, zero mine risk) after every rim dig, at `start_zone`/`launch_deferred` probes, on every wait-loop iteration, and right before `NOFEED` exit—cutting seed 1 host `resume_zone` count from `16.9/board` to `13.6/board`.
@@ -67,9 +87,17 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-16 | C# random sim **5:01.363** (12 runs, `301.363s`, SD `8.170s`); Rust random30 `308.716s` (live `308.6s`) | 36-zone dynamic pre-spawn, `Δdepth>=8` `0`-flood instant-safe probe, early walled-off abort, 31-worker `geometry()` & 3-spawn 17-layer Domino Jackhammer (`v11`) | [20261216_v11_sim_5m01.363s.py](history/20261216_v11_sim_5m01.363s.py) |
 | 2026-12-22 | Rust random30 **4:59.750** (`299.750s`, SD `9.527s`, 95% CI `[296.193, 303.308]s`, 0 warnings); 20-seed paired **`−11.634s`** (20/20, holdout `7..20` `−11.019s` 14/14); C# seed 1 `291.765s` (`−3.707s`) | 1-tick cross-zone border `measure(dir)` direct sensing, single-wave overlapped analytical `geometry()`, 4-round 15-layer binomial Domino Jackhammer (`edge+4`), tightened tail-stall cutoffs (`v12`) | Current [lb_dynamite.py](../../scripts/lb_dynamite.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
-- `v12` delivers a unanimous **`−11.634s` (20/20)** paired speedup over `v11` and breaks 5 minutes (`4:59.750` on Rust random30, `−8.966s` vs same-backend `v11` `308.716s`), ready for live verification against `#1` (`296.984s`).
 - Further gains toward `282s` (~`17s` gap) are gated by intra-zone moves (`move_adj` + `fly_inzone`), remaining `~13.6/board` host respawns (`fly_resume`), and `~165/board` 200t relay spawns (`spawn_relay`), requiring a single-writer zero-conflict physical takeover protocol or lower-relay border topology rather than parameter or grid retuning.
 
 Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+Compare partitions, shared fronts and asynchronous stopping. Restrict each drone to local observations and track the last enclosing edge. Use pooled knowledge only for a relaxation. Charge duplicate work and accidental triggers.

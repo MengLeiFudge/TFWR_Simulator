@@ -4,6 +4,26 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+### Proof progress
+
+`lb_ores` · `Core:c40433ef7f29` · **quartz ≥ 20,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
+
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 30.434 s. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+
+| Stage | Status | Evidence and admission |
+| --- | --- | --- |
+| L0.1 | Open | dig() takes no direction. Prospecting spends iron and reveals information about the nearest deposit. Each max-level quartz block pays eight and requires digging on its column. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
+| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L111) · `(⌈2500/32⌉−1) × 10/1.5⁸`. Ignore prospecting, overburden and travel. Waive the last cooldown and round down to milliseconds. Recheck scope after L0.1 passes. |
+| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
+| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
+| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
+| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+
+[LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L166,961](../../../local_simulator/headless/Native/Execution.cs#L166) · [Farm.cs L743,1854](../../../local_simulator/headless/Native/Farm.cs#L743) · [Simulation.cs L168,270](../../../local_simulator/headless/Native/Simulation.cs#L168) · [Proof and admission](../README.md#proof-and-admission)
+
+### Existing implementation and observations
+
 On 2026-12-25, upgraded to **v12 (`u4_1025_c4`, unified basalt-physics `hp >= 4` cave-in bridge + exact `get_hardness(d)` multi-place + hot-path VM diet + slip-proof 6-cycle cutoff)**: Rust 116-run unbiased random sampling (`116/116` runs, `7,191.5 s` total, `0` failures, `0` warnings, `0` dropped) averaged **`1:01.996` (`61.996 s`)** (SD `1.164 s`, SE `0.108 s`, **entire 95% CI `[61.781, 62.210] s` strictly below new Steam `#1` `62.452 s`**, `−0.455 s` vs v11 random `62.451 s`); Rust default adaptive random (`30/30` runs, `0` warnings) averaged **`1:02.240` (`62.240 s`)**; Rust 120-seed paired across 3 independent blocks beat v11 (`62.295 s → 62.083 s`, **`−0.212 s`**, 95% t-CI `[−0.359, −0.064] s`, `t = −2.84`, `75/120` wins; Dev 40 `1–40`: **`−0.270 s`**, 95% CI `[−0.511, −0.030] s`, `27/40` wins; Holdout 40 `101–140`: **`−0.286 s`**, 95% CI `[−0.511, −0.062] s`, `28/40` wins; Extra 40 `201–240`: `−0.078 s`); Native C# 4-seed paired cross-check (`1–4`) beat v11 (`63.251 s → 62.518 s`, **`−0.733 s`**, 95% CI `[−1.110, −0.357] s`, **`4/4` wins**, `0` failures, `0` warnings). Native C# `--syntax-only` passed, `1,074` lines (`8,225` Python AST nodes, `< 100,000`), and `micro_audit` reported `0` high/medium findings. Core changes: ① unified final-step Chunk-2 `z_here >= tz` substitution across both `z_here == -32` and `z_here <= -33` (`z_next >= z_here + 2`, `get_hardness() >= 4`, grounded in ordinary Basalt `maxHardness = 2` so `place(Dirt)+dig() + Basalt = 3.8 < 4`) and extended Chunk-1 bulldoze threshold from `z_here <= -20` to `<= -16`; ② exact `get_hardness(d)` valuation (`100 * val > 85 * gap + 100`) in `z_here < tz` multi-place bridging; ③ hot-path VM diet (parity pre-check before squaring in `ore_solve_l_shape()`, Iron-free Chunk-0 Dirt shaft loop `z > -16`, split overburden/Quartz loops in `ore_worker()`, `ores` set lookup & `rem` counter & `dist_nw > 14` short-circuit in `ore_approach_target()`, and `cfg` tuple packing in `ore_launch()`); ④ fine-tuned 6-cycle cutoff (`t_clear 10.3 → 10.25 s`, `t_min_adapt 7.8 → 7.75 s`, C4 stretch window widened `[6900, 7700] → [6800, 7900]`). Archived v11 to `history/20261224_v11_1m02.451s_e70cf0b.py`. [Current Script](../../scripts/lb_ores.py) · [Steam Leaderboard](https://steamcommunity.com/stats/2060160/leaderboards/21444636/) · [Public Snapshot](../../status_snapshot.md)
 
 Prior version (v11 / `d3_t103`, 2026-12-24 live `1:02.492` #2, Rust random 116 runs `1:02.451`): introduced guarded `place(Grounds.Dirt) + dig()` cave-in bridges in `ore_approach_target()` and rebalanced 6-cycle cutoff (`t_clear=10.3 s`). Archived to `history/20261224_v11_1m02.451s_e70cf0b.py`.
@@ -72,9 +92,17 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-24 | Live **1:02.492** (#2); Rust adaptive random **1:02.451** (116/116 runs, 95% CI `[62.200, 62.703] s`); 40-seed paired `−1.346 s` (`40/40`); C# 4-seed `−1.101 s` (`4/4`) | Guarded Chunk-2 `place(Dirt)+dig()` cave-in bridge in `ore_approach_target()` (depth-carry, `z_here < tz` multi-place, high-hardness substitution) + rebalanced 6-cycle cutoff (`t_clear=10.3 s`) | [20261224_v11_1m02.451s_e70cf0b.py](history/20261224_v11_1m02.451s_e70cf0b.py) |
 | 2026-12-25 | Rust 116-run random **1:01.996** (`61.996 s`, 95% CI `[61.781, 62.210] s` `< #1 62.452 s`); 120-seed paired `−0.212 s` (`75/120`, Dev40 `−0.270 s`, Hold40 `−0.286 s`); C# 4-seed `−0.733 s` (`4/4`) | Unified basalt-physics `hp >= 4` final-step bridge (`z_here <= -32`, `z_next >= z_here + 2`), exact `get_hardness(d)` multi-place gate, hot-path VM diet (parity pre-check, Chunk-0 Dirt loop, split ob/Quartz loops, `ores` set, `cfg` tuple), and `t_clear=10.25 s` + C4 `[6800, 7900]` | [Current Script](../../scripts/lb_ores.py) |
 
-## Next Optimization Directions
+<details>
+<summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
 
-- Unbiased simulation mean has reached **`1:01.996` (`61.996 s`, 95% CI `[61.781, 62.210] s` strictly below Steam `#1` `62.452 s`)**, with native C# 4-seed paired improving **`−0.733 s`** (`4/4` wins, `0` warnings) over live v11 (`1:02.492`), ready for full live leaderboard submission by the coordinator.
 - Remaining gap above the `30.49 s` pure-Quartz floor sits mainly in 6-cycle shaft digging (`~4.8 s`), startup travel (`~3.1 s`), true vein overburden (`~6.8 s`), and triangulation/dispersal moves (`~4.5 s`); further large gains would require lower-step 3D localization or lightweight cross-drone spatial deconfliction.
 
 Document mechanisms, budgets, confidence levels, and stop conditions for new directions following the [shared strategy selection workflow](../../README.md#strategy-selection-and-elimination), and write new results back to this page and the research status JSON.
+
+</details>
+
+## Next Optimization Directions
+
+Complete L0.1 first. Prove the following in order before implementation.
+
+At least 2,500 blocks. Compare independent shafts, shared borders and shrinking regions. Track iron in commit order. Value blind digging versus retiring after depletion and time the team crossing, not summed idle times.
