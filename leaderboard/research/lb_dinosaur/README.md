@@ -32,6 +32,10 @@ Using the integer recurrence from 400 ticks, segments 1–200, 201–470, 471–
 
 **Internal comparison (435.151 s simulated reference).** Even a free remainder leaves the first 200 growths over budget. Keep the fixed ring as fallback and require an exit after shortcuts.
 
+**Can workers steer apples?** World 3982–4009 and 4058–4120 enumerate the connected surface at the head depth, excluding the head, body and apples. Workers and crops remain eligible. An occupied destination can prevent apple creation and a changed connected surface removes the target. Discard the budget based on blocking candidate cells.
+
+**Conditional cost of freezing the cycle.** Require a contiguous body on the chosen cycle, head on an apple, switching from observed history and independent uniform future draws. For m=1024−i and forward distance d to the preview, V₂(d)=d+1 includes the final step. Use the transition P above to evaluate Vₘ(d)=d+ΣᵧPₘ(d,y)Vₘ₋₁(y) backwards. Extremizing over d gives 57779–58264 remaining moves at i=470, 14192–14431 at 750 and 9502–9698 at 800. At 33+1 ticks per step the maximum conditional means take about 326.08, 80.77 and 54.27 s. The 271.81 s budget difference between 470 and 800 must cover travel, decisions and reconnection across 330 growths. At 800 all other work must fit within 2313816 ticks to beat the simulation reference on that budget. Discontinuous bodies and decisions using unrevealed information are excluded.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L3898,3959,3978,4065](../../../local_simulator/headless/Native/World.cs#L3898) · [Farm.cs L275](../../../local_simulator/headless/Native/Farm.cs#L275) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan
