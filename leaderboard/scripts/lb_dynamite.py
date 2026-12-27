@@ -1,11 +1,12 @@
 from __builtins__ import *
-# 完整轮时间：4:59.750（2026-12-22 Rust 后端默认游戏随机 30/30 轮均值 299.750s，SD 9.527s，SE 1.739s，95% 区间 [296.193, 303.308]s，0 警告；同后端较 v11 308.716s 快 -8.966s；20 种子配对 294.590s 对 306.224s，均差 -11.634s，20/20 全胜，独立留出 7..20 均差 -11.019s 14/14 全胜；C# seed 1 291.765s 较 v11 295.472s 快 -3.707s）。
-# dyn_multi_v12: 1-tick 跨区边界 measure(dir) 即时直读（rim 挖后/探针/每拍轮询/NOFEED 补读）+ 单波重叠解析 geometry() + 4 轮 15 层二项多米诺钻井（edge+4）+ 紧缩尾盘停滞阈值。
+# 完整轮时间：4:51.415（2026-12-28 Rust 默认随机 30/30 轮均值，SD 9.121 秒，固定及留出各 20 对全胜）
+# v13：每轮只建一次分区初态。每盘 wait_for 取独立副本，盘内句柄、日志与游标互不复用。
 # 状态 0 未知，1 安全，2 雷，3 已开零或已证内部零，4..11 已开数字。
 
 
 def lb_dynamite():
     geo = geometry()
+    template = spawn_drone(board_template, geo[0], geo[2])
     prev = 0
     force_no_probe = False
     for cycle in range(180):
@@ -50,7 +51,7 @@ def lb_dynamite():
         if measure():
             prev = 0
             continue
-        hit_mine = solve_board(geo, depth, before, safe_probe)
+        hit_mine = solve_board(geo, depth, before, safe_probe, template)
         if hit_mine:
             force_no_probe = True
         if num_items(Items.Dynamite) >= 10000000:
@@ -1300,7 +1301,31 @@ def finish_pockets(saved, logs, maps, links, rem, dirty):
     return len(targets), extra, state
 
 
-def solve_board(geo, depth, before, safe_probe):
+def board_template(maps, links):
+    handles = []
+    rem = []
+    logs = []
+    extra_pkts = []
+    saved = []
+    launched = []
+    watch_dead = []
+    cursor = []
+    for g in range(36):
+        handles.append(None)
+        rem.append(maps[g][10])
+        logs.append([])
+        extra_pkts.append([])
+        saved.append(None)
+        launched.append(g < 28)
+        watch_dead.append(g >= 28)
+        cur = {}
+        for k in links[g]:
+            cur[k] = 0
+        cursor.append(cur)
+    return handles, rem, logs, extra_pkts, saved, launched, watch_dead, cursor
+
+
+def solve_board(geo, depth, before, safe_probe, template):
     maps, r2maps, links, scopes, edges = geo
     cutoff = before + 20000
     if cutoff > 10000000:
@@ -1328,26 +1353,7 @@ def solve_board(geo, depth, before, safe_probe):
     elif need_dyn <= 274000:
         goal_done = 880
     deadline = get_time() + 4.5
-    handles = []
-    rem = []
-    logs = []
-    extra_pkts = []
-    saved = []
-    launched = []
-    watch_dead = []
-    cursor = []
-    for g in range(36):
-        handles.append(None)
-        rem.append(maps[g][10])
-        logs.append([])
-        extra_pkts.append([])
-        saved.append(None)
-        launched.append(g < 28)
-        watch_dead.append(g >= 28)
-        cur = {}
-        for k in links[g]:
-            cur[k] = 0
-        cursor.append(cur)
+    handles, rem, logs, extra_pkts, saved, launched, watch_dead, cursor = wait_for(template)
     # Staggered Wave 0 + Wave 1 (zones 0..11)
     h0 = spawn_drone(start_zone, 0, maps[0], depth, cutoff, False, [], deadline, False)
     while h0 == None:

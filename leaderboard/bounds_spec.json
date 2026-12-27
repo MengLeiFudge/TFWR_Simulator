@@ -2087,7 +2087,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "中央差集33.92图每图8.84秒，复核边界实际可见率",
+      "bottleneck_next": "复盘救援阶段的重复派机和区内往返，分离轮询耗费与关键路径",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2095,7 +2095,7 @@
         "只按已处理格数推断平方奖会漏掉邻接关系，两个未清安全格最多可阻断 16 雷。",
         "仅靠普通爆破收炸药不可行，奖励来自控制器，使用炸药会扣库存。"
       ],
-      "script_gap": "比较分区、共享前沿和异步提前结算。按各机可见信息限定动作，逐次追踪谁能完成最后一条包围边。全知合并只作松弛，合法策略须计边界重复与误爆损失。",
+      "script_gap": "v13 复用空白分区模板，40 对全胜。邻机接力与提前结算未胜，继续比较跨区信息流和救援调度。",
       "l0_source_refs": [
         "Native/World.cs:5825",
         "Native/World.cs:2572",

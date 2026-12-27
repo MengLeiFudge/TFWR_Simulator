@@ -8,17 +8,17 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_dynamite` · `Core:c40433ef7f29` · **dynamite ≥ 10,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
 
-**Only L0.3 is open.** L=0.032 s, global stopping ε=0.001 s. Engineering target pending.
+**v13 passed L3 locally.** T=295.22 s, L=0.032 s, ε=0.001 s. L4 awaits authorization.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥0.032 s |
-| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
-| L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
-| L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
-| L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
-| L4 | Blocked | Reconcile full live statistics, deviations and failures for the same revision. |
+| L0.3 | Proved | T=295.22 [Routes](#independent-route-comparison) [v13](#v13-template-reuse) |
+| L1 | Proved | [v13](#v13-template-reuse) Initialization budget |
+| L2 | Proved | [v13](#v13-template-reuse) 2/2 + 6/6 |
+| L3 | Proved | [v13](#v13-template-reuse) 40/40 + 30/30 |
+| L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Up to 138 planned mines. In the standard intact-layer model 16(d+m²) gives at most 318880, requiring 32 layers, or 32 if each loses one surrounded mine at fixed safe count. Even 137 surrounded per layer can suffice in 32 layers. Zero hardness does not cost 200 ticks. Flooding exposes cells without collecting them. Compare early scoring and further enclosure, accounting for failed placement, failures and spending. The live board filters the explosive drill.
 
@@ -52,7 +52,19 @@ Source lines · World 2553–2578,2604–2652,2691–2751,2809–2857,4134
 
 ### Existing implementation and observations
 
-The current version upgrades to **1-tick cross-zone border `measure(dir)` direct sensing + single-wave overlapped analytical `geometry()` + 4-round 15-layer binomial Domino Jackhammer + tightened tail-stall cutoffs (`v12`)**, breaking the 5-minute mark on the Rust backend: 30/30 unbiased game-random runs average **4:59.750** (`299.750s`, SD `9.527s`, SE `1.739s`, 95% t-CI `[296.193, 303.308]s`, 0 warnings; **`−8.966s`** faster than same-backend `v11` `308.716s`), 20-seed paired mean diff **`−11.634s`** (`20/20`, independent holdout `7..20` **`−11.019s`** `14/14`), and native C# seed 1 drops to `291.765s` (`−3.707s` vs `v11` `295.472s`). Not yet live-verified; the current live record is `v11` `308.6s` (public `#1` is `296.984s`). [Current Script](../../scripts/lb_dynamite.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)
+#### v13 template reuse
+
+**Feasibility.** Keep the central opening, local inference in 36 zones, boundary observations, packet forwarding and net stock checks. Central subset inference has no demonstrated gain after communication costs. Spawn one worker after geometry setup to build eight initial containers with static remaining counts, empty handles, empty logs and zero cursors. Each board gets a fresh deep copy. Execution 1965–1979 creates a new copy map on each completed handle read. Clearing a board does not require a live builder. No new observations or explosives are needed. Preserve failed-probe fallback, blast costs, the 180-board cap and the ten-million net goal. A short return still fails.
+
+**Budget.** T=295.22 s subtracts an estimated 4.53 s from 299.750 s. Save about 841 ticks per board over 34 boards, pay 200 to spawn and overlap construction with drilling. C# seed 1 spent 29470 ticks on 35 initializations before the change. One build costs 554 interpreter and 289 API ticks. Dispatch costs 202 ticks and 35 reads cost 35 API ticks with 0.005761 s total latency. Full overlap implies 4.812 s saved. Rescue occupied 230.910 of 291.763 baseline seconds. The earlier joint VM and move counterfactual saved 111.28 s with +3.81 s interaction, excluded from this estimate. Scheduling can change the board count. U and the global gap remain open.
+
+**Local validation.** Native syntax passed for candidate `682680249c61`. Only header comments changed on promotion. Rust saved 5.022 s on two seeds and 4.655 s across six wins in 5.29 wall seconds. Seeds 1–20 improved from 294.590 to 289.780 s, paired difference −4.810 s with 95% interval [−5.132,−4.487]. Holdout 101–120 improved from 294.527 to 289.539 s, −4.988 s [−5.650,−4.326]. Both won 20/20. Wall times were 9.14/8.71 and 8.56/8.38 s. All 30 random runs completed in 8.79 wall seconds with mean 291.415 s, SD 9.121, SE 1.665 and 95% interval [288.009,294.821]. Sampling reached its cap without early convergence. No failures, warnings or dropped output. The first C# hot spot run timed out. The complete seed 1 run took 286.657 game seconds and 217.455 wall seconds with 10002994 net dynamite. No live run.
+
+**Costs and alternatives.** The audit returned 112 informational findings and none at high or medium levels. The first six interpreter sites are polling delays on lines 973–978, each 4.551%. Removing them changes packet timing. The other nine are packet checks and inference. The 158 sites at or above 0.1% split into 65 before line 776, 76 on 776–1303 and 17 thereafter, covering existing inference, zone control and dispatch. Template reads cost zero interpreter ticks. Local evidence is under `.codex/tests/limitMine/l3/`. Against this version neighbor relays lost 0.375 s in stage one. Endgame mine certificates gained 1.347 s initially but lost 0.403 s after four pairs. Neither was merged.
+
+#### v12
+
+Version 12 introduced **1-tick cross-zone border `measure(dir)` direct sensing + single-wave overlapped analytical `geometry()` + 4-round 15-layer binomial Domino Jackhammer + tightened tail-stall cutoffs (`v12`)**, breaking the 5-minute mark on the Rust backend: 30/30 unbiased game-random runs average **4:59.750** (`299.750s`, SD `9.527s`, SE `1.739s`, 95% t-CI `[296.193, 303.308]s`, 0 warnings; **`−8.966s`** faster than same-backend `v11` `308.716s`), 20-seed paired mean diff **`−11.634s`** (`20/20`, independent holdout `7..20` **`−11.019s`** `14/14`), and native C# seed 1 drops to `291.765s` (`−3.707s` vs `v11` `295.472s`). Not yet live-verified; the current live record is `v11` `308.6s` (public `#1` is `296.984s`). [Current Script](../../scripts/lb_dynamite.py) · [Public Snapshot](../../status_snapshot.md) · [Progress Overview](../../leaderboard_progress.md)
 
 - **1-tick cross-zone border `measure(dir)` direct sensing (`−9.65s` 6/6 standalone).** Per `Execution.cs:1850-1880`, `measure(dir)` and `get_pos_z(dir)` read an orthogonally adjacent dug Soot cell in 1 tick. `v12` precomputes `ext_dir` for all `rim` cells and invokes `read_ext_at()` (guarded by `get_pos_z(edir) == depth - 1` and `measure(edir) != None`, zero mine risk) after every rim dig, at `start_zone`/`launch_deferred` probes, on every wait-loop iteration, and right before `NOFEED` exit—cutting seed 1 host `resume_zone` count from `16.9/board` to `13.6/board`.
 - **Single-wave overlapped analytical `geometry()` (`~−2.0s` deterministic).** Eliminates the two-wave `make_rows` + `zone_map` pipeline and 1,024-cell host unpacking by building each zone directly from its analytical rectangle in 3 helper spawners (8 tiny pairs + 20 singles = 28 workers + 3 helpers = 31 slots), overlapping all zone builds with `fly(0, 495)` (`4.67s -> 2.68s`).
@@ -113,7 +125,8 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-05 | Live 7:32.660 (#2, 16 runs, request 619), random sim 7:31.260 (17 runs) | Workers dispatch adjacent tiles in place; coordinator asynchronously adopts child drones | [20261205_v07_sim_7m31.260s_dbe1a755.py](history/20261205_v07_sim_7m31.260s_dbe1a755.py) |
 | 2026-12-16 | Live 6:48.832 (#2, 18 runs, wall-clock 18m 54s, request 655); random sim 6:43.011 (12 runs, SD 10.810s); 4-seed paired −46.299s (4/4 faster) | 24-zone persistent relay & peer-handle subscription architecture (`v08`) | [20261216_v08_6m48.832s_4286038.py](history/20261216_v08_6m48.832s_4286038.py) |
 | 2026-12-16 | C# random sim **5:01.363** (12 runs, `301.363s`, SD `8.170s`); Rust random30 `308.716s` (live `308.6s`) | 36-zone dynamic pre-spawn, `Δdepth>=8` `0`-flood instant-safe probe, early walled-off abort, 31-worker `geometry()` & 3-spawn 17-layer Domino Jackhammer (`v11`) | [20261216_v11_sim_5m01.363s.py](history/20261216_v11_sim_5m01.363s.py) |
-| 2026-12-22 | Rust random30 **4:59.750** (`299.750s`, SD `9.527s`, 95% CI `[296.193, 303.308]s`, 0 warnings); 20-seed paired **`−11.634s`** (20/20, holdout `7..20` `−11.019s` 14/14); C# seed 1 `291.765s` (`−3.707s`) | 1-tick cross-zone border `measure(dir)` direct sensing, single-wave overlapped analytical `geometry()`, 4-round 15-layer binomial Domino Jackhammer (`edge+4`), tightened tail-stall cutoffs (`v12`) | Current [lb_dynamite.py](../../scripts/lb_dynamite.py) |
+| 2026-12-22 | Rust random30 **4:59.750** (`299.750s`, SD `9.527s`, 95% CI `[296.193, 303.308]s`, 0 warnings); 20-seed paired **`−11.634s`** (20/20, holdout `7..20` `−11.019s` 14/14); C# seed 1 `291.765s` (`−3.707s`) | 1-tick cross-zone border `measure(dir)` direct sensing, single-wave overlapped analytical `geometry()`, 4-round 15-layer binomial Domino Jackhammer (`edge+4`), tightened tail-stall cutoffs (`v12`) | [v12](history/20261222_v12_sim_4m59.750s.py) |
+| 2026-12-28 | Rust 30/30 · 291.415 s | Reuse initial zone state | [v13](../../scripts/lb_dynamite.py) |
 
 <details>
 <summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
@@ -126,6 +139,6 @@ Document mechanisms, budgets, confidence levels, and stop conditions for new dir
 
 ## Next Optimization Directions
 
-Complete L0.3 first. Prove the following in order before implementation.
+Live verification requires authorization. For the next route, investigate repeated dispatch and travel in the rescue phase.
 
 Compare partitions, shared fronts and asynchronous stopping. Restrict each drone to local observations and track the last enclosing edge. Use pooled knowledge only for a relaxation. Charge duplicate work and accidental triggers.
