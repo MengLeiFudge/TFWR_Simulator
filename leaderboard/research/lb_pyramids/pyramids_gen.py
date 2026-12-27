@@ -34,27 +34,45 @@ def emit(rows):
     return f'if k < {rows[mid][0]}:\n' + indent(emit(rows[:mid]), '    ') + emit(rows[mid:])
 
 
-def central_scans():
+def central_scans(tail_columns=2):
+    assert tail_columns in (1, 2)
     lines = []
-    for i, columns in ((6, range(1, 14)), (7, range(25, 13, -1)),
-                       (8, range(1, 14)), (9, range(25, 13, -1)),
-                       (4, range(1, 13)), (5, range(25, 12, -1)),
+    seen = set()
+
+    def scan_column(x, y):
+        for yy, direction in ((y - 1, 'South'), (y, ''), (y + 1, 'North')):
+            assert (x, yy) not in seen, (x, yy)
+            seen.add((x, yy))
+            height = 14 - max(abs(x - 13), abs(yy - 13))
+            lines.extend([
+                f'    while get_pos_z({direction}) > floor + {height}:',
+                '        if get_world_size() != 27 or get_time() > deadline:',
+                '            return [(-3, y, 0)]',
+                f'    if get_ground_type({direction}) != sand:',
+                f'        report_hole(found, {x}, {yy}, floor)',
+            ])
+
+    for i, columns in ((6, range(1, 14)), (7, range(25, 13 + tail_columns, -1)),
+                       (8, range(1, 14 - tail_columns)), (9, range(25, 13 + tail_columns, -1)),
+                       (4, range(1, 14)), (5, range(25, 13, -1)),
                        (10, range(1, 14)), (11, range(25, 13, -1))):
         y = 3 + (i // 2) * 3
         lines.append(f'if i == {i}:')
         for x in columns:
             if x != columns.start:
                 lines.append('    move(d)')
-            for yy, direction in ((y - 1, 'South'), (y, ''), (y + 1, 'North')):
-                height = 14 - max(abs(x - 13), abs(yy - 13))
-                lines.extend([
-                    f'    while get_pos_z({direction}) > floor + {height}:',
-                    '        if get_world_size() != 27 or get_time() > deadline:',
-                    '            return [(-3, y, 0)]',
-                    f'    if get_ground_type({direction}) != sand:',
-                    f'        report_hole(found, {x}, {yy}, floor)',
-                ])
+            scan_column(x, y)
+        if i in (5, 10, 11):
+            vertical = 'North' if i == 5 else 'South'
+            y += 3 if i == 5 else -3
+            lines.extend([f'    move({vertical})'] * 3)
+            x = columns[-1]
+            scan_column(x, y)
+            if tail_columns == 2:
+                lines.append('    move(West)' if i == 10 else '    move(East)')
+                scan_column(x - 1 if i == 10 else x + 1, y)
         lines.append('    return found')
+    assert seen == {(x, y) for x in range(1, 26) for y in range(8, 20)}
     return '\n'.join(lines)
 
 

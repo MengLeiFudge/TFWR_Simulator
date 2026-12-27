@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:47.339（2026-12-28 v21，Rust 随机 60 轮均值，SD 8.564 秒，固定与新留出 39/40 胜，分别省 5.395、5.542 秒）
+# 完整轮时间：3:41.203（2026-12-28 v22，Rust 随机 60 轮均值，SD 10.070 秒，固定与新留出 38/40 胜，分别省 7.688、5.885 秒）
 
 def lb_pyramids():
     Sand = Grounds.Sand
@@ -254,7 +254,8 @@ def edge(i, floor, deadline):
         if get_ground_type() != sand:
             found.append((get_pos_x(), get_pos_y(), 1))
             pyramid_floor_sand(floor)
-        if horizontal and get_ground_type(inner) != sand:
+        # The y=24 scans already report the upper inner row.
+        if horizontal and not y and get_ground_type(inner) != sand:
             report_hole(found, get_pos_x(), yy, floor)
         n -= 2
         if not horizontal:

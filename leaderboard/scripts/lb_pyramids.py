@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:47.339（2026-12-28 v21，Rust 随机 60 轮均值，SD 8.564 秒，固定与新留出 39/40 胜，分别省 5.395、5.542 秒）
+# 完整轮时间：3:41.203（2026-12-28 v22，Rust 随机 60 轮均值，SD 10.070 秒，固定与新留出 38/40 胜，分别省 7.688、5.885 秒）
 # 生成自：leaderboard/research/lb_pyramids/pyramids_gen.py + leaderboard/research/lb_pyramids/lb_pyramids.template.py
 # 生成配置：leaderboard/research/lb_pyramids/lb_pyramids.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -257,7 +257,8 @@ def edge(i, floor, deadline):
         if get_ground_type() != sand:
             found.append((get_pos_x(), get_pos_y(), 1))
             pyramid_floor_sand(floor)
-        if horizontal and get_ground_type(inner) != sand:
+        # The y=24 scans already report the upper inner row.
+        if horizontal and not y and get_ground_type(inner) != sand:
             report_hole(found, get_pos_x(), yy, floor)
         n -= 2
         if not horizontal:
@@ -680,38 +681,6 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 16, 13, floor)
-        move(d)
-        while get_pos_z(South) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 15, 11, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 15, 12, floor)
-        while get_pos_z(North) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 15, 13, floor)
-        move(d)
-        while get_pos_z(South) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 14, 11, floor)
-        while get_pos_z() > floor + 13:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 14, 12, floor)
-        while get_pos_z(North) > floor + 13:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 14, 13, floor)
         return found
     if i == 8:
         while get_pos_z(South) > floor + 2:
@@ -889,38 +858,6 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 11, 16, floor)
-        move(d)
-        while get_pos_z(South) > floor + 13:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 12, 14, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 12, 15, floor)
-        while get_pos_z(North) > floor + 11:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 12, 16, floor)
-        move(d)
-        while get_pos_z(South) > floor + 13:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 13, 14, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 13, 15, floor)
-        while get_pos_z(North) > floor + 11:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 13, 16, floor)
         return found
     if i == 9:
         while get_pos_z(South) > floor + 2:
@@ -1082,38 +1019,6 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 16, 16, floor)
-        move(d)
-        while get_pos_z(South) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 15, 14, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 15, 15, floor)
-        while get_pos_z(North) > floor + 11:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 15, 16, floor)
-        move(d)
-        while get_pos_z(South) > floor + 13:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 14, 14, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 14, 15, floor)
-        while get_pos_z(North) > floor + 11:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 14, 16, floor)
         return found
     if i == 4:
         while get_pos_z(South) > floor + 2:
@@ -1307,6 +1212,22 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 12, 10, floor)
+        move(d)
+        while get_pos_z(South) > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 13, 8, floor)
+        while get_pos_z() > floor + 10:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 13, 9, floor)
+        while get_pos_z(North) > floor + 11:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 13, 10, floor)
         return found
     if i == 5:
         while get_pos_z(South) > floor + 2:
@@ -1500,22 +1421,40 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 14, 10, floor)
-        move(d)
-        while get_pos_z(South) > floor + 9:
+        move(North)
+        move(North)
+        move(North)
+        while get_pos_z(South) > floor + 12:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 13, 8, floor)
-        while get_pos_z() > floor + 10:
+            report_hole(found, 14, 11, floor)
+        while get_pos_z() > floor + 13:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 13, 9, floor)
-        while get_pos_z(North) > floor + 11:
+            report_hole(found, 14, 12, floor)
+        while get_pos_z(North) > floor + 13:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 13, 10, floor)
+            report_hole(found, 14, 13, floor)
+        move(East)
+        while get_pos_z(South) > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 15, 11, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 15, 12, floor)
+        while get_pos_z(North) > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 15, 13, floor)
         return found
     if i == 10:
         while get_pos_z(South) > floor + 2:
@@ -1725,6 +1664,40 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 13, 19, floor)
+        move(South)
+        move(South)
+        move(South)
+        while get_pos_z(South) > floor + 13:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 13, 14, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 13, 15, floor)
+        while get_pos_z(North) > floor + 11:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 13, 16, floor)
+        move(West)
+        while get_pos_z(South) > floor + 13:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 12, 14, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 12, 15, floor)
+        while get_pos_z(North) > floor + 11:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 12, 16, floor)
         return found
     if i == 11:
         while get_pos_z(South) > floor + 2:
@@ -1918,6 +1891,40 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 14, 19, floor)
+        move(South)
+        move(South)
+        move(South)
+        while get_pos_z(South) > floor + 13:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 14, 14, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 14, 15, floor)
+        while get_pos_z(North) > floor + 11:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 14, 16, floor)
+        move(East)
+        while get_pos_z(South) > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 15, 14, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 15, 15, floor)
+        while get_pos_z(North) > floor + 11:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 15, 16, floor)
         return found
     top = floor + 14
     lanes = [(y-1, South, abs(y-14)), (y, None, abs(y-13)), (y+1, North, abs(y-12))]

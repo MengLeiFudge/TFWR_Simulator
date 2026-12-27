@@ -8,16 +8,16 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pyramids` · `Core:c40433ef7f29` · **power ≥ 150,000** · No single-drone restriction · Full unlocks · Starting stock empty
 
-**v21 passed local L3.** T=232.209 s, L=0.164 s, ε=0.001 s.
+**v22 passed local L3.** T=224.339 s, L=0.164 s, ε=0.001 s.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥0.164 s |
-| L0.3 | Proved | T=232.209 [Routes](#independent-route-comparison) [v21](#v21-vertical-edge-relay-and-placement-deadlines) |
-| L1 | Proved | [v21](#v21-vertical-edge-relay-and-placement-deadlines) Cost and timing |
-| L2 | Proved | [v21](#v21-vertical-edge-relay-and-placement-deadlines) 2/2 + 8/8 |
-| L3 | Proved | [v21](#v21-vertical-edge-relay-and-placement-deadlines) 39/40 + 30/30 + 30/30 |
+| L0.3 | Proved | T=224.339 [Routes](#independent-route-comparison) [v22](#v22-unique-inner-rows-and-shared-scans) |
+| L1 | Proved | [v22](#v22-unique-inner-rows-and-shared-scans) Cost and timing |
+| L2 | Proved | [v22](#v22-unique-inner-rows-and-shared-scans) 2/2 + 8/8 |
+| L3 | Proved | [v22](#v22-unique-inner-rows-and-shared-scans) 38/40 + 30/30 + 30/30 |
 | L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Maximum width 29, at most 3364 power, at least 45 towers before consumption. Three to six distinct missing columns give expected fill volume 4.5Σⱼ(s−2j)²/s² over positive widths, 24.052 at maximum size before selection. Start at first discovery. Top digging can trigger completion, harvesting is separate. Compare streaming repair with screening first, including material supply, relay and center coverage.
@@ -68,6 +68,20 @@ Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · E
 **L0.2.** Only mushrooms are pushable and none occur here. Collapse removes blocks. Tilling cannot create sand or color. Each missing column requires a placement consuming one block, plus a harvest per tower (Farm 390–411, Execution 1721–1749, 2158). Grant width 7/29 and zero drain. At least 154/45 towers require four standard actions each. With 32 slots, 180 actions need ≥1000 ticks even granting all workers up front and waiving the last window. Each slot submits once per 200 ticks. Replacing it incurs spawn delay. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.164 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v22 Unique inner rows and shared scans
+
+**Premise.** World.cs 5625–5662 chooses 3–6 distinct holes. The script checks report count. Both the upper edge crew and the northward check at y=24 reported y=25. Rust seeds 1 and 2 had three and two excessive reports on v21. All five contained duplicate coordinates. For example, reporting (2,25) twice at 161.70 s turned six holes into seven reports. Timing-only and coordinate diagnostics reproduced the original nanoseconds in 0.559/0.546 and 0.547/0.546 wall seconds. Keep the 3–6 guard. Horizontal workers now cover only y=1 inside the perimeter. Eight scans centered on rows 3 through 24 in steps of three cover rows 2–25. Each row spans x=1…25, giving 625 interior cells. The 104 perimeter cells and three far corner checks stay unchanged.
+
+**Schedule and budget.** For 53 large towers on C# v21, median times from last move to join were 48, 64 and 70 ms for scanners 7, 8 and 9 versus 172, 227 and 225 ms for 5, 10 and 11. Row 9 takes the last two columns from the right side of row 12. Row 18 takes two columns on each side from row 15. The generator checks unique coverage of 300 central cells. The host still returns to center. Target 224.339 s against 227.339 s. Two or three false discards at about 1.2 s of scanning each approach 3 s before counting screening savings and the replacement repairs. Keep the 50 ms cadence. Shortening it to 48 ms risks reading the next map when slot 2 digs dirt at 9 ms and recovers 238 ticks later at 48.177 ms. This does not prove the cause of the old timeout.
+
+**Comparison.** Removing duplicate reports alone saved 8.345/6.651 s on two/eight Rust pairs. Sharing scans saved 0.418/0.259 s. Combining both saved 8.741/6.857 s. Wall times were 5.69, 5.74 and 5.71 s with seven, six and seven wins in eight. All passed generation and syntax. Regenerating the combined version 275251871b7c changed only the timing comment.
+
+**Validation.** Seeds 1–20 improved 231.099→223.411 s with 19 wins and paired 95% CI [−9.584, −5.792] s. Fresh holdout 501–520 improved 225.090→219.206 s with 19 wins and CI [−8.387, −3.382] s. Paired simulation took 30.74 wall seconds. Default 30 random runs averaged 219.790 s, another 30 averaged 222.615 s. Combined mean 221.203 s, SD 10.070 in 14.12 wall seconds. No failures, warnings or dropped output. C# seed 1 game time, net power and wall time were 228.491 s / 150691.295 / 238.905 s. Local receipts are in .codex/tests/wave13/both/.
+
+**Behavior and costs.** Both C# runs collected 3 small and 53 large towers for 154848 gross power. Time fell from 234.046 to 228.491 s and the longest gap between large harvests from 8.436 to 8.364 s. The single run was 7.288 s above the Rust random mean. It does not estimate that mean. No high severity findings. The two medium findings were coordinate setup (1251 ticks) and startup limestone detection (5 ticks), where trial planting is unavailable. Among the top fifteen, lines 1963–2000 synchronize screening, 133–134 and 197 guard harvest, cancellation and deadlines, and 3475–3541 wait for support. Concurrent waits do not add to elapsed time.
+
+Generated line and interpreter ticks · `2000=1101842, 1992=930104, 1985=320229, 3533=211984, 134=196922, 3541=142530, 1977=140454, 3531=112070, 3532=105992, 1972=99769, 133=98532, 1963=87728, 197=81164, 3539=77343, 3475=73628`
 
 #### v21 Vertical edge relay and placement deadlines
 
@@ -244,7 +258,8 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-28 | Rust 30/30 · 249.234 s | Origin screening and crew reuse | [v18](history/20261228_v18_sim_4m09.234s.py) |
 | 2026-12-28 | Rust 60/60 · 241.912 s | Shared corner shafts | [v19](history/20261228_v19_sim_4m01.912s.py) |
 | 2026-12-28 | Rust 60/60 · 235.209 s | Layer slices | [v20](history/20261228_v20_sim_3m55.209s.py) |
-| 2026-12-28 | Rust 60/60 · 227.339 s | Vertical relay | [v21](../../scripts/lb_pyramids.py) |
+| 2026-12-28 | Rust 60/60 · 227.339 s | Vertical relay | [v21](history/20261228_v21_sim_3m47.339s.py) |
+| 2026-12-28 | Rust 60/60 · 221.203 s | Shared scans | [v22](../../scripts/lb_pyramids.py) |
 
 The 2026-11-25 version's vanilla game-random sample totaled 12 runs and 8,274.942 game seconds, ranging 658.776–723.364s. SD was 17.006s, standard 95% CI ±10.805s, adaptive 95% CI ±17.676s. Fixed seeds `1..3` averaged 706.485s (range 698.656–711.810s).
 
