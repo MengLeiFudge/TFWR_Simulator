@@ -1,6 +1,6 @@
 # AI 研发驾驶舱（白名单盲测视图）
 
-2026-12-27 04:40 UTC ｜ Core:c40433ef7f29 ｜ [极限档案](bounds_spec.json) ｜ [逐层证明与放行](research/README.zh-CN.md#逐层证明与放行)
+2026-12-27 04:42 UTC ｜ Core:c40433ef7f29 ｜ [极限档案](bounds_spec.json) ｜ [逐层证明与放行](research/README.zh-CN.md#逐层证明与放行)
 
 点击榜名查看证明。当前层是首个缺口，只能处理该层。L0.3 证明目标、L1 核准预算后才可写候选。
 

@@ -46,6 +46,8 @@ After conversion, slack above the lower millisecond exceeds 100 microseconds, co
 
 **L0.3 Tail policy, outside tolerance.** Use one drone on 8×8. Clear each batch, till and plant all cells, then wait with ten one-second flips (Execution 2045–2050), exceeding the 8.401-second growth ceiling. Traverse once per petal count from 15 down to seven and collect matches only. The first 55 qualify, at worst the first carries a penalty. Nine fail the population test. Healthy gross yield is at least 54×8+10=442. Each batch uses at most 64 tills, 64 plantings, 64 harvests, 640 moves, 576 measurements, one clear and ten flips. Allow 6,076 ops per flip and 150 extra per cell per pass. Fewer than 360,000 ops cost at most 60 power equivalents per batch in aggregate. Allow 5,000 more ops for setup and exit. After 27 batches at least 10314−1 power remains. Even at unpowered speed the budget stays below 3,210 seconds. A switch requires a clean field and a separate transition budget.
 
+**Remaining proof.** The 3210 s fallback budget is 3086.609 s above the lower bound. At unchanged L, acceptance would require at most 123.392 s. This is a test, not an attainable prediction. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
+
 ### Existing implementation and observations
 
 On 2026-12-24, upgraded to **v16 (split `while plen >= 4:` hot-path + maturity-aware 3-tile/2-tile tail TSP `tail_ripe`/`tail_fast` + `buckets[level] = set()` tail clear + dead-branch removal in bucket 7)**:
