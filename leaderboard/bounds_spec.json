@@ -2412,7 +2412,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留四井铁四与勘探，按实际露矿数量决定追脉或换井，计入补煤和重挖",
+      "bottleneck_next": "直井附煤已经入账，核算分支提前离井扫煤对首批铁到货时间的影响",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
