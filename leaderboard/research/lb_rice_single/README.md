@@ -30,6 +30,8 @@ Evidence · Execution 1525–1556 · Farm 520–540 · World 912,1407–1413 · 
 
 **Internal comparison (133.399 s simulated reference).** Before waits and control, pure single layers need h₁<0.993 and double layers h₂<0.831. Both scenarios miss. Count free neighboring exposure first.
 
+**Why a shallow reset rarely works.** Farm 2238–2246 and 2396–2444, World 4932–4968 and 5042–5064, WorldFeatures 66–113, Collections 270–277. Pretended depth 16 selects generation settings. The actual first chunk starts at zero. Offset zero overlaps the reserved surface. Offset one still intersects every recorded hard patch, even if a tile was skipped. The 8×8×16 volume has eight 4×4×8 regions. With independent uniform draws the first chunk passes only with probability 0.5×0.35⁸≈0.000113. Even free probing costs about 292 s in resets per success. For the second chunk, the test box ends at absolute 16 and the minimum is already ≥16. Same-chunk patches cannot intersect it. On a 256-layout noise approximation (Python seed 42, start 16 or 17, nonwrapping cardinal collapse), the 14-cell U plus four single-use links takes 54.69 dirt digs per band. Ten bands take about 132.51 s before watering and interpretation. The attractive 38.52 digs assume a free 16-level shaft and are invalid.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 scope

@@ -30,6 +30,8 @@
 
 **内部对照（模拟参考 133.399 秒）。** 未扣等待和控制，纯单层 h₁<0.993，纯双层 h₂<0.831。上述两组假设都落后。先计邻列自动揭层。
 
+**浅层重开为何不可取。** Farm 2238–2246、2396–2444，World 4932–4968、5042–5064，WorldFeatures 66–113，Collections 270–277。假深 16 选择生成参数，实际首块仍从 0 开始。偏移 0 与表层占位重叠，偏移 1 也与任意已登记硬斑相交，斑内跳过单格仍登记外框。8×8×16 共有八个 4×4×8 分区，按独立均匀模型，首块成功概率仅 0.5×0.35⁸≈0.000113。即使探测免费，每次命中光重开均约 292 秒。次块的检测盒上端是绝对深度 16，下端已≥16，故与同块硬斑不相交。不能给每带免掉 16 层井。按 256 张噪声近似布局（Python 种子 42，起深 16 或 17，不穿边四邻塌方），14 格 U 形复种加四格一次性连接，每带平均 54.69 次挖土。十带未计水与解释已约 132.51 秒。先免 16 层才得到的 38.52 次不适用。
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [WorldFeatures.cs L686](../../../local_simulator/headless/Native/WorldFeatures.cs#L686) · [World.cs L1282,1322](../../../local_simulator/headless/Native/World.cs#L1282) · [Farm.cs L591,1854](../../../local_simulator/headless/Native/Farm.cs#L591) · [逐层证明与放行](../README.zh-CN.md#逐层证明与放行)
 
 ### L0.1 取证范围
