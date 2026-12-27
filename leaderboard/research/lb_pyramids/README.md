@@ -8,16 +8,16 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pyramids` · `Core:c40433ef7f29` · **power ≥ 150,000** · No single-drone restriction · Full unlocks · Starting stock empty
 
-**v19 passed local L3.** T=244 s, L=0.164 s, ε=0.001 s.
+**v20 passed local L3.** T=237.250 s, L=0.164 s, ε=0.001 s.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥0.164 s |
-| L0.3 | Proved | T=244 [Routes](#independent-route-comparison) [v19](#v19-shared-corner-shafts) |
-| L1 | Proved | [v19](#v19-shared-corner-shafts) Cost and timing |
-| L2 | Proved | [v19](#v19-shared-corner-shafts) 2/2 + 8/8 |
-| L3 | Proved | [v19](#v19-shared-corner-shafts) 40/40 + 30/30 + 30/30 |
+| L0.3 | Proved | T=237.250 [Routes](#independent-route-comparison) [v20](#v20-layer-slices-and-distributed-dispatch) |
+| L1 | Proved | [v20](#v20-layer-slices-and-distributed-dispatch) Cost and timing |
+| L2 | Proved | [v20](#v20-layer-slices-and-distributed-dispatch) 2/2 + 8/8 |
+| L3 | Proved | [v20](#v20-layer-slices-and-distributed-dispatch) 40/40 + 30/30 + 30/30 |
 | L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Maximum width 29, at most 3364 power, at least 45 towers before consumption. Three to six distinct missing columns give expected fill volume 4.5Σⱼ(s−2j)²/s² over positive widths, 24.052 at maximum size before selection. Start at first discovery. Top digging can trigger completion, harvesting is separate. Compare streaming repair with screening first, including material supply, relay and center coverage.
@@ -68,6 +68,18 @@ Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · E
 **L0.2.** Only mushrooms are pushable and none occur here. Collapse removes blocks. Tilling cannot create sand or color. Each missing column requires a placement consuming one block, plus a harvest per tower (Farm 390–411, Execution 1721–1749, 2158). Grant width 7/29 and zero drain. At least 154/45 towers require four standard actions each. With 32 slots, 180 actions need ≥1000 ticks even granting all workers up front and waiving the last window. Each slot submits once per 200 ticks. Replacing it incurs spawn delay. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.164 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v20 Layer slices and distributed dispatch
+
+**Route.** Keep the 27-wide map, 50 ms screening and shared corner shafts. The host retains holes in scan order with their digging status and sends worker counts per hole. Each leaf finds its own job using prefix sums. This removes sorting and up to 31 descriptors from the host path. Scan order breaks distance ties. The lookup key is 27x+y. For Manhattan distance d to the hole, the snake covers levels max(1,2d)+1 through min(13,14−max(|x−13|,|y−13|)). Cut contiguous slices before removing cells owned by nearer holes. Wait for collapse at the first owned cell and check support in two colors. Static checks covered 625 holes, 6190 layer slots, 37336 coordinates and 2047160 overlap comparisons. Raw slice sizes per layer differ by at most one before filtering.
+
+**Budget.** The slice-only candidate averaged 238.759 s. Removing 250 serial ticks per tower across 53 towers saves 2.181 s for a projected 236.578 s against T=237.250 s. The incremental savings on the same seed blocks were 2.020 and 2.072 s. Keep the 50 ms cadence because a 48 ms holdout timed out.
+
+**Validation.** Candidate be673d06f230 differs only in timing and generator comments. Rust screening saved 10.322 and 10.045 s over two and eight pairs in 4.52 wall seconds. Against v19, seeds 1–20 improved from 246.158 to 236.494 s with paired 95% CI [−10.756, −8.572] s. Seeds 101–120 improved from 244.891 to 235.587 s with CI [−10.168, −8.442] s. All 40 won in 34.70 wall seconds. The default 30 random runs averaged 235.379 s and another 30 averaged 235.040 s. Combined mean 235.209 s, SD 14.330 s in 15.40 wall seconds. No failures, warnings or dropped output. C# seed 1 game time, net power and wall time were 244.332 s / 150520.709 / 166.130 s. See .codex/tests/wave9/{pyrRace/v3,pyrPack/l3}.
+
+**Native run and hot spots.** The integer table averaged 231.983 s on Rust. C# reached only 101.000 game seconds in 175.515 wall seconds. Without barrier tracing it reached 52.031 in 90.16 s before cancellation. Moving weights into scanning saved only 3.929 s on eight pairs. Language 1288–1301 and 2300–2311 show recursive copying of function trees. Encode each layer as a string with one character per coordinate. All 37336 entries matched. Dictionary setup cost 1251 ticks and the cold limestone guard cost five. Keep both. Team rotation, cancellation checks and support waits overlap across workers. C# seed 1 dropped from 254.150 to 244.332 game seconds while wall time rose from 98.968 to 166.130 s. Both runs harvested 56 flowers. Spawns fell from 3922 to 3918 and moves from 60733 to 60667. Maintain `lb_pyramids.template.py` and `pyramids_gen.py` via `lb_pyramids.codegen.json`.
+
+Generated line and interpreter ticks · `356=1151946, 348=973526, 292=398727, 341=345644, 1893=213656, 134=194652, 291=169508, 333=146655, 1901=144444, 1891=112998, 1892=106828, 328=104372, 133=97400, 319=91886, 1830=83382`
 
 #### v19 Shared corner shafts
 
@@ -210,7 +222,8 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-27 | Rust mean 266.811 s (30 runs; `−1.126 / −1.092 s` paired vs v15, 40/40 wins) | Harvest on completion with overlapped worker exit and return | [v16](history/20261227_v16_sim_4m26.811s.py) |
 | 2026-12-27 | Rust mean **263.224 s** (`4:23.224`, 30 runs; **`−7.937 / −7.855 s`** paired vs v16, 40/40 wins; C# seed 1 `263.423 s`) | Asymmetric ray `role=0` `Stop_Block` relay & `r_end+1` early stop + unified single-list `layers[L]` repair slicing & hoisted planner | [v17](history/20261227_v17_sim_4m23.224s.py) |
 | 2026-12-28 | Rust 30/30 · 249.234 s | Origin screening and crew reuse | [v18](history/20261228_v18_sim_4m09.234s.py) |
-| 2026-12-28 | Rust 60/60 · 241.912 s | Shared corner shafts | [v19](../../scripts/lb_pyramids.py) |
+| 2026-12-28 | Rust 60/60 · 241.912 s | Shared corner shafts | [v19](history/20261228_v19_sim_4m01.912s.py) |
+| 2026-12-28 | Rust 60/60 · 235.209 s | Layer slices | [v20](../../scripts/lb_pyramids.py) |
 
 The 2026-11-25 version's vanilla game-random sample totaled 12 runs and 8,274.942 game seconds, ranging 658.776–723.364s. SD was 17.006s, standard 95% CI ±10.805s, adaptive 95% CI ±17.676s. Fixed seeds `1..3` averaged 706.485s (range 698.656–711.810s).
 
@@ -232,6 +245,6 @@ New directions follow the [shared strategy selection process](../../README.md#st
 
 ## Next Optimization Directions
 
-Live testing awaits authorization. Compare the last scanner departure with repair waits by hard-patch depth.
+Live testing awaits authorization. Compare table setup and worker waits under alternative support orders.
 
 Without spending power, Σs²≥37,500. Model mining, same-column relays, top removal and harvest as resource dependencies. Compare adaptive and fixed crews and prove completion and harvest times in commit order.

@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留50毫秒分片候选，核查硬岩迟到后错过改图的队伍和首格支撑等待",
+      "bottleneck_next": "保留分片与50毫秒筛图，按共享支撑格的等待次数比较放沙次序",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2341,7 +2341,7 @@
         "仅用19宽以上全彩塔，按32机均摊材料和放置工时至少约311秒。",
         "首个具备支撑的浅柱交给扫描机提前修复，种子 1–2 反慢 8.341 秒。"
       ],
-      "script_gap": "v19 复用顺路扫描机协助挖角，固定和留出 40 对全胜，随机 241.912 秒。保留小塔撤图和迟到检查。",
+      "script_gap": "v20 分片后由各机定位所属孔，固定和留出 40 对全胜，随机 235.209 秒。保留小塔撤图和迟到检查。",
       "l0_source_refs": [
         "Native/World.cs:5241",
         "Native/World.cs:5596",

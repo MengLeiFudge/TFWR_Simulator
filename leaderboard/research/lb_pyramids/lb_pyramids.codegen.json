@@ -1,0 +1,18 @@
+{
+  "template": "leaderboard/research/lb_pyramids/lb_pyramids.template.py",
+  "generator": "leaderboard/research/lb_pyramids/pyramids_gen.py",
+  "output": "leaderboard/scripts/lb_pyramids.py",
+  "params": {},
+  "command": [
+    "python3",
+    "leaderboard/research/generate.py",
+    "leaderboard/research/lb_pyramids/lb_pyramids.codegen.json"
+  ],
+  "fingerprints": {
+    "template_sha256": "d04fc9df4ec3633ff3b2a790e61c64811ad8b5710b9aa2e9a5f1d4daffe3beeb",
+    "generator_sha256": "f0811273738386f6678ad131a6cfc54d0b9275b894e910f7b0c63c82f99c02e3",
+    "params_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
+    "output_sha256": "d17bc3db652615ed357b51b1da833eb05b7eaa80cc4abadc812966029043661e"
+  }
+}
