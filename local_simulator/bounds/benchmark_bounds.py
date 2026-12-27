@@ -8,7 +8,7 @@
 
 当前已签发 6 项严格全局可证下界（certified）：
 - lb_ores_single / lb_ores：石英单机覆土与硬度界、多机清场分段界（Simulation.cs:270-273, Farm.cs:1306-1309, assets.json）
-- lb_sunflowers / lb_sunflowers_single：无蒸发+最有利生长因子+面积水守恒下界（Farm.cs:676,982,983,1674-1685, World.cs:1282,1359,1522,2452）
+- lb_sunflowers / lb_sunflowers_single：播种容量与水守恒、单机连续有效播种下界（Farm.cs:676,982,983,1674-1685, World.cs:1282,1359,1522,2452）
 - lb_rice / lb_rice_single：无蒸发+最有利生长因子+面积水守恒下界（同上 + assets.json EntitySO.rice meanGrowTime=6.0s）
 """
 from __future__ import annotations
@@ -56,12 +56,18 @@ def solve_water_area_growth_lb(
     g_min = mean_grow_time * (1.0 - grow_dev_pct) - safety_margin_s
     t_sat = area_tiles / WATER_UNITS_PER_SEC  # 全图水满所需最早时刻
 
+    # 仅多机向日葵使用播种容量。放宽为 32 个机位在零时刻各有一株。
+    action_s = 200 * 164_610 / 1_000_000_000
+    ramp_s = (area_tiles / 32 - 1) * action_s if board == "lb_sunflowers" else 0.0
+
     def supply_work(t: float) -> float:
         if t <= t_sat:
             int_w = 0.5 * WATER_UNITS_PER_SEC * t * t
         else:
             int_w = 0.5 * WATER_UNITS_PER_SEC * t_sat * t_sat + area_tiles * (t - t_sat)
-        return area_tiles * t + 4.0 * int_w
+        ramp = min(t, ramp_s)
+        lost = (area_tiles - 32) * ramp - 16 * ramp * ramp / action_s
+        return area_tiles * t - lost + 4.0 * int_w
 
     def demand_work(t: float) -> float:
         return g_min * max(0.0, n_min - FERT_PER_SEC * t)
@@ -74,13 +80,22 @@ def solve_water_area_growth_lb(
         else:
             lo = mid
     # 向下取整到毫秒级保证保守不越界
+    tag = "无蒸发最有利生长水守恒"
+    extra = []
+    if board == "lb_sunflowers_single":
+        tag = "单机有效播种间隔"
+        lo = max(lo, (3 * n_min - 2) * action_s)
+        extra.append("每次有效播种和收获各 200 操作，两次有效播种之间另需一个标准动作等价时间，末收免冷却。")
+    elif board == "lb_sunflowers":
+        tag = "播种容量与供水"
+        extra.append("时刻 t 仍在场的花至多 32×(1+t/0.032922)，另受面积上限约束。")
     lb_seconds = math.floor(lo * 1000.0) / 1000.0
     return {
         "board": board,
         "global_lower_bound": {
             "status": "certified",
             "seconds": lb_seconds,
-            "short_tag": "无蒸发最有利生长水守恒",
+            "short_tag": tag,
             "objective": "pathwise_lower_bound",
             "components": {
                 "n_min_plants": n_min,
@@ -93,16 +108,17 @@ def solve_water_area_growth_lb(
                 f"最大地块面积 {area_tiles} 格，线性水速律 1+4w（World.cs:1282,1359）",
                 f"被动水罐上限 6.40 水量/秒（Farm.cs:676,982）与被动肥料上限 0.80 袋/秒（Farm.cs:983）",
                 f"最有利单株生长时间下界 g={g_min:.3f}s（meanGrowTime={mean_grow_time}s × 0.8 扣截断余量，World.cs:1522）",
+                *extra,
             ],
             "relaxations": [
                 "完全忽略水随机蒸发（Farm.cs:1674-1685），允许水罐免费暂存与瞬时跨格调水",
                 "假设所有植株均抽到最有利随机生长因子 0.8（堵死早弃/筛选选择偏差漏洞）",
-                "假设每袋肥料直接免费完成 1 株完整成熟，且零翻土/零移动/零播种/零收割/零功耗/零同步/零 VM",
+                "假设每袋肥料直接免费完成 1 株完整成熟，忽略额外功耗、同步和解释器费用。",
             ],
             "assumptions": [
                 "正式排行榜正常采收倍率为 1，不生成地底 Loam/金字塔等白名单外特征（Farm.cs:2364-2444）",
             ],
-            "proof_method": "逐样本成立的无蒸发-最有利生长因子-面积水守恒积分松弛",
+            "proof_method": tag + "逐路径松弛",
             "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         },
     }

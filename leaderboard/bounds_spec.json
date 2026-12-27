@@ -886,8 +886,8 @@
       "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
-        "seconds": 25.513,
-        "short_tag": "无蒸发最有利生长水守恒",
+        "seconds": 123.391,
+        "short_tag": "单机有效播种间隔",
         "objective": "pathwise_lower_bound",
         "components": {
           "n_min_plants": 1250,
@@ -899,17 +899,18 @@
           "目标产量闭包：单株合法产出 <= 8，至少需成熟收获 1250 株（Native 产出写入闭包核实）",
           "最大地块面积 64 格，线性水速律 1+4w（World.cs:1282,1359）",
           "被动水罐上限 6.40 水量/秒（Farm.cs:676,982）与被动肥料上限 0.80 袋/秒（Farm.cs:983）",
-          "最有利单株生长时间下界 g=5.599s（meanGrowTime=7.0s × 0.8 扣截断余量，World.cs:1522）"
+          "最有利单株生长时间下界 g=5.599s（meanGrowTime=7.0s × 0.8 扣截断余量，World.cs:1522）",
+          "每次有效播种和收获各 200 操作，两次有效播种之间另需一个标准动作等价时间，末收免冷却。"
         ],
         "relaxations": [
           "完全忽略水随机蒸发（Farm.cs:1674-1685），允许水罐免费暂存与瞬时跨格调水",
           "假设所有植株均抽到最有利随机生长因子 0.8（堵死早弃/筛选选择偏差漏洞）",
-          "假设每袋肥料直接免费完成 1 株完整成熟，且零翻土/零移动/零播种/零收割/零功耗/零同步/零 VM"
+          "假设每袋肥料直接免费完成 1 株完整成熟，忽略额外功耗、同步和解释器费用。"
         ],
         "assumptions": [
           "正式排行榜正常采收倍率为 1，不生成地底 Loam/金字塔等白名单外特征（Farm.cs:2364-2444）"
         ],
-        "proof_method": "逐样本成立的无蒸发-最有利生长因子-面积水守恒积分松弛",
+        "proof_method": "单机有效播种间隔逐路径松弛",
         "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
@@ -940,7 +941,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "联立留株、成熟与惩罚状态，约束末波净电量",
+      "bottleneck_next": "按瓣数和株龄求可见状态访问策略，计入产电前慢速与末轮扣电",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -973,8 +974,8 @@
       "research_status": "active_optimization",
       "global_lower_bound": {
         "status": "certified",
-        "seconds": 43.978,
-        "short_tag": "无蒸发最有利生长水守恒",
+        "seconds": 44.213,
+        "short_tag": "播种容量与供水",
         "objective": "pathwise_lower_bound",
         "components": {
           "n_min_plants": 12500,
@@ -986,17 +987,18 @@
           "目标产量闭包：单株合法产出 <= 8，至少需成熟收获 12500 株（Native 产出写入闭包核实）",
           "最大地块面积 1024 格，线性水速律 1+4w（World.cs:1282,1359）",
           "被动水罐上限 6.40 水量/秒（Farm.cs:676,982）与被动肥料上限 0.80 袋/秒（Farm.cs:983）",
-          "最有利单株生长时间下界 g=5.599s（meanGrowTime=7.0s × 0.8 扣截断余量，World.cs:1522）"
+          "最有利单株生长时间下界 g=5.599s（meanGrowTime=7.0s × 0.8 扣截断余量，World.cs:1522）",
+          "时刻 t 仍在场的花至多 32×(1+t/0.032922)，另受面积上限约束。"
         ],
         "relaxations": [
           "完全忽略水随机蒸发（Farm.cs:1674-1685），允许水罐免费暂存与瞬时跨格调水",
           "假设所有植株均抽到最有利随机生长因子 0.8（堵死早弃/筛选选择偏差漏洞）",
-          "假设每袋肥料直接免费完成 1 株完整成熟，且零翻土/零移动/零播种/零收割/零功耗/零同步/零 VM"
+          "假设每袋肥料直接免费完成 1 株完整成熟，忽略额外功耗、同步和解释器费用。"
         ],
         "assumptions": [
           "正式排行榜正常采收倍率为 1，不生成地底 Loam/金字塔等白名单外特征（Farm.cs:2364-2444）"
         ],
-        "proof_method": "逐样本成立的无蒸发-最有利生长因子-面积水守恒积分松弛",
+        "proof_method": "播种容量与供水逐路径松弛",
         "evidence_script": "local_simulator/bounds/benchmark_bounds.py",
         "game_build": "c40433ef7f29"
       },
@@ -1027,7 +1029,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "按提交顺序证明跨波补播、连罚与耗电的联合代价",
+      "bottleneck_next": "按提交顺序联合优化跨波面积、最大瓣更新和净电量尾部",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [

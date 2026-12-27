@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_sunflowers` · `Core:c40433ef7f29` · **power ≥ 100,000** · No single-drone restriction · Full unlocks · Starting stock carrot=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = 43.978 s. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+**Only L0.3 is open.** L=44.213 seconds, ε=0.001 seconds. The fallback misses tolerance. Engineering is blocked.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
-| L0.1 | Open | Boost eligibility requires at least ten plants and a global maximum. A previous mistake suppresses this boost. At most eight power per normal harvest counts toward the net target. Charge power use, half yield and the penalty flag. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
-| L0.2 | Blocked | Recorded pathwise relaxation [benchmark_bounds.py](../../../local_simulator/bounds/benchmark_bounds.py#L33) · `g·max(0,N−0.8T) ≤ AT + 4∫₀ᵀ min(A,6.4t)dt, A=1024, N=12500, g=5.599s`. For T game seconds, ignore evaporation, redistribute water freely and grant a ripe plant per fertilizer. Round the earliest feasible T down to milliseconds. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L0.1 | Proved | ε=0.001 [Scoring and power](#sunflower-proof) |
+| L0.2 | Proved | [Necessary time](#sunflower-proof) ≥44.213 seconds |
+| L0.3 | Open | Tighten both bounds against net power. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -32,7 +32,19 @@ At ten plants, let two drones harvest tied maxima. The first leaves nine, so the
 
 Source lines · World 2446–2467,2510–2520 · Farm 1026–1034,1311–1325
 
-**Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
+### Sunflower proof
+
+Astra reviewed Core c40433ef7f29 with ε=0.001 seconds from [session scoring](../README.md#session-scoring-proof). Start with zero power and one billion carrots. Apply the field, drone and clock limits above and optimize expected submitted seconds.
+
+**L0.1 Credits and observations.** Only sunflower directly drops power among asset entities and grounds. No underground generation, digging, pyramids or loam are available here. Normal multiplier one, no companions, one carrot per plant. Core 1921–1949, 2950–3016 and 3050–3058 credit only ripe harvests. Evaluate eligibility and penalty before removal over all flowers including immature ones. Infection never raises yield. At most eight per flower requires 12500 plants. Clearing and replacement give no power. Fertilizer changes maturity and infection. Weird substance can toggle neighboring infections.
+
+Retain species, petals, growth, water, infection, penalty, stock, unbilled work and timers. Decisions depend only on observations and history. Petals are drawn on planting and water changes remaining growth. Apply commits in Core 8722, 9007–9021 and 15580–15599 order. The first positive credit at the previous speed cap clears pending work and increases speed. Debit every 0.2 seconds, clamping insufficient power to zero. A debit before exit can undo a crossing. Include resizing, clearing, replanting, submaximal harvests and early cuts. Reject deficient exits, cancellation, overflow, errors and unbounded waiting.
+
+**L0.2 Multi-drone.** Let a=0.032922 seconds. Live flowers at t are at most B(t)=min(1024,32×(1+t/a)). Each slot can have one pending planting and all others require 200 ops. Clearing workers also destroys their crops. Compared with an instantly full field, at least 992×31a/2=506.208672 cell-seconds are lost over the first 31a seconds. Even with instantaneous water redistribution, no evaporation and a free ripe plant per fertilizer, 5.599×(12500−0.8T) ≤ ∫₀ᵀ [B(t)+4min(1024,6.4t)]dt. Reserve 1 ms from the favorable 7×0.8 seconds for floating-point and timer truncation. Between 31a and 160 seconds the right side is 1024T−506.208672+12.8T². The root gives T≥44.213117… seconds.
+
+After conversion, slack above the lower millisecond exceeds 100 microseconds, covering truncation below 100 nanoseconds followed by tick rounding. Submitted lower bound 44.213 seconds. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py#L33).
+
+**L0.3 Tail policy, outside tolerance.** Use one drone on 8×8. Clear each batch, till and plant all cells, then wait with ten one-second flips (Execution 2045–2050), exceeding the 8.401-second growth ceiling. Traverse once per petal count from 15 down to seven and collect matches only. The first 55 qualify, at worst the first carries a penalty. Nine fail the population test. Healthy gross yield is at least 54×8+10=442. Each batch uses at most 64 tills, 64 plantings, 64 harvests, 640 moves, 576 measurements, one clear and ten flips. Allow 6,076 ops per flip and 150 extra per cell per pass. Fewer than 360,000 ops cost at most 60 power equivalents per batch in aggregate. Allow 5,000 more ops for setup and exit. After 262 batches at least 100084−1 power remains. Even at unpowered speed the budget stays below 31,060 seconds. A switch requires a clean field and a separate transition budget.
 
 ### Existing implementation and observations
 
@@ -111,6 +123,6 @@ New directions follow the [Shared Strategy Selection Workflow](../../README.md#s
 
 ## Next Optimization Directions
 
-Complete L0.1 first. Prove the following in order before implementation.
+Work only on L0.3. Condition on observed petals, maturity intervals and debit phase. Include extra-wave probabilities and tail cost.
 
 At least 12,500 full-yield equivalents are needed. Compare a global clock, groups and overlapping waves in commit order. Account for maximum changes caused by other planters, penalties and extra-wave probability.

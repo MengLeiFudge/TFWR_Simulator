@@ -44,7 +44,7 @@ Core c40433ef7f29, one drone, at most 8×8. Astra reviewed the listed inventory 
 
 At most four veins per 8×8 chunk give 36 blocks. At least ⌈500/36⌉=14 productive chunks require disjoint crossings of 32 non-quartz levels each, including after resets to depth zero. These 448 compulsory digs are serial with quartz digs. Waiving the last cooldown gives (448+499×10)/1.5⁸=212.182289… seconds. A single drone cannot change speed or clear mid-dig. The previous 194.702 seconds covered quartz alone.
 
-Multiply the per-run bound by N before converting to 100 ns ticks and averaging. The slack exceeds 0.28 ms. This preserves 212.182 seconds as a submitted lower bound. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L111).
+Multiply the per-run bound by N before converting to 100 ns ticks and averaging. The slack exceeds 0.28 ms. This preserves 212.182 seconds as a submitted lower bound. [Calculation](../../../local_simulator/bounds/benchmark_bounds.py#L127).
 
 **L0.3 Fallback only, outside tolerance.** Use one drone on 4×4. Dig each cell once in row snake order, reverse on the next level and exit after 63 cycles of 48 levels. Depths differ by at most one. Stability is at least one and automatic clearing reaches at most the prior dig depth. No unvisited block is lost. Each third chunk generates exactly one vein with probability one. Hard patches at priority 200 do not block quartz at 160. Subsequent layering fills holes and stability noise preserves type (Core 4930, 5911, 6271–6298, 32021–32155). Vein depths are distinct. This guarantees 63×8×8=4032 quartz without prediction or probes.
 
