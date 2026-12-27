@@ -32,6 +32,8 @@ At the healthy cap, 65,105 cells are required, equivalent to 64 rounded-up field
 
 Source lines · World 1921–1964,2172 · Farm 591–613
 
+**Conditional check.** A 3×3 square yields half as much per cell as a 6×6 square. Splitting one healthy 6×6 into four early 3×3 harvests reduces gross output from 110,592 to 55,296. Include replacement demand.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

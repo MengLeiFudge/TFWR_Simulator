@@ -32,6 +32,8 @@ Track two consecutive rows of ages, active intervals and supports. Recompute bot
 
 Source lines · World 1456–1522 · Farm 591–613,2011
 
+**Conditional check.** At equal water and age two permanently adjacent trees equal one isolated tree in combined growth. Half-time adjacency yields 1.5 isolated-tree equivalents. Staggering depends on the duration of adjacency, not density alone.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

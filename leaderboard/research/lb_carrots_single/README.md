@@ -32,6 +32,8 @@ Each planting spends 512 hay and 512 wood. Timestamp request revelation, last su
 
 Source lines · World 1456–1522 · Farm 591–613,2011
 
+**Conditional check.** 1,221 full harvests leave 24,320 spare. A mismatch loses 81,408 and half yield loses 40,960. Either forces another harvest. Preserve the loss type and remaining demand.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

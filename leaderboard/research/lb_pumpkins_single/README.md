@@ -32,6 +32,8 @@ Under independent trials a clean first pass has probability 0.8⁶⁴≈6.28×10
 
 Source lines · World 1921–1964,2172 · Farm 591–613
 
+**Conditional check.** Under independent death probability 0.2 the chance of an unfilled cell after k attempts each is 1−(1−0.2ᵏ)⁶⁴. At k=4 this is about 9.74%. The full-square retry tail differs from mean attempts per cell.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

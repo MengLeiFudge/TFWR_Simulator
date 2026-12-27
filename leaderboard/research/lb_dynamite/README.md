@@ -32,6 +32,8 @@ On 32×32 the plan is 138 mines. A perfect layer credits 16×(886+138²)=318,880
 
 Source lines · World 2553–2578,2604–2652,2691–2751,2809–2857,4134
 
+**Conditional check.** With full placement and no spending, 31 perfect layers yield 9,885,280, leaving 114,720. Ignoring last-layer duds requires 85 enclosures. 84 yield only 112,896. The terminal threshold differs from full clearing.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

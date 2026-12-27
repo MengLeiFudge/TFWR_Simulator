@@ -32,6 +32,8 @@ Use distinct tail orders on identical occupied sets. Update tip entry, reachable
 
 Source lines · World 40–69,530–546,3904–3959,3978–4118
 
+**Conditional check.** Equal runs require ⌈1023/√k⌉ per run. Two at 724, three at 591 and five at 458 require 1,448, 1,773 and 2,290 total increments. These figures cannot exclude unequal splits. Carry residual squared demand.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

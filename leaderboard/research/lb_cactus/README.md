@@ -32,6 +32,8 @@ Order same-depth seam edges by writer, last swap and maturity. Two batches of 72
 
 Source lines · World 237–260,326–348,387–459 · Farm 1782–1784
 
+**Conditional check.** Two equal batches of 725 cost 426 more plants than one full field. Splitting 1,024 into positive a and b loses exactly 2ab squared units. Include added planting against sorting and growth overlap.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

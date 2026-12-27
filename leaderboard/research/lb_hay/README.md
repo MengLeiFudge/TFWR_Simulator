@@ -32,6 +32,8 @@ Label active cells, fixed supports and shared borders on the torus. With exterio
 
 Source lines · World 1456–1522 · Farm 591–613,2011
 
+**Conditional check.** With fixed bushes and only external hits, independent draws require 72/21 versus 72/20 attempts per hit. The P layout needs 5% more requests. Break-even requires mean cost at most 20/21 of the square cost or productive internal hits.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

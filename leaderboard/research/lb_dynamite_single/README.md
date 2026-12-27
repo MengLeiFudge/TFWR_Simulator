@@ -32,6 +32,8 @@ On 8×8 the plan is nine mines. Placing and enclosing all nine and collecting 55
 
 Source lines · World 2553–2578,2604–2652,2691–2751,2809–2857,4134
 
+**Conditional check.** Under full placement and perfect settlement, 46 layers pay 100,096 with 96 spare. Losing one enclosure reduces 81 to 64 and costs 272, exceeding the margin. Condition risk decisions on remaining demand.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

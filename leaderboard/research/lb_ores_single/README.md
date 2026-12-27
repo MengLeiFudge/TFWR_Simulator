@@ -50,7 +50,11 @@ Multiply the per-run bound by N before converting to 100 ns ticks and averaging.
 
 For 48384 digs at full power, budget 2,371 digging ops, 200 moving ops and 150 loop and call ops per cell plus 10,000 setup and exit ops. The budget is below 22,000 seconds. Two fixed direction sequences and one bounded loop suffice without tables or spawning. See Language 866–923 and 1370–1443. Use this to cap bad branches, not as a target. Reserve power, regenerate and charge the transition when switching.
 
-**Remaining proof.** The 22000 s fallback budget is 21787.818 s above the lower bound. At unchanged L, acceptance would require at most 212.183 s. This is a test, not an attainable prediction. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
+**Second refinement.** Keep the 4×4 sweep and price hardness by chunk. Core 32060–32102 and HardPatchesFeature bound patch hardness by floor(2+0.15z) for cycle depth z. Pretended chunk one excludes LayeredGroundGenFeature, leaving coal and fallback dirt at hardness one. The second chunk maps to rock at 32–47 (asset 1665) with iron at three. The three 16-level caps are 4, 6 and 10 or 949, 1,423 and 2,371 digging ops. Retain 350 ops per cell for motion and control. (63×256×(949+1423+2371+1050)+10000)×0.000164610 rounds up to 15,381.077 seconds.
+
+This analytical budget still needs branch-by-branch VM costing before certification.
+
+**Remaining proof.** The 15400 s fallback budget is 15187.818 s above the lower bound. At unchanged L, acceptance would require at most 212.183 s. This is a test, not an attainable prediction. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
 
 ### Existing implementation and observations
 

@@ -32,6 +32,8 @@ Consecutive types differ vertically within a generated stratum. A wrapped push r
 
 Source lines · Farm 446–495 · World 1822–1876,5470–5506
 
+**Conditional check.** A maximum six-layer stratum holds 6,144 blocks. Four leave 5,424 missing. Five leave only 720 blocks spare. Exceeding that loss through digging, collapse or unmatched blocks forces a sixth source.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

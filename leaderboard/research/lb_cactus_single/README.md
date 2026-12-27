@@ -32,6 +32,8 @@ Place the same numbers on two shapes with different missing corners. List readin
 
 Source lines · World 237–260,326–348,387–459 · Farm 1782–1784
 
+**Conditional check.** With batch cap 56, the residual after 56 is 960 squared units. 30² fails and 31² suffices. Two batches capped at 56 need at least 87 plants by convexity. This does not constrain larger first batches.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

@@ -32,6 +32,8 @@ Consecutive types differ vertically within a generated stratum. A wrapped push r
 
 Source lines · Farm 446–495 · World 1822–1876,5470–5506
 
+**Conditional check.** One full 8×8 six-layer stratum holds 384 blocks, or at most 192 internal pairs. Even cross-stratum matching needs ⌈3750/384⌉=10 supplying strata. This does not imply ten resets.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

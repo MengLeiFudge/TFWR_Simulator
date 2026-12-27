@@ -32,6 +32,8 @@ Width 31 needs 17 levels and exceeds 16. The maximum width 29 gives at most 3,36
 
 Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · Execution 2158
 
+**Conditional check.** 45 width-29 towers yield 151,380 with 1,380 spare. A width-27 replacement loses 448. Three leave 36 and four exceed the margin. Spending above 36 permits at most two such replacements.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

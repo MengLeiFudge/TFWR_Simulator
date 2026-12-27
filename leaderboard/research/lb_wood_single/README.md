@@ -32,6 +32,8 @@ Integrate Δt(1+4w)/2ᵏ between changes in neighbor count k. Half-time adjacenc
 
 Source lines · World 1456–1522 · Farm 591–613,2011
 
+**Conditional check.** At zero water with seven seconds of required age, three seconds with one neighbor then none gives 1.5+5.5 units in 8.5 seconds. Continuous adjacency takes 14. Initial neighbor count cannot decide pruning.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

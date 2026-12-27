@@ -32,6 +32,8 @@ Track node count n and remaining gold r. 7,187 nodes pay 114,992 and 7,188 pay 1
 
 Source lines · World 3304–3378,3512–3548,3589–3620,3863–3876
 
+**Conditional check.** At 160 gold remaining, nine characters give ten nodes and suffice. Eight give 144 and require another chest. Test terminal feasibility against ⌈r/16⌉ nodes.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

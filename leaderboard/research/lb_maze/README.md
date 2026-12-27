@@ -32,6 +32,8 @@ Track each drone’s last observed target and edges. For two arrivals on one che
 
 Source lines · World 174–209,3000–3075,3090–3106,3161–3169 · Execution 1667–1693
 
+**Conditional check.** Size 31 alone requires 321 payouts. Four size-16 mazes with 301 each meet the goal exactly. Each has a local chain of 300 relocations like the full maze. Compare crew splits and the slowest arrival.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

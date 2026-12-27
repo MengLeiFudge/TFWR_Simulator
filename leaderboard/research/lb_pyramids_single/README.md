@@ -32,6 +32,8 @@ On side eight, widths five and seven pay 100 and 196. Even with only sevens and 
 
 Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · Execution 2158
 
+**Conditional check.** 154 width-seven towers yield 30,184 with 184 spare. Each width-five substitution costs 96. Two lose 192. Spending above 88 rules out even one substitution at that count.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

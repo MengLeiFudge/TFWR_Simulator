@@ -32,6 +32,8 @@ On 3×3 four of 24 offsets return to self. Each axial destination has weight two
 
 Source lines · World 1456–1522 · Farm 591–613,2011
 
+**Conditional check.** On 3×3 with one active cell and eight fixed supports of one eligible species the hit rate is 20/60. A second unsupported active cell reduces this to 18/60 axially or 17/60 diagonally. Active count alone loses geometry.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

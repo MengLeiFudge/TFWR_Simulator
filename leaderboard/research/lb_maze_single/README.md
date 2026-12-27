@@ -32,6 +32,8 @@ Track known edges, last inspection, position and relocation count. Pair historie
 
 Source lines · World 174–209,3000–3075,3090–3106,3161–3169 · Execution 1667–1693
 
+**Conditional check.** Only size seven needs ⌈301×64/49⌉=394 payouts and at least two mazes. Replacing even one size-eight payout with size seven loses 480 gold and breaks a 301-payout plan.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

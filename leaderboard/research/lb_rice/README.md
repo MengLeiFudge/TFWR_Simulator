@@ -32,6 +32,8 @@ Rice requires clay. Planting makes a terrace and maturity makes it dry. Till req
 
 Source lines · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution 1570–1574
 
+**Conditional check.** 15,625 plants on at most 1,024 coordinates force at least 16 plantings on one coordinate. A cap of 15 leaves 265 plants or 33,920 rice missing. Account for them across depth changes or resets.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

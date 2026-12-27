@@ -32,6 +32,8 @@ Consider a departing drone while another hovers low. Record all entries and exit
 
 Source lines · WorldFeatures 525–645,668–683 · Farm 307,595
 
+**Conditional check.** Lengths (2,6) and (4,4) have the same mean but pay 5,120 and 4,096, a 25% difference. Preserve the length distribution and growth blockers.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

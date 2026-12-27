@@ -32,6 +32,8 @@ Rice requires clay. Planting makes a terrace and maturity makes it dry. Till req
 
 Source lines · WorldFeatures 686–701 · Farm 558–585,591–613 · Execution 1570–1574
 
+**Conditional check.** With 64 positions, 782 plants imply at least 718 repeat coordinates. This survives resets but does not imply 718 digs. Keep coordinate and world generation separate.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

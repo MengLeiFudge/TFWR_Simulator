@@ -32,6 +32,8 @@ Retain multiple heights for one reading. Two cuts of three earn 1,152 each while
 
 Source lines · WorldFeatures 525–645,668–683 · Farm 307,595
 
+**Conditional check.** Cuts capped at six pay at most 4,608 and require at least 5,426 cuts. Halving length to three halves yield at equal total length. Keep the second moment of cut length.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations

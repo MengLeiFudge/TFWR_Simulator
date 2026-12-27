@@ -32,6 +32,8 @@ A support can serve successive species. Assign harvest order and writer to every
 
 Source lines · World 1456–1522 · Farm 591–613,2011
 
+**Conditional check.** 24,415 perfect harvests leave 76,800 spare. One half yield fits, two lose 81,920. One mismatch loses 81,408 and leaves 4,608 outstanding. A single border conflict can force another harvest.
+
 **Before approval**, document observations before action, legality, transition, net inventory, time and failure outcome for each branch. Resolve the shared scoring and tail questions before leaving L0.1.
 
 ### Existing implementation and observations
