@@ -24,6 +24,12 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 1287,1384–1413,1456–1502 · Farm 591–613. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Diagonal reservation.** Index x+8y. Cycle 3,2,10,9,17,16,24,25,26,27,28,29,21,22,14,15,7,6,5,4. Grow the main crop where (x+y) mod 4=3. Within 8×4 only {9,25,26,27,22,6,5,4} can change. Reject mutable cells owned by others. Allow grass, bush or tree. Keep matching static requests. Reserve a mutable cell only if free or compatible, otherwise cut and retry. Fulfill and clear at the support visit. Every requester must finish before the next visit, so wait rather than skip.
+
+Charge two actions per trial and 0/1/2 for no change, a grass transition or replacing one non-grass species with another. Fixed grass costs 9.045 actions per harvest. Screening 4096 masks ignoring conflicts and sampling the candidate for 10000 cycles gives 8.388 versus 8.511 with every visited support mutable. Core work ≈210.7 seconds before setup, water, VM and maturity tails. Extra overhead must stay below about 131 ticks per harvest versus fixed grass. Till main cells first and pay for retries.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L842,1287,1384,1456,1478](../../../local_simulator/headless/Native/World.cs#L842) · [Farm.cs L558,591](../../../local_simulator/headless/Native/Farm.cs#L558) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan

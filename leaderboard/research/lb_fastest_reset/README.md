@@ -24,6 +24,10 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · Core 12399–12404,14193–14199,14716–14718,15917 · Farm 1151–1166 · UnlockSO. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Separate feeding from upgrading.** World 3898–3902 bills apples on spawn, 3954–3963 prices bones on unequip. At width 16 a 250-tail snake yields 500000 at level four. Four snakes suffice versus two at level five. Levels 1–4 cost 518000 cacti, the fifth adds 2590000 per Farm 1065–1090. Test upgrading before the first payout, charging the preview apple too. At 221.3 seconds per snake, saving two requires over 5851 cacti per second for the upgrade alone. Level-four width-16 mazes pay 2048, requiring 489 credits before drone purchases. The 245-credit estimate assumes level five.
+
 [LeaderboardSO + UnlockSO](../../../local_simulator/headless/data/assets.json) · [Execution.cs L1826](../../../local_simulator/headless/Native/Execution.cs#L1826) · [Farm.cs L1151,1187](../../../local_simulator/headless/Native/Farm.cs#L1151) · [Proof and admission](../README.md#proof-and-admission)
 
 ### Existing implementation and observations

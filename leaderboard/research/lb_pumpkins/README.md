@@ -24,6 +24,10 @@ English | [简体中文](README.zh-CN.md)
 
 Evidence · World 1921–1958,2067–2088 · Farm 593. These are necessary conditions and conditional comparisons. No engineering target or stopping decision follows.
 
+#### Independent route comparison
+
+**Reject 25 isolated width-6 plots.** Five plots plus gaps need 34 cells per axis. Without gaps World 2110–2158 permits unintended merges. Width 32 needs 64 rounds, versus 68 for 31 with a signaling row. The latter must average below 94.12% of full-field cycle time. Independent death tails give 5.165 versus 5.125 rounds to last success, insufficient alone. Grass signals need stable yield. After 63 full fields, widths 23 and 8 separated by one cell supply the last 593 cells.
+
 [LeaderboardSO](../../../local_simulator/headless/data/assets.json) · [World.cs L1921,1954,2172](../../../local_simulator/headless/Native/World.cs#L1921) · [Farm.cs L591](../../../local_simulator/headless/Native/Farm.cs#L591) · [Proof and admission](../README.md#proof-and-admission)
 
 ### L0.1 evidence plan
