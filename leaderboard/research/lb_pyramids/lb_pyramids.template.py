@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:55.209（2026-12-28 v20，Rust 随机 60 轮均值，SD 14.330 秒，固定与留出 40/40 胜，分别省 9.664、9.305 秒）
+# 完整轮时间：3:47.339（2026-12-28 v21，Rust 随机 60 轮均值，SD 8.564 秒，固定与新留出 39/40 胜，分别省 5.395、5.542 秒）
 
 def lb_pyramids():
     Sand = Grounds.Sand
@@ -175,13 +175,17 @@ def report_hole(found, x, y, floor):
 def edge(i, floor, deadline):
     corner = i // 4
     slot = i % 4
+    # Central scanners join the vertical edges and finish level with their scan rows.
+    if i >= 16:
+        corner = i - 16
+        slot = 5
     x = 26 * (corner % 2)
     y = 26 * (corner // 2)
     pyramid_move_27(x, y)
     base = floor + 1
     sand = Grounds.Sand
     found = []
-    if corner:
+    if corner and slot != 5:
         depth_slot = slot + 4
         while True:
             z = get_pos_z()
@@ -226,6 +230,15 @@ def edge(i, floor, deadline):
             d = South
             back = North
             n = 12
+    if y:
+        if slot == 5:
+            slot = 1
+        elif slot == 1:
+            slot = 5
+    if slot == 5:
+        move(d)
+        move(d)
+        n -= 2
     if slot < 2:
         move(d)
         n -= 1
@@ -244,6 +257,10 @@ def edge(i, floor, deadline):
         if horizontal and get_ground_type(inner) != sand:
             report_hole(found, get_pos_x(), yy, floor)
         n -= 2
+        if not horizontal:
+            n -= 1
+            if n > 0:
+                move(d)
         if n > 0:
             move(d)
     return found
@@ -260,10 +277,19 @@ def scan(i, floor, deadline):
         step = -1
         d = West
         end = 14
-    if i % 2 or i >= 8:
+    # Short scans handle the corner slots while central scanners help expose the edges.
+    if i < 6 or i >= 10:
         corner_x = 26 * (i % 2)
         corner_y = 26 * (i // 8)
         depth_slot = (i // 2) % 4
+        if i < 2:
+            corner_y = 26
+        elif i == 2:
+            corner_x = 26
+            depth_slot = 0
+        elif i == 4:
+            corner_x = 26
+            depth_slot = 3
         base = floor + 1
         pyramid_move_27(corner_x, corner_y)
         while True:
@@ -275,10 +301,14 @@ def scan(i, floor, deadline):
             if -z % 8 == depth_slot:
                 dig()
         pyramid_move_from_to_27(corner_x, corner_y, x, y)
+        found = []
     else:
-        pyramid_move_27(x, y)
-    found = []
+        found = edge(i + 10, floor, deadline)
+        if get_world_size() != 27 or get_time() > deadline:
+            return [(-3, y, 0)]
+        move(d)
     sand = Grounds.Sand
+    # PYRAMID_SCANS
     top = floor + 14
     lanes = [(y-1, South, abs(y-14)), (y, None, abs(y-13)), (y+1, North, abs(y-12))]
     while True:
@@ -499,6 +529,7 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
 
     first = True
     off = nw // 2
+    # Unsupported sand can collapse immediately. Check the deadline on every failed placement.
     for L in range(2, len(layers)):
         row = layers[L]
         size = len(row)
@@ -608,13 +639,8 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
                         break
                     if za <= floor:
                         return True
-                    if not num_items(Items.Block):
+                    if get_time() > deadline or not num_items(Items.Block):
                         return False
-                    spins += 1
-                    if spins > 2000:
-                        if get_time() > deadline or not num_items(Items.Block):
-                            return False
-                        spins = 0
             else:
                 hl = H - L
                 req_e = tz
@@ -671,13 +697,8 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
                         break
                     if za <= floor:
                         return True
-                    if not num_items(Items.Block):
+                    if get_time() > deadline or not num_items(Items.Block):
                         return False
-                    spins += 1
-                    if spins > 2000:
-                        if get_time() > deadline or not num_items(Items.Block):
-                            return False
-                        spins = 0
         else:
             ax0, ay0 = ac[cs]
             ax1, ay1 = ac[ce - 1]
@@ -737,13 +758,8 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
                         break
                     if za <= floor:
                         return True
-                    if not num_items(Items.Block):
+                    if get_time() > deadline or not num_items(Items.Block):
                         return False
-                    spins += 1
-                    if spins > 2000:
-                        if get_time() > deadline or not num_items(Items.Block):
-                            return False
-                        spins = 0
             hl = H - L
             bx_hi = cx + hl
             bx_lo = cx - hl
@@ -811,13 +827,8 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
                         break
                     if za <= floor:
                         return True
-                    if not num_items(Items.Block):
+                    if get_time() > deadline or not num_items(Items.Block):
                         return False
-                    spins += 1
-                    if spins > 2000:
-                        if get_time() > deadline or not num_items(Items.Block):
-                            return False
-                        spins = 0
     return True
 
 

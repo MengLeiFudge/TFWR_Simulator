@@ -34,6 +34,30 @@ def emit(rows):
     return f'if k < {rows[mid][0]}:\n' + indent(emit(rows[:mid]), '    ') + emit(rows[mid:])
 
 
+def central_scans():
+    lines = []
+    for i, columns in ((6, range(1, 14)), (7, range(25, 13, -1)),
+                       (8, range(1, 14)), (9, range(25, 13, -1)),
+                       (4, range(1, 13)), (5, range(25, 12, -1)),
+                       (10, range(1, 14)), (11, range(25, 13, -1))):
+        y = 3 + (i // 2) * 3
+        lines.append(f'if i == {i}:')
+        for x in columns:
+            if x != columns.start:
+                lines.append('    move(d)')
+            for yy, direction in ((y - 1, 'South'), (y, ''), (y + 1, 'North')):
+                height = 14 - max(abs(x - 13), abs(yy - 13))
+                lines.extend([
+                    f'    while get_pos_z({direction}) > floor + {height}:',
+                    '        if get_world_size() != 27 or get_time() > deadline:',
+                    '            return [(-3, y, 0)]',
+                    f'    if get_ground_type({direction}) != sand:',
+                    f'        report_hole(found, {x}, {yy}, floor)',
+                ])
+        lines.append('    return found')
+    return '\n'.join(lines)
+
+
 def generate(params, source):
     marker = '# PYRAMID_TABLES'
     if params or source.count(marker) != 1:
@@ -41,4 +65,5 @@ def generate(params, source):
     cells = {symbol(x, y): (x, y) for x in range(1, 26) for y in range(1, 26)}
     rows = [(27 * x + y, cone(x, y)) for x, y in cells.values()]
     table = f'PYR_XY = {cells!r}\n\ndef pyramid_layers(k):\n' + indent(emit(rows), '    ')
+    source = source.replace('    # PYRAMID_SCANS', indent(central_scans(), '    '))
     return source.replace(marker, table.replace("'", '"'))

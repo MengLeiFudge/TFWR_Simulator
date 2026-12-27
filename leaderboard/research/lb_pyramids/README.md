@@ -8,16 +8,16 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pyramids` · `Core:c40433ef7f29` · **power ≥ 150,000** · No single-drone restriction · Full unlocks · Starting stock empty
 
-**v20 passed local L3.** T=237.250 s, L=0.164 s, ε=0.001 s.
+**v21 passed local L3.** T=232.209 s, L=0.164 s, ε=0.001 s.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥0.164 s |
-| L0.3 | Proved | T=237.250 [Routes](#independent-route-comparison) [v20](#v20-layer-slices-and-distributed-dispatch) |
-| L1 | Proved | [v20](#v20-layer-slices-and-distributed-dispatch) Cost and timing |
-| L2 | Proved | [v20](#v20-layer-slices-and-distributed-dispatch) 2/2 + 8/8 |
-| L3 | Proved | [v20](#v20-layer-slices-and-distributed-dispatch) 40/40 + 30/30 + 30/30 |
+| L0.3 | Proved | T=232.209 [Routes](#independent-route-comparison) [v21](#v21-vertical-edge-relay-and-placement-deadlines) |
+| L1 | Proved | [v21](#v21-vertical-edge-relay-and-placement-deadlines) Cost and timing |
+| L2 | Proved | [v21](#v21-vertical-edge-relay-and-placement-deadlines) 2/2 + 8/8 |
+| L3 | Proved | [v21](#v21-vertical-edge-relay-and-placement-deadlines) 39/40 + 30/30 + 30/30 |
 | L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Maximum width 29, at most 3364 power, at least 45 towers before consumption. Three to six distinct missing columns give expected fill volume 4.5Σⱼ(s−2j)²/s² over positive widths, 24.052 at maximum size before selection. Start at first discovery. Top digging can trigger completion, harvesting is separate. Compare streaming repair with screening first, including material supply, relay and center coverage.
@@ -68,6 +68,18 @@ Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · E
 **L0.2.** Only mushrooms are pushable and none occur here. Collapse removes blocks. Tilling cannot create sand or color. Each missing column requires a placement consuming one block, plus a harvest per tower (Farm 390–411, Execution 1721–1749, 2158). Grant width 7/29 and zero drain. At least 154/45 towers require four standard actions each. With 32 slots, 180 actions need ≥1000 ticks even granting all workers up front and waiving the last window. Each slot submits once per 200 ticks. Replacing it incurs spawn delay. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.164 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v21 Vertical edge relay and placement deadlines
+
+**Route and budget.** Keep v20 screening, repairs and power startup. A central scanner joins each pair digging a vertical half-edge. The maximum assignment falls from seven cells to five. Short scans fill the three far corner shafts. The lower scanners end at y=12. The upper ones swap starting slots to end at y=15. All step inward to scan. The host moves north from (13,12) to the center. At about 53 towers, the 232.209 s target requires saving 56.6 ms per tower against 235.209 s, about 1.72 full-speed actions. Before the fix the relay saved 5.386 s on the fixed block but stalled on seed 107.
+
+**Recovery.** Farm.cs 390–442 checks eight neighbors on sand. Four heights cannot guarantee support. Leave support validation to the engine and check time and inventory immediately after a placement falls short in any of four branches. Seed 107 fell from 288.961 to 220.080 s in a separate 0.528 wall seconds, against 220.281 s on v20. This resolves the observed stall. Screening and other digging loops can still produce long tails.
+
+**Validation.** Regenerated from 3b40e1d91ddb with only the timing comment changed. Rust screening won all two and eight pairs by 5.130 and 4.943 s in 4.57 wall seconds. Against v20, seeds 1–20 improved 236.494→231.099 s, 20 wins with paired 95% CI [−6.029, −4.762] s. Fresh holdout 301–320 improved 233.392→227.850 s, 19 wins with CI [−6.503, −4.582] s. Diagnostic seeds 101–120 improved 235.587→230.278 s, 19 wins with CI [−6.501, −4.117] s. Combined simulation took 50.50 wall seconds. Default 30 random runs averaged 227.595 s, another 30 averaged 227.082 s. Combined mean 227.339 s, SD 8.564 in 14.74 wall seconds. No failures, warnings or dropped output. C# seed 1 game time, net power and wall time were 234.046 s / 150624.791 / 246.080 s. Local receipts are in .codex/tests/wave12/relay/.
+
+**Behavior and costs.** Both C# runs collected 3 small and 53 large towers for 154848 gross power. Time fell from 244.332 to 234.046 s. The longest gap between large harvests fell from 11.826 to 8.436 s. The single run was 6.707 s above the Rust random mean and does not estimate it. The audit found no high severity issues. The two medium findings were coordinate setup (1251 ticks) and startup limestone detection (5 ticks), where trial planting is unavailable. Among the top fifteen, lines 1956–1993 synchronize 50 ms screening. Leaving early risks missing cancellation. Lines 133–134 and 197 guard harvest, cancellation and deadlines. Lines 3476–3534 wait for support. Concurrent polling costs cannot be added to elapsed time.
+
+Generated line and interpreter ticks · `1993=1117282, 1985=944208, 1978=335478, 3526=211162, 134=195638, 3534=147918, 1970=142227, 3524=111645, 3525=105581, 1965=101223, 133=97892, 1956=89117, 197=83512, 3532=80023, 3476=74856`
 
 #### v20 Layer slices and distributed dispatch
 
@@ -144,7 +156,7 @@ Prior version (v11 / `cand_v17b_w19`, 2026-12-22 live `5:54.586` `#2`, Rust rand
 
 ## Eliminated and Unused Approaches
 
-**2026-12-28** · **Edge relay, target 232.209 s.** Keep the 27-wide map, 50 ms screening and sliced repairs. A moved a column in row 12 to the left. B sent four central scanners directly and reassigned corner work. C gave each central scanner vertical edge distances 3, 6, 9 and 12. The other two workers cover the remaining residues. Lower scanners finish at row 12, upper ones move north from 14 to 15, then all step inward. All three passed generation and syntax checks. Rust gains on two pairs were 0.976, 0.639 and 5.123 s. All won eight pairs by 1.212, 1.396 and 4.932 s in 4.55, 4.51 and 4.52 wall seconds.
+**2026-12-28** · **Edge relay, target 232.209 s.** Keep the 27-wide map, 50 ms screening and sliced repairs. A moved a column in row 12 to the left. B sent four central scanners directly and reassigned corner work. C assigned lower scanners distances 3, 6, 9 and 12 and upper scanners 2, 5, 8 and 11. They finish at rows 12 and 15 and step inward. All three passed generation and syntax checks. Rust gains on two pairs were 0.976, 0.639 and 5.123 s. All won eight pairs by 1.212, 1.396 and 4.932 s in 4.55, 4.51 and 4.52 wall seconds.
 
 Against v20 on seeds 1–20 and 101–120, A and B saved 1.203/1.131 and 1.544/1.030 s with 39 and 38 wins in 40 pairs. Paired simulation took 34.61 and 34.33 wall seconds. Two random blocks of 30 per version averaged 232.821 and 232.415 s in 15.46 and 15.54 wall seconds, both above target. B's C# diagnostic covered only 24.648 game seconds in 21.375 wall seconds. C (bc860500c8e8) improved 236.494→231.108 s with 20 wins and a 95% CI of [−6.019, −4.754] s. Holdout improved 235.587→233.726 s with 18 wins but CI [−9.703, +5.981] s. Combined simulation time was 33.35 wall seconds. Keep the outlier and stop acceptance.
 
@@ -231,7 +243,8 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-27 | Rust mean **263.224 s** (`4:23.224`, 30 runs; **`−7.937 / −7.855 s`** paired vs v16, 40/40 wins; C# seed 1 `263.423 s`) | Asymmetric ray `role=0` `Stop_Block` relay & `r_end+1` early stop + unified single-list `layers[L]` repair slicing & hoisted planner | [v17](history/20261227_v17_sim_4m23.224s.py) |
 | 2026-12-28 | Rust 30/30 · 249.234 s | Origin screening and crew reuse | [v18](history/20261228_v18_sim_4m09.234s.py) |
 | 2026-12-28 | Rust 60/60 · 241.912 s | Shared corner shafts | [v19](history/20261228_v19_sim_4m01.912s.py) |
-| 2026-12-28 | Rust 60/60 · 235.209 s | Layer slices | [v20](../../scripts/lb_pyramids.py) |
+| 2026-12-28 | Rust 60/60 · 235.209 s | Layer slices | [v20](history/20261228_v20_sim_3m55.209s.py) |
+| 2026-12-28 | Rust 60/60 · 227.339 s | Vertical relay | [v21](../../scripts/lb_pyramids.py) |
 
 The 2026-11-25 version's vanilla game-random sample totaled 12 runs and 8,274.942 game seconds, ranging 658.776–723.364s. SD was 17.006s, standard 95% CI ±10.805s, adaptive 95% CI ±17.676s. Fixed seeds `1..3` averaged 706.485s (range 698.656–711.810s).
 
@@ -253,6 +266,6 @@ New directions follow the [shared strategy selection process](../../README.md#st
 
 ## Next Optimization Directions
 
-Live testing awaits authorization. Compare table setup and worker waits under alternative support orders.
+Live testing awaits authorization. Separate screening delays from digging stalls and check late workers against map cancellation.
 
 Without spending power, Σs²≥37,500. Model mining, same-column relays, top removal and harvest as resource dependencies. Compare adaptive and fixed crews and prove completion and harvest times in commit order.

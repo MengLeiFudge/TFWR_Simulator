@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留三机竖边接力，放沙未升高即查截止时间和八邻支撑，先复核107再验新留出组",
+      "bottleneck_next": "分别统计筛图与挖掘长尾，核对迟到机和撤图信号能否分离",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2341,7 +2341,7 @@
         "仅用19宽以上全彩塔，按32机均摊材料和放置工时至少约311秒。",
         "首个具备支撑的浅柱交给扫描机提前修复，种子 1–2 反慢 8.341 秒。"
       ],
-      "script_gap": "v20 分片后由各机定位所属孔，固定和留出 40 对全胜，随机 235.209 秒。保留小塔撤图和迟到检查。",
+      "script_gap": "v21 竖边三机接力，放沙未达高度即查期限。固定与新留出 39/40 胜，随机 227.339 秒。筛图未设总期限，仍须查尾部。",
       "l0_source_refs": [
         "Native/World.cs:5241",
         "Native/World.cs:5596",
