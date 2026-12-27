@@ -846,7 +846,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "四步双树后主机四处时间戳判断占95397 tick，查免比较的过期标记与改路收益",
+      "bottleneck_next": "前79果四向追击后接回单向网格，计入出口判定、重合尾段及失配回退",
       "randomness_type": "state_dependent",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1264,7 +1264,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留早段助手，拆出旧蛇末段三步编码与原路径的相容条件",
+      "bottleneck_next": "保留现有并行取金窗口，按每次避碰、切阵和补异物耗时重算新增净金",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
