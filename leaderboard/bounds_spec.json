@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "27 边查小塔误筛撤销，量化最慢扫描线与剥边重叠时间",
+      "bottleneck_next": "三远角已共挖，按硬斑深度分离最迟扫描机离角与补柱等邻的尾部耗时",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2341,7 +2341,7 @@
         "仅用19宽以上全彩塔，按32机均摊材料和放置工时至少约311秒。",
         "首个具备支撑的浅柱交给扫描机提前修复，种子 1–2 反慢 8.341 秒。"
       ],
-      "script_gap": "v18 原点筛图并复用工人，两组配对均提速。随机均值 249.234 秒，尚未排除迟到工人错过撤销的风险。",
+      "script_gap": "v19 复用顺路扫描机协助挖角，固定和留出 40 对全胜，随机 241.912 秒。保留小塔撤图和迟到检查。",
       "l0_source_refs": [
         "Native/World.cs:5241",
         "Native/World.cs:5596",

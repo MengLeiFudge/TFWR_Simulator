@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：4:09.234（2026-12-28 v18，Rust 默认随机 30 轮均值，SD 9.518 秒，固定与留出分别快 8.175、12.172 秒）
+# 完整轮时间：4:01.912（2026-12-28 v19，Rust 随机 60 轮均值，SD 11.443 秒，固定与留出 40/40 胜，分别省 6.331、7.136 秒）
 
 def lb_pyramids():
     Sand = Grounds.Sand
@@ -226,13 +226,14 @@ def edge(i, floor, deadline):
     sand = Grounds.Sand
     found = []
     if corner:
+        depth_slot = slot + 4
         while True:
             z = get_pos_z()
             if z <= base:
                 break
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-1, corner, 0)]
-            if -z % 4 == slot:
+            if -z % 8 == depth_slot:
                 dig()
         if get_ground_type() != sand:
             if slot == 0:
@@ -303,7 +304,23 @@ def scan(i, floor, deadline):
         step = -1
         d = West
         end = 14
-    pyramid_move_27(x, y)
+    if i % 2 or i >= 8:
+        corner_x = 26 * (i % 2)
+        corner_y = 26 * (i // 8)
+        depth_slot = (i // 2) % 4
+        base = floor + 1
+        pyramid_move_27(corner_x, corner_y)
+        while True:
+            z = get_pos_z()
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+            if z <= base:
+                break
+            if -z % 8 == depth_slot:
+                dig()
+        pyramid_move_from_to_27(corner_x, corner_y, x, y)
+    else:
+        pyramid_move_27(x, y)
     found = []
     sand = Grounds.Sand
     top = floor + 14
