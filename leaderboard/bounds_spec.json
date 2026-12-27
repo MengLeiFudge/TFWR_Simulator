@@ -1097,7 +1097,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "留列补种未抵消低瓣绕路，改查高瓣连播期间肥料断供与空收",
+      "bottleneck_next": "肥料无余量支撑全面扩种，改算少走92步所需的跨桶相邻收获率与丢奖代价",
       "randomness_type": "action_stream",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -1436,7 +1436,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "优先比较首带前两行和次带首茬配水，按慢列等熟与次茬失水净差裁决",
+      "bottleneck_next": "首茬提前配水三版均慢，改查末带多余收割能否按各列已交付量提前退出",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留跨层轮转，按实际孔间重叠统计各机空片与末柱等待，比较按净面积分机",
+      "bottleneck_next": "保留三机竖边接力，放沙未升高即查截止时间和八邻支撑，先复核107再验新留出组",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2412,7 +2412,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "直井附煤已经入账，核算分支提前离井扫煤对首批铁到货时间的影响",
+      "bottleneck_next": "保留四井与按需探铁，改查地表交接前最后一轮产电能否同金币收尾重叠",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [

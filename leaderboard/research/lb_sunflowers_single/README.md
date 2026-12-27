@@ -93,6 +93,8 @@ Seed 1 completed in 248.624960 s. Movement dropped from 3,774 to 3,524 steps, pl
 
 ## Eliminated and Unused Approaches
 
+**2026-12-28** · C# seed 1 on v16 took 234.993 s in 1.312 wall seconds with 3524 moves and 3 fertilizer left. At one unit per 1.25 s (Farm.cs 1337), it used 187−3=184. Only 185 arrive by 231.839 s. With other spending fixed, one spare unit cannot cover unrestricted rerolls. Under independent uniform petals the expected number of failures before drawing below 10 is two. Saving 3 s solely through full-speed moves requires 92 fewer steps. Count adjacent harvests preserving the global maximum and ten plants, including the penalty on the next harvest (World.cs 2446–2479).
+
 **2026-12-28** · The offline two-column model added 2.33 steps to save 0.52 on replanting. Two screens saved 0.213 and 0.499 s on eight pairs (1.60 and 1.57 s wall). Alternating columns, preferring row zero on ties and reserving two fertilizer doses averaged 233.752 s with six wins and a paired 95% interval of [−1.616,+0.617]. The 230 s target remains open. The third variant was never run. See .codex/tests/wave3/sunPatch/.
 
 | Attempted Approach | Live / Sim Performance | Reason and Applicability | Reference Code |
