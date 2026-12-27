@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_wood_single` · `Core:c40433ef7f29` · **wood ≥ 500,000,000** · Single drone · Full unlocks · Starting stock power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Open | A tree drops five base units and a bush one. A fully matched tree on normal ground yields at most 5×512×160=409,600. With k adjacent trees the growth time factor is 2ᵏ/(1+4w). Tree adjacency stops at the boundary while companion requests wrap. This cap requires at least 1221 productive harvests. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
 | L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |

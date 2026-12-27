@@ -143,11 +143,11 @@ def best_legal_time(sim_s: float | None, own_live_s: float | None) -> float | No
 STAGES = ("L0.1", "L0.2", "L0.3", "L1", "L2", "L3", "L4")
 
 
-def read_proof_progress(path: Path, build: str, lower: Decimal | None) -> tuple[str, Decimal | None, Decimal | None]:
+def read_proof_progress(path: Path, build: str, lower: Decimal | None) -> tuple[str, Decimal | None, Decimal | None, Decimal | None]:
     """只取首个进度表的状态和数值，不把研究日志原文带入驾驶舱。"""
     states = ("已证", "待证", "阻断") if path.name == "README.zh-CN.md" else ("Proved", "Open", "Blocked")
     current = "完成"
-    upper = tolerance = None
+    target = upper = tolerance = None
     with path.open(encoding="utf-8") as doc:
         for line in doc:
             if line.startswith("### "):
@@ -182,15 +182,20 @@ def read_proof_progress(path: Path, build: str, lower: Decimal | None) -> tuple[
             if stage == "L0.2" and lower is None:
                 raise ValueError(f"{path} 缺少当前游戏版本的认证全局下界")
             if stage == "L0.3":
-                match = re.search(r"U=(\d+(?:\.\d+)?) +ε=(\d+(?:\.\d+)?)(?![\w.])", evidence)
-                if not match:
-                    raise ValueError(f"{path} 缺少 U 和 ε（游戏秒）")
-                upper = Decimal(match[1])
-                if tolerance is None or Decimal(match[2]) != tolerance:
-                    raise ValueError(f"{path} 与 L0.1 登记的 ε 不一致")
-                if lower is None or not 0 <= upper - lower <= tolerance:
-                    raise ValueError(f"{path} 未满足 0 ≤ U−L ≤ ε")
-    return current, upper, tolerance
+                match = re.search(r"(?:^| )T=(\d+(?:\.\d+)?)(?= |$)", evidence)
+                if not match or len(set(re.findall(r"\[[^\]]+\]\((\S+?)\)", evidence))) < 2:
+                    raise ValueError(f"{path} 缺少工程目标 T 或独立的路线比较、可行性证据链接")
+                target = Decimal(match[1])
+                if lower is None or target <= 0 or target < lower:
+                    raise ValueError(f"{path} 工程目标无效或低于全局下界")
+                if "U=" in evidence:
+                    bound = re.search(r"(?:^| )U=(\d+(?:\.\d+)?) +ε=(\d+(?:\.\d+)?)(?= |$)", evidence)
+                    if not bound or Decimal(bound[2]) != tolerance:
+                        raise ValueError(f"{path} 上界格式错误或与 L0.1 登记的 ε 不一致")
+                    upper = Decimal(bound[1])
+                    if upper < target:
+                        raise ValueError(f"{path} 工程目标比同策略的认证上界更慢")
+    return current, target, upper, tolerance
 
 
 def proof_summary(key: str, board: dict[str, Any], build: str) -> tuple[str, str]:
@@ -206,16 +211,18 @@ def proof_summary(key: str, board: dict[str, Any], build: str) -> tuple[str, str
     progress = read_proof_progress(folder / "README.zh-CN.md", build, lower)
     if read_proof_progress(folder / "README.md", build, lower) != progress:
         raise ValueError(f"{key} 中英文证明进度或目标不一致")
-    stage, upper, tolerance = progress
-    if upper is None and (board.get("locked_paradigm") or board.get("paradigm_stage") == "aligned_tuning"):
+    stage, target, upper, tolerance = progress
+    if target is None and (board.get("locked_paradigm") or board.get("paradigm_stage") == "aligned_tuning"):
         raise ValueError(f"{key} 目标未证，不能锁定路线")
     if (board.get("priority") == "P4" or board.get("paradigm_stage") == "paused_near_limit"
             or board.get("research_status") == "near_global_limit"):
-        if stage != "完成":
-            raise ValueError(f"{key} 缺少完整验收，不得判近限")
-    if upper is None or lower is None:
-        return stage, "未证"
-    return stage, f"≤{upper}s（Δ={upper-lower}s，ε={tolerance}s）"
+        if (stage != "完成" or upper is None or lower is None or tolerance is None
+                or upper - lower > tolerance):
+            raise ValueError(f"{key} 缺少完整验收或全局精度证明，不得判近限")
+    if target is None or lower is None:
+        return stage, "待比较"
+    detail = f"，U={upper}s，Δ={upper-lower}s" if upper is not None else ""
+    return stage, f"T={target}s{detail}"
 
 
 def render_dashboard(spec: dict[str, Any], progress: dict[str, dict[str, Any]], own_live: dict[str, dict[str, Any]]) -> str:
@@ -231,9 +238,9 @@ def render_dashboard(spec: dict[str, Any], progress: dict[str, dict[str, Any]], 
         "",
         f"{now_utc} ｜ {build} ｜ [极限档案](bounds_spec.json) ｜ [逐层证明与放行](research/README.zh-CN.md#逐层证明与放行)",
         "",
-        "点击榜名查看证明。当前层是首个缺口，只能处理该层。L0.3 证明目标、L1 核准预算后才可写候选。",
+        "点击榜名查看证明。当前层是首个缺口，只能处理该层。L0.3 比较主要路线并证明可行性，L1 核准预算后才可写候选。",
         "",
-        "L 是所有合法策略的用时下界。U 是具体合法策略的计分上界。模拟均值与自有实机纪录仅供回查。",
+        "L 是所有合法策略的用时下界。T 是待兑现的工程目标。U 是另行证明的策略上界，Δ=U−L 只用于判断全局差距。模拟均值与自有实机纪录仅供回查。",
         "",
     ]
     for category, title in (("normal", "常规排行榜"), ("underground", "地下排行榜")):
@@ -242,7 +249,7 @@ def render_dashboard(spec: dict[str, Any], progress: dict[str, dict[str, Any]], 
         lines.extend([
             f"## {title}（{len(keys)} 榜）",
             "",
-            "| 榜单 | 当前层 | 全局下界 L | 合法目标 U | 待证命题或获准任务 | 模拟 / 自有实机 | 随机类型 | 优先级 |",
+            "| 榜单 | 当前层 | 全局下界 L | 工程目标 T | 待证命题或获准任务 | 模拟 / 自有实机 | 随机类型 | 优先级 |",
             "| --- | --- | ---: | ---: | --- | ---: | --- | --- |",
         ])
         for key in keys:

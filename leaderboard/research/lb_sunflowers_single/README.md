@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_sunflowers_single` · `Core:c40433ef7f29` · **power ≥ 10,000** · Single drone · Full unlocks · Starting stock carrot=1000000000
 
-**Only L0.3 is open.** L=123.391 seconds, ε=0.001 seconds. The fallback misses tolerance. Engineering is blocked.
+**Only L0.3 is open.** L=123.391 seconds, global stopping ε=0.001 seconds. The fallback does not establish the fastest route. T remains open.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and power](#sunflower-proof) |
 | L0.2 | Proved | [Necessary time](#sunflower-proof) ≥123.391 seconds |
-| L0.3 | Open | Tighten both bounds against net power. |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -50,7 +50,7 @@ After conversion, slack above the lower millisecond exceeds 100 microseconds, co
 
 This analytical budget still needs branch-by-branch VM costing before certification.
 
-**Remaining proof.** The 1470 s fallback budget is 1346.609 s above the lower bound. At unchanged L, acceptance would require at most 123.392 s. This is a test, not an attainable prediction. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
+**Remaining proof.** The 1470 s fallback budget is 1346.609 s above the lower bound. Global precision applies only to stopping. Derive the engineering target from session costs across competing routes. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
 
 ### Existing implementation and observations
 

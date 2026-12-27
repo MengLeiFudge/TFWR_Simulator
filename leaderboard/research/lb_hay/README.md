@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_hay` · `Core:c40433ef7f29` · **hay ≥ 2,000,000,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
 
-**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Feasible target U is unproved, gap Δ unknown and tolerance ε pending. Prior results are historical.
+**Only L0.1 is open.** For the expected full-session mean, global lower bound L = Open. Engineering target T and global stopping tolerance ε are pending. Prior results are historical.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Open | Grass returns after removal on grassland. The requested species must be present at harvest. With normal terrain and no infection, the maximum is 512×(5×2⁵)=81,920. The 24 offsets within radius three can map to duplicate cells on small fields. This cap requires at least 24415 productive harvests. Audit every credit, debit, observation, stopping and failure branch. Declare precision in advance. |
 | L0.2 | Blocked | A time inequality covering all legal routes is missing. Recheck scope after L0.1 passes. |
-| L0.3 | Blocked | Construct a nonanticipating policy and include all branches and tails to prove U−L≤ε. |
+| L0.3 | Blocked | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |

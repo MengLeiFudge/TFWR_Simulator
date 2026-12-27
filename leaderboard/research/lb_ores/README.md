@@ -8,13 +8,13 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_ores` · `Core:c40433ef7f29` · **quartz ≥ 20,000** · No single-drone restriction · Full unlocks · Starting stock power=1000000000
 
-**Only L0.3 is open.** L=15.010 seconds, ε=0.001 seconds. The fallback is far outside tolerance. No target qualifies for implementation.
+**Only L0.3 is open.** L=15.010 seconds, global stopping ε=0.001 seconds. The fallback does not establish the fastest route. T remains open.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#quartz-proof) |
 | L0.2 | Proved | [Necessary time](#quartz-proof) ≥15.010 seconds |
-| L0.3 | Open | Close the gap including iron depletion, collapse and resets. |
+| L0.3 | Open | Compare credible alternatives, prove feasibility and give session target T, uncertainties and rejection criteria. |
 | L1 | Blocked | Reconcile costs, critical path and joint interventions against a jointly feasible budget. |
 | L2 | Blocked | Only after L1 may a candidate be written, checked for syntax and AST size, and screened twice. |
 | L3 | Blocked | Require paired seeds, independent holdout, random validation and target evidence. |
@@ -38,7 +38,7 @@ Core c40433ef7f29, up to 32 drones on at most 32×32. Astra reviewed the listed 
 
 **L0.1 Credits.** Filtering GroundSO and EntitySO in assets.json by dropItem=quartz leaves quartz ground only. Base one at level four gives eight. Initial quartz is zero. Core 1707–1717, 8053–8073, 10651–10719 and 16196–16249 read the current column, credit drops, remove ground and propagate collapse. Ordinary collapse has no collection callback. Quartz cannot be pushed, tilled or placed. Planting and jump are disabled (13290, 16332). Official starts filter explosive_drill (12340). Neither strata nor starting stock provide dynamite. Blast collection is unreachable. Water, fertilizer, hats, observations and regeneration add no quartz. Spending can only increase demand. At least 2500 quartz credits are necessary.
 
-**L0.1 Transitions.** Track column depths, remaining blocks, veins, stock, clocks, streams and worker progress. Policies use only returned observations and local history. Charge digging at the current position and hardness. Collapse may destroy unmined deposits. Distinguish no iron from a paid probe with no nearby ore. Distances need not refer to the same deposit. Update power and states in clock order. Equal readings at one location with different bearings must induce the same decision until distinguished. Resizing and clearing regenerate terrain with stock retained. Clearing retains only the caller. Order simultaneous commits without sharing private information. Reject deficient exits, cancellation, code overflow, errors and nontermination.
+**L0.1 Transitions.** Track column depths, remaining blocks, veins, stock, clocks, streams and worker progress. Policies use only returned observations and local history. Charge digging at the current position and hardness. Collapse may destroy unmined deposits. Distinguish no iron from a paid probe with no nearby ore. Distances need not refer to the same deposit. Update power and states in clock order. Equal readings at one location with different bearings must induce the same decision until distinguished. Resizing and clearing regenerate terrain with stock retained. Clearing keeps the caller’s program state and the original main drone body, including any pending dig clock. Order simultaneous commits without sharing private information. Reject deficient exits, cancellation, code overflow, errors and nontermination.
 
 **L0.2 Necessary time.** Core 11137–11239 and 6237–6299 cycle through coal, iron and quartz in 16-level chunks. Vein count is area divided by 16 with a stochastic fractional roll. Each vein spans eight or nine cells. Overlap only lowers yield. Each dig advances one column by one. Collapse cannot exceed the deepest neighbor (10651–10719). Reachable hardness is at least one, quartz ten. Core 13392–13395 rounds ops upward, requiring at least h/1.5⁸ seconds for hardness h.
 
@@ -54,7 +54,7 @@ For 240384 digs at full power, budget 2,371 digging ops, 200 moving ops and 150 
 
 This analytical budget still needs branch-by-branch VM costing before certification.
 
-**Remaining proof.** The 4630 s fallback budget is 4614.990 s above the lower bound. At unchanged L, acceptance would require at most 15.011 s. This is a test, not an attainable prediction. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
+**Remaining proof.** The 4630 s fallback budget is 4614.990 s above the lower bound. Global precision applies only to stopping. Derive the engineering target from session costs across competing routes. Tighten both endpoints. If a session takes at most H runs, the conditional fallback probability per run is at most p and sessions using fallback score at most B, the omitted contribution to expectation is at most min(1,Hp)×B. Here H can be ⌈7200/L⌉ because L bounds each run. B must include work before switching, transition cost and the final run.
 
 ### Existing implementation and observations
 
