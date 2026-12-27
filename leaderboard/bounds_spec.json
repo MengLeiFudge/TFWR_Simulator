@@ -2087,7 +2087,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "将救援补包与普通广播分账，按区记录首个未读补包，避免全图退回重扫",
+      "bottleneck_next": "保留稀疏残局候选，按未决连通块统计救援失败损失，再比较提前换盘",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2412,7 +2412,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "保留四井和晚升竹，核算三轮128株仙人掌的排序成本和感染时序",
+      "bottleneck_next": "保留四井铁四与勘探，按实际露矿数量决定追脉或换井，计入补煤和重挖",
       "randomness_type": "hybrid",
       "locked_paradigm": "",
       "rejected_alternatives": [
