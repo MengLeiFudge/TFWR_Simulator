@@ -1,5 +1,5 @@
 from __builtins__ import *
-# v9_finisher: Full 0t Static-FSM Outer Ring + Swapped Skip Checks + 3-Way Specialized Stage 2/3 + Unrolled 2->1 Tails
+# 完整轮时间：11:11.668（2026-12-27 v09 s2/s3 交错 L2 终局展开与 3 格精确 TSP，Rust 默认随机 30/30 轮均值 671.668s，SD 8.568s，零警告；固定 1–20 对 675.437→675.278s / -0.159s 19/20 胜，留出 101–120 对 670.223→670.007s / -0.216s 19/20 胜；C# seed 1 680.420→680.255s）。
 
 Rock = Grounds.Rock
 Sand = Grounds.Sand
@@ -233,6 +233,57 @@ def s3_repaired():
             place(Sand)
             harvest()
             return
+        if n2 == 3:
+            a, b, c = BITS[n2_m]
+            dp = DIST[pos]
+            dab = DIST[a][b]
+            dac = DIST[a][c]
+            dbc = DIST[b][c]
+            best = dp[a] + dab + dbc + D8[c]
+            o0 = a
+            o1 = b
+            o2 = c
+            v = dp[a] + dac + dbc + D8[b]
+            if v < best:
+                best = v
+                o0 = a
+                o1 = c
+                o2 = b
+            v = dp[b] + dab + dac + D8[c]
+            if v < best:
+                best = v
+                o0 = b
+                o1 = a
+                o2 = c
+            v = dp[b] + dbc + dac + D8[a]
+            if v < best:
+                best = v
+                o0 = b
+                o1 = c
+                o2 = a
+            v = dp[c] + dac + dab + D8[b]
+            if v < best:
+                best = v
+                o0 = c
+                o1 = a
+                o2 = b
+            v = dp[c] + dbc + dab + D8[a]
+            if v < best:
+                best = v
+                o0 = c
+                o1 = b
+                o2 = a
+            MFN[pos][o0]()
+            place(Sand)
+            MFN[o0][o1]()
+            place(Sand)
+            MFN[o1][o2]()
+            place(Sand)
+            TO_CEN[o2]()
+            place(Sand)
+            place(Sand)
+            harvest()
+            return
         bs = BITS[n2_m]
         dp = DIST[pos]
         tgt = bs[0]
@@ -292,6 +343,61 @@ def s3_intact():
                     harvest()
                     return
                 TO_CEN[b0]()
+            if get_entity_type() != Sunflower:
+                place(Sand)
+            harvest()
+            return
+        if n2 == 3:
+            a, b, c = BITS[n2_m]
+            dp = DIST[pos]
+            dab = DIST[a][b]
+            dac = DIST[a][c]
+            dbc = DIST[b][c]
+            best = dp[a] + dab + dbc + D8[c]
+            o0 = a
+            o1 = b
+            o2 = c
+            v = dp[a] + dac + dbc + D8[b]
+            if v < best:
+                best = v
+                o0 = a
+                o1 = c
+                o2 = b
+            v = dp[b] + dab + dac + D8[c]
+            if v < best:
+                best = v
+                o0 = b
+                o1 = a
+                o2 = c
+            v = dp[b] + dbc + dac + D8[a]
+            if v < best:
+                best = v
+                o0 = b
+                o1 = c
+                o2 = a
+            v = dp[c] + dac + dab + D8[b]
+            if v < best:
+                best = v
+                o0 = c
+                o1 = a
+                o2 = b
+            v = dp[c] + dbc + dab + D8[a]
+            if v < best:
+                best = v
+                o0 = c
+                o1 = b
+                o2 = a
+            MFN[pos][o0]()
+            place(Sand)
+            MFN[o0][o1]()
+            place(Sand)
+            MFN[o1][o2]()
+            place(Sand)
+            if get_pos_z() == -3:
+                TO_CEN[o2]()
+                harvest()
+                return
+            TO_CEN[o2]()
             if get_entity_type() != Sunflower:
                 place(Sand)
             harvest()
@@ -412,6 +518,163 @@ def s2_repaired():
         n_rem = POP[mid_m]
         if n_rem == 1:
             tgt = FIRST[mid_m]
+            if not n2_m:
+                MFN[pos][tgt]()
+                if get_pos_z() == -1:
+                    dig()
+                dig()
+                place(Sand)
+                place(Sand)
+                TO_CEN[tgt]()
+                place(Sand)
+                place(Sand)
+                harvest()
+                return
+            n2c = POP[n2_m]
+            if n2c == 1:
+                q = FIRST[n2_m]
+                if not ADJ_MAT[tgt][q]:
+                    dp = DIST[pos]
+                    if dp[q] + D8[tgt] < dp[tgt] + D8[q]:
+                        MFN[pos][q]()
+                        place(Sand)
+                        MFN[q][tgt]()
+                        if get_pos_z() == -1:
+                            dig()
+                        dig()
+                        place(Sand)
+                        place(Sand)
+                        TO_CEN[tgt]()
+                        place(Sand)
+                        place(Sand)
+                        harvest()
+                        return
+                MFN[pos][tgt]()
+                if get_pos_z() == -1:
+                    dig()
+                dig()
+                place(Sand)
+                place(Sand)
+                MFN[tgt][q]()
+                place(Sand)
+                TO_CEN[q]()
+                place(Sand)
+                place(Sand)
+                harvest()
+                return
+            if n2c == 2:
+                q0, q1 = BITS[n2_m]
+                dp = DIST[pos]
+                adj_t = ADJ_MAT[tgt]
+                dt = dp[tgt]
+                d01 = DIST[q0][q1]
+                dt0 = DIST[tgt][q0]
+                dt1 = DIST[tgt][q1]
+                best = dt + dt0 + d01 + D8[q1]
+                mode = 0
+                v = dt + dt1 + d01 + D8[q0]
+                if v < best:
+                    best = v
+                    mode = 1
+                if not adj_t[q0]:
+                    dq0 = dp[q0]
+                    v = dq0 + dt0 + dt1 + D8[q1]
+                    if v < best:
+                        best = v
+                        mode = 2
+                    if not adj_t[q1]:
+                        v = dq0 + d01 + dt1 + D8[tgt]
+                        if v < best:
+                            best = v
+                            mode = 3
+                if not adj_t[q1]:
+                    dq1 = dp[q1]
+                    v = dq1 + dt1 + dt0 + D8[q0]
+                    if v < best:
+                        best = v
+                        mode = 4
+                    if not adj_t[q0]:
+                        v = dq1 + d01 + dt0 + D8[tgt]
+                        if v < best:
+                            best = v
+                            mode = 5
+                if not mode:
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][q0]()
+                    place(Sand)
+                    MFN[q0][q1]()
+                    place(Sand)
+                    end_p = q1
+                elif mode == 1:
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][q1]()
+                    place(Sand)
+                    MFN[q1][q0]()
+                    place(Sand)
+                    end_p = q0
+                elif mode == 2:
+                    MFN[pos][q0]()
+                    place(Sand)
+                    MFN[q0][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][q1]()
+                    place(Sand)
+                    end_p = q1
+                elif mode == 3:
+                    MFN[pos][q0]()
+                    place(Sand)
+                    MFN[q0][q1]()
+                    place(Sand)
+                    MFN[q1][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    end_p = tgt
+                elif mode == 4:
+                    MFN[pos][q1]()
+                    place(Sand)
+                    MFN[q1][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][q0]()
+                    place(Sand)
+                    end_p = q0
+                else:
+                    MFN[pos][q1]()
+                    place(Sand)
+                    MFN[q1][q0]()
+                    place(Sand)
+                    MFN[q0][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    end_p = tgt
+                TO_CEN[end_p]()
+                place(Sand)
+                place(Sand)
+                harvest()
+                return
             MFN[pos][tgt]()
             pos = tgt
             if get_pos_z() == -1:
@@ -419,12 +682,6 @@ def s2_repaired():
             dig()
             place(Sand)
             place(Sand)
-            if not n2_m:
-                TO_CEN[tgt]()
-                place(Sand)
-                place(Sand)
-                harvest()
-                return
             s3_repaired()
             return
         if n_rem == 2:
@@ -440,6 +697,24 @@ def s2_repaired():
                     else:
                         tgt = b1
                         oth = b0
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    MFN[tgt][oth]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[oth][tgt]()
+                    place(Sand)
+                    TO_CEN[tgt]()
+                    place(Sand)
+                    place(Sand)
+                    harvest()
+                    return
                 elif POP[n2_m] == 1:
                     q = FIRST[n2_m]
                     d01 = DIST[b0][b1]
@@ -448,21 +723,71 @@ def s2_repaired():
                     t0a = d01 + dq0 + D8[q]
                     t0b = dq1 + dq0 + D8[b0]
                     if t0a <= t0b:
-                        c0 = d0 + t0a
+                        c0 = d0 + d01 + t0a
                     else:
-                        c0 = d0 + t0b
+                        c0 = d0 + d01 + t0b
                     t1a = d01 + dq1 + D8[q]
                     t1b = dq0 + dq1 + D8[b1]
                     if t1a <= t1b:
-                        c1 = d1 + t1a
+                        c1 = d1 + d01 + t1a
                     else:
-                        c1 = d1 + t1b
+                        c1 = d1 + d01 + t1b
                     if c0 <= c1:
+                        best = c0
                         tgt = b0
                         oth = b1
                     else:
+                        best = c1
                         tgt = b1
                         oth = b0
+                    if not ADJ_MAT[q][b0]:
+                        if not ADJ_MAT[q][b1]:
+                            pq = dp[q]
+                            cq0 = pq + dq0 + d01 + d01 + D8[b0]
+                            cq1 = pq + dq1 + d01 + d01 + D8[b1]
+                            if cq0 < best:
+                                if cq0 <= cq1:
+                                    MFN[pos][q]()
+                                    place(Sand)
+                                    MFN[q][b0]()
+                                    if get_pos_z() == -1:
+                                        dig()
+                                    dig()
+                                    place(Sand)
+                                    MFN[b0][b1]()
+                                    if get_pos_z() == -1:
+                                        dig()
+                                    dig()
+                                    place(Sand)
+                                    place(Sand)
+                                    MFN[b1][b0]()
+                                    place(Sand)
+                                    TO_CEN[b0]()
+                                    place(Sand)
+                                    place(Sand)
+                                    harvest()
+                                    return
+                            if cq1 < best:
+                                MFN[pos][q]()
+                                place(Sand)
+                                MFN[q][b1]()
+                                if get_pos_z() == -1:
+                                    dig()
+                                dig()
+                                place(Sand)
+                                MFN[b1][b0]()
+                                if get_pos_z() == -1:
+                                    dig()
+                                dig()
+                                place(Sand)
+                                place(Sand)
+                                MFN[b0][b1]()
+                                place(Sand)
+                                TO_CEN[b1]()
+                                place(Sand)
+                                place(Sand)
+                                harvest()
+                                return
                 else:
                     if d0 + D8[b0] <= d1 + D8[b1]:
                         tgt = b0
@@ -493,14 +818,103 @@ def s2_repaired():
                     else:
                         tgt = b1
                         oth = b0
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][oth]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    TO_CEN[oth]()
+                    place(Sand)
+                    place(Sand)
+                    harvest()
+                    return
                 elif POP[n2_m] == 1:
                     q = FIRST[n2_m]
-                    if d0 + DIST[b1][q] <= d1 + DIST[b0][q]:
+                    d01 = DIST[b0][b1]
+                    dq0 = DIST[b0][q]
+                    dq1 = DIST[b1][q]
+                    c0 = d0 + d01 + dq1 + D8[q]
+                    c1 = d1 + d01 + dq0 + D8[q]
+                    if c0 <= c1:
+                        best = c0
                         tgt = b0
                         oth = b1
                     else:
+                        best = c1
                         tgt = b1
                         oth = b0
+                    if not ADJ_MAT[q][b0]:
+                        if not ADJ_MAT[q][b1]:
+                            pq = dp[q]
+                            cq0 = pq + dq0 + d01 + D8[b1]
+                            cq1 = pq + dq1 + d01 + D8[b0]
+                            if cq0 < best:
+                                if cq0 <= cq1:
+                                    MFN[pos][q]()
+                                    place(Sand)
+                                    MFN[q][b0]()
+                                    if get_pos_z() == -1:
+                                        dig()
+                                    dig()
+                                    place(Sand)
+                                    place(Sand)
+                                    MFN[b0][b1]()
+                                    if get_pos_z() == -1:
+                                        dig()
+                                    dig()
+                                    place(Sand)
+                                    place(Sand)
+                                    TO_CEN[b1]()
+                                    place(Sand)
+                                    place(Sand)
+                                    harvest()
+                                    return
+                            if cq1 < best:
+                                MFN[pos][q]()
+                                place(Sand)
+                                MFN[q][b1]()
+                                if get_pos_z() == -1:
+                                    dig()
+                                dig()
+                                place(Sand)
+                                place(Sand)
+                                MFN[b1][b0]()
+                                if get_pos_z() == -1:
+                                    dig()
+                                dig()
+                                place(Sand)
+                                place(Sand)
+                                TO_CEN[b0]()
+                                place(Sand)
+                                place(Sand)
+                                harvest()
+                                return
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][oth]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[oth][q]()
+                    place(Sand)
+                    TO_CEN[q]()
+                    place(Sand)
+                    place(Sand)
+                    harvest()
+                    return
                 else:
                     if d0 + D8[b1] <= d1 + D8[b0]:
                         tgt = b0
@@ -521,12 +935,6 @@ def s2_repaired():
                 dig()
                 place(Sand)
                 place(Sand)
-                if not n2_m:
-                    TO_CEN[oth]()
-                    place(Sand)
-                    place(Sand)
-                    harvest()
-                    return
                 s3_repaired()
                 return
         if n_rem == 3:
@@ -615,14 +1023,13 @@ def s2_intact():
         n_rem = POP[mid_m]
         if n_rem == 1:
             tgt = FIRST[mid_m]
-            MFN[pos][tgt]()
-            pos = tgt
-            if get_pos_z() == -1:
-                dig()
-            dig()
-            place(Sand)
-            place(Sand)
             if not n2_m:
+                MFN[pos][tgt]()
+                if get_pos_z() == -1:
+                    dig()
+                dig()
+                place(Sand)
+                place(Sand)
                 if get_pos_z() == -3:
                     TO_CEN[tgt]()
                     harvest()
@@ -632,6 +1039,170 @@ def s2_intact():
                     place(Sand)
                 harvest()
                 return
+            n2c = POP[n2_m]
+            if n2c == 1:
+                q = FIRST[n2_m]
+                if not ADJ_MAT[tgt][q]:
+                    dp = DIST[pos]
+                    if dp[q] + D8[tgt] < dp[tgt] + D8[q]:
+                        MFN[pos][q]()
+                        place(Sand)
+                        MFN[q][tgt]()
+                        if get_pos_z() == -1:
+                            dig()
+                        dig()
+                        place(Sand)
+                        place(Sand)
+                        if get_pos_z() == -3:
+                            TO_CEN[tgt]()
+                            harvest()
+                            return
+                        TO_CEN[tgt]()
+                        if get_entity_type() != Sunflower:
+                            place(Sand)
+                        harvest()
+                        return
+                MFN[pos][tgt]()
+                if get_pos_z() == -1:
+                    dig()
+                dig()
+                place(Sand)
+                place(Sand)
+                MFN[tgt][q]()
+                place(Sand)
+                if get_pos_z() == -3:
+                    TO_CEN[q]()
+                    harvest()
+                    return
+                TO_CEN[q]()
+                if get_entity_type() != Sunflower:
+                    place(Sand)
+                harvest()
+                return
+            if n2c == 2:
+                q0, q1 = BITS[n2_m]
+                dp = DIST[pos]
+                adj_t = ADJ_MAT[tgt]
+                dt = dp[tgt]
+                d01 = DIST[q0][q1]
+                dt0 = DIST[tgt][q0]
+                dt1 = DIST[tgt][q1]
+                best = dt + dt0 + d01 + D8[q1]
+                mode = 0
+                v = dt + dt1 + d01 + D8[q0]
+                if v < best:
+                    best = v
+                    mode = 1
+                if not adj_t[q0]:
+                    dq0 = dp[q0]
+                    v = dq0 + dt0 + dt1 + D8[q1]
+                    if v < best:
+                        best = v
+                        mode = 2
+                    if not adj_t[q1]:
+                        v = dq0 + d01 + dt1 + D8[tgt]
+                        if v < best:
+                            best = v
+                            mode = 3
+                if not adj_t[q1]:
+                    dq1 = dp[q1]
+                    v = dq1 + dt1 + dt0 + D8[q0]
+                    if v < best:
+                        best = v
+                        mode = 4
+                    if not adj_t[q0]:
+                        v = dq1 + d01 + dt0 + D8[tgt]
+                        if v < best:
+                            best = v
+                            mode = 5
+                if not mode:
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][q0]()
+                    place(Sand)
+                    MFN[q0][q1]()
+                    place(Sand)
+                    end_p = q1
+                elif mode == 1:
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][q1]()
+                    place(Sand)
+                    MFN[q1][q0]()
+                    place(Sand)
+                    end_p = q0
+                elif mode == 2:
+                    MFN[pos][q0]()
+                    place(Sand)
+                    MFN[q0][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][q1]()
+                    place(Sand)
+                    end_p = q1
+                elif mode == 3:
+                    MFN[pos][q0]()
+                    place(Sand)
+                    MFN[q0][q1]()
+                    place(Sand)
+                    MFN[q1][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    end_p = tgt
+                elif mode == 4:
+                    MFN[pos][q1]()
+                    place(Sand)
+                    MFN[q1][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][q0]()
+                    place(Sand)
+                    end_p = q0
+                else:
+                    MFN[pos][q1]()
+                    place(Sand)
+                    MFN[q1][q0]()
+                    place(Sand)
+                    MFN[q0][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    end_p = tgt
+                if get_pos_z() == -3:
+                    TO_CEN[end_p]()
+                    harvest()
+                    return
+                TO_CEN[end_p]()
+                if get_entity_type() != Sunflower:
+                    place(Sand)
+                harvest()
+                return
+            MFN[pos][tgt]()
+            pos = tgt
+            if get_pos_z() == -1:
+                dig()
+            dig()
+            place(Sand)
+            place(Sand)
             s3_intact()
             return
         if n_rem == 2:
@@ -647,6 +1218,28 @@ def s2_intact():
                     else:
                         tgt = b1
                         oth = b0
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    MFN[tgt][oth]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[oth][tgt]()
+                    place(Sand)
+                    if get_pos_z() == -3:
+                        TO_CEN[tgt]()
+                        harvest()
+                        return
+                    TO_CEN[tgt]()
+                    if get_entity_type() != Sunflower:
+                        place(Sand)
+                    harvest()
+                    return
                 elif POP[n2_m] == 1:
                     q = FIRST[n2_m]
                     d01 = DIST[b0][b1]
@@ -655,21 +1248,79 @@ def s2_intact():
                     t0a = d01 + dq0 + D8[q]
                     t0b = dq1 + dq0 + D8[b0]
                     if t0a <= t0b:
-                        c0 = d0 + t0a
+                        c0 = d0 + d01 + t0a
                     else:
-                        c0 = d0 + t0b
+                        c0 = d0 + d01 + t0b
                     t1a = d01 + dq1 + D8[q]
                     t1b = dq0 + dq1 + D8[b1]
                     if t1a <= t1b:
-                        c1 = d1 + t1a
+                        c1 = d1 + d01 + t1a
                     else:
-                        c1 = d1 + t1b
+                        c1 = d1 + d01 + t1b
                     if c0 <= c1:
+                        best = c0
                         tgt = b0
                         oth = b1
                     else:
+                        best = c1
                         tgt = b1
                         oth = b0
+                    if not ADJ_MAT[q][b0]:
+                        if not ADJ_MAT[q][b1]:
+                            pq = dp[q]
+                            cq0 = pq + dq0 + d01 + d01 + D8[b0]
+                            cq1 = pq + dq1 + d01 + d01 + D8[b1]
+                            if cq0 < best:
+                                if cq0 <= cq1:
+                                    MFN[pos][q]()
+                                    place(Sand)
+                                    MFN[q][b0]()
+                                    if get_pos_z() == -1:
+                                        dig()
+                                    dig()
+                                    place(Sand)
+                                    MFN[b0][b1]()
+                                    if get_pos_z() == -1:
+                                        dig()
+                                    dig()
+                                    place(Sand)
+                                    place(Sand)
+                                    MFN[b1][b0]()
+                                    place(Sand)
+                                    if get_pos_z() == -3:
+                                        TO_CEN[b0]()
+                                        harvest()
+                                        return
+                                    TO_CEN[b0]()
+                                    if get_entity_type() != Sunflower:
+                                        place(Sand)
+                                    harvest()
+                                    return
+                            if cq1 < best:
+                                MFN[pos][q]()
+                                place(Sand)
+                                MFN[q][b1]()
+                                if get_pos_z() == -1:
+                                    dig()
+                                dig()
+                                place(Sand)
+                                MFN[b1][b0]()
+                                if get_pos_z() == -1:
+                                    dig()
+                                dig()
+                                place(Sand)
+                                place(Sand)
+                                MFN[b0][b1]()
+                                place(Sand)
+                                if get_pos_z() == -3:
+                                    TO_CEN[b1]()
+                                    harvest()
+                                    return
+                                TO_CEN[b1]()
+                                if get_entity_type() != Sunflower:
+                                    place(Sand)
+                                harvest()
+                                return
                 else:
                     if d0 + D8[b0] <= d1 + D8[b1]:
                         tgt = b0
@@ -700,14 +1351,119 @@ def s2_intact():
                     else:
                         tgt = b1
                         oth = b0
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][oth]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    if get_pos_z() == -3:
+                        TO_CEN[oth]()
+                        harvest()
+                        return
+                    TO_CEN[oth]()
+                    if get_entity_type() != Sunflower:
+                        place(Sand)
+                    harvest()
+                    return
                 elif POP[n2_m] == 1:
                     q = FIRST[n2_m]
-                    if d0 + DIST[b1][q] <= d1 + DIST[b0][q]:
+                    d01 = DIST[b0][b1]
+                    dq0 = DIST[b0][q]
+                    dq1 = DIST[b1][q]
+                    c0 = d0 + d01 + dq1 + D8[q]
+                    c1 = d1 + d01 + dq0 + D8[q]
+                    if c0 <= c1:
+                        best = c0
                         tgt = b0
                         oth = b1
                     else:
+                        best = c1
                         tgt = b1
                         oth = b0
+                    if not ADJ_MAT[q][b0]:
+                        if not ADJ_MAT[q][b1]:
+                            pq = dp[q]
+                            cq0 = pq + dq0 + d01 + D8[b1]
+                            cq1 = pq + dq1 + d01 + D8[b0]
+                            if cq0 < best:
+                                if cq0 <= cq1:
+                                    MFN[pos][q]()
+                                    place(Sand)
+                                    MFN[q][b0]()
+                                    if get_pos_z() == -1:
+                                        dig()
+                                    dig()
+                                    place(Sand)
+                                    place(Sand)
+                                    MFN[b0][b1]()
+                                    if get_pos_z() == -1:
+                                        dig()
+                                    dig()
+                                    place(Sand)
+                                    place(Sand)
+                                    if get_pos_z() == -3:
+                                        TO_CEN[b1]()
+                                        harvest()
+                                        return
+                                    TO_CEN[b1]()
+                                    if get_entity_type() != Sunflower:
+                                        place(Sand)
+                                    harvest()
+                                    return
+                            if cq1 < best:
+                                MFN[pos][q]()
+                                place(Sand)
+                                MFN[q][b1]()
+                                if get_pos_z() == -1:
+                                    dig()
+                                dig()
+                                place(Sand)
+                                place(Sand)
+                                MFN[b1][b0]()
+                                if get_pos_z() == -1:
+                                    dig()
+                                dig()
+                                place(Sand)
+                                place(Sand)
+                                if get_pos_z() == -3:
+                                    TO_CEN[b0]()
+                                    harvest()
+                                    return
+                                TO_CEN[b0]()
+                                if get_entity_type() != Sunflower:
+                                    place(Sand)
+                                harvest()
+                                return
+                    MFN[pos][tgt]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[tgt][oth]()
+                    if get_pos_z() == -1:
+                        dig()
+                    dig()
+                    place(Sand)
+                    place(Sand)
+                    MFN[oth][q]()
+                    place(Sand)
+                    if get_pos_z() == -3:
+                        TO_CEN[q]()
+                        harvest()
+                        return
+                    TO_CEN[q]()
+                    if get_entity_type() != Sunflower:
+                        place(Sand)
+                    harvest()
+                    return
                 else:
                     if d0 + D8[b1] <= d1 + D8[b0]:
                         tgt = b0
@@ -728,16 +1484,6 @@ def s2_intact():
                 dig()
                 place(Sand)
                 place(Sand)
-                if not n2_m:
-                    if get_pos_z() == -3:
-                        TO_CEN[oth]()
-                        harvest()
-                        return
-                    TO_CEN[oth]()
-                    if get_entity_type() != Sunflower:
-                        place(Sand)
-                    harvest()
-                    return
                 s3_intact()
                 return
         if n_rem == 3:
