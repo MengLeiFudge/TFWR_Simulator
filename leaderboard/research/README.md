@@ -8,7 +8,7 @@ Open a board from the [blind research dashboard](../research_dashboard.md). The 
 
 ## Proof and admission
 
-**Compare feasible routes and calculate a competitive target before writing a leaderboard script.** Each route needs its own record. Advance only when the preceding claim is proved, its evidence is reproducible and every dependency remains valid. Missing, disputed or stale evidence blocks all dependent stages. Work on the earliest gap. An earlier release cannot certify a new route.
+**Record a competitive target before coding.** When a major time saving has a legal mechanism and a testable target, dispatch an engineering subagent immediately to implement and run an isolated candidate locally. The lead continues exploring alternatives and checking the budget in parallel. Keep the syntax, AST, screening and time limits below. The table tracks formal approval. A trial grants no stage credit by itself. Advance only with reproducible evidence for all preceding stages of that route.
 
 | Stage | Evidence required | What it permits |
 |---|---|---|
