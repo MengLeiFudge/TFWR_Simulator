@@ -4,7 +4,18 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
-On 2026-12-24, upgraded to **v06 (`Torus-22` 9-band, zero-internal-wrap `A22`/`B42` dual loop)** via [rice_single_gen.py](rice_single_gen.py) and [lb_rice_single.codegen.json](lb_rice_single.codegen.json) (passes `generate.py --check`, native `--syntax-only`, `AstCounter.exe = 12,567 <= 100,000`, and `micro_audit.py` OK):
+On 2026-12-27, upgraded to **v07 (non-cycle `A22`/`B42`, `d2=6`, `exM=2` 9-band staggered-layer)** via [rice_single_gen.py](rice_single_gen.py) and [lb_rice_single.codegen.json](lb_rice_single.codegen.json) (passes `generate.py --check`, native `--syntax-only`, and `micro_audit.py` OK):
+- **Rust 3 disjoint fixed-seed paired blocks (`400` seeds total, `0` failures, `0` warnings)**:
+  - `seeds 1..100`: `133.520 s → 133.351 s` (**`−0.1694 s`**, 95% t-CI `[−0.2499, −0.0888] s`, `67/100` wins);
+  - `seeds 101..200` (independent holdout): `133.480 s → 133.410 s` (**`−0.0708 s`**, 95% t-CI `[−0.1357, −0.0059] s`, `58/100` wins);
+  - `seeds 201..400` (independent holdout): `133.536 s → 133.401 s` (**`−0.1346 s`**, 95% t-CI `[−0.1861, −0.0832] s`, `121/200` wins).
+- **Rust 1,000-seed zero-drop stress (`seeds 1..1000`)**: **`1000/1000` passed** (`0` drops, `0` failures), mean **`133.399 s`** (`2:13.399`, `SD = 0.373 s`, range `132.463–134.663 s`, `−0.131 s` vs v06 `133.530 s`).
+- **Rust random adaptive (`12` runs)**: **`2:13.305` (`133.305 s`) ± `0.321 s`** (`12/12` passed, `0` failures).
+- **Native C# 4-seed paired (`seeds 1..4`)**: `133.807 s → 133.495 s` (**`−0.3120 s`**, `3/4` wins, `0` failures).
+
+Key change over v06 (archived to `history/20261224_v06_2m13.467s_aefc43d1.py`): relaxing `A22` from a closed torus cycle to a non-wrapping path starting at `(0,0)` and ending at `(1,6)` trades `+2` transition moves/band (`+18` moves = `+0.593 s` total, since `1,349` is the exact 9-band move lower bound and 8×8 bipartite parity forbids `exM=1`) to cut non-wrapping `d >= 2` tiles in `B42` from `9` down to `6` (`d1: 33 -> 36`), eliminating ~`1.4–2.0` Dirt digs per band for a verified net `~ −0.13 s` gain. [Current Script](../../scripts/lb_rice_single.py) · [Progress Summary](../../leaderboard_progress.md)
+
+Prior version **v06 (`Torus-22` 9-band, zero-internal-wrap `A22`/`B42` dual loop)** (2026-12-24):
 - **Rust 55-run random (`7,340.7 s` game time, OS entropy)**: **`2:13.467` (`133.467 s`) ± `0.122 s`** (95% CI, `SD = 0.450 s`, `SE = 0.0606 s`, `55/55` passed, `0` failures, range `132.447–134.337 s`) — **`−1.341 s` faster than Steam `#1` (`2:14.808` / `134.808 s`)** and **`−3.974 s` faster than prior live `2:17.441`**!
 - **Rust 100-seed repeatable paired (`seeds 1..100`)**: `137.405 s → 133.520 s` (**`−3.885 s`**, 95% CI `[−3.989, −3.781] s`, **`100/100` wins**).
 - **Rust 1,000-seed zero-drop stress (`seeds 1..1000`)**: **`1000/1000` passed** (`0` drops, `0` failures), mean `133.530 s` (`SD = 0.382 s`, worst seed `134.770 s` still strictly faster than World `#1`!).
@@ -42,6 +53,8 @@ Prior version (v05, 2026-12-16 live request `647` 53 runs `2:17.441`, C# random 
 | 6×6 inner-frame 20-tile staggered layering (Frame-20) | 8-seed best `138.930s` (+1.38s slower than Torus-20) | Contractible loop splits `I/O`, requiring `+2` entry steps and `+3` jump steps per band—30 extra steps total (+0.99s) | 2026-12-14 L2 prototype |
 | 3-shell inside-out cascade (`I16 -> A20 -> O28`) | 8-seed without print ~`140.89s` | Double short windows (`I16` and `A20`) spiked cross-band re-watering costs (+2.5s), outweighing saving 23 Dirt digs | 2026-12-14 L2 prototype |
 | `Pinch-24` (`|A|=24, |B|=40` toroidal dual loops) | 8-seed best `138.392s` (+0.84s slower than Torus-20) | Expanding `A` to 24 tiles increased Dirt digs in both `A` and the final band, net slower than `A20` | 2026-12-14 L2 prototype |
+| Moving `[3, 5]` late replants from Bands 7–8 to wet Band 1 (`[8]`) | Rust S1 `+1.022 s` (4 variants `+0.976` to `+1.210 s`) | Saves 0 moves/digs; shifting `+1.42 s` earlier delays Bands 2–8 so all 64 tiles suffer extra exponential water decay (`e^(-0.01t)`), triggering late maturity waits | 2026-12-27 L2 attack |
+| Shrinking `|A|` below 22 (`|A|=20`, `exM=0`) | Rust S1 `+0.422 s` | Losing `A` tiles increases `d >= 2` isolated tiles in `B` faster than `A1` dig savings | 2026-12-27 L2 attack |
 | `till()` instead of hard dig / `place(Dirt)+dig(dir)` / fertilizer + cure / smaller world size | Disproven by mechanics and math (NO-GO) | `till()` preserves `hardness=2` and flat tops do not cave in; `place+dig` saves only `37t`, unable to offset 1 movement step; fertilizer + 5-tile cure still costs `240t > 200t`; smaller worlds cause band count to explode | 2026-12-14 L1/Astra proof |
 
 ## Historical Official Versions
@@ -55,9 +68,9 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-06 | 2:28.522 (Live #9, request538 49 runs) / 2:28.542 (Sim 60 runs) | 8×8 three-pass serpentine, continuing descent in the same field, and deficit-based finale | [20261206_v03_2m28.542s_b4a0f91.py](history/20261206_v03_2m28.542s_b4a0f91.py) |
 | 2026-12-14 | 2:17.602 (Live #1, request638 53 runs) / 2:17.513 (Sim 60 runs) | Torus-20 staggered planting + per-band `clear()` water preservation + final-band 20-tile reuse | [20261214_v04_2m17.513s_6fa110f4.py](history/20261214_v04_2m17.513s_6fa110f4.py) |
 | 2026-12-16 | Live **2:17.441** (53 runs, request 647); C# random 2:17.389 (60 runs) | `while not plant(Rice): dig()`, zero-tick `continue` polling, 15 blind digs at `(0,0)` after `clear()` | [20261216_v05_2m17.441s_6fe22f2.py](history/20261216_v05_2m17.441s_6fe22f2.py) |
-| 2026-12-24 | Rust random **2:13.467** (`133.467 s`, 55/55 runs, `−1.341 s` `< #1`); Rust 1,000-seed `1000/1000` (`133.530 s`); C# 8-seed `133.766 s` (`−3.632 s`, `8/8`) | 9-band `R9` (`Dry_Rice_Terrace` `378 → 206`), zero-internal-wrap `Torus-22` (`A22`/`B42`) dual loop, late-band replant split `[3, 5]`, minimal Band 4 re-top | [Current Script](../../scripts/lb_rice_single.py) |
+| 2026-12-24 | Rust random `2:13.467` (`55/55`); 1,000-seed `133.530 s`; live `2:13.466` | 9-band `R9` (`Dry_Rice_Terrace` `378 → 206`), zero-internal-wrap `Torus-22` (`A22`/`B42`) dual loop, late-band replant split `[3, 5]`, minimal Band 4 re-top | [20261224_v06_2m13.467s_aefc43d1.py](history/20261224_v06_2m13.467s_aefc43d1.py) |
+| 2026-12-27 | Rust random **2:13.305** (`12/12`); 1,000-seed **`133.399 s`** (`1000/1000`); 3 disjoint blocks `400` seeds `−0.169 / −0.071 / −0.135 s`; C# 4-seed `133.495 s` (`−0.312 s`, `3/4`) | Non-cycle `A22`/`B42` (`d2: 9 → 6`, `d1: 33 → 36`, `exM=2`) trading `+18` transition moves for fewer Dirt digs across 9 bands | [Current Script](../../scripts/lb_rice_single.py) |
 
 ## Next Optimization Directions
 
-- Both the current official live-game record `2:17.602` and simulation mean `2:17.513` have reached public `#1` (ahead of current `#2 = 2:18.416` by ~`-0.814s`).
-- For further digging if desired, two low-cost refinements can be explored: (1) searching under the same `191` steps/band constraint for a 20–22-tile toroidal dual loop with higher coverage redundancy and fewer actual sloped `Dirt` digs than `2col(1,6,y=0..6)`; (2) porting the `Torus-20` staggered-layering idea to multi-drone `lb_rice` (even/odd-column or partitioned staggering to break past the multi-drone `#1 = 1:44.397` barrier).
+- Under the 9-band 782-crop paradigm, `1,349` moves is the exact lower bound (`1,358` visits minus `9` free `clear()` origins) and 8×8 bipartite parity locks non-cycle transitions to `exM ∈ {0, 2}`. Only a fundamentally different topology or cross-band water/dig paradigm could yield >`0.5%` further gain.

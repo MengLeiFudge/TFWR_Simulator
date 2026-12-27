@@ -1,39 +1,29 @@
-"""Generate the single-drone rice Torus-22 9-band staggered-layer script."""
+"""Generate the single-drone rice non-cycle A22/B42 (d2=6, exM=2) 9-band staggered-layer script."""
 
-# A22: 22-tile non-contractible torus Hamiltonian cycle starting at (0, 0)
-# and ending at (0, 7). Every internal edge is a non-wrapping grid step so A1
-# never crosses a wrap edge (avoiding extra cave-in shafts), while wrapping once
-# across (0, 7) -> (0, 0). Only 9 tiles of B42 are at non-wrapping distance >= 2.
+# A22: 22-tile non-wrapping path starting at (0, 0) and ending at (1, 6).
+# Every internal edge is a non-wrapping grid step so A1 never crosses a wrap
+# edge; trading +2 transition moves/band (exM=2) cuts non-wrapping d >= 2 tiles
+# in B42 from 9 down to 6 (d1: 33 -> 36) for fewer Dirt digs per band.
 A22 = (
-    (0, 0), (0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1),
-    (6, 2), (6, 3), (6, 4), (6, 5), (6, 6),
-    (5, 6), (4, 6), (3, 6), (3, 5), (2, 5), (1, 5), (0, 5), (0, 6), (0, 7),
+    (0, 0), (0, 1), (0, 2), (0, 3), (1, 3), (2, 3), (3, 3), (3, 2),
+    (3, 1), (4, 1), (5, 1), (6, 1), (6, 2), (6, 3), (6, 4), (6, 5),
+    (6, 6), (5, 6), (4, 6), (3, 6), (2, 6), (1, 6),
 )
 
-# B42: 42-tile torus Hamiltonian cycle covering V \ A22, starting at (1, 7)
-# (1 step East of A22[-1] = (0, 7)) and ending at (1, 6) (1 step East of (0, 6)).
+# B42: 42-tile torus Hamiltonian cycle covering V \ A22, starting at (0, 6)
+# (1 step West of A22[-1] = (1, 6)) and ending at (0, 7) (1 step South of (0, 0)).
 B42 = (
-    (1, 7), (1, 0), (2, 0), (3, 0), (4, 0), (5, 0), (6, 0), (7, 0),
-    (7, 1), (7, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2),
-    (5, 3), (5, 4), (5, 5), (4, 5), (4, 4), (4, 3), (3, 3), (3, 4),
-    (2, 4), (2, 3), (1, 3), (1, 4), (0, 4), (0, 3), (7, 3), (7, 4),
-    (7, 5), (7, 6), (7, 7), (6, 7), (5, 7), (4, 7), (3, 7), (2, 7),
-    (2, 6), (1, 6),
+    (0, 6), (7, 6), (7, 5), (0, 5), (1, 5), (2, 5), (3, 5), (4, 5),
+    (5, 5), (5, 4), (5, 3), (5, 2), (4, 2), (4, 3), (4, 4), (3, 4),
+    (2, 4), (1, 4), (0, 4), (7, 4), (7, 3), (7, 2), (7, 1), (7, 0),
+    (6, 0), (5, 0), (4, 0), (3, 0), (2, 0), (2, 1), (2, 2), (1, 2),
+    (1, 1), (1, 0), (1, 7), (2, 7), (3, 7), (4, 7), (5, 7), (6, 7),
+    (7, 7), (0, 7),
 )
 
-
-def _rotate_cycle(cycle, start, end):
-    idx = cycle.index(start)
-    rot = list(cycle[idx:]) + list(cycle[:idx])
-    if rot[-1] != end:
-        rot = [rot[0]] + list(reversed(rot[1:]))
-    assert rot[0] == start and rot[-1] == end
-    return tuple(rot)
-
-
-# A22_3: A22 rotated to start at (0, 6) (1 step West of B42[-1]) and end at
-# (0, 7) (1 step West of B42[0]) for zero-jump B2 -> A3 -> B3 transitions.
-A22_3 = _rotate_cycle(A22, (0, 6), (0, 7))
+# A22_3: starts at (0, 0) (1 step North of B42[-1] = (0, 7)) and ends at (1, 6)
+# (1 step East of B42[0] = (0, 6)) for zero-jump B2 -> A3 -> B3 transitions.
+A22_3 = A22
 
 
 def _torus_step(p0, p1):
@@ -56,14 +46,16 @@ def _torus_step(p0, p1):
 def _verify_geometry():
     assert len(A22) == 22 and len(set(A22)) == 22
     assert len(B42) == 42 and len(set(B42)) == 42
+    assert len(A22_3) == 22 and set(A22_3) == set(A22)
     assert len(set(A22) | set(B42)) == 64
     assert A22[0] == (0, 0)
     # Zero internal wrap edges in A22 so A1 always rides cave-ins smoothly.
     for i in range(len(A22) - 1):
         assert abs(A22[i][0] - A22[i + 1][0]) + abs(A22[i][1] - A22[i + 1][1]) == 1
-    for name, cyc in (("A22", A22), ("B42", B42), ("A22_3", A22_3)):
-        for i in range(len(cyc)):
-            assert len(_torus_step(cyc[i], cyc[(i + 1) % len(cyc)])) == 1, name
+    for i in range(len(B42)):
+        assert len(_torus_step(B42[i], B42[(i + 1) % len(B42)])) == 1
+    for i in range(len(A22_3) - 1):
+        assert len(_torus_step(A22_3[i], A22_3[i + 1])) == 1
     assert len(_torus_step(A22[-1], B42[0])) == 1
     assert len(_torus_step(B42[-1], A22_3[0])) == 1
     assert len(_torus_step(A22_3[-1], B42[0])) == 1
