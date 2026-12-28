@@ -8,7 +8,7 @@
 2. **事实优先级**：真实游戏结果 > `output.txt` / BepInEx `LogOutput.log` / 真实 `Save0/__builtins__.py` > 仓库推断；Unity `Player.log` 核对引擎错误。冲突时修认知或工具，模型、估算与 ETA 不作实测。
 3. **盲测隔离与目录分工**：
    - `leaderboard/bounds_spec.json` 与据此生成的 `leaderboard/research_dashboard.md` 是 **AI 研发唯一准入面板**。独立选路、推导与候选开发阶段不查公开榜，不向盲测子代理传递外部成绩。
-   - **竞争力核验与进度汇报必须查公开成绩。** 主控通过正式工具刷新后查阅 `leaderboard_progress.md`、`leaderboard_cache.json`、`status_snapshot.md`，分别比较已冻结模拟成绩、自有实机纪录与公开最快成绩。模拟领先须标待实机，刷新失败注明时效。公开差距用于检验路线，禁止按公开时间倒推目标或宣称已证极限。`lb_start.py` 用于人工总览。
+   - **竞争力核验与进度汇报必须查公开成绩。** 主控通过正式工具刷新后查阅 `leaderboard_progress.md`、`leaderboard_cache.json`、`status_snapshot.md`，分别比较已冻结模拟成绩、自有实机纪录与公开最快成绩。模拟领先须标待实机，刷新失败注明时效。公开差距只检验竞争力，禁止据此倒推目标。`lb_start.py` 用于人工总览。
    - `leaderboard/scripts/lb_*.py` 为各榜唯一最快实现（禁在注释写 `#1`/排名）；`leaderboard/research/<lb_xxx>/` 放研究文档、生成器/配方与 `history/`；`resource_farming/` 放全科技单文件资源脚本；`achievement/` 放专用成就脚本（循环导入成就允许多文件）；`gamesave/` 指向本机 `Save0`。
 4. **双模拟器分工与禁混比**：
    - **Rust（`local_simulator/tfwr-sim`）**：用于 L1 反事实（`--act-cost`/`--poll-ripe`）、L2 快筛、固定配对、大样本压测与 L3 稳定均值抽样；`session.py`/`fast_screen.py` 默认 `--backend auto` 自动路由 Rust。二进制已移除 `--max-simulated-ns` 并硬编码单轮 `5s` / 整进程 `15s` 墙钟上限。
@@ -25,6 +25,7 @@
 4. **L3 正式本地验收与入库**：
    - 主判据为同后端固定配对 `pair_report.py` 严格提速（含独立留出 seed 块），核对同一策略的计时上界与实测偏差，未兑现目标不得判完工，辅以随机抽样 `session.py`（满 6 轮起评、95% CI 收敛即停、最多 30 轮，不硬凑 7200s；C# 仅 1–4 种子核一致）。不设“0 警告”硬门禁，须 0 失败、0 丢产、无非预期异常警告；去掉安全检查须追加大样本逐轮压测确认零掉产。
    - 准备最终入库前跑 `python local_simulator/headless/micro_audit.py <script>` 并核对 1-seed `--hot-spots` 纯解释器 Top-15（单行 `≥0.1%` 须清账）；随后归档旧版至 `history/`，更新单榜研究文档、`leaderboard_progress.json`（禁写 `#1`/排名）与 `bounds_spec.json`，执行 `python game_mcp/tools/build_research_dashboard.py --build --verify-internal` 重建驾驶舱并做内部证伪校验，再离线重建人类总表与 `lb_start.py`。
+   - **领先后主动反证。** 超过原公开最快成绩或已居首时，公开纪录不再约束剩余空间。立即回到 L0，暂时放下现有脚本，构造能大幅击败自己的不同做法，核算哪些成本对所有合法路线都不可避免。记录最强反例、未排除的路线及仍可能节省的时间，无法量化就写明未知。领先幅度、守榜时长和无人超越都不能作为判停证据。
    - **判停前按顺序自查，前两层是规划，第三层是执行。** 主控在单榜日志现有四节内留存以下内部证据，上层有疑点就回到该层，禁止以下层优化替上层背书。三层通过是必要条件，判停范围仍按下一条裁决。
      1. **规划层一，证明大前提正确。** 脱离旧代码，从目标反推哪些步骤真的必需，尝试删掉、合并、重叠整段流程或换根本做法。记录所选前提的证据、其他大前提、排除理由和量化差距。
      2. **规划层二，证明此前提下的方向正确。** 固定已核实的前提，比较不同算法、布局、调度与关键细节组合，解释为什么选这条路线。保留所有试过的较差方案、同条件差值和失败原因。两层都要区分未试、实测落败与已证排除，差距无法解释时不得定案。
