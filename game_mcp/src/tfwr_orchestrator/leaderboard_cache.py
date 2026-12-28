@@ -483,7 +483,7 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
         "",
         f"{mode}。{date_note}每榜查询时间与账号核对见[公开快照]({document_link(snapshot_path, output)})，本地模拟记录见[研究状态 JSON]({document_link(local_path, output)})，研发进度与优先级单向同步自[极限与研发档案]({document_link(bounds_path, output)})；各榜详情点击榜名查看。",
         "",
-        "时间为游戏时间 `分钟:秒.毫秒`，按独立研发优先级 `P1 → P4` 排列（不以 `#1` 决定排期）。`实机` 为账号公开最高记录及排名，`模拟` 为本地有效均值（显著快于自有实机 `≥0.5s` 时标注 `待实机`），`#1` 仅作人类侧公开参照，`大方向进度 / 当前瓶颈与下一步 / 优先级` 反映当前两层推榜状态。",
+        "时间为游戏时间 `分钟:秒.毫秒`，按独立研发优先级 `P1 → P4` 排列（不以 `#1` 决定排期）。`实机` 为账号公开最高记录及排名，`模拟` 为本地有效均值（显著快于自有实机 `≥0.5s` 时标注 `待实机`），`#1` 用于冻结成绩后的竞争力核验，模拟领先仍待实机确认，`大方向进度 / 当前瓶颈与下一步 / 优先级` 反映当前两层推榜状态。",
         "",
     ]
     for underground, heading in ((False, "常规排行榜"), (True, "地下排行榜")):
