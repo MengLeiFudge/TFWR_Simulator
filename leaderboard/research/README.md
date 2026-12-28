@@ -8,7 +8,7 @@ Open a board from the [blind research dashboard](../research_dashboard.md). The 
 
 ## Proof and admission
 
-**Record a competitive target before coding.** When a major time saving has a legal mechanism and a testable target, dispatch an engineering subagent immediately to implement and run an isolated candidate locally. The lead continues exploring alternatives and checking the budget in parallel. Keep the syntax, AST, screening and time limits below. The table tracks formal approval. A trial grants no stage credit by itself. Advance only with reproducible evidence for all preceding stages of that route.
+**Record a competitive target before coding.** When a major time saving has a legal mechanism and a testable target, the candidate can be implemented and tested locally in isolation. Keep the syntax, AST, screening and time limits below. The table tracks formal approval. A trial grants no stage credit by itself. Advance only with reproducible evidence for all preceding stages of that route.
 
 | Stage | Evidence required | What it permits |
 |---|---|---|
