@@ -52,6 +52,14 @@ Source lines · World 2553–2578,2604–2652,2691–2751,2809–2857,4134
 
 ### Existing implementation and observations
 
+#### v15 Inline deduction, feed-first border sensing & lean geometry
+
+On 2026-12-29, **v15** targeted the **`−92.0 s` pure-VM bottleneck** revealed by L1 counterfactuals: (1) inlined `resolve()` inside both `infer()` and `apply_packet()`; (2) prioritized `read_ext_at()` and draining finished `feeds` handles before running `difference()`; (3) added 2-step inline moves (`±2, ±64, ±31, ±33`), direct `z == depth` digging, and every-8-cell stock checks; (4) fast `geometry()` (`RINGS` tuple, single-pass `init_state/scope`, O(1) `edge_cands`, tuple `first`), sparse relays (`len(pub) >= 10/14`), and earlier pre-spawn (`nr < 30, dug >= 6`).
+
+- **Rust fixed pairs (`--repeatable` vs v14)**: `dev 1..20` `283.892→274.684 s` (**`−9.207 s`, 19/20 wins**, 95% CI `[−10.900, −7.515] s`); holdout `101..120` `285.204→272.019 s` (**`−13.186 s`, 20/20 sweep**, 95% CI `[−15.105, −11.266] s`); combined **39/40 wins (`−11.197 s`)**.
+- **Rust default random (20/20)**: mean **`274.684 s` (`4:34.684`**, SD `10.784 s`, range `253.288–290.918 s`, 0 failures/warnings, **`−11.656 s`** vs v14 `286.340 s`).
+- **C# native cross-check**: seed 1 **`272.855 s`** (**`−14.667 s`** vs v14 `287.522 s`, `10,064,994` net dynamite, 0 errors), seed 2 `291.463 s` (`10,060,557`, 0 errors); C# `--syntax-only` & `micro_audit` (0 HIGH / 0 MEDIUM) passed. Receipts: `.codex/tests/attack/lb_dynamite/`.
+
 #### v14 Sparse endgame and map setup
 
 **Route.** At most 886 safe cells and 138 credited mines give 16×(886+138²)=318880 gross dynamite. The last credited mine contributes 4400, so remaining cell count alone is insufficient for abandoning a board. Keep 36 zones, protected opening and existing endgame cutoffs. Once a receiver drains a handle chain, skip only the known broadcasts of that generation. A relaunched neighbor can still supply new clues. Retain rescue packets separately. At deadlock rebuild only unresolved clues, their neighbors and unfinished zones. Early rescue by zone connectivity lost 1.755 s over two pairs against the sparse candidate. Grouping zones at deadlock saved 0.131 s on two but lost 0.098 s after six. Both stopped in 2.58 and 4.43 wall seconds.
@@ -141,7 +149,8 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-16 | C# random sim **5:01.363** (12 runs, `301.363s`, SD `8.170s`); Rust random30 `308.716s` (live `308.6s`) | 36-zone dynamic pre-spawn, `Δdepth>=8` `0`-flood instant-safe probe, early walled-off abort, 31-worker `geometry()` & 3-spawn 17-layer Domino Jackhammer (`v11`) | [20261216_v11_sim_5m01.363s.py](history/20261216_v11_sim_5m01.363s.py) |
 | 2026-12-22 | Rust random30 **4:59.750** (`299.750s`, SD `9.527s`, 95% CI `[296.193, 303.308]s`, 0 warnings); 20-seed paired **`−11.634s`** (20/20, holdout `7..20` `−11.019s` 14/14); C# seed 1 `291.765s` (`−3.707s`) | 1-tick cross-zone border `measure(dir)` direct sensing, single-wave overlapped analytical `geometry()`, 4-round 15-layer binomial Domino Jackhammer (`edge+4`), tightened tail-stall cutoffs (`v12`) | [v12](history/20261222_v12_sim_4m59.750s.py) |
 | 2026-12-28 | Rust 30/30 · 291.415 s | Reuse initial zone state | [v13](history/20261228_v13_sim_4m51.415s.py) |
-| 2026-12-28 | Rust 60/60 · 286.340 s | Sparse endgame | [v14](../../scripts/lb_dynamite.py) |
+| 2026-12-28 | Rust 60/60 · 286.340 s | Sparse endgame | [v14](history/20261228_v14_sim_4m46.340s.py) |
+| 2026-12-29 | Rust 20/20 random **4:34.684 (274.684 s**, **−11.656 s** vs v14); 40 seeds **39/40 wins (−11.197 s**, holdout `101..120` 20/20 `−13.186 s`); C# seed 1 **272.855 s** (**−14.667 s**) | Inline deduction + feed-first sensing + 2-step inline moves + lean geometry + sparse relays & earlier pre-spawn (`v15`) | [v15](../../scripts/lb_dynamite.py) |
 
 <details>
 <summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
@@ -154,6 +163,4 @@ Document mechanisms, budgets, confidence levels, and stop conditions for new dir
 
 ## Next Optimization Directions
 
-Live verification requires authorization. Check connectivity between unresolved cells before dispatching another zone.
-
-Compare partitions, shared fronts and asynchronous stopping. Restrict each drone to local observations and track the last enclosing edge. Use pooled knowledge only for a relaxation. Charge duplicate work and accidental triggers.
+L1 counterfactuals show ~80 s of per-cell VM and `(15,15)` respawn commuting remain in the 36-zone one-way DAG; breaking `#2 (240.3 s)` requires moving to cross-board persistent sector workers or quadrant-level centralized deduction to cut duplicate `apply_packet/difference` VM across 36 zones.

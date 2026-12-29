@@ -1,6 +1,6 @@
 from __builtins__ import *
-# 完整轮时间：4:46.340（2026-12-28 v14，Rust 随机 60 轮均值，SD 10.185 秒，固定与留出各 19/20 胜）
-# v14：按订阅代次跳过已读广播。救援补包另存，残局只重建未决线索及其邻格。
+# 完整轮时间：4:34.684（2026-12-29 v15，Rust 随机 20/20 轮均值 274.684s SD 10.784s，固定 40 种子 39/40 胜均省 -11.197s，C# seed 1 272.855s 零错误）
+# v15：内联 infer/apply_packet 推理、优先收包与边界直读、2 步内联移动、快速建图与稀疏中继（len>=10/14）+ 提早外区预派（nr<30, dug>=6）。
 # 状态 0 未知，1 安全，2 雷，3 已开零或已证内部零，4..11 已开数字。
 
 
@@ -185,16 +185,11 @@ def sector(c):
     return SECTORS[BAND[c // 32]][c % 32]
 
 
+RINGS = (0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4)
+
+
 def ring_of(g):
-    if g < 4:
-        return 0
-    if g < 12:
-        return 1
-    if g < 24:
-        return 2
-    if g < 32:
-        return 3
-    return 4
+    return RINGS[g]
 
 
 def cell_near(c):
@@ -285,7 +280,7 @@ def zone_map_direct(g):
         ey = y0
         dy_out = 1
     entry = ey * 32 + ex
-    my_ring = ring_of(g)
+    my_ring = RINGS[g]
     links = set()
     rim = set()
     out_rim = set()
@@ -335,7 +330,7 @@ def zone_map_direct(g):
                     links.add(k)
                     if n not in clues:
                         clues[n] = cell_near(n)
-                    if ring_of(k) > my_ring:
+                    if RINGS[k] > my_ring:
                         is_out = True
                 else:
                     pub_set.add(n)
@@ -343,14 +338,12 @@ def zone_map_direct(g):
                 out_rim.add(c)
         else:
             strict_int.add(c)
-    scope = set()
-    for c in clues:
-        scope.add(c)
-        for n in clues[c]:
-            scope.add(n)
     init_state = {}
-    for c in scope:
+    for c in clues:
         init_state[c] = 0
+        for n in clues[c]:
+            init_state[n] = 0
+    scope = init_state
     if 495 in init_state:
         init_state[495] = 3
     if g < 4:
@@ -391,38 +384,27 @@ def zone_map_direct(g):
             if py < 31 and (p + 32) in strict_int:
                 extra.append((North, p + 32))
             probes.append((p, extra))
-    # Fast O(1) edge_cands (at most 6 spaced cells)
     edge_cands = []
     if not x0 or x1 == 32:
         ex_b = 0
         if x1 == 32:
             ex_b = 31
-        for y in range(y0, y1, 3):
-            if y and y != 31:
+        for y in range(y0 + 1, y1, 3):
+            if y < 31:
                 edge_cands.append(y * 32 + ex_b)
     if not y0 or y1 == 32:
         ey_b = 0
         if y1 == 32:
             ey_b = 31
-        for x in range(x0, x1, 3):
-            if x and x != 31:
+        for x in range(x0 + 1, x1, 3):
+            if x < 31:
                 c = ey_b * 32 + x
                 if c not in edge_cands:
                     edge_cands.append(c)
-    if len(edge_cands) < 4:
-        for c in strict_int:
-            cx = c % 32
-            cy = c // 32
-            ok = True
-            for ec in edge_cands:
-                if abs(cx - ec % 32) + abs(cy - ec // 32) < 3:
-                    ok = False
-                    break
-            if ok:
-                edge_cands.append(c)
-                if len(edge_cands) >= 6:
-                    break
     if not edge_cands:
+        mx = (x0 + x1) // 2
+        my = (y0 + y1) // 2
+        edge_cands.append(my * 32 + mx)
         edge_cands.append(entry)
     if g < 4:
         wait_s = 0.45
@@ -575,7 +557,21 @@ def infer(todo, state, local, rim, pub_set, targets, pub, live, watch):
                 else:
                     pub[n] = v
                     outgoing = True
-                resolve(n, v, live, watch, todo)
+                if n in watch:
+                    for c in watch.pop(n):
+                        if c in live:
+                            u, left = live[c]
+                            u.pop(n)
+                            if v == 2:
+                                left -= 1
+                            if not left:
+                                live.pop(c)
+                                todo.append((u, 1))
+                            elif left == len(u):
+                                live.pop(c)
+                                todo.append((u, 2))
+                            elif v == 2:
+                                live[c] = (u, left)
     return outgoing, sig, mines, chg
 
 
@@ -674,14 +670,29 @@ def apply_packet(packet, state, local, near, targets, live, watch, todo, rem_loc
                 received = True
                 state[n] = v
                 if not old:
-                    resolve(n, v, live, watch, todo)
+                    if n in watch:
+                        for c in watch.pop(n):
+                            if c in live:
+                                u, left = live[c]
+                                u.pop(n)
+                                if v == 2:
+                                    left -= 1
+                                if not left:
+                                    live.pop(c)
+                                    todo.append((u, 1))
+                                elif left == len(u):
+                                    live.pop(c)
+                                    todo.append((u, 2))
+                                elif v == 2:
+                                    live[c] = (u, left)
                 if n in local:
                     if v == 1:
                         targets.append(n)
                     elif old < 2:
                         rem_loc -= 1
-                if v >= 4 and n in near:
-                    add_clue(n, state, near, live, watch, todo)
+                if v >= 4:
+                    if n in near:
+                        add_clue(n, state, near, live, watch, todo)
     return received, rem_loc
 
 
@@ -698,7 +709,8 @@ def read_ext_at(pos, ext_dir, depth, state, near, live, watch, todo):
                         state[enb] = ev
                         got = True
                         if not old_e:
-                            resolve(enb, ev, live, watch, todo)
+                            if enb in watch:
+                                resolve(enb, ev, live, watch, todo)
                         if em:
                             add_clue(enb, state, near, live, watch, todo)
                         else:
@@ -846,6 +858,34 @@ def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, tar
                         break
                 i += 1
         if c < 0:
+            if pos in ext_dir:
+                if read_ext_at(pos, ext_dir, depth, state, near, live, watch, todo):
+                    diff_ok = True
+                    continue
+            if feeds:
+                nf_q = len(feeds)
+                iq = 0
+                got_q = False
+                while iq < nf_q:
+                    if not has_finished(feeds[iq]):
+                        iq += 1
+                        continue
+                    pkt_q, nxt_q, ign1, ign2, ign3 = wait_for(feeds[iq])
+                    if nxt_q == None:
+                        nf_q -= 1
+                        feeds[iq] = feeds[nf_q]
+                        feeds.pop()
+                    else:
+                        feeds[iq] = nxt_q
+                    if pkt_q:
+                        rec_q, rem_loc = apply_packet(pkt_q, state, local, near, targets, live, watch, todo, rem_loc)
+                        if rec_q:
+                            got_q = True
+                        if not rem_loc:
+                            return pub, None, skipped, 0, None
+                if got_q:
+                    diff_ok = True
+                    continue
             if diff_ok:
                 if difference(live, watch, todo):
                     diff_ok = False
@@ -878,11 +918,12 @@ def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, tar
                 sent_outer = True
                 sent_out = True
             elif fast_sig:
-                if not sent_out or count >= fast_k:
+                if not sent_out or len(pub) >= 10:
                     do_hand = True
                     sent_out = True
-            elif signal and count >= 12:
-                do_hand = True
+            elif signal:
+                if len(pub) >= 14:
+                    do_hand = True
             if do_hand:
                 h = spawn_drone(run_zone, zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, targets, todo, live, watch, deadline, rem_loc, started, has_all, sent_out, sent_outer)
                 if h != None:
@@ -957,7 +998,7 @@ def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, tar
             if not k:
                 need = True
                 break
-            if k == 2:
+            elif k == 2:
                 need = True
                 break
         if not need:
@@ -976,23 +1017,50 @@ def run_zone(zone, depth, cutoff, safe_probe, last_extra, state, feeds, pos, tar
                 move(North)
             elif dm == -32:
                 move(South)
+            elif dm == 33:
+                move(East)
+                move(North)
+            elif dm == 31:
+                move(West)
+                move(North)
+            elif dm == -31:
+                move(East)
+                move(South)
+            elif dm == -33:
+                move(West)
+                move(South)
+            elif dm == 2:
+                move(East)
+                move(East)
+            elif dm == -2:
+                move(West)
+                move(West)
+            elif dm == 64:
+                move(North)
+                move(North)
+            elif dm == -64:
+                move(South)
+                move(South)
             else:
                 fly(pos, c)
             pos = c
-        if num_items(Items.Dynamite) >= cutoff:
-            return pub, None, skipped, 0, None
+        if not (count % 8):
+            if num_items(Items.Dynamite) >= cutoff:
+                return pub, None, skipped, 0, None
         z = get_pos_z()
-        if z - depth > 30:
-            state[c] = 3
-            if c in pub_set:
-                pub[c] = 3
-            continue
-        while z > depth:
-            if not dig():
-                return pub, None, skipped, rem_loc, (state, targets, todo, live, watch, rem_loc, started)
-            z = get_pos_z()
         if z == depth:
-            if get_ground_type() == Grounds.Dynamite:
+            dig()
+        elif z > depth:
+            if z - depth > 30:
+                state[c] = 3
+                if c in pub_set:
+                    pub[c] = 3
+                continue
+            while z > depth:
+                if not dig():
+                    return pub, None, skipped, rem_loc, (state, targets, todo, live, watch, rem_loc, started)
+                z = get_pos_z()
+            if z == depth:
                 dig()
         number = measure()
         if number == None:
@@ -1263,7 +1331,7 @@ def board_template(maps, links):
     ends = []
     subscriptions = []
     # start_zone, spawn_r1_pair and spawn_r2_quad initial feed IDs by zone.
-    first = [[], [0], [0, 1], [0, 1, 2], [0, 1], [1, 0, 4], [2, 3], [3, 2, 6], [0, 2], [1, 3], [2, 0, 8], [3, 1, 9], [0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 5, 12], [5, 4, 13], [6, 7, 14], [7, 6, 15], [8, 10, 12], [9, 11, 13], [10, 8, 14], [11, 9, 15], [4, 12, 16], [5, 13, 17], [6, 14, 18], [7, 15, 19]]
+    first = ((), (0,), (0, 1), (0, 1, 2), (0, 1), (1, 0, 4), (2, 3), (3, 2, 6), (0, 2), (1, 3), (2, 0, 8), (3, 1, 9), (0, 4, 8), (1, 5, 9), (2, 6, 10), (3, 7, 11), (4, 5, 12), (5, 4, 13), (6, 7, 14), (7, 6, 15), (8, 10, 12), (9, 11, 13), (10, 8, 14), (11, 9, 15), (4, 12, 16), (5, 13, 17), (6, 14, 18), (7, 15, 19))
     for g in range(36):
         handles.append(None)
         rem.append(maps[g][10])
@@ -1594,10 +1662,10 @@ def solve_board(geo, depth, before, safe_probe, template):
             idle_chk = 1
         # Pre-spawn deferred outer zones 28..35 as soon as slots open (< 28 active) and board is rolling (dug >= 15)!
         if unlaunched:
-            if nr < 29 and dug >= 15:
+            if nr < 30 and dug >= 6:
                 now = get_time()
                 ui = 0
-                while ui < len(unlaunched) and nr < 29:
+                while ui < len(unlaunched) and nr < 30:
                     g = unlaunched[ui]
                     if launched[g]:
                         unlaunched.pop(ui)
