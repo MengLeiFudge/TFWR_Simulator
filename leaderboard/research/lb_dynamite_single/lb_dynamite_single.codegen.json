@@ -2,25 +2,13 @@
   "output": "leaderboard/scripts/lb_dynamite_single.py",
   "generator": "leaderboard/research/lb_dynamite_single/dynamite_single_gen.py",
   "params": {
-    "start_mode": "box16",
-    "unex_pen": 10,
-    "unex_p_pen": 0.08,
-    "enable_soot_guess": false,
-    "enable_tail_soot": true,
-    "enable_fast_tail9": true,
-    "kill_pend": true,
-    "self_disable_ms": true,
-    "j2_deg": false,
-    "enable_open9_ring": true,
-    "peano_um": true,
-    "peano_mc": true,
-    "clue_u_first": true,
-    "peano_dg": false,
-    "opt_bd_md": true,
-    "compact_pick": true,
-    "drop_sub_k2": true,
-    "pick_dg_w": 0,
-    "compress_ast_0t": true
+    "sub_k2_mode": "none",
+    "set_guard_j2": false,
+    "skip_wrap_if_ortho": false,
+    "split_fm": false,
+    "opt_ms_sd": true,
+    "fast_pick_ret": true,
+    "drop_pick_if_s_check": false
   },
   "command": [
     "python3",
@@ -28,9 +16,9 @@
     "leaderboard/research/lb_dynamite_single/lb_dynamite_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "11589f55d58b193a407e323b10c9ac7736354a0c503e24880cadc4dea126398b",
-    "params_sha256": "e94d3b03aacf0a87b03211b46cff18f03dcd5af3ed370d11273c558490e03a87",
+    "generator_sha256": "c06f6ceef6656d08ec8ba5aea874e81da6684e45c96a533e3e37302f930a7372",
+    "params_sha256": "7c80be2ce3b731cbe9fa8766f9933c786aef6ce317a060d961e818b475886208",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "3eb83a1824c7f25c85e063667ff801fef10e219614ad3d0636d696e165a27cbf"
+    "output_sha256": "3d12e034ed86e549726fabdebb5102ab168010726813a2b9c4f6ab399029b8a1"
   }
 }

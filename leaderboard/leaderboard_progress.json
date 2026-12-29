@@ -105,8 +105,8 @@
     },
     "lb_mushrooms_single": {
       "label": "蘑菇·单机",
-      "simulation_seconds": 244.526,
-      "simulation_basis": "2026-12-29 v14（零列表 0t 标量标志 + 8 行汇总 + db 内联 sh1 + 尾场收紧 q=96/128 idle=2）：Rust 固定 8 种子配对 1..8 均值 248.997→244.526s（4:04.526，7/8 胜均省 -4.472s，s1..4 4/4 胜 -5.639s，0 警告）；原版 C# seed 1 248.818→242.652s（省 -6.166s，0 错误 0 警告）；generate.py --check 与 C# --syntax-only 通过。",
+      "simulation_seconds": 243.11,
+      "simulation_basis": "2026-12-30 v15（0t Peano (zc,z,g2) 链 + 静态 r1bf_0..63 + SetNode 门控 sh2/sh3/find_any_r + db_a 内联循环）：Rust 固定 8 种子配对 1..8 均值 244.526→243.110s（4:03.110，8/8 全胜均省 -1.416s，0 失败）；原版 C# seed 1 242.652→241.176s（省 -1.476s，0 错误 0 警告）；原生 AST 99,955，generate.py --check 与 C# --syntax-only 通过。",
       "evidence": "lb_mushrooms_single.md"
     },
     "lb_dynamite": {
@@ -117,8 +117,8 @@
     },
     "lb_dynamite_single": {
       "label": "炸药·单机",
-      "simulation_seconds": 142.692,
-      "simulation_basis": "2026-12-29 v13（0t Peano uc/u+mc/m 计数 + clue_u_first + opt_bd_md + 0t AST 打包）：Rust 固定 8 种子配对 1..8 均值 145.716→142.692s（2:22.692，8/8 全胜均省 -3.024s，0 失败）；原版 C# seed 1 140.983→138.350s（省 -2.633s，0 错误）；generate.py --check 与 C# --syntax-only 通过。",
+      "simulation_seconds": 141.551,
+      "simulation_basis": "2026-12-30 v14（全量 0t AST 元组打包解锁 peano_dg + mark_all_unk_safe 清零去分支 + clue_i 差值复用 + sd() 化简 + 无元组 pick_best_safe）：Rust 固定 8 种子配对 1..8 均值 142.692→141.551s（2:21.551，8/8 全胜均省 -1.141s，0 失败）；原版 C# seed 1 138.350→137.243s（省 -1.107s，0 错误 0 警告）；原生 AST 98,532，generate.py --check 与 C# --syntax-only 通过。",
       "evidence": "lb_dynamite_single.md"
     },
     "lb_treasure_map": {
