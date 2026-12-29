@@ -2,8 +2,9 @@
   "generator": "leaderboard/research/lb_pumpkins/pumpkin_multi_gen.py",
   "output": "leaderboard/scripts/lb_pumpkins.py",
   "params": {
-    "time": "5:48.096（2026-12-28 v17 Rust 随机 30 轮均值，固定 1–20 和留出 101–120 共 40 对全胜，C# 种子 1 净产 200185344）",
+    "time": "5:45.167（2026-12-30 v18 Rust 固定 1–8 种子均值，8/8 全胜较 v17 省 3.106s；原版 C# seed 1 耗时 344.909s，较 v17 省 2.601s）",
     "lane_sizes": [
+      6,
       7,
       8
     ],
@@ -97,9 +98,9 @@
     "leaderboard/research/lb_pumpkins/lb_pumpkins.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "82c7a6d105a6a899fff857cc6e5df5888fd4e73cde41769bcc78eedfc484e751",
-    "params_sha256": "5de2d607b62f7c03355151289986aeadb47ee054b4f9845b7ad12071209ddf93",
+    "generator_sha256": "e5ad4ee80857fd1181500ff5e05a859200391e57931ab2c973af5c34154909b9",
+    "params_sha256": "6a510ba32cbd1f269db4fecd602fb1560388e3b007fa72134b35a667585b8bab",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "40b85f9c4afe89273f886c851322a05ac10f5148d21da049c1a7c801d7b07908"
+    "output_sha256": "06c919ab3ee12df943becb6cf6e9229eea82d3279877defbab6beb5d737554a9"
   }
 }

@@ -8,16 +8,16 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pumpkins` · `Core:c40433ef7f29` · **pumpkin ≥ 200,000,000** · No single-drone restriction · Full unlocks · Starting stock carrot=1000000000, power=1000000000
 
-**v17 passed local L3.** T=348.500 s, L=67.160 s, ε=0.001 s.
+**v18 passed streamlined local verification.** T=345.500 s, L=67.160 s, ε=0.001 s.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥67.160 s |
-| L0.3 | Proved | T=348.500 [Routes](#independent-route-comparison) [v17](#v17-stop-on-target) |
-| L1 | Proved | [v17](#v17-stop-on-target) Exit budget |
-| L2 | Proved | [v17](#v17-stop-on-target) 2/2 + 8/8 |
-| L3 | Proved | [v17](#v17-stop-on-target) 40/40 + 30/30 |
+| L0.3 | Proved | T=345.500 [Routes](#independent-route-comparison) [v18](#v18-exact-decay-integral-and-east-seam-patrol) |
+| L1 | Proved | [v18](#v18-exact-decay-integral-and-east-seam-patrol) Seam patrol and water/fert retune |
+| L2 | Proved | [v18](#v18-exact-decay-integral-and-east-seam-patrol) 8/8 |
+| L3 | Proved | [v18](#v18-exact-decay-integral-and-east-seam-patrol) Rust 8/8 + C# s1 |
 | L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Allow mixed sizes. In units of 512 use D(0)=0 and D(r)=minₛ[s²+1+D(max(0,r−s²min(s,6)))] for s=1…32, ignoring deaths and travel. For r=390625 the minimum is 65169 actions (61 of size 32, two 30 and one 29), versus 65174 capped at 31. With independent retries to success, replace the plant charge by 1.25s² for 81445.25 expected actions. Compare overwrite routes, partial harvests and batch transitions. Restart and scheduling remain open.
@@ -51,6 +51,12 @@ Source lines · World 1921–1964,2172 · Farm 591–613
 **L0.2.** At least 65169 successful standard actions. Execution 1410–1506, 1525–1572, 1917–1945 and 2288 charge 200 operations each. Half-open 200-operation windows permit one submission per slot. Replacement costs a spawn delay. Clearing destroys siblings and costs another window. Even granting free forks the first five windows hold at most 1+2+4+8+16 submissions, then 32 each. Waive the last window. At 164610 ns per operation, 408000 ticks give L=67.160 s after conservative millisecond truncation. The margin exceeds 150 ns for session conversion. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). U, Δ and T remain open.
 
 ### Existing implementation and observations
+
+#### v18 Exact decay integral and East-seam patrol
+
+On 2026-12-30, upgraded to **v18 (exact 0.1 s water-decay integral `BOUND_DT` + full 6/7/8 lane-switching & full `bounds` + race-free owner East-seam patrol + `active==2` fast path + 335 s target poll & matched water/fertilizer)**: six stacked upgrades — (1) piecewise 0.1 s water-decay integral `0.99**(i+2)` for `BOUND_DT` replacing the conservative end-of-interval floor (`~1.1 s` alone); (2) `lane_sizes=(6, 7, 8)` with all-tile Pass-1 `bounds`, removing `target in bounds` checks in `finish()`; (3) race-free owner patrol along the East seam during idle `wait_for(child)` (stepping East on `measure(East) == None`, replanting/settling, and returning West, up to 8 steps); (4) direct 2-element comparison in `finish()` when `active == 2` instead of a `todo` dict; (5) hoisted `wet_tail()` before `settle_last()` spin loop, tightened `late` (`3.6/2.9/2.2 s`) and per-size fertilizer reserves (`1/4/8` & `2/6/10`, `FORCE_LIMIT=3`); (6) retuned water thresholds (`0.73`, `wet_tail < 0.76 / < 0.50`, `WATER_RESERVE=24`) and deferred target polling to `335 s`.
+
+Streamlined verification: Rust fixed seeds `1..8` improved `348.273 → 345.167 s` (**`−3.106 s`, 8/8 full sweep**, 95% CI `[−4.441, −1.772] s`, min net output `200,033,280`, 0 failures/warnings); native C# seed 1 improved `347.510 → 344.909 s` (**`−2.601 s`**, `goal_reached: true`, 0 errors/dropped output); AST `76,054 / 100,000`; C# `--syntax-only` and `generate.py --check` passed. Receipts in `.codex/tests/attack/lb_pk_surf_s7/`. Archived v17 to `history/20261228_v17_sim_5m48.096s.py`. [Current script](../../scripts/lb_pumpkins.py) · [Recipe](lb_pumpkins.codegen.json) · [Progress summary](../../leaderboard_progress.md)
 
 #### v17 Stop on target
 

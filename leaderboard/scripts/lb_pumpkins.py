@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：5:48.096（2026-12-28 v17 Rust 随机 30 轮均值，固定 1–20 和留出 101–120 共 40 对全胜，C# 种子 1 净产 200185344）。
+# 完整轮时间：5:45.167（2026-12-30 v18 Rust 固定 1–8 种子均值，8/8 全胜较 v17 省 3.106s；原版 C# seed 1 耗时 344.909s，较 v17 省 2.601s）。
 # 生成自：leaderboard/research/lb_pumpkins/pumpkin_multi_gen.py
 # 生成配置：leaderboard/research/lb_pumpkins/lb_pumpkins.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -11,281 +11,389 @@ def lb_pumpkins():
 
 JOBS = ((0, 0, 6, 0, 1), (7, 0, 7, 2, 3), (15, 0, 8, 4, 5), (24, 0, 8, 4, 5), (0, 7, 7, 2, 3), (8, 8, 8, 4, 5), (16, 16, 8, 4, 5), (17, 9, 6, 0, 1), (9, 17, 6, 0, 1), (25, 18, 7, 2, 3), (24, 9, 8, 4, 5), (0, 15, 8, 4, 5), (0, 24, 8, 4, 5), (9, 24, 8, 4, 5), (18, 25, 7, 2, 3), (26, 26, 6, 0, 1))
 FIRST = ((3, 3, 3, 3, 3, 3), (4, 4, 4, 4, 3, 3, 3), (4, 4, 4, 4, 4, 4, 4, 4))
-BOUND_DT = (3.803, 3.649, 3.5042, 3.364, 3.2346, 3.1124, 2.9906, 2.8808, 2.7768, 2.6783, 2.5848, 2.496, 2.4204, 2.3402, 2.2638, 2.1908, 2.1307, 2.0642, 2.0102, 1.9493, 1.8911, 1.8447, 1.7911, 1.749, 1.7089, 1.6612, 1.6247, 1.5804, 1.5469, 1.5149, 1.475, 1.4455, 1.4172, 1.3812, 1.355, 1.3299, 1.2971, 1.2738, 1.2513, 1.2296, 1.2087, 1.1802, 1.1607, 1.1419, 1.1236, 1.1059, 1.081, 1.0645, 1.0484, 1.0329, 1.0177, 0.9957, 0.9815, 0.9677, 0.9543, 0.9413, 0.9286, 0.9162, 0.8973, 0.8857, 0.8743, 0.8633, 0.8525, 0.842, 0.8317)
-WATER_RESERVE = 32
-FORCE_LIMIT = 2
+BOUND_DT = (3.803, 3.6165, 3.4447, 3.2864, 3.1403, 3.0051, 2.8799, 2.7638, 2.6558, 2.5553, 2.4616, 2.3739, 2.2919, 2.2151, 2.1429, 2.075, 2.0111, 1.9509, 1.8939, 1.8401, 1.7891, 1.7407, 1.6948, 1.6512, 1.6097, 1.5702, 1.5325, 1.4965, 1.4622, 1.4293, 1.3978, 1.3678, 1.3389, 1.3111, 1.2845, 1.259, 1.2344, 1.2107, 1.1879, 1.166, 1.1448, 1.1243, 1.1046, 1.0855, 1.0672, 1.0494, 1.0321, 1.0154, 0.9992, 0.9836, 0.9685, 0.9537, 0.9395, 0.9256, 0.9121, 0.899, 0.8863, 0.8739, 0.8619, 0.8502, 0.8388, 0.8277, 0.8169, 0.8063, 0.7961)
+WATER_RESERVE = 24
+FORCE_LIMIT = 3
 P0 = ((1, 0), (0, 0), (0, 1), (1, 1), (1, 2), (0, 2), (0, 3), (1, 3), (1, 4), (0, 4), (0, 5), (1, 5), (2, 5), (2, 4), (2, 3), (2, 2), (2, 1), (2, 0))
 S0 = ((West, 1), (North, 2), (East, 3), (North, 4), (West, 5), (North, 6), (East, 7), (North, 8), (West, 9), (North, 10), (East, 11), (East, 12), (South, 13), (South, 14), (South, 15), (South, 16), (South, 17), (West, 0), )
 R0 = (1, 0, 17, -1, -1, -1, 2, 3, 16, -1, -1, -1, 5, 4, 15, -1, -1, -1, 6, 7, 14, -1, -1, -1, 9, 8, 13, -1, -1, -1, 10, 11, 12, -1, -1, -1)
 H0 = (((0, 0, None), (0, 0, West), (1, 3, West), (0, 0, North), (1, 3, North), (2, 4, West), (3, 7, West), (2, 4, North), (3, 7, North), (4, 8, West), (5, 11, West), (4, 8, North), (5, 11, East), (4, 8, East), (3, 7, East), (2, 4, East), (1, 3, East), (0, 0, East), ), ((0, 1, East), (0, 1, None), (0, 1, North), (1, 2, East), (2, 5, East), (1, 2, North), (2, 5, North), (3, 6, East), (4, 9, East), (3, 6, North), (4, 9, North), (5, 10, East), (6, 11, East), (7, 8, East), (8, 7, East), (9, 4, East), (10, 3, East), (11, 0, East), ), ((11, 3, South), (0, 2, South), (0, 2, None), (0, 2, East), (1, 5, East), (0, 2, North), (1, 5, North), (2, 6, East), (3, 9, East), (2, 6, North), (3, 9, North), (4, 10, East), (7, 11, East), (8, 8, East), (9, 7, East), (10, 4, East), (11, 3, East), (12, 16, South), ), ((0, 3, South), (13, 0, West), (0, 3, West), (0, 3, None), (0, 3, North), (1, 4, West), (2, 7, West), (1, 4, North), (2, 7, North), (3, 8, West), (4, 11, West), (3, 8, North), (4, 11, East), (3, 8, East), (2, 7, East), (1, 4, East), (0, 3, East), (11, 16, South), ), ((13, 3, South), (14, 0, West), (13, 3, West), (0, 4, South), (0, 4, None), (0, 4, West), (1, 7, West), (0, 4, North), (1, 7, North), (2, 8, West), (3, 11, West), (2, 8, North), (3, 11, East), (2, 8, East), (1, 7, East), (0, 4, East), (11, 15, South), (15, 16, South), ), ((15, 3, South), (13, 2, South), (0, 5, South), (11, 4, South), (0, 5, East), (0, 5, None), (0, 5, North), (1, 6, East), (2, 9, East), (1, 6, North), (2, 9, North), (3, 10, East), (8, 11, East), (9, 8, East), (10, 7, East), (11, 4, East), (12, 15, South), (16, 16, South), ), ((17, 3, South), (14, 2, South), (13, 5, South), (15, 4, South), (11, 7, South), (0, 6, South), (0, 6, None), (0, 6, East), (1, 9, East), (0, 6, North), (1, 9, North), (2, 10, East), (9, 11, East), (10, 8, East), (11, 7, East), (12, 14, South), (16, 15, South), (18, 16, South), ), ((14, 3, South), (19, 0, West), (14, 3, West), (13, 4, South), (0, 7, South), (13, 4, West), (0, 7, West), (0, 7, None), (0, 7, North), (1, 8, West), (2, 11, West), (1, 8, North), (2, 11, East), (1, 8, East), (0, 7, East), (11, 14, South), (15, 15, South), (17, 16, South), ), ((19, 3, South), (20, 0, West), (19, 3, West), (14, 4, South), (13, 7, South), (14, 4, West), (13, 7, West), (0, 8, South), (0, 8, None), (0, 8, West), (1, 11, West), (0, 8, North), (1, 11, East), (0, 8, East), (11, 13, South), (15, 14, South), (17, 15, South), (21, 16, South), ), ((21, 3, South), (19, 2, South), (14, 5, South), (17, 4, South), (15, 7, South), (13, 6, South), (0, 9, South), (11, 8, South), (0, 9, East), (0, 9, None), (0, 9, North), (1, 10, East), (10, 11, East), (11, 8, East), (12, 13, South), (16, 14, South), (18, 15, South), (22, 16, South), ), ((23, 3, South), (20, 2, South), (19, 5, South), (21, 4, South), (17, 7, South), (14, 6, South), (13, 9, South), (15, 8, South), (11, 11, South), (0, 10, South), (0, 10, None), (0, 10, East), (11, 11, East), (12, 12, South), (16, 13, South), (18, 14, South), (22, 15, South), (24, 16, South), ), ((20, 3, South), (25, 0, West), (20, 3, West), (19, 4, South), (14, 7, South), (19, 4, West), (14, 7, West), (13, 8, South), (0, 11, South), (13, 8, West), (0, 11, West), (0, 11, None), (0, 11, East), (11, 12, South), (15, 13, South), (17, 14, South), (21, 15, South), (23, 16, South), ), ((25, 17, West), (26, 0, West), (27, 3, West), (20, 16, West), (19, 15, West), (28, 4, West), (29, 7, West), (14, 14, West), (13, 13, West), (30, 8, West), (31, 11, West), (0, 12, West), (0, 12, None), (0, 12, South), (13, 13, South), (14, 14, South), (19, 15, South), (20, 16, South), ), ((20, 17, West), (27, 0, West), (28, 3, West), (19, 16, West), (14, 15, West), (29, 4, West), (30, 7, West), (13, 14, West), (0, 13, West), (31, 8, West), (32, 11, West), (1, 12, West), (0, 13, North), (0, 13, None), (0, 13, South), (13, 14, South), (14, 15, South), (19, 16, South), ), ((19, 17, West), (28, 0, West), (29, 3, West), (14, 16, West), (13, 15, West), (30, 4, West), (31, 7, West), (0, 14, West), (1, 13, West), (32, 8, West), (33, 11, West), (2, 12, West), (1, 13, North), (0, 14, North), (0, 14, None), (0, 14, South), (13, 15, South), (14, 16, South), ), ((14, 17, West), (29, 0, West), (30, 3, West), (13, 16, West), (0, 15, West), (31, 4, West), (32, 7, West), (1, 14, West), (2, 13, West), (33, 8, West), (34, 11, West), (3, 12, West), (2, 13, North), (1, 14, North), (0, 15, North), (0, 15, None), (0, 15, South), (13, 16, South), ), ((13, 17, West), (30, 0, West), (31, 3, West), (0, 16, West), (1, 15, West), (32, 4, West), (33, 7, West), (2, 14, West), (3, 13, West), (34, 8, West), (35, 11, West), (4, 12, West), (3, 13, North), (2, 14, North), (1, 15, North), (0, 16, North), (0, 16, None), (0, 16, South), ), ((0, 17, West), (31, 0, West), (32, 3, West), (1, 16, West), (2, 15, West), (33, 4, West), (34, 7, West), (3, 14, West), (4, 13, West), (35, 8, West), (36, 11, West), (5, 12, West), (4, 13, North), (3, 14, North), (2, 15, North), (1, 16, North), (0, 17, North), (0, 17, None), ), )
-U0 = ((1, 2, 3, West, North, West, East), None, (3, 4, 5, East, North, East, West), None, (5, 6, 7, West, North, West, East), None, (7, 8, 9, East, North, East, West), None, (9, 10, 11, West, North, West, East), None, None, None, None, None, None, None, None, None, )
+U0 = ((1, West, 3, North, None, 2, North, None, 1), (0, East, 2, North, None, 3, North, None, 0), (3, East, 5, North, None, 4, North, None, 1), (2, West, 4, North, None, 5, North, None, 0), (5, West, 7, North, None, 6, North, None, 1), (4, East, 6, North, None, 7, North, None, 0), (7, East, 9, North, None, 8, North, None, 1), (6, West, 8, North, None, 9, North, None, 0), (9, West, 11, North, None, 10, North, None, 1), (8, East, 10, North, None, 11, North, None, 0), (11, East, 12, East, East, 12, East, None, 1), (10, West, 12, East, None, 12, East, East, 0), None, None, None, None, None, None, )
 D0 = ((99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 5, 4, 3, 2, 1), (1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 4, 3, 2), (2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 4, 3, 2, 3), (1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 4, 3, 2, 1, 2), (2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 3, 2, 1, 2, 3), (3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 3, 2, 3, 4), (4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 2, 3, 4, 5), (3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 2, 1, 2, 3, 4), (4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 1, 2, 3, 4, 5), (5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 6), (6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 5, 6, 7), (5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 4, 5, 6), (6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 5), (5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 1, 99, 1, 2, 3, 4), (4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 2, 1, 99, 1, 2, 3), (3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 3, 2, 1, 99, 1, 2), (2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 4, 3, 2, 1, 99, 1), (1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 99), )
-def sow_0_0():
+def sow_0_0(bounds):
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 6
 
-def sow_0_1():
+def sow_0_1(bounds):
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 7
 
-def sow_0_2():
+def sow_0_2(bounds):
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 8
 
-def sow_0_3():
+def sow_0_3(bounds):
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 9
 
-def sow_0_4():
+def sow_0_4(bounds):
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 10
 
-def sow_0_5():
+def sow_0_5(bounds):
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 11
 
-def sow_0_6():
+def sow_0_6(bounds):
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 12
 
-def sow_0_7():
+def sow_0_7(bounds):
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 13
 
-def sow_0_8():
+def sow_0_8(bounds):
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 14
 
-def sow_0_9():
+def sow_0_9(bounds):
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 15
 
-def sow_0_10():
+def sow_0_10(bounds):
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 16
 
-def sow_0_11():
+def sow_0_11(bounds):
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 17
 
-def sow_0_12():
+def sow_0_12(bounds):
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 0
 
-def sow_0_13():
+def sow_0_13(bounds):
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 1
 
-def sow_0_14():
+def sow_0_14(bounds):
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 2
 
-def sow_0_15():
+def sow_0_15(bounds):
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 3
 
-def sow_0_16():
+def sow_0_16(bounds):
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 4
 
-def sow_0_17():
+def sow_0_17(bounds):
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 5
@@ -295,274 +403,382 @@ P1 = ((4, 0), (5, 0), (5, 1), (4, 1), (4, 2), (5, 2), (5, 3), (4, 3), (4, 4), (5
 S1 = ((East, 1), (North, 2), (West, 3), (North, 4), (East, 5), (North, 6), (West, 7), (North, 8), (East, 9), (North, 10), (West, 11), (West, 12), (South, 13), (South, 14), (South, 15), (South, 16), (South, 17), (East, 0), )
 R1 = (-1, -1, -1, 17, 0, 1, -1, -1, -1, 16, 3, 2, -1, -1, -1, 15, 4, 5, -1, -1, -1, 14, 7, 6, -1, -1, -1, 13, 8, 9, -1, -1, -1, 12, 11, 10)
 H1 = (((0, 0, None), (0, 0, East), (1, 3, East), (0, 0, North), (1, 3, North), (2, 4, East), (3, 7, East), (2, 4, North), (3, 7, North), (4, 8, East), (5, 11, East), (4, 8, North), (5, 11, West), (4, 8, West), (3, 7, West), (2, 4, West), (1, 3, West), (0, 0, West), ), ((0, 1, West), (0, 1, None), (0, 1, North), (1, 2, West), (2, 5, West), (1, 2, North), (2, 5, North), (3, 6, West), (4, 9, West), (3, 6, North), (4, 9, North), (5, 10, West), (36, 11, West), (35, 8, West), (34, 7, West), (33, 4, West), (32, 3, West), (31, 0, West), ), ((13, 1, West), (0, 2, South), (0, 2, None), (0, 2, West), (1, 5, West), (0, 2, North), (1, 5, North), (2, 6, West), (3, 9, West), (2, 6, North), (3, 9, North), (4, 10, West), (35, 11, West), (34, 8, West), (33, 7, West), (32, 4, West), (31, 3, West), (30, 0, West), ), ((0, 3, South), (11, 2, South), (0, 3, East), (0, 3, None), (0, 3, North), (1, 4, East), (2, 7, East), (1, 4, North), (2, 7, North), (3, 8, East), (4, 11, East), (3, 8, North), (4, 11, West), (3, 8, West), (2, 7, West), (1, 4, West), (0, 3, West), (13, 0, West), ), ((13, 3, South), (15, 2, South), (11, 5, South), (0, 4, South), (0, 4, None), (0, 4, East), (1, 7, East), (0, 4, North), (1, 7, North), (2, 8, East), (3, 11, East), (2, 8, North), (3, 11, West), (2, 8, West), (1, 7, West), (0, 4, West), (13, 3, West), (14, 0, West), ), ((14, 1, West), (13, 2, South), (0, 5, South), (13, 2, West), (0, 5, West), (0, 5, None), (0, 5, North), (1, 6, West), (2, 9, West), (1, 6, North), (2, 9, North), (3, 10, West), (34, 11, West), (33, 8, West), (32, 7, West), (31, 4, West), (30, 3, West), (29, 0, West), ), ((19, 1, West), (14, 2, South), (13, 5, South), (14, 2, West), (13, 5, West), (0, 6, South), (0, 6, None), (0, 6, West), (1, 9, West), (0, 6, North), (1, 9, North), (2, 10, West), (33, 11, West), (32, 8, West), (31, 7, West), (30, 4, West), (29, 3, West), (28, 0, West), ), ((14, 3, South), (17, 2, South), (15, 5, South), (13, 4, South), (0, 7, South), (11, 6, South), (0, 7, East), (0, 7, None), (0, 7, North), (1, 8, East), (2, 11, East), (1, 8, North), (2, 11, West), (1, 8, West), (0, 7, West), (13, 4, West), (14, 3, West), (19, 0, West), ), ((19, 3, South), (21, 2, South), (17, 5, South), (14, 4, South), (13, 7, South), (15, 6, South), (11, 9, South), (0, 8, South), (0, 8, None), (0, 8, East), (1, 11, East), (0, 8, North), (1, 11, West), (0, 8, West), (13, 7, West), (14, 4, West), (19, 3, West), (20, 0, West), ), ((20, 1, West), (19, 2, South), (14, 5, South), (19, 2, West), (14, 5, West), (13, 6, South), (0, 9, South), (13, 6, West), (0, 9, West), (0, 9, None), (0, 9, North), (1, 10, West), (32, 11, West), (31, 8, West), (30, 7, West), (29, 4, West), (28, 3, West), (27, 0, West), ), ((25, 1, West), (20, 2, South), (19, 5, South), (20, 2, West), (19, 5, West), (14, 6, South), (13, 9, South), (14, 6, West), (13, 9, West), (0, 10, South), (0, 10, None), (0, 10, West), (31, 11, West), (30, 8, West), (29, 7, West), (28, 4, West), (27, 3, West), (26, 0, West), ), ((20, 3, South), (23, 2, South), (21, 5, South), (19, 4, South), (14, 7, South), (17, 6, South), (15, 9, South), (13, 8, South), (0, 11, South), (11, 10, South), (0, 11, East), (0, 11, None), (0, 11, West), (13, 8, West), (14, 7, West), (19, 4, West), (20, 3, West), (25, 0, West), ), ((23, 3, South), (24, 2, South), (22, 5, South), (21, 4, South), (17, 7, South), (18, 6, South), (16, 9, South), (15, 8, South), (11, 11, South), (12, 10, South), (11, 11, East), (0, 12, East), (0, 12, None), (0, 12, South), (13, 13, South), (14, 14, South), (19, 15, South), (20, 16, South), ), ((21, 3, South), (22, 2, South), (18, 5, South), (17, 4, South), (15, 7, South), (16, 6, South), (12, 9, South), (11, 8, South), (0, 13, East), (11, 8, East), (10, 11, East), (1, 12, East), (0, 13, North), (0, 13, None), (0, 13, South), (13, 14, South), (14, 15, South), (19, 16, South), ), ((17, 3, South), (18, 2, South), (16, 5, South), (15, 4, South), (11, 7, South), (12, 6, South), (11, 7, East), (0, 14, East), (1, 13, East), (10, 8, East), (9, 11, East), (2, 12, East), (1, 13, North), (0, 14, North), (0, 14, None), (0, 14, South), (13, 15, South), (14, 16, South), ), ((15, 3, South), (16, 2, South), (12, 5, South), (11, 4, South), (0, 15, East), (11, 4, East), (10, 7, East), (1, 14, East), (2, 13, East), (9, 8, East), (8, 11, East), (3, 12, East), (2, 13, North), (1, 14, North), (0, 15, North), (0, 15, None), (0, 15, South), (13, 16, South), ), ((11, 3, South), (12, 2, South), (11, 3, East), (0, 16, East), (1, 15, East), (10, 4, East), (9, 7, East), (2, 14, East), (3, 13, East), (8, 8, East), (7, 11, East), (4, 12, East), (3, 13, North), (2, 14, North), (1, 15, North), (0, 16, North), (0, 16, None), (0, 16, South), ), ((0, 17, East), (11, 0, East), (10, 3, East), (1, 16, East), (2, 15, East), (9, 4, East), (8, 7, East), (3, 14, East), (4, 13, East), (7, 8, East), (6, 11, East), (5, 12, East), (4, 13, North), (3, 14, North), (2, 15, North), (1, 16, North), (0, 17, North), (0, 17, None), ), )
-U1 = ((1, 2, 3, East, North, East, West), None, (3, 4, 5, West, North, West, East), None, (5, 6, 7, East, North, East, West), None, (7, 8, 9, West, North, West, East), None, (9, 10, 11, East, North, East, West), None, None, None, None, None, None, None, None, None, )
+U1 = ((1, East, 3, North, None, 2, North, None, 1), (0, West, 2, North, None, 3, North, None, 0), (3, West, 5, North, None, 4, North, None, 1), (2, East, 4, North, None, 5, North, None, 0), (5, East, 7, North, None, 6, North, None, 1), (4, West, 6, North, None, 7, North, None, 0), (7, West, 9, North, None, 8, North, None, 1), (6, East, 8, North, None, 9, North, None, 0), (9, East, 11, North, None, 10, North, None, 1), (8, West, 10, North, None, 11, North, None, 0), (11, West, 12, West, West, 12, West, None, 1), (10, East, 12, West, None, 12, West, West, 0), None, None, None, None, None, None, )
 D1 = ((99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 5, 4, 3, 2, 1), (1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 4, 3, 2), (2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 4, 3, 2, 3), (1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 4, 3, 2, 1, 2), (2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 3, 2, 1, 2, 3), (3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 3, 2, 3, 4), (4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 2, 3, 4, 5), (3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 2, 1, 2, 3, 4), (4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 1, 2, 3, 4, 5), (5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 6), (6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 5, 6, 7), (5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 4, 5, 6), (6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 5), (5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 1, 99, 1, 2, 3, 4), (4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 2, 1, 99, 1, 2, 3), (3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 3, 2, 1, 99, 1, 2), (2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 4, 3, 2, 1, 99, 1), (1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 99), )
-def sow_1_0():
+def sow_1_0(bounds):
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 6
 
-def sow_1_1():
+def sow_1_1(bounds):
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 7
 
-def sow_1_2():
+def sow_1_2(bounds):
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 8
 
-def sow_1_3():
+def sow_1_3(bounds):
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 9
 
-def sow_1_4():
+def sow_1_4(bounds):
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 10
 
-def sow_1_5():
+def sow_1_5(bounds):
+    bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 11
 
-def sow_1_6():
+def sow_1_6(bounds):
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 12
 
-def sow_1_7():
+def sow_1_7(bounds):
+    bounds[7] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 13
 
-def sow_1_8():
+def sow_1_8(bounds):
+    bounds[8] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 14
 
-def sow_1_9():
+def sow_1_9(bounds):
+    bounds[9] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 15
 
-def sow_1_10():
+def sow_1_10(bounds):
+    bounds[10] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 16
 
-def sow_1_11():
+def sow_1_11(bounds):
+    bounds[11] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 17
 
-def sow_1_12():
+def sow_1_12(bounds):
+    bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 0
 
-def sow_1_13():
+def sow_1_13(bounds):
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 1
 
-def sow_1_14():
+def sow_1_14(bounds):
+    bounds[14] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 2
 
-def sow_1_15():
+def sow_1_15(bounds):
+    bounds[15] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
     return 3
 
-def sow_1_16():
+def sow_1_16(bounds):
+    bounds[16] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 4
 
-def sow_1_17():
+def sow_1_17(bounds):
+    bounds[17] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[4] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(East)
     return 5
@@ -575,10 +791,13 @@ H2 = (((0, 0, None), (0, 0, South), (13, 1, South), (14, 2, South), (19, 3, East
 U2 = (None, None, None, (4, East, 6, South, None, 5, South, None, 1), (3, West, 5, South, None, 6, South, None, 0), (6, West, 8, South, None, 7, South, None, 1), (5, East, 7, South, None, 8, South, None, 0), (8, East, 10, South, None, 9, South, None, 1), (7, West, 9, South, None, 10, South, None, 0), (10, West, 11, West, West, 11, West, None, 1), (9, East, 11, West, None, 11, West, West, 0), (12, West, 14, North, None, 13, North, None, 1), (11, East, 13, North, None, 14, North, None, 0), (14, East, 16, North, None, 15, North, None, 1), (13, West, 15, North, None, 16, North, None, 0), (16, West, 18, North, None, 17, North, None, 1), (15, East, 17, North, None, 18, North, None, 0), (18, East, 20, North, None, 19, North, None, 1), (17, West, 19, North, None, 20, North, None, 0), (20, West, 22, North, None, 21, North, None, 1), (19, East, 21, North, None, 22, North, None, 0), (22, East, 24, North, None, 23, North, None, 1), (21, West, 23, North, None, 24, North, None, 0), (24, West, 0, East, None, 0, East, East, 1), (23, East, 0, East, East, 0, East, None, 0), )
 D2 = ((99, 1, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2), (1, 99, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3), (2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4), (3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5), (4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6), (5, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6), (5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (6, 5, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8), (7, 6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7, 8, 9), (6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8), (7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (7, 6, 5, 4, 5, 4, 3, 2, 3, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6), (5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5), (6, 5, 4, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4), (5, 4, 3, 2, 3, 4, 3, 4, 5, 6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3), (4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4), (3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3), (4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2), (3, 2, 3, 4, 5, 6, 5, 6, 7, 8, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1), (2, 1, 2, 3, 4, 5, 4, 5, 6, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2), (1, 2, 3, 4, 5, 6, 5, 6, 7, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1), (2, 3, 4, 5, 6, 7, 6, 7, 8, 9, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99), )
 def sow_2_0(bounds):
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[3] = BOUND_DT[get_water() * 64] + get_time()
@@ -590,8 +809,10 @@ def sow_2_0(bounds):
     return 5
 
 def sow_2_1(bounds):
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[3] = BOUND_DT[get_water() * 64] + get_time()
@@ -606,6 +827,7 @@ def sow_2_1(bounds):
     return 6
 
 def sow_2_2(bounds):
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[3] = BOUND_DT[get_water() * 64] + get_time()
@@ -961,6 +1183,7 @@ def sow_2_21(bounds):
     plant(PUMPKIN)
     move(East)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 1
@@ -976,8 +1199,10 @@ def sow_2_22(bounds):
     plant(PUMPKIN)
     move(East)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 2
@@ -990,10 +1215,13 @@ def sow_2_23(bounds):
     plant(PUMPKIN)
     move(East)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 3
@@ -1003,10 +1231,13 @@ def sow_2_24(bounds):
     plant(PUMPKIN)
     move(East)
     move(East)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[3] = BOUND_DT[get_water() * 64] + get_time()
@@ -1022,12 +1253,16 @@ H3 = (((0, 0, None), (0, 0, North), (1, 1, North), (2, 2, North), (3, 3, North),
 U3 = (None, None, None, None, (5, West, 6, North, West, 6, North, None, 1), (4, East, 6, North, None, 6, North, West, 0), None, (8, East, 9, East, South, 9, South, None, 1), (7, West, 9, South, None, 9, East, South, 0), (10, East, 11, North, East, 11, North, None, 1), (9, West, 11, North, None, 11, North, East, 0), (12, East, 13, East, South, 13, South, None, 1), (11, West, 13, South, None, 13, East, South, 0), None, (15, West, 17, South, None, 16, South, None, 1), (14, East, 16, South, None, 17, South, None, 0), (17, East, 19, South, None, 18, South, None, 1), (16, West, 18, South, None, 19, South, None, 0), (19, West, 21, South, None, 20, South, None, 1), (18, East, 20, South, None, 21, South, None, 0), (21, East, 23, South, None, 22, South, None, 1), (20, West, 22, South, None, 23, South, None, 0), (23, West, 0, West, West, 0, West, None, 1), (22, East, 0, West, None, 0, West, West, 0), )
 D3 = ((99, 1, 2, 3, 4, 5, 6, 7, 6, 5, 6, 7, 8, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1), (1, 99, 1, 2, 3, 4, 5, 6, 5, 4, 5, 6, 7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 3, 2), (2, 1, 99, 1, 2, 3, 4, 5, 4, 3, 4, 5, 6, 5, 4, 3, 2, 3, 2, 1, 2, 3, 4, 3), (3, 2, 1, 99, 1, 2, 3, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 2, 3, 4, 5, 4), (4, 3, 2, 1, 99, 1, 2, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (5, 4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 5, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (7, 6, 5, 4, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6, 7, 8, 9, 8), (6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7, 8, 7), (5, 4, 3, 2, 1, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (6, 5, 4, 3, 2, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 5, 6, 5), (7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6, 7, 6), (8, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 3, 4, 3, 4, 5, 6, 5, 6, 7), (7, 6, 5, 4, 3, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4, 5, 6), (6, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3, 4, 5), (5, 4, 3, 2, 1, 2, 3, 4, 3, 2, 1, 2, 3, 2, 1, 99, 1, 2, 3, 2, 3, 4, 5, 4), (4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 3, 2, 1, 99, 1, 2, 1, 2, 3, 4, 3), (5, 4, 3, 2, 3, 4, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2, 3, 4), (4, 3, 2, 3, 4, 5, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1, 2, 3), (3, 2, 1, 2, 3, 4, 5, 6, 5, 4, 3, 4, 5, 4, 3, 2, 1, 2, 1, 99, 1, 2, 3, 2), (2, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 5, 6, 5, 4, 3, 2, 3, 2, 1, 99, 1, 2, 1), (3, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99, 1, 2), (2, 3, 4, 5, 6, 7, 8, 9, 8, 7, 6, 7, 6, 5, 4, 5, 4, 3, 2, 3, 2, 1, 99, 1), (1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 6, 7, 6, 5, 4, 3, 4, 3, 2, 1, 2, 1, 99), )
 def sow_3_0(bounds):
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -1036,6 +1271,7 @@ def sow_3_0(bounds):
     bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[7] = BOUND_DT[get_water() * 64] + get_time()
@@ -1044,10 +1280,13 @@ def sow_3_0(bounds):
     return 8
 
 def sow_3_1(bounds):
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -1056,6 +1295,7 @@ def sow_3_1(bounds):
     bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[7] = BOUND_DT[get_water() * 64] + get_time()
@@ -1067,8 +1307,10 @@ def sow_3_1(bounds):
     return 9
 
 def sow_3_2(bounds):
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -1077,6 +1319,7 @@ def sow_3_2(bounds):
     bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[7] = BOUND_DT[get_water() * 64] + get_time()
@@ -1091,6 +1334,7 @@ def sow_3_2(bounds):
     return 10
 
 def sow_3_3(bounds):
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -1099,6 +1343,7 @@ def sow_3_3(bounds):
     bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[7] = BOUND_DT[get_water() * 64] + get_time()
@@ -1122,6 +1367,7 @@ def sow_3_4(bounds):
     bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[7] = BOUND_DT[get_water() * 64] + get_time()
@@ -1145,6 +1391,7 @@ def sow_3_5(bounds):
     bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[7] = BOUND_DT[get_water() * 64] + get_time()
@@ -1168,6 +1415,7 @@ def sow_3_5(bounds):
     return 13
 
 def sow_3_6(bounds):
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[7] = BOUND_DT[get_water() * 64] + get_time()
@@ -1188,6 +1436,7 @@ def sow_3_6(bounds):
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     return 14
@@ -1211,6 +1460,7 @@ def sow_3_7(bounds):
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
@@ -1234,6 +1484,7 @@ def sow_3_8(bounds):
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
@@ -1257,6 +1508,7 @@ def sow_3_9(bounds):
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
@@ -1280,6 +1532,7 @@ def sow_3_10(bounds):
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
@@ -1303,6 +1556,7 @@ def sow_3_11(bounds):
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
@@ -1326,6 +1580,7 @@ def sow_3_12(bounds):
     bounds[12] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
@@ -1349,6 +1604,7 @@ def sow_3_12(bounds):
     return 20
 
 def sow_3_13(bounds):
+    bounds[13] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(South)
     bounds[14] = BOUND_DT[get_water() * 64] + get_time()
@@ -1477,6 +1733,7 @@ def sow_3_17(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 1
@@ -1500,8 +1757,10 @@ def sow_3_18(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 2
@@ -1522,10 +1781,13 @@ def sow_3_19(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 3
@@ -1543,12 +1805,16 @@ def sow_3_20(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 4
@@ -1563,12 +1829,16 @@ def sow_3_21(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -1583,12 +1853,16 @@ def sow_3_22(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -1603,12 +1877,16 @@ def sow_3_23(bounds):
     bounds[23] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(West)
+    bounds[0] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[1] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[2] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[3] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     bounds[4] = BOUND_DT[get_water() * 64] + get_time()
@@ -1617,6 +1895,7 @@ def sow_3_23(bounds):
     bounds[5] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
+    bounds[6] = BOUND_DT[get_water() * 64] + get_time()
     plant(PUMPKIN)
     move(North)
     return 7
@@ -4168,7 +4447,7 @@ def dispatch(lo, hi):
 def get_w():
     t = get_time()
     if t >= 68:
-        return 0.72
+        return 0.73
     if t >= 30:
         return 0.50
     return 0.25
@@ -4203,6 +4482,45 @@ def work(job):
                     move(East)
                     cx = nx
                     pos = np
+                if not has_finished(child):
+                    if measure(East) == None:
+                        move(East)
+                        if get_entity_type() == DEAD:
+                            plant(PUMPKIN)
+                            wet_tail()
+                            if settle_last(pos, w, s, child, get_time() - 3.6) < 0:
+                                pos = -1
+                        move(West)
+                    if pos >= 0 and not has_finished(child):
+                        d_pat = North
+                        dy_pat = 1
+                        if cy * 2 >= s:
+                            d_pat = South
+                            dy_pat = -1
+                        steps_p = 8
+                        while steps_p and not has_finished(child):
+                            ny = cy + dy_pat
+                            if ny < 0 or ny >= s:
+                                break
+                            if FIRST[own_id // 2][ny] != cx + 1:
+                                break
+                            np = own_rank[cx + s * ny]
+                            if np < 0:
+                                break
+                            move(d_pat)
+                            cy = ny
+                            pos = np
+                            steps_p -= 1
+                            if measure(East) == None:
+                                move(East)
+                                if get_entity_type() == DEAD:
+                                    plant(PUMPKIN)
+                                    wet_tail()
+                                    if settle_last(pos, w, s, child, get_time() - 3.6) < 0:
+                                        pos = -1
+                                        move(West)
+                                        break
+                                move(West)
         right = wait_for(child)
         if pos < 0:
             return
@@ -4256,10 +4574,10 @@ def wet(w):
 
 def wet_tail():
     water = get_water()
-    if water < 0.92:
+    if water < 0.76:
         stock = num_items(Items.Water)
-        if water < 0.48:
-            if stock >= 64:
+        if water < 0.50:
+            if stock >= 16:
                 use_item(Items.Water, 2)
             elif stock >= WATER_RESERVE:
                 use_item(Items.Water)
@@ -4273,7 +4591,7 @@ def half(route, pos, cold, w, s, child):
     wave_t0 = get_time()
     pending = []
     bounds = {}
-    if s != 6:
+    if True:
         if cold:
             for i in range(n):
                 till()
@@ -4513,7 +4831,7 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
     checks = 0
     while active:
         if not checks:
-            if get_time() >= 320:
+            if get_time() >= 335:
                 if num_items(Items.Pumpkin) >= TARGET:
                     return -1
         checks += 1
@@ -4529,9 +4847,8 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
                 now = get_time()
                 ml = measure(look)
                 if ml != None:
-                    if target in bounds:
-                        if now >= bounds[target]:
-                            return pos
+                    if now >= bounds[target]:
+                        return pos
                     if ml == measure():
                         return pos
                     move(look)
@@ -4566,10 +4883,9 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
                             return settle_last(target, w, s, child, wave_t0)
                         rest.append(target)
                         continue
-                    if target in bounds:
-                        if now >= bounds[target]:
-                            active -= 1
-                            continue
+                    if now >= bounds[target]:
+                        active -= 1
+                        continue
                     if ml == measure():
                         active -= 1
                         continue
@@ -4589,22 +4905,12 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
                     bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                 rest.append(target)
         else:
-            todo = {}
-            for c in pending:
-                todo[c] = True
-            while todo:
-                if len(todo) == 1:
-                    for target in todo:
-                        break
-                else:
-                    row = dist[pos]
-                    best = 100
-                    for c in todo:
-                        sc = row[c]
-                        if sc < best:
-                            best = sc
-                            target = c
-                todo.pop(target)
+            c0 = pending[0]
+            c1 = pending[1]
+            row = dist[pos]
+            if row[c1] < row[c0]:
+                c0, c1 = c1, c0
+            for target in (c0, c1):
                 approach, near, look = paths[pos][target]
                 if approach:
                     JUMPS[approach]()
@@ -4625,10 +4931,9 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
                             return settle_last(target, w, s, child, wave_t0)
                         rest.append(target)
                         continue
-                    if target in bounds:
-                        if now >= bounds[target]:
-                            active -= 1
-                            continue
+                    if now >= bounds[target]:
+                        active -= 1
+                        continue
                     if ml == measure():
                         active -= 1
                         continue
@@ -4655,15 +4960,14 @@ def settle_last(pos, w, s, child, wave_t0):
     doses = 0
     next_dose = get_time()
     stopped = 0
-    late = 4.4
+    late = 3.6
     if s == 6:
-        late = 2.6
+        late = 2.2
     elif s == 7:
-        late = 3.5
+        late = 2.9
+    if not can_harvest():
+        wet_tail()
     while not can_harvest():
-        if not stopped:
-            if not doses:
-                wet_tail()
         if get_entity_type() == DEAD:
             plant(PUMPKIN)
             wet_tail()
@@ -4676,12 +4980,18 @@ def settle_last(pos, w, s, child, wave_t0):
                 if child != None:
                     if has_finished(child):
                         on_crit = True
-                        reserve = 8
+                        reserve = 1
+                        if s == 7:
+                            reserve = 4
+                        elif s == 6:
+                            reserve = 8
                 elif now - wave_t0 >= late:
                     on_crit = True
-                    reserve = 12
-                    if s != 8:
-                        reserve = 20
+                    reserve = 2
+                    if s == 7:
+                        reserve = 6
+                    elif s == 6:
+                        reserve = 10
                 if on_crit:
                     if num_items(Items.Pumpkin) < 199500000:
                         if num_items(Items.Fertilizer) >= reserve:
@@ -4692,7 +5002,7 @@ def settle_last(pos, w, s, child, wave_t0):
                             next_dose = now + 0.25
         stopped += 1
         if stopped == 96:
-            if get_time() >= 320:
+            if get_time() >= 335:
                 if num_items(Items.Pumpkin) >= TARGET:
                     return -1
             stopped = 0

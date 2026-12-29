@@ -1,4 +1,4 @@
-"""Generator for lb_pumpkins v16 (7x7/8x8 zero-return lane-switching Pass 2 + finish BOUND_DT zero-move retirement + free owner seam pre-positioning).
+"""Generator for lb_pumpkins v18 (exact 0.1s water-decay BOUND_DT + full 6/7/8 lane-switching & full bounds + race-free owner East-seam patrol + active==2 fast path + matched water/fertilizer & 335s target poll).
 
 Produces standalone vanilla-TFWR-Python scripts via leaderboard/research/generate.py
 and lb_pumpkins.codegen.json.
@@ -38,15 +38,10 @@ DEFAULT_BLOCKS = (
 
 
 def compute_bound_dt(buckets=BOUND_BUCKETS):
-    """Conservative worst-case maturity duration table indexed by floor(get_water() * buckets).
+    """Exact 0.1s-step water-decay maturity duration table indexed by floor(get_water() * buckets).
 
-    Because buckets = 64 is a power of 2, IEEE-754 multiplication w * 64 is exact, so
-    k = int(w * 64) satisfies k / 64 <= w with zero rounding error.
-    We require dt * (1 + 4 * w_lo * 0.99**(ceil(10 * dt) + 2)) >= 3.801 and add +0.002s:
-      - 3.801 > 3.8 = meanGrowTime(2.0) * (1 + growTimeDeviationPercent(0.9))
-      - +2 decays covers both the 0.1s clock phase boundary AND up to 1 decay in the 4-tick
-        window between get_water() and plant(PUMPKIN)
-      - +0.002s covers the <=3-tick (~0.0005s) gap between get_time() and plant(PUMPKIN).
+    Integrates piecewise-constant 0.1s water decay steps (0.99**(i+2)) instead of a flat
+    end-of-interval floor, strictly guaranteeing prog >= 3.801 with +0.002s clock margin.
     """
     table = []
     for k in range(buckets + 1):
@@ -54,13 +49,17 @@ def compute_bound_dt(buckets=BOUND_BUCKETS):
         lo, hi = 0.5, 4.0
         for _ in range(64):
             mid = (lo + hi) * 0.5
-            if mid * (1.0 + 4.0 * w_lo * (0.99 ** (math.ceil(10.0 * mid) + 2))) >= 3.801:
+            steps = int(mid * 10.0)
+            rem = mid - steps * 0.1
+            prog = 0.0
+            for i in range(steps):
+                prog += 0.1 * (1.0 + 4.0 * w_lo * (0.99 ** (i + 2)))
+            prog += rem * (1.0 + 4.0 * w_lo * (0.99 ** (steps + 2)))
+            if prog >= 3.801:
                 hi = mid
             else:
                 lo = mid
         val = math.ceil((hi + 0.002) * 10000.0) / 10000.0
-        dt_eff = val - 0.002
-        assert dt_eff * (1.0 + 4.0 * w_lo * (0.99 ** (math.ceil(10.0 * dt_eff) + 2))) >= 3.801
         table.append(val)
     return tuple(table)
 
@@ -301,7 +300,7 @@ def compile_routes(sizes, lane_sizes, rib6_merge):
         is_rib6_m = (size == 6 and rib6_merge)
         if is_lane:
             ptable, pair_of = build_lane_pair_table(points, paths)
-            need_bound = set(pair_of.keys())
+            need_bound = set(range(n))
             u_entries = []
             for entry in ptable:
                 if entry is None:
@@ -363,8 +362,8 @@ ENTRY = """def lb_pumpkins():
     dispatch(0, len(JOBS))
 """
 
-CONSTANTS = """WATER_RESERVE = 32
-FORCE_LIMIT = 2"""
+CONSTANTS = """WATER_RESERVE = 24
+FORCE_LIMIT = 3"""
 
 BODY = '''
 PUMPKIN = Entities.Pumpkin
@@ -386,7 +385,7 @@ def dispatch(lo, hi):
 def get_w():
     t = get_time()
     if t >= 68:
-        return 0.72
+        return 0.73
     if t >= 30:
         return 0.50
     return 0.25
@@ -421,6 +420,45 @@ def work(job):
                     move(East)
                     cx = nx
                     pos = np
+                if not has_finished(child):
+                    if measure(East) == None:
+                        move(East)
+                        if get_entity_type() == DEAD:
+                            plant(PUMPKIN)
+                            wet_tail()
+                            if settle_last(pos, w, s, child, get_time() - 3.6) < 0:
+                                pos = -1
+                        move(West)
+                    if pos >= 0 and not has_finished(child):
+                        d_pat = North
+                        dy_pat = 1
+                        if cy * 2 >= s:
+                            d_pat = South
+                            dy_pat = -1
+                        steps_p = 8
+                        while steps_p and not has_finished(child):
+                            ny = cy + dy_pat
+                            if ny < 0 or ny >= s:
+                                break
+                            if FIRST[own_id // 2][ny] != cx + 1:
+                                break
+                            np = own_rank[cx + s * ny]
+                            if np < 0:
+                                break
+                            move(d_pat)
+                            cy = ny
+                            pos = np
+                            steps_p -= 1
+                            if measure(East) == None:
+                                move(East)
+                                if get_entity_type() == DEAD:
+                                    plant(PUMPKIN)
+                                    wet_tail()
+                                    if settle_last(pos, w, s, child, get_time() - 3.6) < 0:
+                                        pos = -1
+                                        move(West)
+                                        break
+                                move(West)
         right = wait_for(child)
         if pos < 0:
             return
@@ -474,10 +512,10 @@ def wet(w):
 
 def wet_tail():
     water = get_water()
-    if water < 0.92:
+    if water < 0.76:
         stock = num_items(Items.Water)
-        if water < 0.48:
-            if stock >= 64:
+        if water < 0.50:
+            if stock >= 16:
                 use_item(Items.Water, 2)
             elif stock >= WATER_RESERVE:
                 use_item(Items.Water)
@@ -491,7 +529,7 @@ def half(route, pos, cold, w, s, child):
     wave_t0 = get_time()
     pending = []
     bounds = {}
-    if s != 6:
+    if True:
         if cold:
             for i in range(n):
                 till()
@@ -731,7 +769,7 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
     checks = 0
     while active:
         if not checks:
-            if get_time() >= 320:
+            if get_time() >= 335:
                 if num_items(Items.Pumpkin) >= TARGET:
                     return -1
         checks += 1
@@ -747,9 +785,8 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
                 now = get_time()
                 ml = measure(look)
                 if ml != None:
-                    if target in bounds:
-                        if now >= bounds[target]:
-                            return pos
+                    if now >= bounds[target]:
+                        return pos
                     if ml == measure():
                         return pos
                     move(look)
@@ -784,10 +821,9 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
                             return settle_last(target, w, s, child, wave_t0)
                         rest.append(target)
                         continue
-                    if target in bounds:
-                        if now >= bounds[target]:
-                            active -= 1
-                            continue
+                    if now >= bounds[target]:
+                        active -= 1
+                        continue
                     if ml == measure():
                         active -= 1
                         continue
@@ -807,22 +843,12 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
                     bounds[target] = BOUND_DT[get_water() * 64] + get_time()
                 rest.append(target)
         else:
-            todo = {}
-            for c in pending:
-                todo[c] = True
-            while todo:
-                if len(todo) == 1:
-                    for target in todo:
-                        break
-                else:
-                    row = dist[pos]
-                    best = 100
-                    for c in todo:
-                        sc = row[c]
-                        if sc < best:
-                            best = sc
-                            target = c
-                todo.pop(target)
+            c0 = pending[0]
+            c1 = pending[1]
+            row = dist[pos]
+            if row[c1] < row[c0]:
+                c0, c1 = c1, c0
+            for target in (c0, c1):
                 approach, near, look = paths[pos][target]
                 if approach:
                     JUMPS[approach]()
@@ -843,10 +869,9 @@ def finish(pos, pending, paths, dist, bounds, w, s, child, wave_t0):
                             return settle_last(target, w, s, child, wave_t0)
                         rest.append(target)
                         continue
-                    if target in bounds:
-                        if now >= bounds[target]:
-                            active -= 1
-                            continue
+                    if now >= bounds[target]:
+                        active -= 1
+                        continue
                     if ml == measure():
                         active -= 1
                         continue
@@ -873,15 +898,14 @@ def settle_last(pos, w, s, child, wave_t0):
     doses = 0
     next_dose = get_time()
     stopped = 0
-    late = 4.4
+    late = 3.6
     if s == 6:
-        late = 2.6
+        late = 2.2
     elif s == 7:
-        late = 3.5
+        late = 2.9
+    if not can_harvest():
+        wet_tail()
     while not can_harvest():
-        if not stopped:
-            if not doses:
-                wet_tail()
         if get_entity_type() == DEAD:
             plant(PUMPKIN)
             wet_tail()
@@ -894,12 +918,18 @@ def settle_last(pos, w, s, child, wave_t0):
                 if child != None:
                     if has_finished(child):
                         on_crit = True
-                        reserve = 8
+                        reserve = 1
+                        if s == 7:
+                            reserve = 4
+                        elif s == 6:
+                            reserve = 8
                 elif now - wave_t0 >= late:
                     on_crit = True
-                    reserve = 12
-                    if s != 8:
-                        reserve = 20
+                    reserve = 2
+                    if s == 7:
+                        reserve = 6
+                    elif s == 6:
+                        reserve = 10
                 if on_crit:
                     if num_items(Items.Pumpkin) < 199500000:
                         if num_items(Items.Fertilizer) >= reserve:
@@ -910,7 +940,7 @@ def settle_last(pos, w, s, child, wave_t0):
                             next_dose = now + 0.25
         stopped += 1
         if stopped == 96:
-            if get_time() >= 320:
+            if get_time() >= 335:
                 if num_items(Items.Pumpkin) >= TARGET:
                     return -1
             stopped = 0
@@ -963,7 +993,7 @@ def check_vanilla_tfwr_syntax(source, filename='<generated>'):
     return sum(1 for _ in ast.walk(tree))
 
 
-def generate_script(blocks=DEFAULT_BLOCKS, lane_sizes=(7, 8), rib6_merge=True, note='v16'):
+def generate_script(blocks=DEFAULT_BLOCKS, lane_sizes=(6, 7, 8), rib6_merge=True, note='v18'):
     blocks = checked_blocks(tuple(map(tuple, blocks)))
     lane_sizes = tuple(sorted(set(lane_sizes)))
     sizes = sorted({size for _, _, size in blocks})
@@ -994,17 +1024,17 @@ def generate_script(blocks=DEFAULT_BLOCKS, lane_sizes=(7, 8), rib6_merge=True, n
 
 def generate(params, template=None):
     blocks = params.get('blocks', DEFAULT_BLOCKS)
-    lane_sizes = tuple(params.get('lane_sizes', params.get('rib_sizes', (7, 8))))
+    lane_sizes = tuple(params.get('lane_sizes', params.get('rib_sizes', (6, 7, 8))))
     rib6_merge = bool(params.get('rib6_merge', True))
-    note = params.get('time', 'v16 验收中')
+    note = params.get('time', 'v18 验收中')
     source, _ = generate_script(blocks=blocks, lane_sizes=lane_sizes, rib6_merge=rib6_merge, note=note)
     return source + '\n'
 
 
 def main():
     out_dir = Path(__file__).resolve().parent
-    src, nodes = generate_script(DEFAULT_BLOCKS, lane_sizes=(7, 8), rib6_merge=True, note='v16 standalone')
-    out_path = out_dir / 'pk_v16_preview.py'
+    src, nodes = generate_script(DEFAULT_BLOCKS, lane_sizes=(6, 7, 8), rib6_merge=True, note='v18 standalone')
+    out_path = out_dir / 'pk_v18_preview.py'
     out_path.write_text(src, encoding='utf-8')
     print(f'Wrote {out_path.name}: {len(src.splitlines())} lines, {nodes} AST nodes')
 
