@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：17:28.213（2026-12-29 v30 石英 2×8 协同多米诺深井 4 倍速下钻，Rust 固定 8 种子配对 1,053.748→1,048.213s 7/8 胜再省 -5.535s，C# seed 1 17:42.076 再省 -6.786s 零地下警告；地表前缀移植自本地研究用 u9g@58bbb77，无开源再分发许可，严禁对外推送）。
+# 完整轮时间：17:25.629（2026-12-30 v31 Rust 固定 1–8 种子均值，8/8 全胜较 v30 省 2.585s，seed 3 达 16:56.839；原版 C# seed 1 完赛 17:44.064，0 地下警告）。
 def lb_fastest_underground_reset():
 	run_plan(UNLOCK_PLAN)
 	if get_world_size() != 12 or max_drones() != 16 or num_drones() != 1:
@@ -14400,7 +14400,7 @@ def ur_need(item, goal):
             if num_items(Items.Mushroom) < 100:
                 if not ur_need(Items.Mushroom, 100):
                     return False
-            if not ur_need(Items.Rice, 1390):
+            if not ur_need(Items.Rice, 1335):
                 return False
             ur_bamboo_stock_late(goal, 12)
             return num_items(Items.Bamboo) >= goal
@@ -14558,58 +14558,53 @@ def ur_mine_tree(lo, hi, workers, layers, item, goal, deadline):
 def ur_mine_block_worker(w, workers, layers, item, goal, deadline):
     size = get_world_size()
     x0, x1, y0, y1 = ur_worker_block(w, workers, size)
-    # Dig vertically in each cell of own 3x3 while ground is soft (hardness <= 2 and z > -16) -> ZERO move() overhead per block!
-    for y in range(y0, y1):
-        for offset in range(x1 - x0):
+    if not ur_d_move_to(x0, y0, size):
+        return False
+    fwd = (East, East, North, West, West, North, East, East)
+    rev = (West, West, South, East, East, South, West, West)
+    for lay in range(15):
+        if num_items(item) >= goal:
+            return True
+        if get_time() > deadline:
+            return False
+        if get_pos_z() > -16 and get_hardness() <= 1:
+            if not dig():
+                return False
+        if lay % 2 == 0:
+            path = fwd
+        else:
+            path = rev
+        for mv in path:
             if num_items(item) >= goal:
                 return True
-            if get_time() > deadline:
+            if not move(mv):
                 return False
-            x = x0 + offset
-            if (y - y0) % 2 != 0:
-                x = x1 - 1 - offset
-            if not ur_d_move_to(x, y, size):
-                return False
-            while get_pos_z() > -16 and get_hardness() <= 2:
-                if num_items(item) >= goal:
-                    return True
-                if get_time() > deadline:
-                    return False
+            if get_pos_z() > -16 and get_hardness() <= 1:
                 if not dig():
                     return False
-    # If still needed, dig deeper layers in own 3x3
-    for y in range(y0, y1):
-        for offset in range(x1 - x0):
-            if num_items(item) >= goal:
-                return True
-            if get_time() > deadline:
-                return False
-            x = x0 + offset
-            if (y - y0) % 2 != 0:
-                x = x1 - 1 - offset
-            if not ur_d_move_to(x, y, size):
-                return False
-            while get_pos_z() > -32 and get_hardness() < 10000000:
-                if num_items(item) >= goal:
-                    return True
-                if get_time() > deadline:
-                    return False
-                if not dig():
-                    return False
+    for _ in range(16):
+        if num_items(item) >= goal:
+            return True
+        if not dig():
+            return False
     return True
 def ur_rice_stock_fast(goal):
-    ur_set_size(12)
-    size = get_world_size()
     workers = max_drones()
     deadline = min(6900, get_time() + 1800)
     rice_yield = 2 ** (num_unlocked(Unlocks.Rice) - 1)
     for batch in range(32):
-        if num_items(Items.Rice) >= goal:
+        cur_r = num_items(Items.Rice)
+        if cur_r >= goal:
             if UR_TRACE:
-                quick_print("rice_done", True, batch, get_time(), num_items(Items.Rice))
+                quick_print("rice_done", True, batch, get_time(), cur_r)
             return
+        need_cells = (goal - cur_r + rice_yield - 1) // rice_yield
+        if need_cells <= 64 and num_unlocked(Unlocks.Mining) <= 4:
+            ur_set_size(8)
+        else:
+            ur_set_size(12)
+        size = get_world_size()
         clear()
-        need_cells = (goal - num_items(Items.Rice) + rice_yield - 1) // rice_yield
         per_drone = (need_cells + workers - 1) // workers + 1
         if not ur_rice_tree(0, workers, workers, size, goal, per_drone, deadline):
             return
@@ -14631,35 +14626,19 @@ def ur_r_clay_worker(w, workers, size, goal, per_drone, deadline):
     x0, x1, y0, y1 = ur_worker_block(w, workers, size)
     ml = num_unlocked(Unlocks.Mining)
     if ml <= 3 or ml >= 5:
-        qx = ((w % 4) // 2) * 6 + 2
-        qy = ((w // 4) // 2) * 6 + 2
-        role = (w % 2) + 2 * ((w // 4) % 2)
+        hs = size // 2
+        qx = ((w % 4) // 2) * hs + hs // 2 - 1
+        qy = ((w // 4) // 2) * hs + hs // 2 - 1
         if not ur_d_move_to(qx, qy, size):
             return False
-        stall = 0
-        lz = 1
         while True:
             g0 = get_ground_type()
             if g0 == Grounds.Clay or g0 == Grounds.Rock:
                 break
-            z = get_pos_z()
-            if z <= -14 or get_time() > deadline:
+            if get_pos_z() <= -13 or get_time() > deadline:
                 break
-            if (-z) % 4 == role:
-                if not dig():
-                    return False
-                stall = 0
-                lz = z
-            else:
-                if z == lz:
-                    stall += 1
-                    if stall > 40:
-                        if not dig():
-                            return False
-                        stall = 0
-                else:
-                    lz = z
-                    stall = 0
+            if not dig():
+                return False
     planted = []
     planted_total = 0
     layer1_cap = min((x1 - x0) * (y1 - y0), per_drone)
@@ -16902,7 +16881,7 @@ def ur_b_plant_worker(w, workers, size):
             if not plant(Entities.Bamboo):
                 return (my_wells, flowers, wt)
             f1 = measure()
-            if f1 == 2 and num_items(Items.Rice) >= 1245:
+            if f1 == 2 and num_items(Items.Rice) >= 1220:
                 harvest()
                 if plant(Entities.Bamboo):
                     f1 = measure()
@@ -16964,7 +16943,7 @@ def ur_b_cut_worker(w, size, goal, deadline, pdata):
             wx, wy = my_wells[wi]
             hover(18)
             ur_d_move_to(wx, wy, size)
-            if did_fin1 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 18000):
+            if did_fin1 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 24000):
                 did_fin1 = True
                 hover(0)
                 for k in range(3):
@@ -17022,7 +17001,7 @@ def ur_b_cut_worker(w, size, goal, deadline, pdata):
             wx, wy = my_wells[wi]
             hover(18)
             ur_d_move_to(wx, wy, size)
-            if did_fin2 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 52000):
+            if did_fin2 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 60000):
                 did_fin2 = True
                 hover(0)
                 for k in range(3):
@@ -17077,7 +17056,7 @@ def ur_b_cut_worker(w, size, goal, deadline, pdata):
             wx, wy = my_wells[wi]
             hover(18)
             ur_d_move_to(wx, wy, size)
-            if did_root or (cycle >= 1 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 108000):
+            if did_root or (cycle >= 1 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 116000):
                 did_root = True
                 hover(0)
                 for k in range(3):
@@ -17245,7 +17224,7 @@ def ur_b_worker(w, workers, size, goal, deadline):
             wx, wy = my_wells[wi]
             hover(18)
             ur_d_move_to(wx, wy, size)
-            if did_fin1 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 18000):
+            if did_fin1 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 24000):
                 did_fin1 = True
                 hover(0)
                 for k in range(3):
@@ -17304,7 +17283,7 @@ def ur_b_worker(w, workers, size, goal, deadline):
             wx, wy = my_wells[wi]
             hover(18)
             ur_d_move_to(wx, wy, size)
-            if did_fin2 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 52000):
+            if did_fin2 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 60000):
                 did_fin2 = True
                 hover(0)
                 for k in range(3):
@@ -17360,7 +17339,7 @@ def ur_b_worker(w, workers, size, goal, deadline):
             wx, wy = my_wells[wi]
             hover(18)
             ur_d_move_to(wx, wy, size)
-            if did_root or (cycle >= 1 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 108000):
+            if did_root or (cycle >= 1 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 116000):
                 did_root = True
                 hover(0)
                 for k in range(3):

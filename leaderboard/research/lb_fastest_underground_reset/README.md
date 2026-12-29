@@ -40,10 +40,12 @@ Evidence · Core 12399–12404,14193–14199,14716–14718,15917 · Farm 1151–
 
 ### Existing implementation and observations
 
-On 2026-12-29, **v30 (2×8 cooperative Domino Quartz shafts at `(3,6)` and `(9,6)` — 4× faster descent to `z=-48`)** further cut:
-- **Rust 8-seed paired (`1..8 --repeatable` vs v29)**: `1,053.748 → 1,048.213 s` (**`17:28.213`, `−5.535 s`, 7/8 wins**, seed 3 broke 17 minutes at **`16:59.486`**, 0 errors/fails).
-- **Native C# seed 1**: `1,068.862 → 1,062.076 s` (**`17:42.076`, `−6.786 s`** vs v29, cumulative **`−40.129 s`** vs v27, `goal_reached: true`, 0 errors, **0 underground warnings**); `--syntax-only` passed.
-- **Core change**: Replaces 8×2 Quartz shafts (`3.86 s` descent) with 2×8 cooperative Domino shafts (`0.96 s` descent) + 8-direction radial fan-out (`Quartz: 21.44 → 16.10 s`, `−5.34 s`). Receipts: `.codex/tests/attack/lb_ur_v30/`. Archived v29 to `history/20261229_v29_sim_17m33.748s.py`.
+On 2026-12-30, **v31 (`8×8` early Rice + parallel 4-drone quadrant shafts + layer-by-layer soft-Dirt 3×3 snake Block mining + late Bamboo trim)** delivered an 8/8 sweep:
+- **Rust 8-seed paired (`1..8 --repeatable` vs v30)**: `1,048.213 → 1,045.629 s` (**`17:25.629`, `−2.585 s`, 8/8 perfect sweep**, seed 3 down to **`16:56.839`**, 0 errors/fails).
+- **Native C# check**: `--syntax-only` passed; seed 1 finished cleanly at **`1,064.064 s` (`17:44.064`)** (`goal_reached: true`, 0 errors, 0 dropped output, **0 underground warnings**).
+- **Core changes**: (1) `8×8` Rice when `need_cells <= 64 and Mining <= 4` with parallel 4-drone quadrant shafts (removing `(-z) % 4 == role` serial wait); (2) layer-by-layer `hardness <= 1` 3×3 snake Block mining eliminating zero-drop adjacent dirt cave-in penalties; (3) late Bamboo Rice trim `1390 → 1335` and finish cut threshold tuning. Also disproved `Coal 4` (`+27..30 s`), skipping `Mining 8/7` (`+21.6/+50.8 s`), and skipping `Quartz 3` (`+13.3 s`). Receipts: `.codex/tests/attack/lb_ur_v31/`. Archived v30 to `history/20261229_v30_sim_17m28.213s.py`.
+
+*(2026-12-29 v30)* 2×8 cooperative Domino Quartz shafts (`(3,6)/(9,6)`, 4× faster descent): Rust 8-seed `17:28.213` (`−5.535 s`, 7/8 wins, seed 3 `16:59.486`), C# s1 `17:42.076` (`−6.786 s`). Archived v29 to `history/20261229_v29_sim_17m33.748s.py`.
 
 *(2026-12-29 v29)* v15 dynamite core + `-672` 12-drone deep blast + rice water rationing & 4-drone ring shaft + iron trim: Rust 8-seed `17:33.748` (`−11.316 s`), C# s1 `17:48.862` (`−8.291 s`).
 
