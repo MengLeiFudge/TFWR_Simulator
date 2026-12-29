@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：18:08.262（2026-12-23 v27 Rust 随机 7/7 轮 1,088.262s，24 种子配对 22/24 胜均省 -13.272s，C# seed 1 18:22.205 零警告；原生 AST 91,360；地表前缀移植自本地研究用 u9g@58bbb77，无开源再分发许可，严禁对外推送）。
+# 完整轮时间：18:02.905（2026-12-29 v28 Rust 随机 20/20 轮 1,082.905s，固定 40 种子配对 39/40 胜均省 -22.138s，C# seed 1 17:57.153 零警告；地表前缀移植自本地研究用 u9g@58bbb77，无开源再分发许可，严禁对外推送）。
 def lb_fastest_underground_reset():
 	run_plan(UNLOCK_PLAN)
 	if get_world_size() != 12 or max_drones() != 16 or num_drones() != 1:
@@ -17,9 +17,9 @@ def lb_fastest_underground_reset():
 		(Unlocks.Mining, 5), (Unlocks.Prospecting, 1),
 		(Unlocks.Rice, 4), (Unlocks.Coal, 3), (Unlocks.Iron, 3),
 		(Unlocks.Mining, 6), (Unlocks.Iron, 4),
-		(Unlocks.Quartz, 2), (Unlocks.Ore_Boost, 1), (Unlocks.Quartz, 3), (Unlocks.Bamboo, 3),
+		(Unlocks.Quartz, 2), (Unlocks.Ore_Boost, 1), (Unlocks.Quartz, 3), 
 		(Unlocks.Mining, 7), (Unlocks.Mushrooms, 3), (Unlocks.Mining, 8),
-		(Unlocks.Bamboo, 4), (Unlocks.Dynamite, 4),
+		(Unlocks.Dynamite, 4),
 		(Unlocks.Underground_Leaderboard, 1),
 	]
 	item_order = [
@@ -14333,8 +14333,6 @@ def ur_power_stock(goal):
     for _ in range(4):
         if num_items(Items.Power) >= goal:
             return True
-        if num_items(Items.Carrot) < size * size:
-            carrots_for(size * size)
         SUNFLOWER_POWER_TARGET = goal
         power_round()
         SUNFLOWER_POWER_TARGET = 0
@@ -14398,6 +14396,14 @@ def ur_need(item, goal):
         if goal <= 500:
             if ur_bamboo_small(goal):
                 return True
+        if num_unlocked(Unlocks.Bamboo) < 4:
+            if num_items(Items.Mushroom) < 100:
+                if not ur_need(Items.Mushroom, 100):
+                    return False
+            if not ur_need(Items.Rice, 1390):
+                return False
+            ur_bamboo_stock_late(goal, 12)
+            return num_items(Items.Bamboo) >= goal
         factor = 2 ** (num_unlocked(Unlocks.Bamboo) - 1)
         reserve = 132 * factor
         if not ur_need(Items.Rice, reserve):
@@ -14929,7 +14935,7 @@ def ur_iron_parallel_v6(goal):
                 return False
             ur_set_size(12)
         clear()
-        cycle_end = min(deadline, get_time() + 6.0)
+        cycle_end = min(deadline, get_time() + 4.9)
         if not ur_iron_v6_tree(0, workers, workers, size, goal, cycle_end):
             return False
     return num_items(Items.Iron) >= goal
@@ -14951,11 +14957,25 @@ def ur_iron_v6_worker(w, workers, size, goal, cycle_end):
     gi = Grounds.Iron
     ii = Items.Iron
     ic = Items.Coal
-    shafts = ((2, 2), (6, 2), (10, 2), (2, 6), (6, 6), (10, 6), (2, 10), (10, 10))
-    pid = (w // 2) % len(shafts)
-    sx, sy = shafts[pid]
+    shafts = ((2, 2), (9, 2), (2, 9), (9, 9))
+    sx, sy = shafts[w // 4]
     if not ur_d_move_to(sx, sy, size):
         return False
+
+    while get_pos_z() > -32:
+        if get_time() >= cycle_end:
+            return True
+        if not dig():
+            return False
+    branch = (West, East, East, West)[w // 2 % 4]
+    if not move(branch):
+        return False
+    if w % 4 >= 2:
+        if not move(branch):
+            return False
+    pdir = (North, South)[w % 2]
+    if sy == 9:
+        pdir = (South, North)[w % 2]
 
     for _ in range(46):
         if num_items(ii) >= goal or get_time() >= cycle_end:
@@ -14971,22 +14991,10 @@ def ur_iron_v6_worker(w, workers, size, goal, cycle_end):
 
     if not ur_iron_sweep_here(size, goal, cycle_end):
         return False
-    pdir = East
-    vdir = North
-    if w % 2:
-        pdir = West
-        vdir = South
-    for _ in range(3):
+    for _ in range(3 - w % 2):
         if num_items(ii) >= goal or get_time() >= cycle_end:
             return True
         if not move(pdir):
-            return False
-        if not ur_iron_sweep_here(size, goal, cycle_end):
-            return False
-    for _ in range(2):
-        if num_items(ii) >= goal or get_time() >= cycle_end:
-            return True
-        if not move(vdir):
             return False
         if not ur_iron_sweep_here(size, goal, cycle_end):
             return False
@@ -15574,7 +15582,7 @@ def ur_mushroom_stock_jh(goal):
         if get_time() > deadline:
             return
         clear()
-        if not ur_jh_shaft(0, 0, -45, Grounds.Mushroom, False, deadline):
+        if not ur_jh_shaft(0, 0, -48, Grounds.Mushroom, False, deadline):
             continue
         if get_ground_type() != Grounds.Mushroom:
             continue
@@ -15875,13 +15883,116 @@ def ur_m_fixture_match(neighbors, floor):
                 return None
             return 1
     return 0
+def ur_dy_cell_near(c, size):
+    x = c % size
+    y = c // size
+    if x > 0 and x + 1 < size and y > 0 and y + 1 < size:
+        return (c - size - 1, c - size, c - size + 1, c - 1, c + 1, c + size - 1, c + size, c + size + 1)
+    ns = []
+    y0 = y - 1
+    if y0 < 0:
+        y0 = 0
+    y1 = y + 2
+    if y1 > size:
+        y1 = size
+    x0 = x - 1
+    if x0 < 0:
+        x0 = 0
+    x1 = x + 2
+    if x1 > size:
+        x1 = size
+    for j in range(y0, y1):
+        row = j * size
+        for i in range(x0, x1):
+            n = row + i
+            if n != c:
+                ns.append(n)
+    return ns
+def ur_dy_geo_zone_worker(g, size, cols, rows, num_zones):
+    cx = size // 2
+    cy = size // 2
+    center = cx + cy * size
+    gx = g % cols
+    gy = g // cols
+    x0 = gx * size // cols
+    x1 = (gx + 1) * size // cols
+    y0 = gy * size // rows
+    y1 = (gy + 1) * size // rows
+    local = set()
+    g_links = set()
+    clues = {}
+    dirs = {}
+    scope = set()
+    rim = set()
+    g_bz = {}
+    g_near = {}
+    best_d = 999
+    entry = center
+    for y in range(y0, y1):
+        row = y * size
+        for x in range(x0, x1):
+            c = row + x
+            local.add(c)
+            d = abs(x - cx) + abs(y - cy)
+            if d < best_d:
+                best_d = d
+                entry = c
+            nc = ur_dy_cell_near(c, size)
+            g_near[c] = nc
+            clues[c] = nc
+            dx = -1
+            dy = -size
+            if x >= cx:
+                dx = 1
+            if y >= cy:
+                dy = size
+            steps = []
+            for n in (c + dx, c + dy, c - dx, c - dy):
+                if n in nc:
+                    nx = n % size
+                    ny = n // size
+                    if nx >= x0 and nx < x1 and ny >= y0 and ny < y1:
+                        steps.append(n)
+            dirs[c] = steps
+            other = set()
+            for n in nc:
+                nx = n % size
+                ny = n // size
+                k = (nx * cols // size) + (ny * rows // size) * cols
+                if k >= num_zones:
+                    k = num_zones - 1
+                if k != g:
+                    other.add(k)
+                    g_links.add(k)
+                    if n not in clues:
+                        clues[n] = ur_dy_cell_near(n, size)
+            if other:
+                g_bz[c] = other
+                rim.add(c)
+    if center not in dirs:
+        dirs[center] = []
+    for c in clues:
+        scope.add(c)
+        for n in clues[c]:
+            scope.add(n)
+    return (g, (local, clues, dirs, scope, rim, entry), g_links, g_bz, g_near)
+def ur_dy_geo_tree(lo, hi, size, cols, rows, num_zones):
+    handles = []
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        h = spawn_drone(ur_dy_geo_tree, mid, hi, size, cols, rows, num_zones)
+        if h == None:
+            break
+        handles.append(h)
+        hi = mid
+    res = [ur_dy_geo_zone_worker(lo, size, cols, rows, num_zones)]
+    for h in handles:
+        part = wait_for(h)
+        for item in part:
+            res.append(item)
+    return res
 def ur_dy_build_geo(size, num_zones):
     count = size * size
-    near = []
-    owner = []
-    cells = []
-    for g in range(num_zones):
-        cells.append([])
     cx = size // 2
     cy = size // 2
     center = cx + cy * size
@@ -15893,76 +16004,28 @@ def ur_dy_build_geo(size, num_zones):
     elif num_zones < 4:
         cols = num_zones
     rows = num_zones // cols
-    for y in range(size):
-        for x in range(size):
-            c = x + y * size
-            ns = []
-            for j in range(max(0, y - 1), min(size, y + 2)):
-                for i in range(max(0, x - 1), min(size, x + 2)):
-                    n = j * size + i
-                    if n != c:
-                        ns.append(n)
-            near.append(ns)
-            gx = x * cols // size
-            gy = y * rows // size
-            g = gx + gy * cols
-            if g >= num_zones:
-                g = num_zones - 1
-            owner.append(g)
-            cells[g].append(c)
+    parts = ur_dy_geo_tree(0, num_zones, size, cols, rows, num_zones)
     maps = []
     links = []
+    for _ in range(num_zones):
+        maps.append(None)
+        links.append(None)
     border_zones = {}
-    for g in range(num_zones):
-        local = set()
-        g_links = set()
-        clues = {}
-        dirs = {}
-        scope = set()
-        rim = set()
-        best_d = 999
-        entry = center
-        for c in cells[g]:
-            local.add(c)
-            d = abs(c % size - cx) + abs(c // size - cy)
-            if d < best_d:
-                best_d = d
-                entry = c
-            x = c % size
-            y = c // size
-            dx = -1
-            dy = -size
-            if x >= cx:
-                dx = 1
-            if y >= cy:
-                dy = size
-            steps = []
-            for n in (c + dx, c + dy, c - dx, c - dy):
-                if n in near[c] and owner[n] == g:
-                    steps.append(n)
-            dirs[c] = steps
-            clues[c] = near[c]
-            other = set()
-            for n in near[c]:
-                k = owner[n]
-                if k != g:
-                    other.add(k)
-                    g_links.add(k)
-                    clues[n] = near[n]
-            if other:
-                border_zones[c] = other
-                rim.add(c)
-        if center not in dirs:
-            dirs[center] = []
-        for c in clues:
-            scope.add(c)
-            for n in clues[c]:
-                scope.add(n)
-        maps.append((local, clues, dirs, scope, rim, entry))
-        links.append(g_links)
+    near = []
+    owner = []
     blank = []
     for _ in range(count):
+        near.append(None)
+        owner.append(0)
         blank.append(0)
+    for g, zmap, g_links, g_bz, g_near in parts:
+        maps[g] = zmap
+        links[g] = g_links
+        for c in g_bz:
+            border_zones[c] = g_bz[c]
+        for c in g_near:
+            near[c] = g_near[c]
+            owner[c] = g
     return (maps, links, border_zones, owner, blank, near, size, center)
 def ur_dy_add_clue(c, state, near, live, watch, todo):
     left = state[c] - 3
@@ -16293,6 +16356,10 @@ def ur_dy_solve_board(geo, depth, num_zones, goal):
     dirty = set()
     deadline = get_time() + 1.2
     guesses = 0
+    revealed = 1
+    mines_found = 0
+    yield_f = 2 ** (num_unlocked(Unlocks.Dynamite) - 1)
+    n_cells = size * size
     for g in range(num_zones):
         local, near, dirs, scope, rim, entry = maps[g]
         remaining.append(len(local))
@@ -16311,8 +16378,10 @@ def ur_dy_solve_board(geo, depth, num_zones, goal):
             dirty.add(g)
     ended = False
     exploded = False
+    early_cashout = False
     for turn in range(2000):
-        if num_items(Items.Dynamite) >= goal:
+        cur_dyn = num_items(Items.Dynamite)
+        if cur_dyn >= goal:
             ended = True
             break
         i = 0
@@ -16345,16 +16414,35 @@ def ur_dy_solve_board(geo, depth, num_zones, goal):
                     k = owner[c]
                     if v >= 2 and old < 2:
                         remaining[k] -= 1
+                    if v >= 3 and old < 3:
+                        revealed += 1
+                    elif v == 2 and old < 2:
+                        mines_found += 1
                     if k != g:
                         dirty.add(k)
                     if v != 3 and c in border_zones:
                         for k2 in border_zones[c]:
                             if k2 != g:
                                 dirty.add(k2)
-        if ended or exploded or num_items(Items.Dynamite) >= goal:
-            if num_items(Items.Dynamite) >= goal:
+        cur_dyn = num_items(Items.Dynamite)
+        if ended or exploded or cur_dyn >= goal:
+            if cur_dyn >= goal:
                 ended = True
             break
+        if mines_found >= 4 and cur_dyn + yield_f * mines_found * mines_found >= goal:
+            sm = 0
+            for mc in range(n_cells):
+                if state[mc] == 2:
+                    ok_m = True
+                    for mnb in all_near[mc]:
+                        if state[mnb] < 2:
+                            ok_m = False
+                            break
+                    if ok_m:
+                        sm += 1
+            if cur_dyn + yield_f * sm * sm >= goal:
+                early_cashout = True
+                break
         if not changed and active:
             for pause in range(8):
                 continue
@@ -16381,12 +16469,27 @@ def ur_dy_solve_board(geo, depth, num_zones, goal):
         if not active:
             if ur_dy_finish_pockets(state, maps, owner, all_near, remaining, dirty, num_zones) > 0:
                 continue
+            cur_dyn = num_items(Items.Dynamite)
+            if mines_found >= 4 and cur_dyn + yield_f * mines_found * mines_found >= goal:
+                sm = 0
+                for mc in range(n_cells):
+                    if state[mc] == 2:
+                        ok_m = True
+                        for mnb in all_near[mc]:
+                            if state[mnb] < 2:
+                                ok_m = False
+                                break
+                        if ok_m:
+                            sm += 1
+                if cur_dyn + yield_f * sm * sm >= goal:
+                    early_cashout = True
+                    break
             ur_d_move_to(center % size, center // size, size)
             if get_pos_z() < depth - 1 or measure() == None:
                 ended = True
                 break
             guess = -1
-            for c in range(size * size):
+            for c in range(n_cells):
                 if state[c] == 1:
                     guess = c
                     break
@@ -16414,6 +16517,7 @@ def ur_dy_solve_board(geo, depth, num_zones, goal):
                 ended = True
                 break
             state[guess] = 3 + gnum
+            revealed += 1
             remaining[owner[guess]] -= 1
             if gnum == 0:
                 for nb in all_near[guess]:
@@ -16424,10 +16528,16 @@ def ur_dy_solve_board(geo, depth, num_zones, goal):
             if guess in border_zones:
                 for k2 in border_zones[guess]:
                     dirty.add(k2)
+    if early_cashout:
+        ur_d_move_to(center % size, center // size, size)
+        if get_ground_type() == Grounds.Soot and measure() != None:
+            dig()
     for g in active:
         h = handles[g]
         while h != None:
             packet, h, ignored = wait_for(h)
+    if early_cashout:
+        return "cashout", True
     if exploded:
         ur_d_move_to(center % size, center // size, size)
         if get_ground_type() == Grounds.Soot and measure() != None:
@@ -16562,6 +16672,286 @@ def ur_b_small_worker(y, size, stems_per_drone, goal, deadline):
             return True
     hover(18)
     return True
+def ur_bamboo_stock_late(goal, b_size):
+    ur_set_size(b_size)
+    size = get_world_size()
+    workers = max_drones()
+    deadline = min(6900, get_time() + 900)
+    clear()
+    planted_data = ur_b_plant_tree(0, workers, workers, size)
+    while num_unlocked(Unlocks.Bamboo) < 4:
+        if not unlock(Unlocks.Bamboo):
+            break
+    if UR_TRACE:
+        quick_print("bamboo_late_upgraded", num_unlocked(Unlocks.Bamboo), get_time(), num_items(Items.Rice))
+    ur_b_cut_tree(0, workers, workers, size, goal, deadline, planted_data)
+    if UR_TRACE:
+        quick_print("bamboo_late_done", get_time(), num_items(Items.Bamboo), num_items(Items.Rice))
+    if num_items(Items.Bamboo) < goal:
+        if goal - num_items(Items.Bamboo) <= 28000:
+            if ur_bamboo_small(goal):
+                return
+        ur_bamboo_stock(goal)
+def ur_b_plant_tree(lo, hi, workers, size):
+    handles = []
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        h = spawn_drone(ur_b_plant_tree, mid, hi, workers, size)
+        if h == None:
+            break
+        handles.append(h)
+        hi = mid
+    res = {lo: ur_b_plant_worker(lo, workers, size)}
+    for h in handles:
+        sub = wait_for(h)
+        for k in sub:
+            res[k] = sub[k]
+    return res
+def ur_b_plant_worker(w, workers, size):
+    wells = []
+    bs = size // 4
+    for by in range(4):
+        for bx in range(4):
+            for wy in range(by * bs, by * bs + bs):
+                for wx in range(bx * bs, bx * bs + bs):
+                    if (wx + 2 * wy) % 4 == 0:
+                        wells.append((wx, wy))
+    total_w = len(wells)
+    lo_w = (w * total_w) // workers
+    hi_w = ((w + 1) * total_w) // workers
+    my_wells = wells[lo_w:hi_w]
+    n_my = len(my_wells)
+    if n_my == 0:
+        return ([], [], [])
+    dirs3 = ((East, West), (West, East), (North, South))
+    flowers = []
+    for _ in range(n_my * 3):
+        flowers.append(0)
+    wt = []
+    for _ in range(n_my):
+        wt.append(0.0)
+    for wi in range(n_my):
+        wx, wy = my_wells[wi]
+        ur_d_move_to(wx, wy, size)
+        base_i = wi * 3
+        w_tr = 0.0
+        for k in range(3):
+            fd, rd = dirs3[k]
+            move(fd)
+            if get_ground_type() != Grounds.Soil:
+                till()
+            if not plant(Entities.Bamboo):
+                return (my_wells, flowers, wt)
+            f1 = measure()
+            if f1 == 2 and num_items(Items.Rice) >= 1245:
+                harvest()
+                if plant(Entities.Bamboo):
+                    f1 = measure()
+            flowers[base_i + k] = f1
+            lv = ur_b_water(0.95)
+            tr = get_time() + f1 / (1.0 + 4.0 * lv * 0.96) + 0.04
+            if tr > w_tr:
+                w_tr = tr
+            move(rd)
+        wt[wi] = w_tr
+    return (my_wells, flowers, wt)
+def ur_b_cut_tree(lo, hi, workers, size, goal, deadline, planted_data):
+    handles = []
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        h = spawn_drone(ur_b_cut_tree, mid, hi, workers, size, goal, deadline, planted_data)
+        if h == None:
+            break
+        handles.append(h)
+        hi = mid
+    ok = ur_b_cut_worker(lo, size, goal, deadline, planted_data[lo])
+    for h in handles:
+        if not wait_for(h):
+            ok = False
+    return ok
+def ur_b_cut_worker(w, size, goal, deadline, pdata):
+    my_wells, flowers, wt = pdata
+    n_my = len(my_wells)
+    if n_my == 0:
+        return True
+    dirs3 = ((East, West), (West, East), (North, South))
+    for cycle in range(16):
+        if num_items(Items.Bamboo) >= goal:
+            return True
+        if get_time() >= deadline:
+            return False
+        if n_my == 2:
+            if wt[1] < wt[0]:
+                ord1 = (1, 0)
+            else:
+                ord1 = (0, 1)
+        elif n_my == 3:
+            a, b, c = 0, 1, 2
+            if wt[b] < wt[a]:
+                a, b = b, a
+            if wt[c] < wt[b]:
+                b, c = c, b
+            if wt[b] < wt[a]:
+                a, b = b, a
+            ord1 = (a, b, c)
+        else:
+            ord1 = range(n_my)
+        did_fin1 = False
+        for wi in ord1:
+            if num_items(Items.Bamboo) >= goal:
+                hover(18)
+                return True
+            ur_b_wait(wt[wi], deadline)
+            wx, wy = my_wells[wi]
+            hover(18)
+            ur_d_move_to(wx, wy, size)
+            if did_fin1 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 18000):
+                did_fin1 = True
+                hover(0)
+                for k in range(3):
+                    fd, rd = dirs3[k]
+                    move(fd)
+                    if num_items(Items.Bamboo) >= goal:
+                        hover(18)
+                        return True
+                    move(rd)
+                continue
+            base_i = wi * 3
+            w_tr = 0.0
+            for k in range(3):
+                fd, rd = dirs3[k]
+                f1 = flowers[base_i + k]
+                hover(f1)
+                move(fd)
+                f2 = measure()
+                lv = get_water()
+                if lv < 0.75 and num_items(Items.Water) >= 12:
+                    if use_item(Items.Water, 1):
+                        lv = get_water()
+                move(rd)
+                if f2 != None:
+                    flowers[base_i + k] = f2
+                    tr = get_time() + (f2 - f1) / (1.0 + 4.0 * lv * 0.96) + 0.04
+                    if tr > w_tr:
+                        w_tr = tr
+            wt[wi] = w_tr
+        if did_fin1:
+            hover(18)
+            return True
+        if n_my == 2:
+            if wt[1] < wt[0]:
+                ord2 = (1, 0)
+            else:
+                ord2 = (0, 1)
+        elif n_my == 3:
+            a, b, c = 0, 1, 2
+            if wt[b] < wt[a]:
+                a, b = b, a
+            if wt[c] < wt[b]:
+                b, c = c, b
+            if wt[b] < wt[a]:
+                a, b = b, a
+            ord2 = (a, b, c)
+        else:
+            ord2 = range(n_my)
+        did_fin2 = False
+        for wi in ord2:
+            if num_items(Items.Bamboo) >= goal:
+                hover(18)
+                return True
+            ur_b_wait(wt[wi], deadline)
+            wx, wy = my_wells[wi]
+            hover(18)
+            ur_d_move_to(wx, wy, size)
+            if did_fin2 or (cycle >= 2 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 52000):
+                did_fin2 = True
+                hover(0)
+                for k in range(3):
+                    fd, rd = dirs3[k]
+                    move(fd)
+                    if num_items(Items.Bamboo) >= goal:
+                        hover(18)
+                        return True
+                    move(rd)
+                continue
+            base_i = wi * 3
+            w_tr = 0.0
+            for k in range(3):
+                fd, rd = dirs3[k]
+                f2 = flowers[base_i + k]
+                hover(f2)
+                move(fd)
+                f3 = measure()
+                lv = get_water()
+                move(rd)
+                if f3 != None:
+                    flowers[base_i + k] = f3
+                    tr = get_time() + (f3 - f2) / (1.0 + 4.0 * lv * 0.96) + 0.04
+                    if tr > w_tr:
+                        w_tr = tr
+            wt[wi] = w_tr
+        if did_fin2:
+            hover(18)
+            return True
+        if n_my == 2:
+            if wt[1] < wt[0]:
+                ord3 = (1, 0)
+            else:
+                ord3 = (0, 1)
+        elif n_my == 3:
+            a, b, c = 0, 1, 2
+            if wt[b] < wt[a]:
+                a, b = b, a
+            if wt[c] < wt[b]:
+                b, c = c, b
+            if wt[b] < wt[a]:
+                a, b = b, a
+            ord3 = (a, b, c)
+        else:
+            ord3 = range(n_my)
+        did_root = False
+        for wi in ord3:
+            if num_items(Items.Bamboo) >= goal:
+                hover(18)
+                return True
+            ur_b_wait(wt[wi], deadline)
+            wx, wy = my_wells[wi]
+            hover(18)
+            ur_d_move_to(wx, wy, size)
+            if did_root or (cycle >= 1 and goal >= 100000 and num_items(Items.Bamboo) >= goal - 108000):
+                did_root = True
+                hover(0)
+                for k in range(3):
+                    fd, rd = dirs3[k]
+                    move(fd)
+                    if num_items(Items.Bamboo) >= goal:
+                        hover(18)
+                        return True
+                    move(rd)
+                continue
+            hover(1)
+            base_i = wi * 3
+            w_tr = 0.0
+            for k in range(3):
+                fd, rd = dirs3[k]
+                move(fd)
+                if num_items(Items.Bamboo) >= goal:
+                    hover(18)
+                    return True
+                f1 = measure()
+                lv = ur_b_water(0.95)
+                move(rd)
+                if f1 != None:
+                    flowers[base_i + k] = f1
+                    tr = get_time() + (f1 - 1) / (1.0 + 4.0 * lv * 0.96) + 0.04
+                    if tr > w_tr:
+                        w_tr = tr
+            wt[wi] = w_tr
+        if did_root:
+            hover(18)
+            return True
+    hover(18)
+    return num_items(Items.Bamboo) >= goal
 def ur_bamboo_stock(goal):
     ur_set_size(12)
     size = get_world_size()
