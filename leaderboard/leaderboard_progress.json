@@ -105,8 +105,8 @@
     },
     "lb_mushrooms_single": {
       "label": "蘑菇·单机",
-      "simulation_seconds": 250.1754,
-      "simulation_basis": "2026-12-27 末场局部揭层 1/2 带与逐带精确扩展。Rust 固定 1–20 对 250.409→250.022s（-0.387s，95% CI [-0.632, -0.142]s），留出 101–120 对 250.920→250.329s（-0.591s，95% CI [-0.895, -0.286]s），40 固定种子实测合并均值 250.175s；默认随机 30 轮 252.802s（SD 6.049s，0 警告）；C# seed 1 从 249.454 降至 248.818s（-0.636s）。",
+      "simulation_seconds": 244.526,
+      "simulation_basis": "2026-12-29 v14（零列表 0t 标量标志 + 8 行汇总 + db 内联 sh1 + 尾场收紧 q=96/128 idle=2）：Rust 固定 8 种子配对 1..8 均值 248.997→244.526s（4:04.526，7/8 胜均省 -4.472s，s1..4 4/4 胜 -5.639s，0 警告）；原版 C# seed 1 248.818→242.652s（省 -6.166s，0 错误 0 警告）；generate.py --check 与 C# --syntax-only 通过。",
       "evidence": "lb_mushrooms_single.md"
     },
     "lb_dynamite": {
@@ -117,8 +117,8 @@
     },
     "lb_dynamite_single": {
       "label": "炸药·单机",
-      "simulation_seconds": 147.514,
-      "simulation_basis": "2026-12-23 v12 开局 9 格静态 8 步环（enable_open9_ring=True，零函数比较纯整数哨兵）：Rust 自适应随机 49/49 轮均值 147.514s（2:27.514 ± 1.386s，0 警告）；Rust 配对 dev20 -3.550s（17/20）、holdout20 -2.296s（12/20，合并 40 种子 -2.923s / 29/40 胜），C# 4 种子 -1.452s；精确原生 AST 98,104 / 100,000，generate.py --check 与 micro_audit 0 告警通过。",
+      "simulation_seconds": 142.692,
+      "simulation_basis": "2026-12-29 v13（0t Peano uc/u+mc/m 计数 + clue_u_first + opt_bd_md + 0t AST 打包）：Rust 固定 8 种子配对 1..8 均值 145.716→142.692s（2:22.692，8/8 全胜均省 -3.024s，0 失败）；原版 C# seed 1 140.983→138.350s（省 -2.633s，0 错误）；generate.py --check 与 C# --syntax-only 通过。",
       "evidence": "lb_dynamite_single.md"
     },
     "lb_treasure_map": {

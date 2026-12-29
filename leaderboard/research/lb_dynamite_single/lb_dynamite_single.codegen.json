@@ -11,7 +11,16 @@
     "kill_pend": true,
     "self_disable_ms": true,
     "j2_deg": false,
-    "enable_open9_ring": true
+    "enable_open9_ring": true,
+    "peano_um": true,
+    "peano_mc": true,
+    "clue_u_first": true,
+    "peano_dg": false,
+    "opt_bd_md": true,
+    "compact_pick": true,
+    "drop_sub_k2": true,
+    "pick_dg_w": 0,
+    "compress_ast_0t": true
   },
   "command": [
     "python3",
@@ -19,9 +28,9 @@
     "leaderboard/research/lb_dynamite_single/lb_dynamite_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "505b7935f9cad16a51c2adea3f2fc8797194986cb6fbd6d7463af2d2eaf17604",
-    "params_sha256": "56a104855476ca49ea51008a02a79498c3204affd3af266b4c8cc3392816bc48",
+    "generator_sha256": "11589f55d58b193a407e323b10c9ac7736354a0c503e24880cadc4dea126398b",
+    "params_sha256": "e94d3b03aacf0a87b03211b46cff18f03dcd5af3ed370d11273c558490e03a87",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "f527a0ab316cfc2b1ed09bbc8fe296eac0fbe6aa3cf4bf79daa5cdefc5e277c4"
+    "output_sha256": "3eb83a1824c7f25c85e063667ff801fef10e219614ad3d0636d696e165a27cbf"
   }
 }
