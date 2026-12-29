@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：11:11.936（2026-12-29 v10 (0,0) 为岩时改 E/N 软土起步 + 对角镜像共享二三阶段，Rust 固定 8 种子配对 673.923→671.936s 8/8 全胜均省 -1.987s，C# seed 1 680.255→679.098s 省 -1.157s，零错误）
+# 完整轮时间：11:09.406（2026-12-29 v11 SetNode 去重重掷 + dir_choose 顺逆优选 + 平坦表 solver，Rust 固定 8 种子配对 671.936→669.406s 8/8 全胜均省 -2.530s，较 v09 累计省 -4.517s，C# seed 1 679.098→675.820s 省 -3.278s，零错误）
 
 Rock = Grounds.Rock
 Sand = Grounds.Sand
@@ -10,6 +10,31 @@ E = East
 W = West
 N = North
 S = South
+RSET = {Rock}
+Dirt = Grounds.Dirt
+M1 = {Sand: 0, Dirt: 1, Limestone: 1, Rock: 1}
+M2 = {Sand: 0, Dirt: 2, Limestone: 2, Rock: 2}
+M8 = {Sand: 0, Dirt: 8, Limestone: 8, Rock: 8}
+M32 = {Sand: 0, Dirt: 32, Limestone: 32, Rock: 32}
+M128 = {Sand: 0, Dirt: 128, Limestone: 128, Rock: 128}
+HA0 = (0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+HA1 = (0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+HA2 = (0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+HA3 = (0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+HA4 = (0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+HA5 = (0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+HA6 = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+HA7 = (0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+HAS_ADJ = (HA0,HA1,HA2,HA3,HA4,HA5,HA6,HA7)
+HAS_LEFT = (0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+NOT_RIGHT = (0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+NOT_TOP = (0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+B1 = (0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1)
+B3 = (0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1)
+B5 = (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+B3_0 = (None,None,None,None,None,None,None,(0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0),None,None,None,(0, 1, 1, 3, 3, 1, 0, 0, 1, 3, 0, 1, 0),None,(0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0),(1, 1, 1, 3, 3, 1, 1, 1, 1, 3, 1, 1, 1),None,None,None,None,(0, 1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4),None,(0, 0, 0, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0),(1, 1, 1, 4, 4, 4, 4, 1, 1, 4, 1, 1, 1),None,None,(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),(1, 1, 1, 3, 3, 1, 1, 1, 1, 3, 1, 1, 1),None,(2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2),None,None,None,None,None,None,(0, 1, 1, 5, 5, 5, 5, 5, 5, 5, 0, 5, 5),None,(0, 0, 2, 2, 2, 5, 0, 0, 0, 0, 0, 0, 0),(1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 1, 5, 5),None,None,(0, 0, 0, 3, 3, 5, 0, 0, 0, 0, 0, 0, 0),(1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1),None,(2, 2, 2, 3, 3, 5, 5, 3, 3, 3, 2, 5, 5),None,None,None,None,(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,(2, 2, 2, 2, 2, 5, 5, 2, 2, 2, 2, 2, 2),None,None,None,(3, 3, 3, 3, 3, 5, 5, 3, 3, 3, 3, 5, 5),None,None,None,None,None,None,None,None,None,None,(0, 1, 1, 1, 6, 6, 6, 6, 1, 6, 0, 1, 6),None,(0, 2, 2, 2, 2, 6, 6, 6, 2, 6, 2, 2, 6),(6, 1, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6),None,None,(0, 0, 0, 3, 3, 6, 6, 0, 0, 0, 0, 0, 0),(1, 1, 1, 3, 3, 6, 6, 6, 1, 6, 1, 1, 6),None,(6, 6, 2, 3, 6, 6, 6, 6, 6, 6, 6, 6, 6),None,None,None,None,(0, 0, 0, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0),(1, 1, 1, 4, 4, 4, 6, 6, 1, 6, 1, 1, 6),None,(2, 2, 2, 2, 2, 6, 6, 6, 2, 6, 2, 2, 6),None,None,None,(6, 3, 3, 3, 3, 6, 6, 6, 3, 6, 6, 6, 6),None,None,None,None,None,None,None,None,(0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 0, 0),(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,(2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2),None,None,None,(3, 3, 3, 3, 3, 5, 5, 3, 3, 3, 3, 5, 5),None,None,None,None,None,None,None,(5, 5, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(0, 1, 1, 1, 1, 1, 7, 7, 1, 7, 0, 1, 0),None,(0, 2, 2, 2, 2, 2, 7, 7, 2, 7, 2, 2, 0),(1, 1, 1, 1, 1, 1, 7, 7, 1, 7, 1, 1, 1),None,None,(0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0),(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,(7, 7, 2, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7),None,None,None,None,(0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4),(1, 1, 1, 4, 4, 4, 4, 7, 1, 7, 1, 1, 1),None,(2, 2, 2, 2, 4, 4, 4, 7, 2, 7, 2, 2, 2),None,None,None,(7, 7, 3, 3, 3, 7, 7, 7, 7, 7, 7, 7, 7),None,None,None,None,None,None,None,None,(0, 0, 0, 5, 5, 5, 5, 7, 5, 7, 0, 5, 0),(7, 1, 1, 7, 5, 5, 7, 7, 7, 7, 7, 1, 7),None,(2, 2, 2, 2, 2, 5, 5, 7, 2, 7, 2, 2, 2),None,None,None,(5, 5, 3, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5),None,None,None,None,None,None,None,(7, 5, 4, 4, 4, 5, 5, 7, 5, 7, 7, 5, 7),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(0, 0, 0, 7, 6, 6, 6, 7, 7, 7, 0, 0, 0),(1, 1, 1, 1, 1, 1, 6, 7, 1, 7, 1, 1, 1),None,(2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2),None,None,None,(3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3),None,None,None,None,None,None,None,(7, 4, 4, 4, 4, 4, 4, 7, 4, 7, 7, 4, 7),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(7, 5, 5, 5, 5, 5, 5, 7, 5, 7, 7, 5, 7),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None)
+B2_S3F = (None,None,None,(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,(1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1),(1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1),None,None,(1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1),(1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1),None,(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,None,None,None,(1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1),(1, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1),None,(1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1),None,None,None,(1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0),None,None,None,None,None,None,None,None,(1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1),(1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1),None,(1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1),None,None,None,(1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0),None,None,None,None,None,None,None,(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1),(1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0),None,(1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0),None,None,None,(0, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0),None,None,None,None,None,None,None,(0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),(1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1),None,(1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1),None,None,None,(0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0),None,None,None,None,None,None,None,(0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None)
+B2_ADJF = (None,None,None,(1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 1),None,None,(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,None,None,(1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1),None,(1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1),None,None,None,None,None,None,None,None,None,None,None,(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 0),None,None,None,None,None,None,None,(0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1),(1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,(0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0),None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None,None)
 
 mid_m = 0
 n2_m = 0
@@ -107,8 +132,6 @@ def _m_WWSS():
 
 BIT_VAL = (1, 2, 4, 8, 16, 32, 64, 128)
 PEEK_DIR = (None, N, None, W, None, S, None, E)
-RIGHT_ONLY = {0, 4, 8, 12, 16, 20, 24, 28}
-TOP_ONLY = {0, 16, 32, 48, 64, 80, 96, 112}
 ADJ_MAT = (
     (0,1,0,0,0,0,0,1),
     (1,0,1,1,0,0,0,1),
@@ -222,7 +245,7 @@ def s3_repaired():
         if n2 == 2:
             b0, b1 = BITS[n2_m]
             dp = DIST[pos]
-            if dp[b0] + D8[b1] <= dp[b1] + D8[b0]:
+            if B2_S3F[n2_m][pos]:
                 MFN[pos][b0]()
                 place(Sand)
                 MFN[b0][b1]()
@@ -328,7 +351,7 @@ def s3_intact():
         if n2 == 2:
             b0, b1 = BITS[n2_m]
             dp = DIST[pos]
-            if dp[b0] + D8[b1] <= dp[b1] + D8[b0]:
+            if B2_S3F[n2_m][pos]:
                 MFN[pos][b0]()
                 place(Sand)
                 MFN[b0][b1]()
@@ -473,7 +496,7 @@ def s3_cen0():
         if n2 == 2:
             b0, b1 = BITS[n2_m]
             dp = DIST[pos]
-            if dp[b0] + D8[b1] <= dp[b1] + D8[b0]:
+            if B2_S3F[n2_m][pos]:
                 tgt = b0
                 rem = BIT_VAL[b1]
             else:
@@ -696,7 +719,7 @@ def s2_repaired():
             d1 = dp[b1]
             if ADJ_MAT[b0][b1]:
                 if not n2_m:
-                    if d0 + D8[b0] <= d1 + D8[b1]:
+                    if B2_ADJF[mid_m][pos]:
                         tgt = b0
                         oth = b1
                     else:
@@ -794,7 +817,7 @@ def s2_repaired():
                                 harvest()
                                 return
                 else:
-                    if d0 + D8[b0] <= d1 + D8[b1]:
+                    if B2_ADJF[mid_m][pos]:
                         tgt = b0
                         oth = b1
                     else:
@@ -817,7 +840,7 @@ def s2_repaired():
                 return
             else:
                 if not n2_m:
-                    if d0 + D8[b1] <= d1 + D8[b0]:
+                    if B2_S3F[mid_m][pos]:
                         tgt = b0
                         oth = b1
                     else:
@@ -921,7 +944,7 @@ def s2_repaired():
                     harvest()
                     return
                 else:
-                    if d0 + D8[b1] <= d1 + D8[b0]:
+                    if B2_S3F[mid_m][pos]:
                         tgt = b0
                         oth = b1
                     else:
@@ -943,46 +966,49 @@ def s2_repaired():
                 s3_repaired()
                 return
         if n_rem == 3:
-            a, b, c = BITS[mid_m]
-            dp = DIST[pos]
-            best_c = 999
-            tgt = a
-            for x, y, z in ((a, b, c), (a, c, b), (b, a, c), (b, c, a), (c, a, b), (c, b, a)):
-                cost = dp[x] + DIST[x][y] + DIST[y][z]
-                r_m = n2_m
-                ax = ADJ_MAT[x]
-                if ax[y]:
-                    r_m += BIT_VAL[x]
-                elif ax[z]:
-                    r_m += BIT_VAL[x]
-                if ADJ_MAT[y][z]:
-                    r_m += BIT_VAL[y]
-                rn = POP[r_m]
-                if not rn:
-                    cost += D8[z]
-                elif rn == 1:
-                    q = FIRST[r_m]
-                    cost += DIST[z][q] + D8[q]
-                elif rn == 2:
-                    r0, r1 = BITS[r_m]
-                    dz = DIST[z]
-                    ta = dz[r0] + DIST[r0][r1] + D8[r1]
-                    tb = dz[r1] + DIST[r1][r0] + D8[r0]
-                    if ta <= tb:
-                        cost += ta
+            if not n2_m:
+                tgt = B3_0[mid_m][pos]
+            else:
+                a, b, c = BITS[mid_m]
+                dp = DIST[pos]
+                best_c = 999
+                tgt = a
+                for x, y, z in ((a, b, c), (a, c, b), (b, a, c), (b, c, a), (c, a, b), (c, b, a)):
+                    cost = dp[x] + DIST[x][y] + DIST[y][z]
+                    r_m = n2_m
+                    ax = ADJ_MAT[x]
+                    if ax[y]:
+                        r_m += BIT_VAL[x]
+                    elif ax[z]:
+                        r_m += BIT_VAL[x]
+                    if ADJ_MAT[y][z]:
+                        r_m += BIT_VAL[y]
+                    rn = POP[r_m]
+                    if not rn:
+                        cost += D8[z]
+                    elif rn == 1:
+                        q = FIRST[r_m]
+                        cost += DIST[z][q] + D8[q]
+                    elif rn == 2:
+                        r0, r1 = BITS[r_m]
+                        dz = DIST[z]
+                        ta = dz[r0] + DIST[r0][r1] + D8[r1]
+                        tb = dz[r1] + DIST[r1][r0] + D8[r0]
+                        if ta <= tb:
+                            cost += ta
+                        else:
+                            cost += tb
                     else:
-                        cost += tb
-                else:
-                    dz = DIST[z]
-                    md = 99
-                    for rk in BITS[r_m]:
-                        dk = dz[rk]
-                        if dk < md:
-                            md = dk
-                    cost += md + rn
-                if cost < best_c:
-                    best_c = cost
-                    tgt = x
+                        dz = DIST[z]
+                        md = 99
+                        for rk in BITS[r_m]:
+                            dk = dz[rk]
+                            if dk < md:
+                                md = dk
+                        cost += md + rn
+                    if cost < best_c:
+                        best_c = cost
+                        tgt = x
         else:
             bs = BITS[mid_m]
             dp = DIST[pos]
@@ -1008,13 +1034,7 @@ def s2_repaired():
             dig()
         dig()
         place(Sand)
-        has_a = False
-        adj_r = ADJ_MAT[tgt]
-        for ak in BITS[mid_m]:
-            if adj_r[ak]:
-                has_a = True
-                break
-        if not has_a:
+        if not HAS_ADJ[tgt][mid_m]:
             place(Sand)
         else:
             n2_m += BIT_VAL[tgt]
@@ -1217,7 +1237,7 @@ def s2_intact():
             d1 = dp[b1]
             if ADJ_MAT[b0][b1]:
                 if not n2_m:
-                    if d0 + D8[b0] <= d1 + D8[b1]:
+                    if B2_ADJF[mid_m][pos]:
                         tgt = b0
                         oth = b1
                     else:
@@ -1327,7 +1347,7 @@ def s2_intact():
                                 harvest()
                                 return
                 else:
-                    if d0 + D8[b0] <= d1 + D8[b1]:
+                    if B2_ADJF[mid_m][pos]:
                         tgt = b0
                         oth = b1
                     else:
@@ -1350,7 +1370,7 @@ def s2_intact():
                 return
             else:
                 if not n2_m:
-                    if d0 + D8[b1] <= d1 + D8[b0]:
+                    if B2_S3F[mid_m][pos]:
                         tgt = b0
                         oth = b1
                     else:
@@ -1470,7 +1490,7 @@ def s2_intact():
                     harvest()
                     return
                 else:
-                    if d0 + D8[b1] <= d1 + D8[b0]:
+                    if B2_S3F[mid_m][pos]:
                         tgt = b0
                         oth = b1
                     else:
@@ -1492,46 +1512,49 @@ def s2_intact():
                 s3_intact()
                 return
         if n_rem == 3:
-            a, b, c = BITS[mid_m]
-            dp = DIST[pos]
-            best_c = 999
-            tgt = a
-            for x, y, z in ((a, b, c), (a, c, b), (b, a, c), (b, c, a), (c, a, b), (c, b, a)):
-                cost = dp[x] + DIST[x][y] + DIST[y][z]
-                r_m = n2_m
-                ax = ADJ_MAT[x]
-                if ax[y]:
-                    r_m += BIT_VAL[x]
-                elif ax[z]:
-                    r_m += BIT_VAL[x]
-                if ADJ_MAT[y][z]:
-                    r_m += BIT_VAL[y]
-                rn = POP[r_m]
-                if not rn:
-                    cost += D8[z]
-                elif rn == 1:
-                    q = FIRST[r_m]
-                    cost += DIST[z][q] + D8[q]
-                elif rn == 2:
-                    r0, r1 = BITS[r_m]
-                    dz = DIST[z]
-                    ta = dz[r0] + DIST[r0][r1] + D8[r1]
-                    tb = dz[r1] + DIST[r1][r0] + D8[r0]
-                    if ta <= tb:
-                        cost += ta
+            if not n2_m:
+                tgt = B3_0[mid_m][pos]
+            else:
+                a, b, c = BITS[mid_m]
+                dp = DIST[pos]
+                best_c = 999
+                tgt = a
+                for x, y, z in ((a, b, c), (a, c, b), (b, a, c), (b, c, a), (c, a, b), (c, b, a)):
+                    cost = dp[x] + DIST[x][y] + DIST[y][z]
+                    r_m = n2_m
+                    ax = ADJ_MAT[x]
+                    if ax[y]:
+                        r_m += BIT_VAL[x]
+                    elif ax[z]:
+                        r_m += BIT_VAL[x]
+                    if ADJ_MAT[y][z]:
+                        r_m += BIT_VAL[y]
+                    rn = POP[r_m]
+                    if not rn:
+                        cost += D8[z]
+                    elif rn == 1:
+                        q = FIRST[r_m]
+                        cost += DIST[z][q] + D8[q]
+                    elif rn == 2:
+                        r0, r1 = BITS[r_m]
+                        dz = DIST[z]
+                        ta = dz[r0] + DIST[r0][r1] + D8[r1]
+                        tb = dz[r1] + DIST[r1][r0] + D8[r0]
+                        if ta <= tb:
+                            cost += ta
+                        else:
+                            cost += tb
                     else:
-                        cost += tb
-                else:
-                    dz = DIST[z]
-                    md = 99
-                    for rk in BITS[r_m]:
-                        dk = dz[rk]
-                        if dk < md:
-                            md = dk
-                    cost += md + rn
-                if cost < best_c:
-                    best_c = cost
-                    tgt = x
+                        dz = DIST[z]
+                        md = 99
+                        for rk in BITS[r_m]:
+                            dk = dz[rk]
+                            if dk < md:
+                                md = dk
+                        cost += md + rn
+                    if cost < best_c:
+                        best_c = cost
+                        tgt = x
         else:
             bs = BITS[mid_m]
             dp = DIST[pos]
@@ -1557,13 +1580,7 @@ def s2_intact():
             dig()
         dig()
         place(Sand)
-        has_a = False
-        adj_r = ADJ_MAT[tgt]
-        for ak in BITS[mid_m]:
-            if adj_r[ak]:
-                has_a = True
-                break
-        if not has_a:
+        if not HAS_ADJ[tgt][mid_m]:
             place(Sand)
         else:
             n2_m += BIT_VAL[tgt]
@@ -1669,7 +1686,7 @@ def s2_cen0():
             d1 = dp[b1]
             if ADJ_MAT[b0][b1]:
                 if not n2_m:
-                    if d0 + D8[b0] <= d1 + D8[b1]:
+                    if B2_ADJF[mid_m][pos]:
                         tgt = b0
                     else:
                         tgt = b1
@@ -1695,13 +1712,13 @@ def s2_cen0():
                     else:
                         tgt = b1
                 else:
-                    if d0 + D8[b0] <= d1 + D8[b1]:
+                    if B2_ADJF[mid_m][pos]:
                         tgt = b0
                     else:
                         tgt = b1
             else:
                 if not n2_m:
-                    if d0 + D8[b1] <= d1 + D8[b0]:
+                    if B2_S3F[mid_m][pos]:
                         tgt = b0
                     else:
                         tgt = b1
@@ -1712,7 +1729,7 @@ def s2_cen0():
                     else:
                         tgt = b1
                 else:
-                    if d0 + D8[b1] <= d1 + D8[b0]:
+                    if B2_S3F[mid_m][pos]:
                         tgt = b0
                     else:
                         tgt = b1
@@ -1721,46 +1738,49 @@ def s2_cen0():
             else:
                 mid_m = BIT_VAL[b0]
         elif n_rem == 3:
-            a, b, c = BITS[mid_m]
-            dp = DIST[pos]
-            best_c = 999
-            tgt = a
-            for x, y, z in ((a, b, c), (a, c, b), (b, a, c), (b, c, a), (c, a, b), (c, b, a)):
-                cost = dp[x] + DIST[x][y] + DIST[y][z]
-                r_m = n2_m
-                ax = ADJ_MAT[x]
-                if ax[y]:
-                    r_m += BIT_VAL[x]
-                elif ax[z]:
-                    r_m += BIT_VAL[x]
-                if ADJ_MAT[y][z]:
-                    r_m += BIT_VAL[y]
-                rn = POP[r_m]
-                if not rn:
-                    cost += D8[z]
-                elif rn == 1:
-                    q = FIRST[r_m]
-                    cost += DIST[z][q] + D8[q]
-                elif rn == 2:
-                    r0, r1 = BITS[r_m]
-                    dz = DIST[z]
-                    ta = dz[r0] + DIST[r0][r1] + D8[r1]
-                    tb = dz[r1] + DIST[r1][r0] + D8[r0]
-                    if ta <= tb:
-                        cost += ta
+            if not n2_m:
+                tgt = B3_0[mid_m][pos]
+            else:
+                a, b, c = BITS[mid_m]
+                dp = DIST[pos]
+                best_c = 999
+                tgt = a
+                for x, y, z in ((a, b, c), (a, c, b), (b, a, c), (b, c, a), (c, a, b), (c, b, a)):
+                    cost = dp[x] + DIST[x][y] + DIST[y][z]
+                    r_m = n2_m
+                    ax = ADJ_MAT[x]
+                    if ax[y]:
+                        r_m += BIT_VAL[x]
+                    elif ax[z]:
+                        r_m += BIT_VAL[x]
+                    if ADJ_MAT[y][z]:
+                        r_m += BIT_VAL[y]
+                    rn = POP[r_m]
+                    if not rn:
+                        cost += D8[z]
+                    elif rn == 1:
+                        q = FIRST[r_m]
+                        cost += DIST[z][q] + D8[q]
+                    elif rn == 2:
+                        r0, r1 = BITS[r_m]
+                        dz = DIST[z]
+                        ta = dz[r0] + DIST[r0][r1] + D8[r1]
+                        tb = dz[r1] + DIST[r1][r0] + D8[r0]
+                        if ta <= tb:
+                            cost += ta
+                        else:
+                            cost += tb
                     else:
-                        cost += tb
-                else:
-                    dz = DIST[z]
-                    md = 99
-                    for rk in BITS[r_m]:
-                        dk = dz[rk]
-                        if dk < md:
-                            md = dk
-                    cost += md + rn
-                if cost < best_c:
-                    best_c = cost
-                    tgt = x
+                        dz = DIST[z]
+                        md = 99
+                        for rk in BITS[r_m]:
+                            dk = dz[rk]
+                            if dk < md:
+                                md = dk
+                        cost += md + rn
+                    if cost < best_c:
+                        best_c = cost
+                        tgt = x
             mid_m -= BIT_VAL[tgt]
         else:
             bs = BITS[mid_m]
@@ -1789,16 +1809,7 @@ def s2_cen0():
             dig()
         dig()
         place(Sand)
-        has_a = False
-        if POP[mid_m] == 1:
-            if ADJ_MAT[tgt][FIRST[mid_m]]:
-                has_a = True
-        else:
-            adj_r = ADJ_MAT[tgt]
-            for ak in BITS[mid_m]:
-                if adj_r[ak]:
-                    has_a = True
-                    break
+        has_a = HAS_ADJ[tgt][mid_m]
         pd = PEEK_DIR[tgt]
         if pd != None:
             if get_ground_type(pd) == Sand:
@@ -1906,20 +1917,19 @@ def stage2_from_02():
         if not n2_m:
             finish_no_work_02()
             return
-    if cen_state == 1:
-        pos = 9
-        s2_intact()
-        return
-    if cen_state == 2:
+    if cen_state:
+        if cen_state == 1:
+            pos = 9
+            s2_intact()
+            return
         move(E)
         move(E)
         repair_cen_l1()
         s2_repaired()
         return
-    # cen_state == 0 and pos == 9: free (1,2)/(3,2) center peek!
     right_only = False
-    if mid_m in RIGHT_ONLY:
-        if n2_m in RIGHT_ONLY:
+    if not NOT_RIGHT[mid_m]:
+        if not NOT_RIGHT[n2_m]:
             right_only = True
     if not right_only:
         move(E)
@@ -1931,14 +1941,7 @@ def stage2_from_02():
                     dig()
                 dig()
                 place(Sand)
-                has_a = False
-                if mid_m:
-                    adj_r = ADJ_MAT[7]
-                    for ak in BITS[mid_m]:
-                        if adj_r[ak]:
-                            has_a = True
-                            break
-                if not has_a:
+                if not HA7[mid_m]:
                     place(Sand)
                     if not mid_m:
                         if not n2_m:
@@ -1970,7 +1973,7 @@ def stage2_from_02():
     move(W)
     pos = 3
     if get_ground_type(W) == Sand:
-        if (mid_m // 8) % 2:
+        if B3[mid_m]:
             mid_m -= 8
             if get_pos_z() == -1:
                 dig()
@@ -2000,7 +2003,7 @@ def stage2_from_02():
                 n2_m += 8
         s2_intact()
         return
-    if (mid_m // 8) % 2:
+    if B3[mid_m]:
         mid_m -= 8
         if get_pos_z() == -1:
             dig()
@@ -2017,6 +2020,10 @@ def stage2_from_01():
         if not n2_m:
             finish_no_work_01()
             return
+    if not cen_state:
+        pos = 10
+        s2_cen0()
+        return
     if cen_state == 1:
         pos = 10
         s2_intact()
@@ -2122,21 +2129,25 @@ def finish_02_sand_nop12():
                 return
             finish_no_work_02()
             return
-    go_01 = False
     if cen_state != 2:
         if mid_m % 8:
-            go_01 = True
-        elif n2_m % 8:
-            go_01 = True
-    if go_01:
-        if get_pos_z(S):
-            move(S)
-            dig()
-            if get_ground_type() != Sand:
+            if get_pos_z(S):
+                move(S)
                 dig()
-                place(Sand)
-            stage2_from_01()
-            return
+                if get_ground_type() != Sand:
+                    dig()
+                    place(Sand)
+                stage2_from_01()
+                return
+        elif n2_m % 8:
+            if get_pos_z(S):
+                move(S)
+                dig()
+                if get_ground_type() != Sand:
+                    dig()
+                    place(Sand)
+                stage2_from_01()
+                return
     dig()
     place(Sand)
     if get_ground_type(S) != Sand:
@@ -2438,18 +2449,15 @@ def c2_end_s():
     if not get_pos_z(W):
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         c3_entry_s()
     elif get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         c3_entry_s()
     else:
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         c3_entry_n()
 
 def c2_end_s_f():
@@ -2458,8 +2466,7 @@ def c2_end_s_f():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         c3_entry_s()
     else:
         cen_state = 2
@@ -2480,12 +2487,10 @@ def c2_end_n():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         c3_entry_s()
     else:
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         c3_entry_n()
 
 def c2_end_n_f():
@@ -2495,13 +2500,11 @@ def c2_end_n_f():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         c3_entry_s()
     else:
         cen_state = 2
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         c3_entry_n()
 
 def c2_mid_s():
@@ -2685,18 +2688,15 @@ def c1_end_s():
     if not get_pos_z(N):
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         c2_entry_s()
     elif get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         c2_entry_s()
     else:
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         c2_entry_n()
 
 def c1_end_s_f():
@@ -2705,8 +2705,7 @@ def c1_end_s_f():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         c2_entry_s()
     else:
         cen_state = 2
@@ -2727,12 +2726,10 @@ def c1_end_n():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         c2_entry_s()
     else:
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         c2_entry_n()
 
 def c1_end_n_f():
@@ -2742,13 +2739,11 @@ def c1_end_n_f():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         c2_entry_s()
     else:
         cen_state = 2
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         c2_entry_n()
 
 def c1_mid_s():
@@ -2910,18 +2905,15 @@ def s20_s():
     if not get_pos_z(E):
         dig()
         place(Sand)
-        if get_ground_type(N) != Sand:
-            mid_m += 2
+        mid_m += M2[get_ground_type(N)]
         c1_entry_s()
     elif get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(N) != Sand:
-            mid_m += 2
+        mid_m += M2[get_ground_type(N)]
         c1_entry_s()
     else:
-        if get_ground_type(N) != Sand:
-            mid_m += 2
+        mid_m += M2[get_ground_type(N)]
         c1_entry_n()
 
 def s20_n():
@@ -2931,12 +2923,10 @@ def s20_n():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(N) != Sand:
-            mid_m += 2
+        mid_m += M2[get_ground_type(N)]
         c1_entry_s()
     else:
-        if get_ground_type(N) != Sand:
-            mid_m += 2
+        mid_m += M2[get_ground_type(N)]
         c1_entry_n()
 
 def s10_s():
@@ -2945,18 +2935,15 @@ def s10_s():
     if not get_pos_z(E):
         dig()
         place(Sand)
-        if get_ground_type(N) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(N)]
         s20_s()
     elif get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(N) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(N)]
         s20_s()
     else:
-        if get_ground_type(N) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(N)]
         s20_n()
 
 def s10_n():
@@ -2966,12 +2953,10 @@ def s10_n():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(N) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(N)]
         s20_s()
     else:
-        if get_ground_type(N) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(N)]
         s20_n()
 
 
@@ -3135,21 +3120,25 @@ def cw_finish_02_sand_nop12():
                 return
             cw_finish_no_work_02()
             return
-    go_01 = False
     if cen_state != 2:
-        if mid_m % 2 or mid_m >= 64:
-            go_01 = True
-        elif n2_m % 2 or n2_m >= 64:
-            go_01 = True
-    if go_01:
-        if get_pos_z(W):
-            move(W)
-            dig()
-            if get_ground_type() != Sand:
+        if HAS_LEFT[mid_m]:
+            if get_pos_z(W):
+                move(W)
                 dig()
-                place(Sand)
-            cw_stage2_from_01()
-            return
+                if get_ground_type() != Sand:
+                    dig()
+                    place(Sand)
+                cw_stage2_from_01()
+                return
+        elif HAS_LEFT[n2_m]:
+            if get_pos_z(W):
+                move(W)
+                dig()
+                if get_ground_type() != Sand:
+                    dig()
+                    place(Sand)
+                cw_stage2_from_01()
+                return
     dig()
     place(Sand)
     if get_ground_type(W) != Sand:
@@ -3451,18 +3440,15 @@ def cw_c2_end_s():
     if not get_pos_z(S):
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         cw_c3_entry_s()
     elif get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         cw_c3_entry_s()
     else:
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         cw_c3_entry_n()
 
 def cw_c2_end_s_f():
@@ -3471,8 +3457,7 @@ def cw_c2_end_s_f():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         cw_c3_entry_s()
     else:
         cen_state = 2
@@ -3493,12 +3478,10 @@ def cw_c2_end_n():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         cw_c3_entry_s()
     else:
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         cw_c3_entry_n()
 
 def cw_c2_end_n_f():
@@ -3508,13 +3491,11 @@ def cw_c2_end_n_f():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         cw_c3_entry_s()
     else:
         cen_state = 2
-        if get_ground_type(W) != Sand:
-            mid_m += 8
+        mid_m += M8[get_ground_type(W)]
         cw_c3_entry_n()
 
 def cw_c2_mid_s():
@@ -3698,18 +3679,15 @@ def cw_c1_end_s():
     if not get_pos_z(E):
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         cw_c2_entry_s()
     elif get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         cw_c2_entry_s()
     else:
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         cw_c2_entry_n()
 
 def cw_c1_end_s_f():
@@ -3718,8 +3696,7 @@ def cw_c1_end_s_f():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         cw_c2_entry_s()
     else:
         cen_state = 2
@@ -3740,12 +3717,10 @@ def cw_c1_end_n():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         cw_c2_entry_s()
     else:
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         cw_c2_entry_n()
 
 def cw_c1_end_n_f():
@@ -3755,13 +3730,11 @@ def cw_c1_end_n_f():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         cw_c2_entry_s()
     else:
         cen_state = 2
-        if get_ground_type(S) != Sand:
-            mid_m += 32
+        mid_m += M32[get_ground_type(S)]
         cw_c2_entry_n()
 
 def cw_c1_mid_s():
@@ -3923,18 +3896,15 @@ def cw_s20_s():
     if not get_pos_z(N):
         dig()
         place(Sand)
-        if get_ground_type(E) != Sand:
-            mid_m += 128
+        mid_m += M128[get_ground_type(E)]
         cw_c1_entry_s()
     elif get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(E) != Sand:
-            mid_m += 128
+        mid_m += M128[get_ground_type(E)]
         cw_c1_entry_s()
     else:
-        if get_ground_type(E) != Sand:
-            mid_m += 128
+        mid_m += M128[get_ground_type(E)]
         cw_c1_entry_n()
 
 def cw_s20_n():
@@ -3944,12 +3914,10 @@ def cw_s20_n():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(E) != Sand:
-            mid_m += 128
+        mid_m += M128[get_ground_type(E)]
         cw_c1_entry_s()
     else:
-        if get_ground_type(E) != Sand:
-            mid_m += 128
+        mid_m += M128[get_ground_type(E)]
         cw_c1_entry_n()
 
 def cw_s10_s():
@@ -3958,18 +3926,15 @@ def cw_s10_s():
     if not get_pos_z(N):
         dig()
         place(Sand)
-        if get_ground_type(E) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(E)]
         cw_s20_s()
     elif get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(E) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(E)]
         cw_s20_s()
     else:
-        if get_ground_type(E) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(E)]
         cw_s20_n()
 
 def cw_s10_n():
@@ -3979,12 +3944,10 @@ def cw_s10_n():
     if get_ground_type() != Sand:
         dig()
         place(Sand)
-        if get_ground_type(E) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(E)]
         cw_s20_s()
     else:
-        if get_ground_type(E) != Sand:
-            mid_m += 1
+        mid_m = M1[get_ground_type(E)]
         cw_s20_n()
 
 def cw_stage2_from_02():
@@ -3995,38 +3958,31 @@ def cw_stage2_from_02():
         if not n2_m:
             cw_finish_no_work_02()
             return
-    if cen_state == 1:
-        pos = 11
-        s2_intact()
-        return
-    if cen_state == 2:
+    if cen_state:
+        if cen_state == 1:
+            pos = 11
+            s2_intact()
+            return
         move(N)
         move(N)
         repair_cen_l1()
         s2_repaired()
         return
     top_only = False
-    if mid_m in TOP_ONLY:
-        if n2_m in TOP_ONLY:
+    if not NOT_TOP[mid_m]:
+        if not NOT_TOP[n2_m]:
             top_only = True
     if not top_only:
         move(N)
         pos = 1
         if get_ground_type(N) == Sand:
-            if (mid_m // 2) % 2:
+            if B1[mid_m]:
                 mid_m -= 2
                 if get_pos_z() == -1:
                     dig()
                 dig()
                 place(Sand)
-                has_a = False
-                if mid_m:
-                    adj_r = ADJ_MAT[1]
-                    for ak in BITS[mid_m]:
-                        if adj_r[ak]:
-                            has_a = True
-                            break
-                if not has_a:
+                if not HA1[mid_m]:
                     place(Sand)
                     if not mid_m:
                         if not n2_m:
@@ -4043,7 +3999,7 @@ def cw_stage2_from_02():
                     n2_m += 2
             s2_intact()
             return
-        if (mid_m // 2) % 2:
+        if B1[mid_m]:
             mid_m -= 2
             if get_pos_z() == -1:
                 dig()
@@ -4058,7 +4014,7 @@ def cw_stage2_from_02():
     move(S)
     pos = 5
     if get_ground_type(S) == Sand:
-        if (mid_m // 32) % 2:
+        if B5[mid_m]:
             mid_m -= 32
             if get_pos_z() == -1:
                 dig()
@@ -4088,7 +4044,7 @@ def cw_stage2_from_02():
                 n2_m += 32
         s2_intact()
         return
-    if (mid_m // 32) % 2:
+    if B5[mid_m]:
         mid_m -= 32
         if get_pos_z() == -1:
             dig()
@@ -4105,6 +4061,10 @@ def cw_stage2_from_01():
         if not n2_m:
             cw_finish_no_work_01()
             return
+    if not cen_state:
+        pos = 12
+        s2_cen0()
+        return
     if cen_state == 1:
         pos = 12
         s2_intact()
@@ -4120,81 +4080,95 @@ def cw_stage2_from_01():
     s2_cen0()
 
 
-def lb_pyramids_single():
+def _one_tower():
     global mid_m
     global n2_m
     global cen_state
     global pe
-
-    set_world_size(5)
-
-    while num_items(Power) < 30000:
+    clear()
+    g0 = get_ground_type()
+    gE = get_ground_type(E)
+    gN = get_ground_type(N)
+    while {g0, gE, gN, get_ground_type(W), get_ground_type(S)} == RSET:
         clear()
-        while get_ground_type() == Rock == get_ground_type(E) == get_ground_type(N) == get_ground_type(W) == get_ground_type(S):
-            clear()
+        g0 = get_ground_type()
+        gE = get_ground_type(E)
+        gN = get_ground_type(N)
 
-        mid_m = 0
-        n2_m = 0
-        cen_state = 0
+    mid_m = 0
+    n2_m = 0
+    cen_state = 0
 
-        if get_ground_type() != Rock:
+    if g0 != Rock:
+        dig()
+        dig()
+        if get_ground_type() != Sand:
             dig()
-            dig()
-            if get_ground_type() != Sand:
-                dig()
-                place(Sand)
-                pe = True
-                s10_s()
+            place(Sand)
+            pe = True
+            s10_s()
+        elif gN == Rock:
+            if gE != Rock:
+                pe = False
+                cw_s10_n()
             else:
                 pe = False
                 s10_n()
-        elif get_ground_type(E) != Rock:
-            move(E)
-            dig()
-            dig()
-            if get_ground_type(N) != Sand:
-                mid_m = 1
-            dig()
-            place(Sand)
-            if get_ground_type(W) != Sand:
-                move(W)
-                dig()
-                place(Sand)
-                move(E)
-                pe = True
-                s20_s()
-            else:
-                pe = False
-                s20_s()
-        elif get_ground_type(N) != Rock:
-            move(N)
-            dig()
-            dig()
-            if get_ground_type(E) != Sand:
-                mid_m = 1
-            dig()
-            place(Sand)
-            if get_ground_type(S) != Sand:
-                move(S)
-                dig()
-                place(Sand)
-                move(N)
-                pe = True
-                cw_s20_s()
-            else:
-                pe = False
-                cw_s20_s()
         else:
+            pe = False
+            s10_n()
+    elif gE != Rock:
+        move(E)
+        dig()
+        dig()
+        mid_m = M1[get_ground_type(N)]
+        dig()
+        place(Sand)
+        if get_ground_type(W) != Sand:
+            move(W)
             dig()
+            place(Sand)
+            move(E)
+            pe = True
+            s20_s()
+        else:
+            pe = False
+            s20_s()
+    elif gN != Rock:
+        move(N)
+        dig()
+        dig()
+        mid_m = M1[get_ground_type(E)]
+        dig()
+        place(Sand)
+        if get_ground_type(S) != Sand:
+            move(S)
             dig()
-            if get_ground_type() != Sand:
-                dig()
-                place(Sand)
-                pe = True
-                s10_s()
-            else:
-                pe = False
-                s10_n()
+            place(Sand)
+            move(N)
+            pe = True
+            cw_s20_s()
+        else:
+            pe = False
+            cw_s20_s()
+    else:
+        dig()
+        dig()
+        if get_ground_type() != Sand:
+            dig()
+            place(Sand)
+            pe = True
+            s10_s()
+        else:
+            pe = False
+            s10_n()
+
+def lb_pyramids_single():
+    set_world_size(5)
+    for _ in range(300):
+        _one_tower()
+    while num_items(Power) < 30000:
+        _one_tower()
 
 
 if __name__ == "__main__":

@@ -147,8 +147,8 @@
     },
     "lb_pyramids_single": {
       "label": "金字塔·单机",
-      "simulation_seconds": 671.936,
-      "simulation_basis": "2026-12-29 v10（(0,0) 为岩时改 E/N 软土起步 + 对角镜像共享二三阶段）：Rust 固定 8 种子配对 1..8 从 673.923 压至 671.936s（8/8 全胜均省 -1.987s，0 错误）；原版 C# seed 1 从 680.255 降至 679.098s（省 -1.157s，总挖 -10.20s，0 错误）；通过 --syntax-only。",
+      "simulation_seconds": 669.406,
+      "simulation_basis": "2026-12-29 v11（SetNode 集合去重重掷 + dir_choose 顺逆优选 + 平坦元组 solver）：Rust 固定 8 种子配对 1..8 从 671.936 压至 669.406s（11:09.406，8/8 全胜均省 -2.530s，较 v09 累计省 -4.517s，0 错误）；原版 C# seed 1 从 679.098 降至 675.820s（省 -3.278s，总 VM 8.51→6.24s，0 错误）；通过 --syntax-only。",
       "evidence": "research/lb_pyramids_single/README.md"
     },
     "lb_ores_single": {

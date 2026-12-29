@@ -110,8 +110,8 @@ from __builtins__ import *
 # 榜单：#1 0:18.750（+12.2%） | #3 0:19.434（+8.2%） | #10 0:24.007（-12.4%）
 
 # leaderboard_run(Leaderboards.Pyramids_Single, "lb_pyramids_single", 10000)
-# 目标：num_items(Items.Power) >= 30_000 | 我方：实机 11:11.284（#3） / 模拟 11:11.936
-# 榜单：#1 11:01.434（+1.5%） | #3 11:11.284（+0.0%） | #10 18:57.743（-41.0%）
+# 目标：num_items(Items.Power) >= 30_000 | 我方：实机 11:11.284（#3） / 模拟 11:09.406
+# 榜单：#1 11:01.434（+1.2%） | #3 11:11.284（-0.3%） | #10 18:57.743（-41.2%）
 
 # leaderboard_run(Leaderboards.Pyramids, "lb_pyramids", 10000)
 # 目标：num_items(Items.Power) >= 150_000 | 我方：实机 4:20.279（#2） / 模拟 3:41.203
