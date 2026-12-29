@@ -1,4 +1,4 @@
-"""Mushrooms Single v14 generator: 0t scalar flags + 8-row summary + inline sh1 in db_a."""
+"""Mushrooms Single v15 generator (0t Peano zc/z/g2 + static r1bf + SetNode sh2/sh3/find_any_r + inline db_a loop)."""
 
 SIZE = 8
 CELLS = list(range(SIZE * SIZE))
@@ -114,8 +114,7 @@ def compute_partial_heights(end_idx, active_set):
 
 Z_B1_H5, Z_B1_H6, CUT_B1 = compute_partial_heights(B1_END, U1_ACTIVE)
 Z_B2_H5, Z_B2_H6, CUT_B2 = compute_partial_heights(B2_END, U2_ACTIVE)
-
-
+DIST2_FROM_0 = {u for u in range(1, 64) if DIST[0][u] == 2}
 
 
 def eid(c, d):
@@ -134,73 +133,92 @@ def rt_name(a, b):
     return f"rt_{dx}_{dy}"
 
 
-def build_v4_r0(cfg):
+def build_v15(cfg):
     d_rock_lim = cfg.get("d_rock", 10)
     q5 = cfg.get("q5", 96)
     q6 = cfg.get("q6", 128)
     idle_lim = cfg.get("idle_lim", 2)
-    sh1_before_bf = cfg.get("sh1_before_bf", True)
-    use_sh3 = cfg.get("use_sh3", True)
-    static_r1bf = cfg.get("static_r1bf", True)
-    sh3_before_stk = cfg.get("sh3_before_stk", True)
-    sh2_before_r1bf = cfg.get("sh2_before_r1bf", True)
-    r1bf_fus = cfg.get("r1bf_fus", True)
-    compact_stk = cfg.get("compact_stk", True)  # replaces stk_0..63 + S_0..255 -> frees ~9k py_ast!
+    set_guard_sh2 = cfg.get("set_guard_sh2", True)
+    tail_db_sh1 = cfg.get("tail_db_sh1", False)
     q_max = max(145, q6 + 2)
     blocks = []
 
-    # 1. Globals & inits
-    lines = ["c0 = -2"]
-    for i in range(1, 64):
-        lines.append(f"c{i} = {-(10 + i)}")
-    for i in range(64):
-        lines.append(f"z{i} = 0")
-    for i in range(1, 64):
-        lines.append(f"r{i} = False")
-    for y in range(8):
-        lines.append(f"row{y} = False")
+    # 1. Globals & single parameterized init_z
+    lines = []
+    lines.append("F8 = (False, False, False, False, False, False, False, False)")
+    lines.append("Z8 = (0, 0, 0, 0, 0, 0, 0, 0)")
+    lines.append("N8 = (None, None, None, None, None, None, None, None)")
+    lines.append("M2_8 = (-2, -2, -2, -2, -2, -2, -2, -2)")
+    lines.append("ZC_0 = (None, -1, 0)")
+    lines.append("ZC_1 = (ZC_0, 0, 0)")
+    lines.append("ZC_2 = (ZC_1, 1, 0)")
+    for k in range(3, 18):
+        lines.append(f"ZC_{k} = (ZC_{k - 1}, {k - 1}, 1)")
+    lines.append("ZC_99 = (None, 98, 0)")
+    lines.append("Z_CH = (" + ", ".join(f"ZC_{k}" for k in range(18)) + ")")
 
-    body = ["def clear_r():"]
-    for i in range(1, 64):
+    lines.append("q, idle, cur = (None, 0, 1)")
+    for r in range(8):
+        lines.append(", ".join(f"c{r * 8 + x}" for x in range(8)) + " = M2_8")
+    for r in range(8):
+        lines.append(", ".join(f"z{r * 8 + x}" for x in range(8)) + " = Z8")
+    for r in range(8):
+        lines.append(", ".join(f"zc{r * 8 + x}" for x in range(8)) + " = N8")
+    for r in range(8):
+        lines.append(", ".join(f"g2_{r * 8 + x}" for x in range(8)) + " = Z8")
+    for r in range(8):
+        lines.append(", ".join(f"r{r * 8 + x}" for x in range(8)) + " = F8")
+    lines.append(", ".join(f"row{y}" for y in range(8)) + " = F8")
+
+    tup_cache = {}
+    tup_defs = []
+
+    def get_tup(prefix, vals):
+        key = (prefix, vals)
+        if key not in tup_cache:
+            nm = f"T_{prefix}_{len(tup_cache)}"
+            tup_cache[key] = nm
+            tup_defs.append(f"{nm} = (" + ", ".join(str(v) for v in vals) + ")")
+        return tup_cache[key]
+
+    for nm, zlist in (
+        ("IZ_H5", Z_H5), ("IZ_H6", Z_H6),
+        ("IZ_B1_H5", Z_B1_H5), ("IZ_B1_H6", Z_B1_H6),
+        ("IZ_B2_H5", Z_B2_H5), ("IZ_B2_H6", Z_B2_H6),
+    ):
+        z_rows, zc_rows, g2_rows = [], [], []
+        for r in range(8):
+            rz = tuple(zlist[r * 8 + x] for x in range(8))
+            rzc = tuple(f"ZC_{v}" if 0 <= v < 18 else ("ZC_99" if v == 99 else "None") for v in rz)
+            rg2 = tuple(1 if (2 <= v < 99) else 0 for v in rz)
+            z_rows.append(get_tup("Z", rz))
+            zc_rows.append(get_tup("ZC", rzc))
+            g2_rows.append(get_tup("G2", rg2))
+        tup_defs.append(f"{nm} = ((" + ", ".join(z_rows) + "), (" + ", ".join(zc_rows) + "), (" + ", ".join(g2_rows) + "))")
+
+    lines.extend(tup_defs)
+
+    body = ["def init_z(spec):"]
+    for i in range(64):
+        body.append(f"    global c{i}")
+        body.append(f"    global z{i}")
         body.append(f"    global r{i}")
+        body.append(f"    global zc{i}")
+        body.append(f"    global g2_{i}")
     for y in range(8):
         body.append(f"    global row{y}")
-    for i in range(1, 64):
-        body.append(f"    r{i} = False")
-    for y in range(8):
-        body.append(f"    row{y} = False")
+    body.append("    zt, zct, g2t = spec")
+    body.append("    z0r, z1r, z2r, z3r, z4r, z5r, z6r, z7r = zt")
+    body.append("    zc0r, zc1r, zc2r, zc3r, zc4r, zc5r, zc6r, zc7r = zct")
+    body.append("    g0r, g1r, g2r, g3r, g4r, g5r, g6r, g7r = g2t")
+    for r in range(8):
+        body.append("    " + ", ".join(f"c{r * 8 + x}" for x in range(8)) + " = M2_8")
+        body.append("    " + ", ".join(f"z{r * 8 + x}" for x in range(8)) + f" = z{r}r")
+        body.append("    " + ", ".join(f"r{r * 8 + x}" for x in range(8)) + " = F8")
+        body.append("    " + ", ".join(f"zc{r * 8 + x}" for x in range(8)) + f" = zc{r}r")
+        body.append("    " + ", ".join(f"g2_{r * 8 + x}" for x in range(8)) + f" = g{r}r")
+    body.append("    " + ", ".join(f"row{y}" for y in range(8)) + " = F8")
     lines.append("\n".join(body))
-
-    for name, zlist in (("init_z_h5", Z_H5), ("init_z_h6", Z_H6)):
-        body = [f"def {name}():", "    global c0"]
-        for i in range(64):
-            body.append(f"    global z{i}")
-        body.append("    c0 = -2")
-        for i in range(64):
-            body.append(f"    z{i} = {zlist[i]}")
-        body.append("    clear_r()")
-        lines.append("\n".join(body))
-
-    for name, zlist, active in (
-        ("init_z_b1_h5", Z_B1_H5, U1_ACTIVE),
-        ("init_z_b1_h6", Z_B1_H6, U1_ACTIVE),
-        ("init_z_b2_h5", Z_B2_H5, U2_ACTIVE),
-        ("init_z_b2_h6", Z_B2_H6, U2_ACTIVE),
-    ):
-        body = [f"def {name}():", "    global c0"]
-        for i in range(1, 64):
-            if i not in active:
-                body.append(f"    global c{i}")
-        for i in range(64):
-            body.append(f"    global z{i}")
-        body.append("    c0 = -2")
-        for i in range(1, 64):
-            if i not in active:
-                body.append(f"    c{i} = {-(10 + i)}")
-        for i in range(64):
-            body.append(f"    z{i} = {zlist[i]}")
-        body.append("    clear_r()")
-        lines.append("\n".join(body))
 
     for name, active in (("VIS_B1", U1_ACTIVE), ("VIS_B2", U2_ACTIVE)):
         vals = ["0"] + ["1" if c in active else "0" for c in CELLS]
@@ -239,7 +257,6 @@ def build_v4_r0(cfg):
         lines.append(f"N{i} = (" + ", ".join(str(ADJ[c][i]) for c in CELLS) + ")")
 
     for a in CELLS:
-        ev = -(10 + a)
         nbs = ADJ[a]
         rows_touched = sorted(set(([a // 8] if a > 0 else []) + [b // 8 for b in nbs if b > 0]))
         ur_b = [f"def ur_{a}():"]
@@ -267,52 +284,56 @@ def build_v4_r0(cfg):
                     ur_b.append(f"            row{b // 8} = True")
         lines.append("\n".join(ur_b))
 
+        z_g = f"    global zc{a}\n    global z{a}\n    global g2_{a}\n"
+        z_dec = f"    zc{a}, z{a}, g2_{a} = zc{a}\n"
+
         lines.append(
             f"def dae_{a}(d):\n"
             f"    global c{a}\n"
-            f"    global z{a}\n"
-            f"    z{a} -= 1\n"
+            f"{z_g}"
+            f"{z_dec}"
             f"    if z{a}:\n"
             f"        c{a} = measure(d)\n"
             f"        ur_{a}()\n"
             f"    else:\n"
-            f"        c{a} = {ev}"
+            f"        c{a} = -1"
         )
-        lines.append(
-            f"def dcur_{a}():\n"
-            f"    global c{a}\n"
-            f"    global z{a}\n"
-            f"    oc = c{a}\n"
-            f"    z{a} -= 1\n"
-            f"    if z{a}:\n"
-            f"        c{a} = measure()\n"
-            f"    else:\n"
-            f"        c{a} = {ev}\n"
-            f"    return oc"
-        )
-        lines.append(
-            f"def dcur_ur_{a}():\n"
-            f"    global c{a}\n"
-            f"    global z{a}\n"
-            f"    z{a} -= 1\n"
-            f"    if z{a}:\n"
-            f"        c{a} = measure()\n"
-            f"        ur_{a}()\n"
-            f"    else:\n"
-            f"        c{a} = {ev}"
-        )
+        if a in DIST2_FROM_0:
+            lines.append(
+                f"def dcur_{a}():\n"
+                f"    global c{a}\n"
+                f"{z_g}"
+                f"    oc = c{a}\n"
+                f"{z_dec}"
+                f"    if z{a}:\n"
+                f"        c{a} = measure()\n"
+                f"    else:\n"
+                f"        c{a} = -1\n"
+                f"    return oc"
+            )
+        else:
+            lines.append(
+                f"def dcur_{a}():\n"
+                f"    global c{a}\n"
+                f"{z_g}"
+                f"    oc = c{a}\n"
+                f"{z_dec}"
+                f"    c{a} = measure()\n"
+                f"    return oc"
+            )
         lines.append(
             f"def inc_ur_{a}(col):\n"
             f"    global c{a}\n"
-            f"    global z{a}\n"
+            f"{z_g}"
             f"    z{a} += 1\n"
+            f"    zc{a} = Z_CH[z{a}]\n"
+            f"    g2_{a} = z{a} >= 2\n"
             f"    c{a} = col\n"
             f"    ur_{a}()"
         )
-        if compact_stk or not static_r1bf:
-            lines.append(f"def gz_{a}():\n    return z{a}")
-
+        lines.append(f"def gz_{a}():\n    return z{a}")
         if a > 0:
+            lines.append(f"def gr_{a}():\n    return r{a}")
             ex_b = [f"def exr_{a}(rt):", f"    global r{a}", f"    r{a} = False"]
             for i, b in enumerate(nbs):
                 d = DIRECTIONS[i]
@@ -328,19 +349,34 @@ def build_v4_r0(cfg):
 
     lines.append("DAE = (" + ", ".join(f"dae_{a}" for a in CELLS) + ")")
     lines.append("DCUR = (" + ", ".join(f"dcur_{a}" for a in CELLS) + ")")
-    lines.append("DCUR_UR = (" + ", ".join(f"dcur_ur_{a}" for a in CELLS) + ")")
-    if compact_stk:
-        lines.append("INC_UR = (" + ", ".join(f"inc_ur_{a}" for a in CELLS) + ")")
-        lines.append("GZ = (None, " + ", ".join(f"gz_{a}" for a in CELLS) + ")")
-        lines.append("DIRS4 = (North, East, South, West)")
+    lines.append("UR = (" + ", ".join(f"ur_{a}" for a in CELLS) + ")")
+    lines.append("INC_UR = (" + ", ".join(f"inc_ur_{a}" for a in CELLS) + ")")
+    lines.append("GZ = (None, " + ", ".join(f"gz_{a}" for a in CELLS) + ")")
+    lines.append("DIRS4 = (North, East, South, West)")
+    lines.append("GR = (None, " + ", ".join(f"gr_{a}" for a in range(1, 64)) + ")")
+    lines.append("EXR = (None, " + ", ".join(f"exr_{a}" for a in range(1, 64)) + ")")
+    # Flat SH3_TAB[a] = tuple of u (saves ~1,600 AST vs (u, rt) pairs!)
+    sh3_rows = []
+    for a in CELLS:
+        cells_d = [u for u in range(1, 64) if DIST[a][u] == 3]
+        sh3_rows.append("(" + ", ".join(str(u) for u in cells_d) + ")")
+    lines.append("SH3_TAB = (" + ", ".join(sh3_rows) + ")")
+    lines.append(
+        "def sh3_scan(a):\n"
+        "    ax = X1[a + 1]\n"
+        "    ay = Y1[a + 1]\n"
+        "    for u in SH3_TAB[a]:\n"
+        "        if GR[u]():\n"
+        "            if EXR[u](RT8[(X1[u + 1] - ax) % 8][(Y1[u + 1] - ay) % 8]):\n"
+        "                return u + 1\n"
+        "    return 0"
+    )
 
     for a in CELLS:
         for i, b in enumerate(ADJ[a]):
             k = eid(a, i)
             d = DIRECTIONS[i]
             opp = DIRECTIONS[OPP_IDX[i]]
-            if not compact_stk:
-                lines.append(f"S_{k} = ({a + 1}, {d}, dcur_{a}, inc_ur_{b})")
             lines.append(f"R_{k} = ({d}, {opp}, dcur_{b}, {b + 1})")
 
     for c in range(16):
@@ -352,25 +388,30 @@ def build_v4_r0(cfg):
         lines.append(f"B_{16 + c} = (N{d1}, N{d2}, {DIRECTIONS[d1]}, {DIRECTIONS[OPP_IDX[d2]]}, rt_{dx}_{dy})")
     blocks.append("\n".join(lines))
 
-    # 4. Shells: sh2 (+ optional sh3) & find_any_r (sh1 is INLINED inside db_a!)
+    # 4. Shells: sh2 & find_any_r
     sh_lines = []
-    shell_list = [("sh2", 2)] + ([("sh3", 3)] if use_sh3 else [])
-    for name, dv in shell_list:
-        for a in CELLS:
-            body = [f"def {name}_{a}():"]
-            cells_d = [u for u in range(1, 64) if DIST[a][u] == dv]
-            for u in cells_d:
-                rt = rt_name(a, u)
-                body.append(f"    if r{u}:")
-                body.append(f"        if exr_{u}({rt}):")
-                body.append(f"            return {u + 1}")
-            body.append("    return 0")
-            sh_lines.append("\n".join(body))
-        sh_lines.append(f"{name.upper()} = (None, " + ", ".join(f"{name}_{a}" for a in CELLS) + ")")
+    for a in CELLS:
+        body = [f"def sh2_{a}():"]
+        cells_d = [u for u in range(1, 64) if DIST[a][u] == 2]
+        if set_guard_sh2 and len(cells_d) >= 6:
+            set_expr = "{" + ", ".join(f"r{u}" for u in cells_d) + "}"
+            body.append(f"    if True in {set_expr}:")
+            ind = "        "
+        else:
+            ind = "    "
+        for u in cells_d:
+            rt = rt_name(a, u)
+            body.append(f"{ind}if r{u}:")
+            body.append(f"{ind}    if exr_{u}({rt}):")
+            body.append(f"{ind}        return {u + 1}")
+        body.append("    return 0")
+        sh_lines.append("\n".join(body))
 
     far_b = ["def find_any_r(cur):"]
     for y in range(8):
         far_b.append(f"    global row{y}")
+    far_b.append("    if True not in {row0, row1, row2, row3, row4, row5, row6, row7}:")
+    far_b.append("        return 0")
     far_b.append("    cx = X1[cur]")
     far_b.append("    cy = Y1[cur]")
     for y in range(8):
@@ -447,11 +488,15 @@ def build_v4_r0(cfg):
         for c in sorted(new_cells):
             body.append(f"    global c{c}")
             body.append(f"    global z{c}")
+            body.append(f"    global zc{c}")
+            body.append(f"    global g2_{c}")
         for i, sc in enumerate(walk):
             if i > 0:
                 body.append(f"    move({step_dirs[i - 1]})")
             body.append("    dig()")
             body.append(f"    z{sc} = bottom_z - get_pos_z()")
+            body.append(f"    zc{sc} = Z_CH[z{sc}]")
+            body.append(f"    g2_{sc} = z{sc} >= 2")
             body.append(f"    c{sc} = measure()")
             for nb, dname in reads[i]:
                 body.append(f"    c{nb} = measure({dname})")
@@ -463,6 +508,8 @@ def build_v4_r0(cfg):
                         body.append(f"        z{nb} = z{dep} + 3")
                 else:
                     body.append(f"    z{nb} = h")
+                body.append(f"    zc{nb} = Z_CH[z{nb}]")
+                body.append(f"    g2_{nb} = z{nb} >= 2")
         for c in sorted(new_cells):
             body.append(f"    ur_{c}()")
         return "\n".join(body)
@@ -496,7 +543,7 @@ def build_v4_r0(cfg):
         parts.append("\n".join(body))
     blocks.append("\n\n".join(parts))
 
-    # 7. bf, exec_bf, exec_r1bf, db (with inline sh1!), r1bf
+    # 7. bf, exec_bf, exec_r1bf, r1bf, db
     funcs = []
     for a in CELLS:
         by_w = {}
@@ -522,12 +569,13 @@ def build_v4_r0(cfg):
         funcs.append("\n".join(body))
 
     funcs.append(
-        "def exec_bf(a, r, dcaef):\n"
+        "def exec_bf(a, r):\n"
         "    n1a, n2a, d1_dir, d2_dir, rtf = r\n"
         "    bm = n1a[a]\n"
         "    bw = n2a[bm]\n"
         "    push(d1_dir)\n"
-        "    dcaef()\n"
+        "    DCUR[a]()\n"
+        "    UR[a]()\n"
         "    if rtf:\n"
         "        rtf()\n"
         "        push(d2_dir)\n"
@@ -539,14 +587,14 @@ def build_v4_r0(cfg):
         "    return bm + 1"
     )
     funcs.append(
-        "def exec_r1bf(r1):\n"
-        "    r1u, r1md, r1b = r1\n"
+        "def exec_r1bf_p(r1u, r1md, r1b):\n"
         "    n1a, n2a, d1_dir, d2_dir, rtf = r1b\n"
         "    bm = n1a[r1u]\n"
         "    move(r1md)\n"
         "    bw = n2a[bm]\n"
         "    push(d1_dir)\n"
-        "    DCUR_UR[r1u]()\n"
+        "    DCUR[r1u]()\n"
+        "    UR[r1u]()\n"
         "    if rtf:\n"
         "        rtf()\n"
         "        push(d2_dir)\n"
@@ -557,257 +605,166 @@ def build_v4_r0(cfg):
         "    DAE[bw](d2_dir)\n"
         "    return bm + 1"
     )
+    funcs.append(
+        "def exec_r1bf_t(rf):\n"
+        "    r1u, r1md, r1b = rf\n"
+        "    return exec_r1bf_p(r1u, r1md, r1b)"
+    )
+
+    # Compact static r1bf with rf tuple (saves ~2,400 AST vs rf_u/rf_d/rf_r!)
+    for a in CELLS:
+        body = [f"def r1bf_{a}():", "    rf = None"]
+        for i, nb in enumerate(ADJ[a]):
+            dname = DIRECTIONS[i]
+            body.append(f"    if g2_{nb}:")
+            body.append(f"        r = bf_{nb}()")
+            body.append("        if r:")
+            body.append("            if not r[4]:")
+            body.append(f"                return exec_r1bf_p({nb}, {dname}, r)")
+            body.append("            if not rf:")
+            body.append(f"                rf = ({nb}, {dname}, r)")
+        body.append("    if rf:")
+        body.append("        return exec_r1bf_t(rf)")
+        body.append("    return 0")
+        funcs.append("\n".join(body))
 
     for a in CELLS:
         body = [f"def db_{a}():"]
         if a > 0:
             body.append(f"    global r{a}")
-        body.append("    rev = None")
+        body.append("    global q")
+        body.append("    global idle")
+        body.append("    while True:")
+        ind = "        "
+        body.append(f"{ind}rev = None")
         for i, b in enumerate(ADJ[a]):
             d = DIRECTIONS[i]
-            body.append(f"    if c{b} == c{a}:")
-            body.append(f"        if z{b} < z{a}:")
-            body.append(f"            push({d})")
-            body.append(f"            dcur_{a}()")
-            body.append(f"            dae_{b}({d})")
-            body.append(f"            return {a + 1}")
-            body.append("        if not rev:")
-            body.append(f"            if z{b} > z{a}:")
-            body.append(f"                rev = R_{eid(a, i)}")
+            body.append(f"{ind}if c{b} == c{a}:")
+            body.append(f"{ind}    if z{b} < z{a}:")
+            body.append(f"{ind}        push({d})")
+            body.append(f"{ind}        dcur_{a}()")
+            body.append(f"{ind}        dae_{b}({d})")
+            body.append(f"{ind}        q, _ = q")
+            body.append(f"{ind}        idle = 0")
+            body.append(f"{ind}        if not q:")
+            body.append(f"{ind}            return 0")
+            body.append(f"{ind}        continue")
+            body.append(f"{ind}    if not rev:")
+            body.append(f"{ind}        if z{b} > z{a}:")
+            body.append(f"{ind}            rev = R_{eid(a, i)}")
         if a > 0:
-            body.append(f"    r{a} = False")
-        body.append("    if rev:")
-        body.append("        rd, rbd, dcb, b1 = rev")
-        body.append("        move(rd)")
-        body.append("        push(rbd)")
-        body.append("        dcb()")
-        body.append(f"        dae_{a}(rbd)")
-        body.append("        return b1")
-        sh1_lines = []
+            body.append(f"{ind}r{a} = False")
+        body.append(f"{ind}if rev:")
+        body.append(f"{ind}    rd, rbd, dcb, b1 = rev")
+        body.append(f"{ind}    move(rd)")
+        body.append(f"{ind}    push(rbd)")
+        body.append(f"{ind}    dcb()")
+        body.append(f"{ind}    dae_{a}(rbd)")
+        body.append(f"{ind}    return b1")
         for i, u in enumerate(ADJ[a]):
             if u == 0:
                 continue
             rt = rt_name(a, u)
-            sh1_lines.append(f"    if r{u}:")
-            sh1_lines.append(f"        if exr_{u}({rt}):")
-            sh1_lines.append(f"            return {u + 1}")
-        bf_lines = [
-            f"    if z{a} > 1:",
-            f"        r = bf_{a}()",
-            "        if r:",
-            f"            return exec_bf({a}, r, dcur_ur_{a})",
-        ]
-        if sh1_before_bf:
-            body.extend(sh1_lines)
-            body.extend(bf_lines)
-        else:
-            body.extend(bf_lines)
-            body.extend(sh1_lines)
-        body.append("    return 0")
-        funcs.append("\n".join(body))
-
-    if static_r1bf:
-        for a in CELLS:
-            if r1bf_fus:
-                body = [f"def r1bf_{a}():", "    rf = None"]
-                for i, nb in enumerate(ADJ[a]):
-                    dname = DIRECTIONS[i]
-                    body.append(f"    if z{nb} > 1:")
-                    body.append(f"        r = bf_{nb}()")
-                    body.append("        if r:")
-                    body.append("            if not r[4]:")
-                    body.append(f"                return ({nb}, {dname}, r)")
-                    body.append("            if not rf:")
-                    body.append(f"                rf = ({nb}, {dname}, r)")
-                body.append("    return rf")
+            body.append(f"{ind}if r{u}:")
+            body.append(f"{ind}    if exr_{u}({rt}):")
+            if tail_db_sh1:
+                body.append(f"{ind}        q, _ = q")
+                body.append(f"{ind}        idle = 0")
+                body.append(f"{ind}        if not q:")
+                body.append(f"{ind}            return 0")
+                body.append(f"{ind}        return db_{u}()")
             else:
-                body = [f"def r1bf_{a}():"]
-                for i, nb in enumerate(ADJ[a]):
-                    dname = DIRECTIONS[i]
-                    body.append(f"    if z{nb} > 1:")
-                    body.append(f"        r = bf_{nb}()")
-                    body.append("        if r:")
-                    body.append("            if not r[4]:")
-                    body.append(f"                return ({nb}, {dname}, r)")
-                body.append("    return None")
-            funcs.append("\n".join(body))
-        funcs.append("R1BF = (None, " + ", ".join(f"r1bf_{a}" for a in CELLS) + ")")
-    else:
-        funcs.append(
-            "ADJ_BF = (None, "
-            + ", ".join(
-                "(" + ", ".join(f"({nb}, {DIRECTIONS[i]}, gz_{nb}, bf_{nb})" for i, nb in enumerate(ADJ[a])) + ")"
-                for a in CELLS
-            )
-            + ")"
-        )
-        funcs.append(
-            "def r1bf_scan(cur):\n"
-            "    rf = None\n"
-            "    for nb, dname, gzf, bfn in ADJ_BF[cur]:\n"
-            "        if gzf() > 1:\n"
-            "            r = bfn()\n"
-            "            if r:\n"
-            "                if not r[4]:\n"
-            "                    return (nb, dname, r)\n"
-            "                if not rf:\n"
-            "                    rf = (nb, dname, r)\n"
-            "    return rf"
-        )
+                body.append(f"{ind}        return {u + 1}")
+        body.append(f"{ind}if g2_{a}:")
+        body.append(f"{ind}    r = bf_{a}()")
+        body.append(f"{ind}    if r:")
+        body.append(f"{ind}        return exec_bf({a}, r)")
+        body.append(f"{ind}nxt = sh2_{a}()")
+        body.append(f"{ind}if nxt:")
+        body.append(f"{ind}    return nxt")
+        body.append(f"{ind}nxt = r1bf_{a}()")
+        body.append(f"{ind}if nxt:")
+        body.append(f"{ind}    return nxt")
+        cells_d3 = [u for u in range(1, 64) if DIST[a][u] == 3]
+        set_expr = "{" + ", ".join(f"r{u}" for u in cells_d3) + "}"
+        body.append(f"{ind}if True in {set_expr}:")
+        body.append(f"{ind}    return sh3_scan({a})")
+        body.append(f"{ind}return 0")
+        funcs.append("\n".join(body))
 
     funcs.append("DB = (None, " + ", ".join(f"db_{a}" for a in CELLS) + ")")
     blocks.append("\n\n".join(funcs))
 
-    # 8. Compact stk (saves ~9k py_ast so static r1bf + sh2 + sh3 ALL fit!)
-    funcs = []
-    if compact_stk:
-        funcs.append(
-            "def stk_at(a1):\n"
-            "    za = GZ[a1]()\n"
-            "    if za < 2:\n"
-            "        return None\n"
-            "    bz = za\n"
-            "    bd = -1\n"
-            "    bb1 = 0\n"
-            "    nbs = ADJ1[a1]\n"
-            "    for i in (0, 1, 2, 3):\n"
-            "        b1 = nbs[i]\n"
-            "        zb = GZ[b1]()\n"
-            "        if zb < bz:\n"
-            "            if b1 > 1 or zb >= 0:\n"
-            "                bz = zb\n"
-            "                bd = i\n"
-            "                bb1 = b1\n"
-            "    if bd < 0:\n"
-            "        return None\n"
-            "    return (a1, DIRS4[bd], DCUR[a1 - 1], INC_UR[bb1 - 1])\n"
-            "\n"
-            "def find_r1stk(cur):\n"
-            "    for nb1 in ADJ1[cur]:\n"
-            "        r = stk_at(nb1)\n"
-            "        if r:\n"
-            "            return r\n"
-            "    return None\n"
-            "\n"
-            "def find_stk_partial(cur, vis, acts):\n"
-            "    for nb1 in ADJ1[cur]:\n"
-            "        if vis[nb1]:\n"
-            "            r = stk_at(nb1)\n"
-            "            if r:\n"
-            "                return r\n"
-            "    for a1 in acts:\n"
-            "        r = stk_at(a1)\n"
-            "        if r:\n"
-            "            return r\n"
-            "    return None"
-        )
-    else:
-        for a in CELLS:
-            body = [f"def stk_{a}():", f"    if z{a} < 2:", "        return None", f"    bz = z{a}", "    be = None"]
-            for i, b in enumerate(ADJ[a]):
-                body.append(f"    if z{b} < bz:")
-                if b == 0:
-                    body.append("        if z0 >= 0:")
-                    body.append("            bz = z0")
-                    body.append(f"            be = S_{eid(a, i)}")
-                else:
-                    body.append(f"        bz = z{b}")
-                    body.append(f"        be = S_{eid(a, i)}")
-            body.append("    return be")
-            funcs.append("\n".join(body))
-        funcs.append(
-            "def find_r1stk(cur):\n"
-            "    for nb1 in ADJ1[cur]:\n"
-            "        r = STK[nb1]()\n"
-            "        if r:\n"
-            "            return r\n"
-            "    return None"
-        )
-        funcs.append(
-            "def find_stk_partial(cur, vis, acts):\n"
-            "    for nb1 in ADJ1[cur]:\n"
-            "        if vis[nb1]:\n"
-            "            r = STK[nb1]()\n"
-            "            if r:\n"
-            "                return r\n"
-            "    for a1 in acts:\n"
-            "        r = STK[a1]()\n"
-            "        if r:\n"
-            "            return r\n"
-            "    return None"
-        )
-        funcs.append("STK = (None, " + ", ".join(f"stk_{a}" for a in CELLS) + ")")
-    blocks.append("\n\n".join(funcs))
-
-    stk_call_cur = "stk_at(cur)" if compact_stk else "stk_fn[cur]()"
-    stk_call_a1 = "stk_at(a1)" if compact_stk else "stk_fn[a1]()"
-    r1_call = "r1bf_fn[cur]()" if static_r1bf else "r1bf_scan(cur)"
-
-    step_db = """            nxt = db_fn[cur]()
-            if nxt:
-                cur = nxt
-                q, _ = q
-                idle = 0
-                continue"""
-    step_sh2 = """            nxt = sh2_fn[cur]()
-            if nxt:
-                cur = nxt
-                q, _ = q
-                idle = 0
-                continue"""
-    step_sh3 = """            nxt = sh3_fn[cur]()
-            if nxt:
-                cur = nxt
-                q, _ = q
-                idle = 0
-                continue""" if use_sh3 else ""
-    step_r1bf = f"""            r1 = {r1_call}
-            if r1:
-                nxt = exec_r1bf(r1)
-                if nxt:
-                    cur = nxt
-                    q, _ = q
-                    idle = 0
-                    continue"""
-    step_stk0 = f"""            if not idle:
-                se = {stk_call_cur}
-                if se:
-                    _, sd, sdcf, siaf = se
-                    push(sd)
-                    oc = sdcf()
-                    siaf(oc)
-                    idle = 1
-                    continue"""
-    step_any = """            nxt = find_any_r(cur)
-            if nxt:
-                cur = nxt
-                q, _ = q
-                idle = 0
-                continue"""
-
-    mid = [step_db, step_sh2]
-    if sh3_before_stk and use_sh3:
-        mid.extend([step_r1bf, step_sh3, step_stk0, step_any])
-    else:
-        mid.extend([step_r1bf, step_stk0, step_sh3, step_any])
-    mid_code = "\n\n".join(x for x in mid if x)
-
-    extra_locals = []
-    if use_sh3:
-        extra_locals.append("    sh3_fn = SH3")
-    if static_r1bf:
-        extra_locals.append("    r1bf_fn = R1BF")
-    if not compact_stk:
-        extra_locals.append("    stk_fn = STK")
-    extra_locals_str = "\n".join(extra_locals)
+    # 8. Fast unrolled stk_at (0t unpack ADJ1, no loop, zb >= 0 check!)
+    blocks.append(
+        "def stk_at(a1):\n"
+        "    za = GZ[a1]()\n"
+        "    if za < 2:\n"
+        "        return None\n"
+        "    bz = za\n"
+        "    bd = None\n"
+        "    b0, b1, b2, b3 = ADJ1[a1]\n"
+        "    zb = GZ[b0]()\n"
+        "    if zb < bz:\n"
+        "        if zb >= 0:\n"
+        "            bz = zb\n"
+        "            bd = North\n"
+        "            bb1 = b0\n"
+        "    zb = GZ[b1]()\n"
+        "    if zb < bz:\n"
+        "        if zb >= 0:\n"
+        "            bz = zb\n"
+        "            bd = East\n"
+        "            bb1 = b1\n"
+        "    zb = GZ[b2]()\n"
+        "    if zb < bz:\n"
+        "        if zb >= 0:\n"
+        "            bz = zb\n"
+        "            bd = South\n"
+        "            bb1 = b2\n"
+        "    zb = GZ[b3]()\n"
+        "    if zb < bz:\n"
+        "        if zb >= 0:\n"
+        "            bd = West\n"
+        "            bb1 = b3\n"
+        "    if not bd:\n"
+        "        return None\n"
+        "    return (a1, bd, DCUR[a1 - 1], INC_UR[bb1 - 1])\n"
+        "\n"
+        "def find_r1stk(cur):\n"
+        "    b0, b1, b2, b3 = ADJ1[cur]\n"
+        "    r = stk_at(b0)\n"
+        "    if r:\n"
+        "        return r\n"
+        "    r = stk_at(b1)\n"
+        "    if r:\n"
+        "        return r\n"
+        "    r = stk_at(b2)\n"
+        "    if r:\n"
+        "        return r\n"
+        "    return stk_at(b3)\n"
+        "\n"
+        "def find_stk_partial(cur, vis, acts):\n"
+        "    for nb1 in ADJ1[cur]:\n"
+        "        if vis[nb1]:\n"
+        "            r = stk_at(nb1)\n"
+        "            if r:\n"
+        "                return r\n"
+        "    for a1 in acts:\n"
+        "        r = stk_at(a1)\n"
+        "        if r:\n"
+        "            return r\n"
+        "    return None"
+    )
 
     tpl = f"""from __builtins__ import *
-# 完整轮时间：4:04.526（2026-12-29 v14 零列表 0t 标量标志 + 8 行汇总 + db 内联 sh1 + 尾场收紧 q=96/128 idle=2，Rust 固定 8 种子配对 248.997→244.526s 7/8 胜均省 -4.472s，C# seed 1 248.818→242.652s 省 -6.166s，零警告）
+# 完整轮时间：4:03.110（2026-12-30 v15 Rust 固定 1–8 种子均值，8/8 全胜较 v14 省 1.416s；原版 C# seed 1 耗时 241.176s，省 1.476s）。
 
 def lb_mushrooms_single():
+    global q
+    global idle
+    global cur
     db_fn = DB
-    sh2_fn = SH2
-{extra_locals_str}
     q_tup = Q_TUP
 
     for batch in range(512):
@@ -840,14 +797,14 @@ def lb_mushrooms_single():
         if h == 5:
             dig()
             if rem_matches >= {q5}:
-                init_z_h5()
+                init_z(IZ_H5)
                 uncover_field()
                 init_ready()
                 field_quota = {q5}
                 cur = 7
             elif rem_matches <= 24:
                 bottom_z = get_pos_z() - 1
-                init_z_b1_h5()
+                init_z(IZ_B1_H5)
                 uncover_b1()
                 init_ready_b1()
                 field_quota = rem_matches
@@ -857,7 +814,7 @@ def lb_mushrooms_single():
                 acts = ACT_B1
             elif rem_matches <= 52:
                 bottom_z = get_pos_z() - 1
-                init_z_b2_h5()
+                init_z(IZ_B2_H5)
                 uncover_b12()
                 init_ready_b2()
                 field_quota = rem_matches
@@ -866,21 +823,21 @@ def lb_mushrooms_single():
                 vis = VIS_B2
                 acts = ACT_B2
             else:
-                init_z_h5()
+                init_z(IZ_H5)
                 uncover_field()
                 init_ready()
                 field_quota = rem_matches
                 cur = 7
         else:
             if rem_matches >= {q6}:
-                init_z_h6()
+                init_z(IZ_H6)
                 uncover_field()
                 init_ready()
                 field_quota = {q6}
                 cur = 7
             elif rem_matches <= 32:
                 bottom_z = get_pos_z() - 1
-                init_z_b1_h6()
+                init_z(IZ_B1_H6)
                 uncover_b1()
                 init_ready_b1()
                 field_quota = rem_matches
@@ -890,7 +847,7 @@ def lb_mushrooms_single():
                 acts = ACT_B1
             elif rem_matches <= 68:
                 bottom_z = get_pos_z() - 1
-                init_z_b2_h6()
+                init_z(IZ_B2_H6)
                 uncover_b12()
                 init_ready_b2()
                 field_quota = rem_matches
@@ -899,7 +856,7 @@ def lb_mushrooms_single():
                 vis = VIS_B2
                 acts = ACT_B2
             else:
-                init_z_h6()
+                init_z(IZ_H6)
                 uncover_field()
                 init_ready()
                 field_quota = rem_matches
@@ -910,7 +867,31 @@ def lb_mushrooms_single():
         q = q_tup[field_quota]
 
         while q:
-{mid_code}
+            nxt = db_fn[cur]()
+            if nxt:
+                cur = nxt
+                q, _ = q
+                idle = 0
+                continue
+            if not q:
+                break
+
+            if not idle:
+                se = stk_at(cur)
+                if se:
+                    _, sd, sdcf, siaf = se
+                    push(sd)
+                    oc = sdcf()
+                    siaf(oc)
+                    idle = 1
+                    continue
+
+            nxt = find_any_r(cur)
+            if nxt:
+                cur = nxt
+                q, _ = q
+                idle = 0
+                continue
 
             if idle >= {idle_lim}:
                 if stage == 1:
@@ -930,7 +911,7 @@ def lb_mushrooms_single():
                     idle = 0
                     continue
                 break
-            se = {stk_call_cur}
+            se = stk_at(cur)
             if se:
                 _, sd, sdcf, siaf = se
                 push(sd)
@@ -947,7 +928,7 @@ def lb_mushrooms_single():
                         tries -= 1
                         a1 = scan_cur
                         scan_cur = (scan_cur % 64) + 1
-                        se = {stk_call_a1}
+                        se = stk_at(a1)
                         if se:
                             break
             else:
@@ -991,5 +972,5 @@ if __name__ == "__main__":
 
 def generate(params, source):
     if source is not None:
-        raise ValueError("蘑菇单机 v14 独立生成器不使用母版")
-    return build_v4_r0(params)
+        raise ValueError("蘑菇单机 v15 独立生成器不使用母版")
+    return build_v15(params)

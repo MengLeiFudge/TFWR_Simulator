@@ -2,11 +2,8 @@
   "output": "leaderboard/scripts/lb_mushrooms_single.py",
   "generator": "leaderboard/research/lb_mushrooms_single/mushroom_single_gen.py",
   "params": {
-    "sh1_before_bf": true,
-    "use_sh3": true,
-    "static_r1bf": false,
-    "compact_stk": false,
-    "sh3_before_stk": true,
+    "set_guard_sh2": true,
+    "tail_db_sh1": false,
     "q5": 96,
     "q6": 128,
     "idle_lim": 2,
@@ -18,9 +15,9 @@
     "leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "3cff1718878e008b3c2759970e25f5f8f2f3060c3595582170664b4609c5ba1c",
-    "params_sha256": "c04fea6b0ef93bdf3c411905be293376af45ba38a27a873cacf19de300520916",
+    "generator_sha256": "b2b27a9b5f9c866c7e05c39f2da6b601c9e13adb38adf36dd38f1096bd750975",
+    "params_sha256": "52be228b9f87b74dde9530cd47f4a37009a03850cda249614ef93937f7dfd508",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "cfaef17f8bae904defa23167c23905b616cf07784cbe4a14c3cf831ae4ac5589"
+    "output_sha256": "896f051f2cbd792a92050013b217b8aca9b00ee5396fb7be847f22ff08653ada"
   }
 }

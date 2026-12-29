@@ -1,14 +1,14 @@
 from __builtins__ import *
-# 完整轮时间：4:04.526（2026-12-29 v14 零列表 0t 标量标志 + 8 行汇总 + db 内联 sh1 + 尾场收紧 q=96/128 idle=2，Rust 固定 8 种子配对 248.997→244.526s 7/8 胜均省 -4.472s，C# seed 1 248.818→242.652s 省 -6.166s，零警告）
+# 完整轮时间：4:03.110（2026-12-30 v15 Rust 固定 1–8 种子均值，8/8 全胜较 v14 省 1.416s；原版 C# seed 1 耗时 241.176s，省 1.476s）。
 # 生成自：leaderboard/research/lb_mushrooms_single/mushroom_single_gen.py
 # 生成配置：leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
 
 def lb_mushrooms_single():
+    global q
+    global idle
+    global cur
     db_fn = DB
-    sh2_fn = SH2
-    sh3_fn = SH3
-    stk_fn = STK
     q_tup = Q_TUP
 
     for batch in range(512):
@@ -41,14 +41,14 @@ def lb_mushrooms_single():
         if h == 5:
             dig()
             if rem_matches >= 96:
-                init_z_h5()
+                init_z(IZ_H5)
                 uncover_field()
                 init_ready()
                 field_quota = 96
                 cur = 7
             elif rem_matches <= 24:
                 bottom_z = get_pos_z() - 1
-                init_z_b1_h5()
+                init_z(IZ_B1_H5)
                 uncover_b1()
                 init_ready_b1()
                 field_quota = rem_matches
@@ -58,7 +58,7 @@ def lb_mushrooms_single():
                 acts = ACT_B1
             elif rem_matches <= 52:
                 bottom_z = get_pos_z() - 1
-                init_z_b2_h5()
+                init_z(IZ_B2_H5)
                 uncover_b12()
                 init_ready_b2()
                 field_quota = rem_matches
@@ -67,21 +67,21 @@ def lb_mushrooms_single():
                 vis = VIS_B2
                 acts = ACT_B2
             else:
-                init_z_h5()
+                init_z(IZ_H5)
                 uncover_field()
                 init_ready()
                 field_quota = rem_matches
                 cur = 7
         else:
             if rem_matches >= 128:
-                init_z_h6()
+                init_z(IZ_H6)
                 uncover_field()
                 init_ready()
                 field_quota = 128
                 cur = 7
             elif rem_matches <= 32:
                 bottom_z = get_pos_z() - 1
-                init_z_b1_h6()
+                init_z(IZ_B1_H6)
                 uncover_b1()
                 init_ready_b1()
                 field_quota = rem_matches
@@ -91,7 +91,7 @@ def lb_mushrooms_single():
                 acts = ACT_B1
             elif rem_matches <= 68:
                 bottom_z = get_pos_z() - 1
-                init_z_b2_h6()
+                init_z(IZ_B2_H6)
                 uncover_b12()
                 init_ready_b2()
                 field_quota = rem_matches
@@ -100,7 +100,7 @@ def lb_mushrooms_single():
                 vis = VIS_B2
                 acts = ACT_B2
             else:
-                init_z_h6()
+                init_z(IZ_H6)
                 uncover_field()
                 init_ready()
                 field_quota = rem_matches
@@ -117,32 +117,11 @@ def lb_mushrooms_single():
                 q, _ = q
                 idle = 0
                 continue
-
-            nxt = sh2_fn[cur]()
-            if nxt:
-                cur = nxt
-                q, _ = q
-                idle = 0
-                continue
-
-            r1 = r1bf_scan(cur)
-            if r1:
-                nxt = exec_r1bf(r1)
-                if nxt:
-                    cur = nxt
-                    q, _ = q
-                    idle = 0
-                    continue
-
-            nxt = sh3_fn[cur]()
-            if nxt:
-                cur = nxt
-                q, _ = q
-                idle = 0
-                continue
+            if not q:
+                break
 
             if not idle:
-                se = stk_fn[cur]()
+                se = stk_at(cur)
                 if se:
                     _, sd, sdcf, siaf = se
                     push(sd)
@@ -176,7 +155,7 @@ def lb_mushrooms_single():
                     idle = 0
                     continue
                 break
-            se = stk_fn[cur]()
+            se = stk_at(cur)
             if se:
                 _, sd, sdcf, siaf = se
                 push(sd)
@@ -193,7 +172,7 @@ def lb_mushrooms_single():
                         tries -= 1
                         a1 = scan_cur
                         scan_cur = (scan_cur % 64) + 1
-                        se = stk_fn[a1]()
+                        se = stk_at(a1)
                         if se:
                             break
             else:
@@ -225,468 +204,583 @@ def lb_mushrooms_single():
             idle += 1
 
 
-c0 = -2
+F8 = (False, False, False, False, False, False, False, False)
 
-c1 = -11
+Z8 = (0, 0, 0, 0, 0, 0, 0, 0)
 
-c2 = -12
+N8 = (None, None, None, None, None, None, None, None)
 
-c3 = -13
+M2_8 = (-2, -2, -2, -2, -2, -2, -2, -2)
 
-c4 = -14
+ZC_0 = (None, -1, 0)
 
-c5 = -15
+ZC_1 = (ZC_0, 0, 0)
 
-c6 = -16
+ZC_2 = (ZC_1, 1, 0)
 
-c7 = -17
+ZC_3 = (ZC_2, 2, 1)
 
-c8 = -18
+ZC_4 = (ZC_3, 3, 1)
 
-c9 = -19
+ZC_5 = (ZC_4, 4, 1)
 
-c10 = -20
+ZC_6 = (ZC_5, 5, 1)
 
-c11 = -21
+ZC_7 = (ZC_6, 6, 1)
 
-c12 = -22
+ZC_8 = (ZC_7, 7, 1)
 
-c13 = -23
+ZC_9 = (ZC_8, 8, 1)
 
-c14 = -24
+ZC_10 = (ZC_9, 9, 1)
 
-c15 = -25
+ZC_11 = (ZC_10, 10, 1)
 
-c16 = -26
+ZC_12 = (ZC_11, 11, 1)
 
-c17 = -27
+ZC_13 = (ZC_12, 12, 1)
 
-c18 = -28
+ZC_14 = (ZC_13, 13, 1)
 
-c19 = -29
+ZC_15 = (ZC_14, 14, 1)
 
-c20 = -30
+ZC_16 = (ZC_15, 15, 1)
 
-c21 = -31
+ZC_17 = (ZC_16, 16, 1)
 
-c22 = -32
+ZC_99 = (None, 98, 0)
 
-c23 = -33
+Z_CH = (ZC_0, ZC_1, ZC_2, ZC_3, ZC_4, ZC_5, ZC_6, ZC_7, ZC_8, ZC_9, ZC_10, ZC_11, ZC_12, ZC_13, ZC_14, ZC_15, ZC_16, ZC_17)
 
-c24 = -34
+q, idle, cur = (None, 0, 1)
 
-c25 = -35
+c0, c1, c2, c3, c4, c5, c6, c7 = M2_8
 
-c26 = -36
+c8, c9, c10, c11, c12, c13, c14, c15 = M2_8
 
-c27 = -37
+c16, c17, c18, c19, c20, c21, c22, c23 = M2_8
 
-c28 = -38
+c24, c25, c26, c27, c28, c29, c30, c31 = M2_8
 
-c29 = -39
+c32, c33, c34, c35, c36, c37, c38, c39 = M2_8
 
-c30 = -40
+c40, c41, c42, c43, c44, c45, c46, c47 = M2_8
 
-c31 = -41
+c48, c49, c50, c51, c52, c53, c54, c55 = M2_8
 
-c32 = -42
+c56, c57, c58, c59, c60, c61, c62, c63 = M2_8
 
-c33 = -43
+z0, z1, z2, z3, z4, z5, z6, z7 = Z8
 
-c34 = -44
+z8, z9, z10, z11, z12, z13, z14, z15 = Z8
 
-c35 = -45
+z16, z17, z18, z19, z20, z21, z22, z23 = Z8
 
-c36 = -46
+z24, z25, z26, z27, z28, z29, z30, z31 = Z8
 
-c37 = -47
+z32, z33, z34, z35, z36, z37, z38, z39 = Z8
 
-c38 = -48
+z40, z41, z42, z43, z44, z45, z46, z47 = Z8
 
-c39 = -49
+z48, z49, z50, z51, z52, z53, z54, z55 = Z8
 
-c40 = -50
+z56, z57, z58, z59, z60, z61, z62, z63 = Z8
 
-c41 = -51
+zc0, zc1, zc2, zc3, zc4, zc5, zc6, zc7 = N8
 
-c42 = -52
+zc8, zc9, zc10, zc11, zc12, zc13, zc14, zc15 = N8
 
-c43 = -53
+zc16, zc17, zc18, zc19, zc20, zc21, zc22, zc23 = N8
 
-c44 = -54
+zc24, zc25, zc26, zc27, zc28, zc29, zc30, zc31 = N8
 
-c45 = -55
+zc32, zc33, zc34, zc35, zc36, zc37, zc38, zc39 = N8
 
-c46 = -56
+zc40, zc41, zc42, zc43, zc44, zc45, zc46, zc47 = N8
 
-c47 = -57
+zc48, zc49, zc50, zc51, zc52, zc53, zc54, zc55 = N8
 
-c48 = -58
+zc56, zc57, zc58, zc59, zc60, zc61, zc62, zc63 = N8
 
-c49 = -59
+g2_0, g2_1, g2_2, g2_3, g2_4, g2_5, g2_6, g2_7 = Z8
 
-c50 = -60
+g2_8, g2_9, g2_10, g2_11, g2_12, g2_13, g2_14, g2_15 = Z8
 
-c51 = -61
+g2_16, g2_17, g2_18, g2_19, g2_20, g2_21, g2_22, g2_23 = Z8
 
-c52 = -62
+g2_24, g2_25, g2_26, g2_27, g2_28, g2_29, g2_30, g2_31 = Z8
 
-c53 = -63
+g2_32, g2_33, g2_34, g2_35, g2_36, g2_37, g2_38, g2_39 = Z8
 
-c54 = -64
+g2_40, g2_41, g2_42, g2_43, g2_44, g2_45, g2_46, g2_47 = Z8
 
-c55 = -65
+g2_48, g2_49, g2_50, g2_51, g2_52, g2_53, g2_54, g2_55 = Z8
 
-c56 = -66
+g2_56, g2_57, g2_58, g2_59, g2_60, g2_61, g2_62, g2_63 = Z8
 
-c57 = -67
+r0, r1, r2, r3, r4, r5, r6, r7 = F8
 
-c58 = -68
+r8, r9, r10, r11, r12, r13, r14, r15 = F8
 
-c59 = -69
+r16, r17, r18, r19, r20, r21, r22, r23 = F8
 
-c60 = -70
+r24, r25, r26, r27, r28, r29, r30, r31 = F8
 
-c61 = -71
+r32, r33, r34, r35, r36, r37, r38, r39 = F8
 
-c62 = -72
+r40, r41, r42, r43, r44, r45, r46, r47 = F8
 
-c63 = -73
+r48, r49, r50, r51, r52, r53, r54, r55 = F8
 
-z0 = 0
+r56, r57, r58, r59, r60, r61, r62, r63 = F8
 
-z1 = 0
+row0, row1, row2, row3, row4, row5, row6, row7 = F8
 
-z2 = 0
+T_Z_0 = (-1, 2, 5, 5, 5, 5, 4, 5)
 
-z3 = 0
+T_ZC_1 = (None, ZC_2, ZC_5, ZC_5, ZC_5, ZC_5, ZC_4, ZC_5)
 
-z4 = 0
+T_G2_2 = (0, 1, 1, 1, 1, 1, 1, 1)
 
-z5 = 0
+T_Z_3 = (2, 4, 5, 4, 4, 4, 4, 5)
 
-z6 = 0
+T_ZC_4 = (ZC_2, ZC_4, ZC_5, ZC_4, ZC_4, ZC_4, ZC_4, ZC_5)
 
-z7 = 0
+T_G2_5 = (1, 1, 1, 1, 1, 1, 1, 1)
 
-z8 = 0
+T_Z_6 = (5, 4, 5, 4, 5, 5, 4, 5)
 
-z9 = 0
+T_ZC_7 = (ZC_5, ZC_4, ZC_5, ZC_4, ZC_5, ZC_5, ZC_4, ZC_5)
 
-z10 = 0
+T_Z_8 = (5, 4, 4, 4, 5, 5, 4, 5)
 
-z11 = 0
+T_ZC_9 = (ZC_5, ZC_4, ZC_4, ZC_4, ZC_5, ZC_5, ZC_4, ZC_5)
 
-z12 = 0
+IZ_H5 = ((T_Z_0, T_Z_3, T_Z_6, T_Z_6, T_Z_6, T_Z_6, T_Z_6, T_Z_8), (T_ZC_1, T_ZC_4, T_ZC_7, T_ZC_7, T_ZC_7, T_ZC_7, T_ZC_7, T_ZC_9), (T_G2_2, T_G2_5, T_G2_5, T_G2_5, T_G2_5, T_G2_5, T_G2_5, T_G2_5))
 
-z13 = 0
+T_Z_10 = (0, 3, 6, 6, 6, 6, 5, 6)
 
-z14 = 0
+T_ZC_11 = (ZC_0, ZC_3, ZC_6, ZC_6, ZC_6, ZC_6, ZC_5, ZC_6)
 
-z15 = 0
+T_Z_12 = (3, 5, 6, 5, 5, 5, 5, 6)
 
-z16 = 0
+T_ZC_13 = (ZC_3, ZC_5, ZC_6, ZC_5, ZC_5, ZC_5, ZC_5, ZC_6)
 
-z17 = 0
+T_Z_14 = (6, 5, 6, 5, 6, 6, 5, 6)
 
-z18 = 0
+T_ZC_15 = (ZC_6, ZC_5, ZC_6, ZC_5, ZC_6, ZC_6, ZC_5, ZC_6)
 
-z19 = 0
+T_Z_16 = (6, 5, 5, 5, 6, 6, 5, 6)
 
-z20 = 0
+T_ZC_17 = (ZC_6, ZC_5, ZC_5, ZC_5, ZC_6, ZC_6, ZC_5, ZC_6)
 
-z21 = 0
+IZ_H6 = ((T_Z_10, T_Z_12, T_Z_14, T_Z_14, T_Z_14, T_Z_14, T_Z_14, T_Z_16), (T_ZC_11, T_ZC_13, T_ZC_15, T_ZC_15, T_ZC_15, T_ZC_15, T_ZC_15, T_ZC_17), (T_G2_2, T_G2_5, T_G2_5, T_G2_5, T_G2_5, T_G2_5, T_G2_5, T_G2_5))
 
-z22 = 0
+T_Z_18 = (-1, 2, 5, 99, 99, 99, 99, 99)
 
-z23 = 0
+T_ZC_19 = (None, ZC_2, ZC_5, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z24 = 0
+T_G2_20 = (0, 1, 1, 0, 0, 0, 0, 0)
 
-z25 = 0
+T_Z_21 = (2, 4, 5, 99, 99, 99, 99, 99)
 
-z26 = 0
+T_ZC_22 = (ZC_2, ZC_4, ZC_5, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z27 = 0
+T_G2_23 = (1, 1, 1, 0, 0, 0, 0, 0)
 
-z28 = 0
+T_Z_24 = (5, 4, 5, 99, 99, 99, 99, 99)
 
-z29 = 0
+T_ZC_25 = (ZC_5, ZC_4, ZC_5, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z30 = 0
+T_Z_26 = (5, 4, 99, 99, 99, 99, 99, 99)
 
-z31 = 0
+T_ZC_27 = (ZC_5, ZC_4, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z32 = 0
+T_G2_28 = (1, 1, 0, 0, 0, 0, 0, 0)
 
-z33 = 0
+IZ_B1_H5 = ((T_Z_18, T_Z_21, T_Z_24, T_Z_24, T_Z_24, T_Z_24, T_Z_24, T_Z_26), (T_ZC_19, T_ZC_22, T_ZC_25, T_ZC_25, T_ZC_25, T_ZC_25, T_ZC_25, T_ZC_27), (T_G2_20, T_G2_23, T_G2_23, T_G2_23, T_G2_23, T_G2_23, T_G2_23, T_G2_28))
 
-z34 = 0
+T_Z_29 = (0, 3, 6, 99, 99, 99, 99, 99)
 
-z35 = 0
+T_ZC_30 = (ZC_0, ZC_3, ZC_6, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z36 = 0
+T_Z_31 = (3, 5, 6, 99, 99, 99, 99, 99)
 
-z37 = 0
+T_ZC_32 = (ZC_3, ZC_5, ZC_6, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z38 = 0
+T_Z_33 = (6, 5, 6, 99, 99, 99, 99, 99)
 
-z39 = 0
+T_ZC_34 = (ZC_6, ZC_5, ZC_6, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z40 = 0
+T_Z_35 = (6, 5, 99, 99, 99, 99, 99, 99)
 
-z41 = 0
+T_ZC_36 = (ZC_6, ZC_5, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z42 = 0
+IZ_B1_H6 = ((T_Z_29, T_Z_31, T_Z_33, T_Z_33, T_Z_33, T_Z_33, T_Z_33, T_Z_35), (T_ZC_30, T_ZC_32, T_ZC_34, T_ZC_34, T_ZC_34, T_ZC_34, T_ZC_34, T_ZC_36), (T_G2_20, T_G2_23, T_G2_23, T_G2_23, T_G2_23, T_G2_23, T_G2_23, T_G2_28))
 
-z43 = 0
+T_Z_37 = (-1, 2, 5, 5, 99, 99, 99, 99)
 
-z44 = 0
+T_ZC_38 = (None, ZC_2, ZC_5, ZC_5, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z45 = 0
+T_G2_39 = (0, 1, 1, 1, 0, 0, 0, 0)
 
-z46 = 0
+T_Z_40 = (2, 4, 5, 4, 99, 99, 99, 99)
 
-z47 = 0
+T_ZC_41 = (ZC_2, ZC_4, ZC_5, ZC_4, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z48 = 0
+T_G2_42 = (1, 1, 1, 1, 0, 0, 0, 0)
 
-z49 = 0
+T_Z_43 = (5, 4, 5, 4, 5, 99, 99, 99)
 
-z50 = 0
+T_ZC_44 = (ZC_5, ZC_4, ZC_5, ZC_4, ZC_5, ZC_99, ZC_99, ZC_99)
 
-z51 = 0
+T_G2_45 = (1, 1, 1, 1, 1, 0, 0, 0)
 
-z52 = 0
+T_Z_46 = (5, 4, 4, 4, 5, 99, 99, 99)
 
-z53 = 0
+T_ZC_47 = (ZC_5, ZC_4, ZC_4, ZC_4, ZC_5, ZC_99, ZC_99, ZC_99)
 
-z54 = 0
+IZ_B2_H5 = ((T_Z_37, T_Z_40, T_Z_43, T_Z_43, T_Z_43, T_Z_43, T_Z_43, T_Z_46), (T_ZC_38, T_ZC_41, T_ZC_44, T_ZC_44, T_ZC_44, T_ZC_44, T_ZC_44, T_ZC_47), (T_G2_39, T_G2_42, T_G2_45, T_G2_45, T_G2_45, T_G2_45, T_G2_45, T_G2_45))
 
-z55 = 0
+T_Z_48 = (0, 3, 6, 6, 99, 99, 99, 99)
 
-z56 = 0
+T_ZC_49 = (ZC_0, ZC_3, ZC_6, ZC_6, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z57 = 0
+T_Z_50 = (3, 5, 6, 5, 99, 99, 99, 99)
 
-z58 = 0
+T_ZC_51 = (ZC_3, ZC_5, ZC_6, ZC_5, ZC_99, ZC_99, ZC_99, ZC_99)
 
-z59 = 0
+T_Z_52 = (6, 5, 6, 5, 6, 99, 99, 99)
 
-z60 = 0
+T_ZC_53 = (ZC_6, ZC_5, ZC_6, ZC_5, ZC_6, ZC_99, ZC_99, ZC_99)
 
-z61 = 0
+T_Z_54 = (6, 5, 5, 5, 6, 99, 99, 99)
 
-z62 = 0
+T_ZC_55 = (ZC_6, ZC_5, ZC_5, ZC_5, ZC_6, ZC_99, ZC_99, ZC_99)
 
-z63 = 0
+IZ_B2_H6 = ((T_Z_48, T_Z_50, T_Z_52, T_Z_52, T_Z_52, T_Z_52, T_Z_52, T_Z_54), (T_ZC_49, T_ZC_51, T_ZC_53, T_ZC_53, T_ZC_53, T_ZC_53, T_ZC_53, T_ZC_55), (T_G2_39, T_G2_42, T_G2_45, T_G2_45, T_G2_45, T_G2_45, T_G2_45, T_G2_45))
 
-r1 = False
-
-r2 = False
-
-r3 = False
-
-r4 = False
-
-r5 = False
-
-r6 = False
-
-r7 = False
-
-r8 = False
-
-r9 = False
-
-r10 = False
-
-r11 = False
-
-r12 = False
-
-r13 = False
-
-r14 = False
-
-r15 = False
-
-r16 = False
-
-r17 = False
-
-r18 = False
-
-r19 = False
-
-r20 = False
-
-r21 = False
-
-r22 = False
-
-r23 = False
-
-r24 = False
-
-r25 = False
-
-r26 = False
-
-r27 = False
-
-r28 = False
-
-r29 = False
-
-r30 = False
-
-r31 = False
-
-r32 = False
-
-r33 = False
-
-r34 = False
-
-r35 = False
-
-r36 = False
-
-r37 = False
-
-r38 = False
-
-r39 = False
-
-r40 = False
-
-r41 = False
-
-r42 = False
-
-r43 = False
-
-r44 = False
-
-r45 = False
-
-r46 = False
-
-r47 = False
-
-r48 = False
-
-r49 = False
-
-r50 = False
-
-r51 = False
-
-r52 = False
-
-r53 = False
-
-r54 = False
-
-r55 = False
-
-r56 = False
-
-r57 = False
-
-r58 = False
-
-r59 = False
-
-r60 = False
-
-r61 = False
-
-r62 = False
-
-r63 = False
-
-row0 = False
-
-row1 = False
-
-row2 = False
-
-row3 = False
-
-row4 = False
-
-row5 = False
-
-row6 = False
-
-row7 = False
-
-def clear_r():
+def init_z(spec):
+    global c0
+    global z0
+    global r0
+    global zc0
+    global g2_0
+    global c1
+    global z1
     global r1
+    global zc1
+    global g2_1
+    global c2
+    global z2
     global r2
+    global zc2
+    global g2_2
+    global c3
+    global z3
     global r3
+    global zc3
+    global g2_3
+    global c4
+    global z4
     global r4
+    global zc4
+    global g2_4
+    global c5
+    global z5
     global r5
+    global zc5
+    global g2_5
+    global c6
+    global z6
     global r6
+    global zc6
+    global g2_6
+    global c7
+    global z7
     global r7
+    global zc7
+    global g2_7
+    global c8
+    global z8
     global r8
+    global zc8
+    global g2_8
+    global c9
+    global z9
     global r9
+    global zc9
+    global g2_9
+    global c10
+    global z10
     global r10
+    global zc10
+    global g2_10
+    global c11
+    global z11
     global r11
+    global zc11
+    global g2_11
+    global c12
+    global z12
     global r12
+    global zc12
+    global g2_12
+    global c13
+    global z13
     global r13
+    global zc13
+    global g2_13
+    global c14
+    global z14
     global r14
+    global zc14
+    global g2_14
+    global c15
+    global z15
     global r15
+    global zc15
+    global g2_15
+    global c16
+    global z16
     global r16
+    global zc16
+    global g2_16
+    global c17
+    global z17
     global r17
+    global zc17
+    global g2_17
+    global c18
+    global z18
     global r18
+    global zc18
+    global g2_18
+    global c19
+    global z19
     global r19
+    global zc19
+    global g2_19
+    global c20
+    global z20
     global r20
+    global zc20
+    global g2_20
+    global c21
+    global z21
     global r21
+    global zc21
+    global g2_21
+    global c22
+    global z22
     global r22
+    global zc22
+    global g2_22
+    global c23
+    global z23
     global r23
+    global zc23
+    global g2_23
+    global c24
+    global z24
     global r24
+    global zc24
+    global g2_24
+    global c25
+    global z25
     global r25
+    global zc25
+    global g2_25
+    global c26
+    global z26
     global r26
+    global zc26
+    global g2_26
+    global c27
+    global z27
     global r27
+    global zc27
+    global g2_27
+    global c28
+    global z28
     global r28
+    global zc28
+    global g2_28
+    global c29
+    global z29
     global r29
+    global zc29
+    global g2_29
+    global c30
+    global z30
     global r30
+    global zc30
+    global g2_30
+    global c31
+    global z31
     global r31
+    global zc31
+    global g2_31
+    global c32
+    global z32
     global r32
+    global zc32
+    global g2_32
+    global c33
+    global z33
     global r33
+    global zc33
+    global g2_33
+    global c34
+    global z34
     global r34
+    global zc34
+    global g2_34
+    global c35
+    global z35
     global r35
+    global zc35
+    global g2_35
+    global c36
+    global z36
     global r36
+    global zc36
+    global g2_36
+    global c37
+    global z37
     global r37
+    global zc37
+    global g2_37
+    global c38
+    global z38
     global r38
+    global zc38
+    global g2_38
+    global c39
+    global z39
     global r39
+    global zc39
+    global g2_39
+    global c40
+    global z40
     global r40
+    global zc40
+    global g2_40
+    global c41
+    global z41
     global r41
+    global zc41
+    global g2_41
+    global c42
+    global z42
     global r42
+    global zc42
+    global g2_42
+    global c43
+    global z43
     global r43
+    global zc43
+    global g2_43
+    global c44
+    global z44
     global r44
+    global zc44
+    global g2_44
+    global c45
+    global z45
     global r45
+    global zc45
+    global g2_45
+    global c46
+    global z46
     global r46
+    global zc46
+    global g2_46
+    global c47
+    global z47
     global r47
+    global zc47
+    global g2_47
+    global c48
+    global z48
     global r48
+    global zc48
+    global g2_48
+    global c49
+    global z49
     global r49
+    global zc49
+    global g2_49
+    global c50
+    global z50
     global r50
+    global zc50
+    global g2_50
+    global c51
+    global z51
     global r51
+    global zc51
+    global g2_51
+    global c52
+    global z52
     global r52
+    global zc52
+    global g2_52
+    global c53
+    global z53
     global r53
+    global zc53
+    global g2_53
+    global c54
+    global z54
     global r54
+    global zc54
+    global g2_54
+    global c55
+    global z55
     global r55
+    global zc55
+    global g2_55
+    global c56
+    global z56
     global r56
+    global zc56
+    global g2_56
+    global c57
+    global z57
     global r57
+    global zc57
+    global g2_57
+    global c58
+    global z58
     global r58
+    global zc58
+    global g2_58
+    global c59
+    global z59
     global r59
+    global zc59
+    global g2_59
+    global c60
+    global z60
     global r60
+    global zc60
+    global g2_60
+    global c61
+    global z61
     global r61
+    global zc61
+    global g2_61
+    global c62
+    global z62
     global r62
+    global zc62
+    global g2_62
+    global c63
+    global z63
     global r63
+    global zc63
+    global g2_63
     global row0
     global row1
     global row2
@@ -695,1143 +789,51 @@ def clear_r():
     global row5
     global row6
     global row7
-    r1 = False
-    r2 = False
-    r3 = False
-    r4 = False
-    r5 = False
-    r6 = False
-    r7 = False
-    r8 = False
-    r9 = False
-    r10 = False
-    r11 = False
-    r12 = False
-    r13 = False
-    r14 = False
-    r15 = False
-    r16 = False
-    r17 = False
-    r18 = False
-    r19 = False
-    r20 = False
-    r21 = False
-    r22 = False
-    r23 = False
-    r24 = False
-    r25 = False
-    r26 = False
-    r27 = False
-    r28 = False
-    r29 = False
-    r30 = False
-    r31 = False
-    r32 = False
-    r33 = False
-    r34 = False
-    r35 = False
-    r36 = False
-    r37 = False
-    r38 = False
-    r39 = False
-    r40 = False
-    r41 = False
-    r42 = False
-    r43 = False
-    r44 = False
-    r45 = False
-    r46 = False
-    r47 = False
-    r48 = False
-    r49 = False
-    r50 = False
-    r51 = False
-    r52 = False
-    r53 = False
-    r54 = False
-    r55 = False
-    r56 = False
-    r57 = False
-    r58 = False
-    r59 = False
-    r60 = False
-    r61 = False
-    r62 = False
-    r63 = False
-    row0 = False
-    row1 = False
-    row2 = False
-    row3 = False
-    row4 = False
-    row5 = False
-    row6 = False
-    row7 = False
-
-def init_z_h5():
-    global c0
-    global z0
-    global z1
-    global z2
-    global z3
-    global z4
-    global z5
-    global z6
-    global z7
-    global z8
-    global z9
-    global z10
-    global z11
-    global z12
-    global z13
-    global z14
-    global z15
-    global z16
-    global z17
-    global z18
-    global z19
-    global z20
-    global z21
-    global z22
-    global z23
-    global z24
-    global z25
-    global z26
-    global z27
-    global z28
-    global z29
-    global z30
-    global z31
-    global z32
-    global z33
-    global z34
-    global z35
-    global z36
-    global z37
-    global z38
-    global z39
-    global z40
-    global z41
-    global z42
-    global z43
-    global z44
-    global z45
-    global z46
-    global z47
-    global z48
-    global z49
-    global z50
-    global z51
-    global z52
-    global z53
-    global z54
-    global z55
-    global z56
-    global z57
-    global z58
-    global z59
-    global z60
-    global z61
-    global z62
-    global z63
-    c0 = -2
-    z0 = -1
-    z1 = 2
-    z2 = 5
-    z3 = 5
-    z4 = 5
-    z5 = 5
-    z6 = 4
-    z7 = 5
-    z8 = 2
-    z9 = 4
-    z10 = 5
-    z11 = 4
-    z12 = 4
-    z13 = 4
-    z14 = 4
-    z15 = 5
-    z16 = 5
-    z17 = 4
-    z18 = 5
-    z19 = 4
-    z20 = 5
-    z21 = 5
-    z22 = 4
-    z23 = 5
-    z24 = 5
-    z25 = 4
-    z26 = 5
-    z27 = 4
-    z28 = 5
-    z29 = 5
-    z30 = 4
-    z31 = 5
-    z32 = 5
-    z33 = 4
-    z34 = 5
-    z35 = 4
-    z36 = 5
-    z37 = 5
-    z38 = 4
-    z39 = 5
-    z40 = 5
-    z41 = 4
-    z42 = 5
-    z43 = 4
-    z44 = 5
-    z45 = 5
-    z46 = 4
-    z47 = 5
-    z48 = 5
-    z49 = 4
-    z50 = 5
-    z51 = 4
-    z52 = 5
-    z53 = 5
-    z54 = 4
-    z55 = 5
-    z56 = 5
-    z57 = 4
-    z58 = 4
-    z59 = 4
-    z60 = 5
-    z61 = 5
-    z62 = 4
-    z63 = 5
-    clear_r()
-
-def init_z_h6():
-    global c0
-    global z0
-    global z1
-    global z2
-    global z3
-    global z4
-    global z5
-    global z6
-    global z7
-    global z8
-    global z9
-    global z10
-    global z11
-    global z12
-    global z13
-    global z14
-    global z15
-    global z16
-    global z17
-    global z18
-    global z19
-    global z20
-    global z21
-    global z22
-    global z23
-    global z24
-    global z25
-    global z26
-    global z27
-    global z28
-    global z29
-    global z30
-    global z31
-    global z32
-    global z33
-    global z34
-    global z35
-    global z36
-    global z37
-    global z38
-    global z39
-    global z40
-    global z41
-    global z42
-    global z43
-    global z44
-    global z45
-    global z46
-    global z47
-    global z48
-    global z49
-    global z50
-    global z51
-    global z52
-    global z53
-    global z54
-    global z55
-    global z56
-    global z57
-    global z58
-    global z59
-    global z60
-    global z61
-    global z62
-    global z63
-    c0 = -2
-    z0 = 0
-    z1 = 3
-    z2 = 6
-    z3 = 6
-    z4 = 6
-    z5 = 6
-    z6 = 5
-    z7 = 6
-    z8 = 3
-    z9 = 5
-    z10 = 6
-    z11 = 5
-    z12 = 5
-    z13 = 5
-    z14 = 5
-    z15 = 6
-    z16 = 6
-    z17 = 5
-    z18 = 6
-    z19 = 5
-    z20 = 6
-    z21 = 6
-    z22 = 5
-    z23 = 6
-    z24 = 6
-    z25 = 5
-    z26 = 6
-    z27 = 5
-    z28 = 6
-    z29 = 6
-    z30 = 5
-    z31 = 6
-    z32 = 6
-    z33 = 5
-    z34 = 6
-    z35 = 5
-    z36 = 6
-    z37 = 6
-    z38 = 5
-    z39 = 6
-    z40 = 6
-    z41 = 5
-    z42 = 6
-    z43 = 5
-    z44 = 6
-    z45 = 6
-    z46 = 5
-    z47 = 6
-    z48 = 6
-    z49 = 5
-    z50 = 6
-    z51 = 5
-    z52 = 6
-    z53 = 6
-    z54 = 5
-    z55 = 6
-    z56 = 6
-    z57 = 5
-    z58 = 5
-    z59 = 5
-    z60 = 6
-    z61 = 6
-    z62 = 5
-    z63 = 6
-    clear_r()
-
-def init_z_b1_h5():
-    global c0
-    global c3
-    global c4
-    global c5
-    global c6
-    global c7
-    global c11
-    global c12
-    global c13
-    global c14
-    global c15
-    global c19
-    global c20
-    global c21
-    global c22
-    global c23
-    global c27
-    global c28
-    global c29
-    global c30
-    global c31
-    global c35
-    global c36
-    global c37
-    global c38
-    global c39
-    global c43
-    global c44
-    global c45
-    global c46
-    global c47
-    global c51
-    global c52
-    global c53
-    global c54
-    global c55
-    global c58
-    global c59
-    global c60
-    global c61
-    global c62
-    global c63
-    global z0
-    global z1
-    global z2
-    global z3
-    global z4
-    global z5
-    global z6
-    global z7
-    global z8
-    global z9
-    global z10
-    global z11
-    global z12
-    global z13
-    global z14
-    global z15
-    global z16
-    global z17
-    global z18
-    global z19
-    global z20
-    global z21
-    global z22
-    global z23
-    global z24
-    global z25
-    global z26
-    global z27
-    global z28
-    global z29
-    global z30
-    global z31
-    global z32
-    global z33
-    global z34
-    global z35
-    global z36
-    global z37
-    global z38
-    global z39
-    global z40
-    global z41
-    global z42
-    global z43
-    global z44
-    global z45
-    global z46
-    global z47
-    global z48
-    global z49
-    global z50
-    global z51
-    global z52
-    global z53
-    global z54
-    global z55
-    global z56
-    global z57
-    global z58
-    global z59
-    global z60
-    global z61
-    global z62
-    global z63
-    c0 = -2
-    c3 = -13
-    c4 = -14
-    c5 = -15
-    c6 = -16
-    c7 = -17
-    c11 = -21
-    c12 = -22
-    c13 = -23
-    c14 = -24
-    c15 = -25
-    c19 = -29
-    c20 = -30
-    c21 = -31
-    c22 = -32
-    c23 = -33
-    c27 = -37
-    c28 = -38
-    c29 = -39
-    c30 = -40
-    c31 = -41
-    c35 = -45
-    c36 = -46
-    c37 = -47
-    c38 = -48
-    c39 = -49
-    c43 = -53
-    c44 = -54
-    c45 = -55
-    c46 = -56
-    c47 = -57
-    c51 = -61
-    c52 = -62
-    c53 = -63
-    c54 = -64
-    c55 = -65
-    c58 = -68
-    c59 = -69
-    c60 = -70
-    c61 = -71
-    c62 = -72
-    c63 = -73
-    z0 = -1
-    z1 = 2
-    z2 = 5
-    z3 = 99
-    z4 = 99
-    z5 = 99
-    z6 = 99
-    z7 = 99
-    z8 = 2
-    z9 = 4
-    z10 = 5
-    z11 = 99
-    z12 = 99
-    z13 = 99
-    z14 = 99
-    z15 = 99
-    z16 = 5
-    z17 = 4
-    z18 = 5
-    z19 = 99
-    z20 = 99
-    z21 = 99
-    z22 = 99
-    z23 = 99
-    z24 = 5
-    z25 = 4
-    z26 = 5
-    z27 = 99
-    z28 = 99
-    z29 = 99
-    z30 = 99
-    z31 = 99
-    z32 = 5
-    z33 = 4
-    z34 = 5
-    z35 = 99
-    z36 = 99
-    z37 = 99
-    z38 = 99
-    z39 = 99
-    z40 = 5
-    z41 = 4
-    z42 = 5
-    z43 = 99
-    z44 = 99
-    z45 = 99
-    z46 = 99
-    z47 = 99
-    z48 = 5
-    z49 = 4
-    z50 = 5
-    z51 = 99
-    z52 = 99
-    z53 = 99
-    z54 = 99
-    z55 = 99
-    z56 = 5
-    z57 = 4
-    z58 = 99
-    z59 = 99
-    z60 = 99
-    z61 = 99
-    z62 = 99
-    z63 = 99
-    clear_r()
-
-def init_z_b1_h6():
-    global c0
-    global c3
-    global c4
-    global c5
-    global c6
-    global c7
-    global c11
-    global c12
-    global c13
-    global c14
-    global c15
-    global c19
-    global c20
-    global c21
-    global c22
-    global c23
-    global c27
-    global c28
-    global c29
-    global c30
-    global c31
-    global c35
-    global c36
-    global c37
-    global c38
-    global c39
-    global c43
-    global c44
-    global c45
-    global c46
-    global c47
-    global c51
-    global c52
-    global c53
-    global c54
-    global c55
-    global c58
-    global c59
-    global c60
-    global c61
-    global c62
-    global c63
-    global z0
-    global z1
-    global z2
-    global z3
-    global z4
-    global z5
-    global z6
-    global z7
-    global z8
-    global z9
-    global z10
-    global z11
-    global z12
-    global z13
-    global z14
-    global z15
-    global z16
-    global z17
-    global z18
-    global z19
-    global z20
-    global z21
-    global z22
-    global z23
-    global z24
-    global z25
-    global z26
-    global z27
-    global z28
-    global z29
-    global z30
-    global z31
-    global z32
-    global z33
-    global z34
-    global z35
-    global z36
-    global z37
-    global z38
-    global z39
-    global z40
-    global z41
-    global z42
-    global z43
-    global z44
-    global z45
-    global z46
-    global z47
-    global z48
-    global z49
-    global z50
-    global z51
-    global z52
-    global z53
-    global z54
-    global z55
-    global z56
-    global z57
-    global z58
-    global z59
-    global z60
-    global z61
-    global z62
-    global z63
-    c0 = -2
-    c3 = -13
-    c4 = -14
-    c5 = -15
-    c6 = -16
-    c7 = -17
-    c11 = -21
-    c12 = -22
-    c13 = -23
-    c14 = -24
-    c15 = -25
-    c19 = -29
-    c20 = -30
-    c21 = -31
-    c22 = -32
-    c23 = -33
-    c27 = -37
-    c28 = -38
-    c29 = -39
-    c30 = -40
-    c31 = -41
-    c35 = -45
-    c36 = -46
-    c37 = -47
-    c38 = -48
-    c39 = -49
-    c43 = -53
-    c44 = -54
-    c45 = -55
-    c46 = -56
-    c47 = -57
-    c51 = -61
-    c52 = -62
-    c53 = -63
-    c54 = -64
-    c55 = -65
-    c58 = -68
-    c59 = -69
-    c60 = -70
-    c61 = -71
-    c62 = -72
-    c63 = -73
-    z0 = 0
-    z1 = 3
-    z2 = 6
-    z3 = 99
-    z4 = 99
-    z5 = 99
-    z6 = 99
-    z7 = 99
-    z8 = 3
-    z9 = 5
-    z10 = 6
-    z11 = 99
-    z12 = 99
-    z13 = 99
-    z14 = 99
-    z15 = 99
-    z16 = 6
-    z17 = 5
-    z18 = 6
-    z19 = 99
-    z20 = 99
-    z21 = 99
-    z22 = 99
-    z23 = 99
-    z24 = 6
-    z25 = 5
-    z26 = 6
-    z27 = 99
-    z28 = 99
-    z29 = 99
-    z30 = 99
-    z31 = 99
-    z32 = 6
-    z33 = 5
-    z34 = 6
-    z35 = 99
-    z36 = 99
-    z37 = 99
-    z38 = 99
-    z39 = 99
-    z40 = 6
-    z41 = 5
-    z42 = 6
-    z43 = 99
-    z44 = 99
-    z45 = 99
-    z46 = 99
-    z47 = 99
-    z48 = 6
-    z49 = 5
-    z50 = 6
-    z51 = 99
-    z52 = 99
-    z53 = 99
-    z54 = 99
-    z55 = 99
-    z56 = 6
-    z57 = 5
-    z58 = 99
-    z59 = 99
-    z60 = 99
-    z61 = 99
-    z62 = 99
-    z63 = 99
-    clear_r()
-
-def init_z_b2_h5():
-    global c0
-    global c4
-    global c5
-    global c6
-    global c7
-    global c12
-    global c13
-    global c14
-    global c15
-    global c21
-    global c22
-    global c23
-    global c29
-    global c30
-    global c31
-    global c37
-    global c38
-    global c39
-    global c45
-    global c46
-    global c47
-    global c53
-    global c54
-    global c55
-    global c61
-    global c62
-    global c63
-    global z0
-    global z1
-    global z2
-    global z3
-    global z4
-    global z5
-    global z6
-    global z7
-    global z8
-    global z9
-    global z10
-    global z11
-    global z12
-    global z13
-    global z14
-    global z15
-    global z16
-    global z17
-    global z18
-    global z19
-    global z20
-    global z21
-    global z22
-    global z23
-    global z24
-    global z25
-    global z26
-    global z27
-    global z28
-    global z29
-    global z30
-    global z31
-    global z32
-    global z33
-    global z34
-    global z35
-    global z36
-    global z37
-    global z38
-    global z39
-    global z40
-    global z41
-    global z42
-    global z43
-    global z44
-    global z45
-    global z46
-    global z47
-    global z48
-    global z49
-    global z50
-    global z51
-    global z52
-    global z53
-    global z54
-    global z55
-    global z56
-    global z57
-    global z58
-    global z59
-    global z60
-    global z61
-    global z62
-    global z63
-    c0 = -2
-    c4 = -14
-    c5 = -15
-    c6 = -16
-    c7 = -17
-    c12 = -22
-    c13 = -23
-    c14 = -24
-    c15 = -25
-    c21 = -31
-    c22 = -32
-    c23 = -33
-    c29 = -39
-    c30 = -40
-    c31 = -41
-    c37 = -47
-    c38 = -48
-    c39 = -49
-    c45 = -55
-    c46 = -56
-    c47 = -57
-    c53 = -63
-    c54 = -64
-    c55 = -65
-    c61 = -71
-    c62 = -72
-    c63 = -73
-    z0 = -1
-    z1 = 2
-    z2 = 5
-    z3 = 5
-    z4 = 99
-    z5 = 99
-    z6 = 99
-    z7 = 99
-    z8 = 2
-    z9 = 4
-    z10 = 5
-    z11 = 4
-    z12 = 99
-    z13 = 99
-    z14 = 99
-    z15 = 99
-    z16 = 5
-    z17 = 4
-    z18 = 5
-    z19 = 4
-    z20 = 5
-    z21 = 99
-    z22 = 99
-    z23 = 99
-    z24 = 5
-    z25 = 4
-    z26 = 5
-    z27 = 4
-    z28 = 5
-    z29 = 99
-    z30 = 99
-    z31 = 99
-    z32 = 5
-    z33 = 4
-    z34 = 5
-    z35 = 4
-    z36 = 5
-    z37 = 99
-    z38 = 99
-    z39 = 99
-    z40 = 5
-    z41 = 4
-    z42 = 5
-    z43 = 4
-    z44 = 5
-    z45 = 99
-    z46 = 99
-    z47 = 99
-    z48 = 5
-    z49 = 4
-    z50 = 5
-    z51 = 4
-    z52 = 5
-    z53 = 99
-    z54 = 99
-    z55 = 99
-    z56 = 5
-    z57 = 4
-    z58 = 4
-    z59 = 4
-    z60 = 5
-    z61 = 99
-    z62 = 99
-    z63 = 99
-    clear_r()
-
-def init_z_b2_h6():
-    global c0
-    global c4
-    global c5
-    global c6
-    global c7
-    global c12
-    global c13
-    global c14
-    global c15
-    global c21
-    global c22
-    global c23
-    global c29
-    global c30
-    global c31
-    global c37
-    global c38
-    global c39
-    global c45
-    global c46
-    global c47
-    global c53
-    global c54
-    global c55
-    global c61
-    global c62
-    global c63
-    global z0
-    global z1
-    global z2
-    global z3
-    global z4
-    global z5
-    global z6
-    global z7
-    global z8
-    global z9
-    global z10
-    global z11
-    global z12
-    global z13
-    global z14
-    global z15
-    global z16
-    global z17
-    global z18
-    global z19
-    global z20
-    global z21
-    global z22
-    global z23
-    global z24
-    global z25
-    global z26
-    global z27
-    global z28
-    global z29
-    global z30
-    global z31
-    global z32
-    global z33
-    global z34
-    global z35
-    global z36
-    global z37
-    global z38
-    global z39
-    global z40
-    global z41
-    global z42
-    global z43
-    global z44
-    global z45
-    global z46
-    global z47
-    global z48
-    global z49
-    global z50
-    global z51
-    global z52
-    global z53
-    global z54
-    global z55
-    global z56
-    global z57
-    global z58
-    global z59
-    global z60
-    global z61
-    global z62
-    global z63
-    c0 = -2
-    c4 = -14
-    c5 = -15
-    c6 = -16
-    c7 = -17
-    c12 = -22
-    c13 = -23
-    c14 = -24
-    c15 = -25
-    c21 = -31
-    c22 = -32
-    c23 = -33
-    c29 = -39
-    c30 = -40
-    c31 = -41
-    c37 = -47
-    c38 = -48
-    c39 = -49
-    c45 = -55
-    c46 = -56
-    c47 = -57
-    c53 = -63
-    c54 = -64
-    c55 = -65
-    c61 = -71
-    c62 = -72
-    c63 = -73
-    z0 = 0
-    z1 = 3
-    z2 = 6
-    z3 = 6
-    z4 = 99
-    z5 = 99
-    z6 = 99
-    z7 = 99
-    z8 = 3
-    z9 = 5
-    z10 = 6
-    z11 = 5
-    z12 = 99
-    z13 = 99
-    z14 = 99
-    z15 = 99
-    z16 = 6
-    z17 = 5
-    z18 = 6
-    z19 = 5
-    z20 = 6
-    z21 = 99
-    z22 = 99
-    z23 = 99
-    z24 = 6
-    z25 = 5
-    z26 = 6
-    z27 = 5
-    z28 = 6
-    z29 = 99
-    z30 = 99
-    z31 = 99
-    z32 = 6
-    z33 = 5
-    z34 = 6
-    z35 = 5
-    z36 = 6
-    z37 = 99
-    z38 = 99
-    z39 = 99
-    z40 = 6
-    z41 = 5
-    z42 = 6
-    z43 = 5
-    z44 = 6
-    z45 = 99
-    z46 = 99
-    z47 = 99
-    z48 = 6
-    z49 = 5
-    z50 = 6
-    z51 = 5
-    z52 = 6
-    z53 = 99
-    z54 = 99
-    z55 = 99
-    z56 = 6
-    z57 = 5
-    z58 = 5
-    z59 = 5
-    z60 = 6
-    z61 = 99
-    z62 = 99
-    z63 = 99
-    clear_r()
+    zt, zct, g2t = spec
+    z0r, z1r, z2r, z3r, z4r, z5r, z6r, z7r = zt
+    zc0r, zc1r, zc2r, zc3r, zc4r, zc5r, zc6r, zc7r = zct
+    g0r, g1r, g2r, g3r, g4r, g5r, g6r, g7r = g2t
+    c0, c1, c2, c3, c4, c5, c6, c7 = M2_8
+    z0, z1, z2, z3, z4, z5, z6, z7 = z0r
+    r0, r1, r2, r3, r4, r5, r6, r7 = F8
+    zc0, zc1, zc2, zc3, zc4, zc5, zc6, zc7 = zc0r
+    g2_0, g2_1, g2_2, g2_3, g2_4, g2_5, g2_6, g2_7 = g0r
+    c8, c9, c10, c11, c12, c13, c14, c15 = M2_8
+    z8, z9, z10, z11, z12, z13, z14, z15 = z1r
+    r8, r9, r10, r11, r12, r13, r14, r15 = F8
+    zc8, zc9, zc10, zc11, zc12, zc13, zc14, zc15 = zc1r
+    g2_8, g2_9, g2_10, g2_11, g2_12, g2_13, g2_14, g2_15 = g1r
+    c16, c17, c18, c19, c20, c21, c22, c23 = M2_8
+    z16, z17, z18, z19, z20, z21, z22, z23 = z2r
+    r16, r17, r18, r19, r20, r21, r22, r23 = F8
+    zc16, zc17, zc18, zc19, zc20, zc21, zc22, zc23 = zc2r
+    g2_16, g2_17, g2_18, g2_19, g2_20, g2_21, g2_22, g2_23 = g2r
+    c24, c25, c26, c27, c28, c29, c30, c31 = M2_8
+    z24, z25, z26, z27, z28, z29, z30, z31 = z3r
+    r24, r25, r26, r27, r28, r29, r30, r31 = F8
+    zc24, zc25, zc26, zc27, zc28, zc29, zc30, zc31 = zc3r
+    g2_24, g2_25, g2_26, g2_27, g2_28, g2_29, g2_30, g2_31 = g3r
+    c32, c33, c34, c35, c36, c37, c38, c39 = M2_8
+    z32, z33, z34, z35, z36, z37, z38, z39 = z4r
+    r32, r33, r34, r35, r36, r37, r38, r39 = F8
+    zc32, zc33, zc34, zc35, zc36, zc37, zc38, zc39 = zc4r
+    g2_32, g2_33, g2_34, g2_35, g2_36, g2_37, g2_38, g2_39 = g4r
+    c40, c41, c42, c43, c44, c45, c46, c47 = M2_8
+    z40, z41, z42, z43, z44, z45, z46, z47 = z5r
+    r40, r41, r42, r43, r44, r45, r46, r47 = F8
+    zc40, zc41, zc42, zc43, zc44, zc45, zc46, zc47 = zc5r
+    g2_40, g2_41, g2_42, g2_43, g2_44, g2_45, g2_46, g2_47 = g5r
+    c48, c49, c50, c51, c52, c53, c54, c55 = M2_8
+    z48, z49, z50, z51, z52, z53, z54, z55 = z6r
+    r48, r49, r50, r51, r52, r53, r54, r55 = F8
+    zc48, zc49, zc50, zc51, zc52, zc53, zc54, zc55 = zc6r
+    g2_48, g2_49, g2_50, g2_51, g2_52, g2_53, g2_54, g2_55 = g6r
+    c56, c57, c58, c59, c60, c61, c62, c63 = M2_8
+    z56, z57, z58, z59, z60, z61, z62, z63 = z7r
+    r56, r57, r58, r59, r60, r61, r62, r63 = F8
+    zc56, zc57, zc58, zc59, zc60, zc61, zc62, zc63 = zc7r
+    g2_56, g2_57, g2_58, g2_59, g2_60, g2_61, g2_62, g2_63 = g7r
+    row0, row1, row2, row3, row4, row5, row6, row7 = F8
 
 VIS_B1 = (0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0)
 
@@ -2566,36 +1568,32 @@ def ur_0():
             row0 = True
 def dae_0(d):
     global c0
+    global zc0
     global z0
-    z0 -= 1
+    global g2_0
+    zc0, z0, g2_0 = zc0
     if z0:
         c0 = measure(d)
         ur_0()
     else:
-        c0 = -10
+        c0 = -1
 def dcur_0():
     global c0
+    global zc0
     global z0
+    global g2_0
     oc = c0
-    z0 -= 1
-    if z0:
-        c0 = measure()
-    else:
-        c0 = -10
+    zc0, z0, g2_0 = zc0
+    c0 = measure()
     return oc
-def dcur_ur_0():
-    global c0
-    global z0
-    z0 -= 1
-    if z0:
-        c0 = measure()
-        ur_0()
-    else:
-        c0 = -10
 def inc_ur_0(col):
     global c0
+    global zc0
     global z0
+    global g2_0
     z0 += 1
+    zc0 = Z_CH[z0]
+    g2_0 = z0 >= 2
     c0 = col
     ur_0()
 def gz_0():
@@ -2635,40 +1633,38 @@ def ur_1():
             row0 = True
 def dae_1(d):
     global c1
+    global zc1
     global z1
-    z1 -= 1
+    global g2_1
+    zc1, z1, g2_1 = zc1
     if z1:
         c1 = measure(d)
         ur_1()
     else:
-        c1 = -11
+        c1 = -1
 def dcur_1():
     global c1
+    global zc1
     global z1
+    global g2_1
     oc = c1
-    z1 -= 1
-    if z1:
-        c1 = measure()
-    else:
-        c1 = -11
+    zc1, z1, g2_1 = zc1
+    c1 = measure()
     return oc
-def dcur_ur_1():
-    global c1
-    global z1
-    z1 -= 1
-    if z1:
-        c1 = measure()
-        ur_1()
-    else:
-        c1 = -11
 def inc_ur_1(col):
     global c1
+    global zc1
     global z1
+    global g2_1
     z1 += 1
+    zc1 = Z_CH[z1]
+    g2_1 = z1 >= 2
     c1 = col
     ur_1()
 def gz_1():
     return z1
+def gr_1():
+    return r1
 def exr_1(rt):
     global r1
     r1 = False
@@ -2740,40 +1736,41 @@ def ur_2():
             row0 = True
 def dae_2(d):
     global c2
+    global zc2
     global z2
-    z2 -= 1
+    global g2_2
+    zc2, z2, g2_2 = zc2
     if z2:
         c2 = measure(d)
         ur_2()
     else:
-        c2 = -12
+        c2 = -1
 def dcur_2():
     global c2
+    global zc2
     global z2
+    global g2_2
     oc = c2
-    z2 -= 1
+    zc2, z2, g2_2 = zc2
     if z2:
         c2 = measure()
     else:
-        c2 = -12
+        c2 = -1
     return oc
-def dcur_ur_2():
-    global c2
-    global z2
-    z2 -= 1
-    if z2:
-        c2 = measure()
-        ur_2()
-    else:
-        c2 = -12
 def inc_ur_2(col):
     global c2
+    global zc2
     global z2
+    global g2_2
     z2 += 1
+    zc2 = Z_CH[z2]
+    g2_2 = z2 >= 2
     c2 = col
     ur_2()
 def gz_2():
     return z2
+def gr_2():
+    return r2
 def exr_2(rt):
     global r2
     r2 = False
@@ -2845,40 +1842,38 @@ def ur_3():
             row0 = True
 def dae_3(d):
     global c3
+    global zc3
     global z3
-    z3 -= 1
+    global g2_3
+    zc3, z3, g2_3 = zc3
     if z3:
         c3 = measure(d)
         ur_3()
     else:
-        c3 = -13
+        c3 = -1
 def dcur_3():
     global c3
+    global zc3
     global z3
+    global g2_3
     oc = c3
-    z3 -= 1
-    if z3:
-        c3 = measure()
-    else:
-        c3 = -13
+    zc3, z3, g2_3 = zc3
+    c3 = measure()
     return oc
-def dcur_ur_3():
-    global c3
-    global z3
-    z3 -= 1
-    if z3:
-        c3 = measure()
-        ur_3()
-    else:
-        c3 = -13
 def inc_ur_3(col):
     global c3
+    global zc3
     global z3
+    global g2_3
     z3 += 1
+    zc3 = Z_CH[z3]
+    g2_3 = z3 >= 2
     c3 = col
     ur_3()
 def gz_3():
     return z3
+def gr_3():
+    return r3
 def exr_3(rt):
     global r3
     r3 = False
@@ -2950,40 +1945,38 @@ def ur_4():
             row0 = True
 def dae_4(d):
     global c4
+    global zc4
     global z4
-    z4 -= 1
+    global g2_4
+    zc4, z4, g2_4 = zc4
     if z4:
         c4 = measure(d)
         ur_4()
     else:
-        c4 = -14
+        c4 = -1
 def dcur_4():
     global c4
+    global zc4
     global z4
+    global g2_4
     oc = c4
-    z4 -= 1
-    if z4:
-        c4 = measure()
-    else:
-        c4 = -14
+    zc4, z4, g2_4 = zc4
+    c4 = measure()
     return oc
-def dcur_ur_4():
-    global c4
-    global z4
-    z4 -= 1
-    if z4:
-        c4 = measure()
-        ur_4()
-    else:
-        c4 = -14
 def inc_ur_4(col):
     global c4
+    global zc4
     global z4
+    global g2_4
     z4 += 1
+    zc4 = Z_CH[z4]
+    g2_4 = z4 >= 2
     c4 = col
     ur_4()
 def gz_4():
     return z4
+def gr_4():
+    return r4
 def exr_4(rt):
     global r4
     r4 = False
@@ -3055,40 +2048,38 @@ def ur_5():
             row0 = True
 def dae_5(d):
     global c5
+    global zc5
     global z5
-    z5 -= 1
+    global g2_5
+    zc5, z5, g2_5 = zc5
     if z5:
         c5 = measure(d)
         ur_5()
     else:
-        c5 = -15
+        c5 = -1
 def dcur_5():
     global c5
+    global zc5
     global z5
+    global g2_5
     oc = c5
-    z5 -= 1
-    if z5:
-        c5 = measure()
-    else:
-        c5 = -15
+    zc5, z5, g2_5 = zc5
+    c5 = measure()
     return oc
-def dcur_ur_5():
-    global c5
-    global z5
-    z5 -= 1
-    if z5:
-        c5 = measure()
-        ur_5()
-    else:
-        c5 = -15
 def inc_ur_5(col):
     global c5
+    global zc5
     global z5
+    global g2_5
     z5 += 1
+    zc5 = Z_CH[z5]
+    g2_5 = z5 >= 2
     c5 = col
     ur_5()
 def gz_5():
     return z5
+def gr_5():
+    return r5
 def exr_5(rt):
     global r5
     r5 = False
@@ -3160,40 +2151,41 @@ def ur_6():
             row0 = True
 def dae_6(d):
     global c6
+    global zc6
     global z6
-    z6 -= 1
+    global g2_6
+    zc6, z6, g2_6 = zc6
     if z6:
         c6 = measure(d)
         ur_6()
     else:
-        c6 = -16
+        c6 = -1
 def dcur_6():
     global c6
+    global zc6
     global z6
+    global g2_6
     oc = c6
-    z6 -= 1
+    zc6, z6, g2_6 = zc6
     if z6:
         c6 = measure()
     else:
-        c6 = -16
+        c6 = -1
     return oc
-def dcur_ur_6():
-    global c6
-    global z6
-    z6 -= 1
-    if z6:
-        c6 = measure()
-        ur_6()
-    else:
-        c6 = -16
 def inc_ur_6(col):
     global c6
+    global zc6
     global z6
+    global g2_6
     z6 += 1
+    zc6 = Z_CH[z6]
+    g2_6 = z6 >= 2
     c6 = col
     ur_6()
 def gz_6():
     return z6
+def gr_6():
+    return r6
 def exr_6(rt):
     global r6
     r6 = False
@@ -3261,40 +2253,38 @@ def ur_7():
             row0 = True
 def dae_7(d):
     global c7
+    global zc7
     global z7
-    z7 -= 1
+    global g2_7
+    zc7, z7, g2_7 = zc7
     if z7:
         c7 = measure(d)
         ur_7()
     else:
-        c7 = -17
+        c7 = -1
 def dcur_7():
     global c7
+    global zc7
     global z7
+    global g2_7
     oc = c7
-    z7 -= 1
-    if z7:
-        c7 = measure()
-    else:
-        c7 = -17
+    zc7, z7, g2_7 = zc7
+    c7 = measure()
     return oc
-def dcur_ur_7():
-    global c7
-    global z7
-    z7 -= 1
-    if z7:
-        c7 = measure()
-        ur_7()
-    else:
-        c7 = -17
 def inc_ur_7(col):
     global c7
+    global zc7
     global z7
+    global g2_7
     z7 += 1
+    zc7 = Z_CH[z7]
+    g2_7 = z7 >= 2
     c7 = col
     ur_7()
 def gz_7():
     return z7
+def gr_7():
+    return r7
 def exr_7(rt):
     global r7
     r7 = False
@@ -3361,40 +2351,38 @@ def ur_8():
             row1 = True
 def dae_8(d):
     global c8
+    global zc8
     global z8
-    z8 -= 1
+    global g2_8
+    zc8, z8, g2_8 = zc8
     if z8:
         c8 = measure(d)
         ur_8()
     else:
-        c8 = -18
+        c8 = -1
 def dcur_8():
     global c8
+    global zc8
     global z8
+    global g2_8
     oc = c8
-    z8 -= 1
-    if z8:
-        c8 = measure()
-    else:
-        c8 = -18
+    zc8, z8, g2_8 = zc8
+    c8 = measure()
     return oc
-def dcur_ur_8():
-    global c8
-    global z8
-    z8 -= 1
-    if z8:
-        c8 = measure()
-        ur_8()
-    else:
-        c8 = -18
 def inc_ur_8(col):
     global c8
+    global zc8
     global z8
+    global g2_8
     z8 += 1
+    zc8 = Z_CH[z8]
+    g2_8 = z8 >= 2
     c8 = col
     ur_8()
 def gz_8():
     return z8
+def gr_8():
+    return r8
 def exr_8(rt):
     global r8
     r8 = False
@@ -3466,40 +2454,41 @@ def ur_9():
             row1 = True
 def dae_9(d):
     global c9
+    global zc9
     global z9
-    z9 -= 1
+    global g2_9
+    zc9, z9, g2_9 = zc9
     if z9:
         c9 = measure(d)
         ur_9()
     else:
-        c9 = -19
+        c9 = -1
 def dcur_9():
     global c9
+    global zc9
     global z9
+    global g2_9
     oc = c9
-    z9 -= 1
+    zc9, z9, g2_9 = zc9
     if z9:
         c9 = measure()
     else:
-        c9 = -19
+        c9 = -1
     return oc
-def dcur_ur_9():
-    global c9
-    global z9
-    z9 -= 1
-    if z9:
-        c9 = measure()
-        ur_9()
-    else:
-        c9 = -19
 def inc_ur_9(col):
     global c9
+    global zc9
     global z9
+    global g2_9
     z9 += 1
+    zc9 = Z_CH[z9]
+    g2_9 = z9 >= 2
     c9 = col
     ur_9()
 def gz_9():
     return z9
+def gr_9():
+    return r9
 def exr_9(rt):
     global r9
     r9 = False
@@ -3571,40 +2560,38 @@ def ur_10():
             row1 = True
 def dae_10(d):
     global c10
+    global zc10
     global z10
-    z10 -= 1
+    global g2_10
+    zc10, z10, g2_10 = zc10
     if z10:
         c10 = measure(d)
         ur_10()
     else:
-        c10 = -20
+        c10 = -1
 def dcur_10():
     global c10
+    global zc10
     global z10
+    global g2_10
     oc = c10
-    z10 -= 1
-    if z10:
-        c10 = measure()
-    else:
-        c10 = -20
+    zc10, z10, g2_10 = zc10
+    c10 = measure()
     return oc
-def dcur_ur_10():
-    global c10
-    global z10
-    z10 -= 1
-    if z10:
-        c10 = measure()
-        ur_10()
-    else:
-        c10 = -20
 def inc_ur_10(col):
     global c10
+    global zc10
     global z10
+    global g2_10
     z10 += 1
+    zc10 = Z_CH[z10]
+    g2_10 = z10 >= 2
     c10 = col
     ur_10()
 def gz_10():
     return z10
+def gr_10():
+    return r10
 def exr_10(rt):
     global r10
     r10 = False
@@ -3676,40 +2663,38 @@ def ur_11():
             row1 = True
 def dae_11(d):
     global c11
+    global zc11
     global z11
-    z11 -= 1
+    global g2_11
+    zc11, z11, g2_11 = zc11
     if z11:
         c11 = measure(d)
         ur_11()
     else:
-        c11 = -21
+        c11 = -1
 def dcur_11():
     global c11
+    global zc11
     global z11
+    global g2_11
     oc = c11
-    z11 -= 1
-    if z11:
-        c11 = measure()
-    else:
-        c11 = -21
+    zc11, z11, g2_11 = zc11
+    c11 = measure()
     return oc
-def dcur_ur_11():
-    global c11
-    global z11
-    z11 -= 1
-    if z11:
-        c11 = measure()
-        ur_11()
-    else:
-        c11 = -21
 def inc_ur_11(col):
     global c11
+    global zc11
     global z11
+    global g2_11
     z11 += 1
+    zc11 = Z_CH[z11]
+    g2_11 = z11 >= 2
     c11 = col
     ur_11()
 def gz_11():
     return z11
+def gr_11():
+    return r11
 def exr_11(rt):
     global r11
     r11 = False
@@ -3781,40 +2766,38 @@ def ur_12():
             row1 = True
 def dae_12(d):
     global c12
+    global zc12
     global z12
-    z12 -= 1
+    global g2_12
+    zc12, z12, g2_12 = zc12
     if z12:
         c12 = measure(d)
         ur_12()
     else:
-        c12 = -22
+        c12 = -1
 def dcur_12():
     global c12
+    global zc12
     global z12
+    global g2_12
     oc = c12
-    z12 -= 1
-    if z12:
-        c12 = measure()
-    else:
-        c12 = -22
+    zc12, z12, g2_12 = zc12
+    c12 = measure()
     return oc
-def dcur_ur_12():
-    global c12
-    global z12
-    z12 -= 1
-    if z12:
-        c12 = measure()
-        ur_12()
-    else:
-        c12 = -22
 def inc_ur_12(col):
     global c12
+    global zc12
     global z12
+    global g2_12
     z12 += 1
+    zc12 = Z_CH[z12]
+    g2_12 = z12 >= 2
     c12 = col
     ur_12()
 def gz_12():
     return z12
+def gr_12():
+    return r12
 def exr_12(rt):
     global r12
     r12 = False
@@ -3886,40 +2869,38 @@ def ur_13():
             row1 = True
 def dae_13(d):
     global c13
+    global zc13
     global z13
-    z13 -= 1
+    global g2_13
+    zc13, z13, g2_13 = zc13
     if z13:
         c13 = measure(d)
         ur_13()
     else:
-        c13 = -23
+        c13 = -1
 def dcur_13():
     global c13
+    global zc13
     global z13
+    global g2_13
     oc = c13
-    z13 -= 1
-    if z13:
-        c13 = measure()
-    else:
-        c13 = -23
+    zc13, z13, g2_13 = zc13
+    c13 = measure()
     return oc
-def dcur_ur_13():
-    global c13
-    global z13
-    z13 -= 1
-    if z13:
-        c13 = measure()
-        ur_13()
-    else:
-        c13 = -23
 def inc_ur_13(col):
     global c13
+    global zc13
     global z13
+    global g2_13
     z13 += 1
+    zc13 = Z_CH[z13]
+    g2_13 = z13 >= 2
     c13 = col
     ur_13()
 def gz_13():
     return z13
+def gr_13():
+    return r13
 def exr_13(rt):
     global r13
     r13 = False
@@ -3991,40 +2972,38 @@ def ur_14():
             row1 = True
 def dae_14(d):
     global c14
+    global zc14
     global z14
-    z14 -= 1
+    global g2_14
+    zc14, z14, g2_14 = zc14
     if z14:
         c14 = measure(d)
         ur_14()
     else:
-        c14 = -24
+        c14 = -1
 def dcur_14():
     global c14
+    global zc14
     global z14
+    global g2_14
     oc = c14
-    z14 -= 1
-    if z14:
-        c14 = measure()
-    else:
-        c14 = -24
+    zc14, z14, g2_14 = zc14
+    c14 = measure()
     return oc
-def dcur_ur_14():
-    global c14
-    global z14
-    z14 -= 1
-    if z14:
-        c14 = measure()
-        ur_14()
-    else:
-        c14 = -24
 def inc_ur_14(col):
     global c14
+    global zc14
     global z14
+    global g2_14
     z14 += 1
+    zc14 = Z_CH[z14]
+    g2_14 = z14 >= 2
     c14 = col
     ur_14()
 def gz_14():
     return z14
+def gr_14():
+    return r14
 def exr_14(rt):
     global r14
     r14 = False
@@ -4096,40 +3075,41 @@ def ur_15():
             row1 = True
 def dae_15(d):
     global c15
+    global zc15
     global z15
-    z15 -= 1
+    global g2_15
+    zc15, z15, g2_15 = zc15
     if z15:
         c15 = measure(d)
         ur_15()
     else:
-        c15 = -25
+        c15 = -1
 def dcur_15():
     global c15
+    global zc15
     global z15
+    global g2_15
     oc = c15
-    z15 -= 1
+    zc15, z15, g2_15 = zc15
     if z15:
         c15 = measure()
     else:
-        c15 = -25
+        c15 = -1
     return oc
-def dcur_ur_15():
-    global c15
-    global z15
-    z15 -= 1
-    if z15:
-        c15 = measure()
-        ur_15()
-    else:
-        c15 = -25
 def inc_ur_15(col):
     global c15
+    global zc15
     global z15
+    global g2_15
     z15 += 1
+    zc15 = Z_CH[z15]
+    g2_15 = z15 >= 2
     c15 = col
     ur_15()
 def gz_15():
     return z15
+def gr_15():
+    return r15
 def exr_15(rt):
     global r15
     r15 = False
@@ -4201,40 +3181,41 @@ def ur_16():
             row2 = True
 def dae_16(d):
     global c16
+    global zc16
     global z16
-    z16 -= 1
+    global g2_16
+    zc16, z16, g2_16 = zc16
     if z16:
         c16 = measure(d)
         ur_16()
     else:
-        c16 = -26
+        c16 = -1
 def dcur_16():
     global c16
+    global zc16
     global z16
+    global g2_16
     oc = c16
-    z16 -= 1
+    zc16, z16, g2_16 = zc16
     if z16:
         c16 = measure()
     else:
-        c16 = -26
+        c16 = -1
     return oc
-def dcur_ur_16():
-    global c16
-    global z16
-    z16 -= 1
-    if z16:
-        c16 = measure()
-        ur_16()
-    else:
-        c16 = -26
 def inc_ur_16(col):
     global c16
+    global zc16
     global z16
+    global g2_16
     z16 += 1
+    zc16 = Z_CH[z16]
+    g2_16 = z16 >= 2
     c16 = col
     ur_16()
 def gz_16():
     return z16
+def gr_16():
+    return r16
 def exr_16(rt):
     global r16
     r16 = False
@@ -4306,40 +3287,38 @@ def ur_17():
             row2 = True
 def dae_17(d):
     global c17
+    global zc17
     global z17
-    z17 -= 1
+    global g2_17
+    zc17, z17, g2_17 = zc17
     if z17:
         c17 = measure(d)
         ur_17()
     else:
-        c17 = -27
+        c17 = -1
 def dcur_17():
     global c17
+    global zc17
     global z17
+    global g2_17
     oc = c17
-    z17 -= 1
-    if z17:
-        c17 = measure()
-    else:
-        c17 = -27
+    zc17, z17, g2_17 = zc17
+    c17 = measure()
     return oc
-def dcur_ur_17():
-    global c17
-    global z17
-    z17 -= 1
-    if z17:
-        c17 = measure()
-        ur_17()
-    else:
-        c17 = -27
 def inc_ur_17(col):
     global c17
+    global zc17
     global z17
+    global g2_17
     z17 += 1
+    zc17 = Z_CH[z17]
+    g2_17 = z17 >= 2
     c17 = col
     ur_17()
 def gz_17():
     return z17
+def gr_17():
+    return r17
 def exr_17(rt):
     global r17
     r17 = False
@@ -4411,40 +3390,38 @@ def ur_18():
             row2 = True
 def dae_18(d):
     global c18
+    global zc18
     global z18
-    z18 -= 1
+    global g2_18
+    zc18, z18, g2_18 = zc18
     if z18:
         c18 = measure(d)
         ur_18()
     else:
-        c18 = -28
+        c18 = -1
 def dcur_18():
     global c18
+    global zc18
     global z18
+    global g2_18
     oc = c18
-    z18 -= 1
-    if z18:
-        c18 = measure()
-    else:
-        c18 = -28
+    zc18, z18, g2_18 = zc18
+    c18 = measure()
     return oc
-def dcur_ur_18():
-    global c18
-    global z18
-    z18 -= 1
-    if z18:
-        c18 = measure()
-        ur_18()
-    else:
-        c18 = -28
 def inc_ur_18(col):
     global c18
+    global zc18
     global z18
+    global g2_18
     z18 += 1
+    zc18 = Z_CH[z18]
+    g2_18 = z18 >= 2
     c18 = col
     ur_18()
 def gz_18():
     return z18
+def gr_18():
+    return r18
 def exr_18(rt):
     global r18
     r18 = False
@@ -4516,40 +3493,38 @@ def ur_19():
             row2 = True
 def dae_19(d):
     global c19
+    global zc19
     global z19
-    z19 -= 1
+    global g2_19
+    zc19, z19, g2_19 = zc19
     if z19:
         c19 = measure(d)
         ur_19()
     else:
-        c19 = -29
+        c19 = -1
 def dcur_19():
     global c19
+    global zc19
     global z19
+    global g2_19
     oc = c19
-    z19 -= 1
-    if z19:
-        c19 = measure()
-    else:
-        c19 = -29
+    zc19, z19, g2_19 = zc19
+    c19 = measure()
     return oc
-def dcur_ur_19():
-    global c19
-    global z19
-    z19 -= 1
-    if z19:
-        c19 = measure()
-        ur_19()
-    else:
-        c19 = -29
 def inc_ur_19(col):
     global c19
+    global zc19
     global z19
+    global g2_19
     z19 += 1
+    zc19 = Z_CH[z19]
+    g2_19 = z19 >= 2
     c19 = col
     ur_19()
 def gz_19():
     return z19
+def gr_19():
+    return r19
 def exr_19(rt):
     global r19
     r19 = False
@@ -4621,40 +3596,38 @@ def ur_20():
             row2 = True
 def dae_20(d):
     global c20
+    global zc20
     global z20
-    z20 -= 1
+    global g2_20
+    zc20, z20, g2_20 = zc20
     if z20:
         c20 = measure(d)
         ur_20()
     else:
-        c20 = -30
+        c20 = -1
 def dcur_20():
     global c20
+    global zc20
     global z20
+    global g2_20
     oc = c20
-    z20 -= 1
-    if z20:
-        c20 = measure()
-    else:
-        c20 = -30
+    zc20, z20, g2_20 = zc20
+    c20 = measure()
     return oc
-def dcur_ur_20():
-    global c20
-    global z20
-    z20 -= 1
-    if z20:
-        c20 = measure()
-        ur_20()
-    else:
-        c20 = -30
 def inc_ur_20(col):
     global c20
+    global zc20
     global z20
+    global g2_20
     z20 += 1
+    zc20 = Z_CH[z20]
+    g2_20 = z20 >= 2
     c20 = col
     ur_20()
 def gz_20():
     return z20
+def gr_20():
+    return r20
 def exr_20(rt):
     global r20
     r20 = False
@@ -4726,40 +3699,38 @@ def ur_21():
             row2 = True
 def dae_21(d):
     global c21
+    global zc21
     global z21
-    z21 -= 1
+    global g2_21
+    zc21, z21, g2_21 = zc21
     if z21:
         c21 = measure(d)
         ur_21()
     else:
-        c21 = -31
+        c21 = -1
 def dcur_21():
     global c21
+    global zc21
     global z21
+    global g2_21
     oc = c21
-    z21 -= 1
-    if z21:
-        c21 = measure()
-    else:
-        c21 = -31
+    zc21, z21, g2_21 = zc21
+    c21 = measure()
     return oc
-def dcur_ur_21():
-    global c21
-    global z21
-    z21 -= 1
-    if z21:
-        c21 = measure()
-        ur_21()
-    else:
-        c21 = -31
 def inc_ur_21(col):
     global c21
+    global zc21
     global z21
+    global g2_21
     z21 += 1
+    zc21 = Z_CH[z21]
+    g2_21 = z21 >= 2
     c21 = col
     ur_21()
 def gz_21():
     return z21
+def gr_21():
+    return r21
 def exr_21(rt):
     global r21
     r21 = False
@@ -4831,40 +3802,38 @@ def ur_22():
             row2 = True
 def dae_22(d):
     global c22
+    global zc22
     global z22
-    z22 -= 1
+    global g2_22
+    zc22, z22, g2_22 = zc22
     if z22:
         c22 = measure(d)
         ur_22()
     else:
-        c22 = -32
+        c22 = -1
 def dcur_22():
     global c22
+    global zc22
     global z22
+    global g2_22
     oc = c22
-    z22 -= 1
-    if z22:
-        c22 = measure()
-    else:
-        c22 = -32
+    zc22, z22, g2_22 = zc22
+    c22 = measure()
     return oc
-def dcur_ur_22():
-    global c22
-    global z22
-    z22 -= 1
-    if z22:
-        c22 = measure()
-        ur_22()
-    else:
-        c22 = -32
 def inc_ur_22(col):
     global c22
+    global zc22
     global z22
+    global g2_22
     z22 += 1
+    zc22 = Z_CH[z22]
+    g2_22 = z22 >= 2
     c22 = col
     ur_22()
 def gz_22():
     return z22
+def gr_22():
+    return r22
 def exr_22(rt):
     global r22
     r22 = False
@@ -4936,40 +3905,38 @@ def ur_23():
             row2 = True
 def dae_23(d):
     global c23
+    global zc23
     global z23
-    z23 -= 1
+    global g2_23
+    zc23, z23, g2_23 = zc23
     if z23:
         c23 = measure(d)
         ur_23()
     else:
-        c23 = -33
+        c23 = -1
 def dcur_23():
     global c23
+    global zc23
     global z23
+    global g2_23
     oc = c23
-    z23 -= 1
-    if z23:
-        c23 = measure()
-    else:
-        c23 = -33
+    zc23, z23, g2_23 = zc23
+    c23 = measure()
     return oc
-def dcur_ur_23():
-    global c23
-    global z23
-    z23 -= 1
-    if z23:
-        c23 = measure()
-        ur_23()
-    else:
-        c23 = -33
 def inc_ur_23(col):
     global c23
+    global zc23
     global z23
+    global g2_23
     z23 += 1
+    zc23 = Z_CH[z23]
+    g2_23 = z23 >= 2
     c23 = col
     ur_23()
 def gz_23():
     return z23
+def gr_23():
+    return r23
 def exr_23(rt):
     global r23
     r23 = False
@@ -5041,40 +4008,38 @@ def ur_24():
             row3 = True
 def dae_24(d):
     global c24
+    global zc24
     global z24
-    z24 -= 1
+    global g2_24
+    zc24, z24, g2_24 = zc24
     if z24:
         c24 = measure(d)
         ur_24()
     else:
-        c24 = -34
+        c24 = -1
 def dcur_24():
     global c24
+    global zc24
     global z24
+    global g2_24
     oc = c24
-    z24 -= 1
-    if z24:
-        c24 = measure()
-    else:
-        c24 = -34
+    zc24, z24, g2_24 = zc24
+    c24 = measure()
     return oc
-def dcur_ur_24():
-    global c24
-    global z24
-    z24 -= 1
-    if z24:
-        c24 = measure()
-        ur_24()
-    else:
-        c24 = -34
 def inc_ur_24(col):
     global c24
+    global zc24
     global z24
+    global g2_24
     z24 += 1
+    zc24 = Z_CH[z24]
+    g2_24 = z24 >= 2
     c24 = col
     ur_24()
 def gz_24():
     return z24
+def gr_24():
+    return r24
 def exr_24(rt):
     global r24
     r24 = False
@@ -5146,40 +4111,38 @@ def ur_25():
             row3 = True
 def dae_25(d):
     global c25
+    global zc25
     global z25
-    z25 -= 1
+    global g2_25
+    zc25, z25, g2_25 = zc25
     if z25:
         c25 = measure(d)
         ur_25()
     else:
-        c25 = -35
+        c25 = -1
 def dcur_25():
     global c25
+    global zc25
     global z25
+    global g2_25
     oc = c25
-    z25 -= 1
-    if z25:
-        c25 = measure()
-    else:
-        c25 = -35
+    zc25, z25, g2_25 = zc25
+    c25 = measure()
     return oc
-def dcur_ur_25():
-    global c25
-    global z25
-    z25 -= 1
-    if z25:
-        c25 = measure()
-        ur_25()
-    else:
-        c25 = -35
 def inc_ur_25(col):
     global c25
+    global zc25
     global z25
+    global g2_25
     z25 += 1
+    zc25 = Z_CH[z25]
+    g2_25 = z25 >= 2
     c25 = col
     ur_25()
 def gz_25():
     return z25
+def gr_25():
+    return r25
 def exr_25(rt):
     global r25
     r25 = False
@@ -5251,40 +4214,38 @@ def ur_26():
             row3 = True
 def dae_26(d):
     global c26
+    global zc26
     global z26
-    z26 -= 1
+    global g2_26
+    zc26, z26, g2_26 = zc26
     if z26:
         c26 = measure(d)
         ur_26()
     else:
-        c26 = -36
+        c26 = -1
 def dcur_26():
     global c26
+    global zc26
     global z26
+    global g2_26
     oc = c26
-    z26 -= 1
-    if z26:
-        c26 = measure()
-    else:
-        c26 = -36
+    zc26, z26, g2_26 = zc26
+    c26 = measure()
     return oc
-def dcur_ur_26():
-    global c26
-    global z26
-    z26 -= 1
-    if z26:
-        c26 = measure()
-        ur_26()
-    else:
-        c26 = -36
 def inc_ur_26(col):
     global c26
+    global zc26
     global z26
+    global g2_26
     z26 += 1
+    zc26 = Z_CH[z26]
+    g2_26 = z26 >= 2
     c26 = col
     ur_26()
 def gz_26():
     return z26
+def gr_26():
+    return r26
 def exr_26(rt):
     global r26
     r26 = False
@@ -5356,40 +4317,38 @@ def ur_27():
             row3 = True
 def dae_27(d):
     global c27
+    global zc27
     global z27
-    z27 -= 1
+    global g2_27
+    zc27, z27, g2_27 = zc27
     if z27:
         c27 = measure(d)
         ur_27()
     else:
-        c27 = -37
+        c27 = -1
 def dcur_27():
     global c27
+    global zc27
     global z27
+    global g2_27
     oc = c27
-    z27 -= 1
-    if z27:
-        c27 = measure()
-    else:
-        c27 = -37
+    zc27, z27, g2_27 = zc27
+    c27 = measure()
     return oc
-def dcur_ur_27():
-    global c27
-    global z27
-    z27 -= 1
-    if z27:
-        c27 = measure()
-        ur_27()
-    else:
-        c27 = -37
 def inc_ur_27(col):
     global c27
+    global zc27
     global z27
+    global g2_27
     z27 += 1
+    zc27 = Z_CH[z27]
+    g2_27 = z27 >= 2
     c27 = col
     ur_27()
 def gz_27():
     return z27
+def gr_27():
+    return r27
 def exr_27(rt):
     global r27
     r27 = False
@@ -5461,40 +4420,38 @@ def ur_28():
             row3 = True
 def dae_28(d):
     global c28
+    global zc28
     global z28
-    z28 -= 1
+    global g2_28
+    zc28, z28, g2_28 = zc28
     if z28:
         c28 = measure(d)
         ur_28()
     else:
-        c28 = -38
+        c28 = -1
 def dcur_28():
     global c28
+    global zc28
     global z28
+    global g2_28
     oc = c28
-    z28 -= 1
-    if z28:
-        c28 = measure()
-    else:
-        c28 = -38
+    zc28, z28, g2_28 = zc28
+    c28 = measure()
     return oc
-def dcur_ur_28():
-    global c28
-    global z28
-    z28 -= 1
-    if z28:
-        c28 = measure()
-        ur_28()
-    else:
-        c28 = -38
 def inc_ur_28(col):
     global c28
+    global zc28
     global z28
+    global g2_28
     z28 += 1
+    zc28 = Z_CH[z28]
+    g2_28 = z28 >= 2
     c28 = col
     ur_28()
 def gz_28():
     return z28
+def gr_28():
+    return r28
 def exr_28(rt):
     global r28
     r28 = False
@@ -5566,40 +4523,38 @@ def ur_29():
             row3 = True
 def dae_29(d):
     global c29
+    global zc29
     global z29
-    z29 -= 1
+    global g2_29
+    zc29, z29, g2_29 = zc29
     if z29:
         c29 = measure(d)
         ur_29()
     else:
-        c29 = -39
+        c29 = -1
 def dcur_29():
     global c29
+    global zc29
     global z29
+    global g2_29
     oc = c29
-    z29 -= 1
-    if z29:
-        c29 = measure()
-    else:
-        c29 = -39
+    zc29, z29, g2_29 = zc29
+    c29 = measure()
     return oc
-def dcur_ur_29():
-    global c29
-    global z29
-    z29 -= 1
-    if z29:
-        c29 = measure()
-        ur_29()
-    else:
-        c29 = -39
 def inc_ur_29(col):
     global c29
+    global zc29
     global z29
+    global g2_29
     z29 += 1
+    zc29 = Z_CH[z29]
+    g2_29 = z29 >= 2
     c29 = col
     ur_29()
 def gz_29():
     return z29
+def gr_29():
+    return r29
 def exr_29(rt):
     global r29
     r29 = False
@@ -5671,40 +4626,38 @@ def ur_30():
             row3 = True
 def dae_30(d):
     global c30
+    global zc30
     global z30
-    z30 -= 1
+    global g2_30
+    zc30, z30, g2_30 = zc30
     if z30:
         c30 = measure(d)
         ur_30()
     else:
-        c30 = -40
+        c30 = -1
 def dcur_30():
     global c30
+    global zc30
     global z30
+    global g2_30
     oc = c30
-    z30 -= 1
-    if z30:
-        c30 = measure()
-    else:
-        c30 = -40
+    zc30, z30, g2_30 = zc30
+    c30 = measure()
     return oc
-def dcur_ur_30():
-    global c30
-    global z30
-    z30 -= 1
-    if z30:
-        c30 = measure()
-        ur_30()
-    else:
-        c30 = -40
 def inc_ur_30(col):
     global c30
+    global zc30
     global z30
+    global g2_30
     z30 += 1
+    zc30 = Z_CH[z30]
+    g2_30 = z30 >= 2
     c30 = col
     ur_30()
 def gz_30():
     return z30
+def gr_30():
+    return r30
 def exr_30(rt):
     global r30
     r30 = False
@@ -5776,40 +4729,38 @@ def ur_31():
             row3 = True
 def dae_31(d):
     global c31
+    global zc31
     global z31
-    z31 -= 1
+    global g2_31
+    zc31, z31, g2_31 = zc31
     if z31:
         c31 = measure(d)
         ur_31()
     else:
-        c31 = -41
+        c31 = -1
 def dcur_31():
     global c31
+    global zc31
     global z31
+    global g2_31
     oc = c31
-    z31 -= 1
-    if z31:
-        c31 = measure()
-    else:
-        c31 = -41
+    zc31, z31, g2_31 = zc31
+    c31 = measure()
     return oc
-def dcur_ur_31():
-    global c31
-    global z31
-    z31 -= 1
-    if z31:
-        c31 = measure()
-        ur_31()
-    else:
-        c31 = -41
 def inc_ur_31(col):
     global c31
+    global zc31
     global z31
+    global g2_31
     z31 += 1
+    zc31 = Z_CH[z31]
+    g2_31 = z31 >= 2
     c31 = col
     ur_31()
 def gz_31():
     return z31
+def gr_31():
+    return r31
 def exr_31(rt):
     global r31
     r31 = False
@@ -5881,40 +4832,38 @@ def ur_32():
             row4 = True
 def dae_32(d):
     global c32
+    global zc32
     global z32
-    z32 -= 1
+    global g2_32
+    zc32, z32, g2_32 = zc32
     if z32:
         c32 = measure(d)
         ur_32()
     else:
-        c32 = -42
+        c32 = -1
 def dcur_32():
     global c32
+    global zc32
     global z32
+    global g2_32
     oc = c32
-    z32 -= 1
-    if z32:
-        c32 = measure()
-    else:
-        c32 = -42
+    zc32, z32, g2_32 = zc32
+    c32 = measure()
     return oc
-def dcur_ur_32():
-    global c32
-    global z32
-    z32 -= 1
-    if z32:
-        c32 = measure()
-        ur_32()
-    else:
-        c32 = -42
 def inc_ur_32(col):
     global c32
+    global zc32
     global z32
+    global g2_32
     z32 += 1
+    zc32 = Z_CH[z32]
+    g2_32 = z32 >= 2
     c32 = col
     ur_32()
 def gz_32():
     return z32
+def gr_32():
+    return r32
 def exr_32(rt):
     global r32
     r32 = False
@@ -5986,40 +4935,38 @@ def ur_33():
             row4 = True
 def dae_33(d):
     global c33
+    global zc33
     global z33
-    z33 -= 1
+    global g2_33
+    zc33, z33, g2_33 = zc33
     if z33:
         c33 = measure(d)
         ur_33()
     else:
-        c33 = -43
+        c33 = -1
 def dcur_33():
     global c33
+    global zc33
     global z33
+    global g2_33
     oc = c33
-    z33 -= 1
-    if z33:
-        c33 = measure()
-    else:
-        c33 = -43
+    zc33, z33, g2_33 = zc33
+    c33 = measure()
     return oc
-def dcur_ur_33():
-    global c33
-    global z33
-    z33 -= 1
-    if z33:
-        c33 = measure()
-        ur_33()
-    else:
-        c33 = -43
 def inc_ur_33(col):
     global c33
+    global zc33
     global z33
+    global g2_33
     z33 += 1
+    zc33 = Z_CH[z33]
+    g2_33 = z33 >= 2
     c33 = col
     ur_33()
 def gz_33():
     return z33
+def gr_33():
+    return r33
 def exr_33(rt):
     global r33
     r33 = False
@@ -6091,40 +5038,38 @@ def ur_34():
             row4 = True
 def dae_34(d):
     global c34
+    global zc34
     global z34
-    z34 -= 1
+    global g2_34
+    zc34, z34, g2_34 = zc34
     if z34:
         c34 = measure(d)
         ur_34()
     else:
-        c34 = -44
+        c34 = -1
 def dcur_34():
     global c34
+    global zc34
     global z34
+    global g2_34
     oc = c34
-    z34 -= 1
-    if z34:
-        c34 = measure()
-    else:
-        c34 = -44
+    zc34, z34, g2_34 = zc34
+    c34 = measure()
     return oc
-def dcur_ur_34():
-    global c34
-    global z34
-    z34 -= 1
-    if z34:
-        c34 = measure()
-        ur_34()
-    else:
-        c34 = -44
 def inc_ur_34(col):
     global c34
+    global zc34
     global z34
+    global g2_34
     z34 += 1
+    zc34 = Z_CH[z34]
+    g2_34 = z34 >= 2
     c34 = col
     ur_34()
 def gz_34():
     return z34
+def gr_34():
+    return r34
 def exr_34(rt):
     global r34
     r34 = False
@@ -6196,40 +5141,38 @@ def ur_35():
             row4 = True
 def dae_35(d):
     global c35
+    global zc35
     global z35
-    z35 -= 1
+    global g2_35
+    zc35, z35, g2_35 = zc35
     if z35:
         c35 = measure(d)
         ur_35()
     else:
-        c35 = -45
+        c35 = -1
 def dcur_35():
     global c35
+    global zc35
     global z35
+    global g2_35
     oc = c35
-    z35 -= 1
-    if z35:
-        c35 = measure()
-    else:
-        c35 = -45
+    zc35, z35, g2_35 = zc35
+    c35 = measure()
     return oc
-def dcur_ur_35():
-    global c35
-    global z35
-    z35 -= 1
-    if z35:
-        c35 = measure()
-        ur_35()
-    else:
-        c35 = -45
 def inc_ur_35(col):
     global c35
+    global zc35
     global z35
+    global g2_35
     z35 += 1
+    zc35 = Z_CH[z35]
+    g2_35 = z35 >= 2
     c35 = col
     ur_35()
 def gz_35():
     return z35
+def gr_35():
+    return r35
 def exr_35(rt):
     global r35
     r35 = False
@@ -6301,40 +5244,38 @@ def ur_36():
             row4 = True
 def dae_36(d):
     global c36
+    global zc36
     global z36
-    z36 -= 1
+    global g2_36
+    zc36, z36, g2_36 = zc36
     if z36:
         c36 = measure(d)
         ur_36()
     else:
-        c36 = -46
+        c36 = -1
 def dcur_36():
     global c36
+    global zc36
     global z36
+    global g2_36
     oc = c36
-    z36 -= 1
-    if z36:
-        c36 = measure()
-    else:
-        c36 = -46
+    zc36, z36, g2_36 = zc36
+    c36 = measure()
     return oc
-def dcur_ur_36():
-    global c36
-    global z36
-    z36 -= 1
-    if z36:
-        c36 = measure()
-        ur_36()
-    else:
-        c36 = -46
 def inc_ur_36(col):
     global c36
+    global zc36
     global z36
+    global g2_36
     z36 += 1
+    zc36 = Z_CH[z36]
+    g2_36 = z36 >= 2
     c36 = col
     ur_36()
 def gz_36():
     return z36
+def gr_36():
+    return r36
 def exr_36(rt):
     global r36
     r36 = False
@@ -6406,40 +5347,38 @@ def ur_37():
             row4 = True
 def dae_37(d):
     global c37
+    global zc37
     global z37
-    z37 -= 1
+    global g2_37
+    zc37, z37, g2_37 = zc37
     if z37:
         c37 = measure(d)
         ur_37()
     else:
-        c37 = -47
+        c37 = -1
 def dcur_37():
     global c37
+    global zc37
     global z37
+    global g2_37
     oc = c37
-    z37 -= 1
-    if z37:
-        c37 = measure()
-    else:
-        c37 = -47
+    zc37, z37, g2_37 = zc37
+    c37 = measure()
     return oc
-def dcur_ur_37():
-    global c37
-    global z37
-    z37 -= 1
-    if z37:
-        c37 = measure()
-        ur_37()
-    else:
-        c37 = -47
 def inc_ur_37(col):
     global c37
+    global zc37
     global z37
+    global g2_37
     z37 += 1
+    zc37 = Z_CH[z37]
+    g2_37 = z37 >= 2
     c37 = col
     ur_37()
 def gz_37():
     return z37
+def gr_37():
+    return r37
 def exr_37(rt):
     global r37
     r37 = False
@@ -6511,40 +5450,38 @@ def ur_38():
             row4 = True
 def dae_38(d):
     global c38
+    global zc38
     global z38
-    z38 -= 1
+    global g2_38
+    zc38, z38, g2_38 = zc38
     if z38:
         c38 = measure(d)
         ur_38()
     else:
-        c38 = -48
+        c38 = -1
 def dcur_38():
     global c38
+    global zc38
     global z38
+    global g2_38
     oc = c38
-    z38 -= 1
-    if z38:
-        c38 = measure()
-    else:
-        c38 = -48
+    zc38, z38, g2_38 = zc38
+    c38 = measure()
     return oc
-def dcur_ur_38():
-    global c38
-    global z38
-    z38 -= 1
-    if z38:
-        c38 = measure()
-        ur_38()
-    else:
-        c38 = -48
 def inc_ur_38(col):
     global c38
+    global zc38
     global z38
+    global g2_38
     z38 += 1
+    zc38 = Z_CH[z38]
+    g2_38 = z38 >= 2
     c38 = col
     ur_38()
 def gz_38():
     return z38
+def gr_38():
+    return r38
 def exr_38(rt):
     global r38
     r38 = False
@@ -6616,40 +5553,38 @@ def ur_39():
             row4 = True
 def dae_39(d):
     global c39
+    global zc39
     global z39
-    z39 -= 1
+    global g2_39
+    zc39, z39, g2_39 = zc39
     if z39:
         c39 = measure(d)
         ur_39()
     else:
-        c39 = -49
+        c39 = -1
 def dcur_39():
     global c39
+    global zc39
     global z39
+    global g2_39
     oc = c39
-    z39 -= 1
-    if z39:
-        c39 = measure()
-    else:
-        c39 = -49
+    zc39, z39, g2_39 = zc39
+    c39 = measure()
     return oc
-def dcur_ur_39():
-    global c39
-    global z39
-    z39 -= 1
-    if z39:
-        c39 = measure()
-        ur_39()
-    else:
-        c39 = -49
 def inc_ur_39(col):
     global c39
+    global zc39
     global z39
+    global g2_39
     z39 += 1
+    zc39 = Z_CH[z39]
+    g2_39 = z39 >= 2
     c39 = col
     ur_39()
 def gz_39():
     return z39
+def gr_39():
+    return r39
 def exr_39(rt):
     global r39
     r39 = False
@@ -6721,40 +5656,38 @@ def ur_40():
             row5 = True
 def dae_40(d):
     global c40
+    global zc40
     global z40
-    z40 -= 1
+    global g2_40
+    zc40, z40, g2_40 = zc40
     if z40:
         c40 = measure(d)
         ur_40()
     else:
-        c40 = -50
+        c40 = -1
 def dcur_40():
     global c40
+    global zc40
     global z40
+    global g2_40
     oc = c40
-    z40 -= 1
-    if z40:
-        c40 = measure()
-    else:
-        c40 = -50
+    zc40, z40, g2_40 = zc40
+    c40 = measure()
     return oc
-def dcur_ur_40():
-    global c40
-    global z40
-    z40 -= 1
-    if z40:
-        c40 = measure()
-        ur_40()
-    else:
-        c40 = -50
 def inc_ur_40(col):
     global c40
+    global zc40
     global z40
+    global g2_40
     z40 += 1
+    zc40 = Z_CH[z40]
+    g2_40 = z40 >= 2
     c40 = col
     ur_40()
 def gz_40():
     return z40
+def gr_40():
+    return r40
 def exr_40(rt):
     global r40
     r40 = False
@@ -6826,40 +5759,38 @@ def ur_41():
             row5 = True
 def dae_41(d):
     global c41
+    global zc41
     global z41
-    z41 -= 1
+    global g2_41
+    zc41, z41, g2_41 = zc41
     if z41:
         c41 = measure(d)
         ur_41()
     else:
-        c41 = -51
+        c41 = -1
 def dcur_41():
     global c41
+    global zc41
     global z41
+    global g2_41
     oc = c41
-    z41 -= 1
-    if z41:
-        c41 = measure()
-    else:
-        c41 = -51
+    zc41, z41, g2_41 = zc41
+    c41 = measure()
     return oc
-def dcur_ur_41():
-    global c41
-    global z41
-    z41 -= 1
-    if z41:
-        c41 = measure()
-        ur_41()
-    else:
-        c41 = -51
 def inc_ur_41(col):
     global c41
+    global zc41
     global z41
+    global g2_41
     z41 += 1
+    zc41 = Z_CH[z41]
+    g2_41 = z41 >= 2
     c41 = col
     ur_41()
 def gz_41():
     return z41
+def gr_41():
+    return r41
 def exr_41(rt):
     global r41
     r41 = False
@@ -6931,40 +5862,38 @@ def ur_42():
             row5 = True
 def dae_42(d):
     global c42
+    global zc42
     global z42
-    z42 -= 1
+    global g2_42
+    zc42, z42, g2_42 = zc42
     if z42:
         c42 = measure(d)
         ur_42()
     else:
-        c42 = -52
+        c42 = -1
 def dcur_42():
     global c42
+    global zc42
     global z42
+    global g2_42
     oc = c42
-    z42 -= 1
-    if z42:
-        c42 = measure()
-    else:
-        c42 = -52
+    zc42, z42, g2_42 = zc42
+    c42 = measure()
     return oc
-def dcur_ur_42():
-    global c42
-    global z42
-    z42 -= 1
-    if z42:
-        c42 = measure()
-        ur_42()
-    else:
-        c42 = -52
 def inc_ur_42(col):
     global c42
+    global zc42
     global z42
+    global g2_42
     z42 += 1
+    zc42 = Z_CH[z42]
+    g2_42 = z42 >= 2
     c42 = col
     ur_42()
 def gz_42():
     return z42
+def gr_42():
+    return r42
 def exr_42(rt):
     global r42
     r42 = False
@@ -7036,40 +5965,38 @@ def ur_43():
             row5 = True
 def dae_43(d):
     global c43
+    global zc43
     global z43
-    z43 -= 1
+    global g2_43
+    zc43, z43, g2_43 = zc43
     if z43:
         c43 = measure(d)
         ur_43()
     else:
-        c43 = -53
+        c43 = -1
 def dcur_43():
     global c43
+    global zc43
     global z43
+    global g2_43
     oc = c43
-    z43 -= 1
-    if z43:
-        c43 = measure()
-    else:
-        c43 = -53
+    zc43, z43, g2_43 = zc43
+    c43 = measure()
     return oc
-def dcur_ur_43():
-    global c43
-    global z43
-    z43 -= 1
-    if z43:
-        c43 = measure()
-        ur_43()
-    else:
-        c43 = -53
 def inc_ur_43(col):
     global c43
+    global zc43
     global z43
+    global g2_43
     z43 += 1
+    zc43 = Z_CH[z43]
+    g2_43 = z43 >= 2
     c43 = col
     ur_43()
 def gz_43():
     return z43
+def gr_43():
+    return r43
 def exr_43(rt):
     global r43
     r43 = False
@@ -7141,40 +6068,38 @@ def ur_44():
             row5 = True
 def dae_44(d):
     global c44
+    global zc44
     global z44
-    z44 -= 1
+    global g2_44
+    zc44, z44, g2_44 = zc44
     if z44:
         c44 = measure(d)
         ur_44()
     else:
-        c44 = -54
+        c44 = -1
 def dcur_44():
     global c44
+    global zc44
     global z44
+    global g2_44
     oc = c44
-    z44 -= 1
-    if z44:
-        c44 = measure()
-    else:
-        c44 = -54
+    zc44, z44, g2_44 = zc44
+    c44 = measure()
     return oc
-def dcur_ur_44():
-    global c44
-    global z44
-    z44 -= 1
-    if z44:
-        c44 = measure()
-        ur_44()
-    else:
-        c44 = -54
 def inc_ur_44(col):
     global c44
+    global zc44
     global z44
+    global g2_44
     z44 += 1
+    zc44 = Z_CH[z44]
+    g2_44 = z44 >= 2
     c44 = col
     ur_44()
 def gz_44():
     return z44
+def gr_44():
+    return r44
 def exr_44(rt):
     global r44
     r44 = False
@@ -7246,40 +6171,38 @@ def ur_45():
             row5 = True
 def dae_45(d):
     global c45
+    global zc45
     global z45
-    z45 -= 1
+    global g2_45
+    zc45, z45, g2_45 = zc45
     if z45:
         c45 = measure(d)
         ur_45()
     else:
-        c45 = -55
+        c45 = -1
 def dcur_45():
     global c45
+    global zc45
     global z45
+    global g2_45
     oc = c45
-    z45 -= 1
-    if z45:
-        c45 = measure()
-    else:
-        c45 = -55
+    zc45, z45, g2_45 = zc45
+    c45 = measure()
     return oc
-def dcur_ur_45():
-    global c45
-    global z45
-    z45 -= 1
-    if z45:
-        c45 = measure()
-        ur_45()
-    else:
-        c45 = -55
 def inc_ur_45(col):
     global c45
+    global zc45
     global z45
+    global g2_45
     z45 += 1
+    zc45 = Z_CH[z45]
+    g2_45 = z45 >= 2
     c45 = col
     ur_45()
 def gz_45():
     return z45
+def gr_45():
+    return r45
 def exr_45(rt):
     global r45
     r45 = False
@@ -7351,40 +6274,38 @@ def ur_46():
             row5 = True
 def dae_46(d):
     global c46
+    global zc46
     global z46
-    z46 -= 1
+    global g2_46
+    zc46, z46, g2_46 = zc46
     if z46:
         c46 = measure(d)
         ur_46()
     else:
-        c46 = -56
+        c46 = -1
 def dcur_46():
     global c46
+    global zc46
     global z46
+    global g2_46
     oc = c46
-    z46 -= 1
-    if z46:
-        c46 = measure()
-    else:
-        c46 = -56
+    zc46, z46, g2_46 = zc46
+    c46 = measure()
     return oc
-def dcur_ur_46():
-    global c46
-    global z46
-    z46 -= 1
-    if z46:
-        c46 = measure()
-        ur_46()
-    else:
-        c46 = -56
 def inc_ur_46(col):
     global c46
+    global zc46
     global z46
+    global g2_46
     z46 += 1
+    zc46 = Z_CH[z46]
+    g2_46 = z46 >= 2
     c46 = col
     ur_46()
 def gz_46():
     return z46
+def gr_46():
+    return r46
 def exr_46(rt):
     global r46
     r46 = False
@@ -7456,40 +6377,38 @@ def ur_47():
             row5 = True
 def dae_47(d):
     global c47
+    global zc47
     global z47
-    z47 -= 1
+    global g2_47
+    zc47, z47, g2_47 = zc47
     if z47:
         c47 = measure(d)
         ur_47()
     else:
-        c47 = -57
+        c47 = -1
 def dcur_47():
     global c47
+    global zc47
     global z47
+    global g2_47
     oc = c47
-    z47 -= 1
-    if z47:
-        c47 = measure()
-    else:
-        c47 = -57
+    zc47, z47, g2_47 = zc47
+    c47 = measure()
     return oc
-def dcur_ur_47():
-    global c47
-    global z47
-    z47 -= 1
-    if z47:
-        c47 = measure()
-        ur_47()
-    else:
-        c47 = -57
 def inc_ur_47(col):
     global c47
+    global zc47
     global z47
+    global g2_47
     z47 += 1
+    zc47 = Z_CH[z47]
+    g2_47 = z47 >= 2
     c47 = col
     ur_47()
 def gz_47():
     return z47
+def gr_47():
+    return r47
 def exr_47(rt):
     global r47
     r47 = False
@@ -7561,40 +6480,41 @@ def ur_48():
             row6 = True
 def dae_48(d):
     global c48
+    global zc48
     global z48
-    z48 -= 1
+    global g2_48
+    zc48, z48, g2_48 = zc48
     if z48:
         c48 = measure(d)
         ur_48()
     else:
-        c48 = -58
+        c48 = -1
 def dcur_48():
     global c48
+    global zc48
     global z48
+    global g2_48
     oc = c48
-    z48 -= 1
+    zc48, z48, g2_48 = zc48
     if z48:
         c48 = measure()
     else:
-        c48 = -58
+        c48 = -1
     return oc
-def dcur_ur_48():
-    global c48
-    global z48
-    z48 -= 1
-    if z48:
-        c48 = measure()
-        ur_48()
-    else:
-        c48 = -58
 def inc_ur_48(col):
     global c48
+    global zc48
     global z48
+    global g2_48
     z48 += 1
+    zc48 = Z_CH[z48]
+    g2_48 = z48 >= 2
     c48 = col
     ur_48()
 def gz_48():
     return z48
+def gr_48():
+    return r48
 def exr_48(rt):
     global r48
     r48 = False
@@ -7666,40 +6586,38 @@ def ur_49():
             row6 = True
 def dae_49(d):
     global c49
+    global zc49
     global z49
-    z49 -= 1
+    global g2_49
+    zc49, z49, g2_49 = zc49
     if z49:
         c49 = measure(d)
         ur_49()
     else:
-        c49 = -59
+        c49 = -1
 def dcur_49():
     global c49
+    global zc49
     global z49
+    global g2_49
     oc = c49
-    z49 -= 1
-    if z49:
-        c49 = measure()
-    else:
-        c49 = -59
+    zc49, z49, g2_49 = zc49
+    c49 = measure()
     return oc
-def dcur_ur_49():
-    global c49
-    global z49
-    z49 -= 1
-    if z49:
-        c49 = measure()
-        ur_49()
-    else:
-        c49 = -59
 def inc_ur_49(col):
     global c49
+    global zc49
     global z49
+    global g2_49
     z49 += 1
+    zc49 = Z_CH[z49]
+    g2_49 = z49 >= 2
     c49 = col
     ur_49()
 def gz_49():
     return z49
+def gr_49():
+    return r49
 def exr_49(rt):
     global r49
     r49 = False
@@ -7771,40 +6689,38 @@ def ur_50():
             row6 = True
 def dae_50(d):
     global c50
+    global zc50
     global z50
-    z50 -= 1
+    global g2_50
+    zc50, z50, g2_50 = zc50
     if z50:
         c50 = measure(d)
         ur_50()
     else:
-        c50 = -60
+        c50 = -1
 def dcur_50():
     global c50
+    global zc50
     global z50
+    global g2_50
     oc = c50
-    z50 -= 1
-    if z50:
-        c50 = measure()
-    else:
-        c50 = -60
+    zc50, z50, g2_50 = zc50
+    c50 = measure()
     return oc
-def dcur_ur_50():
-    global c50
-    global z50
-    z50 -= 1
-    if z50:
-        c50 = measure()
-        ur_50()
-    else:
-        c50 = -60
 def inc_ur_50(col):
     global c50
+    global zc50
     global z50
+    global g2_50
     z50 += 1
+    zc50 = Z_CH[z50]
+    g2_50 = z50 >= 2
     c50 = col
     ur_50()
 def gz_50():
     return z50
+def gr_50():
+    return r50
 def exr_50(rt):
     global r50
     r50 = False
@@ -7876,40 +6792,38 @@ def ur_51():
             row6 = True
 def dae_51(d):
     global c51
+    global zc51
     global z51
-    z51 -= 1
+    global g2_51
+    zc51, z51, g2_51 = zc51
     if z51:
         c51 = measure(d)
         ur_51()
     else:
-        c51 = -61
+        c51 = -1
 def dcur_51():
     global c51
+    global zc51
     global z51
+    global g2_51
     oc = c51
-    z51 -= 1
-    if z51:
-        c51 = measure()
-    else:
-        c51 = -61
+    zc51, z51, g2_51 = zc51
+    c51 = measure()
     return oc
-def dcur_ur_51():
-    global c51
-    global z51
-    z51 -= 1
-    if z51:
-        c51 = measure()
-        ur_51()
-    else:
-        c51 = -61
 def inc_ur_51(col):
     global c51
+    global zc51
     global z51
+    global g2_51
     z51 += 1
+    zc51 = Z_CH[z51]
+    g2_51 = z51 >= 2
     c51 = col
     ur_51()
 def gz_51():
     return z51
+def gr_51():
+    return r51
 def exr_51(rt):
     global r51
     r51 = False
@@ -7981,40 +6895,38 @@ def ur_52():
             row6 = True
 def dae_52(d):
     global c52
+    global zc52
     global z52
-    z52 -= 1
+    global g2_52
+    zc52, z52, g2_52 = zc52
     if z52:
         c52 = measure(d)
         ur_52()
     else:
-        c52 = -62
+        c52 = -1
 def dcur_52():
     global c52
+    global zc52
     global z52
+    global g2_52
     oc = c52
-    z52 -= 1
-    if z52:
-        c52 = measure()
-    else:
-        c52 = -62
+    zc52, z52, g2_52 = zc52
+    c52 = measure()
     return oc
-def dcur_ur_52():
-    global c52
-    global z52
-    z52 -= 1
-    if z52:
-        c52 = measure()
-        ur_52()
-    else:
-        c52 = -62
 def inc_ur_52(col):
     global c52
+    global zc52
     global z52
+    global g2_52
     z52 += 1
+    zc52 = Z_CH[z52]
+    g2_52 = z52 >= 2
     c52 = col
     ur_52()
 def gz_52():
     return z52
+def gr_52():
+    return r52
 def exr_52(rt):
     global r52
     r52 = False
@@ -8086,40 +6998,38 @@ def ur_53():
             row6 = True
 def dae_53(d):
     global c53
+    global zc53
     global z53
-    z53 -= 1
+    global g2_53
+    zc53, z53, g2_53 = zc53
     if z53:
         c53 = measure(d)
         ur_53()
     else:
-        c53 = -63
+        c53 = -1
 def dcur_53():
     global c53
+    global zc53
     global z53
+    global g2_53
     oc = c53
-    z53 -= 1
-    if z53:
-        c53 = measure()
-    else:
-        c53 = -63
+    zc53, z53, g2_53 = zc53
+    c53 = measure()
     return oc
-def dcur_ur_53():
-    global c53
-    global z53
-    z53 -= 1
-    if z53:
-        c53 = measure()
-        ur_53()
-    else:
-        c53 = -63
 def inc_ur_53(col):
     global c53
+    global zc53
     global z53
+    global g2_53
     z53 += 1
+    zc53 = Z_CH[z53]
+    g2_53 = z53 >= 2
     c53 = col
     ur_53()
 def gz_53():
     return z53
+def gr_53():
+    return r53
 def exr_53(rt):
     global r53
     r53 = False
@@ -8191,40 +7101,38 @@ def ur_54():
             row6 = True
 def dae_54(d):
     global c54
+    global zc54
     global z54
-    z54 -= 1
+    global g2_54
+    zc54, z54, g2_54 = zc54
     if z54:
         c54 = measure(d)
         ur_54()
     else:
-        c54 = -64
+        c54 = -1
 def dcur_54():
     global c54
+    global zc54
     global z54
+    global g2_54
     oc = c54
-    z54 -= 1
-    if z54:
-        c54 = measure()
-    else:
-        c54 = -64
+    zc54, z54, g2_54 = zc54
+    c54 = measure()
     return oc
-def dcur_ur_54():
-    global c54
-    global z54
-    z54 -= 1
-    if z54:
-        c54 = measure()
-        ur_54()
-    else:
-        c54 = -64
 def inc_ur_54(col):
     global c54
+    global zc54
     global z54
+    global g2_54
     z54 += 1
+    zc54 = Z_CH[z54]
+    g2_54 = z54 >= 2
     c54 = col
     ur_54()
 def gz_54():
     return z54
+def gr_54():
+    return r54
 def exr_54(rt):
     global r54
     r54 = False
@@ -8296,40 +7204,38 @@ def ur_55():
             row6 = True
 def dae_55(d):
     global c55
+    global zc55
     global z55
-    z55 -= 1
+    global g2_55
+    zc55, z55, g2_55 = zc55
     if z55:
         c55 = measure(d)
         ur_55()
     else:
-        c55 = -65
+        c55 = -1
 def dcur_55():
     global c55
+    global zc55
     global z55
+    global g2_55
     oc = c55
-    z55 -= 1
-    if z55:
-        c55 = measure()
-    else:
-        c55 = -65
+    zc55, z55, g2_55 = zc55
+    c55 = measure()
     return oc
-def dcur_ur_55():
-    global c55
-    global z55
-    z55 -= 1
-    if z55:
-        c55 = measure()
-        ur_55()
-    else:
-        c55 = -65
 def inc_ur_55(col):
     global c55
+    global zc55
     global z55
+    global g2_55
     z55 += 1
+    zc55 = Z_CH[z55]
+    g2_55 = z55 >= 2
     c55 = col
     ur_55()
 def gz_55():
     return z55
+def gr_55():
+    return r55
 def exr_55(rt):
     global r55
     r55 = False
@@ -8396,40 +7302,38 @@ def ur_56():
             row7 = True
 def dae_56(d):
     global c56
+    global zc56
     global z56
-    z56 -= 1
+    global g2_56
+    zc56, z56, g2_56 = zc56
     if z56:
         c56 = measure(d)
         ur_56()
     else:
-        c56 = -66
+        c56 = -1
 def dcur_56():
     global c56
+    global zc56
     global z56
+    global g2_56
     oc = c56
-    z56 -= 1
-    if z56:
-        c56 = measure()
-    else:
-        c56 = -66
+    zc56, z56, g2_56 = zc56
+    c56 = measure()
     return oc
-def dcur_ur_56():
-    global c56
-    global z56
-    z56 -= 1
-    if z56:
-        c56 = measure()
-        ur_56()
-    else:
-        c56 = -66
 def inc_ur_56(col):
     global c56
+    global zc56
     global z56
+    global g2_56
     z56 += 1
+    zc56 = Z_CH[z56]
+    g2_56 = z56 >= 2
     c56 = col
     ur_56()
 def gz_56():
     return z56
+def gr_56():
+    return r56
 def exr_56(rt):
     global r56
     r56 = False
@@ -8501,40 +7405,41 @@ def ur_57():
             row7 = True
 def dae_57(d):
     global c57
+    global zc57
     global z57
-    z57 -= 1
+    global g2_57
+    zc57, z57, g2_57 = zc57
     if z57:
         c57 = measure(d)
         ur_57()
     else:
-        c57 = -67
+        c57 = -1
 def dcur_57():
     global c57
+    global zc57
     global z57
+    global g2_57
     oc = c57
-    z57 -= 1
+    zc57, z57, g2_57 = zc57
     if z57:
         c57 = measure()
     else:
-        c57 = -67
+        c57 = -1
     return oc
-def dcur_ur_57():
-    global c57
-    global z57
-    z57 -= 1
-    if z57:
-        c57 = measure()
-        ur_57()
-    else:
-        c57 = -67
 def inc_ur_57(col):
     global c57
+    global zc57
     global z57
+    global g2_57
     z57 += 1
+    zc57 = Z_CH[z57]
+    g2_57 = z57 >= 2
     c57 = col
     ur_57()
 def gz_57():
     return z57
+def gr_57():
+    return r57
 def exr_57(rt):
     global r57
     r57 = False
@@ -8606,40 +7511,38 @@ def ur_58():
             row7 = True
 def dae_58(d):
     global c58
+    global zc58
     global z58
-    z58 -= 1
+    global g2_58
+    zc58, z58, g2_58 = zc58
     if z58:
         c58 = measure(d)
         ur_58()
     else:
-        c58 = -68
+        c58 = -1
 def dcur_58():
     global c58
+    global zc58
     global z58
+    global g2_58
     oc = c58
-    z58 -= 1
-    if z58:
-        c58 = measure()
-    else:
-        c58 = -68
+    zc58, z58, g2_58 = zc58
+    c58 = measure()
     return oc
-def dcur_ur_58():
-    global c58
-    global z58
-    z58 -= 1
-    if z58:
-        c58 = measure()
-        ur_58()
-    else:
-        c58 = -68
 def inc_ur_58(col):
     global c58
+    global zc58
     global z58
+    global g2_58
     z58 += 1
+    zc58 = Z_CH[z58]
+    g2_58 = z58 >= 2
     c58 = col
     ur_58()
 def gz_58():
     return z58
+def gr_58():
+    return r58
 def exr_58(rt):
     global r58
     r58 = False
@@ -8711,40 +7614,38 @@ def ur_59():
             row7 = True
 def dae_59(d):
     global c59
+    global zc59
     global z59
-    z59 -= 1
+    global g2_59
+    zc59, z59, g2_59 = zc59
     if z59:
         c59 = measure(d)
         ur_59()
     else:
-        c59 = -69
+        c59 = -1
 def dcur_59():
     global c59
+    global zc59
     global z59
+    global g2_59
     oc = c59
-    z59 -= 1
-    if z59:
-        c59 = measure()
-    else:
-        c59 = -69
+    zc59, z59, g2_59 = zc59
+    c59 = measure()
     return oc
-def dcur_ur_59():
-    global c59
-    global z59
-    z59 -= 1
-    if z59:
-        c59 = measure()
-        ur_59()
-    else:
-        c59 = -69
 def inc_ur_59(col):
     global c59
+    global zc59
     global z59
+    global g2_59
     z59 += 1
+    zc59 = Z_CH[z59]
+    g2_59 = z59 >= 2
     c59 = col
     ur_59()
 def gz_59():
     return z59
+def gr_59():
+    return r59
 def exr_59(rt):
     global r59
     r59 = False
@@ -8816,40 +7717,38 @@ def ur_60():
             row7 = True
 def dae_60(d):
     global c60
+    global zc60
     global z60
-    z60 -= 1
+    global g2_60
+    zc60, z60, g2_60 = zc60
     if z60:
         c60 = measure(d)
         ur_60()
     else:
-        c60 = -70
+        c60 = -1
 def dcur_60():
     global c60
+    global zc60
     global z60
+    global g2_60
     oc = c60
-    z60 -= 1
-    if z60:
-        c60 = measure()
-    else:
-        c60 = -70
+    zc60, z60, g2_60 = zc60
+    c60 = measure()
     return oc
-def dcur_ur_60():
-    global c60
-    global z60
-    z60 -= 1
-    if z60:
-        c60 = measure()
-        ur_60()
-    else:
-        c60 = -70
 def inc_ur_60(col):
     global c60
+    global zc60
     global z60
+    global g2_60
     z60 += 1
+    zc60 = Z_CH[z60]
+    g2_60 = z60 >= 2
     c60 = col
     ur_60()
 def gz_60():
     return z60
+def gr_60():
+    return r60
 def exr_60(rt):
     global r60
     r60 = False
@@ -8921,40 +7820,38 @@ def ur_61():
             row7 = True
 def dae_61(d):
     global c61
+    global zc61
     global z61
-    z61 -= 1
+    global g2_61
+    zc61, z61, g2_61 = zc61
     if z61:
         c61 = measure(d)
         ur_61()
     else:
-        c61 = -71
+        c61 = -1
 def dcur_61():
     global c61
+    global zc61
     global z61
+    global g2_61
     oc = c61
-    z61 -= 1
-    if z61:
-        c61 = measure()
-    else:
-        c61 = -71
+    zc61, z61, g2_61 = zc61
+    c61 = measure()
     return oc
-def dcur_ur_61():
-    global c61
-    global z61
-    z61 -= 1
-    if z61:
-        c61 = measure()
-        ur_61()
-    else:
-        c61 = -71
 def inc_ur_61(col):
     global c61
+    global zc61
     global z61
+    global g2_61
     z61 += 1
+    zc61 = Z_CH[z61]
+    g2_61 = z61 >= 2
     c61 = col
     ur_61()
 def gz_61():
     return z61
+def gr_61():
+    return r61
 def exr_61(rt):
     global r61
     r61 = False
@@ -9026,40 +7923,38 @@ def ur_62():
             row7 = True
 def dae_62(d):
     global c62
+    global zc62
     global z62
-    z62 -= 1
+    global g2_62
+    zc62, z62, g2_62 = zc62
     if z62:
         c62 = measure(d)
         ur_62()
     else:
-        c62 = -72
+        c62 = -1
 def dcur_62():
     global c62
+    global zc62
     global z62
+    global g2_62
     oc = c62
-    z62 -= 1
-    if z62:
-        c62 = measure()
-    else:
-        c62 = -72
+    zc62, z62, g2_62 = zc62
+    c62 = measure()
     return oc
-def dcur_ur_62():
-    global c62
-    global z62
-    z62 -= 1
-    if z62:
-        c62 = measure()
-        ur_62()
-    else:
-        c62 = -72
 def inc_ur_62(col):
     global c62
+    global zc62
     global z62
+    global g2_62
     z62 += 1
+    zc62 = Z_CH[z62]
+    g2_62 = z62 >= 2
     c62 = col
     ur_62()
 def gz_62():
     return z62
+def gr_62():
+    return r62
 def exr_62(rt):
     global r62
     r62 = False
@@ -9131,40 +8026,41 @@ def ur_63():
             row7 = True
 def dae_63(d):
     global c63
+    global zc63
     global z63
-    z63 -= 1
+    global g2_63
+    zc63, z63, g2_63 = zc63
     if z63:
         c63 = measure(d)
         ur_63()
     else:
-        c63 = -73
+        c63 = -1
 def dcur_63():
     global c63
+    global zc63
     global z63
+    global g2_63
     oc = c63
-    z63 -= 1
+    zc63, z63, g2_63 = zc63
     if z63:
         c63 = measure()
     else:
-        c63 = -73
+        c63 = -1
     return oc
-def dcur_ur_63():
-    global c63
-    global z63
-    z63 -= 1
-    if z63:
-        c63 = measure()
-        ur_63()
-    else:
-        c63 = -73
 def inc_ur_63(col):
     global c63
+    global zc63
     global z63
+    global g2_63
     z63 += 1
+    zc63 = Z_CH[z63]
+    g2_63 = z63 >= 2
     c63 = col
     ur_63()
 def gz_63():
     return z63
+def gr_63():
+    return r63
 def exr_63(rt):
     global r63
     r63 = False
@@ -9199,518 +8095,276 @@ def exr_63(rt):
     return False
 DAE = (dae_0, dae_1, dae_2, dae_3, dae_4, dae_5, dae_6, dae_7, dae_8, dae_9, dae_10, dae_11, dae_12, dae_13, dae_14, dae_15, dae_16, dae_17, dae_18, dae_19, dae_20, dae_21, dae_22, dae_23, dae_24, dae_25, dae_26, dae_27, dae_28, dae_29, dae_30, dae_31, dae_32, dae_33, dae_34, dae_35, dae_36, dae_37, dae_38, dae_39, dae_40, dae_41, dae_42, dae_43, dae_44, dae_45, dae_46, dae_47, dae_48, dae_49, dae_50, dae_51, dae_52, dae_53, dae_54, dae_55, dae_56, dae_57, dae_58, dae_59, dae_60, dae_61, dae_62, dae_63)
 DCUR = (dcur_0, dcur_1, dcur_2, dcur_3, dcur_4, dcur_5, dcur_6, dcur_7, dcur_8, dcur_9, dcur_10, dcur_11, dcur_12, dcur_13, dcur_14, dcur_15, dcur_16, dcur_17, dcur_18, dcur_19, dcur_20, dcur_21, dcur_22, dcur_23, dcur_24, dcur_25, dcur_26, dcur_27, dcur_28, dcur_29, dcur_30, dcur_31, dcur_32, dcur_33, dcur_34, dcur_35, dcur_36, dcur_37, dcur_38, dcur_39, dcur_40, dcur_41, dcur_42, dcur_43, dcur_44, dcur_45, dcur_46, dcur_47, dcur_48, dcur_49, dcur_50, dcur_51, dcur_52, dcur_53, dcur_54, dcur_55, dcur_56, dcur_57, dcur_58, dcur_59, dcur_60, dcur_61, dcur_62, dcur_63)
-DCUR_UR = (dcur_ur_0, dcur_ur_1, dcur_ur_2, dcur_ur_3, dcur_ur_4, dcur_ur_5, dcur_ur_6, dcur_ur_7, dcur_ur_8, dcur_ur_9, dcur_ur_10, dcur_ur_11, dcur_ur_12, dcur_ur_13, dcur_ur_14, dcur_ur_15, dcur_ur_16, dcur_ur_17, dcur_ur_18, dcur_ur_19, dcur_ur_20, dcur_ur_21, dcur_ur_22, dcur_ur_23, dcur_ur_24, dcur_ur_25, dcur_ur_26, dcur_ur_27, dcur_ur_28, dcur_ur_29, dcur_ur_30, dcur_ur_31, dcur_ur_32, dcur_ur_33, dcur_ur_34, dcur_ur_35, dcur_ur_36, dcur_ur_37, dcur_ur_38, dcur_ur_39, dcur_ur_40, dcur_ur_41, dcur_ur_42, dcur_ur_43, dcur_ur_44, dcur_ur_45, dcur_ur_46, dcur_ur_47, dcur_ur_48, dcur_ur_49, dcur_ur_50, dcur_ur_51, dcur_ur_52, dcur_ur_53, dcur_ur_54, dcur_ur_55, dcur_ur_56, dcur_ur_57, dcur_ur_58, dcur_ur_59, dcur_ur_60, dcur_ur_61, dcur_ur_62, dcur_ur_63)
-S_0 = (1, North, dcur_0, inc_ur_8)
+UR = (ur_0, ur_1, ur_2, ur_3, ur_4, ur_5, ur_6, ur_7, ur_8, ur_9, ur_10, ur_11, ur_12, ur_13, ur_14, ur_15, ur_16, ur_17, ur_18, ur_19, ur_20, ur_21, ur_22, ur_23, ur_24, ur_25, ur_26, ur_27, ur_28, ur_29, ur_30, ur_31, ur_32, ur_33, ur_34, ur_35, ur_36, ur_37, ur_38, ur_39, ur_40, ur_41, ur_42, ur_43, ur_44, ur_45, ur_46, ur_47, ur_48, ur_49, ur_50, ur_51, ur_52, ur_53, ur_54, ur_55, ur_56, ur_57, ur_58, ur_59, ur_60, ur_61, ur_62, ur_63)
+INC_UR = (inc_ur_0, inc_ur_1, inc_ur_2, inc_ur_3, inc_ur_4, inc_ur_5, inc_ur_6, inc_ur_7, inc_ur_8, inc_ur_9, inc_ur_10, inc_ur_11, inc_ur_12, inc_ur_13, inc_ur_14, inc_ur_15, inc_ur_16, inc_ur_17, inc_ur_18, inc_ur_19, inc_ur_20, inc_ur_21, inc_ur_22, inc_ur_23, inc_ur_24, inc_ur_25, inc_ur_26, inc_ur_27, inc_ur_28, inc_ur_29, inc_ur_30, inc_ur_31, inc_ur_32, inc_ur_33, inc_ur_34, inc_ur_35, inc_ur_36, inc_ur_37, inc_ur_38, inc_ur_39, inc_ur_40, inc_ur_41, inc_ur_42, inc_ur_43, inc_ur_44, inc_ur_45, inc_ur_46, inc_ur_47, inc_ur_48, inc_ur_49, inc_ur_50, inc_ur_51, inc_ur_52, inc_ur_53, inc_ur_54, inc_ur_55, inc_ur_56, inc_ur_57, inc_ur_58, inc_ur_59, inc_ur_60, inc_ur_61, inc_ur_62, inc_ur_63)
+GZ = (None, gz_0, gz_1, gz_2, gz_3, gz_4, gz_5, gz_6, gz_7, gz_8, gz_9, gz_10, gz_11, gz_12, gz_13, gz_14, gz_15, gz_16, gz_17, gz_18, gz_19, gz_20, gz_21, gz_22, gz_23, gz_24, gz_25, gz_26, gz_27, gz_28, gz_29, gz_30, gz_31, gz_32, gz_33, gz_34, gz_35, gz_36, gz_37, gz_38, gz_39, gz_40, gz_41, gz_42, gz_43, gz_44, gz_45, gz_46, gz_47, gz_48, gz_49, gz_50, gz_51, gz_52, gz_53, gz_54, gz_55, gz_56, gz_57, gz_58, gz_59, gz_60, gz_61, gz_62, gz_63)
+DIRS4 = (North, East, South, West)
+GR = (None, gr_1, gr_2, gr_3, gr_4, gr_5, gr_6, gr_7, gr_8, gr_9, gr_10, gr_11, gr_12, gr_13, gr_14, gr_15, gr_16, gr_17, gr_18, gr_19, gr_20, gr_21, gr_22, gr_23, gr_24, gr_25, gr_26, gr_27, gr_28, gr_29, gr_30, gr_31, gr_32, gr_33, gr_34, gr_35, gr_36, gr_37, gr_38, gr_39, gr_40, gr_41, gr_42, gr_43, gr_44, gr_45, gr_46, gr_47, gr_48, gr_49, gr_50, gr_51, gr_52, gr_53, gr_54, gr_55, gr_56, gr_57, gr_58, gr_59, gr_60, gr_61, gr_62, gr_63)
+EXR = (None, exr_1, exr_2, exr_3, exr_4, exr_5, exr_6, exr_7, exr_8, exr_9, exr_10, exr_11, exr_12, exr_13, exr_14, exr_15, exr_16, exr_17, exr_18, exr_19, exr_20, exr_21, exr_22, exr_23, exr_24, exr_25, exr_26, exr_27, exr_28, exr_29, exr_30, exr_31, exr_32, exr_33, exr_34, exr_35, exr_36, exr_37, exr_38, exr_39, exr_40, exr_41, exr_42, exr_43, exr_44, exr_45, exr_46, exr_47, exr_48, exr_49, exr_50, exr_51, exr_52, exr_53, exr_54, exr_55, exr_56, exr_57, exr_58, exr_59, exr_60, exr_61, exr_62, exr_63)
+SH3_TAB = ((3, 5, 10, 14, 17, 23, 24, 40, 49, 55, 58, 62), (4, 6, 11, 15, 16, 18, 25, 41, 48, 50, 59, 63), (5, 7, 8, 12, 17, 19, 26, 42, 49, 51, 56, 60), (6, 9, 13, 18, 20, 27, 43, 50, 52, 57, 61), (1, 7, 10, 14, 19, 21, 28, 44, 51, 53, 58, 62), (2, 11, 15, 20, 22, 29, 45, 52, 54, 59, 63), (1, 3, 8, 12, 21, 23, 30, 46, 53, 55, 56, 60), (2, 4, 9, 13, 16, 22, 31, 47, 48, 54, 57, 61), (2, 6, 11, 13, 18, 22, 25, 31, 32, 48, 57, 63), (3, 7, 12, 14, 19, 23, 24, 26, 33, 49, 56, 58), (4, 13, 15, 16, 20, 25, 27, 34, 50, 57, 59), (1, 5, 8, 14, 17, 21, 26, 28, 35, 51, 58, 60), (2, 6, 9, 15, 18, 22, 27, 29, 36, 52, 59, 61), (3, 7, 8, 10, 19, 23, 28, 30, 37, 53, 60, 62), (4, 9, 11, 16, 20, 29, 31, 38, 54, 61, 63), (1, 5, 10, 12, 17, 21, 24, 30, 39, 55, 56, 62), (1, 7, 10, 14, 19, 21, 26, 30, 33, 39, 40, 56), (2, 11, 15, 20, 22, 27, 31, 32, 34, 41, 57), (1, 3, 8, 12, 21, 23, 24, 28, 33, 35, 42, 58), (2, 4, 9, 13, 16, 22, 25, 29, 34, 36, 43, 59), (3, 5, 10, 14, 17, 23, 26, 30, 35, 37, 44, 60), (4, 6, 11, 15, 16, 18, 27, 31, 36, 38, 45, 61), (5, 7, 8, 12, 17, 19, 24, 28, 37, 39, 46, 62), (6, 9, 13, 18, 20, 25, 29, 32, 38, 47, 63), (9, 15, 18, 22, 27, 29, 34, 38, 41, 47, 48), (1, 8, 10, 19, 23, 28, 30, 35, 39, 40, 42, 49), (2, 9, 11, 16, 20, 29, 31, 32, 36, 41, 43, 50), (3, 10, 12, 17, 21, 24, 30, 33, 37, 42, 44, 51), (4, 11, 13, 18, 22, 25, 31, 34, 38, 43, 45, 52), (5, 12, 14, 19, 23, 24, 26, 35, 39, 44, 46, 53), (6, 13, 15, 16, 20, 25, 27, 32, 36, 45, 47, 54), (7, 8, 14, 17, 21, 26, 28, 33, 37, 40, 46, 55), (8, 17, 23, 26, 30, 35, 37, 42, 46, 49, 55, 56), (9, 16, 18, 27, 31, 36, 38, 43, 47, 48, 50, 57), (10, 17, 19, 24, 28, 37, 39, 40, 44, 49, 51, 58), (11, 18, 20, 25, 29, 32, 38, 41, 45, 50, 52, 59), (12, 19, 21, 26, 30, 33, 39, 42, 46, 51, 53, 60), (13, 20, 22, 27, 31, 32, 34, 43, 47, 52, 54, 61), (14, 21, 23, 24, 28, 33, 35, 40, 44, 53, 55, 62), (15, 16, 22, 25, 29, 34, 36, 41, 45, 48, 54, 63), (16, 25, 31, 34, 38, 43, 45, 50, 54, 57, 63), (1, 17, 24, 26, 35, 39, 44, 46, 51, 55, 56, 58), (2, 18, 25, 27, 32, 36, 45, 47, 48, 52, 57, 59), (3, 19, 26, 28, 33, 37, 40, 46, 49, 53, 58, 60), (4, 20, 27, 29, 34, 38, 41, 47, 50, 54, 59, 61), (5, 21, 28, 30, 35, 39, 40, 42, 51, 55, 60, 62), (6, 22, 29, 31, 32, 36, 41, 43, 48, 52, 61, 63), (7, 23, 24, 30, 33, 37, 42, 44, 49, 53, 56, 62), (1, 7, 8, 24, 33, 39, 42, 46, 51, 53, 58, 62), (2, 9, 25, 32, 34, 43, 47, 52, 54, 59, 63), (1, 3, 10, 26, 33, 35, 40, 44, 53, 55, 56, 60), (2, 4, 11, 27, 34, 36, 41, 45, 48, 54, 57, 61), (3, 5, 12, 28, 35, 37, 42, 46, 49, 55, 58, 62), (4, 6, 13, 29, 36, 38, 43, 47, 48, 50, 59, 63), (5, 7, 14, 30, 37, 39, 40, 44, 49, 51, 56, 60), (6, 15, 31, 32, 38, 41, 45, 50, 52, 57, 61), (2, 6, 9, 15, 16, 32, 41, 47, 50, 54, 59, 61), (3, 7, 8, 10, 17, 33, 40, 42, 51, 55, 60, 62), (4, 9, 11, 18, 34, 41, 43, 48, 52, 61, 63), (1, 5, 10, 12, 19, 35, 42, 44, 49, 53, 56, 62), (2, 6, 11, 13, 20, 36, 43, 45, 50, 54, 57, 63), (3, 7, 12, 14, 21, 37, 44, 46, 51, 55, 56, 58), (4, 13, 15, 22, 38, 45, 47, 48, 52, 57, 59), (1, 5, 8, 14, 23, 39, 40, 46, 49, 53, 58, 60))
+def sh3_scan(a):
+    ax = X1[a + 1]
+    ay = Y1[a + 1]
+    for u in SH3_TAB[a]:
+        if GR[u]():
+            if EXR[u](RT8[(X1[u + 1] - ax) % 8][(Y1[u + 1] - ay) % 8]):
+                return u + 1
+    return 0
 R_0 = (North, South, dcur_8, 9)
-S_1 = (1, East, dcur_0, inc_ur_1)
 R_1 = (East, West, dcur_1, 2)
-S_2 = (1, South, dcur_0, inc_ur_56)
 R_2 = (South, North, dcur_56, 57)
-S_3 = (1, West, dcur_0, inc_ur_7)
 R_3 = (West, East, dcur_7, 8)
-S_4 = (2, North, dcur_1, inc_ur_9)
 R_4 = (North, South, dcur_9, 10)
-S_5 = (2, East, dcur_1, inc_ur_2)
 R_5 = (East, West, dcur_2, 3)
-S_6 = (2, South, dcur_1, inc_ur_57)
 R_6 = (South, North, dcur_57, 58)
-S_7 = (2, West, dcur_1, inc_ur_0)
 R_7 = (West, East, dcur_0, 1)
-S_8 = (3, North, dcur_2, inc_ur_10)
 R_8 = (North, South, dcur_10, 11)
-S_9 = (3, East, dcur_2, inc_ur_3)
 R_9 = (East, West, dcur_3, 4)
-S_10 = (3, South, dcur_2, inc_ur_58)
 R_10 = (South, North, dcur_58, 59)
-S_11 = (3, West, dcur_2, inc_ur_1)
 R_11 = (West, East, dcur_1, 2)
-S_12 = (4, North, dcur_3, inc_ur_11)
 R_12 = (North, South, dcur_11, 12)
-S_13 = (4, East, dcur_3, inc_ur_4)
 R_13 = (East, West, dcur_4, 5)
-S_14 = (4, South, dcur_3, inc_ur_59)
 R_14 = (South, North, dcur_59, 60)
-S_15 = (4, West, dcur_3, inc_ur_2)
 R_15 = (West, East, dcur_2, 3)
-S_16 = (5, North, dcur_4, inc_ur_12)
 R_16 = (North, South, dcur_12, 13)
-S_17 = (5, East, dcur_4, inc_ur_5)
 R_17 = (East, West, dcur_5, 6)
-S_18 = (5, South, dcur_4, inc_ur_60)
 R_18 = (South, North, dcur_60, 61)
-S_19 = (5, West, dcur_4, inc_ur_3)
 R_19 = (West, East, dcur_3, 4)
-S_20 = (6, North, dcur_5, inc_ur_13)
 R_20 = (North, South, dcur_13, 14)
-S_21 = (6, East, dcur_5, inc_ur_6)
 R_21 = (East, West, dcur_6, 7)
-S_22 = (6, South, dcur_5, inc_ur_61)
 R_22 = (South, North, dcur_61, 62)
-S_23 = (6, West, dcur_5, inc_ur_4)
 R_23 = (West, East, dcur_4, 5)
-S_24 = (7, North, dcur_6, inc_ur_14)
 R_24 = (North, South, dcur_14, 15)
-S_25 = (7, East, dcur_6, inc_ur_7)
 R_25 = (East, West, dcur_7, 8)
-S_26 = (7, South, dcur_6, inc_ur_62)
 R_26 = (South, North, dcur_62, 63)
-S_27 = (7, West, dcur_6, inc_ur_5)
 R_27 = (West, East, dcur_5, 6)
-S_28 = (8, North, dcur_7, inc_ur_15)
 R_28 = (North, South, dcur_15, 16)
-S_29 = (8, East, dcur_7, inc_ur_0)
 R_29 = (East, West, dcur_0, 1)
-S_30 = (8, South, dcur_7, inc_ur_63)
 R_30 = (South, North, dcur_63, 64)
-S_31 = (8, West, dcur_7, inc_ur_6)
 R_31 = (West, East, dcur_6, 7)
-S_32 = (9, North, dcur_8, inc_ur_16)
 R_32 = (North, South, dcur_16, 17)
-S_33 = (9, East, dcur_8, inc_ur_9)
 R_33 = (East, West, dcur_9, 10)
-S_34 = (9, South, dcur_8, inc_ur_0)
 R_34 = (South, North, dcur_0, 1)
-S_35 = (9, West, dcur_8, inc_ur_15)
 R_35 = (West, East, dcur_15, 16)
-S_36 = (10, North, dcur_9, inc_ur_17)
 R_36 = (North, South, dcur_17, 18)
-S_37 = (10, East, dcur_9, inc_ur_10)
 R_37 = (East, West, dcur_10, 11)
-S_38 = (10, South, dcur_9, inc_ur_1)
 R_38 = (South, North, dcur_1, 2)
-S_39 = (10, West, dcur_9, inc_ur_8)
 R_39 = (West, East, dcur_8, 9)
-S_40 = (11, North, dcur_10, inc_ur_18)
 R_40 = (North, South, dcur_18, 19)
-S_41 = (11, East, dcur_10, inc_ur_11)
 R_41 = (East, West, dcur_11, 12)
-S_42 = (11, South, dcur_10, inc_ur_2)
 R_42 = (South, North, dcur_2, 3)
-S_43 = (11, West, dcur_10, inc_ur_9)
 R_43 = (West, East, dcur_9, 10)
-S_44 = (12, North, dcur_11, inc_ur_19)
 R_44 = (North, South, dcur_19, 20)
-S_45 = (12, East, dcur_11, inc_ur_12)
 R_45 = (East, West, dcur_12, 13)
-S_46 = (12, South, dcur_11, inc_ur_3)
 R_46 = (South, North, dcur_3, 4)
-S_47 = (12, West, dcur_11, inc_ur_10)
 R_47 = (West, East, dcur_10, 11)
-S_48 = (13, North, dcur_12, inc_ur_20)
 R_48 = (North, South, dcur_20, 21)
-S_49 = (13, East, dcur_12, inc_ur_13)
 R_49 = (East, West, dcur_13, 14)
-S_50 = (13, South, dcur_12, inc_ur_4)
 R_50 = (South, North, dcur_4, 5)
-S_51 = (13, West, dcur_12, inc_ur_11)
 R_51 = (West, East, dcur_11, 12)
-S_52 = (14, North, dcur_13, inc_ur_21)
 R_52 = (North, South, dcur_21, 22)
-S_53 = (14, East, dcur_13, inc_ur_14)
 R_53 = (East, West, dcur_14, 15)
-S_54 = (14, South, dcur_13, inc_ur_5)
 R_54 = (South, North, dcur_5, 6)
-S_55 = (14, West, dcur_13, inc_ur_12)
 R_55 = (West, East, dcur_12, 13)
-S_56 = (15, North, dcur_14, inc_ur_22)
 R_56 = (North, South, dcur_22, 23)
-S_57 = (15, East, dcur_14, inc_ur_15)
 R_57 = (East, West, dcur_15, 16)
-S_58 = (15, South, dcur_14, inc_ur_6)
 R_58 = (South, North, dcur_6, 7)
-S_59 = (15, West, dcur_14, inc_ur_13)
 R_59 = (West, East, dcur_13, 14)
-S_60 = (16, North, dcur_15, inc_ur_23)
 R_60 = (North, South, dcur_23, 24)
-S_61 = (16, East, dcur_15, inc_ur_8)
 R_61 = (East, West, dcur_8, 9)
-S_62 = (16, South, dcur_15, inc_ur_7)
 R_62 = (South, North, dcur_7, 8)
-S_63 = (16, West, dcur_15, inc_ur_14)
 R_63 = (West, East, dcur_14, 15)
-S_64 = (17, North, dcur_16, inc_ur_24)
 R_64 = (North, South, dcur_24, 25)
-S_65 = (17, East, dcur_16, inc_ur_17)
 R_65 = (East, West, dcur_17, 18)
-S_66 = (17, South, dcur_16, inc_ur_8)
 R_66 = (South, North, dcur_8, 9)
-S_67 = (17, West, dcur_16, inc_ur_23)
 R_67 = (West, East, dcur_23, 24)
-S_68 = (18, North, dcur_17, inc_ur_25)
 R_68 = (North, South, dcur_25, 26)
-S_69 = (18, East, dcur_17, inc_ur_18)
 R_69 = (East, West, dcur_18, 19)
-S_70 = (18, South, dcur_17, inc_ur_9)
 R_70 = (South, North, dcur_9, 10)
-S_71 = (18, West, dcur_17, inc_ur_16)
 R_71 = (West, East, dcur_16, 17)
-S_72 = (19, North, dcur_18, inc_ur_26)
 R_72 = (North, South, dcur_26, 27)
-S_73 = (19, East, dcur_18, inc_ur_19)
 R_73 = (East, West, dcur_19, 20)
-S_74 = (19, South, dcur_18, inc_ur_10)
 R_74 = (South, North, dcur_10, 11)
-S_75 = (19, West, dcur_18, inc_ur_17)
 R_75 = (West, East, dcur_17, 18)
-S_76 = (20, North, dcur_19, inc_ur_27)
 R_76 = (North, South, dcur_27, 28)
-S_77 = (20, East, dcur_19, inc_ur_20)
 R_77 = (East, West, dcur_20, 21)
-S_78 = (20, South, dcur_19, inc_ur_11)
 R_78 = (South, North, dcur_11, 12)
-S_79 = (20, West, dcur_19, inc_ur_18)
 R_79 = (West, East, dcur_18, 19)
-S_80 = (21, North, dcur_20, inc_ur_28)
 R_80 = (North, South, dcur_28, 29)
-S_81 = (21, East, dcur_20, inc_ur_21)
 R_81 = (East, West, dcur_21, 22)
-S_82 = (21, South, dcur_20, inc_ur_12)
 R_82 = (South, North, dcur_12, 13)
-S_83 = (21, West, dcur_20, inc_ur_19)
 R_83 = (West, East, dcur_19, 20)
-S_84 = (22, North, dcur_21, inc_ur_29)
 R_84 = (North, South, dcur_29, 30)
-S_85 = (22, East, dcur_21, inc_ur_22)
 R_85 = (East, West, dcur_22, 23)
-S_86 = (22, South, dcur_21, inc_ur_13)
 R_86 = (South, North, dcur_13, 14)
-S_87 = (22, West, dcur_21, inc_ur_20)
 R_87 = (West, East, dcur_20, 21)
-S_88 = (23, North, dcur_22, inc_ur_30)
 R_88 = (North, South, dcur_30, 31)
-S_89 = (23, East, dcur_22, inc_ur_23)
 R_89 = (East, West, dcur_23, 24)
-S_90 = (23, South, dcur_22, inc_ur_14)
 R_90 = (South, North, dcur_14, 15)
-S_91 = (23, West, dcur_22, inc_ur_21)
 R_91 = (West, East, dcur_21, 22)
-S_92 = (24, North, dcur_23, inc_ur_31)
 R_92 = (North, South, dcur_31, 32)
-S_93 = (24, East, dcur_23, inc_ur_16)
 R_93 = (East, West, dcur_16, 17)
-S_94 = (24, South, dcur_23, inc_ur_15)
 R_94 = (South, North, dcur_15, 16)
-S_95 = (24, West, dcur_23, inc_ur_22)
 R_95 = (West, East, dcur_22, 23)
-S_96 = (25, North, dcur_24, inc_ur_32)
 R_96 = (North, South, dcur_32, 33)
-S_97 = (25, East, dcur_24, inc_ur_25)
 R_97 = (East, West, dcur_25, 26)
-S_98 = (25, South, dcur_24, inc_ur_16)
 R_98 = (South, North, dcur_16, 17)
-S_99 = (25, West, dcur_24, inc_ur_31)
 R_99 = (West, East, dcur_31, 32)
-S_100 = (26, North, dcur_25, inc_ur_33)
 R_100 = (North, South, dcur_33, 34)
-S_101 = (26, East, dcur_25, inc_ur_26)
 R_101 = (East, West, dcur_26, 27)
-S_102 = (26, South, dcur_25, inc_ur_17)
 R_102 = (South, North, dcur_17, 18)
-S_103 = (26, West, dcur_25, inc_ur_24)
 R_103 = (West, East, dcur_24, 25)
-S_104 = (27, North, dcur_26, inc_ur_34)
 R_104 = (North, South, dcur_34, 35)
-S_105 = (27, East, dcur_26, inc_ur_27)
 R_105 = (East, West, dcur_27, 28)
-S_106 = (27, South, dcur_26, inc_ur_18)
 R_106 = (South, North, dcur_18, 19)
-S_107 = (27, West, dcur_26, inc_ur_25)
 R_107 = (West, East, dcur_25, 26)
-S_108 = (28, North, dcur_27, inc_ur_35)
 R_108 = (North, South, dcur_35, 36)
-S_109 = (28, East, dcur_27, inc_ur_28)
 R_109 = (East, West, dcur_28, 29)
-S_110 = (28, South, dcur_27, inc_ur_19)
 R_110 = (South, North, dcur_19, 20)
-S_111 = (28, West, dcur_27, inc_ur_26)
 R_111 = (West, East, dcur_26, 27)
-S_112 = (29, North, dcur_28, inc_ur_36)
 R_112 = (North, South, dcur_36, 37)
-S_113 = (29, East, dcur_28, inc_ur_29)
 R_113 = (East, West, dcur_29, 30)
-S_114 = (29, South, dcur_28, inc_ur_20)
 R_114 = (South, North, dcur_20, 21)
-S_115 = (29, West, dcur_28, inc_ur_27)
 R_115 = (West, East, dcur_27, 28)
-S_116 = (30, North, dcur_29, inc_ur_37)
 R_116 = (North, South, dcur_37, 38)
-S_117 = (30, East, dcur_29, inc_ur_30)
 R_117 = (East, West, dcur_30, 31)
-S_118 = (30, South, dcur_29, inc_ur_21)
 R_118 = (South, North, dcur_21, 22)
-S_119 = (30, West, dcur_29, inc_ur_28)
 R_119 = (West, East, dcur_28, 29)
-S_120 = (31, North, dcur_30, inc_ur_38)
 R_120 = (North, South, dcur_38, 39)
-S_121 = (31, East, dcur_30, inc_ur_31)
 R_121 = (East, West, dcur_31, 32)
-S_122 = (31, South, dcur_30, inc_ur_22)
 R_122 = (South, North, dcur_22, 23)
-S_123 = (31, West, dcur_30, inc_ur_29)
 R_123 = (West, East, dcur_29, 30)
-S_124 = (32, North, dcur_31, inc_ur_39)
 R_124 = (North, South, dcur_39, 40)
-S_125 = (32, East, dcur_31, inc_ur_24)
 R_125 = (East, West, dcur_24, 25)
-S_126 = (32, South, dcur_31, inc_ur_23)
 R_126 = (South, North, dcur_23, 24)
-S_127 = (32, West, dcur_31, inc_ur_30)
 R_127 = (West, East, dcur_30, 31)
-S_128 = (33, North, dcur_32, inc_ur_40)
 R_128 = (North, South, dcur_40, 41)
-S_129 = (33, East, dcur_32, inc_ur_33)
 R_129 = (East, West, dcur_33, 34)
-S_130 = (33, South, dcur_32, inc_ur_24)
 R_130 = (South, North, dcur_24, 25)
-S_131 = (33, West, dcur_32, inc_ur_39)
 R_131 = (West, East, dcur_39, 40)
-S_132 = (34, North, dcur_33, inc_ur_41)
 R_132 = (North, South, dcur_41, 42)
-S_133 = (34, East, dcur_33, inc_ur_34)
 R_133 = (East, West, dcur_34, 35)
-S_134 = (34, South, dcur_33, inc_ur_25)
 R_134 = (South, North, dcur_25, 26)
-S_135 = (34, West, dcur_33, inc_ur_32)
 R_135 = (West, East, dcur_32, 33)
-S_136 = (35, North, dcur_34, inc_ur_42)
 R_136 = (North, South, dcur_42, 43)
-S_137 = (35, East, dcur_34, inc_ur_35)
 R_137 = (East, West, dcur_35, 36)
-S_138 = (35, South, dcur_34, inc_ur_26)
 R_138 = (South, North, dcur_26, 27)
-S_139 = (35, West, dcur_34, inc_ur_33)
 R_139 = (West, East, dcur_33, 34)
-S_140 = (36, North, dcur_35, inc_ur_43)
 R_140 = (North, South, dcur_43, 44)
-S_141 = (36, East, dcur_35, inc_ur_36)
 R_141 = (East, West, dcur_36, 37)
-S_142 = (36, South, dcur_35, inc_ur_27)
 R_142 = (South, North, dcur_27, 28)
-S_143 = (36, West, dcur_35, inc_ur_34)
 R_143 = (West, East, dcur_34, 35)
-S_144 = (37, North, dcur_36, inc_ur_44)
 R_144 = (North, South, dcur_44, 45)
-S_145 = (37, East, dcur_36, inc_ur_37)
 R_145 = (East, West, dcur_37, 38)
-S_146 = (37, South, dcur_36, inc_ur_28)
 R_146 = (South, North, dcur_28, 29)
-S_147 = (37, West, dcur_36, inc_ur_35)
 R_147 = (West, East, dcur_35, 36)
-S_148 = (38, North, dcur_37, inc_ur_45)
 R_148 = (North, South, dcur_45, 46)
-S_149 = (38, East, dcur_37, inc_ur_38)
 R_149 = (East, West, dcur_38, 39)
-S_150 = (38, South, dcur_37, inc_ur_29)
 R_150 = (South, North, dcur_29, 30)
-S_151 = (38, West, dcur_37, inc_ur_36)
 R_151 = (West, East, dcur_36, 37)
-S_152 = (39, North, dcur_38, inc_ur_46)
 R_152 = (North, South, dcur_46, 47)
-S_153 = (39, East, dcur_38, inc_ur_39)
 R_153 = (East, West, dcur_39, 40)
-S_154 = (39, South, dcur_38, inc_ur_30)
 R_154 = (South, North, dcur_30, 31)
-S_155 = (39, West, dcur_38, inc_ur_37)
 R_155 = (West, East, dcur_37, 38)
-S_156 = (40, North, dcur_39, inc_ur_47)
 R_156 = (North, South, dcur_47, 48)
-S_157 = (40, East, dcur_39, inc_ur_32)
 R_157 = (East, West, dcur_32, 33)
-S_158 = (40, South, dcur_39, inc_ur_31)
 R_158 = (South, North, dcur_31, 32)
-S_159 = (40, West, dcur_39, inc_ur_38)
 R_159 = (West, East, dcur_38, 39)
-S_160 = (41, North, dcur_40, inc_ur_48)
 R_160 = (North, South, dcur_48, 49)
-S_161 = (41, East, dcur_40, inc_ur_41)
 R_161 = (East, West, dcur_41, 42)
-S_162 = (41, South, dcur_40, inc_ur_32)
 R_162 = (South, North, dcur_32, 33)
-S_163 = (41, West, dcur_40, inc_ur_47)
 R_163 = (West, East, dcur_47, 48)
-S_164 = (42, North, dcur_41, inc_ur_49)
 R_164 = (North, South, dcur_49, 50)
-S_165 = (42, East, dcur_41, inc_ur_42)
 R_165 = (East, West, dcur_42, 43)
-S_166 = (42, South, dcur_41, inc_ur_33)
 R_166 = (South, North, dcur_33, 34)
-S_167 = (42, West, dcur_41, inc_ur_40)
 R_167 = (West, East, dcur_40, 41)
-S_168 = (43, North, dcur_42, inc_ur_50)
 R_168 = (North, South, dcur_50, 51)
-S_169 = (43, East, dcur_42, inc_ur_43)
 R_169 = (East, West, dcur_43, 44)
-S_170 = (43, South, dcur_42, inc_ur_34)
 R_170 = (South, North, dcur_34, 35)
-S_171 = (43, West, dcur_42, inc_ur_41)
 R_171 = (West, East, dcur_41, 42)
-S_172 = (44, North, dcur_43, inc_ur_51)
 R_172 = (North, South, dcur_51, 52)
-S_173 = (44, East, dcur_43, inc_ur_44)
 R_173 = (East, West, dcur_44, 45)
-S_174 = (44, South, dcur_43, inc_ur_35)
 R_174 = (South, North, dcur_35, 36)
-S_175 = (44, West, dcur_43, inc_ur_42)
 R_175 = (West, East, dcur_42, 43)
-S_176 = (45, North, dcur_44, inc_ur_52)
 R_176 = (North, South, dcur_52, 53)
-S_177 = (45, East, dcur_44, inc_ur_45)
 R_177 = (East, West, dcur_45, 46)
-S_178 = (45, South, dcur_44, inc_ur_36)
 R_178 = (South, North, dcur_36, 37)
-S_179 = (45, West, dcur_44, inc_ur_43)
 R_179 = (West, East, dcur_43, 44)
-S_180 = (46, North, dcur_45, inc_ur_53)
 R_180 = (North, South, dcur_53, 54)
-S_181 = (46, East, dcur_45, inc_ur_46)
 R_181 = (East, West, dcur_46, 47)
-S_182 = (46, South, dcur_45, inc_ur_37)
 R_182 = (South, North, dcur_37, 38)
-S_183 = (46, West, dcur_45, inc_ur_44)
 R_183 = (West, East, dcur_44, 45)
-S_184 = (47, North, dcur_46, inc_ur_54)
 R_184 = (North, South, dcur_54, 55)
-S_185 = (47, East, dcur_46, inc_ur_47)
 R_185 = (East, West, dcur_47, 48)
-S_186 = (47, South, dcur_46, inc_ur_38)
 R_186 = (South, North, dcur_38, 39)
-S_187 = (47, West, dcur_46, inc_ur_45)
 R_187 = (West, East, dcur_45, 46)
-S_188 = (48, North, dcur_47, inc_ur_55)
 R_188 = (North, South, dcur_55, 56)
-S_189 = (48, East, dcur_47, inc_ur_40)
 R_189 = (East, West, dcur_40, 41)
-S_190 = (48, South, dcur_47, inc_ur_39)
 R_190 = (South, North, dcur_39, 40)
-S_191 = (48, West, dcur_47, inc_ur_46)
 R_191 = (West, East, dcur_46, 47)
-S_192 = (49, North, dcur_48, inc_ur_56)
 R_192 = (North, South, dcur_56, 57)
-S_193 = (49, East, dcur_48, inc_ur_49)
 R_193 = (East, West, dcur_49, 50)
-S_194 = (49, South, dcur_48, inc_ur_40)
 R_194 = (South, North, dcur_40, 41)
-S_195 = (49, West, dcur_48, inc_ur_55)
 R_195 = (West, East, dcur_55, 56)
-S_196 = (50, North, dcur_49, inc_ur_57)
 R_196 = (North, South, dcur_57, 58)
-S_197 = (50, East, dcur_49, inc_ur_50)
 R_197 = (East, West, dcur_50, 51)
-S_198 = (50, South, dcur_49, inc_ur_41)
 R_198 = (South, North, dcur_41, 42)
-S_199 = (50, West, dcur_49, inc_ur_48)
 R_199 = (West, East, dcur_48, 49)
-S_200 = (51, North, dcur_50, inc_ur_58)
 R_200 = (North, South, dcur_58, 59)
-S_201 = (51, East, dcur_50, inc_ur_51)
 R_201 = (East, West, dcur_51, 52)
-S_202 = (51, South, dcur_50, inc_ur_42)
 R_202 = (South, North, dcur_42, 43)
-S_203 = (51, West, dcur_50, inc_ur_49)
 R_203 = (West, East, dcur_49, 50)
-S_204 = (52, North, dcur_51, inc_ur_59)
 R_204 = (North, South, dcur_59, 60)
-S_205 = (52, East, dcur_51, inc_ur_52)
 R_205 = (East, West, dcur_52, 53)
-S_206 = (52, South, dcur_51, inc_ur_43)
 R_206 = (South, North, dcur_43, 44)
-S_207 = (52, West, dcur_51, inc_ur_50)
 R_207 = (West, East, dcur_50, 51)
-S_208 = (53, North, dcur_52, inc_ur_60)
 R_208 = (North, South, dcur_60, 61)
-S_209 = (53, East, dcur_52, inc_ur_53)
 R_209 = (East, West, dcur_53, 54)
-S_210 = (53, South, dcur_52, inc_ur_44)
 R_210 = (South, North, dcur_44, 45)
-S_211 = (53, West, dcur_52, inc_ur_51)
 R_211 = (West, East, dcur_51, 52)
-S_212 = (54, North, dcur_53, inc_ur_61)
 R_212 = (North, South, dcur_61, 62)
-S_213 = (54, East, dcur_53, inc_ur_54)
 R_213 = (East, West, dcur_54, 55)
-S_214 = (54, South, dcur_53, inc_ur_45)
 R_214 = (South, North, dcur_45, 46)
-S_215 = (54, West, dcur_53, inc_ur_52)
 R_215 = (West, East, dcur_52, 53)
-S_216 = (55, North, dcur_54, inc_ur_62)
 R_216 = (North, South, dcur_62, 63)
-S_217 = (55, East, dcur_54, inc_ur_55)
 R_217 = (East, West, dcur_55, 56)
-S_218 = (55, South, dcur_54, inc_ur_46)
 R_218 = (South, North, dcur_46, 47)
-S_219 = (55, West, dcur_54, inc_ur_53)
 R_219 = (West, East, dcur_53, 54)
-S_220 = (56, North, dcur_55, inc_ur_63)
 R_220 = (North, South, dcur_63, 64)
-S_221 = (56, East, dcur_55, inc_ur_48)
 R_221 = (East, West, dcur_48, 49)
-S_222 = (56, South, dcur_55, inc_ur_47)
 R_222 = (South, North, dcur_47, 48)
-S_223 = (56, West, dcur_55, inc_ur_54)
 R_223 = (West, East, dcur_54, 55)
-S_224 = (57, North, dcur_56, inc_ur_0)
 R_224 = (North, South, dcur_0, 1)
-S_225 = (57, East, dcur_56, inc_ur_57)
 R_225 = (East, West, dcur_57, 58)
-S_226 = (57, South, dcur_56, inc_ur_48)
 R_226 = (South, North, dcur_48, 49)
-S_227 = (57, West, dcur_56, inc_ur_63)
 R_227 = (West, East, dcur_63, 64)
-S_228 = (58, North, dcur_57, inc_ur_1)
 R_228 = (North, South, dcur_1, 2)
-S_229 = (58, East, dcur_57, inc_ur_58)
 R_229 = (East, West, dcur_58, 59)
-S_230 = (58, South, dcur_57, inc_ur_49)
 R_230 = (South, North, dcur_49, 50)
-S_231 = (58, West, dcur_57, inc_ur_56)
 R_231 = (West, East, dcur_56, 57)
-S_232 = (59, North, dcur_58, inc_ur_2)
 R_232 = (North, South, dcur_2, 3)
-S_233 = (59, East, dcur_58, inc_ur_59)
 R_233 = (East, West, dcur_59, 60)
-S_234 = (59, South, dcur_58, inc_ur_50)
 R_234 = (South, North, dcur_50, 51)
-S_235 = (59, West, dcur_58, inc_ur_57)
 R_235 = (West, East, dcur_57, 58)
-S_236 = (60, North, dcur_59, inc_ur_3)
 R_236 = (North, South, dcur_3, 4)
-S_237 = (60, East, dcur_59, inc_ur_60)
 R_237 = (East, West, dcur_60, 61)
-S_238 = (60, South, dcur_59, inc_ur_51)
 R_238 = (South, North, dcur_51, 52)
-S_239 = (60, West, dcur_59, inc_ur_58)
 R_239 = (West, East, dcur_58, 59)
-S_240 = (61, North, dcur_60, inc_ur_4)
 R_240 = (North, South, dcur_4, 5)
-S_241 = (61, East, dcur_60, inc_ur_61)
 R_241 = (East, West, dcur_61, 62)
-S_242 = (61, South, dcur_60, inc_ur_52)
 R_242 = (South, North, dcur_52, 53)
-S_243 = (61, West, dcur_60, inc_ur_59)
 R_243 = (West, East, dcur_59, 60)
-S_244 = (62, North, dcur_61, inc_ur_5)
 R_244 = (North, South, dcur_5, 6)
-S_245 = (62, East, dcur_61, inc_ur_62)
 R_245 = (East, West, dcur_62, 63)
-S_246 = (62, South, dcur_61, inc_ur_53)
 R_246 = (South, North, dcur_53, 54)
-S_247 = (62, West, dcur_61, inc_ur_60)
 R_247 = (West, East, dcur_60, 61)
-S_248 = (63, North, dcur_62, inc_ur_6)
 R_248 = (North, South, dcur_6, 7)
-S_249 = (63, East, dcur_62, inc_ur_63)
 R_249 = (East, West, dcur_63, 64)
-S_250 = (63, South, dcur_62, inc_ur_54)
 R_250 = (South, North, dcur_54, 55)
-S_251 = (63, West, dcur_62, inc_ur_61)
 R_251 = (West, East, dcur_61, 62)
-S_252 = (64, North, dcur_63, inc_ur_7)
 R_252 = (North, South, dcur_7, 8)
-S_253 = (64, East, dcur_63, inc_ur_56)
 R_253 = (East, West, dcur_56, 57)
-S_254 = (64, South, dcur_63, inc_ur_55)
 R_254 = (South, North, dcur_55, 56)
-S_255 = (64, West, dcur_63, inc_ur_62)
 R_255 = (West, East, dcur_62, 63)
 B_0 = (N0, N0, North, North, None)
 B_16 = (N0, N0, North, South, rt_0_2)
@@ -9745,4172 +8399,1772 @@ B_30 = (N3, N2, West, North, rt_7_7)
 B_15 = (N3, N3, West, West, None)
 B_31 = (N3, N3, West, East, rt_6_0)
 def sh2_0():
-    if r2:
-        if exr_2(rt_2_0):
-            return 3
-    if r6:
-        if exr_6(rt_6_0):
-            return 7
-    if r9:
-        if exr_9(rt_1_1):
-            return 10
-    if r15:
-        if exr_15(rt_7_1):
-            return 16
-    if r16:
-        if exr_16(rt_0_2):
-            return 17
-    if r48:
-        if exr_48(rt_0_6):
-            return 49
-    if r57:
-        if exr_57(rt_1_7):
-            return 58
-    if r63:
-        if exr_63(rt_7_7):
-            return 64
+    if True in {r2, r6, r9, r15, r16, r48, r57, r63}:
+        if r2:
+            if exr_2(rt_2_0):
+                return 3
+        if r6:
+            if exr_6(rt_6_0):
+                return 7
+        if r9:
+            if exr_9(rt_1_1):
+                return 10
+        if r15:
+            if exr_15(rt_7_1):
+                return 16
+        if r16:
+            if exr_16(rt_0_2):
+                return 17
+        if r48:
+            if exr_48(rt_0_6):
+                return 49
+        if r57:
+            if exr_57(rt_1_7):
+                return 58
+        if r63:
+            if exr_63(rt_7_7):
+                return 64
     return 0
 
 def sh2_1():
-    if r3:
-        if exr_3(rt_2_0):
-            return 4
-    if r7:
-        if exr_7(rt_6_0):
-            return 8
-    if r8:
-        if exr_8(rt_7_1):
-            return 9
-    if r10:
-        if exr_10(rt_1_1):
-            return 11
-    if r17:
-        if exr_17(rt_0_2):
-            return 18
-    if r49:
-        if exr_49(rt_0_6):
-            return 50
-    if r56:
-        if exr_56(rt_7_7):
-            return 57
-    if r58:
-        if exr_58(rt_1_7):
-            return 59
+    if True in {r3, r7, r8, r10, r17, r49, r56, r58}:
+        if r3:
+            if exr_3(rt_2_0):
+                return 4
+        if r7:
+            if exr_7(rt_6_0):
+                return 8
+        if r8:
+            if exr_8(rt_7_1):
+                return 9
+        if r10:
+            if exr_10(rt_1_1):
+                return 11
+        if r17:
+            if exr_17(rt_0_2):
+                return 18
+        if r49:
+            if exr_49(rt_0_6):
+                return 50
+        if r56:
+            if exr_56(rt_7_7):
+                return 57
+        if r58:
+            if exr_58(rt_1_7):
+                return 59
     return 0
 
 def sh2_2():
-    if r4:
-        if exr_4(rt_2_0):
-            return 5
-    if r9:
-        if exr_9(rt_7_1):
-            return 10
-    if r11:
-        if exr_11(rt_1_1):
-            return 12
-    if r18:
-        if exr_18(rt_0_2):
-            return 19
-    if r50:
-        if exr_50(rt_0_6):
-            return 51
-    if r57:
-        if exr_57(rt_7_7):
-            return 58
-    if r59:
-        if exr_59(rt_1_7):
-            return 60
+    if True in {r4, r9, r11, r18, r50, r57, r59}:
+        if r4:
+            if exr_4(rt_2_0):
+                return 5
+        if r9:
+            if exr_9(rt_7_1):
+                return 10
+        if r11:
+            if exr_11(rt_1_1):
+                return 12
+        if r18:
+            if exr_18(rt_0_2):
+                return 19
+        if r50:
+            if exr_50(rt_0_6):
+                return 51
+        if r57:
+            if exr_57(rt_7_7):
+                return 58
+        if r59:
+            if exr_59(rt_1_7):
+                return 60
     return 0
 
 def sh2_3():
-    if r1:
-        if exr_1(rt_6_0):
-            return 2
-    if r5:
-        if exr_5(rt_2_0):
-            return 6
-    if r10:
-        if exr_10(rt_7_1):
-            return 11
-    if r12:
-        if exr_12(rt_1_1):
-            return 13
-    if r19:
-        if exr_19(rt_0_2):
-            return 20
-    if r51:
-        if exr_51(rt_0_6):
-            return 52
-    if r58:
-        if exr_58(rt_7_7):
-            return 59
-    if r60:
-        if exr_60(rt_1_7):
-            return 61
+    if True in {r1, r5, r10, r12, r19, r51, r58, r60}:
+        if r1:
+            if exr_1(rt_6_0):
+                return 2
+        if r5:
+            if exr_5(rt_2_0):
+                return 6
+        if r10:
+            if exr_10(rt_7_1):
+                return 11
+        if r12:
+            if exr_12(rt_1_1):
+                return 13
+        if r19:
+            if exr_19(rt_0_2):
+                return 20
+        if r51:
+            if exr_51(rt_0_6):
+                return 52
+        if r58:
+            if exr_58(rt_7_7):
+                return 59
+        if r60:
+            if exr_60(rt_1_7):
+                return 61
     return 0
 
 def sh2_4():
-    if r2:
-        if exr_2(rt_6_0):
-            return 3
-    if r6:
-        if exr_6(rt_2_0):
-            return 7
-    if r11:
-        if exr_11(rt_7_1):
-            return 12
-    if r13:
-        if exr_13(rt_1_1):
-            return 14
-    if r20:
-        if exr_20(rt_0_2):
-            return 21
-    if r52:
-        if exr_52(rt_0_6):
-            return 53
-    if r59:
-        if exr_59(rt_7_7):
-            return 60
-    if r61:
-        if exr_61(rt_1_7):
-            return 62
+    if True in {r2, r6, r11, r13, r20, r52, r59, r61}:
+        if r2:
+            if exr_2(rt_6_0):
+                return 3
+        if r6:
+            if exr_6(rt_2_0):
+                return 7
+        if r11:
+            if exr_11(rt_7_1):
+                return 12
+        if r13:
+            if exr_13(rt_1_1):
+                return 14
+        if r20:
+            if exr_20(rt_0_2):
+                return 21
+        if r52:
+            if exr_52(rt_0_6):
+                return 53
+        if r59:
+            if exr_59(rt_7_7):
+                return 60
+        if r61:
+            if exr_61(rt_1_7):
+                return 62
     return 0
 
 def sh2_5():
-    if r3:
-        if exr_3(rt_6_0):
-            return 4
-    if r7:
-        if exr_7(rt_2_0):
-            return 8
-    if r12:
-        if exr_12(rt_7_1):
-            return 13
-    if r14:
-        if exr_14(rt_1_1):
-            return 15
-    if r21:
-        if exr_21(rt_0_2):
-            return 22
-    if r53:
-        if exr_53(rt_0_6):
-            return 54
-    if r60:
-        if exr_60(rt_7_7):
-            return 61
-    if r62:
-        if exr_62(rt_1_7):
-            return 63
+    if True in {r3, r7, r12, r14, r21, r53, r60, r62}:
+        if r3:
+            if exr_3(rt_6_0):
+                return 4
+        if r7:
+            if exr_7(rt_2_0):
+                return 8
+        if r12:
+            if exr_12(rt_7_1):
+                return 13
+        if r14:
+            if exr_14(rt_1_1):
+                return 15
+        if r21:
+            if exr_21(rt_0_2):
+                return 22
+        if r53:
+            if exr_53(rt_0_6):
+                return 54
+        if r60:
+            if exr_60(rt_7_7):
+                return 61
+        if r62:
+            if exr_62(rt_1_7):
+                return 63
     return 0
 
 def sh2_6():
-    if r4:
-        if exr_4(rt_6_0):
-            return 5
-    if r13:
-        if exr_13(rt_7_1):
-            return 14
-    if r15:
-        if exr_15(rt_1_1):
-            return 16
-    if r22:
-        if exr_22(rt_0_2):
-            return 23
-    if r54:
-        if exr_54(rt_0_6):
-            return 55
-    if r61:
-        if exr_61(rt_7_7):
-            return 62
-    if r63:
-        if exr_63(rt_1_7):
-            return 64
+    if True in {r4, r13, r15, r22, r54, r61, r63}:
+        if r4:
+            if exr_4(rt_6_0):
+                return 5
+        if r13:
+            if exr_13(rt_7_1):
+                return 14
+        if r15:
+            if exr_15(rt_1_1):
+                return 16
+        if r22:
+            if exr_22(rt_0_2):
+                return 23
+        if r54:
+            if exr_54(rt_0_6):
+                return 55
+        if r61:
+            if exr_61(rt_7_7):
+                return 62
+        if r63:
+            if exr_63(rt_1_7):
+                return 64
     return 0
 
 def sh2_7():
-    if r1:
-        if exr_1(rt_2_0):
-            return 2
-    if r5:
-        if exr_5(rt_6_0):
-            return 6
-    if r8:
-        if exr_8(rt_1_1):
-            return 9
-    if r14:
-        if exr_14(rt_7_1):
-            return 15
-    if r23:
-        if exr_23(rt_0_2):
-            return 24
-    if r55:
-        if exr_55(rt_0_6):
-            return 56
-    if r56:
-        if exr_56(rt_1_7):
-            return 57
-    if r62:
-        if exr_62(rt_7_7):
-            return 63
+    if True in {r1, r5, r8, r14, r23, r55, r56, r62}:
+        if r1:
+            if exr_1(rt_2_0):
+                return 2
+        if r5:
+            if exr_5(rt_6_0):
+                return 6
+        if r8:
+            if exr_8(rt_1_1):
+                return 9
+        if r14:
+            if exr_14(rt_7_1):
+                return 15
+        if r23:
+            if exr_23(rt_0_2):
+                return 24
+        if r55:
+            if exr_55(rt_0_6):
+                return 56
+        if r56:
+            if exr_56(rt_1_7):
+                return 57
+        if r62:
+            if exr_62(rt_7_7):
+                return 63
     return 0
 
 def sh2_8():
-    if r1:
-        if exr_1(rt_1_7):
-            return 2
-    if r7:
-        if exr_7(rt_7_7):
-            return 8
-    if r10:
-        if exr_10(rt_2_0):
-            return 11
-    if r14:
-        if exr_14(rt_6_0):
-            return 15
-    if r17:
-        if exr_17(rt_1_1):
-            return 18
-    if r23:
-        if exr_23(rt_7_1):
-            return 24
-    if r24:
-        if exr_24(rt_0_2):
-            return 25
-    if r56:
-        if exr_56(rt_0_6):
-            return 57
+    if True in {r1, r7, r10, r14, r17, r23, r24, r56}:
+        if r1:
+            if exr_1(rt_1_7):
+                return 2
+        if r7:
+            if exr_7(rt_7_7):
+                return 8
+        if r10:
+            if exr_10(rt_2_0):
+                return 11
+        if r14:
+            if exr_14(rt_6_0):
+                return 15
+        if r17:
+            if exr_17(rt_1_1):
+                return 18
+        if r23:
+            if exr_23(rt_7_1):
+                return 24
+        if r24:
+            if exr_24(rt_0_2):
+                return 25
+        if r56:
+            if exr_56(rt_0_6):
+                return 57
     return 0
 
 def sh2_9():
-    if r2:
-        if exr_2(rt_1_7):
-            return 3
-    if r11:
-        if exr_11(rt_2_0):
-            return 12
-    if r15:
-        if exr_15(rt_6_0):
-            return 16
-    if r16:
-        if exr_16(rt_7_1):
-            return 17
-    if r18:
-        if exr_18(rt_1_1):
-            return 19
-    if r25:
-        if exr_25(rt_0_2):
-            return 26
-    if r57:
-        if exr_57(rt_0_6):
-            return 58
+    if True in {r2, r11, r15, r16, r18, r25, r57}:
+        if r2:
+            if exr_2(rt_1_7):
+                return 3
+        if r11:
+            if exr_11(rt_2_0):
+                return 12
+        if r15:
+            if exr_15(rt_6_0):
+                return 16
+        if r16:
+            if exr_16(rt_7_1):
+                return 17
+        if r18:
+            if exr_18(rt_1_1):
+                return 19
+        if r25:
+            if exr_25(rt_0_2):
+                return 26
+        if r57:
+            if exr_57(rt_0_6):
+                return 58
     return 0
 
 def sh2_10():
-    if r1:
-        if exr_1(rt_7_7):
-            return 2
-    if r3:
-        if exr_3(rt_1_7):
-            return 4
-    if r8:
-        if exr_8(rt_6_0):
-            return 9
-    if r12:
-        if exr_12(rt_2_0):
-            return 13
-    if r17:
-        if exr_17(rt_7_1):
-            return 18
-    if r19:
-        if exr_19(rt_1_1):
-            return 20
-    if r26:
-        if exr_26(rt_0_2):
-            return 27
-    if r58:
-        if exr_58(rt_0_6):
-            return 59
+    if True in {r1, r3, r8, r12, r17, r19, r26, r58}:
+        if r1:
+            if exr_1(rt_7_7):
+                return 2
+        if r3:
+            if exr_3(rt_1_7):
+                return 4
+        if r8:
+            if exr_8(rt_6_0):
+                return 9
+        if r12:
+            if exr_12(rt_2_0):
+                return 13
+        if r17:
+            if exr_17(rt_7_1):
+                return 18
+        if r19:
+            if exr_19(rt_1_1):
+                return 20
+        if r26:
+            if exr_26(rt_0_2):
+                return 27
+        if r58:
+            if exr_58(rt_0_6):
+                return 59
     return 0
 
 def sh2_11():
-    if r2:
-        if exr_2(rt_7_7):
-            return 3
-    if r4:
-        if exr_4(rt_1_7):
-            return 5
-    if r9:
-        if exr_9(rt_6_0):
-            return 10
-    if r13:
-        if exr_13(rt_2_0):
-            return 14
-    if r18:
-        if exr_18(rt_7_1):
-            return 19
-    if r20:
-        if exr_20(rt_1_1):
-            return 21
-    if r27:
-        if exr_27(rt_0_2):
-            return 28
-    if r59:
-        if exr_59(rt_0_6):
-            return 60
+    if True in {r2, r4, r9, r13, r18, r20, r27, r59}:
+        if r2:
+            if exr_2(rt_7_7):
+                return 3
+        if r4:
+            if exr_4(rt_1_7):
+                return 5
+        if r9:
+            if exr_9(rt_6_0):
+                return 10
+        if r13:
+            if exr_13(rt_2_0):
+                return 14
+        if r18:
+            if exr_18(rt_7_1):
+                return 19
+        if r20:
+            if exr_20(rt_1_1):
+                return 21
+        if r27:
+            if exr_27(rt_0_2):
+                return 28
+        if r59:
+            if exr_59(rt_0_6):
+                return 60
     return 0
 
 def sh2_12():
-    if r3:
-        if exr_3(rt_7_7):
-            return 4
-    if r5:
-        if exr_5(rt_1_7):
-            return 6
-    if r10:
-        if exr_10(rt_6_0):
-            return 11
-    if r14:
-        if exr_14(rt_2_0):
-            return 15
-    if r19:
-        if exr_19(rt_7_1):
-            return 20
-    if r21:
-        if exr_21(rt_1_1):
-            return 22
-    if r28:
-        if exr_28(rt_0_2):
-            return 29
-    if r60:
-        if exr_60(rt_0_6):
-            return 61
+    if True in {r3, r5, r10, r14, r19, r21, r28, r60}:
+        if r3:
+            if exr_3(rt_7_7):
+                return 4
+        if r5:
+            if exr_5(rt_1_7):
+                return 6
+        if r10:
+            if exr_10(rt_6_0):
+                return 11
+        if r14:
+            if exr_14(rt_2_0):
+                return 15
+        if r19:
+            if exr_19(rt_7_1):
+                return 20
+        if r21:
+            if exr_21(rt_1_1):
+                return 22
+        if r28:
+            if exr_28(rt_0_2):
+                return 29
+        if r60:
+            if exr_60(rt_0_6):
+                return 61
     return 0
 
 def sh2_13():
-    if r4:
-        if exr_4(rt_7_7):
-            return 5
-    if r6:
-        if exr_6(rt_1_7):
-            return 7
-    if r11:
-        if exr_11(rt_6_0):
-            return 12
-    if r15:
-        if exr_15(rt_2_0):
-            return 16
-    if r20:
-        if exr_20(rt_7_1):
-            return 21
-    if r22:
-        if exr_22(rt_1_1):
-            return 23
-    if r29:
-        if exr_29(rt_0_2):
-            return 30
-    if r61:
-        if exr_61(rt_0_6):
-            return 62
+    if True in {r4, r6, r11, r15, r20, r22, r29, r61}:
+        if r4:
+            if exr_4(rt_7_7):
+                return 5
+        if r6:
+            if exr_6(rt_1_7):
+                return 7
+        if r11:
+            if exr_11(rt_6_0):
+                return 12
+        if r15:
+            if exr_15(rt_2_0):
+                return 16
+        if r20:
+            if exr_20(rt_7_1):
+                return 21
+        if r22:
+            if exr_22(rt_1_1):
+                return 23
+        if r29:
+            if exr_29(rt_0_2):
+                return 30
+        if r61:
+            if exr_61(rt_0_6):
+                return 62
     return 0
 
 def sh2_14():
-    if r5:
-        if exr_5(rt_7_7):
-            return 6
-    if r7:
-        if exr_7(rt_1_7):
-            return 8
-    if r8:
-        if exr_8(rt_2_0):
-            return 9
-    if r12:
-        if exr_12(rt_6_0):
-            return 13
-    if r21:
-        if exr_21(rt_7_1):
-            return 22
-    if r23:
-        if exr_23(rt_1_1):
-            return 24
-    if r30:
-        if exr_30(rt_0_2):
-            return 31
-    if r62:
-        if exr_62(rt_0_6):
-            return 63
+    if True in {r5, r7, r8, r12, r21, r23, r30, r62}:
+        if r5:
+            if exr_5(rt_7_7):
+                return 6
+        if r7:
+            if exr_7(rt_1_7):
+                return 8
+        if r8:
+            if exr_8(rt_2_0):
+                return 9
+        if r12:
+            if exr_12(rt_6_0):
+                return 13
+        if r21:
+            if exr_21(rt_7_1):
+                return 22
+        if r23:
+            if exr_23(rt_1_1):
+                return 24
+        if r30:
+            if exr_30(rt_0_2):
+                return 31
+        if r62:
+            if exr_62(rt_0_6):
+                return 63
     return 0
 
 def sh2_15():
-    if r6:
-        if exr_6(rt_7_7):
-            return 7
-    if r9:
-        if exr_9(rt_2_0):
-            return 10
-    if r13:
-        if exr_13(rt_6_0):
-            return 14
-    if r16:
-        if exr_16(rt_1_1):
-            return 17
-    if r22:
-        if exr_22(rt_7_1):
-            return 23
-    if r31:
-        if exr_31(rt_0_2):
-            return 32
-    if r63:
-        if exr_63(rt_0_6):
-            return 64
+    if True in {r6, r9, r13, r16, r22, r31, r63}:
+        if r6:
+            if exr_6(rt_7_7):
+                return 7
+        if r9:
+            if exr_9(rt_2_0):
+                return 10
+        if r13:
+            if exr_13(rt_6_0):
+                return 14
+        if r16:
+            if exr_16(rt_1_1):
+                return 17
+        if r22:
+            if exr_22(rt_7_1):
+                return 23
+        if r31:
+            if exr_31(rt_0_2):
+                return 32
+        if r63:
+            if exr_63(rt_0_6):
+                return 64
     return 0
 
 def sh2_16():
-    if r9:
-        if exr_9(rt_1_7):
-            return 10
-    if r15:
-        if exr_15(rt_7_7):
-            return 16
-    if r18:
-        if exr_18(rt_2_0):
-            return 19
-    if r22:
-        if exr_22(rt_6_0):
-            return 23
-    if r25:
-        if exr_25(rt_1_1):
-            return 26
-    if r31:
-        if exr_31(rt_7_1):
-            return 32
-    if r32:
-        if exr_32(rt_0_2):
-            return 33
+    if True in {r9, r15, r18, r22, r25, r31, r32}:
+        if r9:
+            if exr_9(rt_1_7):
+                return 10
+        if r15:
+            if exr_15(rt_7_7):
+                return 16
+        if r18:
+            if exr_18(rt_2_0):
+                return 19
+        if r22:
+            if exr_22(rt_6_0):
+                return 23
+        if r25:
+            if exr_25(rt_1_1):
+                return 26
+        if r31:
+            if exr_31(rt_7_1):
+                return 32
+        if r32:
+            if exr_32(rt_0_2):
+                return 33
     return 0
 
 def sh2_17():
-    if r1:
-        if exr_1(rt_0_6):
-            return 2
-    if r8:
-        if exr_8(rt_7_7):
-            return 9
-    if r10:
-        if exr_10(rt_1_7):
-            return 11
-    if r19:
-        if exr_19(rt_2_0):
-            return 20
-    if r23:
-        if exr_23(rt_6_0):
-            return 24
-    if r24:
-        if exr_24(rt_7_1):
-            return 25
-    if r26:
-        if exr_26(rt_1_1):
-            return 27
-    if r33:
-        if exr_33(rt_0_2):
-            return 34
+    if True in {r1, r8, r10, r19, r23, r24, r26, r33}:
+        if r1:
+            if exr_1(rt_0_6):
+                return 2
+        if r8:
+            if exr_8(rt_7_7):
+                return 9
+        if r10:
+            if exr_10(rt_1_7):
+                return 11
+        if r19:
+            if exr_19(rt_2_0):
+                return 20
+        if r23:
+            if exr_23(rt_6_0):
+                return 24
+        if r24:
+            if exr_24(rt_7_1):
+                return 25
+        if r26:
+            if exr_26(rt_1_1):
+                return 27
+        if r33:
+            if exr_33(rt_0_2):
+                return 34
     return 0
 
 def sh2_18():
-    if r2:
-        if exr_2(rt_0_6):
-            return 3
-    if r9:
-        if exr_9(rt_7_7):
-            return 10
-    if r11:
-        if exr_11(rt_1_7):
-            return 12
-    if r16:
-        if exr_16(rt_6_0):
-            return 17
-    if r20:
-        if exr_20(rt_2_0):
-            return 21
-    if r25:
-        if exr_25(rt_7_1):
-            return 26
-    if r27:
-        if exr_27(rt_1_1):
-            return 28
-    if r34:
-        if exr_34(rt_0_2):
-            return 35
+    if True in {r2, r9, r11, r16, r20, r25, r27, r34}:
+        if r2:
+            if exr_2(rt_0_6):
+                return 3
+        if r9:
+            if exr_9(rt_7_7):
+                return 10
+        if r11:
+            if exr_11(rt_1_7):
+                return 12
+        if r16:
+            if exr_16(rt_6_0):
+                return 17
+        if r20:
+            if exr_20(rt_2_0):
+                return 21
+        if r25:
+            if exr_25(rt_7_1):
+                return 26
+        if r27:
+            if exr_27(rt_1_1):
+                return 28
+        if r34:
+            if exr_34(rt_0_2):
+                return 35
     return 0
 
 def sh2_19():
-    if r3:
-        if exr_3(rt_0_6):
-            return 4
-    if r10:
-        if exr_10(rt_7_7):
-            return 11
-    if r12:
-        if exr_12(rt_1_7):
-            return 13
-    if r17:
-        if exr_17(rt_6_0):
-            return 18
-    if r21:
-        if exr_21(rt_2_0):
-            return 22
-    if r26:
-        if exr_26(rt_7_1):
-            return 27
-    if r28:
-        if exr_28(rt_1_1):
-            return 29
-    if r35:
-        if exr_35(rt_0_2):
-            return 36
+    if True in {r3, r10, r12, r17, r21, r26, r28, r35}:
+        if r3:
+            if exr_3(rt_0_6):
+                return 4
+        if r10:
+            if exr_10(rt_7_7):
+                return 11
+        if r12:
+            if exr_12(rt_1_7):
+                return 13
+        if r17:
+            if exr_17(rt_6_0):
+                return 18
+        if r21:
+            if exr_21(rt_2_0):
+                return 22
+        if r26:
+            if exr_26(rt_7_1):
+                return 27
+        if r28:
+            if exr_28(rt_1_1):
+                return 29
+        if r35:
+            if exr_35(rt_0_2):
+                return 36
     return 0
 
 def sh2_20():
-    if r4:
-        if exr_4(rt_0_6):
-            return 5
-    if r11:
-        if exr_11(rt_7_7):
-            return 12
-    if r13:
-        if exr_13(rt_1_7):
-            return 14
-    if r18:
-        if exr_18(rt_6_0):
-            return 19
-    if r22:
-        if exr_22(rt_2_0):
-            return 23
-    if r27:
-        if exr_27(rt_7_1):
-            return 28
-    if r29:
-        if exr_29(rt_1_1):
-            return 30
-    if r36:
-        if exr_36(rt_0_2):
-            return 37
+    if True in {r4, r11, r13, r18, r22, r27, r29, r36}:
+        if r4:
+            if exr_4(rt_0_6):
+                return 5
+        if r11:
+            if exr_11(rt_7_7):
+                return 12
+        if r13:
+            if exr_13(rt_1_7):
+                return 14
+        if r18:
+            if exr_18(rt_6_0):
+                return 19
+        if r22:
+            if exr_22(rt_2_0):
+                return 23
+        if r27:
+            if exr_27(rt_7_1):
+                return 28
+        if r29:
+            if exr_29(rt_1_1):
+                return 30
+        if r36:
+            if exr_36(rt_0_2):
+                return 37
     return 0
 
 def sh2_21():
-    if r5:
-        if exr_5(rt_0_6):
-            return 6
-    if r12:
-        if exr_12(rt_7_7):
-            return 13
-    if r14:
-        if exr_14(rt_1_7):
-            return 15
-    if r19:
-        if exr_19(rt_6_0):
-            return 20
-    if r23:
-        if exr_23(rt_2_0):
-            return 24
-    if r28:
-        if exr_28(rt_7_1):
-            return 29
-    if r30:
-        if exr_30(rt_1_1):
-            return 31
-    if r37:
-        if exr_37(rt_0_2):
-            return 38
+    if True in {r5, r12, r14, r19, r23, r28, r30, r37}:
+        if r5:
+            if exr_5(rt_0_6):
+                return 6
+        if r12:
+            if exr_12(rt_7_7):
+                return 13
+        if r14:
+            if exr_14(rt_1_7):
+                return 15
+        if r19:
+            if exr_19(rt_6_0):
+                return 20
+        if r23:
+            if exr_23(rt_2_0):
+                return 24
+        if r28:
+            if exr_28(rt_7_1):
+                return 29
+        if r30:
+            if exr_30(rt_1_1):
+                return 31
+        if r37:
+            if exr_37(rt_0_2):
+                return 38
     return 0
 
 def sh2_22():
-    if r6:
-        if exr_6(rt_0_6):
-            return 7
-    if r13:
-        if exr_13(rt_7_7):
-            return 14
-    if r15:
-        if exr_15(rt_1_7):
-            return 16
-    if r16:
-        if exr_16(rt_2_0):
-            return 17
-    if r20:
-        if exr_20(rt_6_0):
-            return 21
-    if r29:
-        if exr_29(rt_7_1):
-            return 30
-    if r31:
-        if exr_31(rt_1_1):
-            return 32
-    if r38:
-        if exr_38(rt_0_2):
-            return 39
+    if True in {r6, r13, r15, r16, r20, r29, r31, r38}:
+        if r6:
+            if exr_6(rt_0_6):
+                return 7
+        if r13:
+            if exr_13(rt_7_7):
+                return 14
+        if r15:
+            if exr_15(rt_1_7):
+                return 16
+        if r16:
+            if exr_16(rt_2_0):
+                return 17
+        if r20:
+            if exr_20(rt_6_0):
+                return 21
+        if r29:
+            if exr_29(rt_7_1):
+                return 30
+        if r31:
+            if exr_31(rt_1_1):
+                return 32
+        if r38:
+            if exr_38(rt_0_2):
+                return 39
     return 0
 
 def sh2_23():
-    if r7:
-        if exr_7(rt_0_6):
-            return 8
-    if r8:
-        if exr_8(rt_1_7):
-            return 9
-    if r14:
-        if exr_14(rt_7_7):
-            return 15
-    if r17:
-        if exr_17(rt_2_0):
-            return 18
-    if r21:
-        if exr_21(rt_6_0):
-            return 22
-    if r24:
-        if exr_24(rt_1_1):
-            return 25
-    if r30:
-        if exr_30(rt_7_1):
-            return 31
-    if r39:
-        if exr_39(rt_0_2):
-            return 40
+    if True in {r7, r8, r14, r17, r21, r24, r30, r39}:
+        if r7:
+            if exr_7(rt_0_6):
+                return 8
+        if r8:
+            if exr_8(rt_1_7):
+                return 9
+        if r14:
+            if exr_14(rt_7_7):
+                return 15
+        if r17:
+            if exr_17(rt_2_0):
+                return 18
+        if r21:
+            if exr_21(rt_6_0):
+                return 22
+        if r24:
+            if exr_24(rt_1_1):
+                return 25
+        if r30:
+            if exr_30(rt_7_1):
+                return 31
+        if r39:
+            if exr_39(rt_0_2):
+                return 40
     return 0
 
 def sh2_24():
-    if r8:
-        if exr_8(rt_0_6):
-            return 9
-    if r17:
-        if exr_17(rt_1_7):
-            return 18
-    if r23:
-        if exr_23(rt_7_7):
-            return 24
-    if r26:
-        if exr_26(rt_2_0):
-            return 27
-    if r30:
-        if exr_30(rt_6_0):
-            return 31
-    if r33:
-        if exr_33(rt_1_1):
-            return 34
-    if r39:
-        if exr_39(rt_7_1):
-            return 40
-    if r40:
-        if exr_40(rt_0_2):
-            return 41
+    if True in {r8, r17, r23, r26, r30, r33, r39, r40}:
+        if r8:
+            if exr_8(rt_0_6):
+                return 9
+        if r17:
+            if exr_17(rt_1_7):
+                return 18
+        if r23:
+            if exr_23(rt_7_7):
+                return 24
+        if r26:
+            if exr_26(rt_2_0):
+                return 27
+        if r30:
+            if exr_30(rt_6_0):
+                return 31
+        if r33:
+            if exr_33(rt_1_1):
+                return 34
+        if r39:
+            if exr_39(rt_7_1):
+                return 40
+        if r40:
+            if exr_40(rt_0_2):
+                return 41
     return 0
 
 def sh2_25():
-    if r9:
-        if exr_9(rt_0_6):
-            return 10
-    if r16:
-        if exr_16(rt_7_7):
-            return 17
-    if r18:
-        if exr_18(rt_1_7):
-            return 19
-    if r27:
-        if exr_27(rt_2_0):
-            return 28
-    if r31:
-        if exr_31(rt_6_0):
-            return 32
-    if r32:
-        if exr_32(rt_7_1):
-            return 33
-    if r34:
-        if exr_34(rt_1_1):
-            return 35
-    if r41:
-        if exr_41(rt_0_2):
-            return 42
+    if True in {r9, r16, r18, r27, r31, r32, r34, r41}:
+        if r9:
+            if exr_9(rt_0_6):
+                return 10
+        if r16:
+            if exr_16(rt_7_7):
+                return 17
+        if r18:
+            if exr_18(rt_1_7):
+                return 19
+        if r27:
+            if exr_27(rt_2_0):
+                return 28
+        if r31:
+            if exr_31(rt_6_0):
+                return 32
+        if r32:
+            if exr_32(rt_7_1):
+                return 33
+        if r34:
+            if exr_34(rt_1_1):
+                return 35
+        if r41:
+            if exr_41(rt_0_2):
+                return 42
     return 0
 
 def sh2_26():
-    if r10:
-        if exr_10(rt_0_6):
-            return 11
-    if r17:
-        if exr_17(rt_7_7):
-            return 18
-    if r19:
-        if exr_19(rt_1_7):
-            return 20
-    if r24:
-        if exr_24(rt_6_0):
-            return 25
-    if r28:
-        if exr_28(rt_2_0):
-            return 29
-    if r33:
-        if exr_33(rt_7_1):
-            return 34
-    if r35:
-        if exr_35(rt_1_1):
-            return 36
-    if r42:
-        if exr_42(rt_0_2):
-            return 43
+    if True in {r10, r17, r19, r24, r28, r33, r35, r42}:
+        if r10:
+            if exr_10(rt_0_6):
+                return 11
+        if r17:
+            if exr_17(rt_7_7):
+                return 18
+        if r19:
+            if exr_19(rt_1_7):
+                return 20
+        if r24:
+            if exr_24(rt_6_0):
+                return 25
+        if r28:
+            if exr_28(rt_2_0):
+                return 29
+        if r33:
+            if exr_33(rt_7_1):
+                return 34
+        if r35:
+            if exr_35(rt_1_1):
+                return 36
+        if r42:
+            if exr_42(rt_0_2):
+                return 43
     return 0
 
 def sh2_27():
-    if r11:
-        if exr_11(rt_0_6):
-            return 12
-    if r18:
-        if exr_18(rt_7_7):
-            return 19
-    if r20:
-        if exr_20(rt_1_7):
-            return 21
-    if r25:
-        if exr_25(rt_6_0):
-            return 26
-    if r29:
-        if exr_29(rt_2_0):
-            return 30
-    if r34:
-        if exr_34(rt_7_1):
-            return 35
-    if r36:
-        if exr_36(rt_1_1):
-            return 37
-    if r43:
-        if exr_43(rt_0_2):
-            return 44
+    if True in {r11, r18, r20, r25, r29, r34, r36, r43}:
+        if r11:
+            if exr_11(rt_0_6):
+                return 12
+        if r18:
+            if exr_18(rt_7_7):
+                return 19
+        if r20:
+            if exr_20(rt_1_7):
+                return 21
+        if r25:
+            if exr_25(rt_6_0):
+                return 26
+        if r29:
+            if exr_29(rt_2_0):
+                return 30
+        if r34:
+            if exr_34(rt_7_1):
+                return 35
+        if r36:
+            if exr_36(rt_1_1):
+                return 37
+        if r43:
+            if exr_43(rt_0_2):
+                return 44
     return 0
 
 def sh2_28():
-    if r12:
-        if exr_12(rt_0_6):
-            return 13
-    if r19:
-        if exr_19(rt_7_7):
-            return 20
-    if r21:
-        if exr_21(rt_1_7):
-            return 22
-    if r26:
-        if exr_26(rt_6_0):
-            return 27
-    if r30:
-        if exr_30(rt_2_0):
-            return 31
-    if r35:
-        if exr_35(rt_7_1):
-            return 36
-    if r37:
-        if exr_37(rt_1_1):
-            return 38
-    if r44:
-        if exr_44(rt_0_2):
-            return 45
+    if True in {r12, r19, r21, r26, r30, r35, r37, r44}:
+        if r12:
+            if exr_12(rt_0_6):
+                return 13
+        if r19:
+            if exr_19(rt_7_7):
+                return 20
+        if r21:
+            if exr_21(rt_1_7):
+                return 22
+        if r26:
+            if exr_26(rt_6_0):
+                return 27
+        if r30:
+            if exr_30(rt_2_0):
+                return 31
+        if r35:
+            if exr_35(rt_7_1):
+                return 36
+        if r37:
+            if exr_37(rt_1_1):
+                return 38
+        if r44:
+            if exr_44(rt_0_2):
+                return 45
     return 0
 
 def sh2_29():
-    if r13:
-        if exr_13(rt_0_6):
-            return 14
-    if r20:
-        if exr_20(rt_7_7):
-            return 21
-    if r22:
-        if exr_22(rt_1_7):
-            return 23
-    if r27:
-        if exr_27(rt_6_0):
-            return 28
-    if r31:
-        if exr_31(rt_2_0):
-            return 32
-    if r36:
-        if exr_36(rt_7_1):
-            return 37
-    if r38:
-        if exr_38(rt_1_1):
-            return 39
-    if r45:
-        if exr_45(rt_0_2):
-            return 46
+    if True in {r13, r20, r22, r27, r31, r36, r38, r45}:
+        if r13:
+            if exr_13(rt_0_6):
+                return 14
+        if r20:
+            if exr_20(rt_7_7):
+                return 21
+        if r22:
+            if exr_22(rt_1_7):
+                return 23
+        if r27:
+            if exr_27(rt_6_0):
+                return 28
+        if r31:
+            if exr_31(rt_2_0):
+                return 32
+        if r36:
+            if exr_36(rt_7_1):
+                return 37
+        if r38:
+            if exr_38(rt_1_1):
+                return 39
+        if r45:
+            if exr_45(rt_0_2):
+                return 46
     return 0
 
 def sh2_30():
-    if r14:
-        if exr_14(rt_0_6):
-            return 15
-    if r21:
-        if exr_21(rt_7_7):
-            return 22
-    if r23:
-        if exr_23(rt_1_7):
-            return 24
-    if r24:
-        if exr_24(rt_2_0):
-            return 25
-    if r28:
-        if exr_28(rt_6_0):
-            return 29
-    if r37:
-        if exr_37(rt_7_1):
-            return 38
-    if r39:
-        if exr_39(rt_1_1):
-            return 40
-    if r46:
-        if exr_46(rt_0_2):
-            return 47
+    if True in {r14, r21, r23, r24, r28, r37, r39, r46}:
+        if r14:
+            if exr_14(rt_0_6):
+                return 15
+        if r21:
+            if exr_21(rt_7_7):
+                return 22
+        if r23:
+            if exr_23(rt_1_7):
+                return 24
+        if r24:
+            if exr_24(rt_2_0):
+                return 25
+        if r28:
+            if exr_28(rt_6_0):
+                return 29
+        if r37:
+            if exr_37(rt_7_1):
+                return 38
+        if r39:
+            if exr_39(rt_1_1):
+                return 40
+        if r46:
+            if exr_46(rt_0_2):
+                return 47
     return 0
 
 def sh2_31():
-    if r15:
-        if exr_15(rt_0_6):
-            return 16
-    if r16:
-        if exr_16(rt_1_7):
-            return 17
-    if r22:
-        if exr_22(rt_7_7):
-            return 23
-    if r25:
-        if exr_25(rt_2_0):
-            return 26
-    if r29:
-        if exr_29(rt_6_0):
-            return 30
-    if r32:
-        if exr_32(rt_1_1):
-            return 33
-    if r38:
-        if exr_38(rt_7_1):
-            return 39
-    if r47:
-        if exr_47(rt_0_2):
-            return 48
+    if True in {r15, r16, r22, r25, r29, r32, r38, r47}:
+        if r15:
+            if exr_15(rt_0_6):
+                return 16
+        if r16:
+            if exr_16(rt_1_7):
+                return 17
+        if r22:
+            if exr_22(rt_7_7):
+                return 23
+        if r25:
+            if exr_25(rt_2_0):
+                return 26
+        if r29:
+            if exr_29(rt_6_0):
+                return 30
+        if r32:
+            if exr_32(rt_1_1):
+                return 33
+        if r38:
+            if exr_38(rt_7_1):
+                return 39
+        if r47:
+            if exr_47(rt_0_2):
+                return 48
     return 0
 
 def sh2_32():
-    if r16:
-        if exr_16(rt_0_6):
-            return 17
-    if r25:
-        if exr_25(rt_1_7):
-            return 26
-    if r31:
-        if exr_31(rt_7_7):
-            return 32
-    if r34:
-        if exr_34(rt_2_0):
-            return 35
-    if r38:
-        if exr_38(rt_6_0):
-            return 39
-    if r41:
-        if exr_41(rt_1_1):
-            return 42
-    if r47:
-        if exr_47(rt_7_1):
-            return 48
-    if r48:
-        if exr_48(rt_0_2):
-            return 49
+    if True in {r16, r25, r31, r34, r38, r41, r47, r48}:
+        if r16:
+            if exr_16(rt_0_6):
+                return 17
+        if r25:
+            if exr_25(rt_1_7):
+                return 26
+        if r31:
+            if exr_31(rt_7_7):
+                return 32
+        if r34:
+            if exr_34(rt_2_0):
+                return 35
+        if r38:
+            if exr_38(rt_6_0):
+                return 39
+        if r41:
+            if exr_41(rt_1_1):
+                return 42
+        if r47:
+            if exr_47(rt_7_1):
+                return 48
+        if r48:
+            if exr_48(rt_0_2):
+                return 49
     return 0
 
 def sh2_33():
-    if r17:
-        if exr_17(rt_0_6):
-            return 18
-    if r24:
-        if exr_24(rt_7_7):
-            return 25
-    if r26:
-        if exr_26(rt_1_7):
-            return 27
-    if r35:
-        if exr_35(rt_2_0):
-            return 36
-    if r39:
-        if exr_39(rt_6_0):
-            return 40
-    if r40:
-        if exr_40(rt_7_1):
-            return 41
-    if r42:
-        if exr_42(rt_1_1):
-            return 43
-    if r49:
-        if exr_49(rt_0_2):
-            return 50
+    if True in {r17, r24, r26, r35, r39, r40, r42, r49}:
+        if r17:
+            if exr_17(rt_0_6):
+                return 18
+        if r24:
+            if exr_24(rt_7_7):
+                return 25
+        if r26:
+            if exr_26(rt_1_7):
+                return 27
+        if r35:
+            if exr_35(rt_2_0):
+                return 36
+        if r39:
+            if exr_39(rt_6_0):
+                return 40
+        if r40:
+            if exr_40(rt_7_1):
+                return 41
+        if r42:
+            if exr_42(rt_1_1):
+                return 43
+        if r49:
+            if exr_49(rt_0_2):
+                return 50
     return 0
 
 def sh2_34():
-    if r18:
-        if exr_18(rt_0_6):
-            return 19
-    if r25:
-        if exr_25(rt_7_7):
-            return 26
-    if r27:
-        if exr_27(rt_1_7):
-            return 28
-    if r32:
-        if exr_32(rt_6_0):
-            return 33
-    if r36:
-        if exr_36(rt_2_0):
-            return 37
-    if r41:
-        if exr_41(rt_7_1):
-            return 42
-    if r43:
-        if exr_43(rt_1_1):
-            return 44
-    if r50:
-        if exr_50(rt_0_2):
-            return 51
+    if True in {r18, r25, r27, r32, r36, r41, r43, r50}:
+        if r18:
+            if exr_18(rt_0_6):
+                return 19
+        if r25:
+            if exr_25(rt_7_7):
+                return 26
+        if r27:
+            if exr_27(rt_1_7):
+                return 28
+        if r32:
+            if exr_32(rt_6_0):
+                return 33
+        if r36:
+            if exr_36(rt_2_0):
+                return 37
+        if r41:
+            if exr_41(rt_7_1):
+                return 42
+        if r43:
+            if exr_43(rt_1_1):
+                return 44
+        if r50:
+            if exr_50(rt_0_2):
+                return 51
     return 0
 
 def sh2_35():
-    if r19:
-        if exr_19(rt_0_6):
-            return 20
-    if r26:
-        if exr_26(rt_7_7):
-            return 27
-    if r28:
-        if exr_28(rt_1_7):
-            return 29
-    if r33:
-        if exr_33(rt_6_0):
-            return 34
-    if r37:
-        if exr_37(rt_2_0):
-            return 38
-    if r42:
-        if exr_42(rt_7_1):
-            return 43
-    if r44:
-        if exr_44(rt_1_1):
-            return 45
-    if r51:
-        if exr_51(rt_0_2):
-            return 52
+    if True in {r19, r26, r28, r33, r37, r42, r44, r51}:
+        if r19:
+            if exr_19(rt_0_6):
+                return 20
+        if r26:
+            if exr_26(rt_7_7):
+                return 27
+        if r28:
+            if exr_28(rt_1_7):
+                return 29
+        if r33:
+            if exr_33(rt_6_0):
+                return 34
+        if r37:
+            if exr_37(rt_2_0):
+                return 38
+        if r42:
+            if exr_42(rt_7_1):
+                return 43
+        if r44:
+            if exr_44(rt_1_1):
+                return 45
+        if r51:
+            if exr_51(rt_0_2):
+                return 52
     return 0
 
 def sh2_36():
-    if r20:
-        if exr_20(rt_0_6):
-            return 21
-    if r27:
-        if exr_27(rt_7_7):
-            return 28
-    if r29:
-        if exr_29(rt_1_7):
-            return 30
-    if r34:
-        if exr_34(rt_6_0):
-            return 35
-    if r38:
-        if exr_38(rt_2_0):
-            return 39
-    if r43:
-        if exr_43(rt_7_1):
-            return 44
-    if r45:
-        if exr_45(rt_1_1):
-            return 46
-    if r52:
-        if exr_52(rt_0_2):
-            return 53
+    if True in {r20, r27, r29, r34, r38, r43, r45, r52}:
+        if r20:
+            if exr_20(rt_0_6):
+                return 21
+        if r27:
+            if exr_27(rt_7_7):
+                return 28
+        if r29:
+            if exr_29(rt_1_7):
+                return 30
+        if r34:
+            if exr_34(rt_6_0):
+                return 35
+        if r38:
+            if exr_38(rt_2_0):
+                return 39
+        if r43:
+            if exr_43(rt_7_1):
+                return 44
+        if r45:
+            if exr_45(rt_1_1):
+                return 46
+        if r52:
+            if exr_52(rt_0_2):
+                return 53
     return 0
 
 def sh2_37():
-    if r21:
-        if exr_21(rt_0_6):
-            return 22
-    if r28:
-        if exr_28(rt_7_7):
-            return 29
-    if r30:
-        if exr_30(rt_1_7):
-            return 31
-    if r35:
-        if exr_35(rt_6_0):
-            return 36
-    if r39:
-        if exr_39(rt_2_0):
-            return 40
-    if r44:
-        if exr_44(rt_7_1):
-            return 45
-    if r46:
-        if exr_46(rt_1_1):
-            return 47
-    if r53:
-        if exr_53(rt_0_2):
-            return 54
+    if True in {r21, r28, r30, r35, r39, r44, r46, r53}:
+        if r21:
+            if exr_21(rt_0_6):
+                return 22
+        if r28:
+            if exr_28(rt_7_7):
+                return 29
+        if r30:
+            if exr_30(rt_1_7):
+                return 31
+        if r35:
+            if exr_35(rt_6_0):
+                return 36
+        if r39:
+            if exr_39(rt_2_0):
+                return 40
+        if r44:
+            if exr_44(rt_7_1):
+                return 45
+        if r46:
+            if exr_46(rt_1_1):
+                return 47
+        if r53:
+            if exr_53(rt_0_2):
+                return 54
     return 0
 
 def sh2_38():
-    if r22:
-        if exr_22(rt_0_6):
-            return 23
-    if r29:
-        if exr_29(rt_7_7):
-            return 30
-    if r31:
-        if exr_31(rt_1_7):
-            return 32
-    if r32:
-        if exr_32(rt_2_0):
-            return 33
-    if r36:
-        if exr_36(rt_6_0):
-            return 37
-    if r45:
-        if exr_45(rt_7_1):
-            return 46
-    if r47:
-        if exr_47(rt_1_1):
-            return 48
-    if r54:
-        if exr_54(rt_0_2):
-            return 55
+    if True in {r22, r29, r31, r32, r36, r45, r47, r54}:
+        if r22:
+            if exr_22(rt_0_6):
+                return 23
+        if r29:
+            if exr_29(rt_7_7):
+                return 30
+        if r31:
+            if exr_31(rt_1_7):
+                return 32
+        if r32:
+            if exr_32(rt_2_0):
+                return 33
+        if r36:
+            if exr_36(rt_6_0):
+                return 37
+        if r45:
+            if exr_45(rt_7_1):
+                return 46
+        if r47:
+            if exr_47(rt_1_1):
+                return 48
+        if r54:
+            if exr_54(rt_0_2):
+                return 55
     return 0
 
 def sh2_39():
-    if r23:
-        if exr_23(rt_0_6):
-            return 24
-    if r24:
-        if exr_24(rt_1_7):
-            return 25
-    if r30:
-        if exr_30(rt_7_7):
-            return 31
-    if r33:
-        if exr_33(rt_2_0):
-            return 34
-    if r37:
-        if exr_37(rt_6_0):
-            return 38
-    if r40:
-        if exr_40(rt_1_1):
-            return 41
-    if r46:
-        if exr_46(rt_7_1):
-            return 47
-    if r55:
-        if exr_55(rt_0_2):
-            return 56
+    if True in {r23, r24, r30, r33, r37, r40, r46, r55}:
+        if r23:
+            if exr_23(rt_0_6):
+                return 24
+        if r24:
+            if exr_24(rt_1_7):
+                return 25
+        if r30:
+            if exr_30(rt_7_7):
+                return 31
+        if r33:
+            if exr_33(rt_2_0):
+                return 34
+        if r37:
+            if exr_37(rt_6_0):
+                return 38
+        if r40:
+            if exr_40(rt_1_1):
+                return 41
+        if r46:
+            if exr_46(rt_7_1):
+                return 47
+        if r55:
+            if exr_55(rt_0_2):
+                return 56
     return 0
 
 def sh2_40():
-    if r24:
-        if exr_24(rt_0_6):
-            return 25
-    if r33:
-        if exr_33(rt_1_7):
-            return 34
-    if r39:
-        if exr_39(rt_7_7):
-            return 40
-    if r42:
-        if exr_42(rt_2_0):
-            return 43
-    if r46:
-        if exr_46(rt_6_0):
-            return 47
-    if r49:
-        if exr_49(rt_1_1):
-            return 50
-    if r55:
-        if exr_55(rt_7_1):
-            return 56
-    if r56:
-        if exr_56(rt_0_2):
-            return 57
+    if True in {r24, r33, r39, r42, r46, r49, r55, r56}:
+        if r24:
+            if exr_24(rt_0_6):
+                return 25
+        if r33:
+            if exr_33(rt_1_7):
+                return 34
+        if r39:
+            if exr_39(rt_7_7):
+                return 40
+        if r42:
+            if exr_42(rt_2_0):
+                return 43
+        if r46:
+            if exr_46(rt_6_0):
+                return 47
+        if r49:
+            if exr_49(rt_1_1):
+                return 50
+        if r55:
+            if exr_55(rt_7_1):
+                return 56
+        if r56:
+            if exr_56(rt_0_2):
+                return 57
     return 0
 
 def sh2_41():
-    if r25:
-        if exr_25(rt_0_6):
-            return 26
-    if r32:
-        if exr_32(rt_7_7):
-            return 33
-    if r34:
-        if exr_34(rt_1_7):
-            return 35
-    if r43:
-        if exr_43(rt_2_0):
-            return 44
-    if r47:
-        if exr_47(rt_6_0):
-            return 48
-    if r48:
-        if exr_48(rt_7_1):
-            return 49
-    if r50:
-        if exr_50(rt_1_1):
-            return 51
-    if r57:
-        if exr_57(rt_0_2):
-            return 58
+    if True in {r25, r32, r34, r43, r47, r48, r50, r57}:
+        if r25:
+            if exr_25(rt_0_6):
+                return 26
+        if r32:
+            if exr_32(rt_7_7):
+                return 33
+        if r34:
+            if exr_34(rt_1_7):
+                return 35
+        if r43:
+            if exr_43(rt_2_0):
+                return 44
+        if r47:
+            if exr_47(rt_6_0):
+                return 48
+        if r48:
+            if exr_48(rt_7_1):
+                return 49
+        if r50:
+            if exr_50(rt_1_1):
+                return 51
+        if r57:
+            if exr_57(rt_0_2):
+                return 58
     return 0
 
 def sh2_42():
-    if r26:
-        if exr_26(rt_0_6):
-            return 27
-    if r33:
-        if exr_33(rt_7_7):
-            return 34
-    if r35:
-        if exr_35(rt_1_7):
-            return 36
-    if r40:
-        if exr_40(rt_6_0):
-            return 41
-    if r44:
-        if exr_44(rt_2_0):
-            return 45
-    if r49:
-        if exr_49(rt_7_1):
-            return 50
-    if r51:
-        if exr_51(rt_1_1):
-            return 52
-    if r58:
-        if exr_58(rt_0_2):
-            return 59
+    if True in {r26, r33, r35, r40, r44, r49, r51, r58}:
+        if r26:
+            if exr_26(rt_0_6):
+                return 27
+        if r33:
+            if exr_33(rt_7_7):
+                return 34
+        if r35:
+            if exr_35(rt_1_7):
+                return 36
+        if r40:
+            if exr_40(rt_6_0):
+                return 41
+        if r44:
+            if exr_44(rt_2_0):
+                return 45
+        if r49:
+            if exr_49(rt_7_1):
+                return 50
+        if r51:
+            if exr_51(rt_1_1):
+                return 52
+        if r58:
+            if exr_58(rt_0_2):
+                return 59
     return 0
 
 def sh2_43():
-    if r27:
-        if exr_27(rt_0_6):
-            return 28
-    if r34:
-        if exr_34(rt_7_7):
-            return 35
-    if r36:
-        if exr_36(rt_1_7):
-            return 37
-    if r41:
-        if exr_41(rt_6_0):
-            return 42
-    if r45:
-        if exr_45(rt_2_0):
-            return 46
-    if r50:
-        if exr_50(rt_7_1):
-            return 51
-    if r52:
-        if exr_52(rt_1_1):
-            return 53
-    if r59:
-        if exr_59(rt_0_2):
-            return 60
+    if True in {r27, r34, r36, r41, r45, r50, r52, r59}:
+        if r27:
+            if exr_27(rt_0_6):
+                return 28
+        if r34:
+            if exr_34(rt_7_7):
+                return 35
+        if r36:
+            if exr_36(rt_1_7):
+                return 37
+        if r41:
+            if exr_41(rt_6_0):
+                return 42
+        if r45:
+            if exr_45(rt_2_0):
+                return 46
+        if r50:
+            if exr_50(rt_7_1):
+                return 51
+        if r52:
+            if exr_52(rt_1_1):
+                return 53
+        if r59:
+            if exr_59(rt_0_2):
+                return 60
     return 0
 
 def sh2_44():
-    if r28:
-        if exr_28(rt_0_6):
-            return 29
-    if r35:
-        if exr_35(rt_7_7):
-            return 36
-    if r37:
-        if exr_37(rt_1_7):
-            return 38
-    if r42:
-        if exr_42(rt_6_0):
-            return 43
-    if r46:
-        if exr_46(rt_2_0):
-            return 47
-    if r51:
-        if exr_51(rt_7_1):
-            return 52
-    if r53:
-        if exr_53(rt_1_1):
-            return 54
-    if r60:
-        if exr_60(rt_0_2):
-            return 61
+    if True in {r28, r35, r37, r42, r46, r51, r53, r60}:
+        if r28:
+            if exr_28(rt_0_6):
+                return 29
+        if r35:
+            if exr_35(rt_7_7):
+                return 36
+        if r37:
+            if exr_37(rt_1_7):
+                return 38
+        if r42:
+            if exr_42(rt_6_0):
+                return 43
+        if r46:
+            if exr_46(rt_2_0):
+                return 47
+        if r51:
+            if exr_51(rt_7_1):
+                return 52
+        if r53:
+            if exr_53(rt_1_1):
+                return 54
+        if r60:
+            if exr_60(rt_0_2):
+                return 61
     return 0
 
 def sh2_45():
-    if r29:
-        if exr_29(rt_0_6):
-            return 30
-    if r36:
-        if exr_36(rt_7_7):
-            return 37
-    if r38:
-        if exr_38(rt_1_7):
-            return 39
-    if r43:
-        if exr_43(rt_6_0):
-            return 44
-    if r47:
-        if exr_47(rt_2_0):
-            return 48
-    if r52:
-        if exr_52(rt_7_1):
-            return 53
-    if r54:
-        if exr_54(rt_1_1):
-            return 55
-    if r61:
-        if exr_61(rt_0_2):
-            return 62
+    if True in {r29, r36, r38, r43, r47, r52, r54, r61}:
+        if r29:
+            if exr_29(rt_0_6):
+                return 30
+        if r36:
+            if exr_36(rt_7_7):
+                return 37
+        if r38:
+            if exr_38(rt_1_7):
+                return 39
+        if r43:
+            if exr_43(rt_6_0):
+                return 44
+        if r47:
+            if exr_47(rt_2_0):
+                return 48
+        if r52:
+            if exr_52(rt_7_1):
+                return 53
+        if r54:
+            if exr_54(rt_1_1):
+                return 55
+        if r61:
+            if exr_61(rt_0_2):
+                return 62
     return 0
 
 def sh2_46():
-    if r30:
-        if exr_30(rt_0_6):
-            return 31
-    if r37:
-        if exr_37(rt_7_7):
-            return 38
-    if r39:
-        if exr_39(rt_1_7):
-            return 40
-    if r40:
-        if exr_40(rt_2_0):
-            return 41
-    if r44:
-        if exr_44(rt_6_0):
-            return 45
-    if r53:
-        if exr_53(rt_7_1):
-            return 54
-    if r55:
-        if exr_55(rt_1_1):
-            return 56
-    if r62:
-        if exr_62(rt_0_2):
-            return 63
+    if True in {r30, r37, r39, r40, r44, r53, r55, r62}:
+        if r30:
+            if exr_30(rt_0_6):
+                return 31
+        if r37:
+            if exr_37(rt_7_7):
+                return 38
+        if r39:
+            if exr_39(rt_1_7):
+                return 40
+        if r40:
+            if exr_40(rt_2_0):
+                return 41
+        if r44:
+            if exr_44(rt_6_0):
+                return 45
+        if r53:
+            if exr_53(rt_7_1):
+                return 54
+        if r55:
+            if exr_55(rt_1_1):
+                return 56
+        if r62:
+            if exr_62(rt_0_2):
+                return 63
     return 0
 
 def sh2_47():
-    if r31:
-        if exr_31(rt_0_6):
-            return 32
-    if r32:
-        if exr_32(rt_1_7):
-            return 33
-    if r38:
-        if exr_38(rt_7_7):
-            return 39
-    if r41:
-        if exr_41(rt_2_0):
-            return 42
-    if r45:
-        if exr_45(rt_6_0):
-            return 46
-    if r48:
-        if exr_48(rt_1_1):
-            return 49
-    if r54:
-        if exr_54(rt_7_1):
-            return 55
-    if r63:
-        if exr_63(rt_0_2):
-            return 64
+    if True in {r31, r32, r38, r41, r45, r48, r54, r63}:
+        if r31:
+            if exr_31(rt_0_6):
+                return 32
+        if r32:
+            if exr_32(rt_1_7):
+                return 33
+        if r38:
+            if exr_38(rt_7_7):
+                return 39
+        if r41:
+            if exr_41(rt_2_0):
+                return 42
+        if r45:
+            if exr_45(rt_6_0):
+                return 46
+        if r48:
+            if exr_48(rt_1_1):
+                return 49
+        if r54:
+            if exr_54(rt_7_1):
+                return 55
+        if r63:
+            if exr_63(rt_0_2):
+                return 64
     return 0
 
 def sh2_48():
-    if r32:
-        if exr_32(rt_0_6):
-            return 33
-    if r41:
-        if exr_41(rt_1_7):
-            return 42
-    if r47:
-        if exr_47(rt_7_7):
-            return 48
-    if r50:
-        if exr_50(rt_2_0):
-            return 51
-    if r54:
-        if exr_54(rt_6_0):
-            return 55
-    if r57:
-        if exr_57(rt_1_1):
-            return 58
-    if r63:
-        if exr_63(rt_7_1):
-            return 64
+    if True in {r32, r41, r47, r50, r54, r57, r63}:
+        if r32:
+            if exr_32(rt_0_6):
+                return 33
+        if r41:
+            if exr_41(rt_1_7):
+                return 42
+        if r47:
+            if exr_47(rt_7_7):
+                return 48
+        if r50:
+            if exr_50(rt_2_0):
+                return 51
+        if r54:
+            if exr_54(rt_6_0):
+                return 55
+        if r57:
+            if exr_57(rt_1_1):
+                return 58
+        if r63:
+            if exr_63(rt_7_1):
+                return 64
     return 0
 
 def sh2_49():
-    if r1:
-        if exr_1(rt_0_2):
-            return 2
-    if r33:
-        if exr_33(rt_0_6):
-            return 34
-    if r40:
-        if exr_40(rt_7_7):
-            return 41
-    if r42:
-        if exr_42(rt_1_7):
-            return 43
-    if r51:
-        if exr_51(rt_2_0):
-            return 52
-    if r55:
-        if exr_55(rt_6_0):
-            return 56
-    if r56:
-        if exr_56(rt_7_1):
-            return 57
-    if r58:
-        if exr_58(rt_1_1):
-            return 59
+    if True in {r1, r33, r40, r42, r51, r55, r56, r58}:
+        if r1:
+            if exr_1(rt_0_2):
+                return 2
+        if r33:
+            if exr_33(rt_0_6):
+                return 34
+        if r40:
+            if exr_40(rt_7_7):
+                return 41
+        if r42:
+            if exr_42(rt_1_7):
+                return 43
+        if r51:
+            if exr_51(rt_2_0):
+                return 52
+        if r55:
+            if exr_55(rt_6_0):
+                return 56
+        if r56:
+            if exr_56(rt_7_1):
+                return 57
+        if r58:
+            if exr_58(rt_1_1):
+                return 59
     return 0
 
 def sh2_50():
-    if r2:
-        if exr_2(rt_0_2):
-            return 3
-    if r34:
-        if exr_34(rt_0_6):
-            return 35
-    if r41:
-        if exr_41(rt_7_7):
-            return 42
-    if r43:
-        if exr_43(rt_1_7):
-            return 44
-    if r48:
-        if exr_48(rt_6_0):
-            return 49
-    if r52:
-        if exr_52(rt_2_0):
-            return 53
-    if r57:
-        if exr_57(rt_7_1):
-            return 58
-    if r59:
-        if exr_59(rt_1_1):
-            return 60
+    if True in {r2, r34, r41, r43, r48, r52, r57, r59}:
+        if r2:
+            if exr_2(rt_0_2):
+                return 3
+        if r34:
+            if exr_34(rt_0_6):
+                return 35
+        if r41:
+            if exr_41(rt_7_7):
+                return 42
+        if r43:
+            if exr_43(rt_1_7):
+                return 44
+        if r48:
+            if exr_48(rt_6_0):
+                return 49
+        if r52:
+            if exr_52(rt_2_0):
+                return 53
+        if r57:
+            if exr_57(rt_7_1):
+                return 58
+        if r59:
+            if exr_59(rt_1_1):
+                return 60
     return 0
 
 def sh2_51():
-    if r3:
-        if exr_3(rt_0_2):
-            return 4
-    if r35:
-        if exr_35(rt_0_6):
-            return 36
-    if r42:
-        if exr_42(rt_7_7):
-            return 43
-    if r44:
-        if exr_44(rt_1_7):
-            return 45
-    if r49:
-        if exr_49(rt_6_0):
-            return 50
-    if r53:
-        if exr_53(rt_2_0):
-            return 54
-    if r58:
-        if exr_58(rt_7_1):
-            return 59
-    if r60:
-        if exr_60(rt_1_1):
-            return 61
+    if True in {r3, r35, r42, r44, r49, r53, r58, r60}:
+        if r3:
+            if exr_3(rt_0_2):
+                return 4
+        if r35:
+            if exr_35(rt_0_6):
+                return 36
+        if r42:
+            if exr_42(rt_7_7):
+                return 43
+        if r44:
+            if exr_44(rt_1_7):
+                return 45
+        if r49:
+            if exr_49(rt_6_0):
+                return 50
+        if r53:
+            if exr_53(rt_2_0):
+                return 54
+        if r58:
+            if exr_58(rt_7_1):
+                return 59
+        if r60:
+            if exr_60(rt_1_1):
+                return 61
     return 0
 
 def sh2_52():
-    if r4:
-        if exr_4(rt_0_2):
-            return 5
-    if r36:
-        if exr_36(rt_0_6):
-            return 37
-    if r43:
-        if exr_43(rt_7_7):
-            return 44
-    if r45:
-        if exr_45(rt_1_7):
-            return 46
-    if r50:
-        if exr_50(rt_6_0):
-            return 51
-    if r54:
-        if exr_54(rt_2_0):
-            return 55
-    if r59:
-        if exr_59(rt_7_1):
-            return 60
-    if r61:
-        if exr_61(rt_1_1):
-            return 62
+    if True in {r4, r36, r43, r45, r50, r54, r59, r61}:
+        if r4:
+            if exr_4(rt_0_2):
+                return 5
+        if r36:
+            if exr_36(rt_0_6):
+                return 37
+        if r43:
+            if exr_43(rt_7_7):
+                return 44
+        if r45:
+            if exr_45(rt_1_7):
+                return 46
+        if r50:
+            if exr_50(rt_6_0):
+                return 51
+        if r54:
+            if exr_54(rt_2_0):
+                return 55
+        if r59:
+            if exr_59(rt_7_1):
+                return 60
+        if r61:
+            if exr_61(rt_1_1):
+                return 62
     return 0
 
 def sh2_53():
-    if r5:
-        if exr_5(rt_0_2):
-            return 6
-    if r37:
-        if exr_37(rt_0_6):
-            return 38
-    if r44:
-        if exr_44(rt_7_7):
-            return 45
-    if r46:
-        if exr_46(rt_1_7):
-            return 47
-    if r51:
-        if exr_51(rt_6_0):
-            return 52
-    if r55:
-        if exr_55(rt_2_0):
-            return 56
-    if r60:
-        if exr_60(rt_7_1):
-            return 61
-    if r62:
-        if exr_62(rt_1_1):
-            return 63
+    if True in {r5, r37, r44, r46, r51, r55, r60, r62}:
+        if r5:
+            if exr_5(rt_0_2):
+                return 6
+        if r37:
+            if exr_37(rt_0_6):
+                return 38
+        if r44:
+            if exr_44(rt_7_7):
+                return 45
+        if r46:
+            if exr_46(rt_1_7):
+                return 47
+        if r51:
+            if exr_51(rt_6_0):
+                return 52
+        if r55:
+            if exr_55(rt_2_0):
+                return 56
+        if r60:
+            if exr_60(rt_7_1):
+                return 61
+        if r62:
+            if exr_62(rt_1_1):
+                return 63
     return 0
 
 def sh2_54():
-    if r6:
-        if exr_6(rt_0_2):
-            return 7
-    if r38:
-        if exr_38(rt_0_6):
-            return 39
-    if r45:
-        if exr_45(rt_7_7):
-            return 46
-    if r47:
-        if exr_47(rt_1_7):
-            return 48
-    if r48:
-        if exr_48(rt_2_0):
-            return 49
-    if r52:
-        if exr_52(rt_6_0):
-            return 53
-    if r61:
-        if exr_61(rt_7_1):
-            return 62
-    if r63:
-        if exr_63(rt_1_1):
-            return 64
+    if True in {r6, r38, r45, r47, r48, r52, r61, r63}:
+        if r6:
+            if exr_6(rt_0_2):
+                return 7
+        if r38:
+            if exr_38(rt_0_6):
+                return 39
+        if r45:
+            if exr_45(rt_7_7):
+                return 46
+        if r47:
+            if exr_47(rt_1_7):
+                return 48
+        if r48:
+            if exr_48(rt_2_0):
+                return 49
+        if r52:
+            if exr_52(rt_6_0):
+                return 53
+        if r61:
+            if exr_61(rt_7_1):
+                return 62
+        if r63:
+            if exr_63(rt_1_1):
+                return 64
     return 0
 
 def sh2_55():
-    if r7:
-        if exr_7(rt_0_2):
-            return 8
-    if r39:
-        if exr_39(rt_0_6):
-            return 40
-    if r40:
-        if exr_40(rt_1_7):
-            return 41
-    if r46:
-        if exr_46(rt_7_7):
-            return 47
-    if r49:
-        if exr_49(rt_2_0):
-            return 50
-    if r53:
-        if exr_53(rt_6_0):
-            return 54
-    if r56:
-        if exr_56(rt_1_1):
-            return 57
-    if r62:
-        if exr_62(rt_7_1):
-            return 63
+    if True in {r7, r39, r40, r46, r49, r53, r56, r62}:
+        if r7:
+            if exr_7(rt_0_2):
+                return 8
+        if r39:
+            if exr_39(rt_0_6):
+                return 40
+        if r40:
+            if exr_40(rt_1_7):
+                return 41
+        if r46:
+            if exr_46(rt_7_7):
+                return 47
+        if r49:
+            if exr_49(rt_2_0):
+                return 50
+        if r53:
+            if exr_53(rt_6_0):
+                return 54
+        if r56:
+            if exr_56(rt_1_1):
+                return 57
+        if r62:
+            if exr_62(rt_7_1):
+                return 63
     return 0
 
 def sh2_56():
-    if r1:
-        if exr_1(rt_1_1):
-            return 2
-    if r7:
-        if exr_7(rt_7_1):
-            return 8
-    if r8:
-        if exr_8(rt_0_2):
-            return 9
-    if r40:
-        if exr_40(rt_0_6):
-            return 41
-    if r49:
-        if exr_49(rt_1_7):
-            return 50
-    if r55:
-        if exr_55(rt_7_7):
-            return 56
-    if r58:
-        if exr_58(rt_2_0):
-            return 59
-    if r62:
-        if exr_62(rt_6_0):
-            return 63
+    if True in {r1, r7, r8, r40, r49, r55, r58, r62}:
+        if r1:
+            if exr_1(rt_1_1):
+                return 2
+        if r7:
+            if exr_7(rt_7_1):
+                return 8
+        if r8:
+            if exr_8(rt_0_2):
+                return 9
+        if r40:
+            if exr_40(rt_0_6):
+                return 41
+        if r49:
+            if exr_49(rt_1_7):
+                return 50
+        if r55:
+            if exr_55(rt_7_7):
+                return 56
+        if r58:
+            if exr_58(rt_2_0):
+                return 59
+        if r62:
+            if exr_62(rt_6_0):
+                return 63
     return 0
 
 def sh2_57():
-    if r2:
-        if exr_2(rt_1_1):
-            return 3
-    if r9:
-        if exr_9(rt_0_2):
-            return 10
-    if r41:
-        if exr_41(rt_0_6):
-            return 42
-    if r48:
-        if exr_48(rt_7_7):
-            return 49
-    if r50:
-        if exr_50(rt_1_7):
-            return 51
-    if r59:
-        if exr_59(rt_2_0):
-            return 60
-    if r63:
-        if exr_63(rt_6_0):
-            return 64
+    if True in {r2, r9, r41, r48, r50, r59, r63}:
+        if r2:
+            if exr_2(rt_1_1):
+                return 3
+        if r9:
+            if exr_9(rt_0_2):
+                return 10
+        if r41:
+            if exr_41(rt_0_6):
+                return 42
+        if r48:
+            if exr_48(rt_7_7):
+                return 49
+        if r50:
+            if exr_50(rt_1_7):
+                return 51
+        if r59:
+            if exr_59(rt_2_0):
+                return 60
+        if r63:
+            if exr_63(rt_6_0):
+                return 64
     return 0
 
 def sh2_58():
-    if r1:
-        if exr_1(rt_7_1):
-            return 2
-    if r3:
-        if exr_3(rt_1_1):
-            return 4
-    if r10:
-        if exr_10(rt_0_2):
-            return 11
-    if r42:
-        if exr_42(rt_0_6):
-            return 43
-    if r49:
-        if exr_49(rt_7_7):
-            return 50
-    if r51:
-        if exr_51(rt_1_7):
-            return 52
-    if r56:
-        if exr_56(rt_6_0):
-            return 57
-    if r60:
-        if exr_60(rt_2_0):
-            return 61
+    if True in {r1, r3, r10, r42, r49, r51, r56, r60}:
+        if r1:
+            if exr_1(rt_7_1):
+                return 2
+        if r3:
+            if exr_3(rt_1_1):
+                return 4
+        if r10:
+            if exr_10(rt_0_2):
+                return 11
+        if r42:
+            if exr_42(rt_0_6):
+                return 43
+        if r49:
+            if exr_49(rt_7_7):
+                return 50
+        if r51:
+            if exr_51(rt_1_7):
+                return 52
+        if r56:
+            if exr_56(rt_6_0):
+                return 57
+        if r60:
+            if exr_60(rt_2_0):
+                return 61
     return 0
 
 def sh2_59():
-    if r2:
-        if exr_2(rt_7_1):
-            return 3
-    if r4:
-        if exr_4(rt_1_1):
-            return 5
-    if r11:
-        if exr_11(rt_0_2):
-            return 12
-    if r43:
-        if exr_43(rt_0_6):
-            return 44
-    if r50:
-        if exr_50(rt_7_7):
-            return 51
-    if r52:
-        if exr_52(rt_1_7):
-            return 53
-    if r57:
-        if exr_57(rt_6_0):
-            return 58
-    if r61:
-        if exr_61(rt_2_0):
-            return 62
+    if True in {r2, r4, r11, r43, r50, r52, r57, r61}:
+        if r2:
+            if exr_2(rt_7_1):
+                return 3
+        if r4:
+            if exr_4(rt_1_1):
+                return 5
+        if r11:
+            if exr_11(rt_0_2):
+                return 12
+        if r43:
+            if exr_43(rt_0_6):
+                return 44
+        if r50:
+            if exr_50(rt_7_7):
+                return 51
+        if r52:
+            if exr_52(rt_1_7):
+                return 53
+        if r57:
+            if exr_57(rt_6_0):
+                return 58
+        if r61:
+            if exr_61(rt_2_0):
+                return 62
     return 0
 
 def sh2_60():
-    if r3:
-        if exr_3(rt_7_1):
-            return 4
-    if r5:
-        if exr_5(rt_1_1):
-            return 6
-    if r12:
-        if exr_12(rt_0_2):
-            return 13
-    if r44:
-        if exr_44(rt_0_6):
-            return 45
-    if r51:
-        if exr_51(rt_7_7):
-            return 52
-    if r53:
-        if exr_53(rt_1_7):
-            return 54
-    if r58:
-        if exr_58(rt_6_0):
-            return 59
-    if r62:
-        if exr_62(rt_2_0):
-            return 63
+    if True in {r3, r5, r12, r44, r51, r53, r58, r62}:
+        if r3:
+            if exr_3(rt_7_1):
+                return 4
+        if r5:
+            if exr_5(rt_1_1):
+                return 6
+        if r12:
+            if exr_12(rt_0_2):
+                return 13
+        if r44:
+            if exr_44(rt_0_6):
+                return 45
+        if r51:
+            if exr_51(rt_7_7):
+                return 52
+        if r53:
+            if exr_53(rt_1_7):
+                return 54
+        if r58:
+            if exr_58(rt_6_0):
+                return 59
+        if r62:
+            if exr_62(rt_2_0):
+                return 63
     return 0
 
 def sh2_61():
-    if r4:
-        if exr_4(rt_7_1):
-            return 5
-    if r6:
-        if exr_6(rt_1_1):
-            return 7
-    if r13:
-        if exr_13(rt_0_2):
-            return 14
-    if r45:
-        if exr_45(rt_0_6):
-            return 46
-    if r52:
-        if exr_52(rt_7_7):
-            return 53
-    if r54:
-        if exr_54(rt_1_7):
-            return 55
-    if r59:
-        if exr_59(rt_6_0):
-            return 60
-    if r63:
-        if exr_63(rt_2_0):
-            return 64
+    if True in {r4, r6, r13, r45, r52, r54, r59, r63}:
+        if r4:
+            if exr_4(rt_7_1):
+                return 5
+        if r6:
+            if exr_6(rt_1_1):
+                return 7
+        if r13:
+            if exr_13(rt_0_2):
+                return 14
+        if r45:
+            if exr_45(rt_0_6):
+                return 46
+        if r52:
+            if exr_52(rt_7_7):
+                return 53
+        if r54:
+            if exr_54(rt_1_7):
+                return 55
+        if r59:
+            if exr_59(rt_6_0):
+                return 60
+        if r63:
+            if exr_63(rt_2_0):
+                return 64
     return 0
 
 def sh2_62():
-    if r5:
-        if exr_5(rt_7_1):
-            return 6
-    if r7:
-        if exr_7(rt_1_1):
-            return 8
-    if r14:
-        if exr_14(rt_0_2):
-            return 15
-    if r46:
-        if exr_46(rt_0_6):
-            return 47
-    if r53:
-        if exr_53(rt_7_7):
-            return 54
-    if r55:
-        if exr_55(rt_1_7):
-            return 56
-    if r56:
-        if exr_56(rt_2_0):
-            return 57
-    if r60:
-        if exr_60(rt_6_0):
-            return 61
+    if True in {r5, r7, r14, r46, r53, r55, r56, r60}:
+        if r5:
+            if exr_5(rt_7_1):
+                return 6
+        if r7:
+            if exr_7(rt_1_1):
+                return 8
+        if r14:
+            if exr_14(rt_0_2):
+                return 15
+        if r46:
+            if exr_46(rt_0_6):
+                return 47
+        if r53:
+            if exr_53(rt_7_7):
+                return 54
+        if r55:
+            if exr_55(rt_1_7):
+                return 56
+        if r56:
+            if exr_56(rt_2_0):
+                return 57
+        if r60:
+            if exr_60(rt_6_0):
+                return 61
     return 0
 
 def sh2_63():
-    if r6:
-        if exr_6(rt_7_1):
-            return 7
-    if r15:
-        if exr_15(rt_0_2):
-            return 16
-    if r47:
-        if exr_47(rt_0_6):
-            return 48
-    if r48:
-        if exr_48(rt_1_7):
-            return 49
-    if r54:
-        if exr_54(rt_7_7):
-            return 55
-    if r57:
-        if exr_57(rt_2_0):
-            return 58
-    if r61:
-        if exr_61(rt_6_0):
-            return 62
+    if True in {r6, r15, r47, r48, r54, r57, r61}:
+        if r6:
+            if exr_6(rt_7_1):
+                return 7
+        if r15:
+            if exr_15(rt_0_2):
+                return 16
+        if r47:
+            if exr_47(rt_0_6):
+                return 48
+        if r48:
+            if exr_48(rt_1_7):
+                return 49
+        if r54:
+            if exr_54(rt_7_7):
+                return 55
+        if r57:
+            if exr_57(rt_2_0):
+                return 58
+        if r61:
+            if exr_61(rt_6_0):
+                return 62
     return 0
-
-SH2 = (None, sh2_0, sh2_1, sh2_2, sh2_3, sh2_4, sh2_5, sh2_6, sh2_7, sh2_8, sh2_9, sh2_10, sh2_11, sh2_12, sh2_13, sh2_14, sh2_15, sh2_16, sh2_17, sh2_18, sh2_19, sh2_20, sh2_21, sh2_22, sh2_23, sh2_24, sh2_25, sh2_26, sh2_27, sh2_28, sh2_29, sh2_30, sh2_31, sh2_32, sh2_33, sh2_34, sh2_35, sh2_36, sh2_37, sh2_38, sh2_39, sh2_40, sh2_41, sh2_42, sh2_43, sh2_44, sh2_45, sh2_46, sh2_47, sh2_48, sh2_49, sh2_50, sh2_51, sh2_52, sh2_53, sh2_54, sh2_55, sh2_56, sh2_57, sh2_58, sh2_59, sh2_60, sh2_61, sh2_62, sh2_63)
-
-def sh3_0():
-    if r3:
-        if exr_3(rt_3_0):
-            return 4
-    if r5:
-        if exr_5(rt_5_0):
-            return 6
-    if r10:
-        if exr_10(rt_2_1):
-            return 11
-    if r14:
-        if exr_14(rt_6_1):
-            return 15
-    if r17:
-        if exr_17(rt_1_2):
-            return 18
-    if r23:
-        if exr_23(rt_7_2):
-            return 24
-    if r24:
-        if exr_24(rt_0_3):
-            return 25
-    if r40:
-        if exr_40(rt_0_5):
-            return 41
-    if r49:
-        if exr_49(rt_1_6):
-            return 50
-    if r55:
-        if exr_55(rt_7_6):
-            return 56
-    if r58:
-        if exr_58(rt_2_7):
-            return 59
-    if r62:
-        if exr_62(rt_6_7):
-            return 63
-    return 0
-
-def sh3_1():
-    if r4:
-        if exr_4(rt_3_0):
-            return 5
-    if r6:
-        if exr_6(rt_5_0):
-            return 7
-    if r11:
-        if exr_11(rt_2_1):
-            return 12
-    if r15:
-        if exr_15(rt_6_1):
-            return 16
-    if r16:
-        if exr_16(rt_7_2):
-            return 17
-    if r18:
-        if exr_18(rt_1_2):
-            return 19
-    if r25:
-        if exr_25(rt_0_3):
-            return 26
-    if r41:
-        if exr_41(rt_0_5):
-            return 42
-    if r48:
-        if exr_48(rt_7_6):
-            return 49
-    if r50:
-        if exr_50(rt_1_6):
-            return 51
-    if r59:
-        if exr_59(rt_2_7):
-            return 60
-    if r63:
-        if exr_63(rt_6_7):
-            return 64
-    return 0
-
-def sh3_2():
-    if r5:
-        if exr_5(rt_3_0):
-            return 6
-    if r7:
-        if exr_7(rt_5_0):
-            return 8
-    if r8:
-        if exr_8(rt_6_1):
-            return 9
-    if r12:
-        if exr_12(rt_2_1):
-            return 13
-    if r17:
-        if exr_17(rt_7_2):
-            return 18
-    if r19:
-        if exr_19(rt_1_2):
-            return 20
-    if r26:
-        if exr_26(rt_0_3):
-            return 27
-    if r42:
-        if exr_42(rt_0_5):
-            return 43
-    if r49:
-        if exr_49(rt_7_6):
-            return 50
-    if r51:
-        if exr_51(rt_1_6):
-            return 52
-    if r56:
-        if exr_56(rt_6_7):
-            return 57
-    if r60:
-        if exr_60(rt_2_7):
-            return 61
-    return 0
-
-def sh3_3():
-    if r6:
-        if exr_6(rt_3_0):
-            return 7
-    if r9:
-        if exr_9(rt_6_1):
-            return 10
-    if r13:
-        if exr_13(rt_2_1):
-            return 14
-    if r18:
-        if exr_18(rt_7_2):
-            return 19
-    if r20:
-        if exr_20(rt_1_2):
-            return 21
-    if r27:
-        if exr_27(rt_0_3):
-            return 28
-    if r43:
-        if exr_43(rt_0_5):
-            return 44
-    if r50:
-        if exr_50(rt_7_6):
-            return 51
-    if r52:
-        if exr_52(rt_1_6):
-            return 53
-    if r57:
-        if exr_57(rt_6_7):
-            return 58
-    if r61:
-        if exr_61(rt_2_7):
-            return 62
-    return 0
-
-def sh3_4():
-    if r1:
-        if exr_1(rt_5_0):
-            return 2
-    if r7:
-        if exr_7(rt_3_0):
-            return 8
-    if r10:
-        if exr_10(rt_6_1):
-            return 11
-    if r14:
-        if exr_14(rt_2_1):
-            return 15
-    if r19:
-        if exr_19(rt_7_2):
-            return 20
-    if r21:
-        if exr_21(rt_1_2):
-            return 22
-    if r28:
-        if exr_28(rt_0_3):
-            return 29
-    if r44:
-        if exr_44(rt_0_5):
-            return 45
-    if r51:
-        if exr_51(rt_7_6):
-            return 52
-    if r53:
-        if exr_53(rt_1_6):
-            return 54
-    if r58:
-        if exr_58(rt_6_7):
-            return 59
-    if r62:
-        if exr_62(rt_2_7):
-            return 63
-    return 0
-
-def sh3_5():
-    if r2:
-        if exr_2(rt_5_0):
-            return 3
-    if r11:
-        if exr_11(rt_6_1):
-            return 12
-    if r15:
-        if exr_15(rt_2_1):
-            return 16
-    if r20:
-        if exr_20(rt_7_2):
-            return 21
-    if r22:
-        if exr_22(rt_1_2):
-            return 23
-    if r29:
-        if exr_29(rt_0_3):
-            return 30
-    if r45:
-        if exr_45(rt_0_5):
-            return 46
-    if r52:
-        if exr_52(rt_7_6):
-            return 53
-    if r54:
-        if exr_54(rt_1_6):
-            return 55
-    if r59:
-        if exr_59(rt_6_7):
-            return 60
-    if r63:
-        if exr_63(rt_2_7):
-            return 64
-    return 0
-
-def sh3_6():
-    if r1:
-        if exr_1(rt_3_0):
-            return 2
-    if r3:
-        if exr_3(rt_5_0):
-            return 4
-    if r8:
-        if exr_8(rt_2_1):
-            return 9
-    if r12:
-        if exr_12(rt_6_1):
-            return 13
-    if r21:
-        if exr_21(rt_7_2):
-            return 22
-    if r23:
-        if exr_23(rt_1_2):
-            return 24
-    if r30:
-        if exr_30(rt_0_3):
-            return 31
-    if r46:
-        if exr_46(rt_0_5):
-            return 47
-    if r53:
-        if exr_53(rt_7_6):
-            return 54
-    if r55:
-        if exr_55(rt_1_6):
-            return 56
-    if r56:
-        if exr_56(rt_2_7):
-            return 57
-    if r60:
-        if exr_60(rt_6_7):
-            return 61
-    return 0
-
-def sh3_7():
-    if r2:
-        if exr_2(rt_3_0):
-            return 3
-    if r4:
-        if exr_4(rt_5_0):
-            return 5
-    if r9:
-        if exr_9(rt_2_1):
-            return 10
-    if r13:
-        if exr_13(rt_6_1):
-            return 14
-    if r16:
-        if exr_16(rt_1_2):
-            return 17
-    if r22:
-        if exr_22(rt_7_2):
-            return 23
-    if r31:
-        if exr_31(rt_0_3):
-            return 32
-    if r47:
-        if exr_47(rt_0_5):
-            return 48
-    if r48:
-        if exr_48(rt_1_6):
-            return 49
-    if r54:
-        if exr_54(rt_7_6):
-            return 55
-    if r57:
-        if exr_57(rt_2_7):
-            return 58
-    if r61:
-        if exr_61(rt_6_7):
-            return 62
-    return 0
-
-def sh3_8():
-    if r2:
-        if exr_2(rt_2_7):
-            return 3
-    if r6:
-        if exr_6(rt_6_7):
-            return 7
-    if r11:
-        if exr_11(rt_3_0):
-            return 12
-    if r13:
-        if exr_13(rt_5_0):
-            return 14
-    if r18:
-        if exr_18(rt_2_1):
-            return 19
-    if r22:
-        if exr_22(rt_6_1):
-            return 23
-    if r25:
-        if exr_25(rt_1_2):
-            return 26
-    if r31:
-        if exr_31(rt_7_2):
-            return 32
-    if r32:
-        if exr_32(rt_0_3):
-            return 33
-    if r48:
-        if exr_48(rt_0_5):
-            return 49
-    if r57:
-        if exr_57(rt_1_6):
-            return 58
-    if r63:
-        if exr_63(rt_7_6):
-            return 64
-    return 0
-
-def sh3_9():
-    if r3:
-        if exr_3(rt_2_7):
-            return 4
-    if r7:
-        if exr_7(rt_6_7):
-            return 8
-    if r12:
-        if exr_12(rt_3_0):
-            return 13
-    if r14:
-        if exr_14(rt_5_0):
-            return 15
-    if r19:
-        if exr_19(rt_2_1):
-            return 20
-    if r23:
-        if exr_23(rt_6_1):
-            return 24
-    if r24:
-        if exr_24(rt_7_2):
-            return 25
-    if r26:
-        if exr_26(rt_1_2):
-            return 27
-    if r33:
-        if exr_33(rt_0_3):
-            return 34
-    if r49:
-        if exr_49(rt_0_5):
-            return 50
-    if r56:
-        if exr_56(rt_7_6):
-            return 57
-    if r58:
-        if exr_58(rt_1_6):
-            return 59
-    return 0
-
-def sh3_10():
-    if r4:
-        if exr_4(rt_2_7):
-            return 5
-    if r13:
-        if exr_13(rt_3_0):
-            return 14
-    if r15:
-        if exr_15(rt_5_0):
-            return 16
-    if r16:
-        if exr_16(rt_6_1):
-            return 17
-    if r20:
-        if exr_20(rt_2_1):
-            return 21
-    if r25:
-        if exr_25(rt_7_2):
-            return 26
-    if r27:
-        if exr_27(rt_1_2):
-            return 28
-    if r34:
-        if exr_34(rt_0_3):
-            return 35
-    if r50:
-        if exr_50(rt_0_5):
-            return 51
-    if r57:
-        if exr_57(rt_7_6):
-            return 58
-    if r59:
-        if exr_59(rt_1_6):
-            return 60
-    return 0
-
-def sh3_11():
-    if r1:
-        if exr_1(rt_6_7):
-            return 2
-    if r5:
-        if exr_5(rt_2_7):
-            return 6
-    if r8:
-        if exr_8(rt_5_0):
-            return 9
-    if r14:
-        if exr_14(rt_3_0):
-            return 15
-    if r17:
-        if exr_17(rt_6_1):
-            return 18
-    if r21:
-        if exr_21(rt_2_1):
-            return 22
-    if r26:
-        if exr_26(rt_7_2):
-            return 27
-    if r28:
-        if exr_28(rt_1_2):
-            return 29
-    if r35:
-        if exr_35(rt_0_3):
-            return 36
-    if r51:
-        if exr_51(rt_0_5):
-            return 52
-    if r58:
-        if exr_58(rt_7_6):
-            return 59
-    if r60:
-        if exr_60(rt_1_6):
-            return 61
-    return 0
-
-def sh3_12():
-    if r2:
-        if exr_2(rt_6_7):
-            return 3
-    if r6:
-        if exr_6(rt_2_7):
-            return 7
-    if r9:
-        if exr_9(rt_5_0):
-            return 10
-    if r15:
-        if exr_15(rt_3_0):
-            return 16
-    if r18:
-        if exr_18(rt_6_1):
-            return 19
-    if r22:
-        if exr_22(rt_2_1):
-            return 23
-    if r27:
-        if exr_27(rt_7_2):
-            return 28
-    if r29:
-        if exr_29(rt_1_2):
-            return 30
-    if r36:
-        if exr_36(rt_0_3):
-            return 37
-    if r52:
-        if exr_52(rt_0_5):
-            return 53
-    if r59:
-        if exr_59(rt_7_6):
-            return 60
-    if r61:
-        if exr_61(rt_1_6):
-            return 62
-    return 0
-
-def sh3_13():
-    if r3:
-        if exr_3(rt_6_7):
-            return 4
-    if r7:
-        if exr_7(rt_2_7):
-            return 8
-    if r8:
-        if exr_8(rt_3_0):
-            return 9
-    if r10:
-        if exr_10(rt_5_0):
-            return 11
-    if r19:
-        if exr_19(rt_6_1):
-            return 20
-    if r23:
-        if exr_23(rt_2_1):
-            return 24
-    if r28:
-        if exr_28(rt_7_2):
-            return 29
-    if r30:
-        if exr_30(rt_1_2):
-            return 31
-    if r37:
-        if exr_37(rt_0_3):
-            return 38
-    if r53:
-        if exr_53(rt_0_5):
-            return 54
-    if r60:
-        if exr_60(rt_7_6):
-            return 61
-    if r62:
-        if exr_62(rt_1_6):
-            return 63
-    return 0
-
-def sh3_14():
-    if r4:
-        if exr_4(rt_6_7):
-            return 5
-    if r9:
-        if exr_9(rt_3_0):
-            return 10
-    if r11:
-        if exr_11(rt_5_0):
-            return 12
-    if r16:
-        if exr_16(rt_2_1):
-            return 17
-    if r20:
-        if exr_20(rt_6_1):
-            return 21
-    if r29:
-        if exr_29(rt_7_2):
-            return 30
-    if r31:
-        if exr_31(rt_1_2):
-            return 32
-    if r38:
-        if exr_38(rt_0_3):
-            return 39
-    if r54:
-        if exr_54(rt_0_5):
-            return 55
-    if r61:
-        if exr_61(rt_7_6):
-            return 62
-    if r63:
-        if exr_63(rt_1_6):
-            return 64
-    return 0
-
-def sh3_15():
-    if r1:
-        if exr_1(rt_2_7):
-            return 2
-    if r5:
-        if exr_5(rt_6_7):
-            return 6
-    if r10:
-        if exr_10(rt_3_0):
-            return 11
-    if r12:
-        if exr_12(rt_5_0):
-            return 13
-    if r17:
-        if exr_17(rt_2_1):
-            return 18
-    if r21:
-        if exr_21(rt_6_1):
-            return 22
-    if r24:
-        if exr_24(rt_1_2):
-            return 25
-    if r30:
-        if exr_30(rt_7_2):
-            return 31
-    if r39:
-        if exr_39(rt_0_3):
-            return 40
-    if r55:
-        if exr_55(rt_0_5):
-            return 56
-    if r56:
-        if exr_56(rt_1_6):
-            return 57
-    if r62:
-        if exr_62(rt_7_6):
-            return 63
-    return 0
-
-def sh3_16():
-    if r1:
-        if exr_1(rt_1_6):
-            return 2
-    if r7:
-        if exr_7(rt_7_6):
-            return 8
-    if r10:
-        if exr_10(rt_2_7):
-            return 11
-    if r14:
-        if exr_14(rt_6_7):
-            return 15
-    if r19:
-        if exr_19(rt_3_0):
-            return 20
-    if r21:
-        if exr_21(rt_5_0):
-            return 22
-    if r26:
-        if exr_26(rt_2_1):
-            return 27
-    if r30:
-        if exr_30(rt_6_1):
-            return 31
-    if r33:
-        if exr_33(rt_1_2):
-            return 34
-    if r39:
-        if exr_39(rt_7_2):
-            return 40
-    if r40:
-        if exr_40(rt_0_3):
-            return 41
-    if r56:
-        if exr_56(rt_0_5):
-            return 57
-    return 0
-
-def sh3_17():
-    if r2:
-        if exr_2(rt_1_6):
-            return 3
-    if r11:
-        if exr_11(rt_2_7):
-            return 12
-    if r15:
-        if exr_15(rt_6_7):
-            return 16
-    if r20:
-        if exr_20(rt_3_0):
-            return 21
-    if r22:
-        if exr_22(rt_5_0):
-            return 23
-    if r27:
-        if exr_27(rt_2_1):
-            return 28
-    if r31:
-        if exr_31(rt_6_1):
-            return 32
-    if r32:
-        if exr_32(rt_7_2):
-            return 33
-    if r34:
-        if exr_34(rt_1_2):
-            return 35
-    if r41:
-        if exr_41(rt_0_3):
-            return 42
-    if r57:
-        if exr_57(rt_0_5):
-            return 58
-    return 0
-
-def sh3_18():
-    if r1:
-        if exr_1(rt_7_6):
-            return 2
-    if r3:
-        if exr_3(rt_1_6):
-            return 4
-    if r8:
-        if exr_8(rt_6_7):
-            return 9
-    if r12:
-        if exr_12(rt_2_7):
-            return 13
-    if r21:
-        if exr_21(rt_3_0):
-            return 22
-    if r23:
-        if exr_23(rt_5_0):
-            return 24
-    if r24:
-        if exr_24(rt_6_1):
-            return 25
-    if r28:
-        if exr_28(rt_2_1):
-            return 29
-    if r33:
-        if exr_33(rt_7_2):
-            return 34
-    if r35:
-        if exr_35(rt_1_2):
-            return 36
-    if r42:
-        if exr_42(rt_0_3):
-            return 43
-    if r58:
-        if exr_58(rt_0_5):
-            return 59
-    return 0
-
-def sh3_19():
-    if r2:
-        if exr_2(rt_7_6):
-            return 3
-    if r4:
-        if exr_4(rt_1_6):
-            return 5
-    if r9:
-        if exr_9(rt_6_7):
-            return 10
-    if r13:
-        if exr_13(rt_2_7):
-            return 14
-    if r16:
-        if exr_16(rt_5_0):
-            return 17
-    if r22:
-        if exr_22(rt_3_0):
-            return 23
-    if r25:
-        if exr_25(rt_6_1):
-            return 26
-    if r29:
-        if exr_29(rt_2_1):
-            return 30
-    if r34:
-        if exr_34(rt_7_2):
-            return 35
-    if r36:
-        if exr_36(rt_1_2):
-            return 37
-    if r43:
-        if exr_43(rt_0_3):
-            return 44
-    if r59:
-        if exr_59(rt_0_5):
-            return 60
-    return 0
-
-def sh3_20():
-    if r3:
-        if exr_3(rt_7_6):
-            return 4
-    if r5:
-        if exr_5(rt_1_6):
-            return 6
-    if r10:
-        if exr_10(rt_6_7):
-            return 11
-    if r14:
-        if exr_14(rt_2_7):
-            return 15
-    if r17:
-        if exr_17(rt_5_0):
-            return 18
-    if r23:
-        if exr_23(rt_3_0):
-            return 24
-    if r26:
-        if exr_26(rt_6_1):
-            return 27
-    if r30:
-        if exr_30(rt_2_1):
-            return 31
-    if r35:
-        if exr_35(rt_7_2):
-            return 36
-    if r37:
-        if exr_37(rt_1_2):
-            return 38
-    if r44:
-        if exr_44(rt_0_3):
-            return 45
-    if r60:
-        if exr_60(rt_0_5):
-            return 61
-    return 0
-
-def sh3_21():
-    if r4:
-        if exr_4(rt_7_6):
-            return 5
-    if r6:
-        if exr_6(rt_1_6):
-            return 7
-    if r11:
-        if exr_11(rt_6_7):
-            return 12
-    if r15:
-        if exr_15(rt_2_7):
-            return 16
-    if r16:
-        if exr_16(rt_3_0):
-            return 17
-    if r18:
-        if exr_18(rt_5_0):
-            return 19
-    if r27:
-        if exr_27(rt_6_1):
-            return 28
-    if r31:
-        if exr_31(rt_2_1):
-            return 32
-    if r36:
-        if exr_36(rt_7_2):
-            return 37
-    if r38:
-        if exr_38(rt_1_2):
-            return 39
-    if r45:
-        if exr_45(rt_0_3):
-            return 46
-    if r61:
-        if exr_61(rt_0_5):
-            return 62
-    return 0
-
-def sh3_22():
-    if r5:
-        if exr_5(rt_7_6):
-            return 6
-    if r7:
-        if exr_7(rt_1_6):
-            return 8
-    if r8:
-        if exr_8(rt_2_7):
-            return 9
-    if r12:
-        if exr_12(rt_6_7):
-            return 13
-    if r17:
-        if exr_17(rt_3_0):
-            return 18
-    if r19:
-        if exr_19(rt_5_0):
-            return 20
-    if r24:
-        if exr_24(rt_2_1):
-            return 25
-    if r28:
-        if exr_28(rt_6_1):
-            return 29
-    if r37:
-        if exr_37(rt_7_2):
-            return 38
-    if r39:
-        if exr_39(rt_1_2):
-            return 40
-    if r46:
-        if exr_46(rt_0_3):
-            return 47
-    if r62:
-        if exr_62(rt_0_5):
-            return 63
-    return 0
-
-def sh3_23():
-    if r6:
-        if exr_6(rt_7_6):
-            return 7
-    if r9:
-        if exr_9(rt_2_7):
-            return 10
-    if r13:
-        if exr_13(rt_6_7):
-            return 14
-    if r18:
-        if exr_18(rt_3_0):
-            return 19
-    if r20:
-        if exr_20(rt_5_0):
-            return 21
-    if r25:
-        if exr_25(rt_2_1):
-            return 26
-    if r29:
-        if exr_29(rt_6_1):
-            return 30
-    if r32:
-        if exr_32(rt_1_2):
-            return 33
-    if r38:
-        if exr_38(rt_7_2):
-            return 39
-    if r47:
-        if exr_47(rt_0_3):
-            return 48
-    if r63:
-        if exr_63(rt_0_5):
-            return 64
-    return 0
-
-def sh3_24():
-    if r9:
-        if exr_9(rt_1_6):
-            return 10
-    if r15:
-        if exr_15(rt_7_6):
-            return 16
-    if r18:
-        if exr_18(rt_2_7):
-            return 19
-    if r22:
-        if exr_22(rt_6_7):
-            return 23
-    if r27:
-        if exr_27(rt_3_0):
-            return 28
-    if r29:
-        if exr_29(rt_5_0):
-            return 30
-    if r34:
-        if exr_34(rt_2_1):
-            return 35
-    if r38:
-        if exr_38(rt_6_1):
-            return 39
-    if r41:
-        if exr_41(rt_1_2):
-            return 42
-    if r47:
-        if exr_47(rt_7_2):
-            return 48
-    if r48:
-        if exr_48(rt_0_3):
-            return 49
-    return 0
-
-def sh3_25():
-    if r1:
-        if exr_1(rt_0_5):
-            return 2
-    if r8:
-        if exr_8(rt_7_6):
-            return 9
-    if r10:
-        if exr_10(rt_1_6):
-            return 11
-    if r19:
-        if exr_19(rt_2_7):
-            return 20
-    if r23:
-        if exr_23(rt_6_7):
-            return 24
-    if r28:
-        if exr_28(rt_3_0):
-            return 29
-    if r30:
-        if exr_30(rt_5_0):
-            return 31
-    if r35:
-        if exr_35(rt_2_1):
-            return 36
-    if r39:
-        if exr_39(rt_6_1):
-            return 40
-    if r40:
-        if exr_40(rt_7_2):
-            return 41
-    if r42:
-        if exr_42(rt_1_2):
-            return 43
-    if r49:
-        if exr_49(rt_0_3):
-            return 50
-    return 0
-
-def sh3_26():
-    if r2:
-        if exr_2(rt_0_5):
-            return 3
-    if r9:
-        if exr_9(rt_7_6):
-            return 10
-    if r11:
-        if exr_11(rt_1_6):
-            return 12
-    if r16:
-        if exr_16(rt_6_7):
-            return 17
-    if r20:
-        if exr_20(rt_2_7):
-            return 21
-    if r29:
-        if exr_29(rt_3_0):
-            return 30
-    if r31:
-        if exr_31(rt_5_0):
-            return 32
-    if r32:
-        if exr_32(rt_6_1):
-            return 33
-    if r36:
-        if exr_36(rt_2_1):
-            return 37
-    if r41:
-        if exr_41(rt_7_2):
-            return 42
-    if r43:
-        if exr_43(rt_1_2):
-            return 44
-    if r50:
-        if exr_50(rt_0_3):
-            return 51
-    return 0
-
-def sh3_27():
-    if r3:
-        if exr_3(rt_0_5):
-            return 4
-    if r10:
-        if exr_10(rt_7_6):
-            return 11
-    if r12:
-        if exr_12(rt_1_6):
-            return 13
-    if r17:
-        if exr_17(rt_6_7):
-            return 18
-    if r21:
-        if exr_21(rt_2_7):
-            return 22
-    if r24:
-        if exr_24(rt_5_0):
-            return 25
-    if r30:
-        if exr_30(rt_3_0):
-            return 31
-    if r33:
-        if exr_33(rt_6_1):
-            return 34
-    if r37:
-        if exr_37(rt_2_1):
-            return 38
-    if r42:
-        if exr_42(rt_7_2):
-            return 43
-    if r44:
-        if exr_44(rt_1_2):
-            return 45
-    if r51:
-        if exr_51(rt_0_3):
-            return 52
-    return 0
-
-def sh3_28():
-    if r4:
-        if exr_4(rt_0_5):
-            return 5
-    if r11:
-        if exr_11(rt_7_6):
-            return 12
-    if r13:
-        if exr_13(rt_1_6):
-            return 14
-    if r18:
-        if exr_18(rt_6_7):
-            return 19
-    if r22:
-        if exr_22(rt_2_7):
-            return 23
-    if r25:
-        if exr_25(rt_5_0):
-            return 26
-    if r31:
-        if exr_31(rt_3_0):
-            return 32
-    if r34:
-        if exr_34(rt_6_1):
-            return 35
-    if r38:
-        if exr_38(rt_2_1):
-            return 39
-    if r43:
-        if exr_43(rt_7_2):
-            return 44
-    if r45:
-        if exr_45(rt_1_2):
-            return 46
-    if r52:
-        if exr_52(rt_0_3):
-            return 53
-    return 0
-
-def sh3_29():
-    if r5:
-        if exr_5(rt_0_5):
-            return 6
-    if r12:
-        if exr_12(rt_7_6):
-            return 13
-    if r14:
-        if exr_14(rt_1_6):
-            return 15
-    if r19:
-        if exr_19(rt_6_7):
-            return 20
-    if r23:
-        if exr_23(rt_2_7):
-            return 24
-    if r24:
-        if exr_24(rt_3_0):
-            return 25
-    if r26:
-        if exr_26(rt_5_0):
-            return 27
-    if r35:
-        if exr_35(rt_6_1):
-            return 36
-    if r39:
-        if exr_39(rt_2_1):
-            return 40
-    if r44:
-        if exr_44(rt_7_2):
-            return 45
-    if r46:
-        if exr_46(rt_1_2):
-            return 47
-    if r53:
-        if exr_53(rt_0_3):
-            return 54
-    return 0
-
-def sh3_30():
-    if r6:
-        if exr_6(rt_0_5):
-            return 7
-    if r13:
-        if exr_13(rt_7_6):
-            return 14
-    if r15:
-        if exr_15(rt_1_6):
-            return 16
-    if r16:
-        if exr_16(rt_2_7):
-            return 17
-    if r20:
-        if exr_20(rt_6_7):
-            return 21
-    if r25:
-        if exr_25(rt_3_0):
-            return 26
-    if r27:
-        if exr_27(rt_5_0):
-            return 28
-    if r32:
-        if exr_32(rt_2_1):
-            return 33
-    if r36:
-        if exr_36(rt_6_1):
-            return 37
-    if r45:
-        if exr_45(rt_7_2):
-            return 46
-    if r47:
-        if exr_47(rt_1_2):
-            return 48
-    if r54:
-        if exr_54(rt_0_3):
-            return 55
-    return 0
-
-def sh3_31():
-    if r7:
-        if exr_7(rt_0_5):
-            return 8
-    if r8:
-        if exr_8(rt_1_6):
-            return 9
-    if r14:
-        if exr_14(rt_7_6):
-            return 15
-    if r17:
-        if exr_17(rt_2_7):
-            return 18
-    if r21:
-        if exr_21(rt_6_7):
-            return 22
-    if r26:
-        if exr_26(rt_3_0):
-            return 27
-    if r28:
-        if exr_28(rt_5_0):
-            return 29
-    if r33:
-        if exr_33(rt_2_1):
-            return 34
-    if r37:
-        if exr_37(rt_6_1):
-            return 38
-    if r40:
-        if exr_40(rt_1_2):
-            return 41
-    if r46:
-        if exr_46(rt_7_2):
-            return 47
-    if r55:
-        if exr_55(rt_0_3):
-            return 56
-    return 0
-
-def sh3_32():
-    if r8:
-        if exr_8(rt_0_5):
-            return 9
-    if r17:
-        if exr_17(rt_1_6):
-            return 18
-    if r23:
-        if exr_23(rt_7_6):
-            return 24
-    if r26:
-        if exr_26(rt_2_7):
-            return 27
-    if r30:
-        if exr_30(rt_6_7):
-            return 31
-    if r35:
-        if exr_35(rt_3_0):
-            return 36
-    if r37:
-        if exr_37(rt_5_0):
-            return 38
-    if r42:
-        if exr_42(rt_2_1):
-            return 43
-    if r46:
-        if exr_46(rt_6_1):
-            return 47
-    if r49:
-        if exr_49(rt_1_2):
-            return 50
-    if r55:
-        if exr_55(rt_7_2):
-            return 56
-    if r56:
-        if exr_56(rt_0_3):
-            return 57
-    return 0
-
-def sh3_33():
-    if r9:
-        if exr_9(rt_0_5):
-            return 10
-    if r16:
-        if exr_16(rt_7_6):
-            return 17
-    if r18:
-        if exr_18(rt_1_6):
-            return 19
-    if r27:
-        if exr_27(rt_2_7):
-            return 28
-    if r31:
-        if exr_31(rt_6_7):
-            return 32
-    if r36:
-        if exr_36(rt_3_0):
-            return 37
-    if r38:
-        if exr_38(rt_5_0):
-            return 39
-    if r43:
-        if exr_43(rt_2_1):
-            return 44
-    if r47:
-        if exr_47(rt_6_1):
-            return 48
-    if r48:
-        if exr_48(rt_7_2):
-            return 49
-    if r50:
-        if exr_50(rt_1_2):
-            return 51
-    if r57:
-        if exr_57(rt_0_3):
-            return 58
-    return 0
-
-def sh3_34():
-    if r10:
-        if exr_10(rt_0_5):
-            return 11
-    if r17:
-        if exr_17(rt_7_6):
-            return 18
-    if r19:
-        if exr_19(rt_1_6):
-            return 20
-    if r24:
-        if exr_24(rt_6_7):
-            return 25
-    if r28:
-        if exr_28(rt_2_7):
-            return 29
-    if r37:
-        if exr_37(rt_3_0):
-            return 38
-    if r39:
-        if exr_39(rt_5_0):
-            return 40
-    if r40:
-        if exr_40(rt_6_1):
-            return 41
-    if r44:
-        if exr_44(rt_2_1):
-            return 45
-    if r49:
-        if exr_49(rt_7_2):
-            return 50
-    if r51:
-        if exr_51(rt_1_2):
-            return 52
-    if r58:
-        if exr_58(rt_0_3):
-            return 59
-    return 0
-
-def sh3_35():
-    if r11:
-        if exr_11(rt_0_5):
-            return 12
-    if r18:
-        if exr_18(rt_7_6):
-            return 19
-    if r20:
-        if exr_20(rt_1_6):
-            return 21
-    if r25:
-        if exr_25(rt_6_7):
-            return 26
-    if r29:
-        if exr_29(rt_2_7):
-            return 30
-    if r32:
-        if exr_32(rt_5_0):
-            return 33
-    if r38:
-        if exr_38(rt_3_0):
-            return 39
-    if r41:
-        if exr_41(rt_6_1):
-            return 42
-    if r45:
-        if exr_45(rt_2_1):
-            return 46
-    if r50:
-        if exr_50(rt_7_2):
-            return 51
-    if r52:
-        if exr_52(rt_1_2):
-            return 53
-    if r59:
-        if exr_59(rt_0_3):
-            return 60
-    return 0
-
-def sh3_36():
-    if r12:
-        if exr_12(rt_0_5):
-            return 13
-    if r19:
-        if exr_19(rt_7_6):
-            return 20
-    if r21:
-        if exr_21(rt_1_6):
-            return 22
-    if r26:
-        if exr_26(rt_6_7):
-            return 27
-    if r30:
-        if exr_30(rt_2_7):
-            return 31
-    if r33:
-        if exr_33(rt_5_0):
-            return 34
-    if r39:
-        if exr_39(rt_3_0):
-            return 40
-    if r42:
-        if exr_42(rt_6_1):
-            return 43
-    if r46:
-        if exr_46(rt_2_1):
-            return 47
-    if r51:
-        if exr_51(rt_7_2):
-            return 52
-    if r53:
-        if exr_53(rt_1_2):
-            return 54
-    if r60:
-        if exr_60(rt_0_3):
-            return 61
-    return 0
-
-def sh3_37():
-    if r13:
-        if exr_13(rt_0_5):
-            return 14
-    if r20:
-        if exr_20(rt_7_6):
-            return 21
-    if r22:
-        if exr_22(rt_1_6):
-            return 23
-    if r27:
-        if exr_27(rt_6_7):
-            return 28
-    if r31:
-        if exr_31(rt_2_7):
-            return 32
-    if r32:
-        if exr_32(rt_3_0):
-            return 33
-    if r34:
-        if exr_34(rt_5_0):
-            return 35
-    if r43:
-        if exr_43(rt_6_1):
-            return 44
-    if r47:
-        if exr_47(rt_2_1):
-            return 48
-    if r52:
-        if exr_52(rt_7_2):
-            return 53
-    if r54:
-        if exr_54(rt_1_2):
-            return 55
-    if r61:
-        if exr_61(rt_0_3):
-            return 62
-    return 0
-
-def sh3_38():
-    if r14:
-        if exr_14(rt_0_5):
-            return 15
-    if r21:
-        if exr_21(rt_7_6):
-            return 22
-    if r23:
-        if exr_23(rt_1_6):
-            return 24
-    if r24:
-        if exr_24(rt_2_7):
-            return 25
-    if r28:
-        if exr_28(rt_6_7):
-            return 29
-    if r33:
-        if exr_33(rt_3_0):
-            return 34
-    if r35:
-        if exr_35(rt_5_0):
-            return 36
-    if r40:
-        if exr_40(rt_2_1):
-            return 41
-    if r44:
-        if exr_44(rt_6_1):
-            return 45
-    if r53:
-        if exr_53(rt_7_2):
-            return 54
-    if r55:
-        if exr_55(rt_1_2):
-            return 56
-    if r62:
-        if exr_62(rt_0_3):
-            return 63
-    return 0
-
-def sh3_39():
-    if r15:
-        if exr_15(rt_0_5):
-            return 16
-    if r16:
-        if exr_16(rt_1_6):
-            return 17
-    if r22:
-        if exr_22(rt_7_6):
-            return 23
-    if r25:
-        if exr_25(rt_2_7):
-            return 26
-    if r29:
-        if exr_29(rt_6_7):
-            return 30
-    if r34:
-        if exr_34(rt_3_0):
-            return 35
-    if r36:
-        if exr_36(rt_5_0):
-            return 37
-    if r41:
-        if exr_41(rt_2_1):
-            return 42
-    if r45:
-        if exr_45(rt_6_1):
-            return 46
-    if r48:
-        if exr_48(rt_1_2):
-            return 49
-    if r54:
-        if exr_54(rt_7_2):
-            return 55
-    if r63:
-        if exr_63(rt_0_3):
-            return 64
-    return 0
-
-def sh3_40():
-    if r16:
-        if exr_16(rt_0_5):
-            return 17
-    if r25:
-        if exr_25(rt_1_6):
-            return 26
-    if r31:
-        if exr_31(rt_7_6):
-            return 32
-    if r34:
-        if exr_34(rt_2_7):
-            return 35
-    if r38:
-        if exr_38(rt_6_7):
-            return 39
-    if r43:
-        if exr_43(rt_3_0):
-            return 44
-    if r45:
-        if exr_45(rt_5_0):
-            return 46
-    if r50:
-        if exr_50(rt_2_1):
-            return 51
-    if r54:
-        if exr_54(rt_6_1):
-            return 55
-    if r57:
-        if exr_57(rt_1_2):
-            return 58
-    if r63:
-        if exr_63(rt_7_2):
-            return 64
-    return 0
-
-def sh3_41():
-    if r1:
-        if exr_1(rt_0_3):
-            return 2
-    if r17:
-        if exr_17(rt_0_5):
-            return 18
-    if r24:
-        if exr_24(rt_7_6):
-            return 25
-    if r26:
-        if exr_26(rt_1_6):
-            return 27
-    if r35:
-        if exr_35(rt_2_7):
-            return 36
-    if r39:
-        if exr_39(rt_6_7):
-            return 40
-    if r44:
-        if exr_44(rt_3_0):
-            return 45
-    if r46:
-        if exr_46(rt_5_0):
-            return 47
-    if r51:
-        if exr_51(rt_2_1):
-            return 52
-    if r55:
-        if exr_55(rt_6_1):
-            return 56
-    if r56:
-        if exr_56(rt_7_2):
-            return 57
-    if r58:
-        if exr_58(rt_1_2):
-            return 59
-    return 0
-
-def sh3_42():
-    if r2:
-        if exr_2(rt_0_3):
-            return 3
-    if r18:
-        if exr_18(rt_0_5):
-            return 19
-    if r25:
-        if exr_25(rt_7_6):
-            return 26
-    if r27:
-        if exr_27(rt_1_6):
-            return 28
-    if r32:
-        if exr_32(rt_6_7):
-            return 33
-    if r36:
-        if exr_36(rt_2_7):
-            return 37
-    if r45:
-        if exr_45(rt_3_0):
-            return 46
-    if r47:
-        if exr_47(rt_5_0):
-            return 48
-    if r48:
-        if exr_48(rt_6_1):
-            return 49
-    if r52:
-        if exr_52(rt_2_1):
-            return 53
-    if r57:
-        if exr_57(rt_7_2):
-            return 58
-    if r59:
-        if exr_59(rt_1_2):
-            return 60
-    return 0
-
-def sh3_43():
-    if r3:
-        if exr_3(rt_0_3):
-            return 4
-    if r19:
-        if exr_19(rt_0_5):
-            return 20
-    if r26:
-        if exr_26(rt_7_6):
-            return 27
-    if r28:
-        if exr_28(rt_1_6):
-            return 29
-    if r33:
-        if exr_33(rt_6_7):
-            return 34
-    if r37:
-        if exr_37(rt_2_7):
-            return 38
-    if r40:
-        if exr_40(rt_5_0):
-            return 41
-    if r46:
-        if exr_46(rt_3_0):
-            return 47
-    if r49:
-        if exr_49(rt_6_1):
-            return 50
-    if r53:
-        if exr_53(rt_2_1):
-            return 54
-    if r58:
-        if exr_58(rt_7_2):
-            return 59
-    if r60:
-        if exr_60(rt_1_2):
-            return 61
-    return 0
-
-def sh3_44():
-    if r4:
-        if exr_4(rt_0_3):
-            return 5
-    if r20:
-        if exr_20(rt_0_5):
-            return 21
-    if r27:
-        if exr_27(rt_7_6):
-            return 28
-    if r29:
-        if exr_29(rt_1_6):
-            return 30
-    if r34:
-        if exr_34(rt_6_7):
-            return 35
-    if r38:
-        if exr_38(rt_2_7):
-            return 39
-    if r41:
-        if exr_41(rt_5_0):
-            return 42
-    if r47:
-        if exr_47(rt_3_0):
-            return 48
-    if r50:
-        if exr_50(rt_6_1):
-            return 51
-    if r54:
-        if exr_54(rt_2_1):
-            return 55
-    if r59:
-        if exr_59(rt_7_2):
-            return 60
-    if r61:
-        if exr_61(rt_1_2):
-            return 62
-    return 0
-
-def sh3_45():
-    if r5:
-        if exr_5(rt_0_3):
-            return 6
-    if r21:
-        if exr_21(rt_0_5):
-            return 22
-    if r28:
-        if exr_28(rt_7_6):
-            return 29
-    if r30:
-        if exr_30(rt_1_6):
-            return 31
-    if r35:
-        if exr_35(rt_6_7):
-            return 36
-    if r39:
-        if exr_39(rt_2_7):
-            return 40
-    if r40:
-        if exr_40(rt_3_0):
-            return 41
-    if r42:
-        if exr_42(rt_5_0):
-            return 43
-    if r51:
-        if exr_51(rt_6_1):
-            return 52
-    if r55:
-        if exr_55(rt_2_1):
-            return 56
-    if r60:
-        if exr_60(rt_7_2):
-            return 61
-    if r62:
-        if exr_62(rt_1_2):
-            return 63
-    return 0
-
-def sh3_46():
-    if r6:
-        if exr_6(rt_0_3):
-            return 7
-    if r22:
-        if exr_22(rt_0_5):
-            return 23
-    if r29:
-        if exr_29(rt_7_6):
-            return 30
-    if r31:
-        if exr_31(rt_1_6):
-            return 32
-    if r32:
-        if exr_32(rt_2_7):
-            return 33
-    if r36:
-        if exr_36(rt_6_7):
-            return 37
-    if r41:
-        if exr_41(rt_3_0):
-            return 42
-    if r43:
-        if exr_43(rt_5_0):
-            return 44
-    if r48:
-        if exr_48(rt_2_1):
-            return 49
-    if r52:
-        if exr_52(rt_6_1):
-            return 53
-    if r61:
-        if exr_61(rt_7_2):
-            return 62
-    if r63:
-        if exr_63(rt_1_2):
-            return 64
-    return 0
-
-def sh3_47():
-    if r7:
-        if exr_7(rt_0_3):
-            return 8
-    if r23:
-        if exr_23(rt_0_5):
-            return 24
-    if r24:
-        if exr_24(rt_1_6):
-            return 25
-    if r30:
-        if exr_30(rt_7_6):
-            return 31
-    if r33:
-        if exr_33(rt_2_7):
-            return 34
-    if r37:
-        if exr_37(rt_6_7):
-            return 38
-    if r42:
-        if exr_42(rt_3_0):
-            return 43
-    if r44:
-        if exr_44(rt_5_0):
-            return 45
-    if r49:
-        if exr_49(rt_2_1):
-            return 50
-    if r53:
-        if exr_53(rt_6_1):
-            return 54
-    if r56:
-        if exr_56(rt_1_2):
-            return 57
-    if r62:
-        if exr_62(rt_7_2):
-            return 63
-    return 0
-
-def sh3_48():
-    if r1:
-        if exr_1(rt_1_2):
-            return 2
-    if r7:
-        if exr_7(rt_7_2):
-            return 8
-    if r8:
-        if exr_8(rt_0_3):
-            return 9
-    if r24:
-        if exr_24(rt_0_5):
-            return 25
-    if r33:
-        if exr_33(rt_1_6):
-            return 34
-    if r39:
-        if exr_39(rt_7_6):
-            return 40
-    if r42:
-        if exr_42(rt_2_7):
-            return 43
-    if r46:
-        if exr_46(rt_6_7):
-            return 47
-    if r51:
-        if exr_51(rt_3_0):
-            return 52
-    if r53:
-        if exr_53(rt_5_0):
-            return 54
-    if r58:
-        if exr_58(rt_2_1):
-            return 59
-    if r62:
-        if exr_62(rt_6_1):
-            return 63
-    return 0
-
-def sh3_49():
-    if r2:
-        if exr_2(rt_1_2):
-            return 3
-    if r9:
-        if exr_9(rt_0_3):
-            return 10
-    if r25:
-        if exr_25(rt_0_5):
-            return 26
-    if r32:
-        if exr_32(rt_7_6):
-            return 33
-    if r34:
-        if exr_34(rt_1_6):
-            return 35
-    if r43:
-        if exr_43(rt_2_7):
-            return 44
-    if r47:
-        if exr_47(rt_6_7):
-            return 48
-    if r52:
-        if exr_52(rt_3_0):
-            return 53
-    if r54:
-        if exr_54(rt_5_0):
-            return 55
-    if r59:
-        if exr_59(rt_2_1):
-            return 60
-    if r63:
-        if exr_63(rt_6_1):
-            return 64
-    return 0
-
-def sh3_50():
-    if r1:
-        if exr_1(rt_7_2):
-            return 2
-    if r3:
-        if exr_3(rt_1_2):
-            return 4
-    if r10:
-        if exr_10(rt_0_3):
-            return 11
-    if r26:
-        if exr_26(rt_0_5):
-            return 27
-    if r33:
-        if exr_33(rt_7_6):
-            return 34
-    if r35:
-        if exr_35(rt_1_6):
-            return 36
-    if r40:
-        if exr_40(rt_6_7):
-            return 41
-    if r44:
-        if exr_44(rt_2_7):
-            return 45
-    if r53:
-        if exr_53(rt_3_0):
-            return 54
-    if r55:
-        if exr_55(rt_5_0):
-            return 56
-    if r56:
-        if exr_56(rt_6_1):
-            return 57
-    if r60:
-        if exr_60(rt_2_1):
-            return 61
-    return 0
-
-def sh3_51():
-    if r2:
-        if exr_2(rt_7_2):
-            return 3
-    if r4:
-        if exr_4(rt_1_2):
-            return 5
-    if r11:
-        if exr_11(rt_0_3):
-            return 12
-    if r27:
-        if exr_27(rt_0_5):
-            return 28
-    if r34:
-        if exr_34(rt_7_6):
-            return 35
-    if r36:
-        if exr_36(rt_1_6):
-            return 37
-    if r41:
-        if exr_41(rt_6_7):
-            return 42
-    if r45:
-        if exr_45(rt_2_7):
-            return 46
-    if r48:
-        if exr_48(rt_5_0):
-            return 49
-    if r54:
-        if exr_54(rt_3_0):
-            return 55
-    if r57:
-        if exr_57(rt_6_1):
-            return 58
-    if r61:
-        if exr_61(rt_2_1):
-            return 62
-    return 0
-
-def sh3_52():
-    if r3:
-        if exr_3(rt_7_2):
-            return 4
-    if r5:
-        if exr_5(rt_1_2):
-            return 6
-    if r12:
-        if exr_12(rt_0_3):
-            return 13
-    if r28:
-        if exr_28(rt_0_5):
-            return 29
-    if r35:
-        if exr_35(rt_7_6):
-            return 36
-    if r37:
-        if exr_37(rt_1_6):
-            return 38
-    if r42:
-        if exr_42(rt_6_7):
-            return 43
-    if r46:
-        if exr_46(rt_2_7):
-            return 47
-    if r49:
-        if exr_49(rt_5_0):
-            return 50
-    if r55:
-        if exr_55(rt_3_0):
-            return 56
-    if r58:
-        if exr_58(rt_6_1):
-            return 59
-    if r62:
-        if exr_62(rt_2_1):
-            return 63
-    return 0
-
-def sh3_53():
-    if r4:
-        if exr_4(rt_7_2):
-            return 5
-    if r6:
-        if exr_6(rt_1_2):
-            return 7
-    if r13:
-        if exr_13(rt_0_3):
-            return 14
-    if r29:
-        if exr_29(rt_0_5):
-            return 30
-    if r36:
-        if exr_36(rt_7_6):
-            return 37
-    if r38:
-        if exr_38(rt_1_6):
-            return 39
-    if r43:
-        if exr_43(rt_6_7):
-            return 44
-    if r47:
-        if exr_47(rt_2_7):
-            return 48
-    if r48:
-        if exr_48(rt_3_0):
-            return 49
-    if r50:
-        if exr_50(rt_5_0):
-            return 51
-    if r59:
-        if exr_59(rt_6_1):
-            return 60
-    if r63:
-        if exr_63(rt_2_1):
-            return 64
-    return 0
-
-def sh3_54():
-    if r5:
-        if exr_5(rt_7_2):
-            return 6
-    if r7:
-        if exr_7(rt_1_2):
-            return 8
-    if r14:
-        if exr_14(rt_0_3):
-            return 15
-    if r30:
-        if exr_30(rt_0_5):
-            return 31
-    if r37:
-        if exr_37(rt_7_6):
-            return 38
-    if r39:
-        if exr_39(rt_1_6):
-            return 40
-    if r40:
-        if exr_40(rt_2_7):
-            return 41
-    if r44:
-        if exr_44(rt_6_7):
-            return 45
-    if r49:
-        if exr_49(rt_3_0):
-            return 50
-    if r51:
-        if exr_51(rt_5_0):
-            return 52
-    if r56:
-        if exr_56(rt_2_1):
-            return 57
-    if r60:
-        if exr_60(rt_6_1):
-            return 61
-    return 0
-
-def sh3_55():
-    if r6:
-        if exr_6(rt_7_2):
-            return 7
-    if r15:
-        if exr_15(rt_0_3):
-            return 16
-    if r31:
-        if exr_31(rt_0_5):
-            return 32
-    if r32:
-        if exr_32(rt_1_6):
-            return 33
-    if r38:
-        if exr_38(rt_7_6):
-            return 39
-    if r41:
-        if exr_41(rt_2_7):
-            return 42
-    if r45:
-        if exr_45(rt_6_7):
-            return 46
-    if r50:
-        if exr_50(rt_3_0):
-            return 51
-    if r52:
-        if exr_52(rt_5_0):
-            return 53
-    if r57:
-        if exr_57(rt_2_1):
-            return 58
-    if r61:
-        if exr_61(rt_6_1):
-            return 62
-    return 0
-
-def sh3_56():
-    if r2:
-        if exr_2(rt_2_1):
-            return 3
-    if r6:
-        if exr_6(rt_6_1):
-            return 7
-    if r9:
-        if exr_9(rt_1_2):
-            return 10
-    if r15:
-        if exr_15(rt_7_2):
-            return 16
-    if r16:
-        if exr_16(rt_0_3):
-            return 17
-    if r32:
-        if exr_32(rt_0_5):
-            return 33
-    if r41:
-        if exr_41(rt_1_6):
-            return 42
-    if r47:
-        if exr_47(rt_7_6):
-            return 48
-    if r50:
-        if exr_50(rt_2_7):
-            return 51
-    if r54:
-        if exr_54(rt_6_7):
-            return 55
-    if r59:
-        if exr_59(rt_3_0):
-            return 60
-    if r61:
-        if exr_61(rt_5_0):
-            return 62
-    return 0
-
-def sh3_57():
-    if r3:
-        if exr_3(rt_2_1):
-            return 4
-    if r7:
-        if exr_7(rt_6_1):
-            return 8
-    if r8:
-        if exr_8(rt_7_2):
-            return 9
-    if r10:
-        if exr_10(rt_1_2):
-            return 11
-    if r17:
-        if exr_17(rt_0_3):
-            return 18
-    if r33:
-        if exr_33(rt_0_5):
-            return 34
-    if r40:
-        if exr_40(rt_7_6):
-            return 41
-    if r42:
-        if exr_42(rt_1_6):
-            return 43
-    if r51:
-        if exr_51(rt_2_7):
-            return 52
-    if r55:
-        if exr_55(rt_6_7):
-            return 56
-    if r60:
-        if exr_60(rt_3_0):
-            return 61
-    if r62:
-        if exr_62(rt_5_0):
-            return 63
-    return 0
-
-def sh3_58():
-    if r4:
-        if exr_4(rt_2_1):
-            return 5
-    if r9:
-        if exr_9(rt_7_2):
-            return 10
-    if r11:
-        if exr_11(rt_1_2):
-            return 12
-    if r18:
-        if exr_18(rt_0_3):
-            return 19
-    if r34:
-        if exr_34(rt_0_5):
-            return 35
-    if r41:
-        if exr_41(rt_7_6):
-            return 42
-    if r43:
-        if exr_43(rt_1_6):
-            return 44
-    if r48:
-        if exr_48(rt_6_7):
-            return 49
-    if r52:
-        if exr_52(rt_2_7):
-            return 53
-    if r61:
-        if exr_61(rt_3_0):
-            return 62
-    if r63:
-        if exr_63(rt_5_0):
-            return 64
-    return 0
-
-def sh3_59():
-    if r1:
-        if exr_1(rt_6_1):
-            return 2
-    if r5:
-        if exr_5(rt_2_1):
-            return 6
-    if r10:
-        if exr_10(rt_7_2):
-            return 11
-    if r12:
-        if exr_12(rt_1_2):
-            return 13
-    if r19:
-        if exr_19(rt_0_3):
-            return 20
-    if r35:
-        if exr_35(rt_0_5):
-            return 36
-    if r42:
-        if exr_42(rt_7_6):
-            return 43
-    if r44:
-        if exr_44(rt_1_6):
-            return 45
-    if r49:
-        if exr_49(rt_6_7):
-            return 50
-    if r53:
-        if exr_53(rt_2_7):
-            return 54
-    if r56:
-        if exr_56(rt_5_0):
-            return 57
-    if r62:
-        if exr_62(rt_3_0):
-            return 63
-    return 0
-
-def sh3_60():
-    if r2:
-        if exr_2(rt_6_1):
-            return 3
-    if r6:
-        if exr_6(rt_2_1):
-            return 7
-    if r11:
-        if exr_11(rt_7_2):
-            return 12
-    if r13:
-        if exr_13(rt_1_2):
-            return 14
-    if r20:
-        if exr_20(rt_0_3):
-            return 21
-    if r36:
-        if exr_36(rt_0_5):
-            return 37
-    if r43:
-        if exr_43(rt_7_6):
-            return 44
-    if r45:
-        if exr_45(rt_1_6):
-            return 46
-    if r50:
-        if exr_50(rt_6_7):
-            return 51
-    if r54:
-        if exr_54(rt_2_7):
-            return 55
-    if r57:
-        if exr_57(rt_5_0):
-            return 58
-    if r63:
-        if exr_63(rt_3_0):
-            return 64
-    return 0
-
-def sh3_61():
-    if r3:
-        if exr_3(rt_6_1):
-            return 4
-    if r7:
-        if exr_7(rt_2_1):
-            return 8
-    if r12:
-        if exr_12(rt_7_2):
-            return 13
-    if r14:
-        if exr_14(rt_1_2):
-            return 15
-    if r21:
-        if exr_21(rt_0_3):
-            return 22
-    if r37:
-        if exr_37(rt_0_5):
-            return 38
-    if r44:
-        if exr_44(rt_7_6):
-            return 45
-    if r46:
-        if exr_46(rt_1_6):
-            return 47
-    if r51:
-        if exr_51(rt_6_7):
-            return 52
-    if r55:
-        if exr_55(rt_2_7):
-            return 56
-    if r56:
-        if exr_56(rt_3_0):
-            return 57
-    if r58:
-        if exr_58(rt_5_0):
-            return 59
-    return 0
-
-def sh3_62():
-    if r4:
-        if exr_4(rt_6_1):
-            return 5
-    if r13:
-        if exr_13(rt_7_2):
-            return 14
-    if r15:
-        if exr_15(rt_1_2):
-            return 16
-    if r22:
-        if exr_22(rt_0_3):
-            return 23
-    if r38:
-        if exr_38(rt_0_5):
-            return 39
-    if r45:
-        if exr_45(rt_7_6):
-            return 46
-    if r47:
-        if exr_47(rt_1_6):
-            return 48
-    if r48:
-        if exr_48(rt_2_7):
-            return 49
-    if r52:
-        if exr_52(rt_6_7):
-            return 53
-    if r57:
-        if exr_57(rt_3_0):
-            return 58
-    if r59:
-        if exr_59(rt_5_0):
-            return 60
-    return 0
-
-def sh3_63():
-    if r1:
-        if exr_1(rt_2_1):
-            return 2
-    if r5:
-        if exr_5(rt_6_1):
-            return 6
-    if r8:
-        if exr_8(rt_1_2):
-            return 9
-    if r14:
-        if exr_14(rt_7_2):
-            return 15
-    if r23:
-        if exr_23(rt_0_3):
-            return 24
-    if r39:
-        if exr_39(rt_0_5):
-            return 40
-    if r40:
-        if exr_40(rt_1_6):
-            return 41
-    if r46:
-        if exr_46(rt_7_6):
-            return 47
-    if r49:
-        if exr_49(rt_2_7):
-            return 50
-    if r53:
-        if exr_53(rt_6_7):
-            return 54
-    if r58:
-        if exr_58(rt_3_0):
-            return 59
-    if r60:
-        if exr_60(rt_5_0):
-            return 61
-    return 0
-
-SH3 = (None, sh3_0, sh3_1, sh3_2, sh3_3, sh3_4, sh3_5, sh3_6, sh3_7, sh3_8, sh3_9, sh3_10, sh3_11, sh3_12, sh3_13, sh3_14, sh3_15, sh3_16, sh3_17, sh3_18, sh3_19, sh3_20, sh3_21, sh3_22, sh3_23, sh3_24, sh3_25, sh3_26, sh3_27, sh3_28, sh3_29, sh3_30, sh3_31, sh3_32, sh3_33, sh3_34, sh3_35, sh3_36, sh3_37, sh3_38, sh3_39, sh3_40, sh3_41, sh3_42, sh3_43, sh3_44, sh3_45, sh3_46, sh3_47, sh3_48, sh3_49, sh3_50, sh3_51, sh3_52, sh3_53, sh3_54, sh3_55, sh3_56, sh3_57, sh3_58, sh3_59, sh3_60, sh3_61, sh3_62, sh3_63)
 
 def find_any_r(cur):
     global row0
@@ -13921,6 +10175,8 @@ def find_any_r(cur):
     global row5
     global row6
     global row7
+    if True not in {row0, row1, row2, row3, row4, row5, row6, row7}:
+        return 0
     cx = X1[cur]
     cy = Y1[cur]
     if row0:
@@ -14479,81 +10735,141 @@ def uncover_b12():
 def expand_b2(bottom_z, h):
     global c3
     global z3
+    global zc3
+    global g2_3
     global c11
     global z11
+    global zc11
+    global g2_11
     global c19
     global z19
+    global zc19
+    global g2_19
     global c20
     global z20
+    global zc20
+    global g2_20
     global c27
     global z27
+    global zc27
+    global g2_27
     global c28
     global z28
+    global zc28
+    global g2_28
     global c35
     global z35
+    global zc35
+    global g2_35
     global c36
     global z36
+    global zc36
+    global g2_36
     global c43
     global z43
+    global zc43
+    global g2_43
     global c44
     global z44
+    global zc44
+    global g2_44
     global c51
     global z51
+    global zc51
+    global g2_51
     global c52
     global z52
+    global zc52
+    global g2_52
     global c58
     global z58
+    global zc58
+    global g2_58
     global c59
     global z59
+    global zc59
+    global g2_59
     global c60
     global z60
+    global zc60
+    global g2_60
     dig()
     z58 = bottom_z - get_pos_z()
+    zc58 = Z_CH[z58]
+    g2_58 = z58 >= 2
     c58 = measure()
     move(East)
     dig()
     z59 = bottom_z - get_pos_z()
+    zc59 = Z_CH[z59]
+    g2_59 = z59 >= 2
     c59 = measure()
     c60 = measure(East)
     z60 = h
+    zc60 = Z_CH[z60]
+    g2_60 = z60 >= 2
     move(South)
     dig()
     z51 = bottom_z - get_pos_z()
+    zc51 = Z_CH[z51]
+    g2_51 = z51 >= 2
     c51 = measure()
     c52 = measure(East)
     z52 = h
+    zc52 = Z_CH[z52]
+    g2_52 = z52 >= 2
     move(South)
     dig()
     z43 = bottom_z - get_pos_z()
+    zc43 = Z_CH[z43]
+    g2_43 = z43 >= 2
     c43 = measure()
     c44 = measure(East)
     z44 = h
+    zc44 = Z_CH[z44]
+    g2_44 = z44 >= 2
     move(South)
     dig()
     z35 = bottom_z - get_pos_z()
+    zc35 = Z_CH[z35]
+    g2_35 = z35 >= 2
     c35 = measure()
     c36 = measure(East)
     z36 = h
+    zc36 = Z_CH[z36]
+    g2_36 = z36 >= 2
     move(South)
     dig()
     z27 = bottom_z - get_pos_z()
+    zc27 = Z_CH[z27]
+    g2_27 = z27 >= 2
     c27 = measure()
     c28 = measure(East)
     z28 = h
+    zc28 = Z_CH[z28]
+    g2_28 = z28 >= 2
     move(South)
     dig()
     z19 = bottom_z - get_pos_z()
+    zc19 = Z_CH[z19]
+    g2_19 = z19 >= 2
     c19 = measure()
     c20 = measure(East)
     z20 = h
+    zc20 = Z_CH[z20]
+    g2_20 = z20 >= 2
     move(South)
     dig()
     z11 = bottom_z - get_pos_z()
+    zc11 = Z_CH[z11]
+    g2_11 = z11 >= 2
     c11 = measure()
     c3 = measure(South)
     z3 = h
     if z2 + 3 < z3:
         z3 = z2 + 3
+    zc3 = Z_CH[z3]
+    g2_3 = z3 >= 2
     ur_3()
     ur_11()
     ur_19()
@@ -14573,141 +10889,245 @@ def expand_b2(bottom_z, h):
 def expand_b3(bottom_z, h):
     global c4
     global z4
+    global zc4
+    global g2_4
     global c5
     global z5
+    global zc5
+    global g2_5
     global c6
     global z6
+    global zc6
+    global g2_6
     global c7
     global z7
+    global zc7
+    global g2_7
     global c12
     global z12
+    global zc12
+    global g2_12
     global c13
     global z13
+    global zc13
+    global g2_13
     global c14
     global z14
+    global zc14
+    global g2_14
     global c15
     global z15
+    global zc15
+    global g2_15
     global c21
     global z21
+    global zc21
+    global g2_21
     global c22
     global z22
+    global zc22
+    global g2_22
     global c23
     global z23
+    global zc23
+    global g2_23
     global c29
     global z29
+    global zc29
+    global g2_29
     global c30
     global z30
+    global zc30
+    global g2_30
     global c31
     global z31
+    global zc31
+    global g2_31
     global c37
     global z37
+    global zc37
+    global g2_37
     global c38
     global z38
+    global zc38
+    global g2_38
     global c39
     global z39
+    global zc39
+    global g2_39
     global c45
     global z45
+    global zc45
+    global g2_45
     global c46
     global z46
+    global zc46
+    global g2_46
     global c47
     global z47
+    global zc47
+    global g2_47
     global c53
     global z53
+    global zc53
+    global g2_53
     global c54
     global z54
+    global zc54
+    global g2_54
     global c55
     global z55
+    global zc55
+    global g2_55
     global c61
     global z61
+    global zc61
+    global g2_61
     global c62
     global z62
+    global zc62
+    global g2_62
     global c63
     global z63
+    global zc63
+    global g2_63
     dig()
     z12 = bottom_z - get_pos_z()
+    zc12 = Z_CH[z12]
+    g2_12 = z12 >= 2
     c12 = measure()
     c4 = measure(South)
     z4 = h
     if z3 + 3 < z4:
         z4 = z3 + 3
+    zc4 = Z_CH[z4]
+    g2_4 = z4 >= 2
     move(East)
     dig()
     z13 = bottom_z - get_pos_z()
+    zc13 = Z_CH[z13]
+    g2_13 = z13 >= 2
     c13 = measure()
     c21 = measure(North)
     z21 = h
     if z20 + 3 < z21:
         z21 = z20 + 3
+    zc21 = Z_CH[z21]
+    g2_21 = z21 >= 2
     c5 = measure(South)
     z5 = h
+    zc5 = Z_CH[z5]
+    g2_5 = z5 >= 2
     move(East)
     dig()
     z14 = bottom_z - get_pos_z()
+    zc14 = Z_CH[z14]
+    g2_14 = z14 >= 2
     c14 = measure()
     c15 = measure(East)
     z15 = h
+    zc15 = Z_CH[z15]
+    g2_15 = z15 >= 2
     move(North)
     dig()
     z22 = bottom_z - get_pos_z()
+    zc22 = Z_CH[z22]
+    g2_22 = z22 >= 2
     c22 = measure()
     c23 = measure(East)
     z23 = h
+    zc23 = Z_CH[z23]
+    g2_23 = z23 >= 2
     move(North)
     dig()
     z30 = bottom_z - get_pos_z()
+    zc30 = Z_CH[z30]
+    g2_30 = z30 >= 2
     c30 = measure()
     c31 = measure(East)
     z31 = h
+    zc31 = Z_CH[z31]
+    g2_31 = z31 >= 2
     c29 = measure(West)
     z29 = h
     if z28 + 3 < z29:
         z29 = z28 + 3
+    zc29 = Z_CH[z29]
+    g2_29 = z29 >= 2
     move(North)
     dig()
     z38 = bottom_z - get_pos_z()
+    zc38 = Z_CH[z38]
+    g2_38 = z38 >= 2
     c38 = measure()
     c39 = measure(East)
     z39 = h
+    zc39 = Z_CH[z39]
+    g2_39 = z39 >= 2
     c37 = measure(West)
     z37 = h
     if z36 + 3 < z37:
         z37 = z36 + 3
+    zc37 = Z_CH[z37]
+    g2_37 = z37 >= 2
     move(North)
     dig()
     z46 = bottom_z - get_pos_z()
+    zc46 = Z_CH[z46]
+    g2_46 = z46 >= 2
     c46 = measure()
     c47 = measure(East)
     z47 = h
+    zc47 = Z_CH[z47]
+    g2_47 = z47 >= 2
     c45 = measure(West)
     z45 = h
     if z44 + 3 < z45:
         z45 = z44 + 3
+    zc45 = Z_CH[z45]
+    g2_45 = z45 >= 2
     move(North)
     dig()
     z54 = bottom_z - get_pos_z()
+    zc54 = Z_CH[z54]
+    g2_54 = z54 >= 2
     c54 = measure()
     c55 = measure(East)
     z55 = h
+    zc55 = Z_CH[z55]
+    g2_55 = z55 >= 2
     c53 = measure(West)
     z53 = h
     if z52 + 3 < z53:
         z53 = z52 + 3
+    zc53 = Z_CH[z53]
+    g2_53 = z53 >= 2
     move(North)
     dig()
     z62 = bottom_z - get_pos_z()
+    zc62 = Z_CH[z62]
+    g2_62 = z62 >= 2
     c62 = measure()
     c63 = measure(East)
     z63 = h
+    zc63 = Z_CH[z63]
+    g2_63 = z63 >= 2
     c61 = measure(West)
     z61 = h
     if z60 + 3 < z61:
         z61 = z60 + 3
+    zc61 = Z_CH[z61]
+    g2_61 = z61 >= 2
     move(North)
     dig()
     z6 = bottom_z - get_pos_z()
+    zc6 = Z_CH[z6]
+    g2_6 = z6 >= 2
     c6 = measure()
     c7 = measure(East)
     z7 = h
+    zc7 = Z_CH[z7]
+    g2_7 = z7 >= 2
     ur_4()
     ur_5()
     ur_6()
@@ -20523,12 +16943,13 @@ def bf_63():
                     fus = B_31
     return fus
 
-def exec_bf(a, r, dcaef):
+def exec_bf(a, r):
     n1a, n2a, d1_dir, d2_dir, rtf = r
     bm = n1a[a]
     bw = n2a[bm]
     push(d1_dir)
-    dcaef()
+    DCUR[a]()
+    UR[a]()
     if rtf:
         rtf()
         push(d2_dir)
@@ -20539,14 +16960,14 @@ def exec_bf(a, r, dcaef):
     DAE[bw](d2_dir)
     return bm + 1
 
-def exec_r1bf(r1):
-    r1u, r1md, r1b = r1
+def exec_r1bf_p(r1u, r1md, r1b):
     n1a, n2a, d1_dir, d2_dir, rtf = r1b
     bm = n1a[r1u]
     move(r1md)
     bw = n2a[bm]
     push(d1_dir)
-    DCUR_UR[r1u]()
+    DCUR[r1u]()
+    UR[r1u]()
     if rtf:
         rtf()
         push(d2_dir)
@@ -20557,5407 +16978,8119 @@ def exec_r1bf(r1):
     DAE[bw](d2_dir)
     return bm + 1
 
-def db_0():
-    rev = None
-    if c8 == c0:
-        if z8 < z0:
-            push(North)
-            dcur_0()
-            dae_8(North)
-            return 1
-        if not rev:
-            if z8 > z0:
-                rev = R_0
-    if c1 == c0:
-        if z1 < z0:
-            push(East)
-            dcur_0()
-            dae_1(East)
-            return 1
-        if not rev:
-            if z1 > z0:
-                rev = R_1
-    if c56 == c0:
-        if z56 < z0:
-            push(South)
-            dcur_0()
-            dae_56(South)
-            return 1
-        if not rev:
-            if z56 > z0:
-                rev = R_2
-    if c7 == c0:
-        if z7 < z0:
-            push(West)
-            dcur_0()
-            dae_7(West)
-            return 1
-        if not rev:
-            if z7 > z0:
-                rev = R_3
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_0(rbd)
-        return b1
-    if r8:
-        if exr_8(rt_0_1):
-            return 9
-    if r1:
-        if exr_1(rt_1_0):
-            return 2
-    if r56:
-        if exr_56(rt_0_7):
-            return 57
-    if r7:
-        if exr_7(rt_7_0):
-            return 8
-    if z0 > 1:
+def exec_r1bf_t(rf):
+    r1u, r1md, r1b = rf
+    return exec_r1bf_p(r1u, r1md, r1b)
+
+def r1bf_0():
+    rf = None
+    if g2_8:
+        r = bf_8()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(8, North, r)
+            if not rf:
+                rf = (8, North, r)
+    if g2_1:
+        r = bf_1()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(1, East, r)
+            if not rf:
+                rf = (1, East, r)
+    if g2_56:
+        r = bf_56()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(56, South, r)
+            if not rf:
+                rf = (56, South, r)
+    if g2_7:
+        r = bf_7()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(7, West, r)
+            if not rf:
+                rf = (7, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_1():
+    rf = None
+    if g2_9:
+        r = bf_9()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(9, North, r)
+            if not rf:
+                rf = (9, North, r)
+    if g2_2:
+        r = bf_2()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(2, East, r)
+            if not rf:
+                rf = (2, East, r)
+    if g2_57:
+        r = bf_57()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(57, South, r)
+            if not rf:
+                rf = (57, South, r)
+    if g2_0:
         r = bf_0()
         if r:
-            return exec_bf(0, r, dcur_ur_0)
+            if not r[4]:
+                return exec_r1bf_p(0, West, r)
+            if not rf:
+                rf = (0, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
     return 0
+
+def r1bf_2():
+    rf = None
+    if g2_10:
+        r = bf_10()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(10, North, r)
+            if not rf:
+                rf = (10, North, r)
+    if g2_3:
+        r = bf_3()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(3, East, r)
+            if not rf:
+                rf = (3, East, r)
+    if g2_58:
+        r = bf_58()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(58, South, r)
+            if not rf:
+                rf = (58, South, r)
+    if g2_1:
+        r = bf_1()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(1, West, r)
+            if not rf:
+                rf = (1, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_3():
+    rf = None
+    if g2_11:
+        r = bf_11()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(11, North, r)
+            if not rf:
+                rf = (11, North, r)
+    if g2_4:
+        r = bf_4()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(4, East, r)
+            if not rf:
+                rf = (4, East, r)
+    if g2_59:
+        r = bf_59()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(59, South, r)
+            if not rf:
+                rf = (59, South, r)
+    if g2_2:
+        r = bf_2()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(2, West, r)
+            if not rf:
+                rf = (2, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_4():
+    rf = None
+    if g2_12:
+        r = bf_12()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(12, North, r)
+            if not rf:
+                rf = (12, North, r)
+    if g2_5:
+        r = bf_5()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(5, East, r)
+            if not rf:
+                rf = (5, East, r)
+    if g2_60:
+        r = bf_60()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(60, South, r)
+            if not rf:
+                rf = (60, South, r)
+    if g2_3:
+        r = bf_3()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(3, West, r)
+            if not rf:
+                rf = (3, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_5():
+    rf = None
+    if g2_13:
+        r = bf_13()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(13, North, r)
+            if not rf:
+                rf = (13, North, r)
+    if g2_6:
+        r = bf_6()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(6, East, r)
+            if not rf:
+                rf = (6, East, r)
+    if g2_61:
+        r = bf_61()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(61, South, r)
+            if not rf:
+                rf = (61, South, r)
+    if g2_4:
+        r = bf_4()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(4, West, r)
+            if not rf:
+                rf = (4, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_6():
+    rf = None
+    if g2_14:
+        r = bf_14()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(14, North, r)
+            if not rf:
+                rf = (14, North, r)
+    if g2_7:
+        r = bf_7()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(7, East, r)
+            if not rf:
+                rf = (7, East, r)
+    if g2_62:
+        r = bf_62()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(62, South, r)
+            if not rf:
+                rf = (62, South, r)
+    if g2_5:
+        r = bf_5()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(5, West, r)
+            if not rf:
+                rf = (5, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_7():
+    rf = None
+    if g2_15:
+        r = bf_15()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(15, North, r)
+            if not rf:
+                rf = (15, North, r)
+    if g2_0:
+        r = bf_0()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(0, East, r)
+            if not rf:
+                rf = (0, East, r)
+    if g2_63:
+        r = bf_63()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(63, South, r)
+            if not rf:
+                rf = (63, South, r)
+    if g2_6:
+        r = bf_6()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(6, West, r)
+            if not rf:
+                rf = (6, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_8():
+    rf = None
+    if g2_16:
+        r = bf_16()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(16, North, r)
+            if not rf:
+                rf = (16, North, r)
+    if g2_9:
+        r = bf_9()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(9, East, r)
+            if not rf:
+                rf = (9, East, r)
+    if g2_0:
+        r = bf_0()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(0, South, r)
+            if not rf:
+                rf = (0, South, r)
+    if g2_15:
+        r = bf_15()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(15, West, r)
+            if not rf:
+                rf = (15, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_9():
+    rf = None
+    if g2_17:
+        r = bf_17()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(17, North, r)
+            if not rf:
+                rf = (17, North, r)
+    if g2_10:
+        r = bf_10()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(10, East, r)
+            if not rf:
+                rf = (10, East, r)
+    if g2_1:
+        r = bf_1()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(1, South, r)
+            if not rf:
+                rf = (1, South, r)
+    if g2_8:
+        r = bf_8()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(8, West, r)
+            if not rf:
+                rf = (8, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_10():
+    rf = None
+    if g2_18:
+        r = bf_18()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(18, North, r)
+            if not rf:
+                rf = (18, North, r)
+    if g2_11:
+        r = bf_11()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(11, East, r)
+            if not rf:
+                rf = (11, East, r)
+    if g2_2:
+        r = bf_2()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(2, South, r)
+            if not rf:
+                rf = (2, South, r)
+    if g2_9:
+        r = bf_9()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(9, West, r)
+            if not rf:
+                rf = (9, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_11():
+    rf = None
+    if g2_19:
+        r = bf_19()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(19, North, r)
+            if not rf:
+                rf = (19, North, r)
+    if g2_12:
+        r = bf_12()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(12, East, r)
+            if not rf:
+                rf = (12, East, r)
+    if g2_3:
+        r = bf_3()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(3, South, r)
+            if not rf:
+                rf = (3, South, r)
+    if g2_10:
+        r = bf_10()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(10, West, r)
+            if not rf:
+                rf = (10, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_12():
+    rf = None
+    if g2_20:
+        r = bf_20()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(20, North, r)
+            if not rf:
+                rf = (20, North, r)
+    if g2_13:
+        r = bf_13()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(13, East, r)
+            if not rf:
+                rf = (13, East, r)
+    if g2_4:
+        r = bf_4()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(4, South, r)
+            if not rf:
+                rf = (4, South, r)
+    if g2_11:
+        r = bf_11()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(11, West, r)
+            if not rf:
+                rf = (11, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_13():
+    rf = None
+    if g2_21:
+        r = bf_21()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(21, North, r)
+            if not rf:
+                rf = (21, North, r)
+    if g2_14:
+        r = bf_14()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(14, East, r)
+            if not rf:
+                rf = (14, East, r)
+    if g2_5:
+        r = bf_5()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(5, South, r)
+            if not rf:
+                rf = (5, South, r)
+    if g2_12:
+        r = bf_12()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(12, West, r)
+            if not rf:
+                rf = (12, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_14():
+    rf = None
+    if g2_22:
+        r = bf_22()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(22, North, r)
+            if not rf:
+                rf = (22, North, r)
+    if g2_15:
+        r = bf_15()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(15, East, r)
+            if not rf:
+                rf = (15, East, r)
+    if g2_6:
+        r = bf_6()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(6, South, r)
+            if not rf:
+                rf = (6, South, r)
+    if g2_13:
+        r = bf_13()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(13, West, r)
+            if not rf:
+                rf = (13, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_15():
+    rf = None
+    if g2_23:
+        r = bf_23()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(23, North, r)
+            if not rf:
+                rf = (23, North, r)
+    if g2_8:
+        r = bf_8()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(8, East, r)
+            if not rf:
+                rf = (8, East, r)
+    if g2_7:
+        r = bf_7()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(7, South, r)
+            if not rf:
+                rf = (7, South, r)
+    if g2_14:
+        r = bf_14()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(14, West, r)
+            if not rf:
+                rf = (14, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_16():
+    rf = None
+    if g2_24:
+        r = bf_24()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(24, North, r)
+            if not rf:
+                rf = (24, North, r)
+    if g2_17:
+        r = bf_17()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(17, East, r)
+            if not rf:
+                rf = (17, East, r)
+    if g2_8:
+        r = bf_8()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(8, South, r)
+            if not rf:
+                rf = (8, South, r)
+    if g2_23:
+        r = bf_23()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(23, West, r)
+            if not rf:
+                rf = (23, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_17():
+    rf = None
+    if g2_25:
+        r = bf_25()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(25, North, r)
+            if not rf:
+                rf = (25, North, r)
+    if g2_18:
+        r = bf_18()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(18, East, r)
+            if not rf:
+                rf = (18, East, r)
+    if g2_9:
+        r = bf_9()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(9, South, r)
+            if not rf:
+                rf = (9, South, r)
+    if g2_16:
+        r = bf_16()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(16, West, r)
+            if not rf:
+                rf = (16, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_18():
+    rf = None
+    if g2_26:
+        r = bf_26()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(26, North, r)
+            if not rf:
+                rf = (26, North, r)
+    if g2_19:
+        r = bf_19()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(19, East, r)
+            if not rf:
+                rf = (19, East, r)
+    if g2_10:
+        r = bf_10()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(10, South, r)
+            if not rf:
+                rf = (10, South, r)
+    if g2_17:
+        r = bf_17()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(17, West, r)
+            if not rf:
+                rf = (17, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_19():
+    rf = None
+    if g2_27:
+        r = bf_27()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(27, North, r)
+            if not rf:
+                rf = (27, North, r)
+    if g2_20:
+        r = bf_20()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(20, East, r)
+            if not rf:
+                rf = (20, East, r)
+    if g2_11:
+        r = bf_11()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(11, South, r)
+            if not rf:
+                rf = (11, South, r)
+    if g2_18:
+        r = bf_18()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(18, West, r)
+            if not rf:
+                rf = (18, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_20():
+    rf = None
+    if g2_28:
+        r = bf_28()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(28, North, r)
+            if not rf:
+                rf = (28, North, r)
+    if g2_21:
+        r = bf_21()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(21, East, r)
+            if not rf:
+                rf = (21, East, r)
+    if g2_12:
+        r = bf_12()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(12, South, r)
+            if not rf:
+                rf = (12, South, r)
+    if g2_19:
+        r = bf_19()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(19, West, r)
+            if not rf:
+                rf = (19, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_21():
+    rf = None
+    if g2_29:
+        r = bf_29()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(29, North, r)
+            if not rf:
+                rf = (29, North, r)
+    if g2_22:
+        r = bf_22()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(22, East, r)
+            if not rf:
+                rf = (22, East, r)
+    if g2_13:
+        r = bf_13()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(13, South, r)
+            if not rf:
+                rf = (13, South, r)
+    if g2_20:
+        r = bf_20()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(20, West, r)
+            if not rf:
+                rf = (20, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_22():
+    rf = None
+    if g2_30:
+        r = bf_30()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(30, North, r)
+            if not rf:
+                rf = (30, North, r)
+    if g2_23:
+        r = bf_23()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(23, East, r)
+            if not rf:
+                rf = (23, East, r)
+    if g2_14:
+        r = bf_14()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(14, South, r)
+            if not rf:
+                rf = (14, South, r)
+    if g2_21:
+        r = bf_21()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(21, West, r)
+            if not rf:
+                rf = (21, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_23():
+    rf = None
+    if g2_31:
+        r = bf_31()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(31, North, r)
+            if not rf:
+                rf = (31, North, r)
+    if g2_16:
+        r = bf_16()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(16, East, r)
+            if not rf:
+                rf = (16, East, r)
+    if g2_15:
+        r = bf_15()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(15, South, r)
+            if not rf:
+                rf = (15, South, r)
+    if g2_22:
+        r = bf_22()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(22, West, r)
+            if not rf:
+                rf = (22, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_24():
+    rf = None
+    if g2_32:
+        r = bf_32()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(32, North, r)
+            if not rf:
+                rf = (32, North, r)
+    if g2_25:
+        r = bf_25()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(25, East, r)
+            if not rf:
+                rf = (25, East, r)
+    if g2_16:
+        r = bf_16()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(16, South, r)
+            if not rf:
+                rf = (16, South, r)
+    if g2_31:
+        r = bf_31()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(31, West, r)
+            if not rf:
+                rf = (31, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_25():
+    rf = None
+    if g2_33:
+        r = bf_33()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(33, North, r)
+            if not rf:
+                rf = (33, North, r)
+    if g2_26:
+        r = bf_26()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(26, East, r)
+            if not rf:
+                rf = (26, East, r)
+    if g2_17:
+        r = bf_17()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(17, South, r)
+            if not rf:
+                rf = (17, South, r)
+    if g2_24:
+        r = bf_24()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(24, West, r)
+            if not rf:
+                rf = (24, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_26():
+    rf = None
+    if g2_34:
+        r = bf_34()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(34, North, r)
+            if not rf:
+                rf = (34, North, r)
+    if g2_27:
+        r = bf_27()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(27, East, r)
+            if not rf:
+                rf = (27, East, r)
+    if g2_18:
+        r = bf_18()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(18, South, r)
+            if not rf:
+                rf = (18, South, r)
+    if g2_25:
+        r = bf_25()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(25, West, r)
+            if not rf:
+                rf = (25, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_27():
+    rf = None
+    if g2_35:
+        r = bf_35()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(35, North, r)
+            if not rf:
+                rf = (35, North, r)
+    if g2_28:
+        r = bf_28()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(28, East, r)
+            if not rf:
+                rf = (28, East, r)
+    if g2_19:
+        r = bf_19()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(19, South, r)
+            if not rf:
+                rf = (19, South, r)
+    if g2_26:
+        r = bf_26()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(26, West, r)
+            if not rf:
+                rf = (26, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_28():
+    rf = None
+    if g2_36:
+        r = bf_36()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(36, North, r)
+            if not rf:
+                rf = (36, North, r)
+    if g2_29:
+        r = bf_29()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(29, East, r)
+            if not rf:
+                rf = (29, East, r)
+    if g2_20:
+        r = bf_20()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(20, South, r)
+            if not rf:
+                rf = (20, South, r)
+    if g2_27:
+        r = bf_27()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(27, West, r)
+            if not rf:
+                rf = (27, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_29():
+    rf = None
+    if g2_37:
+        r = bf_37()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(37, North, r)
+            if not rf:
+                rf = (37, North, r)
+    if g2_30:
+        r = bf_30()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(30, East, r)
+            if not rf:
+                rf = (30, East, r)
+    if g2_21:
+        r = bf_21()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(21, South, r)
+            if not rf:
+                rf = (21, South, r)
+    if g2_28:
+        r = bf_28()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(28, West, r)
+            if not rf:
+                rf = (28, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_30():
+    rf = None
+    if g2_38:
+        r = bf_38()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(38, North, r)
+            if not rf:
+                rf = (38, North, r)
+    if g2_31:
+        r = bf_31()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(31, East, r)
+            if not rf:
+                rf = (31, East, r)
+    if g2_22:
+        r = bf_22()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(22, South, r)
+            if not rf:
+                rf = (22, South, r)
+    if g2_29:
+        r = bf_29()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(29, West, r)
+            if not rf:
+                rf = (29, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_31():
+    rf = None
+    if g2_39:
+        r = bf_39()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(39, North, r)
+            if not rf:
+                rf = (39, North, r)
+    if g2_24:
+        r = bf_24()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(24, East, r)
+            if not rf:
+                rf = (24, East, r)
+    if g2_23:
+        r = bf_23()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(23, South, r)
+            if not rf:
+                rf = (23, South, r)
+    if g2_30:
+        r = bf_30()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(30, West, r)
+            if not rf:
+                rf = (30, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_32():
+    rf = None
+    if g2_40:
+        r = bf_40()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(40, North, r)
+            if not rf:
+                rf = (40, North, r)
+    if g2_33:
+        r = bf_33()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(33, East, r)
+            if not rf:
+                rf = (33, East, r)
+    if g2_24:
+        r = bf_24()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(24, South, r)
+            if not rf:
+                rf = (24, South, r)
+    if g2_39:
+        r = bf_39()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(39, West, r)
+            if not rf:
+                rf = (39, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_33():
+    rf = None
+    if g2_41:
+        r = bf_41()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(41, North, r)
+            if not rf:
+                rf = (41, North, r)
+    if g2_34:
+        r = bf_34()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(34, East, r)
+            if not rf:
+                rf = (34, East, r)
+    if g2_25:
+        r = bf_25()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(25, South, r)
+            if not rf:
+                rf = (25, South, r)
+    if g2_32:
+        r = bf_32()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(32, West, r)
+            if not rf:
+                rf = (32, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_34():
+    rf = None
+    if g2_42:
+        r = bf_42()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(42, North, r)
+            if not rf:
+                rf = (42, North, r)
+    if g2_35:
+        r = bf_35()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(35, East, r)
+            if not rf:
+                rf = (35, East, r)
+    if g2_26:
+        r = bf_26()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(26, South, r)
+            if not rf:
+                rf = (26, South, r)
+    if g2_33:
+        r = bf_33()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(33, West, r)
+            if not rf:
+                rf = (33, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_35():
+    rf = None
+    if g2_43:
+        r = bf_43()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(43, North, r)
+            if not rf:
+                rf = (43, North, r)
+    if g2_36:
+        r = bf_36()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(36, East, r)
+            if not rf:
+                rf = (36, East, r)
+    if g2_27:
+        r = bf_27()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(27, South, r)
+            if not rf:
+                rf = (27, South, r)
+    if g2_34:
+        r = bf_34()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(34, West, r)
+            if not rf:
+                rf = (34, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_36():
+    rf = None
+    if g2_44:
+        r = bf_44()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(44, North, r)
+            if not rf:
+                rf = (44, North, r)
+    if g2_37:
+        r = bf_37()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(37, East, r)
+            if not rf:
+                rf = (37, East, r)
+    if g2_28:
+        r = bf_28()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(28, South, r)
+            if not rf:
+                rf = (28, South, r)
+    if g2_35:
+        r = bf_35()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(35, West, r)
+            if not rf:
+                rf = (35, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_37():
+    rf = None
+    if g2_45:
+        r = bf_45()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(45, North, r)
+            if not rf:
+                rf = (45, North, r)
+    if g2_38:
+        r = bf_38()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(38, East, r)
+            if not rf:
+                rf = (38, East, r)
+    if g2_29:
+        r = bf_29()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(29, South, r)
+            if not rf:
+                rf = (29, South, r)
+    if g2_36:
+        r = bf_36()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(36, West, r)
+            if not rf:
+                rf = (36, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_38():
+    rf = None
+    if g2_46:
+        r = bf_46()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(46, North, r)
+            if not rf:
+                rf = (46, North, r)
+    if g2_39:
+        r = bf_39()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(39, East, r)
+            if not rf:
+                rf = (39, East, r)
+    if g2_30:
+        r = bf_30()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(30, South, r)
+            if not rf:
+                rf = (30, South, r)
+    if g2_37:
+        r = bf_37()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(37, West, r)
+            if not rf:
+                rf = (37, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_39():
+    rf = None
+    if g2_47:
+        r = bf_47()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(47, North, r)
+            if not rf:
+                rf = (47, North, r)
+    if g2_32:
+        r = bf_32()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(32, East, r)
+            if not rf:
+                rf = (32, East, r)
+    if g2_31:
+        r = bf_31()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(31, South, r)
+            if not rf:
+                rf = (31, South, r)
+    if g2_38:
+        r = bf_38()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(38, West, r)
+            if not rf:
+                rf = (38, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_40():
+    rf = None
+    if g2_48:
+        r = bf_48()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(48, North, r)
+            if not rf:
+                rf = (48, North, r)
+    if g2_41:
+        r = bf_41()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(41, East, r)
+            if not rf:
+                rf = (41, East, r)
+    if g2_32:
+        r = bf_32()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(32, South, r)
+            if not rf:
+                rf = (32, South, r)
+    if g2_47:
+        r = bf_47()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(47, West, r)
+            if not rf:
+                rf = (47, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_41():
+    rf = None
+    if g2_49:
+        r = bf_49()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(49, North, r)
+            if not rf:
+                rf = (49, North, r)
+    if g2_42:
+        r = bf_42()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(42, East, r)
+            if not rf:
+                rf = (42, East, r)
+    if g2_33:
+        r = bf_33()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(33, South, r)
+            if not rf:
+                rf = (33, South, r)
+    if g2_40:
+        r = bf_40()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(40, West, r)
+            if not rf:
+                rf = (40, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_42():
+    rf = None
+    if g2_50:
+        r = bf_50()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(50, North, r)
+            if not rf:
+                rf = (50, North, r)
+    if g2_43:
+        r = bf_43()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(43, East, r)
+            if not rf:
+                rf = (43, East, r)
+    if g2_34:
+        r = bf_34()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(34, South, r)
+            if not rf:
+                rf = (34, South, r)
+    if g2_41:
+        r = bf_41()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(41, West, r)
+            if not rf:
+                rf = (41, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_43():
+    rf = None
+    if g2_51:
+        r = bf_51()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(51, North, r)
+            if not rf:
+                rf = (51, North, r)
+    if g2_44:
+        r = bf_44()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(44, East, r)
+            if not rf:
+                rf = (44, East, r)
+    if g2_35:
+        r = bf_35()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(35, South, r)
+            if not rf:
+                rf = (35, South, r)
+    if g2_42:
+        r = bf_42()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(42, West, r)
+            if not rf:
+                rf = (42, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_44():
+    rf = None
+    if g2_52:
+        r = bf_52()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(52, North, r)
+            if not rf:
+                rf = (52, North, r)
+    if g2_45:
+        r = bf_45()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(45, East, r)
+            if not rf:
+                rf = (45, East, r)
+    if g2_36:
+        r = bf_36()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(36, South, r)
+            if not rf:
+                rf = (36, South, r)
+    if g2_43:
+        r = bf_43()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(43, West, r)
+            if not rf:
+                rf = (43, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_45():
+    rf = None
+    if g2_53:
+        r = bf_53()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(53, North, r)
+            if not rf:
+                rf = (53, North, r)
+    if g2_46:
+        r = bf_46()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(46, East, r)
+            if not rf:
+                rf = (46, East, r)
+    if g2_37:
+        r = bf_37()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(37, South, r)
+            if not rf:
+                rf = (37, South, r)
+    if g2_44:
+        r = bf_44()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(44, West, r)
+            if not rf:
+                rf = (44, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_46():
+    rf = None
+    if g2_54:
+        r = bf_54()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(54, North, r)
+            if not rf:
+                rf = (54, North, r)
+    if g2_47:
+        r = bf_47()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(47, East, r)
+            if not rf:
+                rf = (47, East, r)
+    if g2_38:
+        r = bf_38()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(38, South, r)
+            if not rf:
+                rf = (38, South, r)
+    if g2_45:
+        r = bf_45()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(45, West, r)
+            if not rf:
+                rf = (45, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_47():
+    rf = None
+    if g2_55:
+        r = bf_55()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(55, North, r)
+            if not rf:
+                rf = (55, North, r)
+    if g2_40:
+        r = bf_40()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(40, East, r)
+            if not rf:
+                rf = (40, East, r)
+    if g2_39:
+        r = bf_39()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(39, South, r)
+            if not rf:
+                rf = (39, South, r)
+    if g2_46:
+        r = bf_46()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(46, West, r)
+            if not rf:
+                rf = (46, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_48():
+    rf = None
+    if g2_56:
+        r = bf_56()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(56, North, r)
+            if not rf:
+                rf = (56, North, r)
+    if g2_49:
+        r = bf_49()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(49, East, r)
+            if not rf:
+                rf = (49, East, r)
+    if g2_40:
+        r = bf_40()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(40, South, r)
+            if not rf:
+                rf = (40, South, r)
+    if g2_55:
+        r = bf_55()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(55, West, r)
+            if not rf:
+                rf = (55, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_49():
+    rf = None
+    if g2_57:
+        r = bf_57()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(57, North, r)
+            if not rf:
+                rf = (57, North, r)
+    if g2_50:
+        r = bf_50()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(50, East, r)
+            if not rf:
+                rf = (50, East, r)
+    if g2_41:
+        r = bf_41()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(41, South, r)
+            if not rf:
+                rf = (41, South, r)
+    if g2_48:
+        r = bf_48()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(48, West, r)
+            if not rf:
+                rf = (48, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_50():
+    rf = None
+    if g2_58:
+        r = bf_58()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(58, North, r)
+            if not rf:
+                rf = (58, North, r)
+    if g2_51:
+        r = bf_51()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(51, East, r)
+            if not rf:
+                rf = (51, East, r)
+    if g2_42:
+        r = bf_42()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(42, South, r)
+            if not rf:
+                rf = (42, South, r)
+    if g2_49:
+        r = bf_49()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(49, West, r)
+            if not rf:
+                rf = (49, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_51():
+    rf = None
+    if g2_59:
+        r = bf_59()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(59, North, r)
+            if not rf:
+                rf = (59, North, r)
+    if g2_52:
+        r = bf_52()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(52, East, r)
+            if not rf:
+                rf = (52, East, r)
+    if g2_43:
+        r = bf_43()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(43, South, r)
+            if not rf:
+                rf = (43, South, r)
+    if g2_50:
+        r = bf_50()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(50, West, r)
+            if not rf:
+                rf = (50, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_52():
+    rf = None
+    if g2_60:
+        r = bf_60()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(60, North, r)
+            if not rf:
+                rf = (60, North, r)
+    if g2_53:
+        r = bf_53()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(53, East, r)
+            if not rf:
+                rf = (53, East, r)
+    if g2_44:
+        r = bf_44()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(44, South, r)
+            if not rf:
+                rf = (44, South, r)
+    if g2_51:
+        r = bf_51()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(51, West, r)
+            if not rf:
+                rf = (51, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_53():
+    rf = None
+    if g2_61:
+        r = bf_61()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(61, North, r)
+            if not rf:
+                rf = (61, North, r)
+    if g2_54:
+        r = bf_54()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(54, East, r)
+            if not rf:
+                rf = (54, East, r)
+    if g2_45:
+        r = bf_45()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(45, South, r)
+            if not rf:
+                rf = (45, South, r)
+    if g2_52:
+        r = bf_52()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(52, West, r)
+            if not rf:
+                rf = (52, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_54():
+    rf = None
+    if g2_62:
+        r = bf_62()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(62, North, r)
+            if not rf:
+                rf = (62, North, r)
+    if g2_55:
+        r = bf_55()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(55, East, r)
+            if not rf:
+                rf = (55, East, r)
+    if g2_46:
+        r = bf_46()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(46, South, r)
+            if not rf:
+                rf = (46, South, r)
+    if g2_53:
+        r = bf_53()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(53, West, r)
+            if not rf:
+                rf = (53, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_55():
+    rf = None
+    if g2_63:
+        r = bf_63()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(63, North, r)
+            if not rf:
+                rf = (63, North, r)
+    if g2_48:
+        r = bf_48()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(48, East, r)
+            if not rf:
+                rf = (48, East, r)
+    if g2_47:
+        r = bf_47()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(47, South, r)
+            if not rf:
+                rf = (47, South, r)
+    if g2_54:
+        r = bf_54()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(54, West, r)
+            if not rf:
+                rf = (54, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_56():
+    rf = None
+    if g2_0:
+        r = bf_0()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(0, North, r)
+            if not rf:
+                rf = (0, North, r)
+    if g2_57:
+        r = bf_57()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(57, East, r)
+            if not rf:
+                rf = (57, East, r)
+    if g2_48:
+        r = bf_48()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(48, South, r)
+            if not rf:
+                rf = (48, South, r)
+    if g2_63:
+        r = bf_63()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(63, West, r)
+            if not rf:
+                rf = (63, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_57():
+    rf = None
+    if g2_1:
+        r = bf_1()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(1, North, r)
+            if not rf:
+                rf = (1, North, r)
+    if g2_58:
+        r = bf_58()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(58, East, r)
+            if not rf:
+                rf = (58, East, r)
+    if g2_49:
+        r = bf_49()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(49, South, r)
+            if not rf:
+                rf = (49, South, r)
+    if g2_56:
+        r = bf_56()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(56, West, r)
+            if not rf:
+                rf = (56, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_58():
+    rf = None
+    if g2_2:
+        r = bf_2()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(2, North, r)
+            if not rf:
+                rf = (2, North, r)
+    if g2_59:
+        r = bf_59()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(59, East, r)
+            if not rf:
+                rf = (59, East, r)
+    if g2_50:
+        r = bf_50()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(50, South, r)
+            if not rf:
+                rf = (50, South, r)
+    if g2_57:
+        r = bf_57()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(57, West, r)
+            if not rf:
+                rf = (57, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_59():
+    rf = None
+    if g2_3:
+        r = bf_3()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(3, North, r)
+            if not rf:
+                rf = (3, North, r)
+    if g2_60:
+        r = bf_60()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(60, East, r)
+            if not rf:
+                rf = (60, East, r)
+    if g2_51:
+        r = bf_51()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(51, South, r)
+            if not rf:
+                rf = (51, South, r)
+    if g2_58:
+        r = bf_58()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(58, West, r)
+            if not rf:
+                rf = (58, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_60():
+    rf = None
+    if g2_4:
+        r = bf_4()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(4, North, r)
+            if not rf:
+                rf = (4, North, r)
+    if g2_61:
+        r = bf_61()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(61, East, r)
+            if not rf:
+                rf = (61, East, r)
+    if g2_52:
+        r = bf_52()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(52, South, r)
+            if not rf:
+                rf = (52, South, r)
+    if g2_59:
+        r = bf_59()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(59, West, r)
+            if not rf:
+                rf = (59, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_61():
+    rf = None
+    if g2_5:
+        r = bf_5()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(5, North, r)
+            if not rf:
+                rf = (5, North, r)
+    if g2_62:
+        r = bf_62()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(62, East, r)
+            if not rf:
+                rf = (62, East, r)
+    if g2_53:
+        r = bf_53()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(53, South, r)
+            if not rf:
+                rf = (53, South, r)
+    if g2_60:
+        r = bf_60()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(60, West, r)
+            if not rf:
+                rf = (60, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_62():
+    rf = None
+    if g2_6:
+        r = bf_6()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(6, North, r)
+            if not rf:
+                rf = (6, North, r)
+    if g2_63:
+        r = bf_63()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(63, East, r)
+            if not rf:
+                rf = (63, East, r)
+    if g2_54:
+        r = bf_54()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(54, South, r)
+            if not rf:
+                rf = (54, South, r)
+    if g2_61:
+        r = bf_61()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(61, West, r)
+            if not rf:
+                rf = (61, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def r1bf_63():
+    rf = None
+    if g2_7:
+        r = bf_7()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(7, North, r)
+            if not rf:
+                rf = (7, North, r)
+    if g2_56:
+        r = bf_56()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(56, East, r)
+            if not rf:
+                rf = (56, East, r)
+    if g2_55:
+        r = bf_55()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(55, South, r)
+            if not rf:
+                rf = (55, South, r)
+    if g2_62:
+        r = bf_62()
+        if r:
+            if not r[4]:
+                return exec_r1bf_p(62, West, r)
+            if not rf:
+                rf = (62, West, r)
+    if rf:
+        return exec_r1bf_t(rf)
+    return 0
+
+def db_0():
+    global q
+    global idle
+    while True:
+        rev = None
+        if c8 == c0:
+            if z8 < z0:
+                push(North)
+                dcur_0()
+                dae_8(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z8 > z0:
+                    rev = R_0
+        if c1 == c0:
+            if z1 < z0:
+                push(East)
+                dcur_0()
+                dae_1(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z1 > z0:
+                    rev = R_1
+        if c56 == c0:
+            if z56 < z0:
+                push(South)
+                dcur_0()
+                dae_56(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z56 > z0:
+                    rev = R_2
+        if c7 == c0:
+            if z7 < z0:
+                push(West)
+                dcur_0()
+                dae_7(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z7 > z0:
+                    rev = R_3
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_0(rbd)
+            return b1
+        if r8:
+            if exr_8(rt_0_1):
+                return 9
+        if r1:
+            if exr_1(rt_1_0):
+                return 2
+        if r56:
+            if exr_56(rt_0_7):
+                return 57
+        if r7:
+            if exr_7(rt_7_0):
+                return 8
+        if g2_0:
+            r = bf_0()
+            if r:
+                return exec_bf(0, r)
+        nxt = sh2_0()
+        if nxt:
+            return nxt
+        nxt = r1bf_0()
+        if nxt:
+            return nxt
+        if True in {r3, r5, r10, r14, r17, r23, r24, r40, r49, r55, r58, r62}:
+            return sh3_scan(0)
+        return 0
 
 def db_1():
     global r1
-    rev = None
-    if c9 == c1:
-        if z9 < z1:
-            push(North)
-            dcur_1()
-            dae_9(North)
-            return 2
-        if not rev:
-            if z9 > z1:
-                rev = R_4
-    if c2 == c1:
-        if z2 < z1:
-            push(East)
-            dcur_1()
-            dae_2(East)
-            return 2
-        if not rev:
-            if z2 > z1:
-                rev = R_5
-    if c57 == c1:
-        if z57 < z1:
-            push(South)
-            dcur_1()
-            dae_57(South)
-            return 2
-        if not rev:
-            if z57 > z1:
-                rev = R_6
-    if c0 == c1:
-        if z0 < z1:
-            push(West)
-            dcur_1()
-            dae_0(West)
-            return 2
-        if not rev:
-            if z0 > z1:
-                rev = R_7
-    r1 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_1(rbd)
-        return b1
-    if r9:
-        if exr_9(rt_0_1):
-            return 10
-    if r2:
-        if exr_2(rt_1_0):
-            return 3
-    if r57:
-        if exr_57(rt_0_7):
-            return 58
-    if z1 > 1:
-        r = bf_1()
-        if r:
-            return exec_bf(1, r, dcur_ur_1)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c9 == c1:
+            if z9 < z1:
+                push(North)
+                dcur_1()
+                dae_9(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z9 > z1:
+                    rev = R_4
+        if c2 == c1:
+            if z2 < z1:
+                push(East)
+                dcur_1()
+                dae_2(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z2 > z1:
+                    rev = R_5
+        if c57 == c1:
+            if z57 < z1:
+                push(South)
+                dcur_1()
+                dae_57(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z57 > z1:
+                    rev = R_6
+        if c0 == c1:
+            if z0 < z1:
+                push(West)
+                dcur_1()
+                dae_0(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z0 > z1:
+                    rev = R_7
+        r1 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_1(rbd)
+            return b1
+        if r9:
+            if exr_9(rt_0_1):
+                return 10
+        if r2:
+            if exr_2(rt_1_0):
+                return 3
+        if r57:
+            if exr_57(rt_0_7):
+                return 58
+        if g2_1:
+            r = bf_1()
+            if r:
+                return exec_bf(1, r)
+        nxt = sh2_1()
+        if nxt:
+            return nxt
+        nxt = r1bf_1()
+        if nxt:
+            return nxt
+        if True in {r4, r6, r11, r15, r16, r18, r25, r41, r48, r50, r59, r63}:
+            return sh3_scan(1)
+        return 0
 
 def db_2():
     global r2
-    rev = None
-    if c10 == c2:
-        if z10 < z2:
-            push(North)
-            dcur_2()
-            dae_10(North)
-            return 3
-        if not rev:
-            if z10 > z2:
-                rev = R_8
-    if c3 == c2:
-        if z3 < z2:
-            push(East)
-            dcur_2()
-            dae_3(East)
-            return 3
-        if not rev:
-            if z3 > z2:
-                rev = R_9
-    if c58 == c2:
-        if z58 < z2:
-            push(South)
-            dcur_2()
-            dae_58(South)
-            return 3
-        if not rev:
-            if z58 > z2:
-                rev = R_10
-    if c1 == c2:
-        if z1 < z2:
-            push(West)
-            dcur_2()
-            dae_1(West)
-            return 3
-        if not rev:
-            if z1 > z2:
-                rev = R_11
-    r2 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_2(rbd)
-        return b1
-    if r10:
-        if exr_10(rt_0_1):
-            return 11
-    if r3:
-        if exr_3(rt_1_0):
-            return 4
-    if r58:
-        if exr_58(rt_0_7):
-            return 59
-    if r1:
-        if exr_1(rt_7_0):
-            return 2
-    if z2 > 1:
-        r = bf_2()
-        if r:
-            return exec_bf(2, r, dcur_ur_2)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c10 == c2:
+            if z10 < z2:
+                push(North)
+                dcur_2()
+                dae_10(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z10 > z2:
+                    rev = R_8
+        if c3 == c2:
+            if z3 < z2:
+                push(East)
+                dcur_2()
+                dae_3(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z3 > z2:
+                    rev = R_9
+        if c58 == c2:
+            if z58 < z2:
+                push(South)
+                dcur_2()
+                dae_58(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z58 > z2:
+                    rev = R_10
+        if c1 == c2:
+            if z1 < z2:
+                push(West)
+                dcur_2()
+                dae_1(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z1 > z2:
+                    rev = R_11
+        r2 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_2(rbd)
+            return b1
+        if r10:
+            if exr_10(rt_0_1):
+                return 11
+        if r3:
+            if exr_3(rt_1_0):
+                return 4
+        if r58:
+            if exr_58(rt_0_7):
+                return 59
+        if r1:
+            if exr_1(rt_7_0):
+                return 2
+        if g2_2:
+            r = bf_2()
+            if r:
+                return exec_bf(2, r)
+        nxt = sh2_2()
+        if nxt:
+            return nxt
+        nxt = r1bf_2()
+        if nxt:
+            return nxt
+        if True in {r5, r7, r8, r12, r17, r19, r26, r42, r49, r51, r56, r60}:
+            return sh3_scan(2)
+        return 0
 
 def db_3():
     global r3
-    rev = None
-    if c11 == c3:
-        if z11 < z3:
-            push(North)
-            dcur_3()
-            dae_11(North)
-            return 4
-        if not rev:
-            if z11 > z3:
-                rev = R_12
-    if c4 == c3:
-        if z4 < z3:
-            push(East)
-            dcur_3()
-            dae_4(East)
-            return 4
-        if not rev:
-            if z4 > z3:
-                rev = R_13
-    if c59 == c3:
-        if z59 < z3:
-            push(South)
-            dcur_3()
-            dae_59(South)
-            return 4
-        if not rev:
-            if z59 > z3:
-                rev = R_14
-    if c2 == c3:
-        if z2 < z3:
-            push(West)
-            dcur_3()
-            dae_2(West)
-            return 4
-        if not rev:
-            if z2 > z3:
-                rev = R_15
-    r3 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_3(rbd)
-        return b1
-    if r11:
-        if exr_11(rt_0_1):
-            return 12
-    if r4:
-        if exr_4(rt_1_0):
-            return 5
-    if r59:
-        if exr_59(rt_0_7):
-            return 60
-    if r2:
-        if exr_2(rt_7_0):
-            return 3
-    if z3 > 1:
-        r = bf_3()
-        if r:
-            return exec_bf(3, r, dcur_ur_3)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c11 == c3:
+            if z11 < z3:
+                push(North)
+                dcur_3()
+                dae_11(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z11 > z3:
+                    rev = R_12
+        if c4 == c3:
+            if z4 < z3:
+                push(East)
+                dcur_3()
+                dae_4(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z4 > z3:
+                    rev = R_13
+        if c59 == c3:
+            if z59 < z3:
+                push(South)
+                dcur_3()
+                dae_59(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z59 > z3:
+                    rev = R_14
+        if c2 == c3:
+            if z2 < z3:
+                push(West)
+                dcur_3()
+                dae_2(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z2 > z3:
+                    rev = R_15
+        r3 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_3(rbd)
+            return b1
+        if r11:
+            if exr_11(rt_0_1):
+                return 12
+        if r4:
+            if exr_4(rt_1_0):
+                return 5
+        if r59:
+            if exr_59(rt_0_7):
+                return 60
+        if r2:
+            if exr_2(rt_7_0):
+                return 3
+        if g2_3:
+            r = bf_3()
+            if r:
+                return exec_bf(3, r)
+        nxt = sh2_3()
+        if nxt:
+            return nxt
+        nxt = r1bf_3()
+        if nxt:
+            return nxt
+        if True in {r6, r9, r13, r18, r20, r27, r43, r50, r52, r57, r61}:
+            return sh3_scan(3)
+        return 0
 
 def db_4():
     global r4
-    rev = None
-    if c12 == c4:
-        if z12 < z4:
-            push(North)
-            dcur_4()
-            dae_12(North)
-            return 5
-        if not rev:
-            if z12 > z4:
-                rev = R_16
-    if c5 == c4:
-        if z5 < z4:
-            push(East)
-            dcur_4()
-            dae_5(East)
-            return 5
-        if not rev:
-            if z5 > z4:
-                rev = R_17
-    if c60 == c4:
-        if z60 < z4:
-            push(South)
-            dcur_4()
-            dae_60(South)
-            return 5
-        if not rev:
-            if z60 > z4:
-                rev = R_18
-    if c3 == c4:
-        if z3 < z4:
-            push(West)
-            dcur_4()
-            dae_3(West)
-            return 5
-        if not rev:
-            if z3 > z4:
-                rev = R_19
-    r4 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_4(rbd)
-        return b1
-    if r12:
-        if exr_12(rt_0_1):
-            return 13
-    if r5:
-        if exr_5(rt_1_0):
-            return 6
-    if r60:
-        if exr_60(rt_0_7):
-            return 61
-    if r3:
-        if exr_3(rt_7_0):
-            return 4
-    if z4 > 1:
-        r = bf_4()
-        if r:
-            return exec_bf(4, r, dcur_ur_4)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c12 == c4:
+            if z12 < z4:
+                push(North)
+                dcur_4()
+                dae_12(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z12 > z4:
+                    rev = R_16
+        if c5 == c4:
+            if z5 < z4:
+                push(East)
+                dcur_4()
+                dae_5(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z5 > z4:
+                    rev = R_17
+        if c60 == c4:
+            if z60 < z4:
+                push(South)
+                dcur_4()
+                dae_60(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z60 > z4:
+                    rev = R_18
+        if c3 == c4:
+            if z3 < z4:
+                push(West)
+                dcur_4()
+                dae_3(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z3 > z4:
+                    rev = R_19
+        r4 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_4(rbd)
+            return b1
+        if r12:
+            if exr_12(rt_0_1):
+                return 13
+        if r5:
+            if exr_5(rt_1_0):
+                return 6
+        if r60:
+            if exr_60(rt_0_7):
+                return 61
+        if r3:
+            if exr_3(rt_7_0):
+                return 4
+        if g2_4:
+            r = bf_4()
+            if r:
+                return exec_bf(4, r)
+        nxt = sh2_4()
+        if nxt:
+            return nxt
+        nxt = r1bf_4()
+        if nxt:
+            return nxt
+        if True in {r1, r7, r10, r14, r19, r21, r28, r44, r51, r53, r58, r62}:
+            return sh3_scan(4)
+        return 0
 
 def db_5():
     global r5
-    rev = None
-    if c13 == c5:
-        if z13 < z5:
-            push(North)
-            dcur_5()
-            dae_13(North)
-            return 6
-        if not rev:
-            if z13 > z5:
-                rev = R_20
-    if c6 == c5:
-        if z6 < z5:
-            push(East)
-            dcur_5()
-            dae_6(East)
-            return 6
-        if not rev:
-            if z6 > z5:
-                rev = R_21
-    if c61 == c5:
-        if z61 < z5:
-            push(South)
-            dcur_5()
-            dae_61(South)
-            return 6
-        if not rev:
-            if z61 > z5:
-                rev = R_22
-    if c4 == c5:
-        if z4 < z5:
-            push(West)
-            dcur_5()
-            dae_4(West)
-            return 6
-        if not rev:
-            if z4 > z5:
-                rev = R_23
-    r5 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_5(rbd)
-        return b1
-    if r13:
-        if exr_13(rt_0_1):
-            return 14
-    if r6:
-        if exr_6(rt_1_0):
-            return 7
-    if r61:
-        if exr_61(rt_0_7):
-            return 62
-    if r4:
-        if exr_4(rt_7_0):
-            return 5
-    if z5 > 1:
-        r = bf_5()
-        if r:
-            return exec_bf(5, r, dcur_ur_5)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c13 == c5:
+            if z13 < z5:
+                push(North)
+                dcur_5()
+                dae_13(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z13 > z5:
+                    rev = R_20
+        if c6 == c5:
+            if z6 < z5:
+                push(East)
+                dcur_5()
+                dae_6(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z6 > z5:
+                    rev = R_21
+        if c61 == c5:
+            if z61 < z5:
+                push(South)
+                dcur_5()
+                dae_61(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z61 > z5:
+                    rev = R_22
+        if c4 == c5:
+            if z4 < z5:
+                push(West)
+                dcur_5()
+                dae_4(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z4 > z5:
+                    rev = R_23
+        r5 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_5(rbd)
+            return b1
+        if r13:
+            if exr_13(rt_0_1):
+                return 14
+        if r6:
+            if exr_6(rt_1_0):
+                return 7
+        if r61:
+            if exr_61(rt_0_7):
+                return 62
+        if r4:
+            if exr_4(rt_7_0):
+                return 5
+        if g2_5:
+            r = bf_5()
+            if r:
+                return exec_bf(5, r)
+        nxt = sh2_5()
+        if nxt:
+            return nxt
+        nxt = r1bf_5()
+        if nxt:
+            return nxt
+        if True in {r2, r11, r15, r20, r22, r29, r45, r52, r54, r59, r63}:
+            return sh3_scan(5)
+        return 0
 
 def db_6():
     global r6
-    rev = None
-    if c14 == c6:
-        if z14 < z6:
-            push(North)
-            dcur_6()
-            dae_14(North)
-            return 7
-        if not rev:
-            if z14 > z6:
-                rev = R_24
-    if c7 == c6:
-        if z7 < z6:
-            push(East)
-            dcur_6()
-            dae_7(East)
-            return 7
-        if not rev:
-            if z7 > z6:
-                rev = R_25
-    if c62 == c6:
-        if z62 < z6:
-            push(South)
-            dcur_6()
-            dae_62(South)
-            return 7
-        if not rev:
-            if z62 > z6:
-                rev = R_26
-    if c5 == c6:
-        if z5 < z6:
-            push(West)
-            dcur_6()
-            dae_5(West)
-            return 7
-        if not rev:
-            if z5 > z6:
-                rev = R_27
-    r6 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_6(rbd)
-        return b1
-    if r14:
-        if exr_14(rt_0_1):
-            return 15
-    if r7:
-        if exr_7(rt_1_0):
-            return 8
-    if r62:
-        if exr_62(rt_0_7):
-            return 63
-    if r5:
-        if exr_5(rt_7_0):
-            return 6
-    if z6 > 1:
-        r = bf_6()
-        if r:
-            return exec_bf(6, r, dcur_ur_6)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c14 == c6:
+            if z14 < z6:
+                push(North)
+                dcur_6()
+                dae_14(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z14 > z6:
+                    rev = R_24
+        if c7 == c6:
+            if z7 < z6:
+                push(East)
+                dcur_6()
+                dae_7(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z7 > z6:
+                    rev = R_25
+        if c62 == c6:
+            if z62 < z6:
+                push(South)
+                dcur_6()
+                dae_62(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z62 > z6:
+                    rev = R_26
+        if c5 == c6:
+            if z5 < z6:
+                push(West)
+                dcur_6()
+                dae_5(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z5 > z6:
+                    rev = R_27
+        r6 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_6(rbd)
+            return b1
+        if r14:
+            if exr_14(rt_0_1):
+                return 15
+        if r7:
+            if exr_7(rt_1_0):
+                return 8
+        if r62:
+            if exr_62(rt_0_7):
+                return 63
+        if r5:
+            if exr_5(rt_7_0):
+                return 6
+        if g2_6:
+            r = bf_6()
+            if r:
+                return exec_bf(6, r)
+        nxt = sh2_6()
+        if nxt:
+            return nxt
+        nxt = r1bf_6()
+        if nxt:
+            return nxt
+        if True in {r1, r3, r8, r12, r21, r23, r30, r46, r53, r55, r56, r60}:
+            return sh3_scan(6)
+        return 0
 
 def db_7():
     global r7
-    rev = None
-    if c15 == c7:
-        if z15 < z7:
-            push(North)
-            dcur_7()
-            dae_15(North)
-            return 8
-        if not rev:
-            if z15 > z7:
-                rev = R_28
-    if c0 == c7:
-        if z0 < z7:
-            push(East)
-            dcur_7()
-            dae_0(East)
-            return 8
-        if not rev:
-            if z0 > z7:
-                rev = R_29
-    if c63 == c7:
-        if z63 < z7:
-            push(South)
-            dcur_7()
-            dae_63(South)
-            return 8
-        if not rev:
-            if z63 > z7:
-                rev = R_30
-    if c6 == c7:
-        if z6 < z7:
-            push(West)
-            dcur_7()
-            dae_6(West)
-            return 8
-        if not rev:
-            if z6 > z7:
-                rev = R_31
-    r7 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_7(rbd)
-        return b1
-    if r15:
-        if exr_15(rt_0_1):
-            return 16
-    if r63:
-        if exr_63(rt_0_7):
-            return 64
-    if r6:
-        if exr_6(rt_7_0):
-            return 7
-    if z7 > 1:
-        r = bf_7()
-        if r:
-            return exec_bf(7, r, dcur_ur_7)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c15 == c7:
+            if z15 < z7:
+                push(North)
+                dcur_7()
+                dae_15(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z15 > z7:
+                    rev = R_28
+        if c0 == c7:
+            if z0 < z7:
+                push(East)
+                dcur_7()
+                dae_0(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z0 > z7:
+                    rev = R_29
+        if c63 == c7:
+            if z63 < z7:
+                push(South)
+                dcur_7()
+                dae_63(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z63 > z7:
+                    rev = R_30
+        if c6 == c7:
+            if z6 < z7:
+                push(West)
+                dcur_7()
+                dae_6(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z6 > z7:
+                    rev = R_31
+        r7 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_7(rbd)
+            return b1
+        if r15:
+            if exr_15(rt_0_1):
+                return 16
+        if r63:
+            if exr_63(rt_0_7):
+                return 64
+        if r6:
+            if exr_6(rt_7_0):
+                return 7
+        if g2_7:
+            r = bf_7()
+            if r:
+                return exec_bf(7, r)
+        nxt = sh2_7()
+        if nxt:
+            return nxt
+        nxt = r1bf_7()
+        if nxt:
+            return nxt
+        if True in {r2, r4, r9, r13, r16, r22, r31, r47, r48, r54, r57, r61}:
+            return sh3_scan(7)
+        return 0
 
 def db_8():
     global r8
-    rev = None
-    if c16 == c8:
-        if z16 < z8:
-            push(North)
-            dcur_8()
-            dae_16(North)
-            return 9
-        if not rev:
-            if z16 > z8:
-                rev = R_32
-    if c9 == c8:
-        if z9 < z8:
-            push(East)
-            dcur_8()
-            dae_9(East)
-            return 9
-        if not rev:
-            if z9 > z8:
-                rev = R_33
-    if c0 == c8:
-        if z0 < z8:
-            push(South)
-            dcur_8()
-            dae_0(South)
-            return 9
-        if not rev:
-            if z0 > z8:
-                rev = R_34
-    if c15 == c8:
-        if z15 < z8:
-            push(West)
-            dcur_8()
-            dae_15(West)
-            return 9
-        if not rev:
-            if z15 > z8:
-                rev = R_35
-    r8 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_8(rbd)
-        return b1
-    if r16:
-        if exr_16(rt_0_1):
-            return 17
-    if r9:
-        if exr_9(rt_1_0):
-            return 10
-    if r15:
-        if exr_15(rt_7_0):
-            return 16
-    if z8 > 1:
-        r = bf_8()
-        if r:
-            return exec_bf(8, r, dcur_ur_8)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c16 == c8:
+            if z16 < z8:
+                push(North)
+                dcur_8()
+                dae_16(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z16 > z8:
+                    rev = R_32
+        if c9 == c8:
+            if z9 < z8:
+                push(East)
+                dcur_8()
+                dae_9(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z9 > z8:
+                    rev = R_33
+        if c0 == c8:
+            if z0 < z8:
+                push(South)
+                dcur_8()
+                dae_0(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z0 > z8:
+                    rev = R_34
+        if c15 == c8:
+            if z15 < z8:
+                push(West)
+                dcur_8()
+                dae_15(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z15 > z8:
+                    rev = R_35
+        r8 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_8(rbd)
+            return b1
+        if r16:
+            if exr_16(rt_0_1):
+                return 17
+        if r9:
+            if exr_9(rt_1_0):
+                return 10
+        if r15:
+            if exr_15(rt_7_0):
+                return 16
+        if g2_8:
+            r = bf_8()
+            if r:
+                return exec_bf(8, r)
+        nxt = sh2_8()
+        if nxt:
+            return nxt
+        nxt = r1bf_8()
+        if nxt:
+            return nxt
+        if True in {r2, r6, r11, r13, r18, r22, r25, r31, r32, r48, r57, r63}:
+            return sh3_scan(8)
+        return 0
 
 def db_9():
     global r9
-    rev = None
-    if c17 == c9:
-        if z17 < z9:
-            push(North)
-            dcur_9()
-            dae_17(North)
-            return 10
-        if not rev:
-            if z17 > z9:
-                rev = R_36
-    if c10 == c9:
-        if z10 < z9:
-            push(East)
-            dcur_9()
-            dae_10(East)
-            return 10
-        if not rev:
-            if z10 > z9:
-                rev = R_37
-    if c1 == c9:
-        if z1 < z9:
-            push(South)
-            dcur_9()
-            dae_1(South)
-            return 10
-        if not rev:
-            if z1 > z9:
-                rev = R_38
-    if c8 == c9:
-        if z8 < z9:
-            push(West)
-            dcur_9()
-            dae_8(West)
-            return 10
-        if not rev:
-            if z8 > z9:
-                rev = R_39
-    r9 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_9(rbd)
-        return b1
-    if r17:
-        if exr_17(rt_0_1):
-            return 18
-    if r10:
-        if exr_10(rt_1_0):
-            return 11
-    if r1:
-        if exr_1(rt_0_7):
-            return 2
-    if r8:
-        if exr_8(rt_7_0):
-            return 9
-    if z9 > 1:
-        r = bf_9()
-        if r:
-            return exec_bf(9, r, dcur_ur_9)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c17 == c9:
+            if z17 < z9:
+                push(North)
+                dcur_9()
+                dae_17(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z17 > z9:
+                    rev = R_36
+        if c10 == c9:
+            if z10 < z9:
+                push(East)
+                dcur_9()
+                dae_10(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z10 > z9:
+                    rev = R_37
+        if c1 == c9:
+            if z1 < z9:
+                push(South)
+                dcur_9()
+                dae_1(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z1 > z9:
+                    rev = R_38
+        if c8 == c9:
+            if z8 < z9:
+                push(West)
+                dcur_9()
+                dae_8(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z8 > z9:
+                    rev = R_39
+        r9 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_9(rbd)
+            return b1
+        if r17:
+            if exr_17(rt_0_1):
+                return 18
+        if r10:
+            if exr_10(rt_1_0):
+                return 11
+        if r1:
+            if exr_1(rt_0_7):
+                return 2
+        if r8:
+            if exr_8(rt_7_0):
+                return 9
+        if g2_9:
+            r = bf_9()
+            if r:
+                return exec_bf(9, r)
+        nxt = sh2_9()
+        if nxt:
+            return nxt
+        nxt = r1bf_9()
+        if nxt:
+            return nxt
+        if True in {r3, r7, r12, r14, r19, r23, r24, r26, r33, r49, r56, r58}:
+            return sh3_scan(9)
+        return 0
 
 def db_10():
     global r10
-    rev = None
-    if c18 == c10:
-        if z18 < z10:
-            push(North)
-            dcur_10()
-            dae_18(North)
-            return 11
-        if not rev:
-            if z18 > z10:
-                rev = R_40
-    if c11 == c10:
-        if z11 < z10:
-            push(East)
-            dcur_10()
-            dae_11(East)
-            return 11
-        if not rev:
-            if z11 > z10:
-                rev = R_41
-    if c2 == c10:
-        if z2 < z10:
-            push(South)
-            dcur_10()
-            dae_2(South)
-            return 11
-        if not rev:
-            if z2 > z10:
-                rev = R_42
-    if c9 == c10:
-        if z9 < z10:
-            push(West)
-            dcur_10()
-            dae_9(West)
-            return 11
-        if not rev:
-            if z9 > z10:
-                rev = R_43
-    r10 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_10(rbd)
-        return b1
-    if r18:
-        if exr_18(rt_0_1):
-            return 19
-    if r11:
-        if exr_11(rt_1_0):
-            return 12
-    if r2:
-        if exr_2(rt_0_7):
-            return 3
-    if r9:
-        if exr_9(rt_7_0):
-            return 10
-    if z10 > 1:
-        r = bf_10()
-        if r:
-            return exec_bf(10, r, dcur_ur_10)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c18 == c10:
+            if z18 < z10:
+                push(North)
+                dcur_10()
+                dae_18(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z18 > z10:
+                    rev = R_40
+        if c11 == c10:
+            if z11 < z10:
+                push(East)
+                dcur_10()
+                dae_11(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z11 > z10:
+                    rev = R_41
+        if c2 == c10:
+            if z2 < z10:
+                push(South)
+                dcur_10()
+                dae_2(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z2 > z10:
+                    rev = R_42
+        if c9 == c10:
+            if z9 < z10:
+                push(West)
+                dcur_10()
+                dae_9(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z9 > z10:
+                    rev = R_43
+        r10 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_10(rbd)
+            return b1
+        if r18:
+            if exr_18(rt_0_1):
+                return 19
+        if r11:
+            if exr_11(rt_1_0):
+                return 12
+        if r2:
+            if exr_2(rt_0_7):
+                return 3
+        if r9:
+            if exr_9(rt_7_0):
+                return 10
+        if g2_10:
+            r = bf_10()
+            if r:
+                return exec_bf(10, r)
+        nxt = sh2_10()
+        if nxt:
+            return nxt
+        nxt = r1bf_10()
+        if nxt:
+            return nxt
+        if True in {r4, r13, r15, r16, r20, r25, r27, r34, r50, r57, r59}:
+            return sh3_scan(10)
+        return 0
 
 def db_11():
     global r11
-    rev = None
-    if c19 == c11:
-        if z19 < z11:
-            push(North)
-            dcur_11()
-            dae_19(North)
-            return 12
-        if not rev:
-            if z19 > z11:
-                rev = R_44
-    if c12 == c11:
-        if z12 < z11:
-            push(East)
-            dcur_11()
-            dae_12(East)
-            return 12
-        if not rev:
-            if z12 > z11:
-                rev = R_45
-    if c3 == c11:
-        if z3 < z11:
-            push(South)
-            dcur_11()
-            dae_3(South)
-            return 12
-        if not rev:
-            if z3 > z11:
-                rev = R_46
-    if c10 == c11:
-        if z10 < z11:
-            push(West)
-            dcur_11()
-            dae_10(West)
-            return 12
-        if not rev:
-            if z10 > z11:
-                rev = R_47
-    r11 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_11(rbd)
-        return b1
-    if r19:
-        if exr_19(rt_0_1):
-            return 20
-    if r12:
-        if exr_12(rt_1_0):
-            return 13
-    if r3:
-        if exr_3(rt_0_7):
-            return 4
-    if r10:
-        if exr_10(rt_7_0):
-            return 11
-    if z11 > 1:
-        r = bf_11()
-        if r:
-            return exec_bf(11, r, dcur_ur_11)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c19 == c11:
+            if z19 < z11:
+                push(North)
+                dcur_11()
+                dae_19(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z19 > z11:
+                    rev = R_44
+        if c12 == c11:
+            if z12 < z11:
+                push(East)
+                dcur_11()
+                dae_12(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z12 > z11:
+                    rev = R_45
+        if c3 == c11:
+            if z3 < z11:
+                push(South)
+                dcur_11()
+                dae_3(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z3 > z11:
+                    rev = R_46
+        if c10 == c11:
+            if z10 < z11:
+                push(West)
+                dcur_11()
+                dae_10(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z10 > z11:
+                    rev = R_47
+        r11 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_11(rbd)
+            return b1
+        if r19:
+            if exr_19(rt_0_1):
+                return 20
+        if r12:
+            if exr_12(rt_1_0):
+                return 13
+        if r3:
+            if exr_3(rt_0_7):
+                return 4
+        if r10:
+            if exr_10(rt_7_0):
+                return 11
+        if g2_11:
+            r = bf_11()
+            if r:
+                return exec_bf(11, r)
+        nxt = sh2_11()
+        if nxt:
+            return nxt
+        nxt = r1bf_11()
+        if nxt:
+            return nxt
+        if True in {r1, r5, r8, r14, r17, r21, r26, r28, r35, r51, r58, r60}:
+            return sh3_scan(11)
+        return 0
 
 def db_12():
     global r12
-    rev = None
-    if c20 == c12:
-        if z20 < z12:
-            push(North)
-            dcur_12()
-            dae_20(North)
-            return 13
-        if not rev:
-            if z20 > z12:
-                rev = R_48
-    if c13 == c12:
-        if z13 < z12:
-            push(East)
-            dcur_12()
-            dae_13(East)
-            return 13
-        if not rev:
-            if z13 > z12:
-                rev = R_49
-    if c4 == c12:
-        if z4 < z12:
-            push(South)
-            dcur_12()
-            dae_4(South)
-            return 13
-        if not rev:
-            if z4 > z12:
-                rev = R_50
-    if c11 == c12:
-        if z11 < z12:
-            push(West)
-            dcur_12()
-            dae_11(West)
-            return 13
-        if not rev:
-            if z11 > z12:
-                rev = R_51
-    r12 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_12(rbd)
-        return b1
-    if r20:
-        if exr_20(rt_0_1):
-            return 21
-    if r13:
-        if exr_13(rt_1_0):
-            return 14
-    if r4:
-        if exr_4(rt_0_7):
-            return 5
-    if r11:
-        if exr_11(rt_7_0):
-            return 12
-    if z12 > 1:
-        r = bf_12()
-        if r:
-            return exec_bf(12, r, dcur_ur_12)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c20 == c12:
+            if z20 < z12:
+                push(North)
+                dcur_12()
+                dae_20(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z20 > z12:
+                    rev = R_48
+        if c13 == c12:
+            if z13 < z12:
+                push(East)
+                dcur_12()
+                dae_13(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z13 > z12:
+                    rev = R_49
+        if c4 == c12:
+            if z4 < z12:
+                push(South)
+                dcur_12()
+                dae_4(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z4 > z12:
+                    rev = R_50
+        if c11 == c12:
+            if z11 < z12:
+                push(West)
+                dcur_12()
+                dae_11(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z11 > z12:
+                    rev = R_51
+        r12 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_12(rbd)
+            return b1
+        if r20:
+            if exr_20(rt_0_1):
+                return 21
+        if r13:
+            if exr_13(rt_1_0):
+                return 14
+        if r4:
+            if exr_4(rt_0_7):
+                return 5
+        if r11:
+            if exr_11(rt_7_0):
+                return 12
+        if g2_12:
+            r = bf_12()
+            if r:
+                return exec_bf(12, r)
+        nxt = sh2_12()
+        if nxt:
+            return nxt
+        nxt = r1bf_12()
+        if nxt:
+            return nxt
+        if True in {r2, r6, r9, r15, r18, r22, r27, r29, r36, r52, r59, r61}:
+            return sh3_scan(12)
+        return 0
 
 def db_13():
     global r13
-    rev = None
-    if c21 == c13:
-        if z21 < z13:
-            push(North)
-            dcur_13()
-            dae_21(North)
-            return 14
-        if not rev:
-            if z21 > z13:
-                rev = R_52
-    if c14 == c13:
-        if z14 < z13:
-            push(East)
-            dcur_13()
-            dae_14(East)
-            return 14
-        if not rev:
-            if z14 > z13:
-                rev = R_53
-    if c5 == c13:
-        if z5 < z13:
-            push(South)
-            dcur_13()
-            dae_5(South)
-            return 14
-        if not rev:
-            if z5 > z13:
-                rev = R_54
-    if c12 == c13:
-        if z12 < z13:
-            push(West)
-            dcur_13()
-            dae_12(West)
-            return 14
-        if not rev:
-            if z12 > z13:
-                rev = R_55
-    r13 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_13(rbd)
-        return b1
-    if r21:
-        if exr_21(rt_0_1):
-            return 22
-    if r14:
-        if exr_14(rt_1_0):
-            return 15
-    if r5:
-        if exr_5(rt_0_7):
-            return 6
-    if r12:
-        if exr_12(rt_7_0):
-            return 13
-    if z13 > 1:
-        r = bf_13()
-        if r:
-            return exec_bf(13, r, dcur_ur_13)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c21 == c13:
+            if z21 < z13:
+                push(North)
+                dcur_13()
+                dae_21(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z21 > z13:
+                    rev = R_52
+        if c14 == c13:
+            if z14 < z13:
+                push(East)
+                dcur_13()
+                dae_14(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z14 > z13:
+                    rev = R_53
+        if c5 == c13:
+            if z5 < z13:
+                push(South)
+                dcur_13()
+                dae_5(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z5 > z13:
+                    rev = R_54
+        if c12 == c13:
+            if z12 < z13:
+                push(West)
+                dcur_13()
+                dae_12(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z12 > z13:
+                    rev = R_55
+        r13 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_13(rbd)
+            return b1
+        if r21:
+            if exr_21(rt_0_1):
+                return 22
+        if r14:
+            if exr_14(rt_1_0):
+                return 15
+        if r5:
+            if exr_5(rt_0_7):
+                return 6
+        if r12:
+            if exr_12(rt_7_0):
+                return 13
+        if g2_13:
+            r = bf_13()
+            if r:
+                return exec_bf(13, r)
+        nxt = sh2_13()
+        if nxt:
+            return nxt
+        nxt = r1bf_13()
+        if nxt:
+            return nxt
+        if True in {r3, r7, r8, r10, r19, r23, r28, r30, r37, r53, r60, r62}:
+            return sh3_scan(13)
+        return 0
 
 def db_14():
     global r14
-    rev = None
-    if c22 == c14:
-        if z22 < z14:
-            push(North)
-            dcur_14()
-            dae_22(North)
-            return 15
-        if not rev:
-            if z22 > z14:
-                rev = R_56
-    if c15 == c14:
-        if z15 < z14:
-            push(East)
-            dcur_14()
-            dae_15(East)
-            return 15
-        if not rev:
-            if z15 > z14:
-                rev = R_57
-    if c6 == c14:
-        if z6 < z14:
-            push(South)
-            dcur_14()
-            dae_6(South)
-            return 15
-        if not rev:
-            if z6 > z14:
-                rev = R_58
-    if c13 == c14:
-        if z13 < z14:
-            push(West)
-            dcur_14()
-            dae_13(West)
-            return 15
-        if not rev:
-            if z13 > z14:
-                rev = R_59
-    r14 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_14(rbd)
-        return b1
-    if r22:
-        if exr_22(rt_0_1):
-            return 23
-    if r15:
-        if exr_15(rt_1_0):
-            return 16
-    if r6:
-        if exr_6(rt_0_7):
-            return 7
-    if r13:
-        if exr_13(rt_7_0):
-            return 14
-    if z14 > 1:
-        r = bf_14()
-        if r:
-            return exec_bf(14, r, dcur_ur_14)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c22 == c14:
+            if z22 < z14:
+                push(North)
+                dcur_14()
+                dae_22(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z22 > z14:
+                    rev = R_56
+        if c15 == c14:
+            if z15 < z14:
+                push(East)
+                dcur_14()
+                dae_15(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z15 > z14:
+                    rev = R_57
+        if c6 == c14:
+            if z6 < z14:
+                push(South)
+                dcur_14()
+                dae_6(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z6 > z14:
+                    rev = R_58
+        if c13 == c14:
+            if z13 < z14:
+                push(West)
+                dcur_14()
+                dae_13(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z13 > z14:
+                    rev = R_59
+        r14 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_14(rbd)
+            return b1
+        if r22:
+            if exr_22(rt_0_1):
+                return 23
+        if r15:
+            if exr_15(rt_1_0):
+                return 16
+        if r6:
+            if exr_6(rt_0_7):
+                return 7
+        if r13:
+            if exr_13(rt_7_0):
+                return 14
+        if g2_14:
+            r = bf_14()
+            if r:
+                return exec_bf(14, r)
+        nxt = sh2_14()
+        if nxt:
+            return nxt
+        nxt = r1bf_14()
+        if nxt:
+            return nxt
+        if True in {r4, r9, r11, r16, r20, r29, r31, r38, r54, r61, r63}:
+            return sh3_scan(14)
+        return 0
 
 def db_15():
     global r15
-    rev = None
-    if c23 == c15:
-        if z23 < z15:
-            push(North)
-            dcur_15()
-            dae_23(North)
-            return 16
-        if not rev:
-            if z23 > z15:
-                rev = R_60
-    if c8 == c15:
-        if z8 < z15:
-            push(East)
-            dcur_15()
-            dae_8(East)
-            return 16
-        if not rev:
-            if z8 > z15:
-                rev = R_61
-    if c7 == c15:
-        if z7 < z15:
-            push(South)
-            dcur_15()
-            dae_7(South)
-            return 16
-        if not rev:
-            if z7 > z15:
-                rev = R_62
-    if c14 == c15:
-        if z14 < z15:
-            push(West)
-            dcur_15()
-            dae_14(West)
-            return 16
-        if not rev:
-            if z14 > z15:
-                rev = R_63
-    r15 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_15(rbd)
-        return b1
-    if r23:
-        if exr_23(rt_0_1):
-            return 24
-    if r8:
-        if exr_8(rt_1_0):
-            return 9
-    if r7:
-        if exr_7(rt_0_7):
-            return 8
-    if r14:
-        if exr_14(rt_7_0):
-            return 15
-    if z15 > 1:
-        r = bf_15()
-        if r:
-            return exec_bf(15, r, dcur_ur_15)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c23 == c15:
+            if z23 < z15:
+                push(North)
+                dcur_15()
+                dae_23(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z23 > z15:
+                    rev = R_60
+        if c8 == c15:
+            if z8 < z15:
+                push(East)
+                dcur_15()
+                dae_8(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z8 > z15:
+                    rev = R_61
+        if c7 == c15:
+            if z7 < z15:
+                push(South)
+                dcur_15()
+                dae_7(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z7 > z15:
+                    rev = R_62
+        if c14 == c15:
+            if z14 < z15:
+                push(West)
+                dcur_15()
+                dae_14(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z14 > z15:
+                    rev = R_63
+        r15 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_15(rbd)
+            return b1
+        if r23:
+            if exr_23(rt_0_1):
+                return 24
+        if r8:
+            if exr_8(rt_1_0):
+                return 9
+        if r7:
+            if exr_7(rt_0_7):
+                return 8
+        if r14:
+            if exr_14(rt_7_0):
+                return 15
+        if g2_15:
+            r = bf_15()
+            if r:
+                return exec_bf(15, r)
+        nxt = sh2_15()
+        if nxt:
+            return nxt
+        nxt = r1bf_15()
+        if nxt:
+            return nxt
+        if True in {r1, r5, r10, r12, r17, r21, r24, r30, r39, r55, r56, r62}:
+            return sh3_scan(15)
+        return 0
 
 def db_16():
     global r16
-    rev = None
-    if c24 == c16:
-        if z24 < z16:
-            push(North)
-            dcur_16()
-            dae_24(North)
-            return 17
-        if not rev:
-            if z24 > z16:
-                rev = R_64
-    if c17 == c16:
-        if z17 < z16:
-            push(East)
-            dcur_16()
-            dae_17(East)
-            return 17
-        if not rev:
-            if z17 > z16:
-                rev = R_65
-    if c8 == c16:
-        if z8 < z16:
-            push(South)
-            dcur_16()
-            dae_8(South)
-            return 17
-        if not rev:
-            if z8 > z16:
-                rev = R_66
-    if c23 == c16:
-        if z23 < z16:
-            push(West)
-            dcur_16()
-            dae_23(West)
-            return 17
-        if not rev:
-            if z23 > z16:
-                rev = R_67
-    r16 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_16(rbd)
-        return b1
-    if r24:
-        if exr_24(rt_0_1):
-            return 25
-    if r17:
-        if exr_17(rt_1_0):
-            return 18
-    if r8:
-        if exr_8(rt_0_7):
-            return 9
-    if r23:
-        if exr_23(rt_7_0):
-            return 24
-    if z16 > 1:
-        r = bf_16()
-        if r:
-            return exec_bf(16, r, dcur_ur_16)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c24 == c16:
+            if z24 < z16:
+                push(North)
+                dcur_16()
+                dae_24(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z24 > z16:
+                    rev = R_64
+        if c17 == c16:
+            if z17 < z16:
+                push(East)
+                dcur_16()
+                dae_17(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z17 > z16:
+                    rev = R_65
+        if c8 == c16:
+            if z8 < z16:
+                push(South)
+                dcur_16()
+                dae_8(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z8 > z16:
+                    rev = R_66
+        if c23 == c16:
+            if z23 < z16:
+                push(West)
+                dcur_16()
+                dae_23(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z23 > z16:
+                    rev = R_67
+        r16 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_16(rbd)
+            return b1
+        if r24:
+            if exr_24(rt_0_1):
+                return 25
+        if r17:
+            if exr_17(rt_1_0):
+                return 18
+        if r8:
+            if exr_8(rt_0_7):
+                return 9
+        if r23:
+            if exr_23(rt_7_0):
+                return 24
+        if g2_16:
+            r = bf_16()
+            if r:
+                return exec_bf(16, r)
+        nxt = sh2_16()
+        if nxt:
+            return nxt
+        nxt = r1bf_16()
+        if nxt:
+            return nxt
+        if True in {r1, r7, r10, r14, r19, r21, r26, r30, r33, r39, r40, r56}:
+            return sh3_scan(16)
+        return 0
 
 def db_17():
     global r17
-    rev = None
-    if c25 == c17:
-        if z25 < z17:
-            push(North)
-            dcur_17()
-            dae_25(North)
-            return 18
-        if not rev:
-            if z25 > z17:
-                rev = R_68
-    if c18 == c17:
-        if z18 < z17:
-            push(East)
-            dcur_17()
-            dae_18(East)
-            return 18
-        if not rev:
-            if z18 > z17:
-                rev = R_69
-    if c9 == c17:
-        if z9 < z17:
-            push(South)
-            dcur_17()
-            dae_9(South)
-            return 18
-        if not rev:
-            if z9 > z17:
-                rev = R_70
-    if c16 == c17:
-        if z16 < z17:
-            push(West)
-            dcur_17()
-            dae_16(West)
-            return 18
-        if not rev:
-            if z16 > z17:
-                rev = R_71
-    r17 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_17(rbd)
-        return b1
-    if r25:
-        if exr_25(rt_0_1):
-            return 26
-    if r18:
-        if exr_18(rt_1_0):
-            return 19
-    if r9:
-        if exr_9(rt_0_7):
-            return 10
-    if r16:
-        if exr_16(rt_7_0):
-            return 17
-    if z17 > 1:
-        r = bf_17()
-        if r:
-            return exec_bf(17, r, dcur_ur_17)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c25 == c17:
+            if z25 < z17:
+                push(North)
+                dcur_17()
+                dae_25(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z25 > z17:
+                    rev = R_68
+        if c18 == c17:
+            if z18 < z17:
+                push(East)
+                dcur_17()
+                dae_18(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z18 > z17:
+                    rev = R_69
+        if c9 == c17:
+            if z9 < z17:
+                push(South)
+                dcur_17()
+                dae_9(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z9 > z17:
+                    rev = R_70
+        if c16 == c17:
+            if z16 < z17:
+                push(West)
+                dcur_17()
+                dae_16(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z16 > z17:
+                    rev = R_71
+        r17 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_17(rbd)
+            return b1
+        if r25:
+            if exr_25(rt_0_1):
+                return 26
+        if r18:
+            if exr_18(rt_1_0):
+                return 19
+        if r9:
+            if exr_9(rt_0_7):
+                return 10
+        if r16:
+            if exr_16(rt_7_0):
+                return 17
+        if g2_17:
+            r = bf_17()
+            if r:
+                return exec_bf(17, r)
+        nxt = sh2_17()
+        if nxt:
+            return nxt
+        nxt = r1bf_17()
+        if nxt:
+            return nxt
+        if True in {r2, r11, r15, r20, r22, r27, r31, r32, r34, r41, r57}:
+            return sh3_scan(17)
+        return 0
 
 def db_18():
     global r18
-    rev = None
-    if c26 == c18:
-        if z26 < z18:
-            push(North)
-            dcur_18()
-            dae_26(North)
-            return 19
-        if not rev:
-            if z26 > z18:
-                rev = R_72
-    if c19 == c18:
-        if z19 < z18:
-            push(East)
-            dcur_18()
-            dae_19(East)
-            return 19
-        if not rev:
-            if z19 > z18:
-                rev = R_73
-    if c10 == c18:
-        if z10 < z18:
-            push(South)
-            dcur_18()
-            dae_10(South)
-            return 19
-        if not rev:
-            if z10 > z18:
-                rev = R_74
-    if c17 == c18:
-        if z17 < z18:
-            push(West)
-            dcur_18()
-            dae_17(West)
-            return 19
-        if not rev:
-            if z17 > z18:
-                rev = R_75
-    r18 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_18(rbd)
-        return b1
-    if r26:
-        if exr_26(rt_0_1):
-            return 27
-    if r19:
-        if exr_19(rt_1_0):
-            return 20
-    if r10:
-        if exr_10(rt_0_7):
-            return 11
-    if r17:
-        if exr_17(rt_7_0):
-            return 18
-    if z18 > 1:
-        r = bf_18()
-        if r:
-            return exec_bf(18, r, dcur_ur_18)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c26 == c18:
+            if z26 < z18:
+                push(North)
+                dcur_18()
+                dae_26(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z26 > z18:
+                    rev = R_72
+        if c19 == c18:
+            if z19 < z18:
+                push(East)
+                dcur_18()
+                dae_19(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z19 > z18:
+                    rev = R_73
+        if c10 == c18:
+            if z10 < z18:
+                push(South)
+                dcur_18()
+                dae_10(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z10 > z18:
+                    rev = R_74
+        if c17 == c18:
+            if z17 < z18:
+                push(West)
+                dcur_18()
+                dae_17(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z17 > z18:
+                    rev = R_75
+        r18 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_18(rbd)
+            return b1
+        if r26:
+            if exr_26(rt_0_1):
+                return 27
+        if r19:
+            if exr_19(rt_1_0):
+                return 20
+        if r10:
+            if exr_10(rt_0_7):
+                return 11
+        if r17:
+            if exr_17(rt_7_0):
+                return 18
+        if g2_18:
+            r = bf_18()
+            if r:
+                return exec_bf(18, r)
+        nxt = sh2_18()
+        if nxt:
+            return nxt
+        nxt = r1bf_18()
+        if nxt:
+            return nxt
+        if True in {r1, r3, r8, r12, r21, r23, r24, r28, r33, r35, r42, r58}:
+            return sh3_scan(18)
+        return 0
 
 def db_19():
     global r19
-    rev = None
-    if c27 == c19:
-        if z27 < z19:
-            push(North)
-            dcur_19()
-            dae_27(North)
-            return 20
-        if not rev:
-            if z27 > z19:
-                rev = R_76
-    if c20 == c19:
-        if z20 < z19:
-            push(East)
-            dcur_19()
-            dae_20(East)
-            return 20
-        if not rev:
-            if z20 > z19:
-                rev = R_77
-    if c11 == c19:
-        if z11 < z19:
-            push(South)
-            dcur_19()
-            dae_11(South)
-            return 20
-        if not rev:
-            if z11 > z19:
-                rev = R_78
-    if c18 == c19:
-        if z18 < z19:
-            push(West)
-            dcur_19()
-            dae_18(West)
-            return 20
-        if not rev:
-            if z18 > z19:
-                rev = R_79
-    r19 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_19(rbd)
-        return b1
-    if r27:
-        if exr_27(rt_0_1):
-            return 28
-    if r20:
-        if exr_20(rt_1_0):
-            return 21
-    if r11:
-        if exr_11(rt_0_7):
-            return 12
-    if r18:
-        if exr_18(rt_7_0):
-            return 19
-    if z19 > 1:
-        r = bf_19()
-        if r:
-            return exec_bf(19, r, dcur_ur_19)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c27 == c19:
+            if z27 < z19:
+                push(North)
+                dcur_19()
+                dae_27(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z27 > z19:
+                    rev = R_76
+        if c20 == c19:
+            if z20 < z19:
+                push(East)
+                dcur_19()
+                dae_20(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z20 > z19:
+                    rev = R_77
+        if c11 == c19:
+            if z11 < z19:
+                push(South)
+                dcur_19()
+                dae_11(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z11 > z19:
+                    rev = R_78
+        if c18 == c19:
+            if z18 < z19:
+                push(West)
+                dcur_19()
+                dae_18(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z18 > z19:
+                    rev = R_79
+        r19 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_19(rbd)
+            return b1
+        if r27:
+            if exr_27(rt_0_1):
+                return 28
+        if r20:
+            if exr_20(rt_1_0):
+                return 21
+        if r11:
+            if exr_11(rt_0_7):
+                return 12
+        if r18:
+            if exr_18(rt_7_0):
+                return 19
+        if g2_19:
+            r = bf_19()
+            if r:
+                return exec_bf(19, r)
+        nxt = sh2_19()
+        if nxt:
+            return nxt
+        nxt = r1bf_19()
+        if nxt:
+            return nxt
+        if True in {r2, r4, r9, r13, r16, r22, r25, r29, r34, r36, r43, r59}:
+            return sh3_scan(19)
+        return 0
 
 def db_20():
     global r20
-    rev = None
-    if c28 == c20:
-        if z28 < z20:
-            push(North)
-            dcur_20()
-            dae_28(North)
-            return 21
-        if not rev:
-            if z28 > z20:
-                rev = R_80
-    if c21 == c20:
-        if z21 < z20:
-            push(East)
-            dcur_20()
-            dae_21(East)
-            return 21
-        if not rev:
-            if z21 > z20:
-                rev = R_81
-    if c12 == c20:
-        if z12 < z20:
-            push(South)
-            dcur_20()
-            dae_12(South)
-            return 21
-        if not rev:
-            if z12 > z20:
-                rev = R_82
-    if c19 == c20:
-        if z19 < z20:
-            push(West)
-            dcur_20()
-            dae_19(West)
-            return 21
-        if not rev:
-            if z19 > z20:
-                rev = R_83
-    r20 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_20(rbd)
-        return b1
-    if r28:
-        if exr_28(rt_0_1):
-            return 29
-    if r21:
-        if exr_21(rt_1_0):
-            return 22
-    if r12:
-        if exr_12(rt_0_7):
-            return 13
-    if r19:
-        if exr_19(rt_7_0):
-            return 20
-    if z20 > 1:
-        r = bf_20()
-        if r:
-            return exec_bf(20, r, dcur_ur_20)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c28 == c20:
+            if z28 < z20:
+                push(North)
+                dcur_20()
+                dae_28(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z28 > z20:
+                    rev = R_80
+        if c21 == c20:
+            if z21 < z20:
+                push(East)
+                dcur_20()
+                dae_21(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z21 > z20:
+                    rev = R_81
+        if c12 == c20:
+            if z12 < z20:
+                push(South)
+                dcur_20()
+                dae_12(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z12 > z20:
+                    rev = R_82
+        if c19 == c20:
+            if z19 < z20:
+                push(West)
+                dcur_20()
+                dae_19(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z19 > z20:
+                    rev = R_83
+        r20 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_20(rbd)
+            return b1
+        if r28:
+            if exr_28(rt_0_1):
+                return 29
+        if r21:
+            if exr_21(rt_1_0):
+                return 22
+        if r12:
+            if exr_12(rt_0_7):
+                return 13
+        if r19:
+            if exr_19(rt_7_0):
+                return 20
+        if g2_20:
+            r = bf_20()
+            if r:
+                return exec_bf(20, r)
+        nxt = sh2_20()
+        if nxt:
+            return nxt
+        nxt = r1bf_20()
+        if nxt:
+            return nxt
+        if True in {r3, r5, r10, r14, r17, r23, r26, r30, r35, r37, r44, r60}:
+            return sh3_scan(20)
+        return 0
 
 def db_21():
     global r21
-    rev = None
-    if c29 == c21:
-        if z29 < z21:
-            push(North)
-            dcur_21()
-            dae_29(North)
-            return 22
-        if not rev:
-            if z29 > z21:
-                rev = R_84
-    if c22 == c21:
-        if z22 < z21:
-            push(East)
-            dcur_21()
-            dae_22(East)
-            return 22
-        if not rev:
-            if z22 > z21:
-                rev = R_85
-    if c13 == c21:
-        if z13 < z21:
-            push(South)
-            dcur_21()
-            dae_13(South)
-            return 22
-        if not rev:
-            if z13 > z21:
-                rev = R_86
-    if c20 == c21:
-        if z20 < z21:
-            push(West)
-            dcur_21()
-            dae_20(West)
-            return 22
-        if not rev:
-            if z20 > z21:
-                rev = R_87
-    r21 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_21(rbd)
-        return b1
-    if r29:
-        if exr_29(rt_0_1):
-            return 30
-    if r22:
-        if exr_22(rt_1_0):
-            return 23
-    if r13:
-        if exr_13(rt_0_7):
-            return 14
-    if r20:
-        if exr_20(rt_7_0):
-            return 21
-    if z21 > 1:
-        r = bf_21()
-        if r:
-            return exec_bf(21, r, dcur_ur_21)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c29 == c21:
+            if z29 < z21:
+                push(North)
+                dcur_21()
+                dae_29(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z29 > z21:
+                    rev = R_84
+        if c22 == c21:
+            if z22 < z21:
+                push(East)
+                dcur_21()
+                dae_22(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z22 > z21:
+                    rev = R_85
+        if c13 == c21:
+            if z13 < z21:
+                push(South)
+                dcur_21()
+                dae_13(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z13 > z21:
+                    rev = R_86
+        if c20 == c21:
+            if z20 < z21:
+                push(West)
+                dcur_21()
+                dae_20(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z20 > z21:
+                    rev = R_87
+        r21 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_21(rbd)
+            return b1
+        if r29:
+            if exr_29(rt_0_1):
+                return 30
+        if r22:
+            if exr_22(rt_1_0):
+                return 23
+        if r13:
+            if exr_13(rt_0_7):
+                return 14
+        if r20:
+            if exr_20(rt_7_0):
+                return 21
+        if g2_21:
+            r = bf_21()
+            if r:
+                return exec_bf(21, r)
+        nxt = sh2_21()
+        if nxt:
+            return nxt
+        nxt = r1bf_21()
+        if nxt:
+            return nxt
+        if True in {r4, r6, r11, r15, r16, r18, r27, r31, r36, r38, r45, r61}:
+            return sh3_scan(21)
+        return 0
 
 def db_22():
     global r22
-    rev = None
-    if c30 == c22:
-        if z30 < z22:
-            push(North)
-            dcur_22()
-            dae_30(North)
-            return 23
-        if not rev:
-            if z30 > z22:
-                rev = R_88
-    if c23 == c22:
-        if z23 < z22:
-            push(East)
-            dcur_22()
-            dae_23(East)
-            return 23
-        if not rev:
-            if z23 > z22:
-                rev = R_89
-    if c14 == c22:
-        if z14 < z22:
-            push(South)
-            dcur_22()
-            dae_14(South)
-            return 23
-        if not rev:
-            if z14 > z22:
-                rev = R_90
-    if c21 == c22:
-        if z21 < z22:
-            push(West)
-            dcur_22()
-            dae_21(West)
-            return 23
-        if not rev:
-            if z21 > z22:
-                rev = R_91
-    r22 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_22(rbd)
-        return b1
-    if r30:
-        if exr_30(rt_0_1):
-            return 31
-    if r23:
-        if exr_23(rt_1_0):
-            return 24
-    if r14:
-        if exr_14(rt_0_7):
-            return 15
-    if r21:
-        if exr_21(rt_7_0):
-            return 22
-    if z22 > 1:
-        r = bf_22()
-        if r:
-            return exec_bf(22, r, dcur_ur_22)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c30 == c22:
+            if z30 < z22:
+                push(North)
+                dcur_22()
+                dae_30(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z30 > z22:
+                    rev = R_88
+        if c23 == c22:
+            if z23 < z22:
+                push(East)
+                dcur_22()
+                dae_23(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z23 > z22:
+                    rev = R_89
+        if c14 == c22:
+            if z14 < z22:
+                push(South)
+                dcur_22()
+                dae_14(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z14 > z22:
+                    rev = R_90
+        if c21 == c22:
+            if z21 < z22:
+                push(West)
+                dcur_22()
+                dae_21(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z21 > z22:
+                    rev = R_91
+        r22 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_22(rbd)
+            return b1
+        if r30:
+            if exr_30(rt_0_1):
+                return 31
+        if r23:
+            if exr_23(rt_1_0):
+                return 24
+        if r14:
+            if exr_14(rt_0_7):
+                return 15
+        if r21:
+            if exr_21(rt_7_0):
+                return 22
+        if g2_22:
+            r = bf_22()
+            if r:
+                return exec_bf(22, r)
+        nxt = sh2_22()
+        if nxt:
+            return nxt
+        nxt = r1bf_22()
+        if nxt:
+            return nxt
+        if True in {r5, r7, r8, r12, r17, r19, r24, r28, r37, r39, r46, r62}:
+            return sh3_scan(22)
+        return 0
 
 def db_23():
     global r23
-    rev = None
-    if c31 == c23:
-        if z31 < z23:
-            push(North)
-            dcur_23()
-            dae_31(North)
-            return 24
-        if not rev:
-            if z31 > z23:
-                rev = R_92
-    if c16 == c23:
-        if z16 < z23:
-            push(East)
-            dcur_23()
-            dae_16(East)
-            return 24
-        if not rev:
-            if z16 > z23:
-                rev = R_93
-    if c15 == c23:
-        if z15 < z23:
-            push(South)
-            dcur_23()
-            dae_15(South)
-            return 24
-        if not rev:
-            if z15 > z23:
-                rev = R_94
-    if c22 == c23:
-        if z22 < z23:
-            push(West)
-            dcur_23()
-            dae_22(West)
-            return 24
-        if not rev:
-            if z22 > z23:
-                rev = R_95
-    r23 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_23(rbd)
-        return b1
-    if r31:
-        if exr_31(rt_0_1):
-            return 32
-    if r16:
-        if exr_16(rt_1_0):
-            return 17
-    if r15:
-        if exr_15(rt_0_7):
-            return 16
-    if r22:
-        if exr_22(rt_7_0):
-            return 23
-    if z23 > 1:
-        r = bf_23()
-        if r:
-            return exec_bf(23, r, dcur_ur_23)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c31 == c23:
+            if z31 < z23:
+                push(North)
+                dcur_23()
+                dae_31(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z31 > z23:
+                    rev = R_92
+        if c16 == c23:
+            if z16 < z23:
+                push(East)
+                dcur_23()
+                dae_16(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z16 > z23:
+                    rev = R_93
+        if c15 == c23:
+            if z15 < z23:
+                push(South)
+                dcur_23()
+                dae_15(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z15 > z23:
+                    rev = R_94
+        if c22 == c23:
+            if z22 < z23:
+                push(West)
+                dcur_23()
+                dae_22(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z22 > z23:
+                    rev = R_95
+        r23 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_23(rbd)
+            return b1
+        if r31:
+            if exr_31(rt_0_1):
+                return 32
+        if r16:
+            if exr_16(rt_1_0):
+                return 17
+        if r15:
+            if exr_15(rt_0_7):
+                return 16
+        if r22:
+            if exr_22(rt_7_0):
+                return 23
+        if g2_23:
+            r = bf_23()
+            if r:
+                return exec_bf(23, r)
+        nxt = sh2_23()
+        if nxt:
+            return nxt
+        nxt = r1bf_23()
+        if nxt:
+            return nxt
+        if True in {r6, r9, r13, r18, r20, r25, r29, r32, r38, r47, r63}:
+            return sh3_scan(23)
+        return 0
 
 def db_24():
     global r24
-    rev = None
-    if c32 == c24:
-        if z32 < z24:
-            push(North)
-            dcur_24()
-            dae_32(North)
-            return 25
-        if not rev:
-            if z32 > z24:
-                rev = R_96
-    if c25 == c24:
-        if z25 < z24:
-            push(East)
-            dcur_24()
-            dae_25(East)
-            return 25
-        if not rev:
-            if z25 > z24:
-                rev = R_97
-    if c16 == c24:
-        if z16 < z24:
-            push(South)
-            dcur_24()
-            dae_16(South)
-            return 25
-        if not rev:
-            if z16 > z24:
-                rev = R_98
-    if c31 == c24:
-        if z31 < z24:
-            push(West)
-            dcur_24()
-            dae_31(West)
-            return 25
-        if not rev:
-            if z31 > z24:
-                rev = R_99
-    r24 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_24(rbd)
-        return b1
-    if r32:
-        if exr_32(rt_0_1):
-            return 33
-    if r25:
-        if exr_25(rt_1_0):
-            return 26
-    if r16:
-        if exr_16(rt_0_7):
-            return 17
-    if r31:
-        if exr_31(rt_7_0):
-            return 32
-    if z24 > 1:
-        r = bf_24()
-        if r:
-            return exec_bf(24, r, dcur_ur_24)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c32 == c24:
+            if z32 < z24:
+                push(North)
+                dcur_24()
+                dae_32(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z32 > z24:
+                    rev = R_96
+        if c25 == c24:
+            if z25 < z24:
+                push(East)
+                dcur_24()
+                dae_25(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z25 > z24:
+                    rev = R_97
+        if c16 == c24:
+            if z16 < z24:
+                push(South)
+                dcur_24()
+                dae_16(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z16 > z24:
+                    rev = R_98
+        if c31 == c24:
+            if z31 < z24:
+                push(West)
+                dcur_24()
+                dae_31(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z31 > z24:
+                    rev = R_99
+        r24 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_24(rbd)
+            return b1
+        if r32:
+            if exr_32(rt_0_1):
+                return 33
+        if r25:
+            if exr_25(rt_1_0):
+                return 26
+        if r16:
+            if exr_16(rt_0_7):
+                return 17
+        if r31:
+            if exr_31(rt_7_0):
+                return 32
+        if g2_24:
+            r = bf_24()
+            if r:
+                return exec_bf(24, r)
+        nxt = sh2_24()
+        if nxt:
+            return nxt
+        nxt = r1bf_24()
+        if nxt:
+            return nxt
+        if True in {r9, r15, r18, r22, r27, r29, r34, r38, r41, r47, r48}:
+            return sh3_scan(24)
+        return 0
 
 def db_25():
     global r25
-    rev = None
-    if c33 == c25:
-        if z33 < z25:
-            push(North)
-            dcur_25()
-            dae_33(North)
-            return 26
-        if not rev:
-            if z33 > z25:
-                rev = R_100
-    if c26 == c25:
-        if z26 < z25:
-            push(East)
-            dcur_25()
-            dae_26(East)
-            return 26
-        if not rev:
-            if z26 > z25:
-                rev = R_101
-    if c17 == c25:
-        if z17 < z25:
-            push(South)
-            dcur_25()
-            dae_17(South)
-            return 26
-        if not rev:
-            if z17 > z25:
-                rev = R_102
-    if c24 == c25:
-        if z24 < z25:
-            push(West)
-            dcur_25()
-            dae_24(West)
-            return 26
-        if not rev:
-            if z24 > z25:
-                rev = R_103
-    r25 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_25(rbd)
-        return b1
-    if r33:
-        if exr_33(rt_0_1):
-            return 34
-    if r26:
-        if exr_26(rt_1_0):
-            return 27
-    if r17:
-        if exr_17(rt_0_7):
-            return 18
-    if r24:
-        if exr_24(rt_7_0):
-            return 25
-    if z25 > 1:
-        r = bf_25()
-        if r:
-            return exec_bf(25, r, dcur_ur_25)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c33 == c25:
+            if z33 < z25:
+                push(North)
+                dcur_25()
+                dae_33(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z33 > z25:
+                    rev = R_100
+        if c26 == c25:
+            if z26 < z25:
+                push(East)
+                dcur_25()
+                dae_26(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z26 > z25:
+                    rev = R_101
+        if c17 == c25:
+            if z17 < z25:
+                push(South)
+                dcur_25()
+                dae_17(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z17 > z25:
+                    rev = R_102
+        if c24 == c25:
+            if z24 < z25:
+                push(West)
+                dcur_25()
+                dae_24(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z24 > z25:
+                    rev = R_103
+        r25 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_25(rbd)
+            return b1
+        if r33:
+            if exr_33(rt_0_1):
+                return 34
+        if r26:
+            if exr_26(rt_1_0):
+                return 27
+        if r17:
+            if exr_17(rt_0_7):
+                return 18
+        if r24:
+            if exr_24(rt_7_0):
+                return 25
+        if g2_25:
+            r = bf_25()
+            if r:
+                return exec_bf(25, r)
+        nxt = sh2_25()
+        if nxt:
+            return nxt
+        nxt = r1bf_25()
+        if nxt:
+            return nxt
+        if True in {r1, r8, r10, r19, r23, r28, r30, r35, r39, r40, r42, r49}:
+            return sh3_scan(25)
+        return 0
 
 def db_26():
     global r26
-    rev = None
-    if c34 == c26:
-        if z34 < z26:
-            push(North)
-            dcur_26()
-            dae_34(North)
-            return 27
-        if not rev:
-            if z34 > z26:
-                rev = R_104
-    if c27 == c26:
-        if z27 < z26:
-            push(East)
-            dcur_26()
-            dae_27(East)
-            return 27
-        if not rev:
-            if z27 > z26:
-                rev = R_105
-    if c18 == c26:
-        if z18 < z26:
-            push(South)
-            dcur_26()
-            dae_18(South)
-            return 27
-        if not rev:
-            if z18 > z26:
-                rev = R_106
-    if c25 == c26:
-        if z25 < z26:
-            push(West)
-            dcur_26()
-            dae_25(West)
-            return 27
-        if not rev:
-            if z25 > z26:
-                rev = R_107
-    r26 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_26(rbd)
-        return b1
-    if r34:
-        if exr_34(rt_0_1):
-            return 35
-    if r27:
-        if exr_27(rt_1_0):
-            return 28
-    if r18:
-        if exr_18(rt_0_7):
-            return 19
-    if r25:
-        if exr_25(rt_7_0):
-            return 26
-    if z26 > 1:
-        r = bf_26()
-        if r:
-            return exec_bf(26, r, dcur_ur_26)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c34 == c26:
+            if z34 < z26:
+                push(North)
+                dcur_26()
+                dae_34(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z34 > z26:
+                    rev = R_104
+        if c27 == c26:
+            if z27 < z26:
+                push(East)
+                dcur_26()
+                dae_27(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z27 > z26:
+                    rev = R_105
+        if c18 == c26:
+            if z18 < z26:
+                push(South)
+                dcur_26()
+                dae_18(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z18 > z26:
+                    rev = R_106
+        if c25 == c26:
+            if z25 < z26:
+                push(West)
+                dcur_26()
+                dae_25(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z25 > z26:
+                    rev = R_107
+        r26 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_26(rbd)
+            return b1
+        if r34:
+            if exr_34(rt_0_1):
+                return 35
+        if r27:
+            if exr_27(rt_1_0):
+                return 28
+        if r18:
+            if exr_18(rt_0_7):
+                return 19
+        if r25:
+            if exr_25(rt_7_0):
+                return 26
+        if g2_26:
+            r = bf_26()
+            if r:
+                return exec_bf(26, r)
+        nxt = sh2_26()
+        if nxt:
+            return nxt
+        nxt = r1bf_26()
+        if nxt:
+            return nxt
+        if True in {r2, r9, r11, r16, r20, r29, r31, r32, r36, r41, r43, r50}:
+            return sh3_scan(26)
+        return 0
 
 def db_27():
     global r27
-    rev = None
-    if c35 == c27:
-        if z35 < z27:
-            push(North)
-            dcur_27()
-            dae_35(North)
-            return 28
-        if not rev:
-            if z35 > z27:
-                rev = R_108
-    if c28 == c27:
-        if z28 < z27:
-            push(East)
-            dcur_27()
-            dae_28(East)
-            return 28
-        if not rev:
-            if z28 > z27:
-                rev = R_109
-    if c19 == c27:
-        if z19 < z27:
-            push(South)
-            dcur_27()
-            dae_19(South)
-            return 28
-        if not rev:
-            if z19 > z27:
-                rev = R_110
-    if c26 == c27:
-        if z26 < z27:
-            push(West)
-            dcur_27()
-            dae_26(West)
-            return 28
-        if not rev:
-            if z26 > z27:
-                rev = R_111
-    r27 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_27(rbd)
-        return b1
-    if r35:
-        if exr_35(rt_0_1):
-            return 36
-    if r28:
-        if exr_28(rt_1_0):
-            return 29
-    if r19:
-        if exr_19(rt_0_7):
-            return 20
-    if r26:
-        if exr_26(rt_7_0):
-            return 27
-    if z27 > 1:
-        r = bf_27()
-        if r:
-            return exec_bf(27, r, dcur_ur_27)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c35 == c27:
+            if z35 < z27:
+                push(North)
+                dcur_27()
+                dae_35(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z35 > z27:
+                    rev = R_108
+        if c28 == c27:
+            if z28 < z27:
+                push(East)
+                dcur_27()
+                dae_28(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z28 > z27:
+                    rev = R_109
+        if c19 == c27:
+            if z19 < z27:
+                push(South)
+                dcur_27()
+                dae_19(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z19 > z27:
+                    rev = R_110
+        if c26 == c27:
+            if z26 < z27:
+                push(West)
+                dcur_27()
+                dae_26(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z26 > z27:
+                    rev = R_111
+        r27 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_27(rbd)
+            return b1
+        if r35:
+            if exr_35(rt_0_1):
+                return 36
+        if r28:
+            if exr_28(rt_1_0):
+                return 29
+        if r19:
+            if exr_19(rt_0_7):
+                return 20
+        if r26:
+            if exr_26(rt_7_0):
+                return 27
+        if g2_27:
+            r = bf_27()
+            if r:
+                return exec_bf(27, r)
+        nxt = sh2_27()
+        if nxt:
+            return nxt
+        nxt = r1bf_27()
+        if nxt:
+            return nxt
+        if True in {r3, r10, r12, r17, r21, r24, r30, r33, r37, r42, r44, r51}:
+            return sh3_scan(27)
+        return 0
 
 def db_28():
     global r28
-    rev = None
-    if c36 == c28:
-        if z36 < z28:
-            push(North)
-            dcur_28()
-            dae_36(North)
-            return 29
-        if not rev:
-            if z36 > z28:
-                rev = R_112
-    if c29 == c28:
-        if z29 < z28:
-            push(East)
-            dcur_28()
-            dae_29(East)
-            return 29
-        if not rev:
-            if z29 > z28:
-                rev = R_113
-    if c20 == c28:
-        if z20 < z28:
-            push(South)
-            dcur_28()
-            dae_20(South)
-            return 29
-        if not rev:
-            if z20 > z28:
-                rev = R_114
-    if c27 == c28:
-        if z27 < z28:
-            push(West)
-            dcur_28()
-            dae_27(West)
-            return 29
-        if not rev:
-            if z27 > z28:
-                rev = R_115
-    r28 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_28(rbd)
-        return b1
-    if r36:
-        if exr_36(rt_0_1):
-            return 37
-    if r29:
-        if exr_29(rt_1_0):
-            return 30
-    if r20:
-        if exr_20(rt_0_7):
-            return 21
-    if r27:
-        if exr_27(rt_7_0):
-            return 28
-    if z28 > 1:
-        r = bf_28()
-        if r:
-            return exec_bf(28, r, dcur_ur_28)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c36 == c28:
+            if z36 < z28:
+                push(North)
+                dcur_28()
+                dae_36(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z36 > z28:
+                    rev = R_112
+        if c29 == c28:
+            if z29 < z28:
+                push(East)
+                dcur_28()
+                dae_29(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z29 > z28:
+                    rev = R_113
+        if c20 == c28:
+            if z20 < z28:
+                push(South)
+                dcur_28()
+                dae_20(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z20 > z28:
+                    rev = R_114
+        if c27 == c28:
+            if z27 < z28:
+                push(West)
+                dcur_28()
+                dae_27(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z27 > z28:
+                    rev = R_115
+        r28 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_28(rbd)
+            return b1
+        if r36:
+            if exr_36(rt_0_1):
+                return 37
+        if r29:
+            if exr_29(rt_1_0):
+                return 30
+        if r20:
+            if exr_20(rt_0_7):
+                return 21
+        if r27:
+            if exr_27(rt_7_0):
+                return 28
+        if g2_28:
+            r = bf_28()
+            if r:
+                return exec_bf(28, r)
+        nxt = sh2_28()
+        if nxt:
+            return nxt
+        nxt = r1bf_28()
+        if nxt:
+            return nxt
+        if True in {r4, r11, r13, r18, r22, r25, r31, r34, r38, r43, r45, r52}:
+            return sh3_scan(28)
+        return 0
 
 def db_29():
     global r29
-    rev = None
-    if c37 == c29:
-        if z37 < z29:
-            push(North)
-            dcur_29()
-            dae_37(North)
-            return 30
-        if not rev:
-            if z37 > z29:
-                rev = R_116
-    if c30 == c29:
-        if z30 < z29:
-            push(East)
-            dcur_29()
-            dae_30(East)
-            return 30
-        if not rev:
-            if z30 > z29:
-                rev = R_117
-    if c21 == c29:
-        if z21 < z29:
-            push(South)
-            dcur_29()
-            dae_21(South)
-            return 30
-        if not rev:
-            if z21 > z29:
-                rev = R_118
-    if c28 == c29:
-        if z28 < z29:
-            push(West)
-            dcur_29()
-            dae_28(West)
-            return 30
-        if not rev:
-            if z28 > z29:
-                rev = R_119
-    r29 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_29(rbd)
-        return b1
-    if r37:
-        if exr_37(rt_0_1):
-            return 38
-    if r30:
-        if exr_30(rt_1_0):
-            return 31
-    if r21:
-        if exr_21(rt_0_7):
-            return 22
-    if r28:
-        if exr_28(rt_7_0):
-            return 29
-    if z29 > 1:
-        r = bf_29()
-        if r:
-            return exec_bf(29, r, dcur_ur_29)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c37 == c29:
+            if z37 < z29:
+                push(North)
+                dcur_29()
+                dae_37(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z37 > z29:
+                    rev = R_116
+        if c30 == c29:
+            if z30 < z29:
+                push(East)
+                dcur_29()
+                dae_30(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z30 > z29:
+                    rev = R_117
+        if c21 == c29:
+            if z21 < z29:
+                push(South)
+                dcur_29()
+                dae_21(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z21 > z29:
+                    rev = R_118
+        if c28 == c29:
+            if z28 < z29:
+                push(West)
+                dcur_29()
+                dae_28(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z28 > z29:
+                    rev = R_119
+        r29 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_29(rbd)
+            return b1
+        if r37:
+            if exr_37(rt_0_1):
+                return 38
+        if r30:
+            if exr_30(rt_1_0):
+                return 31
+        if r21:
+            if exr_21(rt_0_7):
+                return 22
+        if r28:
+            if exr_28(rt_7_0):
+                return 29
+        if g2_29:
+            r = bf_29()
+            if r:
+                return exec_bf(29, r)
+        nxt = sh2_29()
+        if nxt:
+            return nxt
+        nxt = r1bf_29()
+        if nxt:
+            return nxt
+        if True in {r5, r12, r14, r19, r23, r24, r26, r35, r39, r44, r46, r53}:
+            return sh3_scan(29)
+        return 0
 
 def db_30():
     global r30
-    rev = None
-    if c38 == c30:
-        if z38 < z30:
-            push(North)
-            dcur_30()
-            dae_38(North)
-            return 31
-        if not rev:
-            if z38 > z30:
-                rev = R_120
-    if c31 == c30:
-        if z31 < z30:
-            push(East)
-            dcur_30()
-            dae_31(East)
-            return 31
-        if not rev:
-            if z31 > z30:
-                rev = R_121
-    if c22 == c30:
-        if z22 < z30:
-            push(South)
-            dcur_30()
-            dae_22(South)
-            return 31
-        if not rev:
-            if z22 > z30:
-                rev = R_122
-    if c29 == c30:
-        if z29 < z30:
-            push(West)
-            dcur_30()
-            dae_29(West)
-            return 31
-        if not rev:
-            if z29 > z30:
-                rev = R_123
-    r30 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_30(rbd)
-        return b1
-    if r38:
-        if exr_38(rt_0_1):
-            return 39
-    if r31:
-        if exr_31(rt_1_0):
-            return 32
-    if r22:
-        if exr_22(rt_0_7):
-            return 23
-    if r29:
-        if exr_29(rt_7_0):
-            return 30
-    if z30 > 1:
-        r = bf_30()
-        if r:
-            return exec_bf(30, r, dcur_ur_30)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c38 == c30:
+            if z38 < z30:
+                push(North)
+                dcur_30()
+                dae_38(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z38 > z30:
+                    rev = R_120
+        if c31 == c30:
+            if z31 < z30:
+                push(East)
+                dcur_30()
+                dae_31(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z31 > z30:
+                    rev = R_121
+        if c22 == c30:
+            if z22 < z30:
+                push(South)
+                dcur_30()
+                dae_22(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z22 > z30:
+                    rev = R_122
+        if c29 == c30:
+            if z29 < z30:
+                push(West)
+                dcur_30()
+                dae_29(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z29 > z30:
+                    rev = R_123
+        r30 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_30(rbd)
+            return b1
+        if r38:
+            if exr_38(rt_0_1):
+                return 39
+        if r31:
+            if exr_31(rt_1_0):
+                return 32
+        if r22:
+            if exr_22(rt_0_7):
+                return 23
+        if r29:
+            if exr_29(rt_7_0):
+                return 30
+        if g2_30:
+            r = bf_30()
+            if r:
+                return exec_bf(30, r)
+        nxt = sh2_30()
+        if nxt:
+            return nxt
+        nxt = r1bf_30()
+        if nxt:
+            return nxt
+        if True in {r6, r13, r15, r16, r20, r25, r27, r32, r36, r45, r47, r54}:
+            return sh3_scan(30)
+        return 0
 
 def db_31():
     global r31
-    rev = None
-    if c39 == c31:
-        if z39 < z31:
-            push(North)
-            dcur_31()
-            dae_39(North)
-            return 32
-        if not rev:
-            if z39 > z31:
-                rev = R_124
-    if c24 == c31:
-        if z24 < z31:
-            push(East)
-            dcur_31()
-            dae_24(East)
-            return 32
-        if not rev:
-            if z24 > z31:
-                rev = R_125
-    if c23 == c31:
-        if z23 < z31:
-            push(South)
-            dcur_31()
-            dae_23(South)
-            return 32
-        if not rev:
-            if z23 > z31:
-                rev = R_126
-    if c30 == c31:
-        if z30 < z31:
-            push(West)
-            dcur_31()
-            dae_30(West)
-            return 32
-        if not rev:
-            if z30 > z31:
-                rev = R_127
-    r31 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_31(rbd)
-        return b1
-    if r39:
-        if exr_39(rt_0_1):
-            return 40
-    if r24:
-        if exr_24(rt_1_0):
-            return 25
-    if r23:
-        if exr_23(rt_0_7):
-            return 24
-    if r30:
-        if exr_30(rt_7_0):
-            return 31
-    if z31 > 1:
-        r = bf_31()
-        if r:
-            return exec_bf(31, r, dcur_ur_31)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c39 == c31:
+            if z39 < z31:
+                push(North)
+                dcur_31()
+                dae_39(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z39 > z31:
+                    rev = R_124
+        if c24 == c31:
+            if z24 < z31:
+                push(East)
+                dcur_31()
+                dae_24(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z24 > z31:
+                    rev = R_125
+        if c23 == c31:
+            if z23 < z31:
+                push(South)
+                dcur_31()
+                dae_23(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z23 > z31:
+                    rev = R_126
+        if c30 == c31:
+            if z30 < z31:
+                push(West)
+                dcur_31()
+                dae_30(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z30 > z31:
+                    rev = R_127
+        r31 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_31(rbd)
+            return b1
+        if r39:
+            if exr_39(rt_0_1):
+                return 40
+        if r24:
+            if exr_24(rt_1_0):
+                return 25
+        if r23:
+            if exr_23(rt_0_7):
+                return 24
+        if r30:
+            if exr_30(rt_7_0):
+                return 31
+        if g2_31:
+            r = bf_31()
+            if r:
+                return exec_bf(31, r)
+        nxt = sh2_31()
+        if nxt:
+            return nxt
+        nxt = r1bf_31()
+        if nxt:
+            return nxt
+        if True in {r7, r8, r14, r17, r21, r26, r28, r33, r37, r40, r46, r55}:
+            return sh3_scan(31)
+        return 0
 
 def db_32():
     global r32
-    rev = None
-    if c40 == c32:
-        if z40 < z32:
-            push(North)
-            dcur_32()
-            dae_40(North)
-            return 33
-        if not rev:
-            if z40 > z32:
-                rev = R_128
-    if c33 == c32:
-        if z33 < z32:
-            push(East)
-            dcur_32()
-            dae_33(East)
-            return 33
-        if not rev:
-            if z33 > z32:
-                rev = R_129
-    if c24 == c32:
-        if z24 < z32:
-            push(South)
-            dcur_32()
-            dae_24(South)
-            return 33
-        if not rev:
-            if z24 > z32:
-                rev = R_130
-    if c39 == c32:
-        if z39 < z32:
-            push(West)
-            dcur_32()
-            dae_39(West)
-            return 33
-        if not rev:
-            if z39 > z32:
-                rev = R_131
-    r32 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_32(rbd)
-        return b1
-    if r40:
-        if exr_40(rt_0_1):
-            return 41
-    if r33:
-        if exr_33(rt_1_0):
-            return 34
-    if r24:
-        if exr_24(rt_0_7):
-            return 25
-    if r39:
-        if exr_39(rt_7_0):
-            return 40
-    if z32 > 1:
-        r = bf_32()
-        if r:
-            return exec_bf(32, r, dcur_ur_32)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c40 == c32:
+            if z40 < z32:
+                push(North)
+                dcur_32()
+                dae_40(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z40 > z32:
+                    rev = R_128
+        if c33 == c32:
+            if z33 < z32:
+                push(East)
+                dcur_32()
+                dae_33(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z33 > z32:
+                    rev = R_129
+        if c24 == c32:
+            if z24 < z32:
+                push(South)
+                dcur_32()
+                dae_24(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z24 > z32:
+                    rev = R_130
+        if c39 == c32:
+            if z39 < z32:
+                push(West)
+                dcur_32()
+                dae_39(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z39 > z32:
+                    rev = R_131
+        r32 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_32(rbd)
+            return b1
+        if r40:
+            if exr_40(rt_0_1):
+                return 41
+        if r33:
+            if exr_33(rt_1_0):
+                return 34
+        if r24:
+            if exr_24(rt_0_7):
+                return 25
+        if r39:
+            if exr_39(rt_7_0):
+                return 40
+        if g2_32:
+            r = bf_32()
+            if r:
+                return exec_bf(32, r)
+        nxt = sh2_32()
+        if nxt:
+            return nxt
+        nxt = r1bf_32()
+        if nxt:
+            return nxt
+        if True in {r8, r17, r23, r26, r30, r35, r37, r42, r46, r49, r55, r56}:
+            return sh3_scan(32)
+        return 0
 
 def db_33():
     global r33
-    rev = None
-    if c41 == c33:
-        if z41 < z33:
-            push(North)
-            dcur_33()
-            dae_41(North)
-            return 34
-        if not rev:
-            if z41 > z33:
-                rev = R_132
-    if c34 == c33:
-        if z34 < z33:
-            push(East)
-            dcur_33()
-            dae_34(East)
-            return 34
-        if not rev:
-            if z34 > z33:
-                rev = R_133
-    if c25 == c33:
-        if z25 < z33:
-            push(South)
-            dcur_33()
-            dae_25(South)
-            return 34
-        if not rev:
-            if z25 > z33:
-                rev = R_134
-    if c32 == c33:
-        if z32 < z33:
-            push(West)
-            dcur_33()
-            dae_32(West)
-            return 34
-        if not rev:
-            if z32 > z33:
-                rev = R_135
-    r33 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_33(rbd)
-        return b1
-    if r41:
-        if exr_41(rt_0_1):
-            return 42
-    if r34:
-        if exr_34(rt_1_0):
-            return 35
-    if r25:
-        if exr_25(rt_0_7):
-            return 26
-    if r32:
-        if exr_32(rt_7_0):
-            return 33
-    if z33 > 1:
-        r = bf_33()
-        if r:
-            return exec_bf(33, r, dcur_ur_33)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c41 == c33:
+            if z41 < z33:
+                push(North)
+                dcur_33()
+                dae_41(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z41 > z33:
+                    rev = R_132
+        if c34 == c33:
+            if z34 < z33:
+                push(East)
+                dcur_33()
+                dae_34(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z34 > z33:
+                    rev = R_133
+        if c25 == c33:
+            if z25 < z33:
+                push(South)
+                dcur_33()
+                dae_25(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z25 > z33:
+                    rev = R_134
+        if c32 == c33:
+            if z32 < z33:
+                push(West)
+                dcur_33()
+                dae_32(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z32 > z33:
+                    rev = R_135
+        r33 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_33(rbd)
+            return b1
+        if r41:
+            if exr_41(rt_0_1):
+                return 42
+        if r34:
+            if exr_34(rt_1_0):
+                return 35
+        if r25:
+            if exr_25(rt_0_7):
+                return 26
+        if r32:
+            if exr_32(rt_7_0):
+                return 33
+        if g2_33:
+            r = bf_33()
+            if r:
+                return exec_bf(33, r)
+        nxt = sh2_33()
+        if nxt:
+            return nxt
+        nxt = r1bf_33()
+        if nxt:
+            return nxt
+        if True in {r9, r16, r18, r27, r31, r36, r38, r43, r47, r48, r50, r57}:
+            return sh3_scan(33)
+        return 0
 
 def db_34():
     global r34
-    rev = None
-    if c42 == c34:
-        if z42 < z34:
-            push(North)
-            dcur_34()
-            dae_42(North)
-            return 35
-        if not rev:
-            if z42 > z34:
-                rev = R_136
-    if c35 == c34:
-        if z35 < z34:
-            push(East)
-            dcur_34()
-            dae_35(East)
-            return 35
-        if not rev:
-            if z35 > z34:
-                rev = R_137
-    if c26 == c34:
-        if z26 < z34:
-            push(South)
-            dcur_34()
-            dae_26(South)
-            return 35
-        if not rev:
-            if z26 > z34:
-                rev = R_138
-    if c33 == c34:
-        if z33 < z34:
-            push(West)
-            dcur_34()
-            dae_33(West)
-            return 35
-        if not rev:
-            if z33 > z34:
-                rev = R_139
-    r34 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_34(rbd)
-        return b1
-    if r42:
-        if exr_42(rt_0_1):
-            return 43
-    if r35:
-        if exr_35(rt_1_0):
-            return 36
-    if r26:
-        if exr_26(rt_0_7):
-            return 27
-    if r33:
-        if exr_33(rt_7_0):
-            return 34
-    if z34 > 1:
-        r = bf_34()
-        if r:
-            return exec_bf(34, r, dcur_ur_34)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c42 == c34:
+            if z42 < z34:
+                push(North)
+                dcur_34()
+                dae_42(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z42 > z34:
+                    rev = R_136
+        if c35 == c34:
+            if z35 < z34:
+                push(East)
+                dcur_34()
+                dae_35(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z35 > z34:
+                    rev = R_137
+        if c26 == c34:
+            if z26 < z34:
+                push(South)
+                dcur_34()
+                dae_26(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z26 > z34:
+                    rev = R_138
+        if c33 == c34:
+            if z33 < z34:
+                push(West)
+                dcur_34()
+                dae_33(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z33 > z34:
+                    rev = R_139
+        r34 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_34(rbd)
+            return b1
+        if r42:
+            if exr_42(rt_0_1):
+                return 43
+        if r35:
+            if exr_35(rt_1_0):
+                return 36
+        if r26:
+            if exr_26(rt_0_7):
+                return 27
+        if r33:
+            if exr_33(rt_7_0):
+                return 34
+        if g2_34:
+            r = bf_34()
+            if r:
+                return exec_bf(34, r)
+        nxt = sh2_34()
+        if nxt:
+            return nxt
+        nxt = r1bf_34()
+        if nxt:
+            return nxt
+        if True in {r10, r17, r19, r24, r28, r37, r39, r40, r44, r49, r51, r58}:
+            return sh3_scan(34)
+        return 0
 
 def db_35():
     global r35
-    rev = None
-    if c43 == c35:
-        if z43 < z35:
-            push(North)
-            dcur_35()
-            dae_43(North)
-            return 36
-        if not rev:
-            if z43 > z35:
-                rev = R_140
-    if c36 == c35:
-        if z36 < z35:
-            push(East)
-            dcur_35()
-            dae_36(East)
-            return 36
-        if not rev:
-            if z36 > z35:
-                rev = R_141
-    if c27 == c35:
-        if z27 < z35:
-            push(South)
-            dcur_35()
-            dae_27(South)
-            return 36
-        if not rev:
-            if z27 > z35:
-                rev = R_142
-    if c34 == c35:
-        if z34 < z35:
-            push(West)
-            dcur_35()
-            dae_34(West)
-            return 36
-        if not rev:
-            if z34 > z35:
-                rev = R_143
-    r35 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_35(rbd)
-        return b1
-    if r43:
-        if exr_43(rt_0_1):
-            return 44
-    if r36:
-        if exr_36(rt_1_0):
-            return 37
-    if r27:
-        if exr_27(rt_0_7):
-            return 28
-    if r34:
-        if exr_34(rt_7_0):
-            return 35
-    if z35 > 1:
-        r = bf_35()
-        if r:
-            return exec_bf(35, r, dcur_ur_35)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c43 == c35:
+            if z43 < z35:
+                push(North)
+                dcur_35()
+                dae_43(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z43 > z35:
+                    rev = R_140
+        if c36 == c35:
+            if z36 < z35:
+                push(East)
+                dcur_35()
+                dae_36(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z36 > z35:
+                    rev = R_141
+        if c27 == c35:
+            if z27 < z35:
+                push(South)
+                dcur_35()
+                dae_27(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z27 > z35:
+                    rev = R_142
+        if c34 == c35:
+            if z34 < z35:
+                push(West)
+                dcur_35()
+                dae_34(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z34 > z35:
+                    rev = R_143
+        r35 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_35(rbd)
+            return b1
+        if r43:
+            if exr_43(rt_0_1):
+                return 44
+        if r36:
+            if exr_36(rt_1_0):
+                return 37
+        if r27:
+            if exr_27(rt_0_7):
+                return 28
+        if r34:
+            if exr_34(rt_7_0):
+                return 35
+        if g2_35:
+            r = bf_35()
+            if r:
+                return exec_bf(35, r)
+        nxt = sh2_35()
+        if nxt:
+            return nxt
+        nxt = r1bf_35()
+        if nxt:
+            return nxt
+        if True in {r11, r18, r20, r25, r29, r32, r38, r41, r45, r50, r52, r59}:
+            return sh3_scan(35)
+        return 0
 
 def db_36():
     global r36
-    rev = None
-    if c44 == c36:
-        if z44 < z36:
-            push(North)
-            dcur_36()
-            dae_44(North)
-            return 37
-        if not rev:
-            if z44 > z36:
-                rev = R_144
-    if c37 == c36:
-        if z37 < z36:
-            push(East)
-            dcur_36()
-            dae_37(East)
-            return 37
-        if not rev:
-            if z37 > z36:
-                rev = R_145
-    if c28 == c36:
-        if z28 < z36:
-            push(South)
-            dcur_36()
-            dae_28(South)
-            return 37
-        if not rev:
-            if z28 > z36:
-                rev = R_146
-    if c35 == c36:
-        if z35 < z36:
-            push(West)
-            dcur_36()
-            dae_35(West)
-            return 37
-        if not rev:
-            if z35 > z36:
-                rev = R_147
-    r36 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_36(rbd)
-        return b1
-    if r44:
-        if exr_44(rt_0_1):
-            return 45
-    if r37:
-        if exr_37(rt_1_0):
-            return 38
-    if r28:
-        if exr_28(rt_0_7):
-            return 29
-    if r35:
-        if exr_35(rt_7_0):
-            return 36
-    if z36 > 1:
-        r = bf_36()
-        if r:
-            return exec_bf(36, r, dcur_ur_36)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c44 == c36:
+            if z44 < z36:
+                push(North)
+                dcur_36()
+                dae_44(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z44 > z36:
+                    rev = R_144
+        if c37 == c36:
+            if z37 < z36:
+                push(East)
+                dcur_36()
+                dae_37(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z37 > z36:
+                    rev = R_145
+        if c28 == c36:
+            if z28 < z36:
+                push(South)
+                dcur_36()
+                dae_28(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z28 > z36:
+                    rev = R_146
+        if c35 == c36:
+            if z35 < z36:
+                push(West)
+                dcur_36()
+                dae_35(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z35 > z36:
+                    rev = R_147
+        r36 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_36(rbd)
+            return b1
+        if r44:
+            if exr_44(rt_0_1):
+                return 45
+        if r37:
+            if exr_37(rt_1_0):
+                return 38
+        if r28:
+            if exr_28(rt_0_7):
+                return 29
+        if r35:
+            if exr_35(rt_7_0):
+                return 36
+        if g2_36:
+            r = bf_36()
+            if r:
+                return exec_bf(36, r)
+        nxt = sh2_36()
+        if nxt:
+            return nxt
+        nxt = r1bf_36()
+        if nxt:
+            return nxt
+        if True in {r12, r19, r21, r26, r30, r33, r39, r42, r46, r51, r53, r60}:
+            return sh3_scan(36)
+        return 0
 
 def db_37():
     global r37
-    rev = None
-    if c45 == c37:
-        if z45 < z37:
-            push(North)
-            dcur_37()
-            dae_45(North)
-            return 38
-        if not rev:
-            if z45 > z37:
-                rev = R_148
-    if c38 == c37:
-        if z38 < z37:
-            push(East)
-            dcur_37()
-            dae_38(East)
-            return 38
-        if not rev:
-            if z38 > z37:
-                rev = R_149
-    if c29 == c37:
-        if z29 < z37:
-            push(South)
-            dcur_37()
-            dae_29(South)
-            return 38
-        if not rev:
-            if z29 > z37:
-                rev = R_150
-    if c36 == c37:
-        if z36 < z37:
-            push(West)
-            dcur_37()
-            dae_36(West)
-            return 38
-        if not rev:
-            if z36 > z37:
-                rev = R_151
-    r37 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_37(rbd)
-        return b1
-    if r45:
-        if exr_45(rt_0_1):
-            return 46
-    if r38:
-        if exr_38(rt_1_0):
-            return 39
-    if r29:
-        if exr_29(rt_0_7):
-            return 30
-    if r36:
-        if exr_36(rt_7_0):
-            return 37
-    if z37 > 1:
-        r = bf_37()
-        if r:
-            return exec_bf(37, r, dcur_ur_37)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c45 == c37:
+            if z45 < z37:
+                push(North)
+                dcur_37()
+                dae_45(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z45 > z37:
+                    rev = R_148
+        if c38 == c37:
+            if z38 < z37:
+                push(East)
+                dcur_37()
+                dae_38(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z38 > z37:
+                    rev = R_149
+        if c29 == c37:
+            if z29 < z37:
+                push(South)
+                dcur_37()
+                dae_29(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z29 > z37:
+                    rev = R_150
+        if c36 == c37:
+            if z36 < z37:
+                push(West)
+                dcur_37()
+                dae_36(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z36 > z37:
+                    rev = R_151
+        r37 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_37(rbd)
+            return b1
+        if r45:
+            if exr_45(rt_0_1):
+                return 46
+        if r38:
+            if exr_38(rt_1_0):
+                return 39
+        if r29:
+            if exr_29(rt_0_7):
+                return 30
+        if r36:
+            if exr_36(rt_7_0):
+                return 37
+        if g2_37:
+            r = bf_37()
+            if r:
+                return exec_bf(37, r)
+        nxt = sh2_37()
+        if nxt:
+            return nxt
+        nxt = r1bf_37()
+        if nxt:
+            return nxt
+        if True in {r13, r20, r22, r27, r31, r32, r34, r43, r47, r52, r54, r61}:
+            return sh3_scan(37)
+        return 0
 
 def db_38():
     global r38
-    rev = None
-    if c46 == c38:
-        if z46 < z38:
-            push(North)
-            dcur_38()
-            dae_46(North)
-            return 39
-        if not rev:
-            if z46 > z38:
-                rev = R_152
-    if c39 == c38:
-        if z39 < z38:
-            push(East)
-            dcur_38()
-            dae_39(East)
-            return 39
-        if not rev:
-            if z39 > z38:
-                rev = R_153
-    if c30 == c38:
-        if z30 < z38:
-            push(South)
-            dcur_38()
-            dae_30(South)
-            return 39
-        if not rev:
-            if z30 > z38:
-                rev = R_154
-    if c37 == c38:
-        if z37 < z38:
-            push(West)
-            dcur_38()
-            dae_37(West)
-            return 39
-        if not rev:
-            if z37 > z38:
-                rev = R_155
-    r38 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_38(rbd)
-        return b1
-    if r46:
-        if exr_46(rt_0_1):
-            return 47
-    if r39:
-        if exr_39(rt_1_0):
-            return 40
-    if r30:
-        if exr_30(rt_0_7):
-            return 31
-    if r37:
-        if exr_37(rt_7_0):
-            return 38
-    if z38 > 1:
-        r = bf_38()
-        if r:
-            return exec_bf(38, r, dcur_ur_38)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c46 == c38:
+            if z46 < z38:
+                push(North)
+                dcur_38()
+                dae_46(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z46 > z38:
+                    rev = R_152
+        if c39 == c38:
+            if z39 < z38:
+                push(East)
+                dcur_38()
+                dae_39(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z39 > z38:
+                    rev = R_153
+        if c30 == c38:
+            if z30 < z38:
+                push(South)
+                dcur_38()
+                dae_30(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z30 > z38:
+                    rev = R_154
+        if c37 == c38:
+            if z37 < z38:
+                push(West)
+                dcur_38()
+                dae_37(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z37 > z38:
+                    rev = R_155
+        r38 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_38(rbd)
+            return b1
+        if r46:
+            if exr_46(rt_0_1):
+                return 47
+        if r39:
+            if exr_39(rt_1_0):
+                return 40
+        if r30:
+            if exr_30(rt_0_7):
+                return 31
+        if r37:
+            if exr_37(rt_7_0):
+                return 38
+        if g2_38:
+            r = bf_38()
+            if r:
+                return exec_bf(38, r)
+        nxt = sh2_38()
+        if nxt:
+            return nxt
+        nxt = r1bf_38()
+        if nxt:
+            return nxt
+        if True in {r14, r21, r23, r24, r28, r33, r35, r40, r44, r53, r55, r62}:
+            return sh3_scan(38)
+        return 0
 
 def db_39():
     global r39
-    rev = None
-    if c47 == c39:
-        if z47 < z39:
-            push(North)
-            dcur_39()
-            dae_47(North)
-            return 40
-        if not rev:
-            if z47 > z39:
-                rev = R_156
-    if c32 == c39:
-        if z32 < z39:
-            push(East)
-            dcur_39()
-            dae_32(East)
-            return 40
-        if not rev:
-            if z32 > z39:
-                rev = R_157
-    if c31 == c39:
-        if z31 < z39:
-            push(South)
-            dcur_39()
-            dae_31(South)
-            return 40
-        if not rev:
-            if z31 > z39:
-                rev = R_158
-    if c38 == c39:
-        if z38 < z39:
-            push(West)
-            dcur_39()
-            dae_38(West)
-            return 40
-        if not rev:
-            if z38 > z39:
-                rev = R_159
-    r39 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_39(rbd)
-        return b1
-    if r47:
-        if exr_47(rt_0_1):
-            return 48
-    if r32:
-        if exr_32(rt_1_0):
-            return 33
-    if r31:
-        if exr_31(rt_0_7):
-            return 32
-    if r38:
-        if exr_38(rt_7_0):
-            return 39
-    if z39 > 1:
-        r = bf_39()
-        if r:
-            return exec_bf(39, r, dcur_ur_39)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c47 == c39:
+            if z47 < z39:
+                push(North)
+                dcur_39()
+                dae_47(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z47 > z39:
+                    rev = R_156
+        if c32 == c39:
+            if z32 < z39:
+                push(East)
+                dcur_39()
+                dae_32(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z32 > z39:
+                    rev = R_157
+        if c31 == c39:
+            if z31 < z39:
+                push(South)
+                dcur_39()
+                dae_31(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z31 > z39:
+                    rev = R_158
+        if c38 == c39:
+            if z38 < z39:
+                push(West)
+                dcur_39()
+                dae_38(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z38 > z39:
+                    rev = R_159
+        r39 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_39(rbd)
+            return b1
+        if r47:
+            if exr_47(rt_0_1):
+                return 48
+        if r32:
+            if exr_32(rt_1_0):
+                return 33
+        if r31:
+            if exr_31(rt_0_7):
+                return 32
+        if r38:
+            if exr_38(rt_7_0):
+                return 39
+        if g2_39:
+            r = bf_39()
+            if r:
+                return exec_bf(39, r)
+        nxt = sh2_39()
+        if nxt:
+            return nxt
+        nxt = r1bf_39()
+        if nxt:
+            return nxt
+        if True in {r15, r16, r22, r25, r29, r34, r36, r41, r45, r48, r54, r63}:
+            return sh3_scan(39)
+        return 0
 
 def db_40():
     global r40
-    rev = None
-    if c48 == c40:
-        if z48 < z40:
-            push(North)
-            dcur_40()
-            dae_48(North)
-            return 41
-        if not rev:
-            if z48 > z40:
-                rev = R_160
-    if c41 == c40:
-        if z41 < z40:
-            push(East)
-            dcur_40()
-            dae_41(East)
-            return 41
-        if not rev:
-            if z41 > z40:
-                rev = R_161
-    if c32 == c40:
-        if z32 < z40:
-            push(South)
-            dcur_40()
-            dae_32(South)
-            return 41
-        if not rev:
-            if z32 > z40:
-                rev = R_162
-    if c47 == c40:
-        if z47 < z40:
-            push(West)
-            dcur_40()
-            dae_47(West)
-            return 41
-        if not rev:
-            if z47 > z40:
-                rev = R_163
-    r40 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_40(rbd)
-        return b1
-    if r48:
-        if exr_48(rt_0_1):
-            return 49
-    if r41:
-        if exr_41(rt_1_0):
-            return 42
-    if r32:
-        if exr_32(rt_0_7):
-            return 33
-    if r47:
-        if exr_47(rt_7_0):
-            return 48
-    if z40 > 1:
-        r = bf_40()
-        if r:
-            return exec_bf(40, r, dcur_ur_40)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c48 == c40:
+            if z48 < z40:
+                push(North)
+                dcur_40()
+                dae_48(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z48 > z40:
+                    rev = R_160
+        if c41 == c40:
+            if z41 < z40:
+                push(East)
+                dcur_40()
+                dae_41(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z41 > z40:
+                    rev = R_161
+        if c32 == c40:
+            if z32 < z40:
+                push(South)
+                dcur_40()
+                dae_32(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z32 > z40:
+                    rev = R_162
+        if c47 == c40:
+            if z47 < z40:
+                push(West)
+                dcur_40()
+                dae_47(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z47 > z40:
+                    rev = R_163
+        r40 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_40(rbd)
+            return b1
+        if r48:
+            if exr_48(rt_0_1):
+                return 49
+        if r41:
+            if exr_41(rt_1_0):
+                return 42
+        if r32:
+            if exr_32(rt_0_7):
+                return 33
+        if r47:
+            if exr_47(rt_7_0):
+                return 48
+        if g2_40:
+            r = bf_40()
+            if r:
+                return exec_bf(40, r)
+        nxt = sh2_40()
+        if nxt:
+            return nxt
+        nxt = r1bf_40()
+        if nxt:
+            return nxt
+        if True in {r16, r25, r31, r34, r38, r43, r45, r50, r54, r57, r63}:
+            return sh3_scan(40)
+        return 0
 
 def db_41():
     global r41
-    rev = None
-    if c49 == c41:
-        if z49 < z41:
-            push(North)
-            dcur_41()
-            dae_49(North)
-            return 42
-        if not rev:
-            if z49 > z41:
-                rev = R_164
-    if c42 == c41:
-        if z42 < z41:
-            push(East)
-            dcur_41()
-            dae_42(East)
-            return 42
-        if not rev:
-            if z42 > z41:
-                rev = R_165
-    if c33 == c41:
-        if z33 < z41:
-            push(South)
-            dcur_41()
-            dae_33(South)
-            return 42
-        if not rev:
-            if z33 > z41:
-                rev = R_166
-    if c40 == c41:
-        if z40 < z41:
-            push(West)
-            dcur_41()
-            dae_40(West)
-            return 42
-        if not rev:
-            if z40 > z41:
-                rev = R_167
-    r41 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_41(rbd)
-        return b1
-    if r49:
-        if exr_49(rt_0_1):
-            return 50
-    if r42:
-        if exr_42(rt_1_0):
-            return 43
-    if r33:
-        if exr_33(rt_0_7):
-            return 34
-    if r40:
-        if exr_40(rt_7_0):
-            return 41
-    if z41 > 1:
-        r = bf_41()
-        if r:
-            return exec_bf(41, r, dcur_ur_41)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c49 == c41:
+            if z49 < z41:
+                push(North)
+                dcur_41()
+                dae_49(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z49 > z41:
+                    rev = R_164
+        if c42 == c41:
+            if z42 < z41:
+                push(East)
+                dcur_41()
+                dae_42(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z42 > z41:
+                    rev = R_165
+        if c33 == c41:
+            if z33 < z41:
+                push(South)
+                dcur_41()
+                dae_33(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z33 > z41:
+                    rev = R_166
+        if c40 == c41:
+            if z40 < z41:
+                push(West)
+                dcur_41()
+                dae_40(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z40 > z41:
+                    rev = R_167
+        r41 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_41(rbd)
+            return b1
+        if r49:
+            if exr_49(rt_0_1):
+                return 50
+        if r42:
+            if exr_42(rt_1_0):
+                return 43
+        if r33:
+            if exr_33(rt_0_7):
+                return 34
+        if r40:
+            if exr_40(rt_7_0):
+                return 41
+        if g2_41:
+            r = bf_41()
+            if r:
+                return exec_bf(41, r)
+        nxt = sh2_41()
+        if nxt:
+            return nxt
+        nxt = r1bf_41()
+        if nxt:
+            return nxt
+        if True in {r1, r17, r24, r26, r35, r39, r44, r46, r51, r55, r56, r58}:
+            return sh3_scan(41)
+        return 0
 
 def db_42():
     global r42
-    rev = None
-    if c50 == c42:
-        if z50 < z42:
-            push(North)
-            dcur_42()
-            dae_50(North)
-            return 43
-        if not rev:
-            if z50 > z42:
-                rev = R_168
-    if c43 == c42:
-        if z43 < z42:
-            push(East)
-            dcur_42()
-            dae_43(East)
-            return 43
-        if not rev:
-            if z43 > z42:
-                rev = R_169
-    if c34 == c42:
-        if z34 < z42:
-            push(South)
-            dcur_42()
-            dae_34(South)
-            return 43
-        if not rev:
-            if z34 > z42:
-                rev = R_170
-    if c41 == c42:
-        if z41 < z42:
-            push(West)
-            dcur_42()
-            dae_41(West)
-            return 43
-        if not rev:
-            if z41 > z42:
-                rev = R_171
-    r42 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_42(rbd)
-        return b1
-    if r50:
-        if exr_50(rt_0_1):
-            return 51
-    if r43:
-        if exr_43(rt_1_0):
-            return 44
-    if r34:
-        if exr_34(rt_0_7):
-            return 35
-    if r41:
-        if exr_41(rt_7_0):
-            return 42
-    if z42 > 1:
-        r = bf_42()
-        if r:
-            return exec_bf(42, r, dcur_ur_42)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c50 == c42:
+            if z50 < z42:
+                push(North)
+                dcur_42()
+                dae_50(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z50 > z42:
+                    rev = R_168
+        if c43 == c42:
+            if z43 < z42:
+                push(East)
+                dcur_42()
+                dae_43(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z43 > z42:
+                    rev = R_169
+        if c34 == c42:
+            if z34 < z42:
+                push(South)
+                dcur_42()
+                dae_34(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z34 > z42:
+                    rev = R_170
+        if c41 == c42:
+            if z41 < z42:
+                push(West)
+                dcur_42()
+                dae_41(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z41 > z42:
+                    rev = R_171
+        r42 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_42(rbd)
+            return b1
+        if r50:
+            if exr_50(rt_0_1):
+                return 51
+        if r43:
+            if exr_43(rt_1_0):
+                return 44
+        if r34:
+            if exr_34(rt_0_7):
+                return 35
+        if r41:
+            if exr_41(rt_7_0):
+                return 42
+        if g2_42:
+            r = bf_42()
+            if r:
+                return exec_bf(42, r)
+        nxt = sh2_42()
+        if nxt:
+            return nxt
+        nxt = r1bf_42()
+        if nxt:
+            return nxt
+        if True in {r2, r18, r25, r27, r32, r36, r45, r47, r48, r52, r57, r59}:
+            return sh3_scan(42)
+        return 0
 
 def db_43():
     global r43
-    rev = None
-    if c51 == c43:
-        if z51 < z43:
-            push(North)
-            dcur_43()
-            dae_51(North)
-            return 44
-        if not rev:
-            if z51 > z43:
-                rev = R_172
-    if c44 == c43:
-        if z44 < z43:
-            push(East)
-            dcur_43()
-            dae_44(East)
-            return 44
-        if not rev:
-            if z44 > z43:
-                rev = R_173
-    if c35 == c43:
-        if z35 < z43:
-            push(South)
-            dcur_43()
-            dae_35(South)
-            return 44
-        if not rev:
-            if z35 > z43:
-                rev = R_174
-    if c42 == c43:
-        if z42 < z43:
-            push(West)
-            dcur_43()
-            dae_42(West)
-            return 44
-        if not rev:
-            if z42 > z43:
-                rev = R_175
-    r43 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_43(rbd)
-        return b1
-    if r51:
-        if exr_51(rt_0_1):
-            return 52
-    if r44:
-        if exr_44(rt_1_0):
-            return 45
-    if r35:
-        if exr_35(rt_0_7):
-            return 36
-    if r42:
-        if exr_42(rt_7_0):
-            return 43
-    if z43 > 1:
-        r = bf_43()
-        if r:
-            return exec_bf(43, r, dcur_ur_43)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c51 == c43:
+            if z51 < z43:
+                push(North)
+                dcur_43()
+                dae_51(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z51 > z43:
+                    rev = R_172
+        if c44 == c43:
+            if z44 < z43:
+                push(East)
+                dcur_43()
+                dae_44(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z44 > z43:
+                    rev = R_173
+        if c35 == c43:
+            if z35 < z43:
+                push(South)
+                dcur_43()
+                dae_35(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z35 > z43:
+                    rev = R_174
+        if c42 == c43:
+            if z42 < z43:
+                push(West)
+                dcur_43()
+                dae_42(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z42 > z43:
+                    rev = R_175
+        r43 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_43(rbd)
+            return b1
+        if r51:
+            if exr_51(rt_0_1):
+                return 52
+        if r44:
+            if exr_44(rt_1_0):
+                return 45
+        if r35:
+            if exr_35(rt_0_7):
+                return 36
+        if r42:
+            if exr_42(rt_7_0):
+                return 43
+        if g2_43:
+            r = bf_43()
+            if r:
+                return exec_bf(43, r)
+        nxt = sh2_43()
+        if nxt:
+            return nxt
+        nxt = r1bf_43()
+        if nxt:
+            return nxt
+        if True in {r3, r19, r26, r28, r33, r37, r40, r46, r49, r53, r58, r60}:
+            return sh3_scan(43)
+        return 0
 
 def db_44():
     global r44
-    rev = None
-    if c52 == c44:
-        if z52 < z44:
-            push(North)
-            dcur_44()
-            dae_52(North)
-            return 45
-        if not rev:
-            if z52 > z44:
-                rev = R_176
-    if c45 == c44:
-        if z45 < z44:
-            push(East)
-            dcur_44()
-            dae_45(East)
-            return 45
-        if not rev:
-            if z45 > z44:
-                rev = R_177
-    if c36 == c44:
-        if z36 < z44:
-            push(South)
-            dcur_44()
-            dae_36(South)
-            return 45
-        if not rev:
-            if z36 > z44:
-                rev = R_178
-    if c43 == c44:
-        if z43 < z44:
-            push(West)
-            dcur_44()
-            dae_43(West)
-            return 45
-        if not rev:
-            if z43 > z44:
-                rev = R_179
-    r44 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_44(rbd)
-        return b1
-    if r52:
-        if exr_52(rt_0_1):
-            return 53
-    if r45:
-        if exr_45(rt_1_0):
-            return 46
-    if r36:
-        if exr_36(rt_0_7):
-            return 37
-    if r43:
-        if exr_43(rt_7_0):
-            return 44
-    if z44 > 1:
-        r = bf_44()
-        if r:
-            return exec_bf(44, r, dcur_ur_44)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c52 == c44:
+            if z52 < z44:
+                push(North)
+                dcur_44()
+                dae_52(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z52 > z44:
+                    rev = R_176
+        if c45 == c44:
+            if z45 < z44:
+                push(East)
+                dcur_44()
+                dae_45(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z45 > z44:
+                    rev = R_177
+        if c36 == c44:
+            if z36 < z44:
+                push(South)
+                dcur_44()
+                dae_36(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z36 > z44:
+                    rev = R_178
+        if c43 == c44:
+            if z43 < z44:
+                push(West)
+                dcur_44()
+                dae_43(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z43 > z44:
+                    rev = R_179
+        r44 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_44(rbd)
+            return b1
+        if r52:
+            if exr_52(rt_0_1):
+                return 53
+        if r45:
+            if exr_45(rt_1_0):
+                return 46
+        if r36:
+            if exr_36(rt_0_7):
+                return 37
+        if r43:
+            if exr_43(rt_7_0):
+                return 44
+        if g2_44:
+            r = bf_44()
+            if r:
+                return exec_bf(44, r)
+        nxt = sh2_44()
+        if nxt:
+            return nxt
+        nxt = r1bf_44()
+        if nxt:
+            return nxt
+        if True in {r4, r20, r27, r29, r34, r38, r41, r47, r50, r54, r59, r61}:
+            return sh3_scan(44)
+        return 0
 
 def db_45():
     global r45
-    rev = None
-    if c53 == c45:
-        if z53 < z45:
-            push(North)
-            dcur_45()
-            dae_53(North)
-            return 46
-        if not rev:
-            if z53 > z45:
-                rev = R_180
-    if c46 == c45:
-        if z46 < z45:
-            push(East)
-            dcur_45()
-            dae_46(East)
-            return 46
-        if not rev:
-            if z46 > z45:
-                rev = R_181
-    if c37 == c45:
-        if z37 < z45:
-            push(South)
-            dcur_45()
-            dae_37(South)
-            return 46
-        if not rev:
-            if z37 > z45:
-                rev = R_182
-    if c44 == c45:
-        if z44 < z45:
-            push(West)
-            dcur_45()
-            dae_44(West)
-            return 46
-        if not rev:
-            if z44 > z45:
-                rev = R_183
-    r45 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_45(rbd)
-        return b1
-    if r53:
-        if exr_53(rt_0_1):
-            return 54
-    if r46:
-        if exr_46(rt_1_0):
-            return 47
-    if r37:
-        if exr_37(rt_0_7):
-            return 38
-    if r44:
-        if exr_44(rt_7_0):
-            return 45
-    if z45 > 1:
-        r = bf_45()
-        if r:
-            return exec_bf(45, r, dcur_ur_45)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c53 == c45:
+            if z53 < z45:
+                push(North)
+                dcur_45()
+                dae_53(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z53 > z45:
+                    rev = R_180
+        if c46 == c45:
+            if z46 < z45:
+                push(East)
+                dcur_45()
+                dae_46(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z46 > z45:
+                    rev = R_181
+        if c37 == c45:
+            if z37 < z45:
+                push(South)
+                dcur_45()
+                dae_37(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z37 > z45:
+                    rev = R_182
+        if c44 == c45:
+            if z44 < z45:
+                push(West)
+                dcur_45()
+                dae_44(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z44 > z45:
+                    rev = R_183
+        r45 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_45(rbd)
+            return b1
+        if r53:
+            if exr_53(rt_0_1):
+                return 54
+        if r46:
+            if exr_46(rt_1_0):
+                return 47
+        if r37:
+            if exr_37(rt_0_7):
+                return 38
+        if r44:
+            if exr_44(rt_7_0):
+                return 45
+        if g2_45:
+            r = bf_45()
+            if r:
+                return exec_bf(45, r)
+        nxt = sh2_45()
+        if nxt:
+            return nxt
+        nxt = r1bf_45()
+        if nxt:
+            return nxt
+        if True in {r5, r21, r28, r30, r35, r39, r40, r42, r51, r55, r60, r62}:
+            return sh3_scan(45)
+        return 0
 
 def db_46():
     global r46
-    rev = None
-    if c54 == c46:
-        if z54 < z46:
-            push(North)
-            dcur_46()
-            dae_54(North)
-            return 47
-        if not rev:
-            if z54 > z46:
-                rev = R_184
-    if c47 == c46:
-        if z47 < z46:
-            push(East)
-            dcur_46()
-            dae_47(East)
-            return 47
-        if not rev:
-            if z47 > z46:
-                rev = R_185
-    if c38 == c46:
-        if z38 < z46:
-            push(South)
-            dcur_46()
-            dae_38(South)
-            return 47
-        if not rev:
-            if z38 > z46:
-                rev = R_186
-    if c45 == c46:
-        if z45 < z46:
-            push(West)
-            dcur_46()
-            dae_45(West)
-            return 47
-        if not rev:
-            if z45 > z46:
-                rev = R_187
-    r46 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_46(rbd)
-        return b1
-    if r54:
-        if exr_54(rt_0_1):
-            return 55
-    if r47:
-        if exr_47(rt_1_0):
-            return 48
-    if r38:
-        if exr_38(rt_0_7):
-            return 39
-    if r45:
-        if exr_45(rt_7_0):
-            return 46
-    if z46 > 1:
-        r = bf_46()
-        if r:
-            return exec_bf(46, r, dcur_ur_46)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c54 == c46:
+            if z54 < z46:
+                push(North)
+                dcur_46()
+                dae_54(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z54 > z46:
+                    rev = R_184
+        if c47 == c46:
+            if z47 < z46:
+                push(East)
+                dcur_46()
+                dae_47(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z47 > z46:
+                    rev = R_185
+        if c38 == c46:
+            if z38 < z46:
+                push(South)
+                dcur_46()
+                dae_38(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z38 > z46:
+                    rev = R_186
+        if c45 == c46:
+            if z45 < z46:
+                push(West)
+                dcur_46()
+                dae_45(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z45 > z46:
+                    rev = R_187
+        r46 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_46(rbd)
+            return b1
+        if r54:
+            if exr_54(rt_0_1):
+                return 55
+        if r47:
+            if exr_47(rt_1_0):
+                return 48
+        if r38:
+            if exr_38(rt_0_7):
+                return 39
+        if r45:
+            if exr_45(rt_7_0):
+                return 46
+        if g2_46:
+            r = bf_46()
+            if r:
+                return exec_bf(46, r)
+        nxt = sh2_46()
+        if nxt:
+            return nxt
+        nxt = r1bf_46()
+        if nxt:
+            return nxt
+        if True in {r6, r22, r29, r31, r32, r36, r41, r43, r48, r52, r61, r63}:
+            return sh3_scan(46)
+        return 0
 
 def db_47():
     global r47
-    rev = None
-    if c55 == c47:
-        if z55 < z47:
-            push(North)
-            dcur_47()
-            dae_55(North)
-            return 48
-        if not rev:
-            if z55 > z47:
-                rev = R_188
-    if c40 == c47:
-        if z40 < z47:
-            push(East)
-            dcur_47()
-            dae_40(East)
-            return 48
-        if not rev:
-            if z40 > z47:
-                rev = R_189
-    if c39 == c47:
-        if z39 < z47:
-            push(South)
-            dcur_47()
-            dae_39(South)
-            return 48
-        if not rev:
-            if z39 > z47:
-                rev = R_190
-    if c46 == c47:
-        if z46 < z47:
-            push(West)
-            dcur_47()
-            dae_46(West)
-            return 48
-        if not rev:
-            if z46 > z47:
-                rev = R_191
-    r47 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_47(rbd)
-        return b1
-    if r55:
-        if exr_55(rt_0_1):
-            return 56
-    if r40:
-        if exr_40(rt_1_0):
-            return 41
-    if r39:
-        if exr_39(rt_0_7):
-            return 40
-    if r46:
-        if exr_46(rt_7_0):
-            return 47
-    if z47 > 1:
-        r = bf_47()
-        if r:
-            return exec_bf(47, r, dcur_ur_47)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c55 == c47:
+            if z55 < z47:
+                push(North)
+                dcur_47()
+                dae_55(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z55 > z47:
+                    rev = R_188
+        if c40 == c47:
+            if z40 < z47:
+                push(East)
+                dcur_47()
+                dae_40(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z40 > z47:
+                    rev = R_189
+        if c39 == c47:
+            if z39 < z47:
+                push(South)
+                dcur_47()
+                dae_39(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z39 > z47:
+                    rev = R_190
+        if c46 == c47:
+            if z46 < z47:
+                push(West)
+                dcur_47()
+                dae_46(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z46 > z47:
+                    rev = R_191
+        r47 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_47(rbd)
+            return b1
+        if r55:
+            if exr_55(rt_0_1):
+                return 56
+        if r40:
+            if exr_40(rt_1_0):
+                return 41
+        if r39:
+            if exr_39(rt_0_7):
+                return 40
+        if r46:
+            if exr_46(rt_7_0):
+                return 47
+        if g2_47:
+            r = bf_47()
+            if r:
+                return exec_bf(47, r)
+        nxt = sh2_47()
+        if nxt:
+            return nxt
+        nxt = r1bf_47()
+        if nxt:
+            return nxt
+        if True in {r7, r23, r24, r30, r33, r37, r42, r44, r49, r53, r56, r62}:
+            return sh3_scan(47)
+        return 0
 
 def db_48():
     global r48
-    rev = None
-    if c56 == c48:
-        if z56 < z48:
-            push(North)
-            dcur_48()
-            dae_56(North)
-            return 49
-        if not rev:
-            if z56 > z48:
-                rev = R_192
-    if c49 == c48:
-        if z49 < z48:
-            push(East)
-            dcur_48()
-            dae_49(East)
-            return 49
-        if not rev:
-            if z49 > z48:
-                rev = R_193
-    if c40 == c48:
-        if z40 < z48:
-            push(South)
-            dcur_48()
-            dae_40(South)
-            return 49
-        if not rev:
-            if z40 > z48:
-                rev = R_194
-    if c55 == c48:
-        if z55 < z48:
-            push(West)
-            dcur_48()
-            dae_55(West)
-            return 49
-        if not rev:
-            if z55 > z48:
-                rev = R_195
-    r48 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_48(rbd)
-        return b1
-    if r56:
-        if exr_56(rt_0_1):
-            return 57
-    if r49:
-        if exr_49(rt_1_0):
-            return 50
-    if r40:
-        if exr_40(rt_0_7):
-            return 41
-    if r55:
-        if exr_55(rt_7_0):
-            return 56
-    if z48 > 1:
-        r = bf_48()
-        if r:
-            return exec_bf(48, r, dcur_ur_48)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c56 == c48:
+            if z56 < z48:
+                push(North)
+                dcur_48()
+                dae_56(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z56 > z48:
+                    rev = R_192
+        if c49 == c48:
+            if z49 < z48:
+                push(East)
+                dcur_48()
+                dae_49(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z49 > z48:
+                    rev = R_193
+        if c40 == c48:
+            if z40 < z48:
+                push(South)
+                dcur_48()
+                dae_40(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z40 > z48:
+                    rev = R_194
+        if c55 == c48:
+            if z55 < z48:
+                push(West)
+                dcur_48()
+                dae_55(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z55 > z48:
+                    rev = R_195
+        r48 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_48(rbd)
+            return b1
+        if r56:
+            if exr_56(rt_0_1):
+                return 57
+        if r49:
+            if exr_49(rt_1_0):
+                return 50
+        if r40:
+            if exr_40(rt_0_7):
+                return 41
+        if r55:
+            if exr_55(rt_7_0):
+                return 56
+        if g2_48:
+            r = bf_48()
+            if r:
+                return exec_bf(48, r)
+        nxt = sh2_48()
+        if nxt:
+            return nxt
+        nxt = r1bf_48()
+        if nxt:
+            return nxt
+        if True in {r1, r7, r8, r24, r33, r39, r42, r46, r51, r53, r58, r62}:
+            return sh3_scan(48)
+        return 0
 
 def db_49():
     global r49
-    rev = None
-    if c57 == c49:
-        if z57 < z49:
-            push(North)
-            dcur_49()
-            dae_57(North)
-            return 50
-        if not rev:
-            if z57 > z49:
-                rev = R_196
-    if c50 == c49:
-        if z50 < z49:
-            push(East)
-            dcur_49()
-            dae_50(East)
-            return 50
-        if not rev:
-            if z50 > z49:
-                rev = R_197
-    if c41 == c49:
-        if z41 < z49:
-            push(South)
-            dcur_49()
-            dae_41(South)
-            return 50
-        if not rev:
-            if z41 > z49:
-                rev = R_198
-    if c48 == c49:
-        if z48 < z49:
-            push(West)
-            dcur_49()
-            dae_48(West)
-            return 50
-        if not rev:
-            if z48 > z49:
-                rev = R_199
-    r49 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_49(rbd)
-        return b1
-    if r57:
-        if exr_57(rt_0_1):
-            return 58
-    if r50:
-        if exr_50(rt_1_0):
-            return 51
-    if r41:
-        if exr_41(rt_0_7):
-            return 42
-    if r48:
-        if exr_48(rt_7_0):
-            return 49
-    if z49 > 1:
-        r = bf_49()
-        if r:
-            return exec_bf(49, r, dcur_ur_49)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c57 == c49:
+            if z57 < z49:
+                push(North)
+                dcur_49()
+                dae_57(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z57 > z49:
+                    rev = R_196
+        if c50 == c49:
+            if z50 < z49:
+                push(East)
+                dcur_49()
+                dae_50(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z50 > z49:
+                    rev = R_197
+        if c41 == c49:
+            if z41 < z49:
+                push(South)
+                dcur_49()
+                dae_41(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z41 > z49:
+                    rev = R_198
+        if c48 == c49:
+            if z48 < z49:
+                push(West)
+                dcur_49()
+                dae_48(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z48 > z49:
+                    rev = R_199
+        r49 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_49(rbd)
+            return b1
+        if r57:
+            if exr_57(rt_0_1):
+                return 58
+        if r50:
+            if exr_50(rt_1_0):
+                return 51
+        if r41:
+            if exr_41(rt_0_7):
+                return 42
+        if r48:
+            if exr_48(rt_7_0):
+                return 49
+        if g2_49:
+            r = bf_49()
+            if r:
+                return exec_bf(49, r)
+        nxt = sh2_49()
+        if nxt:
+            return nxt
+        nxt = r1bf_49()
+        if nxt:
+            return nxt
+        if True in {r2, r9, r25, r32, r34, r43, r47, r52, r54, r59, r63}:
+            return sh3_scan(49)
+        return 0
 
 def db_50():
     global r50
-    rev = None
-    if c58 == c50:
-        if z58 < z50:
-            push(North)
-            dcur_50()
-            dae_58(North)
-            return 51
-        if not rev:
-            if z58 > z50:
-                rev = R_200
-    if c51 == c50:
-        if z51 < z50:
-            push(East)
-            dcur_50()
-            dae_51(East)
-            return 51
-        if not rev:
-            if z51 > z50:
-                rev = R_201
-    if c42 == c50:
-        if z42 < z50:
-            push(South)
-            dcur_50()
-            dae_42(South)
-            return 51
-        if not rev:
-            if z42 > z50:
-                rev = R_202
-    if c49 == c50:
-        if z49 < z50:
-            push(West)
-            dcur_50()
-            dae_49(West)
-            return 51
-        if not rev:
-            if z49 > z50:
-                rev = R_203
-    r50 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_50(rbd)
-        return b1
-    if r58:
-        if exr_58(rt_0_1):
-            return 59
-    if r51:
-        if exr_51(rt_1_0):
-            return 52
-    if r42:
-        if exr_42(rt_0_7):
-            return 43
-    if r49:
-        if exr_49(rt_7_0):
-            return 50
-    if z50 > 1:
-        r = bf_50()
-        if r:
-            return exec_bf(50, r, dcur_ur_50)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c58 == c50:
+            if z58 < z50:
+                push(North)
+                dcur_50()
+                dae_58(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z58 > z50:
+                    rev = R_200
+        if c51 == c50:
+            if z51 < z50:
+                push(East)
+                dcur_50()
+                dae_51(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z51 > z50:
+                    rev = R_201
+        if c42 == c50:
+            if z42 < z50:
+                push(South)
+                dcur_50()
+                dae_42(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z42 > z50:
+                    rev = R_202
+        if c49 == c50:
+            if z49 < z50:
+                push(West)
+                dcur_50()
+                dae_49(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z49 > z50:
+                    rev = R_203
+        r50 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_50(rbd)
+            return b1
+        if r58:
+            if exr_58(rt_0_1):
+                return 59
+        if r51:
+            if exr_51(rt_1_0):
+                return 52
+        if r42:
+            if exr_42(rt_0_7):
+                return 43
+        if r49:
+            if exr_49(rt_7_0):
+                return 50
+        if g2_50:
+            r = bf_50()
+            if r:
+                return exec_bf(50, r)
+        nxt = sh2_50()
+        if nxt:
+            return nxt
+        nxt = r1bf_50()
+        if nxt:
+            return nxt
+        if True in {r1, r3, r10, r26, r33, r35, r40, r44, r53, r55, r56, r60}:
+            return sh3_scan(50)
+        return 0
 
 def db_51():
     global r51
-    rev = None
-    if c59 == c51:
-        if z59 < z51:
-            push(North)
-            dcur_51()
-            dae_59(North)
-            return 52
-        if not rev:
-            if z59 > z51:
-                rev = R_204
-    if c52 == c51:
-        if z52 < z51:
-            push(East)
-            dcur_51()
-            dae_52(East)
-            return 52
-        if not rev:
-            if z52 > z51:
-                rev = R_205
-    if c43 == c51:
-        if z43 < z51:
-            push(South)
-            dcur_51()
-            dae_43(South)
-            return 52
-        if not rev:
-            if z43 > z51:
-                rev = R_206
-    if c50 == c51:
-        if z50 < z51:
-            push(West)
-            dcur_51()
-            dae_50(West)
-            return 52
-        if not rev:
-            if z50 > z51:
-                rev = R_207
-    r51 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_51(rbd)
-        return b1
-    if r59:
-        if exr_59(rt_0_1):
-            return 60
-    if r52:
-        if exr_52(rt_1_0):
-            return 53
-    if r43:
-        if exr_43(rt_0_7):
-            return 44
-    if r50:
-        if exr_50(rt_7_0):
-            return 51
-    if z51 > 1:
-        r = bf_51()
-        if r:
-            return exec_bf(51, r, dcur_ur_51)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c59 == c51:
+            if z59 < z51:
+                push(North)
+                dcur_51()
+                dae_59(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z59 > z51:
+                    rev = R_204
+        if c52 == c51:
+            if z52 < z51:
+                push(East)
+                dcur_51()
+                dae_52(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z52 > z51:
+                    rev = R_205
+        if c43 == c51:
+            if z43 < z51:
+                push(South)
+                dcur_51()
+                dae_43(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z43 > z51:
+                    rev = R_206
+        if c50 == c51:
+            if z50 < z51:
+                push(West)
+                dcur_51()
+                dae_50(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z50 > z51:
+                    rev = R_207
+        r51 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_51(rbd)
+            return b1
+        if r59:
+            if exr_59(rt_0_1):
+                return 60
+        if r52:
+            if exr_52(rt_1_0):
+                return 53
+        if r43:
+            if exr_43(rt_0_7):
+                return 44
+        if r50:
+            if exr_50(rt_7_0):
+                return 51
+        if g2_51:
+            r = bf_51()
+            if r:
+                return exec_bf(51, r)
+        nxt = sh2_51()
+        if nxt:
+            return nxt
+        nxt = r1bf_51()
+        if nxt:
+            return nxt
+        if True in {r2, r4, r11, r27, r34, r36, r41, r45, r48, r54, r57, r61}:
+            return sh3_scan(51)
+        return 0
 
 def db_52():
     global r52
-    rev = None
-    if c60 == c52:
-        if z60 < z52:
-            push(North)
-            dcur_52()
-            dae_60(North)
-            return 53
-        if not rev:
-            if z60 > z52:
-                rev = R_208
-    if c53 == c52:
-        if z53 < z52:
-            push(East)
-            dcur_52()
-            dae_53(East)
-            return 53
-        if not rev:
-            if z53 > z52:
-                rev = R_209
-    if c44 == c52:
-        if z44 < z52:
-            push(South)
-            dcur_52()
-            dae_44(South)
-            return 53
-        if not rev:
-            if z44 > z52:
-                rev = R_210
-    if c51 == c52:
-        if z51 < z52:
-            push(West)
-            dcur_52()
-            dae_51(West)
-            return 53
-        if not rev:
-            if z51 > z52:
-                rev = R_211
-    r52 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_52(rbd)
-        return b1
-    if r60:
-        if exr_60(rt_0_1):
-            return 61
-    if r53:
-        if exr_53(rt_1_0):
-            return 54
-    if r44:
-        if exr_44(rt_0_7):
-            return 45
-    if r51:
-        if exr_51(rt_7_0):
-            return 52
-    if z52 > 1:
-        r = bf_52()
-        if r:
-            return exec_bf(52, r, dcur_ur_52)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c60 == c52:
+            if z60 < z52:
+                push(North)
+                dcur_52()
+                dae_60(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z60 > z52:
+                    rev = R_208
+        if c53 == c52:
+            if z53 < z52:
+                push(East)
+                dcur_52()
+                dae_53(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z53 > z52:
+                    rev = R_209
+        if c44 == c52:
+            if z44 < z52:
+                push(South)
+                dcur_52()
+                dae_44(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z44 > z52:
+                    rev = R_210
+        if c51 == c52:
+            if z51 < z52:
+                push(West)
+                dcur_52()
+                dae_51(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z51 > z52:
+                    rev = R_211
+        r52 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_52(rbd)
+            return b1
+        if r60:
+            if exr_60(rt_0_1):
+                return 61
+        if r53:
+            if exr_53(rt_1_0):
+                return 54
+        if r44:
+            if exr_44(rt_0_7):
+                return 45
+        if r51:
+            if exr_51(rt_7_0):
+                return 52
+        if g2_52:
+            r = bf_52()
+            if r:
+                return exec_bf(52, r)
+        nxt = sh2_52()
+        if nxt:
+            return nxt
+        nxt = r1bf_52()
+        if nxt:
+            return nxt
+        if True in {r3, r5, r12, r28, r35, r37, r42, r46, r49, r55, r58, r62}:
+            return sh3_scan(52)
+        return 0
 
 def db_53():
     global r53
-    rev = None
-    if c61 == c53:
-        if z61 < z53:
-            push(North)
-            dcur_53()
-            dae_61(North)
-            return 54
-        if not rev:
-            if z61 > z53:
-                rev = R_212
-    if c54 == c53:
-        if z54 < z53:
-            push(East)
-            dcur_53()
-            dae_54(East)
-            return 54
-        if not rev:
-            if z54 > z53:
-                rev = R_213
-    if c45 == c53:
-        if z45 < z53:
-            push(South)
-            dcur_53()
-            dae_45(South)
-            return 54
-        if not rev:
-            if z45 > z53:
-                rev = R_214
-    if c52 == c53:
-        if z52 < z53:
-            push(West)
-            dcur_53()
-            dae_52(West)
-            return 54
-        if not rev:
-            if z52 > z53:
-                rev = R_215
-    r53 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_53(rbd)
-        return b1
-    if r61:
-        if exr_61(rt_0_1):
-            return 62
-    if r54:
-        if exr_54(rt_1_0):
-            return 55
-    if r45:
-        if exr_45(rt_0_7):
-            return 46
-    if r52:
-        if exr_52(rt_7_0):
-            return 53
-    if z53 > 1:
-        r = bf_53()
-        if r:
-            return exec_bf(53, r, dcur_ur_53)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c61 == c53:
+            if z61 < z53:
+                push(North)
+                dcur_53()
+                dae_61(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z61 > z53:
+                    rev = R_212
+        if c54 == c53:
+            if z54 < z53:
+                push(East)
+                dcur_53()
+                dae_54(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z54 > z53:
+                    rev = R_213
+        if c45 == c53:
+            if z45 < z53:
+                push(South)
+                dcur_53()
+                dae_45(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z45 > z53:
+                    rev = R_214
+        if c52 == c53:
+            if z52 < z53:
+                push(West)
+                dcur_53()
+                dae_52(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z52 > z53:
+                    rev = R_215
+        r53 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_53(rbd)
+            return b1
+        if r61:
+            if exr_61(rt_0_1):
+                return 62
+        if r54:
+            if exr_54(rt_1_0):
+                return 55
+        if r45:
+            if exr_45(rt_0_7):
+                return 46
+        if r52:
+            if exr_52(rt_7_0):
+                return 53
+        if g2_53:
+            r = bf_53()
+            if r:
+                return exec_bf(53, r)
+        nxt = sh2_53()
+        if nxt:
+            return nxt
+        nxt = r1bf_53()
+        if nxt:
+            return nxt
+        if True in {r4, r6, r13, r29, r36, r38, r43, r47, r48, r50, r59, r63}:
+            return sh3_scan(53)
+        return 0
 
 def db_54():
     global r54
-    rev = None
-    if c62 == c54:
-        if z62 < z54:
-            push(North)
-            dcur_54()
-            dae_62(North)
-            return 55
-        if not rev:
-            if z62 > z54:
-                rev = R_216
-    if c55 == c54:
-        if z55 < z54:
-            push(East)
-            dcur_54()
-            dae_55(East)
-            return 55
-        if not rev:
-            if z55 > z54:
-                rev = R_217
-    if c46 == c54:
-        if z46 < z54:
-            push(South)
-            dcur_54()
-            dae_46(South)
-            return 55
-        if not rev:
-            if z46 > z54:
-                rev = R_218
-    if c53 == c54:
-        if z53 < z54:
-            push(West)
-            dcur_54()
-            dae_53(West)
-            return 55
-        if not rev:
-            if z53 > z54:
-                rev = R_219
-    r54 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_54(rbd)
-        return b1
-    if r62:
-        if exr_62(rt_0_1):
-            return 63
-    if r55:
-        if exr_55(rt_1_0):
-            return 56
-    if r46:
-        if exr_46(rt_0_7):
-            return 47
-    if r53:
-        if exr_53(rt_7_0):
-            return 54
-    if z54 > 1:
-        r = bf_54()
-        if r:
-            return exec_bf(54, r, dcur_ur_54)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c62 == c54:
+            if z62 < z54:
+                push(North)
+                dcur_54()
+                dae_62(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z62 > z54:
+                    rev = R_216
+        if c55 == c54:
+            if z55 < z54:
+                push(East)
+                dcur_54()
+                dae_55(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z55 > z54:
+                    rev = R_217
+        if c46 == c54:
+            if z46 < z54:
+                push(South)
+                dcur_54()
+                dae_46(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z46 > z54:
+                    rev = R_218
+        if c53 == c54:
+            if z53 < z54:
+                push(West)
+                dcur_54()
+                dae_53(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z53 > z54:
+                    rev = R_219
+        r54 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_54(rbd)
+            return b1
+        if r62:
+            if exr_62(rt_0_1):
+                return 63
+        if r55:
+            if exr_55(rt_1_0):
+                return 56
+        if r46:
+            if exr_46(rt_0_7):
+                return 47
+        if r53:
+            if exr_53(rt_7_0):
+                return 54
+        if g2_54:
+            r = bf_54()
+            if r:
+                return exec_bf(54, r)
+        nxt = sh2_54()
+        if nxt:
+            return nxt
+        nxt = r1bf_54()
+        if nxt:
+            return nxt
+        if True in {r5, r7, r14, r30, r37, r39, r40, r44, r49, r51, r56, r60}:
+            return sh3_scan(54)
+        return 0
 
 def db_55():
     global r55
-    rev = None
-    if c63 == c55:
-        if z63 < z55:
-            push(North)
-            dcur_55()
-            dae_63(North)
-            return 56
-        if not rev:
-            if z63 > z55:
-                rev = R_220
-    if c48 == c55:
-        if z48 < z55:
-            push(East)
-            dcur_55()
-            dae_48(East)
-            return 56
-        if not rev:
-            if z48 > z55:
-                rev = R_221
-    if c47 == c55:
-        if z47 < z55:
-            push(South)
-            dcur_55()
-            dae_47(South)
-            return 56
-        if not rev:
-            if z47 > z55:
-                rev = R_222
-    if c54 == c55:
-        if z54 < z55:
-            push(West)
-            dcur_55()
-            dae_54(West)
-            return 56
-        if not rev:
-            if z54 > z55:
-                rev = R_223
-    r55 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_55(rbd)
-        return b1
-    if r63:
-        if exr_63(rt_0_1):
-            return 64
-    if r48:
-        if exr_48(rt_1_0):
-            return 49
-    if r47:
-        if exr_47(rt_0_7):
-            return 48
-    if r54:
-        if exr_54(rt_7_0):
-            return 55
-    if z55 > 1:
-        r = bf_55()
-        if r:
-            return exec_bf(55, r, dcur_ur_55)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c63 == c55:
+            if z63 < z55:
+                push(North)
+                dcur_55()
+                dae_63(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z63 > z55:
+                    rev = R_220
+        if c48 == c55:
+            if z48 < z55:
+                push(East)
+                dcur_55()
+                dae_48(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z48 > z55:
+                    rev = R_221
+        if c47 == c55:
+            if z47 < z55:
+                push(South)
+                dcur_55()
+                dae_47(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z47 > z55:
+                    rev = R_222
+        if c54 == c55:
+            if z54 < z55:
+                push(West)
+                dcur_55()
+                dae_54(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z54 > z55:
+                    rev = R_223
+        r55 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_55(rbd)
+            return b1
+        if r63:
+            if exr_63(rt_0_1):
+                return 64
+        if r48:
+            if exr_48(rt_1_0):
+                return 49
+        if r47:
+            if exr_47(rt_0_7):
+                return 48
+        if r54:
+            if exr_54(rt_7_0):
+                return 55
+        if g2_55:
+            r = bf_55()
+            if r:
+                return exec_bf(55, r)
+        nxt = sh2_55()
+        if nxt:
+            return nxt
+        nxt = r1bf_55()
+        if nxt:
+            return nxt
+        if True in {r6, r15, r31, r32, r38, r41, r45, r50, r52, r57, r61}:
+            return sh3_scan(55)
+        return 0
 
 def db_56():
     global r56
-    rev = None
-    if c0 == c56:
-        if z0 < z56:
-            push(North)
-            dcur_56()
-            dae_0(North)
-            return 57
-        if not rev:
-            if z0 > z56:
-                rev = R_224
-    if c57 == c56:
-        if z57 < z56:
-            push(East)
-            dcur_56()
-            dae_57(East)
-            return 57
-        if not rev:
-            if z57 > z56:
-                rev = R_225
-    if c48 == c56:
-        if z48 < z56:
-            push(South)
-            dcur_56()
-            dae_48(South)
-            return 57
-        if not rev:
-            if z48 > z56:
-                rev = R_226
-    if c63 == c56:
-        if z63 < z56:
-            push(West)
-            dcur_56()
-            dae_63(West)
-            return 57
-        if not rev:
-            if z63 > z56:
-                rev = R_227
-    r56 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_56(rbd)
-        return b1
-    if r57:
-        if exr_57(rt_1_0):
-            return 58
-    if r48:
-        if exr_48(rt_0_7):
-            return 49
-    if r63:
-        if exr_63(rt_7_0):
-            return 64
-    if z56 > 1:
-        r = bf_56()
-        if r:
-            return exec_bf(56, r, dcur_ur_56)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c0 == c56:
+            if z0 < z56:
+                push(North)
+                dcur_56()
+                dae_0(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z0 > z56:
+                    rev = R_224
+        if c57 == c56:
+            if z57 < z56:
+                push(East)
+                dcur_56()
+                dae_57(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z57 > z56:
+                    rev = R_225
+        if c48 == c56:
+            if z48 < z56:
+                push(South)
+                dcur_56()
+                dae_48(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z48 > z56:
+                    rev = R_226
+        if c63 == c56:
+            if z63 < z56:
+                push(West)
+                dcur_56()
+                dae_63(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z63 > z56:
+                    rev = R_227
+        r56 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_56(rbd)
+            return b1
+        if r57:
+            if exr_57(rt_1_0):
+                return 58
+        if r48:
+            if exr_48(rt_0_7):
+                return 49
+        if r63:
+            if exr_63(rt_7_0):
+                return 64
+        if g2_56:
+            r = bf_56()
+            if r:
+                return exec_bf(56, r)
+        nxt = sh2_56()
+        if nxt:
+            return nxt
+        nxt = r1bf_56()
+        if nxt:
+            return nxt
+        if True in {r2, r6, r9, r15, r16, r32, r41, r47, r50, r54, r59, r61}:
+            return sh3_scan(56)
+        return 0
 
 def db_57():
     global r57
-    rev = None
-    if c1 == c57:
-        if z1 < z57:
-            push(North)
-            dcur_57()
-            dae_1(North)
-            return 58
-        if not rev:
-            if z1 > z57:
-                rev = R_228
-    if c58 == c57:
-        if z58 < z57:
-            push(East)
-            dcur_57()
-            dae_58(East)
-            return 58
-        if not rev:
-            if z58 > z57:
-                rev = R_229
-    if c49 == c57:
-        if z49 < z57:
-            push(South)
-            dcur_57()
-            dae_49(South)
-            return 58
-        if not rev:
-            if z49 > z57:
-                rev = R_230
-    if c56 == c57:
-        if z56 < z57:
-            push(West)
-            dcur_57()
-            dae_56(West)
-            return 58
-        if not rev:
-            if z56 > z57:
-                rev = R_231
-    r57 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_57(rbd)
-        return b1
-    if r1:
-        if exr_1(rt_0_1):
-            return 2
-    if r58:
-        if exr_58(rt_1_0):
-            return 59
-    if r49:
-        if exr_49(rt_0_7):
-            return 50
-    if r56:
-        if exr_56(rt_7_0):
-            return 57
-    if z57 > 1:
-        r = bf_57()
-        if r:
-            return exec_bf(57, r, dcur_ur_57)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c1 == c57:
+            if z1 < z57:
+                push(North)
+                dcur_57()
+                dae_1(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z1 > z57:
+                    rev = R_228
+        if c58 == c57:
+            if z58 < z57:
+                push(East)
+                dcur_57()
+                dae_58(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z58 > z57:
+                    rev = R_229
+        if c49 == c57:
+            if z49 < z57:
+                push(South)
+                dcur_57()
+                dae_49(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z49 > z57:
+                    rev = R_230
+        if c56 == c57:
+            if z56 < z57:
+                push(West)
+                dcur_57()
+                dae_56(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z56 > z57:
+                    rev = R_231
+        r57 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_57(rbd)
+            return b1
+        if r1:
+            if exr_1(rt_0_1):
+                return 2
+        if r58:
+            if exr_58(rt_1_0):
+                return 59
+        if r49:
+            if exr_49(rt_0_7):
+                return 50
+        if r56:
+            if exr_56(rt_7_0):
+                return 57
+        if g2_57:
+            r = bf_57()
+            if r:
+                return exec_bf(57, r)
+        nxt = sh2_57()
+        if nxt:
+            return nxt
+        nxt = r1bf_57()
+        if nxt:
+            return nxt
+        if True in {r3, r7, r8, r10, r17, r33, r40, r42, r51, r55, r60, r62}:
+            return sh3_scan(57)
+        return 0
 
 def db_58():
     global r58
-    rev = None
-    if c2 == c58:
-        if z2 < z58:
-            push(North)
-            dcur_58()
-            dae_2(North)
-            return 59
-        if not rev:
-            if z2 > z58:
-                rev = R_232
-    if c59 == c58:
-        if z59 < z58:
-            push(East)
-            dcur_58()
-            dae_59(East)
-            return 59
-        if not rev:
-            if z59 > z58:
-                rev = R_233
-    if c50 == c58:
-        if z50 < z58:
-            push(South)
-            dcur_58()
-            dae_50(South)
-            return 59
-        if not rev:
-            if z50 > z58:
-                rev = R_234
-    if c57 == c58:
-        if z57 < z58:
-            push(West)
-            dcur_58()
-            dae_57(West)
-            return 59
-        if not rev:
-            if z57 > z58:
-                rev = R_235
-    r58 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_58(rbd)
-        return b1
-    if r2:
-        if exr_2(rt_0_1):
-            return 3
-    if r59:
-        if exr_59(rt_1_0):
-            return 60
-    if r50:
-        if exr_50(rt_0_7):
-            return 51
-    if r57:
-        if exr_57(rt_7_0):
-            return 58
-    if z58 > 1:
-        r = bf_58()
-        if r:
-            return exec_bf(58, r, dcur_ur_58)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c2 == c58:
+            if z2 < z58:
+                push(North)
+                dcur_58()
+                dae_2(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z2 > z58:
+                    rev = R_232
+        if c59 == c58:
+            if z59 < z58:
+                push(East)
+                dcur_58()
+                dae_59(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z59 > z58:
+                    rev = R_233
+        if c50 == c58:
+            if z50 < z58:
+                push(South)
+                dcur_58()
+                dae_50(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z50 > z58:
+                    rev = R_234
+        if c57 == c58:
+            if z57 < z58:
+                push(West)
+                dcur_58()
+                dae_57(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z57 > z58:
+                    rev = R_235
+        r58 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_58(rbd)
+            return b1
+        if r2:
+            if exr_2(rt_0_1):
+                return 3
+        if r59:
+            if exr_59(rt_1_0):
+                return 60
+        if r50:
+            if exr_50(rt_0_7):
+                return 51
+        if r57:
+            if exr_57(rt_7_0):
+                return 58
+        if g2_58:
+            r = bf_58()
+            if r:
+                return exec_bf(58, r)
+        nxt = sh2_58()
+        if nxt:
+            return nxt
+        nxt = r1bf_58()
+        if nxt:
+            return nxt
+        if True in {r4, r9, r11, r18, r34, r41, r43, r48, r52, r61, r63}:
+            return sh3_scan(58)
+        return 0
 
 def db_59():
     global r59
-    rev = None
-    if c3 == c59:
-        if z3 < z59:
-            push(North)
-            dcur_59()
-            dae_3(North)
-            return 60
-        if not rev:
-            if z3 > z59:
-                rev = R_236
-    if c60 == c59:
-        if z60 < z59:
-            push(East)
-            dcur_59()
-            dae_60(East)
-            return 60
-        if not rev:
-            if z60 > z59:
-                rev = R_237
-    if c51 == c59:
-        if z51 < z59:
-            push(South)
-            dcur_59()
-            dae_51(South)
-            return 60
-        if not rev:
-            if z51 > z59:
-                rev = R_238
-    if c58 == c59:
-        if z58 < z59:
-            push(West)
-            dcur_59()
-            dae_58(West)
-            return 60
-        if not rev:
-            if z58 > z59:
-                rev = R_239
-    r59 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_59(rbd)
-        return b1
-    if r3:
-        if exr_3(rt_0_1):
-            return 4
-    if r60:
-        if exr_60(rt_1_0):
-            return 61
-    if r51:
-        if exr_51(rt_0_7):
-            return 52
-    if r58:
-        if exr_58(rt_7_0):
-            return 59
-    if z59 > 1:
-        r = bf_59()
-        if r:
-            return exec_bf(59, r, dcur_ur_59)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c3 == c59:
+            if z3 < z59:
+                push(North)
+                dcur_59()
+                dae_3(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z3 > z59:
+                    rev = R_236
+        if c60 == c59:
+            if z60 < z59:
+                push(East)
+                dcur_59()
+                dae_60(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z60 > z59:
+                    rev = R_237
+        if c51 == c59:
+            if z51 < z59:
+                push(South)
+                dcur_59()
+                dae_51(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z51 > z59:
+                    rev = R_238
+        if c58 == c59:
+            if z58 < z59:
+                push(West)
+                dcur_59()
+                dae_58(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z58 > z59:
+                    rev = R_239
+        r59 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_59(rbd)
+            return b1
+        if r3:
+            if exr_3(rt_0_1):
+                return 4
+        if r60:
+            if exr_60(rt_1_0):
+                return 61
+        if r51:
+            if exr_51(rt_0_7):
+                return 52
+        if r58:
+            if exr_58(rt_7_0):
+                return 59
+        if g2_59:
+            r = bf_59()
+            if r:
+                return exec_bf(59, r)
+        nxt = sh2_59()
+        if nxt:
+            return nxt
+        nxt = r1bf_59()
+        if nxt:
+            return nxt
+        if True in {r1, r5, r10, r12, r19, r35, r42, r44, r49, r53, r56, r62}:
+            return sh3_scan(59)
+        return 0
 
 def db_60():
     global r60
-    rev = None
-    if c4 == c60:
-        if z4 < z60:
-            push(North)
-            dcur_60()
-            dae_4(North)
-            return 61
-        if not rev:
-            if z4 > z60:
-                rev = R_240
-    if c61 == c60:
-        if z61 < z60:
-            push(East)
-            dcur_60()
-            dae_61(East)
-            return 61
-        if not rev:
-            if z61 > z60:
-                rev = R_241
-    if c52 == c60:
-        if z52 < z60:
-            push(South)
-            dcur_60()
-            dae_52(South)
-            return 61
-        if not rev:
-            if z52 > z60:
-                rev = R_242
-    if c59 == c60:
-        if z59 < z60:
-            push(West)
-            dcur_60()
-            dae_59(West)
-            return 61
-        if not rev:
-            if z59 > z60:
-                rev = R_243
-    r60 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_60(rbd)
-        return b1
-    if r4:
-        if exr_4(rt_0_1):
-            return 5
-    if r61:
-        if exr_61(rt_1_0):
-            return 62
-    if r52:
-        if exr_52(rt_0_7):
-            return 53
-    if r59:
-        if exr_59(rt_7_0):
-            return 60
-    if z60 > 1:
-        r = bf_60()
-        if r:
-            return exec_bf(60, r, dcur_ur_60)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c4 == c60:
+            if z4 < z60:
+                push(North)
+                dcur_60()
+                dae_4(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z4 > z60:
+                    rev = R_240
+        if c61 == c60:
+            if z61 < z60:
+                push(East)
+                dcur_60()
+                dae_61(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z61 > z60:
+                    rev = R_241
+        if c52 == c60:
+            if z52 < z60:
+                push(South)
+                dcur_60()
+                dae_52(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z52 > z60:
+                    rev = R_242
+        if c59 == c60:
+            if z59 < z60:
+                push(West)
+                dcur_60()
+                dae_59(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z59 > z60:
+                    rev = R_243
+        r60 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_60(rbd)
+            return b1
+        if r4:
+            if exr_4(rt_0_1):
+                return 5
+        if r61:
+            if exr_61(rt_1_0):
+                return 62
+        if r52:
+            if exr_52(rt_0_7):
+                return 53
+        if r59:
+            if exr_59(rt_7_0):
+                return 60
+        if g2_60:
+            r = bf_60()
+            if r:
+                return exec_bf(60, r)
+        nxt = sh2_60()
+        if nxt:
+            return nxt
+        nxt = r1bf_60()
+        if nxt:
+            return nxt
+        if True in {r2, r6, r11, r13, r20, r36, r43, r45, r50, r54, r57, r63}:
+            return sh3_scan(60)
+        return 0
 
 def db_61():
     global r61
-    rev = None
-    if c5 == c61:
-        if z5 < z61:
-            push(North)
-            dcur_61()
-            dae_5(North)
-            return 62
-        if not rev:
-            if z5 > z61:
-                rev = R_244
-    if c62 == c61:
-        if z62 < z61:
-            push(East)
-            dcur_61()
-            dae_62(East)
-            return 62
-        if not rev:
-            if z62 > z61:
-                rev = R_245
-    if c53 == c61:
-        if z53 < z61:
-            push(South)
-            dcur_61()
-            dae_53(South)
-            return 62
-        if not rev:
-            if z53 > z61:
-                rev = R_246
-    if c60 == c61:
-        if z60 < z61:
-            push(West)
-            dcur_61()
-            dae_60(West)
-            return 62
-        if not rev:
-            if z60 > z61:
-                rev = R_247
-    r61 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_61(rbd)
-        return b1
-    if r5:
-        if exr_5(rt_0_1):
-            return 6
-    if r62:
-        if exr_62(rt_1_0):
-            return 63
-    if r53:
-        if exr_53(rt_0_7):
-            return 54
-    if r60:
-        if exr_60(rt_7_0):
-            return 61
-    if z61 > 1:
-        r = bf_61()
-        if r:
-            return exec_bf(61, r, dcur_ur_61)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c5 == c61:
+            if z5 < z61:
+                push(North)
+                dcur_61()
+                dae_5(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z5 > z61:
+                    rev = R_244
+        if c62 == c61:
+            if z62 < z61:
+                push(East)
+                dcur_61()
+                dae_62(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z62 > z61:
+                    rev = R_245
+        if c53 == c61:
+            if z53 < z61:
+                push(South)
+                dcur_61()
+                dae_53(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z53 > z61:
+                    rev = R_246
+        if c60 == c61:
+            if z60 < z61:
+                push(West)
+                dcur_61()
+                dae_60(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z60 > z61:
+                    rev = R_247
+        r61 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_61(rbd)
+            return b1
+        if r5:
+            if exr_5(rt_0_1):
+                return 6
+        if r62:
+            if exr_62(rt_1_0):
+                return 63
+        if r53:
+            if exr_53(rt_0_7):
+                return 54
+        if r60:
+            if exr_60(rt_7_0):
+                return 61
+        if g2_61:
+            r = bf_61()
+            if r:
+                return exec_bf(61, r)
+        nxt = sh2_61()
+        if nxt:
+            return nxt
+        nxt = r1bf_61()
+        if nxt:
+            return nxt
+        if True in {r3, r7, r12, r14, r21, r37, r44, r46, r51, r55, r56, r58}:
+            return sh3_scan(61)
+        return 0
 
 def db_62():
     global r62
-    rev = None
-    if c6 == c62:
-        if z6 < z62:
-            push(North)
-            dcur_62()
-            dae_6(North)
-            return 63
-        if not rev:
-            if z6 > z62:
-                rev = R_248
-    if c63 == c62:
-        if z63 < z62:
-            push(East)
-            dcur_62()
-            dae_63(East)
-            return 63
-        if not rev:
-            if z63 > z62:
-                rev = R_249
-    if c54 == c62:
-        if z54 < z62:
-            push(South)
-            dcur_62()
-            dae_54(South)
-            return 63
-        if not rev:
-            if z54 > z62:
-                rev = R_250
-    if c61 == c62:
-        if z61 < z62:
-            push(West)
-            dcur_62()
-            dae_61(West)
-            return 63
-        if not rev:
-            if z61 > z62:
-                rev = R_251
-    r62 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_62(rbd)
-        return b1
-    if r6:
-        if exr_6(rt_0_1):
-            return 7
-    if r63:
-        if exr_63(rt_1_0):
-            return 64
-    if r54:
-        if exr_54(rt_0_7):
-            return 55
-    if r61:
-        if exr_61(rt_7_0):
-            return 62
-    if z62 > 1:
-        r = bf_62()
-        if r:
-            return exec_bf(62, r, dcur_ur_62)
-    return 0
+    global q
+    global idle
+    while True:
+        rev = None
+        if c6 == c62:
+            if z6 < z62:
+                push(North)
+                dcur_62()
+                dae_6(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z6 > z62:
+                    rev = R_248
+        if c63 == c62:
+            if z63 < z62:
+                push(East)
+                dcur_62()
+                dae_63(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z63 > z62:
+                    rev = R_249
+        if c54 == c62:
+            if z54 < z62:
+                push(South)
+                dcur_62()
+                dae_54(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z54 > z62:
+                    rev = R_250
+        if c61 == c62:
+            if z61 < z62:
+                push(West)
+                dcur_62()
+                dae_61(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z61 > z62:
+                    rev = R_251
+        r62 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_62(rbd)
+            return b1
+        if r6:
+            if exr_6(rt_0_1):
+                return 7
+        if r63:
+            if exr_63(rt_1_0):
+                return 64
+        if r54:
+            if exr_54(rt_0_7):
+                return 55
+        if r61:
+            if exr_61(rt_7_0):
+                return 62
+        if g2_62:
+            r = bf_62()
+            if r:
+                return exec_bf(62, r)
+        nxt = sh2_62()
+        if nxt:
+            return nxt
+        nxt = r1bf_62()
+        if nxt:
+            return nxt
+        if True in {r4, r13, r15, r22, r38, r45, r47, r48, r52, r57, r59}:
+            return sh3_scan(62)
+        return 0
 
 def db_63():
     global r63
-    rev = None
-    if c7 == c63:
-        if z7 < z63:
-            push(North)
-            dcur_63()
-            dae_7(North)
-            return 64
-        if not rev:
-            if z7 > z63:
-                rev = R_252
-    if c56 == c63:
-        if z56 < z63:
-            push(East)
-            dcur_63()
-            dae_56(East)
-            return 64
-        if not rev:
-            if z56 > z63:
-                rev = R_253
-    if c55 == c63:
-        if z55 < z63:
-            push(South)
-            dcur_63()
-            dae_55(South)
-            return 64
-        if not rev:
-            if z55 > z63:
-                rev = R_254
-    if c62 == c63:
-        if z62 < z63:
-            push(West)
-            dcur_63()
-            dae_62(West)
-            return 64
-        if not rev:
-            if z62 > z63:
-                rev = R_255
-    r63 = False
-    if rev:
-        rd, rbd, dcb, b1 = rev
-        move(rd)
-        push(rbd)
-        dcb()
-        dae_63(rbd)
-        return b1
-    if r7:
-        if exr_7(rt_0_1):
-            return 8
-    if r56:
-        if exr_56(rt_1_0):
-            return 57
-    if r55:
-        if exr_55(rt_0_7):
-            return 56
-    if r62:
-        if exr_62(rt_7_0):
-            return 63
-    if z63 > 1:
-        r = bf_63()
-        if r:
-            return exec_bf(63, r, dcur_ur_63)
-    return 0
-
-ADJ_BF = (None, ((8, North, gz_8, bf_8), (1, East, gz_1, bf_1), (56, South, gz_56, bf_56), (7, West, gz_7, bf_7)), ((9, North, gz_9, bf_9), (2, East, gz_2, bf_2), (57, South, gz_57, bf_57), (0, West, gz_0, bf_0)), ((10, North, gz_10, bf_10), (3, East, gz_3, bf_3), (58, South, gz_58, bf_58), (1, West, gz_1, bf_1)), ((11, North, gz_11, bf_11), (4, East, gz_4, bf_4), (59, South, gz_59, bf_59), (2, West, gz_2, bf_2)), ((12, North, gz_12, bf_12), (5, East, gz_5, bf_5), (60, South, gz_60, bf_60), (3, West, gz_3, bf_3)), ((13, North, gz_13, bf_13), (6, East, gz_6, bf_6), (61, South, gz_61, bf_61), (4, West, gz_4, bf_4)), ((14, North, gz_14, bf_14), (7, East, gz_7, bf_7), (62, South, gz_62, bf_62), (5, West, gz_5, bf_5)), ((15, North, gz_15, bf_15), (0, East, gz_0, bf_0), (63, South, gz_63, bf_63), (6, West, gz_6, bf_6)), ((16, North, gz_16, bf_16), (9, East, gz_9, bf_9), (0, South, gz_0, bf_0), (15, West, gz_15, bf_15)), ((17, North, gz_17, bf_17), (10, East, gz_10, bf_10), (1, South, gz_1, bf_1), (8, West, gz_8, bf_8)), ((18, North, gz_18, bf_18), (11, East, gz_11, bf_11), (2, South, gz_2, bf_2), (9, West, gz_9, bf_9)), ((19, North, gz_19, bf_19), (12, East, gz_12, bf_12), (3, South, gz_3, bf_3), (10, West, gz_10, bf_10)), ((20, North, gz_20, bf_20), (13, East, gz_13, bf_13), (4, South, gz_4, bf_4), (11, West, gz_11, bf_11)), ((21, North, gz_21, bf_21), (14, East, gz_14, bf_14), (5, South, gz_5, bf_5), (12, West, gz_12, bf_12)), ((22, North, gz_22, bf_22), (15, East, gz_15, bf_15), (6, South, gz_6, bf_6), (13, West, gz_13, bf_13)), ((23, North, gz_23, bf_23), (8, East, gz_8, bf_8), (7, South, gz_7, bf_7), (14, West, gz_14, bf_14)), ((24, North, gz_24, bf_24), (17, East, gz_17, bf_17), (8, South, gz_8, bf_8), (23, West, gz_23, bf_23)), ((25, North, gz_25, bf_25), (18, East, gz_18, bf_18), (9, South, gz_9, bf_9), (16, West, gz_16, bf_16)), ((26, North, gz_26, bf_26), (19, East, gz_19, bf_19), (10, South, gz_10, bf_10), (17, West, gz_17, bf_17)), ((27, North, gz_27, bf_27), (20, East, gz_20, bf_20), (11, South, gz_11, bf_11), (18, West, gz_18, bf_18)), ((28, North, gz_28, bf_28), (21, East, gz_21, bf_21), (12, South, gz_12, bf_12), (19, West, gz_19, bf_19)), ((29, North, gz_29, bf_29), (22, East, gz_22, bf_22), (13, South, gz_13, bf_13), (20, West, gz_20, bf_20)), ((30, North, gz_30, bf_30), (23, East, gz_23, bf_23), (14, South, gz_14, bf_14), (21, West, gz_21, bf_21)), ((31, North, gz_31, bf_31), (16, East, gz_16, bf_16), (15, South, gz_15, bf_15), (22, West, gz_22, bf_22)), ((32, North, gz_32, bf_32), (25, East, gz_25, bf_25), (16, South, gz_16, bf_16), (31, West, gz_31, bf_31)), ((33, North, gz_33, bf_33), (26, East, gz_26, bf_26), (17, South, gz_17, bf_17), (24, West, gz_24, bf_24)), ((34, North, gz_34, bf_34), (27, East, gz_27, bf_27), (18, South, gz_18, bf_18), (25, West, gz_25, bf_25)), ((35, North, gz_35, bf_35), (28, East, gz_28, bf_28), (19, South, gz_19, bf_19), (26, West, gz_26, bf_26)), ((36, North, gz_36, bf_36), (29, East, gz_29, bf_29), (20, South, gz_20, bf_20), (27, West, gz_27, bf_27)), ((37, North, gz_37, bf_37), (30, East, gz_30, bf_30), (21, South, gz_21, bf_21), (28, West, gz_28, bf_28)), ((38, North, gz_38, bf_38), (31, East, gz_31, bf_31), (22, South, gz_22, bf_22), (29, West, gz_29, bf_29)), ((39, North, gz_39, bf_39), (24, East, gz_24, bf_24), (23, South, gz_23, bf_23), (30, West, gz_30, bf_30)), ((40, North, gz_40, bf_40), (33, East, gz_33, bf_33), (24, South, gz_24, bf_24), (39, West, gz_39, bf_39)), ((41, North, gz_41, bf_41), (34, East, gz_34, bf_34), (25, South, gz_25, bf_25), (32, West, gz_32, bf_32)), ((42, North, gz_42, bf_42), (35, East, gz_35, bf_35), (26, South, gz_26, bf_26), (33, West, gz_33, bf_33)), ((43, North, gz_43, bf_43), (36, East, gz_36, bf_36), (27, South, gz_27, bf_27), (34, West, gz_34, bf_34)), ((44, North, gz_44, bf_44), (37, East, gz_37, bf_37), (28, South, gz_28, bf_28), (35, West, gz_35, bf_35)), ((45, North, gz_45, bf_45), (38, East, gz_38, bf_38), (29, South, gz_29, bf_29), (36, West, gz_36, bf_36)), ((46, North, gz_46, bf_46), (39, East, gz_39, bf_39), (30, South, gz_30, bf_30), (37, West, gz_37, bf_37)), ((47, North, gz_47, bf_47), (32, East, gz_32, bf_32), (31, South, gz_31, bf_31), (38, West, gz_38, bf_38)), ((48, North, gz_48, bf_48), (41, East, gz_41, bf_41), (32, South, gz_32, bf_32), (47, West, gz_47, bf_47)), ((49, North, gz_49, bf_49), (42, East, gz_42, bf_42), (33, South, gz_33, bf_33), (40, West, gz_40, bf_40)), ((50, North, gz_50, bf_50), (43, East, gz_43, bf_43), (34, South, gz_34, bf_34), (41, West, gz_41, bf_41)), ((51, North, gz_51, bf_51), (44, East, gz_44, bf_44), (35, South, gz_35, bf_35), (42, West, gz_42, bf_42)), ((52, North, gz_52, bf_52), (45, East, gz_45, bf_45), (36, South, gz_36, bf_36), (43, West, gz_43, bf_43)), ((53, North, gz_53, bf_53), (46, East, gz_46, bf_46), (37, South, gz_37, bf_37), (44, West, gz_44, bf_44)), ((54, North, gz_54, bf_54), (47, East, gz_47, bf_47), (38, South, gz_38, bf_38), (45, West, gz_45, bf_45)), ((55, North, gz_55, bf_55), (40, East, gz_40, bf_40), (39, South, gz_39, bf_39), (46, West, gz_46, bf_46)), ((56, North, gz_56, bf_56), (49, East, gz_49, bf_49), (40, South, gz_40, bf_40), (55, West, gz_55, bf_55)), ((57, North, gz_57, bf_57), (50, East, gz_50, bf_50), (41, South, gz_41, bf_41), (48, West, gz_48, bf_48)), ((58, North, gz_58, bf_58), (51, East, gz_51, bf_51), (42, South, gz_42, bf_42), (49, West, gz_49, bf_49)), ((59, North, gz_59, bf_59), (52, East, gz_52, bf_52), (43, South, gz_43, bf_43), (50, West, gz_50, bf_50)), ((60, North, gz_60, bf_60), (53, East, gz_53, bf_53), (44, South, gz_44, bf_44), (51, West, gz_51, bf_51)), ((61, North, gz_61, bf_61), (54, East, gz_54, bf_54), (45, South, gz_45, bf_45), (52, West, gz_52, bf_52)), ((62, North, gz_62, bf_62), (55, East, gz_55, bf_55), (46, South, gz_46, bf_46), (53, West, gz_53, bf_53)), ((63, North, gz_63, bf_63), (48, East, gz_48, bf_48), (47, South, gz_47, bf_47), (54, West, gz_54, bf_54)), ((0, North, gz_0, bf_0), (57, East, gz_57, bf_57), (48, South, gz_48, bf_48), (63, West, gz_63, bf_63)), ((1, North, gz_1, bf_1), (58, East, gz_58, bf_58), (49, South, gz_49, bf_49), (56, West, gz_56, bf_56)), ((2, North, gz_2, bf_2), (59, East, gz_59, bf_59), (50, South, gz_50, bf_50), (57, West, gz_57, bf_57)), ((3, North, gz_3, bf_3), (60, East, gz_60, bf_60), (51, South, gz_51, bf_51), (58, West, gz_58, bf_58)), ((4, North, gz_4, bf_4), (61, East, gz_61, bf_61), (52, South, gz_52, bf_52), (59, West, gz_59, bf_59)), ((5, North, gz_5, bf_5), (62, East, gz_62, bf_62), (53, South, gz_53, bf_53), (60, West, gz_60, bf_60)), ((6, North, gz_6, bf_6), (63, East, gz_63, bf_63), (54, South, gz_54, bf_54), (61, West, gz_61, bf_61)), ((7, North, gz_7, bf_7), (56, East, gz_56, bf_56), (55, South, gz_55, bf_55), (62, West, gz_62, bf_62)))
-
-def r1bf_scan(cur):
-    rf = None
-    for nb, dname, gzf, bfn in ADJ_BF[cur]:
-        if gzf() > 1:
-            r = bfn()
+    global q
+    global idle
+    while True:
+        rev = None
+        if c7 == c63:
+            if z7 < z63:
+                push(North)
+                dcur_63()
+                dae_7(North)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z7 > z63:
+                    rev = R_252
+        if c56 == c63:
+            if z56 < z63:
+                push(East)
+                dcur_63()
+                dae_56(East)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z56 > z63:
+                    rev = R_253
+        if c55 == c63:
+            if z55 < z63:
+                push(South)
+                dcur_63()
+                dae_55(South)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z55 > z63:
+                    rev = R_254
+        if c62 == c63:
+            if z62 < z63:
+                push(West)
+                dcur_63()
+                dae_62(West)
+                q, _ = q
+                idle = 0
+                if not q:
+                    return 0
+                continue
+            if not rev:
+                if z62 > z63:
+                    rev = R_255
+        r63 = False
+        if rev:
+            rd, rbd, dcb, b1 = rev
+            move(rd)
+            push(rbd)
+            dcb()
+            dae_63(rbd)
+            return b1
+        if r7:
+            if exr_7(rt_0_1):
+                return 8
+        if r56:
+            if exr_56(rt_1_0):
+                return 57
+        if r55:
+            if exr_55(rt_0_7):
+                return 56
+        if r62:
+            if exr_62(rt_7_0):
+                return 63
+        if g2_63:
+            r = bf_63()
             if r:
-                if not r[4]:
-                    return (nb, dname, r)
-                if not rf:
-                    rf = (nb, dname, r)
-    return rf
+                return exec_bf(63, r)
+        nxt = sh2_63()
+        if nxt:
+            return nxt
+        nxt = r1bf_63()
+        if nxt:
+            return nxt
+        if True in {r1, r5, r8, r14, r23, r39, r40, r46, r49, r53, r58, r60}:
+            return sh3_scan(63)
+        return 0
 
 DB = (None, db_0, db_1, db_2, db_3, db_4, db_5, db_6, db_7, db_8, db_9, db_10, db_11, db_12, db_13, db_14, db_15, db_16, db_17, db_18, db_19, db_20, db_21, db_22, db_23, db_24, db_25, db_26, db_27, db_28, db_29, db_30, db_31, db_32, db_33, db_34, db_35, db_36, db_37, db_38, db_39, db_40, db_41, db_42, db_43, db_44, db_45, db_46, db_47, db_48, db_49, db_50, db_51, db_52, db_53, db_54, db_55, db_56, db_57, db_58, db_59, db_60, db_61, db_62, db_63)
-def stk_0():
-    if z0 < 2:
-        return None
-    bz = z0
-    be = None
-    if z8 < bz:
-        bz = z8
-        be = S_0
-    if z1 < bz:
-        bz = z1
-        be = S_1
-    if z56 < bz:
-        bz = z56
-        be = S_2
-    if z7 < bz:
-        bz = z7
-        be = S_3
-    return be
-
-def stk_1():
-    if z1 < 2:
-        return None
-    bz = z1
-    be = None
-    if z9 < bz:
-        bz = z9
-        be = S_4
-    if z2 < bz:
-        bz = z2
-        be = S_5
-    if z57 < bz:
-        bz = z57
-        be = S_6
-    if z0 < bz:
-        if z0 >= 0:
-            bz = z0
-            be = S_7
-    return be
-
-def stk_2():
-    if z2 < 2:
-        return None
-    bz = z2
-    be = None
-    if z10 < bz:
-        bz = z10
-        be = S_8
-    if z3 < bz:
-        bz = z3
-        be = S_9
-    if z58 < bz:
-        bz = z58
-        be = S_10
-    if z1 < bz:
-        bz = z1
-        be = S_11
-    return be
-
-def stk_3():
-    if z3 < 2:
-        return None
-    bz = z3
-    be = None
-    if z11 < bz:
-        bz = z11
-        be = S_12
-    if z4 < bz:
-        bz = z4
-        be = S_13
-    if z59 < bz:
-        bz = z59
-        be = S_14
-    if z2 < bz:
-        bz = z2
-        be = S_15
-    return be
-
-def stk_4():
-    if z4 < 2:
-        return None
-    bz = z4
-    be = None
-    if z12 < bz:
-        bz = z12
-        be = S_16
-    if z5 < bz:
-        bz = z5
-        be = S_17
-    if z60 < bz:
-        bz = z60
-        be = S_18
-    if z3 < bz:
-        bz = z3
-        be = S_19
-    return be
-
-def stk_5():
-    if z5 < 2:
-        return None
-    bz = z5
-    be = None
-    if z13 < bz:
-        bz = z13
-        be = S_20
-    if z6 < bz:
-        bz = z6
-        be = S_21
-    if z61 < bz:
-        bz = z61
-        be = S_22
-    if z4 < bz:
-        bz = z4
-        be = S_23
-    return be
-
-def stk_6():
-    if z6 < 2:
-        return None
-    bz = z6
-    be = None
-    if z14 < bz:
-        bz = z14
-        be = S_24
-    if z7 < bz:
-        bz = z7
-        be = S_25
-    if z62 < bz:
-        bz = z62
-        be = S_26
-    if z5 < bz:
-        bz = z5
-        be = S_27
-    return be
-
-def stk_7():
-    if z7 < 2:
-        return None
-    bz = z7
-    be = None
-    if z15 < bz:
-        bz = z15
-        be = S_28
-    if z0 < bz:
-        if z0 >= 0:
-            bz = z0
-            be = S_29
-    if z63 < bz:
-        bz = z63
-        be = S_30
-    if z6 < bz:
-        bz = z6
-        be = S_31
-    return be
-
-def stk_8():
-    if z8 < 2:
-        return None
-    bz = z8
-    be = None
-    if z16 < bz:
-        bz = z16
-        be = S_32
-    if z9 < bz:
-        bz = z9
-        be = S_33
-    if z0 < bz:
-        if z0 >= 0:
-            bz = z0
-            be = S_34
-    if z15 < bz:
-        bz = z15
-        be = S_35
-    return be
-
-def stk_9():
-    if z9 < 2:
-        return None
-    bz = z9
-    be = None
-    if z17 < bz:
-        bz = z17
-        be = S_36
-    if z10 < bz:
-        bz = z10
-        be = S_37
-    if z1 < bz:
-        bz = z1
-        be = S_38
-    if z8 < bz:
-        bz = z8
-        be = S_39
-    return be
-
-def stk_10():
-    if z10 < 2:
-        return None
-    bz = z10
-    be = None
-    if z18 < bz:
-        bz = z18
-        be = S_40
-    if z11 < bz:
-        bz = z11
-        be = S_41
-    if z2 < bz:
-        bz = z2
-        be = S_42
-    if z9 < bz:
-        bz = z9
-        be = S_43
-    return be
-
-def stk_11():
-    if z11 < 2:
-        return None
-    bz = z11
-    be = None
-    if z19 < bz:
-        bz = z19
-        be = S_44
-    if z12 < bz:
-        bz = z12
-        be = S_45
-    if z3 < bz:
-        bz = z3
-        be = S_46
-    if z10 < bz:
-        bz = z10
-        be = S_47
-    return be
-
-def stk_12():
-    if z12 < 2:
-        return None
-    bz = z12
-    be = None
-    if z20 < bz:
-        bz = z20
-        be = S_48
-    if z13 < bz:
-        bz = z13
-        be = S_49
-    if z4 < bz:
-        bz = z4
-        be = S_50
-    if z11 < bz:
-        bz = z11
-        be = S_51
-    return be
-
-def stk_13():
-    if z13 < 2:
-        return None
-    bz = z13
-    be = None
-    if z21 < bz:
-        bz = z21
-        be = S_52
-    if z14 < bz:
-        bz = z14
-        be = S_53
-    if z5 < bz:
-        bz = z5
-        be = S_54
-    if z12 < bz:
-        bz = z12
-        be = S_55
-    return be
-
-def stk_14():
-    if z14 < 2:
-        return None
-    bz = z14
-    be = None
-    if z22 < bz:
-        bz = z22
-        be = S_56
-    if z15 < bz:
-        bz = z15
-        be = S_57
-    if z6 < bz:
-        bz = z6
-        be = S_58
-    if z13 < bz:
-        bz = z13
-        be = S_59
-    return be
-
-def stk_15():
-    if z15 < 2:
-        return None
-    bz = z15
-    be = None
-    if z23 < bz:
-        bz = z23
-        be = S_60
-    if z8 < bz:
-        bz = z8
-        be = S_61
-    if z7 < bz:
-        bz = z7
-        be = S_62
-    if z14 < bz:
-        bz = z14
-        be = S_63
-    return be
-
-def stk_16():
-    if z16 < 2:
-        return None
-    bz = z16
-    be = None
-    if z24 < bz:
-        bz = z24
-        be = S_64
-    if z17 < bz:
-        bz = z17
-        be = S_65
-    if z8 < bz:
-        bz = z8
-        be = S_66
-    if z23 < bz:
-        bz = z23
-        be = S_67
-    return be
-
-def stk_17():
-    if z17 < 2:
-        return None
-    bz = z17
-    be = None
-    if z25 < bz:
-        bz = z25
-        be = S_68
-    if z18 < bz:
-        bz = z18
-        be = S_69
-    if z9 < bz:
-        bz = z9
-        be = S_70
-    if z16 < bz:
-        bz = z16
-        be = S_71
-    return be
-
-def stk_18():
-    if z18 < 2:
-        return None
-    bz = z18
-    be = None
-    if z26 < bz:
-        bz = z26
-        be = S_72
-    if z19 < bz:
-        bz = z19
-        be = S_73
-    if z10 < bz:
-        bz = z10
-        be = S_74
-    if z17 < bz:
-        bz = z17
-        be = S_75
-    return be
-
-def stk_19():
-    if z19 < 2:
-        return None
-    bz = z19
-    be = None
-    if z27 < bz:
-        bz = z27
-        be = S_76
-    if z20 < bz:
-        bz = z20
-        be = S_77
-    if z11 < bz:
-        bz = z11
-        be = S_78
-    if z18 < bz:
-        bz = z18
-        be = S_79
-    return be
-
-def stk_20():
-    if z20 < 2:
-        return None
-    bz = z20
-    be = None
-    if z28 < bz:
-        bz = z28
-        be = S_80
-    if z21 < bz:
-        bz = z21
-        be = S_81
-    if z12 < bz:
-        bz = z12
-        be = S_82
-    if z19 < bz:
-        bz = z19
-        be = S_83
-    return be
-
-def stk_21():
-    if z21 < 2:
-        return None
-    bz = z21
-    be = None
-    if z29 < bz:
-        bz = z29
-        be = S_84
-    if z22 < bz:
-        bz = z22
-        be = S_85
-    if z13 < bz:
-        bz = z13
-        be = S_86
-    if z20 < bz:
-        bz = z20
-        be = S_87
-    return be
-
-def stk_22():
-    if z22 < 2:
-        return None
-    bz = z22
-    be = None
-    if z30 < bz:
-        bz = z30
-        be = S_88
-    if z23 < bz:
-        bz = z23
-        be = S_89
-    if z14 < bz:
-        bz = z14
-        be = S_90
-    if z21 < bz:
-        bz = z21
-        be = S_91
-    return be
-
-def stk_23():
-    if z23 < 2:
-        return None
-    bz = z23
-    be = None
-    if z31 < bz:
-        bz = z31
-        be = S_92
-    if z16 < bz:
-        bz = z16
-        be = S_93
-    if z15 < bz:
-        bz = z15
-        be = S_94
-    if z22 < bz:
-        bz = z22
-        be = S_95
-    return be
-
-def stk_24():
-    if z24 < 2:
-        return None
-    bz = z24
-    be = None
-    if z32 < bz:
-        bz = z32
-        be = S_96
-    if z25 < bz:
-        bz = z25
-        be = S_97
-    if z16 < bz:
-        bz = z16
-        be = S_98
-    if z31 < bz:
-        bz = z31
-        be = S_99
-    return be
-
-def stk_25():
-    if z25 < 2:
-        return None
-    bz = z25
-    be = None
-    if z33 < bz:
-        bz = z33
-        be = S_100
-    if z26 < bz:
-        bz = z26
-        be = S_101
-    if z17 < bz:
-        bz = z17
-        be = S_102
-    if z24 < bz:
-        bz = z24
-        be = S_103
-    return be
-
-def stk_26():
-    if z26 < 2:
-        return None
-    bz = z26
-    be = None
-    if z34 < bz:
-        bz = z34
-        be = S_104
-    if z27 < bz:
-        bz = z27
-        be = S_105
-    if z18 < bz:
-        bz = z18
-        be = S_106
-    if z25 < bz:
-        bz = z25
-        be = S_107
-    return be
-
-def stk_27():
-    if z27 < 2:
-        return None
-    bz = z27
-    be = None
-    if z35 < bz:
-        bz = z35
-        be = S_108
-    if z28 < bz:
-        bz = z28
-        be = S_109
-    if z19 < bz:
-        bz = z19
-        be = S_110
-    if z26 < bz:
-        bz = z26
-        be = S_111
-    return be
-
-def stk_28():
-    if z28 < 2:
-        return None
-    bz = z28
-    be = None
-    if z36 < bz:
-        bz = z36
-        be = S_112
-    if z29 < bz:
-        bz = z29
-        be = S_113
-    if z20 < bz:
-        bz = z20
-        be = S_114
-    if z27 < bz:
-        bz = z27
-        be = S_115
-    return be
-
-def stk_29():
-    if z29 < 2:
-        return None
-    bz = z29
-    be = None
-    if z37 < bz:
-        bz = z37
-        be = S_116
-    if z30 < bz:
-        bz = z30
-        be = S_117
-    if z21 < bz:
-        bz = z21
-        be = S_118
-    if z28 < bz:
-        bz = z28
-        be = S_119
-    return be
-
-def stk_30():
-    if z30 < 2:
-        return None
-    bz = z30
-    be = None
-    if z38 < bz:
-        bz = z38
-        be = S_120
-    if z31 < bz:
-        bz = z31
-        be = S_121
-    if z22 < bz:
-        bz = z22
-        be = S_122
-    if z29 < bz:
-        bz = z29
-        be = S_123
-    return be
-
-def stk_31():
-    if z31 < 2:
-        return None
-    bz = z31
-    be = None
-    if z39 < bz:
-        bz = z39
-        be = S_124
-    if z24 < bz:
-        bz = z24
-        be = S_125
-    if z23 < bz:
-        bz = z23
-        be = S_126
-    if z30 < bz:
-        bz = z30
-        be = S_127
-    return be
-
-def stk_32():
-    if z32 < 2:
-        return None
-    bz = z32
-    be = None
-    if z40 < bz:
-        bz = z40
-        be = S_128
-    if z33 < bz:
-        bz = z33
-        be = S_129
-    if z24 < bz:
-        bz = z24
-        be = S_130
-    if z39 < bz:
-        bz = z39
-        be = S_131
-    return be
-
-def stk_33():
-    if z33 < 2:
-        return None
-    bz = z33
-    be = None
-    if z41 < bz:
-        bz = z41
-        be = S_132
-    if z34 < bz:
-        bz = z34
-        be = S_133
-    if z25 < bz:
-        bz = z25
-        be = S_134
-    if z32 < bz:
-        bz = z32
-        be = S_135
-    return be
-
-def stk_34():
-    if z34 < 2:
-        return None
-    bz = z34
-    be = None
-    if z42 < bz:
-        bz = z42
-        be = S_136
-    if z35 < bz:
-        bz = z35
-        be = S_137
-    if z26 < bz:
-        bz = z26
-        be = S_138
-    if z33 < bz:
-        bz = z33
-        be = S_139
-    return be
-
-def stk_35():
-    if z35 < 2:
-        return None
-    bz = z35
-    be = None
-    if z43 < bz:
-        bz = z43
-        be = S_140
-    if z36 < bz:
-        bz = z36
-        be = S_141
-    if z27 < bz:
-        bz = z27
-        be = S_142
-    if z34 < bz:
-        bz = z34
-        be = S_143
-    return be
-
-def stk_36():
-    if z36 < 2:
-        return None
-    bz = z36
-    be = None
-    if z44 < bz:
-        bz = z44
-        be = S_144
-    if z37 < bz:
-        bz = z37
-        be = S_145
-    if z28 < bz:
-        bz = z28
-        be = S_146
-    if z35 < bz:
-        bz = z35
-        be = S_147
-    return be
-
-def stk_37():
-    if z37 < 2:
-        return None
-    bz = z37
-    be = None
-    if z45 < bz:
-        bz = z45
-        be = S_148
-    if z38 < bz:
-        bz = z38
-        be = S_149
-    if z29 < bz:
-        bz = z29
-        be = S_150
-    if z36 < bz:
-        bz = z36
-        be = S_151
-    return be
-
-def stk_38():
-    if z38 < 2:
-        return None
-    bz = z38
-    be = None
-    if z46 < bz:
-        bz = z46
-        be = S_152
-    if z39 < bz:
-        bz = z39
-        be = S_153
-    if z30 < bz:
-        bz = z30
-        be = S_154
-    if z37 < bz:
-        bz = z37
-        be = S_155
-    return be
-
-def stk_39():
-    if z39 < 2:
-        return None
-    bz = z39
-    be = None
-    if z47 < bz:
-        bz = z47
-        be = S_156
-    if z32 < bz:
-        bz = z32
-        be = S_157
-    if z31 < bz:
-        bz = z31
-        be = S_158
-    if z38 < bz:
-        bz = z38
-        be = S_159
-    return be
-
-def stk_40():
-    if z40 < 2:
-        return None
-    bz = z40
-    be = None
-    if z48 < bz:
-        bz = z48
-        be = S_160
-    if z41 < bz:
-        bz = z41
-        be = S_161
-    if z32 < bz:
-        bz = z32
-        be = S_162
-    if z47 < bz:
-        bz = z47
-        be = S_163
-    return be
-
-def stk_41():
-    if z41 < 2:
-        return None
-    bz = z41
-    be = None
-    if z49 < bz:
-        bz = z49
-        be = S_164
-    if z42 < bz:
-        bz = z42
-        be = S_165
-    if z33 < bz:
-        bz = z33
-        be = S_166
-    if z40 < bz:
-        bz = z40
-        be = S_167
-    return be
-
-def stk_42():
-    if z42 < 2:
-        return None
-    bz = z42
-    be = None
-    if z50 < bz:
-        bz = z50
-        be = S_168
-    if z43 < bz:
-        bz = z43
-        be = S_169
-    if z34 < bz:
-        bz = z34
-        be = S_170
-    if z41 < bz:
-        bz = z41
-        be = S_171
-    return be
-
-def stk_43():
-    if z43 < 2:
-        return None
-    bz = z43
-    be = None
-    if z51 < bz:
-        bz = z51
-        be = S_172
-    if z44 < bz:
-        bz = z44
-        be = S_173
-    if z35 < bz:
-        bz = z35
-        be = S_174
-    if z42 < bz:
-        bz = z42
-        be = S_175
-    return be
-
-def stk_44():
-    if z44 < 2:
-        return None
-    bz = z44
-    be = None
-    if z52 < bz:
-        bz = z52
-        be = S_176
-    if z45 < bz:
-        bz = z45
-        be = S_177
-    if z36 < bz:
-        bz = z36
-        be = S_178
-    if z43 < bz:
-        bz = z43
-        be = S_179
-    return be
-
-def stk_45():
-    if z45 < 2:
-        return None
-    bz = z45
-    be = None
-    if z53 < bz:
-        bz = z53
-        be = S_180
-    if z46 < bz:
-        bz = z46
-        be = S_181
-    if z37 < bz:
-        bz = z37
-        be = S_182
-    if z44 < bz:
-        bz = z44
-        be = S_183
-    return be
-
-def stk_46():
-    if z46 < 2:
-        return None
-    bz = z46
-    be = None
-    if z54 < bz:
-        bz = z54
-        be = S_184
-    if z47 < bz:
-        bz = z47
-        be = S_185
-    if z38 < bz:
-        bz = z38
-        be = S_186
-    if z45 < bz:
-        bz = z45
-        be = S_187
-    return be
-
-def stk_47():
-    if z47 < 2:
-        return None
-    bz = z47
-    be = None
-    if z55 < bz:
-        bz = z55
-        be = S_188
-    if z40 < bz:
-        bz = z40
-        be = S_189
-    if z39 < bz:
-        bz = z39
-        be = S_190
-    if z46 < bz:
-        bz = z46
-        be = S_191
-    return be
-
-def stk_48():
-    if z48 < 2:
-        return None
-    bz = z48
-    be = None
-    if z56 < bz:
-        bz = z56
-        be = S_192
-    if z49 < bz:
-        bz = z49
-        be = S_193
-    if z40 < bz:
-        bz = z40
-        be = S_194
-    if z55 < bz:
-        bz = z55
-        be = S_195
-    return be
-
-def stk_49():
-    if z49 < 2:
-        return None
-    bz = z49
-    be = None
-    if z57 < bz:
-        bz = z57
-        be = S_196
-    if z50 < bz:
-        bz = z50
-        be = S_197
-    if z41 < bz:
-        bz = z41
-        be = S_198
-    if z48 < bz:
-        bz = z48
-        be = S_199
-    return be
-
-def stk_50():
-    if z50 < 2:
-        return None
-    bz = z50
-    be = None
-    if z58 < bz:
-        bz = z58
-        be = S_200
-    if z51 < bz:
-        bz = z51
-        be = S_201
-    if z42 < bz:
-        bz = z42
-        be = S_202
-    if z49 < bz:
-        bz = z49
-        be = S_203
-    return be
-
-def stk_51():
-    if z51 < 2:
-        return None
-    bz = z51
-    be = None
-    if z59 < bz:
-        bz = z59
-        be = S_204
-    if z52 < bz:
-        bz = z52
-        be = S_205
-    if z43 < bz:
-        bz = z43
-        be = S_206
-    if z50 < bz:
-        bz = z50
-        be = S_207
-    return be
-
-def stk_52():
-    if z52 < 2:
-        return None
-    bz = z52
-    be = None
-    if z60 < bz:
-        bz = z60
-        be = S_208
-    if z53 < bz:
-        bz = z53
-        be = S_209
-    if z44 < bz:
-        bz = z44
-        be = S_210
-    if z51 < bz:
-        bz = z51
-        be = S_211
-    return be
-
-def stk_53():
-    if z53 < 2:
-        return None
-    bz = z53
-    be = None
-    if z61 < bz:
-        bz = z61
-        be = S_212
-    if z54 < bz:
-        bz = z54
-        be = S_213
-    if z45 < bz:
-        bz = z45
-        be = S_214
-    if z52 < bz:
-        bz = z52
-        be = S_215
-    return be
-
-def stk_54():
-    if z54 < 2:
-        return None
-    bz = z54
-    be = None
-    if z62 < bz:
-        bz = z62
-        be = S_216
-    if z55 < bz:
-        bz = z55
-        be = S_217
-    if z46 < bz:
-        bz = z46
-        be = S_218
-    if z53 < bz:
-        bz = z53
-        be = S_219
-    return be
-
-def stk_55():
-    if z55 < 2:
-        return None
-    bz = z55
-    be = None
-    if z63 < bz:
-        bz = z63
-        be = S_220
-    if z48 < bz:
-        bz = z48
-        be = S_221
-    if z47 < bz:
-        bz = z47
-        be = S_222
-    if z54 < bz:
-        bz = z54
-        be = S_223
-    return be
-
-def stk_56():
-    if z56 < 2:
-        return None
-    bz = z56
-    be = None
-    if z0 < bz:
-        if z0 >= 0:
-            bz = z0
-            be = S_224
-    if z57 < bz:
-        bz = z57
-        be = S_225
-    if z48 < bz:
-        bz = z48
-        be = S_226
-    if z63 < bz:
-        bz = z63
-        be = S_227
-    return be
-
-def stk_57():
-    if z57 < 2:
-        return None
-    bz = z57
-    be = None
-    if z1 < bz:
-        bz = z1
-        be = S_228
-    if z58 < bz:
-        bz = z58
-        be = S_229
-    if z49 < bz:
-        bz = z49
-        be = S_230
-    if z56 < bz:
-        bz = z56
-        be = S_231
-    return be
-
-def stk_58():
-    if z58 < 2:
-        return None
-    bz = z58
-    be = None
-    if z2 < bz:
-        bz = z2
-        be = S_232
-    if z59 < bz:
-        bz = z59
-        be = S_233
-    if z50 < bz:
-        bz = z50
-        be = S_234
-    if z57 < bz:
-        bz = z57
-        be = S_235
-    return be
-
-def stk_59():
-    if z59 < 2:
-        return None
-    bz = z59
-    be = None
-    if z3 < bz:
-        bz = z3
-        be = S_236
-    if z60 < bz:
-        bz = z60
-        be = S_237
-    if z51 < bz:
-        bz = z51
-        be = S_238
-    if z58 < bz:
-        bz = z58
-        be = S_239
-    return be
-
-def stk_60():
-    if z60 < 2:
-        return None
-    bz = z60
-    be = None
-    if z4 < bz:
-        bz = z4
-        be = S_240
-    if z61 < bz:
-        bz = z61
-        be = S_241
-    if z52 < bz:
-        bz = z52
-        be = S_242
-    if z59 < bz:
-        bz = z59
-        be = S_243
-    return be
-
-def stk_61():
-    if z61 < 2:
-        return None
-    bz = z61
-    be = None
-    if z5 < bz:
-        bz = z5
-        be = S_244
-    if z62 < bz:
-        bz = z62
-        be = S_245
-    if z53 < bz:
-        bz = z53
-        be = S_246
-    if z60 < bz:
-        bz = z60
-        be = S_247
-    return be
-
-def stk_62():
-    if z62 < 2:
-        return None
-    bz = z62
-    be = None
-    if z6 < bz:
-        bz = z6
-        be = S_248
-    if z63 < bz:
-        bz = z63
-        be = S_249
-    if z54 < bz:
-        bz = z54
-        be = S_250
-    if z61 < bz:
-        bz = z61
-        be = S_251
-    return be
-
-def stk_63():
-    if z63 < 2:
-        return None
-    bz = z63
-    be = None
-    if z7 < bz:
-        bz = z7
-        be = S_252
-    if z56 < bz:
-        bz = z56
-        be = S_253
-    if z55 < bz:
-        bz = z55
-        be = S_254
-    if z62 < bz:
-        bz = z62
-        be = S_255
-    return be
+def stk_at(a1):
+    za = GZ[a1]()
+    if za < 2:
+        return None
+    bz = za
+    bd = None
+    b0, b1, b2, b3 = ADJ1[a1]
+    zb = GZ[b0]()
+    if zb < bz:
+        if zb >= 0:
+            bz = zb
+            bd = North
+            bb1 = b0
+    zb = GZ[b1]()
+    if zb < bz:
+        if zb >= 0:
+            bz = zb
+            bd = East
+            bb1 = b1
+    zb = GZ[b2]()
+    if zb < bz:
+        if zb >= 0:
+            bz = zb
+            bd = South
+            bb1 = b2
+    zb = GZ[b3]()
+    if zb < bz:
+        if zb >= 0:
+            bd = West
+            bb1 = b3
+    if not bd:
+        return None
+    return (a1, bd, DCUR[a1 - 1], INC_UR[bb1 - 1])
 
 def find_r1stk(cur):
-    for nb1 in ADJ1[cur]:
-        r = STK[nb1]()
-        if r:
-            return r
-    return None
+    b0, b1, b2, b3 = ADJ1[cur]
+    r = stk_at(b0)
+    if r:
+        return r
+    r = stk_at(b1)
+    if r:
+        return r
+    r = stk_at(b2)
+    if r:
+        return r
+    return stk_at(b3)
 
 def find_stk_partial(cur, vis, acts):
     for nb1 in ADJ1[cur]:
         if vis[nb1]:
-            r = STK[nb1]()
+            r = stk_at(nb1)
             if r:
                 return r
     for a1 in acts:
-        r = STK[a1]()
+        r = stk_at(a1)
         if r:
             return r
     return None
-
-STK = (None, stk_0, stk_1, stk_2, stk_3, stk_4, stk_5, stk_6, stk_7, stk_8, stk_9, stk_10, stk_11, stk_12, stk_13, stk_14, stk_15, stk_16, stk_17, stk_18, stk_19, stk_20, stk_21, stk_22, stk_23, stk_24, stk_25, stk_26, stk_27, stk_28, stk_29, stk_30, stk_31, stk_32, stk_33, stk_34, stk_35, stk_36, stk_37, stk_38, stk_39, stk_40, stk_41, stk_42, stk_43, stk_44, stk_45, stk_46, stk_47, stk_48, stk_49, stk_50, stk_51, stk_52, stk_53, stk_54, stk_55, stk_56, stk_57, stk_58, stk_59, stk_60, stk_61, stk_62, stk_63)
 
 
 if __name__ == "__main__":
