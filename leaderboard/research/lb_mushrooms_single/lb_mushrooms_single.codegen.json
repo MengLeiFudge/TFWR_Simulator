@@ -1,18 +1,26 @@
 {
-  "template": "leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.py",
   "output": "leaderboard/scripts/lb_mushrooms_single.py",
   "generator": "leaderboard/research/lb_mushrooms_single/mushroom_single_gen.py",
-  "params": {},
+  "params": {
+    "sh1_before_bf": true,
+    "use_sh3": true,
+    "static_r1bf": false,
+    "compact_stk": false,
+    "sh3_before_stk": true,
+    "q5": 96,
+    "q6": 128,
+    "idle_lim": 2,
+    "d_rock": 10
+  },
   "command": [
     "python3",
     "leaderboard/research/generate.py",
     "leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "ac680bd4c2ba7816f5677a2fd91072d5c733cc811dceafdeee6714c4f037c36e",
-    "generator_sha256": "3a36b661f4fc48647eabdb3a07c208e50fa1d03c0b7b6a3a391bcfe1b34bd3b8",
-    "params_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "generator_sha256": "3cff1718878e008b3c2759970e25f5f8f2f3060c3595582170664b4609c5ba1c",
+    "params_sha256": "c04fea6b0ef93bdf3c411905be293376af45ba38a27a873cacf19de300520916",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "cf925fcd8b8363aeb7788ae9520488d17a7409fe4e4ec79e8738619edfd72068"
+    "output_sha256": "cfaef17f8bae904defa23167c23905b616cf07784cbe4a14c3cf831ae4ac5589"
   }
 }
