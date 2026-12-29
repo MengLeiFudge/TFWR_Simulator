@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：1:01.996（2026-12-25 v12 Rust 116轮随机均值，95% CI [61.781, 62.210]s；原版 C# 4种子 -0.733s 4/4全胜；实机 1:02.079）。
+# 完整轮时间：1:00.977（2026-12-30 v13 Rust 固定 1–10 种子均值，9/10 胜省 0.838s；1–20 种子 61.216s，15/20 胜省 0.597s；原版 C# seed 1 完赛 63.215s，0 错误）。
 
 
 def lb_ores():
@@ -65,9 +65,10 @@ def lb_ores():
             t_clear = cycle_start + 11.1
             t_min_adapt = cycle_start + 8.9
         else:
-            t_clear = cycle_start + 10.25
-            t_min_adapt = cycle_start + 7.75
-        cfg = (order, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_clear, t_min_adapt, 24, deadline)
+            t_clear = cycle_start + 10.05
+            t_min_adapt = cycle_start + 7.6
+        use_q8 = (is_final and rem_q <= 3200 and cur_iron >= 200)
+        cfg = (order, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_clear, t_min_adapt, 24, deadline, use_q8)
         ok = ore_launch(0, workers, cfg, True)
         if not ok:
             quick_print("ores_failed", "cycle", cycle)
@@ -77,8 +78,8 @@ def lb_ores():
 
 def ore_launch(lo, hi, cfg, is_main):
     if hi - lo == 1:
-        order, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline = cfg
-        return ore_worker(order[lo], size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main)
+        order, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, use_q8 = cfg
+        return ore_worker(order[lo], size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main, use_q8)
     mid = (lo + hi) // 2
     handle = spawn_drone(ore_launch, lo, mid, cfg, False)
     if handle == None:
@@ -206,7 +207,7 @@ def ore_main_hold(is_main, is_final, goal, q_stop, t_clear, t_min_adapt, min_act
     return True
 
 
-def ore_worker(wid, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main):
+def ore_worker(wid, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_clear, t_min_adapt, min_active, deadline, is_main, use_q8):
     gq = Grounds.Quartz
     gi = Grounds.Iron
     gc = Grounds.Coal
@@ -216,7 +217,17 @@ def ore_worker(wid, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_
     if is_main and not is_final:
         t_chk = t_clear
 
-    sx, sy, spx, spy = ore_pair_xy(wid, size)
+    if use_q8:
+        qid = wid // 4
+        sub = wid % 4
+        pts = ((4, 4), (20, 4), (12, 12), (28, 12), (4, 20), (20, 20), (12, 28), (28, 28))
+        offs = ((0, 0), (4, 0), (0, 4), (-4, 0))
+        sx, sy = pts[qid]
+        ox, oy = offs[sub]
+        spx = (sx + ox) % size
+        spy = (sy + oy) % size
+    else:
+        sx, sy, spx, spy = ore_pair_xy(wid, size)
     if not ore_move_to(sx, sy, size):
         return False
 
@@ -488,6 +499,89 @@ def ore_worker(wid, size, goal, stop_goal, q_stop, is_final, iron_cap, anc_d, t_
 
         zp = z_arr
         g = g_arr
+        if g != gq:
+            if zp - tz >= 2:
+                if num_items(Items.Block) >= 1:
+                    best_d = None
+                    best_r = None
+                    best_z = zp - 1
+                    min_z = tz - 5
+                    ax = get_pos_x()
+                    ay = get_pos_y()
+                    if ax + 1 < size:
+                        zn_nb = get_pos_z(East)
+                        if zn_nb < best_z:
+                            if zn_nb >= min_z:
+                                gn_nb = get_ground_type(East)
+                                if gn_nb != gq:
+                                    if gn_nb != gi:
+                                        if gn_nb != gc:
+                                            best_z = zn_nb
+                                            best_d = East
+                                            best_r = West
+                    if ax > 0:
+                        zn_nb = get_pos_z(West)
+                        if zn_nb < best_z:
+                            if zn_nb >= min_z:
+                                gn_nb = get_ground_type(West)
+                                if gn_nb != gq:
+                                    if gn_nb != gi:
+                                        if gn_nb != gc:
+                                            best_z = zn_nb
+                                            best_d = West
+                                            best_r = East
+                    if ay + 1 < size:
+                        zn_nb = get_pos_z(North)
+                        if zn_nb < best_z:
+                            if zn_nb >= min_z:
+                                gn_nb = get_ground_type(North)
+                                if gn_nb != gq:
+                                    if gn_nb != gi:
+                                        if gn_nb != gc:
+                                            best_z = zn_nb
+                                            best_d = North
+                                            best_r = South
+                    if ay > 0:
+                        zn_nb = get_pos_z(South)
+                        if zn_nb < best_z:
+                            if zn_nb >= min_z:
+                                gn_nb = get_ground_type(South)
+                                if gn_nb != gq:
+                                    if gn_nb != gi:
+                                        if gn_nb != gc:
+                                            best_z = zn_nb
+                                            best_d = South
+                                            best_r = North
+                    if best_d != None:
+                        if move(best_d):
+                            z_nb_cur = get_pos_z()
+                            if z_nb_cur <= zp - 2:
+                                if z_nb_cur >= tz - 1:
+                                    if place(Grounds.Dirt):
+                                        if get_pos_z() == z_nb_cur + 1:
+                                            if get_ground_type() == Grounds.Dirt:
+                                                dig()
+                                elif tz - z_nb_cur <= 5:
+                                    gap_nb = tz - z_nb_cur
+                                    if num_items(Items.Block) >= gap_nb:
+                                        ok_p = True
+                                        zc = z_nb_cur
+                                        for _ in range(gap_nb):
+                                            if not place(Grounds.Dirt):
+                                                ok_p = False
+                                                break
+                                            zn_c = get_pos_z()
+                                            if zn_c != zc + 1:
+                                                ok_p = False
+                                                break
+                                            zc = zn_c
+                                        if ok_p:
+                                            if get_ground_type() == Grounds.Dirt:
+                                                dig()
+                            move(best_r)
+                            zp = get_pos_z()
+                            g = get_ground_type()
+
         while g != gq and zp > tz:
             if stop_goal:
                 if num_items(iq) >= stop_goal:
