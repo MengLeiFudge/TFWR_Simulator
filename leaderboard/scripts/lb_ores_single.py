@@ -1,5 +1,5 @@
 from __builtins__ import *
-
+# 完整轮时间：4:56.917（2026-12-29 v06 z=-1 单挖浅矿重掷 + (0,0,-1)/(1,0,-1) 查表 + 铁经济匹配与热路径 VM 瘦身，Rust 固定 8 种子配对 304.745→296.917s 省 -7.827s，16 种子 304.684→296.358s 省 -8.326s，C# seed 1 299.390s 零错误）
 
 def lb_ores_single():
     size = get_world_size()
@@ -12,49 +12,141 @@ def lb_ores_single():
     iq = Items.Quartz
     ii = Items.Iron
     ib = Items.Block
+    ores = {gq, gi, gc}
+    cur_q = num_items(iq)
+    origin = {
+        961: [(0, 0, -32)],
+        962: [(0, 1, -32), (1, 0, -32)],
+        963: [(1, 1, -32)],
+        965: [(0, 2, -32), (2, 0, -32)],
+        966: [(1, 2, -32), (2, 1, -32)],
+        969: [(2, 2, -32)],
+        970: [(0, 3, -32), (3, 0, -32)],
+        971: [(1, 3, -32), (3, 1, -32)],
+        974: [(2, 3, -32), (3, 2, -32)],
+        977: [(0, 4, -32), (4, 0, -32)],
+        978: [(1, 4, -32), (4, 1, -32)],
+        979: [(3, 3, -32)],
+        981: [(2, 4, -32), (4, 2, -32)],
+        986: [(0, 5, -32), (3, 4, -32), (4, 3, -32), (5, 0, -32)],
+        987: [(1, 5, -32), (5, 1, -32)],
+        990: [(2, 5, -32), (5, 2, -32)],
+        993: [(4, 4, -32)],
+        995: [(3, 5, -32), (5, 3, -32)],
+        997: [(0, 6, -32), (6, 0, -32)],
+        998: [(1, 6, -32), (6, 1, -32)],
+        1001: [(2, 6, -32), (6, 2, -32)],
+        1002: [(4, 5, -32), (5, 4, -32)],
+        1006: [(3, 6, -32), (6, 3, -32)],
+        1010: [(0, 7, -32), (7, 0, -32)],
+        1011: [(1, 7, -32), (5, 5, -32), (7, 1, -32)],
+        1013: [(4, 6, -32), (6, 4, -32)],
+        1014: [(2, 7, -32), (7, 2, -32)],
+        1019: [(3, 7, -32), (7, 3, -32)],
+        1022: [(5, 6, -32), (6, 5, -32)],
+        1024: [(0, 0, -33)],
+    }
+    east = {
+        961: [(1, 0, -32)],
+        962: [(0, 0, -32), (1, 1, -32), (2, 0, -32)],
+        963: [(0, 1, -32), (2, 1, -32)],
+        965: [(1, 2, -32), (3, 0, -32)],
+        966: [(0, 2, -32), (2, 2, -32), (3, 1, -32)],
+        969: [(3, 2, -32)],
+        970: [(1, 3, -32), (4, 0, -32)],
+        971: [(0, 3, -32), (2, 3, -32), (4, 1, -32)],
+        974: [(3, 3, -32), (4, 2, -32)],
+        977: [(1, 4, -32), (5, 0, -32)],
+        978: [(0, 4, -32), (2, 4, -32), (5, 1, -32)],
+        979: [(4, 3, -32)],
+        981: [(3, 4, -32), (5, 2, -32)],
+        986: [(1, 5, -32), (4, 4, -32), (5, 3, -32), (6, 0, -32)],
+        987: [(0, 5, -32), (2, 5, -32), (6, 1, -32)],
+        990: [(3, 5, -32), (6, 2, -32)],
+        993: [(5, 4, -32)],
+        995: [(4, 5, -32), (6, 3, -32)],
+        997: [(1, 6, -32), (7, 0, -32)],
+        998: [(0, 6, -32), (2, 6, -32), (7, 1, -32)],
+        1001: [(3, 6, -32), (7, 2, -32)],
+        1002: [(5, 5, -32), (6, 4, -32)],
+        1006: [(4, 6, -32), (7, 3, -32)],
+        1010: [(1, 7, -32)],
+        1011: [(0, 7, -32), (2, 7, -32), (6, 5, -32)],
+        1013: [(5, 6, -32), (7, 4, -32)],
+        1014: [(3, 7, -32)],
+        1019: [(4, 7, -32)],
+        1022: [(6, 6, -32), (7, 5, -32)],
+        1024: [(1, 0, -33)],
+    }
     for cycle in range(128):
-        cur_q = num_items(iq)
         if cur_q >= goal:
             quick_print("ores_done", True, get_time(), cur_q)
             return
         rem_q = goal - cur_q
-        iron_need = rem_q // 14 + 24
-        if iron_need > 80:
-            iron_need = 80
-        if num_items(ii) < 20:
-            if not ore_fund(iron_need, size, deadline):
+        iron_need = rem_q // 12 + 20
+        if iron_need > 84:
+            iron_need = 84
+        first_d0 = None
+        if num_items(ii) < 12:
+            if not ore_fund(iron_need, size, deadline, cycle > 0):
                 quick_print("ores_failed", "fund", cycle, get_time())
                 return
-        clear()
+        else:
+            for _rr in range(20):
+                clear()
+                if not dig():
+                    return
+                if num_items(ii) < 16:
+                    if not ore_dig_to(-5):
+                        return
+                    break
+                d_try = prospect_quartz()
+                if d_try != None:
+                    r_try = (d_try * d_try + 0.5) // 1
+                    if r_try <= 1024:
+                        first_d0 = d_try
+                        break
+            if first_d0 == None and get_pos_z() > -5:
+                if not ore_dig_to(-5):
+                    return
         before = cur_q
-        if not ore_dig_to(-5):
-            return
         spheres = []
         tried = {}
         just_mined = False
         voronoi_steps = 0
         for step in range(44):
-            cur_q = num_items(iq)
             if cur_q >= goal:
                 break
             if num_items(ii) < 5:
                 break
-            if get_time() > deadline:
-                return
-            adj = ore_check_adj_quartz(size, gq)
-            if adj != None:
-                tx, ty, tz = adj
-                if not ore_move_to(tx, ty, size):
+            adj_d = None
+            if get_ground_type(East) == gq:
+                adj_d = East
+            elif get_ground_type(West) == gq:
+                adj_d = West
+            elif get_ground_type(North) == gq:
+                adj_d = North
+            elif get_ground_type(South) == gq:
+                adj_d = South
+            if adj_d != None:
+                if not move(adj_d):
                     return
-                if not ore_mine_quartz_col(goal, gq, iq):
-                    return
+                while get_ground_type() == gq:
+                    dig()
+                    cur_q += 8
+                    if cur_q >= goal:
+                        break
                 just_mined = True
                 voronoi_steps = 0
                 continue
             x0 = get_pos_x()
             y0 = get_pos_y()
             z0 = get_pos_z()
-            d0 = prospect_quartz()
+            if first_d0 != None:
+                d0 = first_d0
+                first_d0 = None
+            else:
+                d0 = prospect_quartz()
             if d0 == None:
                 if z0 > -11:
                     if not ore_dig_to(-11):
@@ -64,6 +156,24 @@ def lb_ores_single():
             r0 = (d0 * d0 + 0.5) // 1
             spheres.append((x0, y0, z0, r0))
             target = None
+            if step == 0 and z0 == -1 and x0 == 0 and y0 == 0 and r0 in origin:
+                pts = origin[r0]
+                if len(pts) == 1:
+                    target = pts[0]
+                else:
+                    target = ore_first(pts, east, r0, spheres)
+                if target == None:
+                    if get_pos_x() != 0:
+                        if not move(West):
+                            return
+                    if not ore_dig_to(-5):
+                        return
+                    z0 = get_pos_z()
+                    d0 = prospect_quartz()
+                    if d0 == None:
+                        break
+                    r0 = (d0 * d0 + 0.5) // 1
+                    spheres.append((0, 0, z0, r0))
             if just_mined and r0 <= 2:
                 target = ore_track_shift(x0, y0, z0, r0, size, spheres, gq, gi, gc)
                 just_mined = False
@@ -95,7 +205,10 @@ def lb_ores_single():
                 target = res
             voronoi_steps = 0
             tx, ty, tz = target
-            if not ore_approach_target(tx, ty, tz, size, gq, gi, gc, gd, ib):
+            if z0 > -16:
+                if not ore_move_to(tx, ty, size):
+                    return
+            elif not ore_approach_target(tx, ty, tz, size, gq, ores, gd, ib):
                 return
             z_arr = get_pos_z()
             g_arr = get_ground_type()
@@ -103,58 +216,79 @@ def lb_ores_single():
                 tried[tx * size + ty] = tz
                 just_mined = False
                 continue
-            iron_cap = (goal - cur_q) // 12 + 24
-            if iron_cap > 96:
-                iron_cap = 96
-            found = False
-            for _ in range(52):
-                g = get_ground_type()
-                if g == gq:
-                    if not dig():
-                        return
-                    found = True
-                    if num_items(iq) >= goal:
-                        break
-                    continue
-                if found or get_pos_z() <= tz:
-                    break
+            if z_arr > -16:
+                for _ in range(z_arr + 16):
+                    dig()
+                z_arr = -16
+            if z_arr > -32:
+                iron_cap = (goal - cur_q) // 12 + 10
+                if iron_cap > 60:
+                    iron_cap = 60
+                if num_items(ii) >= iron_cap:
+                    for _ in range(z_arr + 32):
+                        dig()
+                else:
+                    if z_arr == -16:
+                        for _ in range(8):
+                            dig()
+                            dig()
+                            if num_items(ii) < iron_cap:
+                                if get_ground_type(East) == gi or get_ground_type(West) == gi or get_ground_type(North) == gi or get_ground_type(South) == gi:
+                                    ore_harvest_adj_iron(size, iron_cap)
+                    else:
+                        for layer in (-18, -20, -22, -24, -26, -28, -30, -32):
+                            while get_pos_z() > layer:
+                                dig()
+                            if num_items(ii) < iron_cap:
+                                if get_ground_type(East) == gi or get_ground_type(West) == gi or get_ground_type(North) == gi or get_ground_type(South) == gi:
+                                    ore_harvest_adj_iron(size, iron_cap)
+            while get_ground_type() != gq and get_pos_z() > tz:
                 if not dig():
                     return
-                if g == gi and num_items(ii) < iron_cap - 16:
-                    ore_harvest_adj_iron(size, iron_cap)
-            if found:
+            if get_ground_type() == gq:
+                while get_ground_type() == gq:
+                    dig()
+                    cur_q += 8
+                    if cur_q >= goal:
+                        break
                 just_mined = True
             else:
                 tried[tx * size + ty] = get_pos_z()
                 just_mined = False
-        quick_print("ores_cycle", cycle, num_items(iq) - before, get_time(), num_items(iq), num_items(ii))
+        quick_print("ores_cycle", cycle, cur_q - before, get_time(), cur_q, num_items(ii))
     quick_print("ores_failed", "cycle_limit", get_time())
 
 
-def ore_check_adj_quartz(size, gq):
-    x = get_pos_x()
-    y = get_pos_y()
-    if x + 1 < size and get_ground_type(East) == gq:
-        return (x + 1, y, get_pos_z(East))
-    if x > 0 and get_ground_type(West) == gq:
-        return (x - 1, y, get_pos_z(West))
-    if y + 1 < size and get_ground_type(North) == gq:
-        return (x, y + 1, get_pos_z(North))
-    if y > 0 and get_ground_type(South) == gq:
-        return (x, y - 1, get_pos_z(South))
-    return None
-
-
-def ore_mine_quartz_col(goal, gq, iq):
-    for _ in range(52):
-        if get_ground_type() == gq:
-            if not dig():
-                return False
-            if num_items(iq) >= goal:
-                return True
-        else:
-            break
-    return True
+def ore_first(points, east, r0, spheres):
+    if len(points) == 1:
+        return points[0]
+    if not dig():
+        return None
+    if not move(East):
+        return None
+    z1 = get_pos_z()
+    d1 = prospect_quartz()
+    if d1 == None:
+        r1 = 1025
+    else:
+        r1 = (d1 * d1 + 0.5) // 1
+    spheres.append((1, 0, z1, r1))
+    hit = None
+    for x, y, z in points:
+        if (x - 1) ** 2 + y * y + (z - z1) ** 2 >= r1:
+            if hit != None:
+                hit = None
+                break
+            hit = (x, y, z)
+    if hit != None:
+        return hit
+    if z1 == -1 and r1 in east:
+        for x, y, z in east[r1]:
+            if x * x + y * y + (z + 1) ** 2 >= r0:
+                if hit != None:
+                    return None
+                hit = (x, y, z)
+    return hit
 
 
 def ore_harvest_adj_iron(size, cap_iron):
@@ -197,19 +331,17 @@ def ore_est_dig_h(z_top, z_bot, h_top):
     if z > z_bot:
         n_c2 = z - z_bot
         if z_top <= -32:
-            total += h_top + 7 * (n_c2 - 1)
+            total += h_top * n_c2
         else:
             total += 7 * n_c2
     return total
 
 
-def ore_approach_target(tx, ty, tz, size, gq, gi, gc, gd, ib):
+def ore_approach_target(tx, ty, tz, size, gq, ores, gd, ib):
     cx = get_pos_x()
     cy = get_pos_y()
     z_cur = get_pos_z()
-    dx_nw = abs(tx - cx)
-    dy_nw = abs(ty - cy)
-    dist_nw = dx_nw + dy_nw
+    dist_nw = abs(tx - cx) + abs(ty - cy)
     if not dist_nw:
         return True
     for _ in range(2):
@@ -217,50 +349,45 @@ def ore_approach_target(tx, ty, tz, size, gq, gi, gc, gd, ib):
             break
         best_d = None
         best_gain = 0
-        best_nx = cx
-        best_ny = cy
+        base_v = z_cur + dist_nw
         if cx + 1 < size:
-            zn = get_pos_z(East)
-            nd = abs(tx - (cx + 1)) + abs(ty - cy)
-            g = (z_cur + dist_nw) - (zn + nd)
+            nd = abs(tx - cx - 1) + abs(ty - cy)
+            g = base_v - get_pos_z(East) - nd
             if g > best_gain and (nd < dist_nw or g >= 2):
                 best_gain = g
                 best_d = East
-                best_nx = cx + 1
-                best_ny = cy
+                bnx = cx + 1
+                bny = cy
         if cx > 0:
-            zn = get_pos_z(West)
-            nd = abs(tx - (cx - 1)) + abs(ty - cy)
-            g = (z_cur + dist_nw) - (zn + nd)
+            nd = abs(tx - cx + 1) + abs(ty - cy)
+            g = base_v - get_pos_z(West) - nd
             if g > best_gain and (nd < dist_nw or g >= 2):
                 best_gain = g
                 best_d = West
-                best_nx = cx - 1
-                best_ny = cy
+                bnx = cx - 1
+                bny = cy
         if cy + 1 < size:
-            zn = get_pos_z(North)
-            nd = abs(tx - cx) + abs(ty - (cy + 1))
-            g = (z_cur + dist_nw) - (zn + nd)
+            nd = abs(tx - cx) + abs(ty - cy - 1)
+            g = base_v - get_pos_z(North) - nd
             if g > best_gain and (nd < dist_nw or g >= 2):
                 best_gain = g
                 best_d = North
-                best_nx = cx
-                best_ny = cy + 1
+                bnx = cx
+                bny = cy + 1
         if cy > 0:
-            zn = get_pos_z(South)
-            nd = abs(tx - cx) + abs(ty - (cy - 1))
-            g = (z_cur + dist_nw) - (zn + nd)
+            nd = abs(tx - cx) + abs(ty - cy + 1)
+            g = base_v - get_pos_z(South) - nd
             if g > best_gain and (nd < dist_nw or g >= 2):
                 best_gain = g
                 best_d = South
-                best_nx = cx
-                best_ny = cy - 1
+                bnx = cx
+                bny = cy - 1
         if best_d == None:
             break
         if not move(best_d):
             return False
-        cx = best_nx
-        cy = best_ny
+        cx = bnx
+        cy = bny
         z_cur = get_pos_z()
         dist_nw = abs(tx - cx) + abs(ty - cy)
         if not dist_nw:
@@ -279,34 +406,37 @@ def ore_approach_target(tx, ty, tz, size, gq, gi, gc, gd, ib):
     else:
         dy_d = South
         ry = cy - ty
-    while rx + ry > 0:
-        rem = rx + ry
+    rem = rx + ry
+    while rem > 1:
         z_here = get_pos_z()
         if rx and ry:
             zx = get_pos_z(dx_d)
             zy = get_pos_z(dy_d)
-            gx = get_ground_type(dx_d)
-            gy = get_ground_type(dy_d)
-            ax = gx != gq and gx != gi and gx != gc
-            ay = gy != gq and gy != gi and gy != gc
             if zx <= z_here + 1 or zy <= z_here + 1:
-                pick_x = zx <= zy
-            elif ax and not ay:
-                pick_x = True
-            elif ay and not ax:
-                pick_x = False
+                if zx <= zy:
+                    d = dx_d
+                    rx -= 1
+                    z_next = zx
+                else:
+                    d = dy_d
+                    ry -= 1
+                    z_next = zy
+                gn = get_ground_type(d)
             else:
-                pick_x = zx <= zy
-            if pick_x:
-                d = dx_d
-                rx -= 1
-                z_next = zx
-                gn = gx
-            else:
-                d = dy_d
-                ry -= 1
-                z_next = zy
-                gn = gy
+                gx = get_ground_type(dx_d)
+                gy = get_ground_type(dy_d)
+                ax = gx not in ores
+                ay = gy not in ores
+                if (ax and not ay) or (ax == ay and zx <= zy):
+                    d = dx_d
+                    rx -= 1
+                    z_next = zx
+                    gn = gx
+                else:
+                    d = dy_d
+                    ry -= 1
+                    z_next = zy
+                    gn = gy
         elif rx:
             d = dx_d
             rx -= 1
@@ -317,21 +447,14 @@ def ore_approach_target(tx, ty, tz, size, gq, gi, gc, gd, ib):
             ry -= 1
             z_next = get_pos_z(dy_d)
             gn = get_ground_type(dy_d)
-        if gn != gq and gn != gi and gn != gc and get_ground_type() != gq:
+        if z_here + rem <= -16:
             z_want = z_here + 1
-            need_z = tz - (rem - 1)
+            need_z = tz - rem + 1
             if z_want < need_z:
                 z_want = need_z
             if z_next > z_want:
                 k = z_want - z_here
-                do_relay = False
-                if rem == 1:
-                    est_h = ore_est_dig_h(z_next, z_want, get_hardness(d))
-                    if 85 * k + 100 < 100 * est_h:
-                        do_relay = True
-                elif z_here + rem <= -16 and k <= 12:
-                    do_relay = True
-                if do_relay and num_items(ib) >= k:
+                if k <= 12 and gn not in ores and get_ground_type() != gq and num_items(ib) >= k:
                     ok = True
                     for _ in range(k):
                         if not place(gd):
@@ -340,38 +463,67 @@ def ore_approach_target(tx, ty, tz, size, gq, gi, gc, gd, ib):
                     if ok:
                         if not dig():
                             return False
-        if rem == 1:
-            z_here = get_pos_z()
-            z_next = get_pos_z(d)
-            gn = get_ground_type(d)
-            while z_next > tz and z_here >= tz and z_next <= z_here + 1:
-                if gn == gq or gn == gi or gn == gc or get_ground_type() == gq:
-                    break
-                if get_hardness() < get_hardness(d):
-                    prev_zn = z_next
-                    if not dig():
-                        return False
-                    z_here = get_pos_z()
-                    z_next = get_pos_z(d)
-                    if z_next >= prev_zn:
-                        break
-                    gn = get_ground_type(d)
-                else:
-                    break
         if not move(d):
             return False
+        rem -= 1
+    if rx:
+        d = dx_d
+    else:
+        d = dy_d
+    z_here = get_pos_z()
+    z_next = get_pos_z(d)
+    gn = get_ground_type(d)
+    z_want = z_here + 1
+    if z_want < tz:
+        z_want = tz
+    if z_next > z_want and gn not in ores and get_ground_type() != gq:
+        k = z_want - z_here
+        if num_items(ib) >= k:
+            if z_next <= -32:
+                est_h = get_hardness(d) * (z_next - z_want)
+            else:
+                est_h = ore_est_dig_h(z_next, z_want, get_hardness(d))
+            if 85 * k + 100 < 100 * est_h:
+                ok = True
+                for _ in range(k):
+                    if not place(gd):
+                        ok = False
+                        break
+                if ok:
+                    if not dig():
+                        return False
+                z_here = get_pos_z()
+                z_next = get_pos_z(d)
+                gn = get_ground_type(d)
+    while z_next > tz and z_here >= tz and z_next <= z_here + 1:
+        if gn in ores or get_ground_type() == gq:
+            break
+        if get_hardness() < get_hardness(d):
+            prev_zn = z_next
+            if not dig():
+                return False
+            z_here = get_pos_z()
+            z_next = get_pos_z(d)
+            if z_next >= prev_zn:
+                break
+            gn = get_ground_type(d)
+        else:
+            break
+    if not move(d):
+        return False
     return True
 
 
-def ore_fund(goal_iron, size, deadline):
+def ore_fund(goal_iron, size, deadline, do_clear):
     for cycle in range(16):
         if num_items(Items.Iron) >= goal_iron:
             return True
         if get_time() > deadline:
             return False
-        clear()
+        if do_clear or cycle > 0:
+            clear()
         for cx, cy in ((0, 0), (4, 4), (0, 4), (4, 0)):
-            if num_items(Items.Coal) >= 12:
+            if num_items(Items.Coal) >= 6:
                 break
             if not ore_move_to(cx, cy, size) or not ore_dig_to(-16):
                 return False
@@ -532,7 +684,8 @@ def ore_track_shift(x0, y0, z0, r0, size, spheres, gq, gi, gc):
                     td = East
                 else:
                     td = West
-                if get_pos_z(td) > z0 + 1:
+                z_td = get_pos_z(td)
+                if z_td > z0 + 2 or (z_td == z0 + 2 and get_hardness() < get_hardness(td)):
                     if not dig():
                         return None
         else:
@@ -543,7 +696,8 @@ def ore_track_shift(x0, y0, z0, r0, size, spheres, gq, gi, gc):
                     td = North
                 else:
                     td = South
-                if get_pos_z(td) > z0 + 1:
+                z_td = get_pos_z(td)
+                if z_td > z0 + 2 or (z_td == z0 + 2 and get_hardness() < get_hardness(td)):
                     if not dig():
                         return None
         return (tx, ty, z0)
@@ -829,12 +983,10 @@ def ore_solve_l_shape(x0, y0, z0, r0, x1, z1, r1, y2, z2, r2, size, tried):
 
 
 def ore_dig_to(depth):
-    for _ in range(52):
-        if get_pos_z() <= depth:
-            return True
+    while get_pos_z() > depth:
         if not dig():
             return False
-    return get_pos_z() <= depth
+    return True
 
 
 def ore_move_to(tx, ty, size):
