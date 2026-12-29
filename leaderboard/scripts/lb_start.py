@@ -118,5 +118,5 @@ from __builtins__ import *
 # 榜单：#1 3:43.526（-1.0%） | #3 4:42.140（-21.6%） | #10 18:04.182（-79.6%）
 
 # leaderboard_run(Leaderboards.Fastest_Underground_Reset, "lb_fastest_underground_reset", 10000)
-# 目标：num_unlocked(Unlocks.Underground_Leaderboard) > 0 | 我方：实机 18:18.173（#2） / 模拟 17:33.748
-# 榜单：#1 16:35.794（+5.8%） | #3 18:23.673（-4.5%） | #10 71:30.703（-75.4%）
+# 目标：num_unlocked(Unlocks.Underground_Leaderboard) > 0 | 我方：实机 18:18.173（#2） / 模拟 17:28.213
+# 榜单：#1 16:35.794（+5.3%） | #3 18:23.673（-5.0%） | #10 71:30.703（-75.6%）

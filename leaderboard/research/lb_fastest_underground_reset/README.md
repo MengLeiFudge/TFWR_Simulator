@@ -40,10 +40,12 @@ Evidence · Core 12399–12404,14193–14199,14716–14718,15917 · Farm 1151–
 
 ### Existing implementation and observations
 
-On 2026-12-29, **v29 (v15 dynamite core + 12-drone `-672` deep blast + rice water rationing & 4-drone ring shaft + iron pre-stock trim + coal/mushroom tightening)** further cut:
-- **Rust 8-seed paired (`1..8 --repeatable` vs v28)**: `1,065.064 → 1,053.748 s` (**`17:33.748`, `−11.316 s`, 7/8 wins**, up to **`−31.672 s`** on s4, 0 errors/fails).
-- **Native C# seed 1**: `1,077.153 → 1,068.862 s` (**`17:48.862`, `−8.291 s`** vs v28, cumulative **`−33.343 s`** vs v27, `goal_reached: true`, 0 errors, **0 underground warnings**); `--syntax-only` passed.
-- **Stage attribution**: Dynamite v15 core + `-672` 12-drone express (`48.2→38.3 s`, `−10.0 s`); Rice water rationing + 4-drone ring-synced dirt shaft (`37.1→29.9 s`, `−7.1 s`, `−2.9 s` net); Iron pre-stock trim `360→310 / 560→480` (`−1.9 s`); Coal `12×12` uncapped + `shaft_done` exit (`−0.6 s`); Mushroom skip `h==3` on `580` batch (`−0.6 s`). Receipts: `.codex/tests/attack/lb_ur_v29/`. Archived v28 to `history/20261229_v28_sim_18m02.905s.py`.
+On 2026-12-29, **v30 (2×8 cooperative Domino Quartz shafts at `(3,6)` and `(9,6)` — 4× faster descent to `z=-48`)** further cut:
+- **Rust 8-seed paired (`1..8 --repeatable` vs v29)**: `1,053.748 → 1,048.213 s` (**`17:28.213`, `−5.535 s`, 7/8 wins**, seed 3 broke 17 minutes at **`16:59.486`**, 0 errors/fails).
+- **Native C# seed 1**: `1,068.862 → 1,062.076 s` (**`17:42.076`, `−6.786 s`** vs v29, cumulative **`−40.129 s`** vs v27, `goal_reached: true`, 0 errors, **0 underground warnings**); `--syntax-only` passed.
+- **Core change**: Replaces 8×2 Quartz shafts (`3.86 s` descent) with 2×8 cooperative Domino shafts (`0.96 s` descent) + 8-direction radial fan-out (`Quartz: 21.44 → 16.10 s`, `−5.34 s`). Receipts: `.codex/tests/attack/lb_ur_v30/`. Archived v29 to `history/20261229_v29_sim_17m33.748s.py`.
+
+*(2026-12-29 v29)* v15 dynamite core + `-672` 12-drone deep blast + rice water rationing & 4-drone ring shaft + iron trim: Rust 8-seed `17:33.748` (`−11.316 s`), C# s1 `17:48.862` (`−8.291 s`).
 
 *(2026-12-29 v28)* Late `Bamboo 1→4` + 4-shaft branching iron + 12-drone parallel minesweeper setup + surrounded-mine early cashout: Rust random 20/20 `18:02.905` (`−24.909 s` vs v27); 40 fixed seeds 39/40 wins `−22.138 s`; C# seed 1 `17:57.153`.
 
@@ -261,7 +263,8 @@ Ordered by initial commit date, with archived source code for each version. Full
 | 2026-12-22 | Random sim **18:32.833** (20/20, SD 16.83 s); live **18:23.142** (#1); C# 1–4 **1,117.397 s** (4/4) | Pruned `u9g@58bbb77` surface prefix + 12×12 cave-in Coal + `lb_ores` v09 zero-comm Quartz + `-336` continuous deep-probe Minesweeper + 108-stalk ring-dominating Bamboo | [Archived v26](history/20261222_v26_sim_18m32.833s.py) |
 | 2026-12-23 | Adaptive random **18:08.262** (7/7, SD 20.98 s); 24 fixed seeds 22/24 wins **−13.272 s**; C# seed 1 **18:22.205** (0 warnings) | Tighter surface-to-underground handoff (exact native AST 91,360) | [Archived v27](history/20261223_v27_sim_18m08.262s.py) |
 | 2026-12-29 | Rust random **18:02.905** (20/20, **−24.909 s** vs v27); 40 seeds **39/40 wins (−22.138 s**); C# seed 1 **17:57.153** (**−25.052 s**) | Late `Bamboo 1→4` + `z=-48` Mushroom + 4-shaft branching Iron & low-power fix + 12-drone parallel `ur_dy_build_geo` + final-board early cashout (`v28`) | [Archived v28](history/20261229_v28_sim_18m02.905s.py) |
-| 2026-12-29 | Rust 8 fixed seeds **17:33.748 (1,053.748 s**, 7/8 wins **−11.316 s**); C# seed 1 **17:48.862** (**−8.291 s**, 0 underground warnings) | Dynamite v15 core + `-672` 12-drone express (`−10.0 s`) + Rice water rationing & 4-drone ring shaft (`−7.1 s`) + Iron trim + Coal/Mushroom tightening (`v29`) | [Current execution script](../../scripts/lb_fastest_underground_reset.py) |
+| 2026-12-29 | Rust 8 fixed seeds **17:33.748 (1,053.748 s**, 7/8 wins **−11.316 s**); C# seed 1 **17:48.862** (**−8.291 s**) | Dynamite v15 core + `-672` 12-drone express + Rice water rationing & 4-drone ring shaft + Iron trim (`v29`) | [Archived v29](history/20261229_v29_sim_17m33.748s.py) |
+| 2026-12-29 | Rust 8 fixed seeds **17:28.213 (1,048.213 s**, 7/8 wins **−5.535 s**, seed 3 `16:59.486`); C# seed 1 **17:42.076** (**−6.786 s**, **−40.13 s** vs v27) | 2×8 cooperative Domino Quartz shafts 4× faster descent (`Quartz 21.44→16.10 s`, `v30`) | [Current execution script](../../scripts/lb_fastest_underground_reset.py) |
 
 ### 2026-11-25 Additional Eliminations and Comparisons
 

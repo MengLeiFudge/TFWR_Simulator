@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：17:33.748（2026-12-29 v29 炸药 v15 内核 + -672 十二机爆破下潜 + 稻米限水与四机环井 + 铁预备收紧；Rust 固定 8 种子配对 1,065.064→1,053.748s 7/8 胜均省 -11.316s，C# seed 1 17:48.862 省 -8.291s 零地下警告；地表前缀移植自本地研究用 u9g@58bbb77，无开源再分发许可，严禁对外推送）。
+# 完整轮时间：17:28.213（2026-12-29 v30 石英 2×8 协同多米诺深井 4 倍速下钻，Rust 固定 8 种子配对 1,053.748→1,048.213s 7/8 胜再省 -5.535s，C# seed 1 17:42.076 再省 -6.786s 零地下警告；地表前缀移植自本地研究用 u9g@58bbb77，无开源再分发许可，严禁对外推送）。
 def lb_fastest_underground_reset():
 	run_plan(UNLOCK_PLAN)
 	if get_world_size() != 12 or max_drones() != 16 or num_drones() != 1:
@@ -15435,13 +15435,12 @@ def ur_q_v6_worker(w, workers, size, goal, iron_floor, cycle_end):
     gi = Grounds.Iron
     iq = Items.Quartz
     ii = Items.Iron
-    shafts = ((2, 2), (10, 2), (2, 10), (10, 10), (6, 2), (6, 10), (2, 6), (10, 6))
-    pid = (w // 2) % len(shafts)
+    shafts = ((3, 6), (9, 6))
+    pid = (w // 8) % 2
+    r = w % 8
     sx, sy = shafts[pid]
     if not ur_d_move_to(sx, sy, size):
         return False
-
-    # Cooperative 2-drone Domino shaft down to z=-48 (Chunk 3 -> sees ALL Chunks 3 & 4 <= 32.0!)
     iron_cap = iron_floor + 80
     for _ in range(52):
         if num_items(iq) >= goal or get_time() >= cycle_end:
@@ -15453,21 +15452,29 @@ def ur_q_v6_worker(w, workers, size, goal, iron_floor, cycle_end):
             return False
         if g == gi and num_items(ii) < iron_cap:
             ur_iron_harvest_adj2(size, iron_cap, cycle_end)
-
-    if w % 2:
-        for _ in range(2):
-            if num_items(iq) >= goal or get_time() >= cycle_end:
-                return True
-            if not move(East):
-                return False
-            if get_ground_type() == gi and num_items(ii) < iron_cap:
-                ur_iron_harvest_adj2(size, iron_cap, cycle_end)
-        for _ in range(24):
-            if get_pos_z() <= -48 or num_items(iq) >= goal or get_time() >= cycle_end:
-                break
-            if not dig():
-                return False
-
+    if r == 1:
+        sp = (East, East)
+    elif r == 2:
+        sp = (West, West)
+    elif r == 3:
+        sp = (North, North)
+    elif r == 4:
+        sp = (South, South)
+    elif r == 5:
+        sp = (East, North, North)
+    elif r == 6:
+        sp = (West, South, South)
+    elif r == 7:
+        sp = (North, North, North)
+    else:
+        sp = ()
+    for md in sp:
+        if num_items(iq) >= goal or get_time() >= cycle_end:
+            return True
+        if not move(md):
+            return False
+        if get_ground_type() == gi and num_items(ii) < iron_cap:
+            ur_iron_harvest_adj2(size, iron_cap, cycle_end)
     tried = {}
     just_mined = False
     fails = 0
