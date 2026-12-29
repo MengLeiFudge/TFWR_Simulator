@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：18:02.905（2026-12-29 v28 Rust 随机 20/20 轮 1,082.905s，固定 40 种子配对 39/40 胜均省 -22.138s，C# seed 1 17:57.153 零警告；地表前缀移植自本地研究用 u9g@58bbb77，无开源再分发许可，严禁对外推送）。
+# 完整轮时间：17:33.748（2026-12-29 v29 炸药 v15 内核 + -672 十二机爆破下潜 + 稻米限水与四机环井 + 铁预备收紧；Rust 固定 8 种子配对 1,065.064→1,053.748s 7/8 胜均省 -11.316s，C# seed 1 17:48.862 省 -8.291s 零地下警告；地表前缀移植自本地研究用 u9g@58bbb77，无开源再分发许可，严禁对外推送）。
 def lb_fastest_underground_reset():
 	run_plan(UNLOCK_PLAN)
 	if get_world_size() != 12 or max_drones() != 16 or num_drones() != 1:
@@ -65,9 +65,9 @@ def lb_fastest_underground_reset():
 						target_amt = max(target_amt, 660)
 					# Pre-stock Iron in ONE 7s/11s parallel sweep so Quartz NEVER stops for Iron 52 refuels!
 					elif item == Items.Iron and tech == Unlocks.Quartz and num_unlocked(Unlocks.Quartz) == 1:
-						target_amt = max(target_amt, 360)
+						target_amt = max(target_amt, 310)
 					elif item == Items.Iron and tech == Unlocks.Quartz and num_unlocked(Unlocks.Quartz) == 2:
-						target_amt = max(target_amt, 560)
+						target_amt = max(target_amt, 480)
 					elif item == Items.Rice and tech == Unlocks.Bamboo and num_unlocked(Unlocks.Bamboo) == 1:
 						target_amt = max(target_amt, 1200)
 					elif item == Items.Quartz and tech == Unlocks.Mining and num_unlocked(Unlocks.Mining) == 6:
@@ -14498,7 +14498,7 @@ def ur_jh_shaft_worker(w, workers, tx, ty, target_z, stop_ground, allow_blast, d
         if not dig():
             return False
 def ur_blast_express(tx, ty, target_z, deadline):
-    workers = min(4, max_drones())
+    workers = min(12, max_drones())
     return ur_blast_tree(0, workers, tx, ty, target_z, deadline)
 def ur_blast_tree(lo, hi, tx, ty, target_z, deadline):
     handles = []
@@ -14629,6 +14629,37 @@ def ur_rice_tree(lo, hi, workers, size, goal, per_drone, deadline):
     return ok
 def ur_r_clay_worker(w, workers, size, goal, per_drone, deadline):
     x0, x1, y0, y1 = ur_worker_block(w, workers, size)
+    ml = num_unlocked(Unlocks.Mining)
+    if ml <= 3 or ml >= 5:
+        qx = ((w % 4) // 2) * 6 + 2
+        qy = ((w // 4) // 2) * 6 + 2
+        role = (w % 2) + 2 * ((w // 4) % 2)
+        if not ur_d_move_to(qx, qy, size):
+            return False
+        stall = 0
+        lz = 1
+        while True:
+            g0 = get_ground_type()
+            if g0 == Grounds.Clay or g0 == Grounds.Rock:
+                break
+            z = get_pos_z()
+            if z <= -14 or get_time() > deadline:
+                break
+            if (-z) % 4 == role:
+                if not dig():
+                    return False
+                stall = 0
+                lz = z
+            else:
+                if z == lz:
+                    stall += 1
+                    if stall > 40:
+                        if not dig():
+                            return False
+                        stall = 0
+                else:
+                    lz = z
+                    stall = 0
     planted = []
     planted_total = 0
     layer1_cap = min((x1 - x0) * (y1 - y0), per_drone)
@@ -14659,10 +14690,15 @@ def ur_r_clay_worker(w, workers, size, goal, per_drone, deadline):
                 if not plant(Entities.Rice):
                     return False
                 w_lv = get_water()
-                if w_lv < 0.75:
-                    need_w = ((1.0 - w_lv) * 4) // 1
-                    if need_w > 0 and num_items(Items.Water) >= need_w + 12:
-                        use_item(Items.Water, need_w)
+                w_inv = num_items(Items.Water)
+                if w_inv >= 160:
+                    if w_lv < 0.75:
+                        need_w = ((1.0 - w_lv) * 4) // 1
+                        if need_w > 0:
+                            use_item(Items.Water, need_w)
+                elif w_inv >= 24:
+                    if w_lv < 0.50:
+                        use_item(Items.Water, 1)
                 planted.append((xx, yy))
                 planted_total += 1
             if idx < layer1_cap:
@@ -14721,7 +14757,7 @@ def ur_c_hour_coal(goal):
         use_12 = sheets >= 2 and m_lvl >= 5 and goal - cur >= 60
         if use_12:
             ur_set_size(12)
-            per_cycle_gain = sheets * 30
+            per_cycle_gain = 1000
         else:
             ur_set_size(8)
             per_cycle_gain = sheets * 28
@@ -14733,7 +14769,7 @@ def ur_c_hour_coal(goal):
         if cycle_goal > goal:
             cycle_goal = goal
         if use_12:
-            cycle_end = min(deadline, get_time() + 2.5)
+            cycle_end = min(deadline, get_time() + 2.6)
             ur_coal_tree12(0, workers, workers, size, cycle_goal, cycle_end)
         else:
             ur_coal_tree(0, workers, workers, cycle_goal, deadline)
@@ -14758,7 +14794,8 @@ def ur_c_hour_coal_worker12(worker, workers, size, goal, cycle_end):
     cy = y0 + 1
     if not ur_d_move_to(cx, cy, size):
         return False
-    for _ in range(96):
+    shaft_done = False
+    for _ in range(160):
         if num_items(ic) >= goal or get_time() >= cycle_end:
             return True
         if get_ground_type() == gc:
@@ -14780,8 +14817,11 @@ def ur_c_hour_coal_worker12(worker, workers, size, goal, cycle_end):
             if not move(sel):
                 return False
             continue
+        if shaft_done:
+            break
         if x == cx and y == cy:
             if get_pos_z() <= -15 or get_hardness() >= 10000000:
+                shaft_done = True
                 break
             if not dig():
                 return False
@@ -14789,6 +14829,7 @@ def ur_c_hour_coal_worker12(worker, workers, size, goal, cycle_end):
             if not ur_d_move_to(cx, cy, size):
                 return False
             if get_pos_z() <= -15 and get_ground_type() != gc:
+                shaft_done = True
                 break
     return True
 def ur_coal_tree(lo, hi, workers, cycle_goal, deadline):
@@ -15595,7 +15636,7 @@ def ur_mushroom_stock_jh(goal):
                 height = 0
                 break
             height += 1
-        if height < 3 or height > 6:
+        if height < 3 or height > 6 or (height == 3 and rem > 360):
             continue
         blocks = ur_m_make_blocks()
         result = ur_m_run_patch(blocks, top, height, goal)
@@ -16131,6 +16172,21 @@ def ur_dy_start_zone(g, zone, size, center, depth, goal, snapshot, feeds, first,
     if first and not targets:
         pos = entry
         ur_d_move_to(pos % size, pos // size, size)
+        px = pos % size
+        py = pos // size
+        if get_pos_z() == depth and get_ground_type() == Grounds.Dynamite:
+            ok_p = True
+            if px > 0 and get_pos_z(West) < depth:
+                ok_p = False
+            elif px + 1 < size and get_pos_z(East) < depth:
+                ok_p = False
+            elif py > 0 and get_pos_z(South) < depth:
+                ok_p = False
+            elif py + 1 < size and get_pos_z(North) < depth:
+                ok_p = False
+            if ok_p and not state[pos]:
+                state[pos] = 1
+                targets.append(pos)
     for c in near:
         if state[c] >= 4:
             ur_dy_add_clue(c, state, near, live, watch, todo)
@@ -16140,14 +16196,38 @@ def ur_dy_run_zone(zone, size, depth, goal, state, feeds, pos, targets, todo, li
     delta = {}
     count = 0
     signal = False
+    diff_ok = True
     while True:
-        if num_items(Items.Dynamite) >= goal:
-            return delta, None, 1
         if todo:
-            outgoing, mines = ur_dy_infer(todo, state, local, targets, delta, live, watch)
-            rem_loc -= mines
-            if outgoing:
-                signal = True
+            while todo:
+                group, v = todo.pop()
+                for n in group:
+                    if not state[n]:
+                        state[n] = v
+                        delta[n] = v
+                        diff_ok = True
+                        if n in local:
+                            if v == 1:
+                                targets.append(n)
+                            else:
+                                rem_loc -= 1
+                        else:
+                            signal = True
+                        if n in watch:
+                            for cw in watch.pop(n):
+                                if cw in live:
+                                    u, left = live[cw]
+                                    u.pop(n)
+                                    if v == 2:
+                                        left -= 1
+                                    if not left:
+                                        live.pop(cw)
+                                        todo.append((u, 1))
+                                    elif left == len(u):
+                                        live.pop(cw)
+                                        todo.append((u, 2))
+                                    elif v == 2:
+                                        live[cw] = (u, left)
         if not rem_loc:
             return delta, None, 0
         c = -1
@@ -16156,28 +16236,75 @@ def ur_dy_run_zone(zone, size, depth, goal, state, feeds, pos, targets, todo, li
                 c = n
                 break
         if c < 0:
-            best = 999
+            best = 99
             px = pos % size
             py = pos // size
             i = 0
-            while i < len(targets):
+            nt = len(targets)
+            while i < nt:
                 n = targets[i]
                 if state[n] != 1:
-                    targets[i] = targets[len(targets) - 1]
+                    nt -= 1
+                    targets[i] = targets[nt]
                     targets.pop()
                     continue
                 d = abs(n % size - px) + abs(n // size - py)
                 if d < best:
                     c = n
                     best = d
+                    if d <= 2:
+                        break
                 i += 1
         if c < 0:
-            if ur_dy_difference(live, near, todo):
-                continue
+            if feeds:
+                nf_q = len(feeds)
+                iq = 0
+                got_q = False
+                while iq < nf_q:
+                    h = feeds[iq]
+                    if not has_finished(h):
+                        iq += 1
+                        continue
+                    packet, nxt, flag = wait_for(h)
+                    if flag == 1:
+                        return delta, None, 1
+                    if nxt == None:
+                        nf_q -= 1
+                        feeds[iq] = feeds[nf_q]
+                        feeds.pop()
+                    else:
+                        feeds[iq] = nxt
+                    for n in packet:
+                        if n in state:
+                            v = packet[n]
+                            old = state[n]
+                            if v > old:
+                                got_q = True
+                                state[n] = v
+                                if not old and n in watch:
+                                    ur_dy_resolve(n, v, live, watch, todo)
+                                if n in local:
+                                    if v == 1:
+                                        targets.append(n)
+                                    elif old < 2:
+                                        rem_loc -= 1
+                                        if not rem_loc:
+                                            return delta, None, 0
+                                if v >= 4 and n in near:
+                                    ur_dy_add_clue(n, state, near, live, watch, todo)
+                if got_q:
+                    diff_ok = True
+                    continue
+            if diff_ok:
+                diff_ok = False
+                if ur_dy_difference(live, near, todo):
+                    continue
+            if num_items(Items.Dynamite) >= goal:
+                return delta, None, 1
             if not feeds:
                 return delta, None, 0
             if started:
-                deadline = get_time() + 0.5
+                deadline = get_time() + 0.25
             elif get_time() >= deadline:
                 return delta, None, 0
         if delta and (c < 0 or (signal and count >= 3)):
@@ -16213,7 +16340,7 @@ def ur_dy_run_zone(zone, size, depth, goal, state, feeds, pos, targets, todo, li
                             if v > old:
                                 received = True
                                 state[n] = v
-                                if not old:
+                                if not old and n in watch:
                                     ur_dy_resolve(n, v, live, watch, todo)
                                 if n in local:
                                     if v == 1:
@@ -16225,14 +16352,37 @@ def ur_dy_run_zone(zone, size, depth, goal, state, feeds, pos, targets, todo, li
                                 if v >= 4 and n in near:
                                     ur_dy_add_clue(n, state, near, live, watch, todo)
                 if not received and nf:
-                    for pause in range(6):
+                    for pause in range(2):
                         continue
             if not received:
                 return delta, None, 0
+            diff_ok = True
             continue
         rem_loc -= 1
-        if not ur_d_move_to(c % size, c // size, size):
-            return delta, None, 2
+        dm = c - pos
+        if dm == 1:
+            move(East)
+        elif dm == -1:
+            move(West)
+        elif dm == size:
+            move(North)
+        elif dm == -size:
+            move(South)
+        elif dm == size + 1:
+            move(East)
+            move(North)
+        elif dm == size - 1:
+            move(West)
+            move(North)
+        elif dm == -size + 1:
+            move(East)
+            move(South)
+        elif dm == -size - 1:
+            move(West)
+            move(South)
+        else:
+            if not ur_d_move_to(c % size, c // size, size):
+                return delta, None, 2
         pos = c
         z = get_pos_z()
         if z < depth - 1:
@@ -16250,8 +16400,9 @@ def ur_dy_run_zone(zone, size, depth, goal, state, feeds, pos, targets, todo, li
                 if get_pos_z() < depth - 1:
                     return delta, None, 1
                 return delta, None, 2
-        if num_items(Items.Dynamite) >= goal:
-            return delta, None, 1
+        if not (count % 4):
+            if num_items(Items.Dynamite) >= goal:
+                return delta, None, 1
         z = get_pos_z()
         if z < depth - 1:
             return delta, None, 1
@@ -16264,6 +16415,7 @@ def ur_dy_run_zone(zone, size, depth, goal, state, feeds, pos, targets, todo, li
         delta[c] = 3 + number
         count += 1
         started = True
+        diff_ok = True
         if c in rim:
             signal = True
         if number:
@@ -16354,7 +16506,7 @@ def ur_dy_solve_board(geo, depth, num_zones, goal):
     active = []
     remaining = []
     dirty = set()
-    deadline = get_time() + 1.2
+    deadline = get_time() + 0.70
     guesses = 0
     revealed = 1
     mines_found = 0
@@ -16444,7 +16596,7 @@ def ur_dy_solve_board(geo, depth, num_zones, goal):
                 early_cashout = True
                 break
         if not changed and active:
-            for pause in range(8):
+            for pause in range(2):
                 continue
             continue
         ready = []
@@ -16459,7 +16611,7 @@ def ur_dy_solve_board(geo, depth, num_zones, goal):
             for k in links[g]:
                 if handles[k] != None:
                     feeds.append(handles[k])
-            h = spawn_drone(ur_dy_start_zone, g, maps[g], size, center, depth, goal, state, feeds, False, get_time() + 0.6)
+            h = spawn_drone(ur_dy_start_zone, g, maps[g], size, center, depth, goal, state, feeds, False, get_time() + 0.35)
             if h != None:
                 handles[g] = h
                 active.append(g)
@@ -16586,8 +16738,8 @@ def ur_dynamite_stock_fast(goal):
                 need_clear = True
                 continue
         else:
-            if rem_dyn > 4000 and get_pos_z() > -336:
-                if not ur_blast_express(cx, cy, -336, deadline):
+            if rem_dyn > 4000 and get_pos_z() > -672:
+                if not ur_blast_express(cx, cy, -672, deadline):
                     need_clear = True
                     continue
             cur_z = get_pos_z()
