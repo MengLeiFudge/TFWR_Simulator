@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：11:11.668（2026-12-27 v09 s2/s3 交错 L2 终局展开与 3 格精确 TSP，Rust 默认随机 30/30 轮均值 671.668s，SD 8.568s，零警告；固定 1–20 对 675.437→675.278s / -0.159s 19/20 胜，留出 101–120 对 670.223→670.007s / -0.216s 19/20 胜；C# seed 1 680.420→680.255s）。
+# 完整轮时间：11:11.936（2026-12-29 v10 (0,0) 为岩时改 E/N 软土起步 + 对角镜像共享二三阶段，Rust 固定 8 种子配对 673.923→671.936s 8/8 全胜均省 -1.987s，C# seed 1 680.255→679.098s 省 -1.157s，零错误）
 
 Rock = Grounds.Rock
 Sand = Grounds.Sand
@@ -108,6 +108,7 @@ def _m_WWSS():
 BIT_VAL = (1, 2, 4, 8, 16, 32, 64, 128)
 PEEK_DIR = (None, N, None, W, None, S, None, E)
 RIGHT_ONLY = {0, 4, 8, 12, 16, 20, 24, 28}
+TOP_ONLY = {0, 16, 32, 48, 64, 80, 96, 112}
 ADJ_MAT = (
     (0,1,0,0,0,0,0,1),
     (1,0,1,1,0,0,0,1),
@@ -130,6 +131,8 @@ DIST = (
     (2,1,2,1,2,1,2,1),
     (2,3,3,2,3,3,2,1),
     (1,2,2,3,4,4,3,2),
+    (2,1,2,3,3,2,3,3),
+    (1,2,3,4,4,3,2,2),
 )
 D8 = (2, 1, 2, 1, 2, 1, 2, 1)
 MFN = (
@@ -144,8 +147,10 @@ MFN = (
     (_m_WS,_m_S,_m_ES,_m_E,_m_EN,_m_N,_m_WN,_m_W),
     (_m_ES,_m_EES,_m_WWS,_m_WW,_m_WWN,_m_EEN,_m_EN,_m_E),
     (_m_E,_m_EE,_m_WW,_m_WWN,_m_WWNN,_m_EENN,_m_ENN,_m_EN),
+    (_m_WN,_m_N,_m_EN,_m_ENN,_m_ESS,_m_SS,_m_WSS,_m_WNN),
+    (_m_N,_m_EN,_m_EEN,_m_EENN,_m_EESS,_m_ESS,_m_SS,_m_NN),
 )
-TO_CEN = (_m_EN,_m_N,_m_WN,_m_W,_m_WS,_m_S,_m_ES,_m_E,_m0,_m_EE,_m_EEN)
+TO_CEN = (_m_EN,_m_N,_m_WN,_m_W,_m_WS,_m_S,_m_ES,_m_E,_m0,_m_EE,_m_EEN,_m_NN,_m_ENN)
 POP = (
     0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4,1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,
     1,2,2,3,2,3,3,4,2,3,3,4,3,4,4,5,2,3,3,4,3,4,4,5,3,4,4,5,4,5,5,6,
@@ -1823,6 +1828,7 @@ def s2_cen0():
         n2_m += BIT_VAL[tgt]
     s3_cen0()
 
+
 def finish_no_work_02():
     move(E)
     move(E)
@@ -2123,13 +2129,14 @@ def finish_02_sand_nop12():
         elif n2_m % 8:
             go_01 = True
     if go_01:
-        move(S)
-        dig()
-        if get_ground_type() != Sand:
+        if get_pos_z(S):
+            move(S)
             dig()
-            place(Sand)
-        stage2_from_01()
-        return
+            if get_ground_type() != Sand:
+                dig()
+                place(Sand)
+            stage2_from_01()
+            return
     dig()
     place(Sand)
     if get_ground_type(S) != Sand:
@@ -2967,6 +2974,1152 @@ def s10_n():
             mid_m += 1
         s20_n()
 
+
+def cw_finish_no_work_02():
+    move(N)
+    move(N)
+    if cen_state == 2:
+        z = get_pos_z()
+        if z == -2:
+            dig()
+        elif z == -1:
+            dig()
+            dig()
+        elif not z:
+            dig()
+            dig()
+            dig()
+        place(Sand)
+        place(Sand)
+        place(Sand)
+    elif cen_state == 1:
+        if get_entity_type() != Sunflower:
+            place(Sand)
+    else:
+        if get_entity_type() != Sunflower:
+            g = get_ground_type()
+            if g == Sand:
+                place(Sand)
+            else:
+                if g != Limestone:
+                    while get_pos_z() != -3:
+                        dig()
+                place(Sand)
+                place(Sand)
+                place(Sand)
+    harvest()
+
+def cw_finish_no_work_01():
+    move(N)
+    move(N)
+    move(E)
+    if cen_state == 2:
+        z = get_pos_z()
+        if z == -2:
+            dig()
+        elif z == -1:
+            dig()
+            dig()
+        elif not z:
+            dig()
+            dig()
+            dig()
+        place(Sand)
+        place(Sand)
+        place(Sand)
+    elif cen_state == 1:
+        if get_entity_type() != Sunflower:
+            place(Sand)
+    else:
+        if get_entity_type() != Sunflower:
+            g = get_ground_type()
+            if g == Sand:
+                place(Sand)
+            else:
+                if g != Limestone:
+                    while get_pos_z() != -3:
+                        dig()
+                place(Sand)
+                place(Sand)
+                place(Sand)
+    harvest()
+
+def cw_finish_02_notsand():
+    dig()
+    place(Sand)
+    if not mid_m:
+        if not n2_m:
+            if get_pos_z() == -3:
+                move(N)
+                move(N)
+                harvest()
+                return
+    if get_ground_type(W) != Sand:
+        move(W)
+        dig()
+        place(Sand)
+        if not mid_m:
+            if not n2_m:
+                if get_pos_z() == -3:
+                    move(N)
+                    move(N)
+                    move(E)
+                    harvest()
+                    return
+                cw_finish_no_work_01()
+                return
+        cw_stage2_from_01()
+        return
+    cw_stage2_from_02()
+
+def cw_finish_02_sand_p12():
+    if pe:
+        if get_ground_type(W) != Sand:
+            move(W)
+            dig()
+            place(Sand)
+            cw_stage2_from_01()
+            return
+        cw_stage2_from_02()
+        return
+    dig()
+    place(Sand)
+    if get_ground_type(W) != Sand:
+        move(W)
+        dig()
+        place(Sand)
+        cw_stage2_from_01()
+        return
+    cw_stage2_from_02()
+
+def cw_finish_02_sand_nop12():
+    if pe:
+        if get_ground_type(W) != Sand:
+            move(W)
+            dig()
+            place(Sand)
+            if not mid_m:
+                if not n2_m:
+                    if get_pos_z() == -3:
+                        move(N)
+                        move(N)
+                        move(E)
+                        harvest()
+                        return
+                    cw_finish_no_work_01()
+                    return
+            cw_stage2_from_01()
+            return
+        cw_stage2_from_02()
+        return
+    if not mid_m:
+        if not n2_m:
+            dig()
+            place(Sand)
+            if get_pos_z() == -3:
+                move(N)
+                move(N)
+                harvest()
+                return
+            if get_ground_type(W) != Sand:
+                move(W)
+                dig()
+                place(Sand)
+                if get_pos_z() == -3:
+                    move(N)
+                    move(N)
+                    move(E)
+                    harvest()
+                    return
+                cw_finish_no_work_01()
+                return
+            cw_finish_no_work_02()
+            return
+    go_01 = False
+    if cen_state != 2:
+        if mid_m % 2 or mid_m >= 64:
+            go_01 = True
+        elif n2_m % 2 or n2_m >= 64:
+            go_01 = True
+    if go_01:
+        if get_pos_z(W):
+            move(W)
+            dig()
+            if get_ground_type() != Sand:
+                dig()
+                place(Sand)
+            cw_stage2_from_01()
+            return
+    dig()
+    place(Sand)
+    if get_ground_type(W) != Sand:
+        move(W)
+        dig()
+        place(Sand)
+        cw_stage2_from_01()
+        return
+    cw_stage2_from_02()
+
+def cw_c3_at02_dbl():
+    if pe:
+        if not mid_m:
+            if not n2_m:
+                if get_pos_z() == -3:
+                    move(N)
+                    move(N)
+                    harvest()
+                    return
+    if get_ground_type() == Sand:
+        cw_finish_02_sand_nop12()
+    else:
+        cw_finish_02_notsand()
+
+def cw_c3_at02_s():
+    global mid_m
+    if pe:
+        if not mid_m:
+            if not n2_m:
+                if get_pos_z() == -3:
+                    move(N)
+                    move(N)
+                    harvest()
+                    return
+    if get_ground_type(N) != Sand:
+        mid_m += 2
+        if get_ground_type() == Sand:
+            cw_finish_02_sand_p12()
+        else:
+            cw_finish_02_notsand()
+    else:
+        if get_ground_type() == Sand:
+            cw_finish_02_sand_nop12()
+        else:
+            cw_finish_02_notsand()
+
+def cw_c3_at02_s_f():
+    global mid_m
+    global cen_state
+    if pe:
+        if not mid_m:
+            if not n2_m:
+                if get_pos_z() == -3:
+                    move(N)
+                    move(N)
+                    harvest()
+                    return
+    if get_ground_type(N) != Sand:
+        mid_m += 2
+        if get_ground_type() == Sand:
+            cen_state = 2
+            cw_finish_02_sand_p12()
+        else:
+            cw_finish_02_notsand()
+    else:
+        if get_ground_type() == Sand:
+            cen_state = 2
+            cw_finish_02_sand_nop12()
+        else:
+            cw_finish_02_notsand()
+
+def cw_c3_at02_n():
+    global mid_m
+    dig()
+    if pe:
+        if not mid_m:
+            if not n2_m:
+                if get_pos_z() == -3:
+                    move(N)
+                    move(N)
+                    harvest()
+                    return
+    if get_ground_type(N) != Sand:
+        mid_m += 2
+        if get_ground_type() == Sand:
+            cw_finish_02_sand_p12()
+        else:
+            cw_finish_02_notsand()
+    else:
+        if get_ground_type() == Sand:
+            cw_finish_02_sand_nop12()
+        else:
+            cw_finish_02_notsand()
+
+def cw_c3_at02_n_f():
+    global mid_m
+    global cen_state
+    dig()
+    if pe:
+        if not mid_m:
+            if not n2_m:
+                if get_pos_z() == -3:
+                    move(N)
+                    move(N)
+                    harvest()
+                    return
+    if get_ground_type(N) != Sand:
+        mid_m += 2
+        if get_ground_type() == Sand:
+            cen_state = 2
+            cw_finish_02_sand_p12()
+        else:
+            cw_finish_02_notsand()
+    else:
+        if get_ground_type() == Sand:
+            cen_state = 2
+            cw_finish_02_sand_nop12()
+        else:
+            cw_finish_02_notsand()
+
+def cw_c3_mid_s():
+    if not get_pos_z(W):
+        dig()
+        place(Sand)
+        move(W)
+        cw_c3_at02_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(W)
+        cw_c3_at02_s()
+    else:
+        move(W)
+        cw_c3_at02_n()
+
+def cw_c3_mid_s_f():
+    if not get_pos_z(W):
+        dig()
+        place(Sand)
+        move(W)
+        cw_c3_at02_s_f()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(W)
+        cw_c3_at02_s_f()
+    else:
+        move(W)
+        cw_c3_at02_n_f()
+
+def cw_c3_mid_n():
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(W)
+        cw_c3_at02_s()
+    else:
+        move(W)
+        cw_c3_at02_n()
+
+def cw_c3_oc_s():
+    move(S)
+    if not get_pos_z(W):
+        dig()
+        place(Sand)
+        move(W)
+        cw_c3_mid_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(W)
+        cw_c3_mid_s()
+    else:
+        move(W)
+        cw_c3_mid_n()
+
+def cw_c3_oc_n():
+    move(S)
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(W)
+        cw_c3_mid_s()
+    else:
+        move(W)
+        cw_c3_mid_n()
+
+def cw_c3_cut():
+    global mid_m
+    global n2_m
+    global cen_state
+    if get_ground_type(S) == Sand:
+        move(W)
+        dig()
+        place(Sand)
+        if get_ground_type(S) == Sand:
+            if get_ground_type(W) != Sand:
+                n2_m += 4
+                move(W)
+                dig()
+                place(Sand)
+                if not cen_state:
+                    if get_ground_type(N) == Sand:
+                        cen_state = 1
+                    else:
+                        cen_state = 2
+                if cen_state == 1:
+                    if get_ground_type(S) == Sand:
+                        if get_ground_type(W) == Sand:
+                            place(Sand)
+                            if get_pos_z() != -1:
+                                n2_m += 2
+                        else:
+                            n2_m += 2
+                    else:
+                        n2_m += 2
+                else:
+                    n2_m += 2
+                move(S)
+                cw_c3_at02_dbl()
+            else:
+                if cen_state != 2:
+                    if get_ground_type(N) == Sand:
+                        place(Sand)
+                        if get_pos_z() == -1:
+                            cen_state = 1
+                            move(S)
+                            cw_c3_mid_s()
+                        else:
+                            n2_m += 4
+                            move(S)
+                            if not cen_state:
+                                cw_c3_mid_s_f()
+                            else:
+                                cw_c3_mid_s()
+                    else:
+                        n2_m += 4
+                        move(S)
+                        cw_c3_mid_s()
+                else:
+                    n2_m += 4
+                    move(S)
+                    cw_c3_mid_s()
+        else:
+            n2_m += 4
+            move(S)
+            cw_c3_mid_s()
+    else:
+        mid_m += 4
+        cw_c3_oc_s()
+
+def cw_c3_entry_s():
+    move(S)
+    if get_ground_type(W) != Sand:
+        dig()
+        place(Sand)
+        cw_c3_cut()
+    elif not get_pos_z(S):
+        dig()
+        place(Sand)
+        cw_c3_oc_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        cw_c3_oc_s()
+    else:
+        cw_c3_oc_n()
+
+def cw_c3_entry_n():
+    move(S)
+    dig()
+    if get_ground_type(W) != Sand:
+        dig()
+        place(Sand)
+        cw_c3_cut()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        cw_c3_oc_s()
+    else:
+        cw_c3_oc_n()
+
+def cw_c2_end_dbl():
+    if not get_pos_z(S):
+        dig()
+        place(Sand)
+        cw_c3_entry_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        cw_c3_entry_s()
+    else:
+        cw_c3_entry_n()
+
+def cw_c2_end_s():
+    global mid_m
+    if not get_pos_z(S):
+        dig()
+        place(Sand)
+        if get_ground_type(W) != Sand:
+            mid_m += 8
+        cw_c3_entry_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(W) != Sand:
+            mid_m += 8
+        cw_c3_entry_s()
+    else:
+        if get_ground_type(W) != Sand:
+            mid_m += 8
+        cw_c3_entry_n()
+
+def cw_c2_end_s_f():
+    global mid_m
+    global cen_state
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(W) != Sand:
+            mid_m += 8
+        cw_c3_entry_s()
+    else:
+        cen_state = 2
+        if not get_pos_z(S):
+            dig()
+            place(Sand)
+            if get_ground_type(W) != Sand:
+                mid_m += 8
+            cw_c3_entry_s()
+        else:
+            if get_ground_type(W) != Sand:
+                mid_m += 8
+            cw_c3_entry_n()
+
+def cw_c2_end_n():
+    global mid_m
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(W) != Sand:
+            mid_m += 8
+        cw_c3_entry_s()
+    else:
+        if get_ground_type(W) != Sand:
+            mid_m += 8
+        cw_c3_entry_n()
+
+def cw_c2_end_n_f():
+    global mid_m
+    global cen_state
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(W) != Sand:
+            mid_m += 8
+        cw_c3_entry_s()
+    else:
+        cen_state = 2
+        if get_ground_type(W) != Sand:
+            mid_m += 8
+        cw_c3_entry_n()
+
+def cw_c2_mid_s():
+    if not get_pos_z(S):
+        dig()
+        place(Sand)
+        move(S)
+        cw_c2_end_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(S)
+        cw_c2_end_s()
+    else:
+        move(S)
+        cw_c2_end_n()
+
+def cw_c2_mid_s_f():
+    if not get_pos_z(S):
+        dig()
+        place(Sand)
+        move(S)
+        cw_c2_end_s_f()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(S)
+        cw_c2_end_s_f()
+    else:
+        move(S)
+        cw_c2_end_n_f()
+
+def cw_c2_mid_n():
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(S)
+        cw_c2_end_s()
+    else:
+        move(S)
+        cw_c2_end_n()
+
+def cw_c2_oc_s():
+    move(E)
+    if not get_pos_z(S):
+        dig()
+        place(Sand)
+        move(S)
+        cw_c2_mid_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(S)
+        cw_c2_mid_s()
+    else:
+        move(S)
+        cw_c2_mid_n()
+
+def cw_c2_oc_n():
+    move(E)
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(S)
+        cw_c2_mid_s()
+    else:
+        move(S)
+        cw_c2_mid_n()
+
+def cw_c2_cut():
+    global mid_m
+    global n2_m
+    global cen_state
+    if get_ground_type(E) == Sand:
+        move(S)
+        dig()
+        place(Sand)
+        if get_ground_type(E) == Sand:
+            if get_ground_type(S) != Sand:
+                n2_m += 16
+                move(S)
+                dig()
+                place(Sand)
+                if not cen_state:
+                    if get_ground_type(W) == Sand:
+                        cen_state = 1
+                    else:
+                        cen_state = 2
+                if cen_state == 1:
+                    if get_ground_type(E) == Sand:
+                        if get_ground_type(S) == Sand:
+                            place(Sand)
+                            if get_pos_z() != -1:
+                                n2_m += 8
+                        else:
+                            n2_m += 8
+                    else:
+                        n2_m += 8
+                else:
+                    n2_m += 8
+                move(E)
+                cw_c2_end_dbl()
+            else:
+                if cen_state != 2:
+                    if get_ground_type(W) == Sand:
+                        place(Sand)
+                        if get_pos_z() == -1:
+                            cen_state = 1
+                            move(E)
+                            cw_c2_mid_s()
+                        else:
+                            n2_m += 16
+                            move(E)
+                            if not cen_state:
+                                cw_c2_mid_s_f()
+                            else:
+                                cw_c2_mid_s()
+                    else:
+                        n2_m += 16
+                        move(E)
+                        cw_c2_mid_s()
+                else:
+                    n2_m += 16
+                    move(E)
+                    cw_c2_mid_s()
+        else:
+            n2_m += 16
+            move(E)
+            cw_c2_mid_s()
+    else:
+        mid_m += 16
+        cw_c2_oc_s()
+
+def cw_c2_entry_s():
+    move(E)
+    if get_ground_type(S) != Sand:
+        dig()
+        place(Sand)
+        cw_c2_cut()
+    elif not get_pos_z(E):
+        dig()
+        place(Sand)
+        cw_c2_oc_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        cw_c2_oc_s()
+    else:
+        cw_c2_oc_n()
+
+def cw_c2_entry_n():
+    move(E)
+    dig()
+    if get_ground_type(S) != Sand:
+        dig()
+        place(Sand)
+        cw_c2_cut()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        cw_c2_oc_s()
+    else:
+        cw_c2_oc_n()
+
+def cw_c1_end_dbl():
+    if not get_pos_z(E):
+        dig()
+        place(Sand)
+        cw_c2_entry_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        cw_c2_entry_s()
+    else:
+        cw_c2_entry_n()
+
+def cw_c1_end_s():
+    global mid_m
+    if not get_pos_z(E):
+        dig()
+        place(Sand)
+        if get_ground_type(S) != Sand:
+            mid_m += 32
+        cw_c2_entry_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(S) != Sand:
+            mid_m += 32
+        cw_c2_entry_s()
+    else:
+        if get_ground_type(S) != Sand:
+            mid_m += 32
+        cw_c2_entry_n()
+
+def cw_c1_end_s_f():
+    global mid_m
+    global cen_state
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(S) != Sand:
+            mid_m += 32
+        cw_c2_entry_s()
+    else:
+        cen_state = 2
+        if not get_pos_z(E):
+            dig()
+            place(Sand)
+            if get_ground_type(S) != Sand:
+                mid_m += 32
+            cw_c2_entry_s()
+        else:
+            if get_ground_type(S) != Sand:
+                mid_m += 32
+            cw_c2_entry_n()
+
+def cw_c1_end_n():
+    global mid_m
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(S) != Sand:
+            mid_m += 32
+        cw_c2_entry_s()
+    else:
+        if get_ground_type(S) != Sand:
+            mid_m += 32
+        cw_c2_entry_n()
+
+def cw_c1_end_n_f():
+    global mid_m
+    global cen_state
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(S) != Sand:
+            mid_m += 32
+        cw_c2_entry_s()
+    else:
+        cen_state = 2
+        if get_ground_type(S) != Sand:
+            mid_m += 32
+        cw_c2_entry_n()
+
+def cw_c1_mid_s():
+    if not get_pos_z(E):
+        dig()
+        place(Sand)
+        move(E)
+        cw_c1_end_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(E)
+        cw_c1_end_s()
+    else:
+        move(E)
+        cw_c1_end_n()
+
+def cw_c1_mid_s_f():
+    if not get_pos_z(E):
+        dig()
+        place(Sand)
+        move(E)
+        cw_c1_end_s_f()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(E)
+        cw_c1_end_s_f()
+    else:
+        move(E)
+        cw_c1_end_n_f()
+
+def cw_c1_mid_n():
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(E)
+        cw_c1_end_s()
+    else:
+        move(E)
+        cw_c1_end_n()
+
+def cw_c1_oc_s():
+    move(N)
+    if not get_pos_z(E):
+        dig()
+        place(Sand)
+        move(E)
+        cw_c1_mid_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(E)
+        cw_c1_mid_s()
+    else:
+        move(E)
+        cw_c1_mid_n()
+
+def cw_c1_oc_n():
+    move(N)
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        move(E)
+        cw_c1_mid_s()
+    else:
+        move(E)
+        cw_c1_mid_n()
+
+def cw_c1_cut():
+    global mid_m
+    global n2_m
+    global cen_state
+    if get_ground_type(N) == Sand:
+        move(E)
+        dig()
+        place(Sand)
+        if get_ground_type(N) == Sand:
+            if get_ground_type(E) != Sand:
+                n2_m += 64
+                move(E)
+                dig()
+                place(Sand)
+                if get_ground_type(S) == Sand:
+                    cen_state = 1
+                    if get_ground_type(N) == Sand:
+                        if get_ground_type(E) == Sand:
+                            place(Sand)
+                            if get_pos_z() != -1:
+                                n2_m += 32
+                        else:
+                            n2_m += 32
+                    else:
+                        n2_m += 32
+                else:
+                    cen_state = 2
+                    n2_m += 32
+                move(N)
+                cw_c1_end_dbl()
+            else:
+                if get_ground_type(S) == Sand:
+                    place(Sand)
+                    if get_pos_z() == -1:
+                        cen_state = 1
+                        move(N)
+                        cw_c1_mid_s()
+                    else:
+                        n2_m += 64
+                        move(N)
+                        cw_c1_mid_s_f()
+                else:
+                    n2_m += 64
+                    move(N)
+                    cw_c1_mid_s()
+        else:
+            n2_m += 64
+            move(N)
+            cw_c1_mid_s()
+    else:
+        mid_m += 64
+        cw_c1_oc_s()
+
+def cw_c1_entry_s():
+    move(N)
+    if get_ground_type(E) != Sand:
+        dig()
+        place(Sand)
+        cw_c1_cut()
+    elif not get_pos_z(N):
+        dig()
+        place(Sand)
+        cw_c1_oc_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        cw_c1_oc_s()
+    else:
+        cw_c1_oc_n()
+
+def cw_c1_entry_n():
+    move(N)
+    dig()
+    if get_ground_type(E) != Sand:
+        dig()
+        place(Sand)
+        cw_c1_cut()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        cw_c1_oc_s()
+    else:
+        cw_c1_oc_n()
+
+def cw_s20_s():
+    global mid_m
+    move(N)
+    if not get_pos_z(N):
+        dig()
+        place(Sand)
+        if get_ground_type(E) != Sand:
+            mid_m += 128
+        cw_c1_entry_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(E) != Sand:
+            mid_m += 128
+        cw_c1_entry_s()
+    else:
+        if get_ground_type(E) != Sand:
+            mid_m += 128
+        cw_c1_entry_n()
+
+def cw_s20_n():
+    global mid_m
+    move(N)
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(E) != Sand:
+            mid_m += 128
+        cw_c1_entry_s()
+    else:
+        if get_ground_type(E) != Sand:
+            mid_m += 128
+        cw_c1_entry_n()
+
+def cw_s10_s():
+    global mid_m
+    move(N)
+    if not get_pos_z(N):
+        dig()
+        place(Sand)
+        if get_ground_type(E) != Sand:
+            mid_m += 1
+        cw_s20_s()
+    elif get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(E) != Sand:
+            mid_m += 1
+        cw_s20_s()
+    else:
+        if get_ground_type(E) != Sand:
+            mid_m += 1
+        cw_s20_n()
+
+def cw_s10_n():
+    global mid_m
+    move(N)
+    dig()
+    if get_ground_type() != Sand:
+        dig()
+        place(Sand)
+        if get_ground_type(E) != Sand:
+            mid_m += 1
+        cw_s20_s()
+    else:
+        if get_ground_type(E) != Sand:
+            mid_m += 1
+        cw_s20_n()
+
+def cw_stage2_from_02():
+    global mid_m
+    global n2_m
+    global pos
+    if not mid_m:
+        if not n2_m:
+            cw_finish_no_work_02()
+            return
+    if cen_state == 1:
+        pos = 11
+        s2_intact()
+        return
+    if cen_state == 2:
+        move(N)
+        move(N)
+        repair_cen_l1()
+        s2_repaired()
+        return
+    top_only = False
+    if mid_m in TOP_ONLY:
+        if n2_m in TOP_ONLY:
+            top_only = True
+    if not top_only:
+        move(N)
+        pos = 1
+        if get_ground_type(N) == Sand:
+            if (mid_m // 2) % 2:
+                mid_m -= 2
+                if get_pos_z() == -1:
+                    dig()
+                dig()
+                place(Sand)
+                has_a = False
+                if mid_m:
+                    adj_r = ADJ_MAT[1]
+                    for ak in BITS[mid_m]:
+                        if adj_r[ak]:
+                            has_a = True
+                            break
+                if not has_a:
+                    place(Sand)
+                    if not mid_m:
+                        if not n2_m:
+                            if get_pos_z() == -3:
+                                move(N)
+                                harvest()
+                                return
+                            move(N)
+                            if get_entity_type() != Sunflower:
+                                place(Sand)
+                            harvest()
+                            return
+                else:
+                    n2_m += 2
+            s2_intact()
+            return
+        if (mid_m // 2) % 2:
+            mid_m -= 2
+            if get_pos_z() == -1:
+                dig()
+            dig()
+            place(Sand)
+            n2_m += 2
+        move(N)
+        repair_cen_l1()
+        s2_repaired()
+        return
+    move(S)
+    move(S)
+    pos = 5
+    if get_ground_type(S) == Sand:
+        if (mid_m // 32) % 2:
+            mid_m -= 32
+            if get_pos_z() == -1:
+                dig()
+            dig()
+            place(Sand)
+            has_a = False
+            if mid_m:
+                adj_r = ADJ_MAT[5]
+                for ak in BITS[mid_m]:
+                    if adj_r[ak]:
+                        has_a = True
+                        break
+            if not has_a:
+                place(Sand)
+                if not mid_m:
+                    if not n2_m:
+                        if get_pos_z() == -3:
+                            move(S)
+                            harvest()
+                            return
+                        move(S)
+                        if get_entity_type() != Sunflower:
+                            place(Sand)
+                        harvest()
+                        return
+            else:
+                n2_m += 32
+        s2_intact()
+        return
+    if (mid_m // 32) % 2:
+        mid_m -= 32
+        if get_pos_z() == -1:
+            dig()
+        dig()
+        place(Sand)
+        n2_m += 32
+    move(S)
+    repair_cen_l1()
+    s2_repaired()
+
+def cw_stage2_from_01():
+    global pos
+    if not mid_m:
+        if not n2_m:
+            cw_finish_no_work_01()
+            return
+    if cen_state == 1:
+        pos = 12
+        s2_intact()
+        return
+    if cen_state == 2:
+        move(N)
+        move(N)
+        move(E)
+        repair_cen_l1()
+        s2_repaired()
+        return
+    pos = 12
+    s2_cen0()
+
+
 def lb_pyramids_single():
     global mid_m
     global n2_m
@@ -2977,23 +4130,71 @@ def lb_pyramids_single():
 
     while num_items(Power) < 30000:
         clear()
-        while get_ground_type() == get_ground_type(E) == get_ground_type(N) == get_ground_type(W) == get_ground_type(S) == Rock:
+        while get_ground_type() == Rock == get_ground_type(E) == get_ground_type(N) == get_ground_type(W) == get_ground_type(S):
             clear()
 
         mid_m = 0
         n2_m = 0
         cen_state = 0
 
-        dig()
-        dig()
-        if get_ground_type() != Sand:
+        if get_ground_type() != Rock:
+            dig()
+            dig()
+            if get_ground_type() != Sand:
+                dig()
+                place(Sand)
+                pe = True
+                s10_s()
+            else:
+                pe = False
+                s10_n()
+        elif get_ground_type(E) != Rock:
+            move(E)
+            dig()
+            dig()
+            if get_ground_type(N) != Sand:
+                mid_m = 1
             dig()
             place(Sand)
-            pe = True
-            s10_s()
+            if get_ground_type(W) != Sand:
+                move(W)
+                dig()
+                place(Sand)
+                move(E)
+                pe = True
+                s20_s()
+            else:
+                pe = False
+                s20_s()
+        elif get_ground_type(N) != Rock:
+            move(N)
+            dig()
+            dig()
+            if get_ground_type(E) != Sand:
+                mid_m = 1
+            dig()
+            place(Sand)
+            if get_ground_type(S) != Sand:
+                move(S)
+                dig()
+                place(Sand)
+                move(N)
+                pe = True
+                cw_s20_s()
+            else:
+                pe = False
+                cw_s20_s()
         else:
-            pe = False
-            s10_n()
+            dig()
+            dig()
+            if get_ground_type() != Sand:
+                dig()
+                place(Sand)
+                pe = True
+                s10_s()
+            else:
+                pe = False
+                s10_n()
 
 
 if __name__ == "__main__":

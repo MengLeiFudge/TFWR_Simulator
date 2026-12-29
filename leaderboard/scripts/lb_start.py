@@ -110,7 +110,7 @@ from __builtins__ import *
 # 榜单：#1 0:18.750（+12.2%） | #3 0:19.434（+8.2%） | #10 0:24.007（-12.4%）
 
 # leaderboard_run(Leaderboards.Pyramids_Single, "lb_pyramids_single", 10000)
-# 目标：num_items(Items.Power) >= 30_000 | 我方：实机 11:11.284（#3） / 模拟 11:11.668
+# 目标：num_items(Items.Power) >= 30_000 | 我方：实机 11:11.284（#3） / 模拟 11:11.936
 # 榜单：#1 11:01.434（+1.5%） | #3 11:11.284（+0.0%） | #10 18:57.743（-41.0%）
 
 # leaderboard_run(Leaderboards.Pyramids, "lb_pyramids", 10000)
@@ -118,5 +118,5 @@ from __builtins__ import *
 # 榜单：#1 3:43.526（-1.0%） | #3 4:42.140（-21.6%） | #10 18:04.182（-79.6%）
 
 # leaderboard_run(Leaderboards.Fastest_Underground_Reset, "lb_fastest_underground_reset", 10000)
-# 目标：num_unlocked(Unlocks.Underground_Leaderboard) > 0 | 我方：实机 18:18.173（#2） / 模拟 18:02.905
-# 榜单：#1 16:35.794（+8.7%） | #3 18:23.673（-1.9%） | #10 71:30.703（-74.8%）
+# 目标：num_unlocked(Unlocks.Underground_Leaderboard) > 0 | 我方：实机 18:18.173（#2） / 模拟 17:33.748
+# 榜单：#1 16:35.794（+5.8%） | #3 18:23.673（-4.5%） | #10 71:30.703（-75.4%）
