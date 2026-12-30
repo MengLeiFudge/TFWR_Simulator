@@ -34,7 +34,7 @@ def emit(rows):
     return f'if k < {rows[mid][0]}:\n' + indent(emit(rows[:mid]), '    ') + emit(rows[mid:])
 
 
-def central_scans(tail_columns=2):
+def central_scans(tail_columns=1):
     assert tail_columns in (1, 2)
     lines = []
     seen = set()

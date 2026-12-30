@@ -2332,7 +2332,7 @@
       "hypotheses": [],
       "paradigm_stage": "unsettled",
       "priority": "P3",
-      "bottleneck_next": "五边点火等内圈返回后按实时高度补塔尖，先核15和920误弃次数，再用新留出组",
+      "bottleneck_next": "露塔扫描关键路径（现最慢约 1.05s）与 53 座大塔二次派机/补柱回填（约 95s）仍有压降空间；当前已可安排实机打榜验证",
       "randomness_type": "static_terrain",
       "locked_paradigm": "",
       "rejected_alternatives": [
@@ -2341,7 +2341,7 @@
         "仅用19宽以上全彩塔，按32机均摊材料和放置工时至少约311秒。",
         "首个具备支撑的浅柱交给扫描机提前修复，种子 1–2 反慢 8.341 秒。"
       ],
-      "script_gap": "v22 消除第25行重复报孔并分流中央扫描。固定与新留出38/40胜，随机221.203秒。缩窗仍须防止误读下一图。",
+      "script_gap": "v23 将 45ms 筛图、t0+0.172 派机窗、并行 190 电点火、tail_columns=1 + 扫描重排与块储备 +96 联合落地。180 粒互异 Rust 种子零告警（随机 60 轮 212.339s、601..640 37/40 胜 −8.663s），C# 种子 1 218.890s（−9.601s）。",
       "l0_source_refs": [
         "Native/World.cs:5241",
         "Native/World.cs:5596",

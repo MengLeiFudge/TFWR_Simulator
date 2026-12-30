@@ -8,16 +8,16 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pyramids` · `Core:c40433ef7f29` · **power ≥ 150,000** · No single-drone restriction · Full unlocks · Starting stock empty
 
-**v22 passed local L3.** T=224.339 s, L=0.164 s, ε=0.001 s.
+**v23 passed local L3.** T=217.000 s, L=0.164 s, ε=0.001 s.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥0.164 s |
-| L0.3 | Proved | T=224.339 [Routes](#independent-route-comparison) [v22](#v22-unique-inner-rows-and-shared-scans) |
-| L1 | Proved | [v22](#v22-unique-inner-rows-and-shared-scans) Cost and timing |
-| L2 | Proved | [v22](#v22-unique-inner-rows-and-shared-scans) 2/2 + 8/8 |
-| L3 | Proved | [v22](#v22-unique-inner-rows-and-shared-scans) 38/40 + 30/30 + 30/30 |
+| L0.3 | Proved | T=217.000 [Routes](#independent-route-comparison) [v23](#v23-45ms-screening-parallel-ignition-and-balanced-scans) |
+| L1 | Proved | [v23](#v23-45ms-screening-parallel-ignition-and-balanced-scans) Cost and timing |
+| L2 | Proved | [v23](#v23-45ms-screening-parallel-ignition-and-balanced-scans) 10/10 + 20/20 |
+| L3 | Proved | [v23](#v23-45ms-screening-parallel-ignition-and-balanced-scans) 37/40 + 60/60 + 60/60 + C# s1 |
 | L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Maximum width 29, at most 3364 power, at least 45 towers before consumption. Three to six distinct missing columns give expected fill volume 4.5Σⱼ(s−2j)²/s² over positive widths, 24.052 at maximum size before selection. Start at first discovery. Top digging can trigger completion, harvesting is separate. Compare streaming repair with screening first, including material supply, relay and center coverage.
@@ -68,6 +68,19 @@ Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · E
 **L0.2.** Only mushrooms are pushable and none occur here. Collapse removes blocks. Tilling cannot create sand or color. Each missing column requires a placement consuming one block, plus a harvest per tower (Farm 390–411, Execution 1721–1749, 2158). Grant width 7/29 and zero drain. At least 154/45 towers require four standard actions each. With 32 slots, 180 actions need ≥1000 ticks even granting all workers up front and waiving the last window. Each slot submits once per 200 ticks. Replacing it incurs spawn delay. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.164 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v23 45ms screening, parallel ignition and balanced scans
+
+**Profile and joint changes.** Real-simulator phase profiling on v22 showed: the 32-drone spawn barrier waited a fixed `0.19 s` while actual full-tree spawn completed in exact `0.1700 s`; the `50 ms` screening cadence was bottlenecked by slot 2 waking at `+9 ms` to dig depth-13 dirt (`9 + 39.18 = 48.18 ms`); `tail_columns=2` overshot `scan 5/10/11` to `1.16–1.18 s` while earliest-exiting slot 1 (`+9 ms`) ran a `0.90 s` edge job; `total_blk_w + 256` discarded 1–2 exposed 27-wide pyramids per run; and serial inner-ring 5×5 ignition targeting `250` power took `4.8–6.2 s` across 3 small towers.
+
+v23 combines five changes: (1) **45 ms screening cadence** with slot 2 shifted to `+5 ms` (`44.18 ms < 45 ms`), slot 1 at `+9 ms`, reserves 3–5 starting at `+2.5 ms`, and odd-team first check at `+40 ms`; (2) **tightened spawn pad** `t0 + 0.19 → t0 + 0.172`; (3) **two-phase safe parallel 5×5 ignition targeting 190 power** (24 drones dig outer+inner rings in parallel, followed by conditional outer-ring base fix, 8-drone inner L2 fix, and bounded apex placement; 2 small towers suffice while retaining the `<160` fallback); (4) **balanced central scans** (`tail_columns=1` + remapped `jobs` assigning earliest-exiting slots to the slowest central scans while keeping host `lo=0` on `scan 6`); and (5) **tightened block reserve** `total_blk_w + 256 → +96`. v22 is archived at [history/20261228_v22_sim_3m41.203s.py](history/20261228_v22_sim_3m41.203s.py).
+
+**Validation (180 distinct Rust seeds + native C# seed 1, zero failures, zero warnings, zero dropped output).**
+- **Rust dev `1..20`**: `223.411 s → 215.452 s` (`−7.960 s`, `17/20` wins, `20/20` pass).
+- **Rust independent holdout `601..640` (40 seeds)**: `222.600 s → 213.936 s` (`−8.663 s`, paired 95% CI `[−11.095, −6.231] s`, `37/40` wins, absolute 95% CI `[211.128, 216.744] s`, range `193.750–231.690 s`, `40/40` pass).
+- **Rust fresh holdout `1001..1060` (60 seeds)**: mean `212.322 s` (SD `8.12 s`, 95% CI `[210.226, 214.417] s`, range `195.462–234.331 s`, `60/60` pass).
+- **Rust OS-seeded 60 runs (bases `2803362 / 9177141 / 11904176`)**: mean **`3:32.339` (`212.339 s`)** (SD `8.49 s`, 95% CI **`[210.147, 214.532] s`**, range `198.742–238.523 s`, `60/60` pass, wall `20.1 s`).
+- **Native C# seed 1**: `228.491 s → 218.890 s` (`−9.601 s`, 55 harvests = 2 small + 53 large, `goal_reached: true`, 0 errors/warnings/dropped output, wall `182.8 s`). Passed `generate.py --check` and C# `--syntax-only` (3,909 lines). Local receipts in `.codex/tests/agy_top1/pyramids/`. [Current script](../../scripts/lb_pyramids.py)
 
 #### v22 Unique inner rows and shared scans
 

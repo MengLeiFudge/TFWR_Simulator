@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:41.203（2026-12-28 v22，Rust 随机 60 轮均值，SD 10.070 秒，固定与新留出 38/40 胜，分别省 7.688、5.885 秒）
+# 完整轮时间：3:32.339（2026-12-30 v23，Rust 随机 60 轮均值，SD 8.49 秒，95% CI [210.147, 214.532]s；独立留出 601..640 37/40 胜 −8.663 秒，新留出 1001..1060 212.322 秒，C# 种子 1 218.890 秒 −9.601 秒）
 # 生成自：leaderboard/research/lb_pyramids/pyramids_gen.py + leaderboard/research/lb_pyramids/lb_pyramids.template.py
 # 生成配置：leaderboard/research/lb_pyramids/lb_pyramids.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -20,12 +20,12 @@ def lb_pyramids():
     costs = ((1, 1, 1), (3, 1, 1), (7, 6, 13), (16, 16, 25), (30, 30, 41), (48, 48, 61), (76, 76, 85), (102, 102, 85), (130, 130, 85), (160, 160, 85), (195, 195, 85), (230, 230, 85), (265, 265, 85), (300, 300, 85))
     while num_items(Power) < 150000:
         if num_items(Power) < 160:
-            pyramid_fast_unlock_power(250)
+            pyramid_fast_unlock_power(190)
         while num_drones() > 1:
             continue
         set_world_size(26)
         t0 = get_time()
-        result, floor = select_and_expose(0, 32, t0 + 0.19)
+        result, floor = select_and_expose(0, 32, t0 + 0.172)
         if get_world_size() == 26:
             continue
         if len(result) < 3 or len(result) > 6:
@@ -62,7 +62,7 @@ def lb_pyramids():
             n_er = len(int_eroded)
             if n_er:
 
-                if num_items(Items.Block) < total_blk_w + 256:
+                if num_items(Items.Block) < total_blk_w + 96:
                     continue
                 # Allocate 31 drones across the n_er interior cones by closed-form weight
                 budget = 32 - num_drones()
@@ -148,7 +148,7 @@ def select_and_expose(lo, hi, start):
         select_maps(lo, start)
         floor = get_pos_z() - 1
         deadline = get_time() + 2.3
-        jobs = [22, 4, 8, 12, 5, 9, 13, 6, 10, 14, 7, 11, 15, 0, 1, 2, 3, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+        jobs = [22, 21, 26, 27, 23, 24, 25, 20, 18, 12, 29, 28, 19, 4, 10, 8, 30, 31, 17, 16, 14, 7, 13, 6, 9, 2, 5, 15, 11, 0, 3, 1]
         job = jobs[lo]
         if job < 16:
             return (edge(job, floor, deadline), floor)
@@ -681,6 +681,22 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 16, 13, floor)
+        move(d)
+        while get_pos_z(South) > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 15, 11, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 15, 12, floor)
+        while get_pos_z(North) > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 15, 13, floor)
         return found
     if i == 8:
         while get_pos_z(South) > floor + 2:
@@ -858,6 +874,22 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 11, 16, floor)
+        move(d)
+        while get_pos_z(South) > floor + 13:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 12, 14, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 12, 15, floor)
+        while get_pos_z(North) > floor + 11:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 12, 16, floor)
         return found
     if i == 9:
         while get_pos_z(South) > floor + 2:
@@ -1019,6 +1051,22 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 16, 16, floor)
+        move(d)
+        while get_pos_z(South) > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 15, 14, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 15, 15, floor)
+        while get_pos_z(North) > floor + 11:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 15, 16, floor)
         return found
     if i == 4:
         while get_pos_z(South) > floor + 2:
@@ -1439,22 +1487,6 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 14, 13, floor)
-        move(East)
-        while get_pos_z(South) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 15, 11, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 15, 12, floor)
-        while get_pos_z(North) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 15, 13, floor)
         return found
     if i == 10:
         while get_pos_z(South) > floor + 2:
@@ -1682,22 +1714,6 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 13, 16, floor)
-        move(West)
-        while get_pos_z(South) > floor + 13:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 12, 14, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 12, 15, floor)
-        while get_pos_z(North) > floor + 11:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 12, 16, floor)
         return found
     if i == 11:
         while get_pos_z(South) > floor + 2:
@@ -1909,22 +1925,6 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 14, 16, floor)
-        move(East)
-        while get_pos_z(South) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 15, 14, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 15, 15, floor)
-        while get_pos_z(North) > floor + 11:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 15, 16, floor)
         return found
     top = floor + 14
     lanes = [(y-1, South, abs(y-14)), (y, None, abs(y-13)), (y+1, North, abs(y-12))]
@@ -1946,7 +1946,7 @@ def scan(i, floor, deadline):
 def select_maps(first, start):
     sand = Grounds.Sand
     dirt = Grounds.Dirt
-    period = 0.05
+    period = 0.045
     if first == 0:
         while True:
             while get_time() < start:
@@ -1958,7 +1958,7 @@ def select_maps(first, start):
             if get_world_size() == 27:
                 return
     if first == 1:
-        start += 0.013
+        start += 0.009
         while True:
             while get_time() < start:
                 continue
@@ -1967,7 +1967,7 @@ def select_maps(first, start):
             set_world_size(26)
             start += period
     if first == 2:
-        start += 0.009
+        start += 0.005
         while True:
             while get_time() < start:
                 continue
@@ -1979,15 +1979,15 @@ def select_maps(first, start):
             if get_world_size() == 27:
                 return
     if first < 6:
-        start += (first - 3) * 0.0015 + 0.004
+        start += (first - 3) * 0.0008 + 0.0025
     else:
         if first >= 19:
-            while get_time() < start + 0.045:
+            while get_time() < start + 0.040:
                 continue
             if get_world_size() == 27:
                 return
             start += period
-        start += 0.0018
+        start += 0.0015
     while True:
         while get_time() < start:
             continue
@@ -3749,6 +3749,67 @@ def pyramid_u5_r0_tree(cells, lo, hi):
     return True
 
 
+def pyramid_u5_r0_fix(tx, ty):
+    pyramid_move_5(tx, ty)
+    Sand = Grounds.Sand
+    if get_pos_z() == -3 and get_ground_type() == Grounds.Limestone:
+        place(Sand)
+    return True
+
+
+def pyramid_u5_mid_dig(tx, ty):
+    pyramid_move_5(tx, ty)
+    Sand = Grounds.Sand
+    while get_pos_z() > -1:
+        dig()
+    if get_ground_type() != Sand:
+        while get_pos_z() > -3:
+            dig()
+        if get_pos_z() == -3 and get_ground_type() == Grounds.Limestone:
+            place(Sand)
+        return 1
+    return 0
+
+
+def pyramid_u5_mid_fix(tx, ty):
+    pyramid_move_5(tx, ty)
+    Sand = Grounds.Sand
+    if get_pos_z() == -3 and get_ground_type() == Grounds.Limestone:
+        place(Sand)
+    if get_pos_z() == -2 and get_ground_type() == Sand:
+        place(Sand)
+    return True
+
+
+def pyramid_u5_tree_fn(fn, cells, lo, hi):
+    if hi - lo == 1:
+        tx, ty = cells[lo]
+        return fn(tx, ty)
+    mid = (lo + hi) // 2
+    h = spawn_drone(pyramid_u5_tree_fn, fn, cells, mid, hi)
+    r1 = pyramid_u5_tree_fn(fn, cells, lo, mid)
+    r2 = 0
+    if h != None:
+        r2 = wait_for(h)
+    return r1 + r2
+
+
+def pyramid_u5_all_dig(cells, lo, hi):
+    if hi - lo == 1:
+        tx, ty, is_mid = cells[lo]
+        if is_mid:
+            return pyramid_u5_mid_dig(tx, ty)
+        pyramid_u5_r0_worker(tx, ty)
+        return 0
+    mid = (lo + hi) // 2
+    h = spawn_drone(pyramid_u5_all_dig, cells, mid, hi)
+    r1 = pyramid_u5_all_dig(cells, lo, mid)
+    r2 = 0
+    if h != None:
+        r2 = wait_for(h)
+    return r1 + r2
+
+
 def pyramid_fast_unlock_power(target_power):
     set_world_size(5)
     Dirt = Grounds.Dirt
@@ -3764,47 +3825,59 @@ def pyramid_fast_unlock_power(target_power):
         (0, 3), (0, 2), (0, 1),
     ]
     mid_cells = [(1, 1), (2, 1), (3, 1), (3, 2), (3, 3), (2, 3), (1, 3), (1, 2)]
+    all_cells = [
+        (0, 0, 0), (1, 0, 0), (2, 0, 0), (3, 0, 0), (4, 0, 0),
+        (4, 1, 0), (4, 2, 0), (4, 3, 0), (4, 4, 0),
+        (3, 4, 0), (2, 4, 0), (1, 4, 0), (0, 4, 0),
+        (0, 3, 0), (0, 2, 0), (0, 1, 0),
+        (1, 1, 1), (2, 1, 1), (3, 1, 1), (3, 2, 1),
+        (3, 3, 1), (2, 3, 1), (1, 3, 1), (1, 2, 1),
+    ]
     while num_items(Items.Power) < target_power:
         clear()
         while get_ground_type() != Dirt and get_ground_type(E) != Dirt and get_ground_type(N) != Dirt:
             clear()
-        h_r0 = spawn_drone(pyramid_u5_r0_tree, r0_cells, 0, 16)
+        h_all = spawn_drone(pyramid_u5_all_dig, all_cells, 0, 24)
         pyramid_move_5(2, 2)
-        if h_r0 != None:
-            wait_for(h_r0)
+        if get_ground_type() != Sand and get_ground_type() != Limestone:
+            while get_ground_type() != Limestone and get_pos_z() > -3:
+                dig()
+            if get_pos_z() == -3 and get_ground_type() == Limestone:
+                place(Sand)
+        elif get_pos_z() == -3:
+            place(Sand)
+        m_dug = 0
+        if h_all != None:
+            m_dug = wait_for(h_all)
         if get_entity_type() == Sunflower:
             harvest()
             continue
-        need_l2 = []
-        for mx, my in mid_cells:
-            pyramid_move_5(mx, my)
-            if get_pos_z() == -3:
+        if m_dug:
+            h_r0 = spawn_drone(pyramid_u5_tree_fn, pyramid_u5_r0_fix, r0_cells, 0, 16)
+            if h_r0 != None:
+                wait_for(h_r0)
+            if get_entity_type() == Sunflower:
+                harvest()
+                continue
+        if get_pos_z() == -3 and get_ground_type() == Limestone:
+            place(Sand)
+        if get_pos_z() == -2 and get_ground_type() == Sand:
+            place(Sand)
+        if get_entity_type() == Sunflower:
+            harvest()
+            continue
+        h_mid = spawn_drone(pyramid_u5_tree_fn, pyramid_u5_mid_fix, mid_cells, 0, 8)
+        if h_mid != None:
+            wait_for(h_mid)
+        if get_entity_type() == Sunflower:
+            harvest()
+            continue
+        for _ in range(3):
+            if get_entity_type() == Sunflower or get_pos_z() >= 0:
                 break
-            while get_pos_z() > -1:
-                dig()
-            if get_ground_type() != Sand:
-                while get_pos_z() > -3:
-                    dig()
-                place(Sand)
-                need_l2.append((mx, my))
-        pyramid_move_5(2, 2)
-        if get_entity_type() != Sunflower:
-            if get_ground_type() != Sand and get_ground_type() != Limestone:
-                while get_ground_type() != Limestone:
-                    dig()
-                place(Sand)
-            elif get_pos_z() == -3:
-                place(Sand)
-            if get_pos_z() < -1:
-                place(Sand)
-            for mx, my in need_l2:
-                pyramid_move_5(mx, my)
-                if get_pos_z() < -1:
-                    place(Sand)
-            pyramid_move_5(2, 2)
-            while get_entity_type() != Sunflower and get_pos_z() < 0:
-                place(Sand)
-        harvest()
+            place(Sand)
+        if get_entity_type() == Sunflower:
+            harvest()
 
 
 def pyramid_move_5(tx, ty):

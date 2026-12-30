@@ -9,10 +9,10 @@
     "leaderboard/research/lb_pyramids/lb_pyramids.codegen.json"
   ],
   "fingerprints": {
-    "template_sha256": "e0dd068fb44ce428006fab33e5586524d85c8a8b12770ad675d6cc408a5a4f54",
-    "generator_sha256": "3a713a03d9c1aa08d85cd0b4a9dd41f75b15d39d4f36ea8bd6698f22a3a0e50b",
+    "template_sha256": "69333a1507c51b617e2a41fd1d5fe2a9d29cb686e65b97c54f862d03e4010099",
+    "generator_sha256": "190a15364edbdee20cf3ac14939476dc6f262754b85ab8307325a21566914081",
     "params_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "c9b672c2b6e7f3f73c99d2814bc9d70773db0983487557a2453c24c145a892f7"
+    "output_sha256": "91e10d62000f801a55ed6a143477b95ab3cb252865a12be916bf728552c16a02"
   }
 }
