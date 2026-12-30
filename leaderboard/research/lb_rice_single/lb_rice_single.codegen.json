@@ -2,10 +2,15 @@
   "generator": "leaderboard/research/lb_rice_single/rice_single_gen.py",
   "output": "leaderboard/scripts/lb_rice_single.py",
   "params": {
-    "retop_b4_count": 11,
-    "b7_replant": 3,
-    "b8_replant": 5,
-    "time": "2:13.305（2026-12-27 v07 非环 A22/B42 d2=6 exM=2 9带，1367 步以步换挖；Rust 随机 12 轮均值 ±0.321s，三独立块 400 对合计 -0.127s 246/400 胜 CI [-0.164,-0.091]s，1000 种子零掉产均值 2:13.399，C# 4 种子 -0.312s）。"
+    "b0_skip_l2_idx": 2,
+    "static_b4_count": 5,
+    "dyn_scale": 0.98,
+    "b8_factor": 0.88,
+    "b5_dyn_hi": 10,
+    "b6_dyn_hi": 13,
+    "b7_dyn_hi": 16,
+    "b8_dyn_hi": 17,
+    "time": "2:12.695（2026-12-30 v08 B1->A3->B2 换序解锁 A23/B41 d2=4 exM=1 9带 + 首格19盲挖 + 边界选择性动态测水；Rust 2000 种子 1..2000 零掉产均值 132.6950s SD 0.3332s；独立留出 1001..1500 配对 v07 净省 -0.7069s 500/500 胜 CI [-0.7235,-0.6903]s；OS 随机 60 轮 2:12.625 ± 0.087s；C# 12 种子配对 -0.6334s）。"
   },
   "command": [
     "python3",
@@ -13,9 +18,9 @@
     "leaderboard/research/lb_rice_single/lb_rice_single.codegen.json"
   ],
   "fingerprints": {
-    "generator_sha256": "4741d8c1ab44c5ad2ac418395dc3cf68310e20c49ca7a35a25268aeca6cef63c",
-    "params_sha256": "3063e547dd9ce327644bd9082ec72b5e4fcc97420b9bb5d9f25739350a231b85",
+    "generator_sha256": "5f3957ef543fd6a0e950062c36236fdd99b2f19760861ce8acc69210189a0e10",
+    "params_sha256": "a35ad4443414e9cd9d77817374fefdeb407cc7d09dd966acfdd766a5906f50ca",
     "driver_sha256": "75700ef985ca00a57274947aee002521de25a5f9967171bf9c4880b2cb0a75ed",
-    "output_sha256": "606fe1a4f7c53f87acd57ad6567992be2a358e2669b41dc590c677e0209c7918"
+    "output_sha256": "ef700c1ce33884a8f853b2684adf667a9436fe90cea54fbb25e4e3a0bfbffb05"
   }
 }
