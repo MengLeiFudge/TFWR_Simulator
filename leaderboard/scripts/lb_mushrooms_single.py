@@ -8366,38 +8366,38 @@ R_252 = (North, South, dcur_7, 8)
 R_253 = (East, West, dcur_56, 57)
 R_254 = (South, North, dcur_55, 56)
 R_255 = (West, East, dcur_62, 63)
-B_0 = (N0, N0, North, North, None)
-B_16 = (N0, N0, North, South, rt_0_2)
-B_1 = (N0, N1, North, East, None)
-B_17 = (N0, N1, North, West, rt_1_1)
-B_2 = (N0, N2, North, South, None)
-B_18 = (N0, N2, North, North, rt_0_0)
-B_3 = (N0, N3, North, West, None)
-B_19 = (N0, N3, North, East, rt_7_1)
-B_4 = (N1, N0, East, North, None)
-B_20 = (N1, N0, East, South, rt_1_1)
-B_5 = (N1, N1, East, East, None)
-B_21 = (N1, N1, East, West, rt_2_0)
-B_6 = (N1, N2, East, South, None)
-B_22 = (N1, N2, East, North, rt_1_7)
-B_7 = (N1, N3, East, West, None)
-B_23 = (N1, N3, East, East, rt_0_0)
-B_8 = (N2, N0, South, North, None)
-B_24 = (N2, N0, South, South, rt_0_0)
-B_9 = (N2, N1, South, East, None)
-B_25 = (N2, N1, South, West, rt_1_7)
-B_10 = (N2, N2, South, South, None)
-B_26 = (N2, N2, South, North, rt_0_6)
-B_11 = (N2, N3, South, West, None)
-B_27 = (N2, N3, South, East, rt_7_7)
-B_12 = (N3, N0, West, North, None)
-B_28 = (N3, N0, West, South, rt_7_1)
-B_13 = (N3, N1, West, East, None)
-B_29 = (N3, N1, West, West, rt_0_0)
-B_14 = (N3, N2, West, South, None)
-B_30 = (N3, N2, West, North, rt_7_7)
-B_15 = (N3, N3, West, West, None)
-B_31 = (N3, N3, West, East, rt_6_0)
+B_0 = (0, N0, N0, North, North, None)
+B_16 = (1, N0, N0, North, South, rt_0_2)
+B_1 = (0, N0, N1, North, East, None)
+B_17 = (1, N0, N1, North, West, rt_1_1)
+B_2 = (0, N0, N2, North, South, None)
+B_18 = (1, N0, N2, North, North, rt_0_0)
+B_3 = (0, N0, N3, North, West, None)
+B_19 = (1, N0, N3, North, East, rt_7_1)
+B_4 = (0, N1, N0, East, North, None)
+B_20 = (1, N1, N0, East, South, rt_1_1)
+B_5 = (0, N1, N1, East, East, None)
+B_21 = (1, N1, N1, East, West, rt_2_0)
+B_6 = (0, N1, N2, East, South, None)
+B_22 = (1, N1, N2, East, North, rt_1_7)
+B_7 = (0, N1, N3, East, West, None)
+B_23 = (1, N1, N3, East, East, rt_0_0)
+B_8 = (0, N2, N0, South, North, None)
+B_24 = (1, N2, N0, South, South, rt_0_0)
+B_9 = (0, N2, N1, South, East, None)
+B_25 = (1, N2, N1, South, West, rt_1_7)
+B_10 = (0, N2, N2, South, South, None)
+B_26 = (1, N2, N2, South, North, rt_0_6)
+B_11 = (0, N2, N3, South, West, None)
+B_27 = (1, N2, N3, South, East, rt_7_7)
+B_12 = (0, N3, N0, West, North, None)
+B_28 = (1, N3, N0, West, South, rt_7_1)
+B_13 = (0, N3, N1, West, East, None)
+B_29 = (1, N3, N1, West, West, rt_0_0)
+B_14 = (0, N3, N2, West, South, None)
+B_30 = (1, N3, N2, West, North, rt_7_7)
+B_15 = (0, N3, N3, West, West, None)
+B_31 = (1, N3, N3, West, East, rt_6_0)
 def sh2_0():
     if True in {r2, r6, r9, r15, r16, r48, r57, r63}:
         if r2:
@@ -16944,13 +16944,13 @@ def bf_63():
     return fus
 
 def exec_bf(a, r):
-    n1a, n2a, d1_dir, d2_dir, rtf = r
+    isf, n1a, n2a, d1_dir, d2_dir, rtf = r
     bm = n1a[a]
     bw = n2a[bm]
     push(d1_dir)
     DCUR[a]()
     UR[a]()
-    if rtf:
+    if isf:
         rtf()
         push(d2_dir)
         DCUR[bw]()
@@ -16961,14 +16961,14 @@ def exec_bf(a, r):
     return bm + 1
 
 def exec_r1bf_p(r1u, r1md, r1b):
-    n1a, n2a, d1_dir, d2_dir, rtf = r1b
+    isf, n1a, n2a, d1_dir, d2_dir, rtf = r1b
     bm = n1a[r1u]
     move(r1md)
     bw = n2a[bm]
     push(d1_dir)
     DCUR[r1u]()
     UR[r1u]()
-    if rtf:
+    if isf:
         rtf()
         push(d2_dir)
         DCUR[bw]()
@@ -16987,28 +16987,28 @@ def r1bf_0():
     if g2_8:
         r = bf_8()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(8, North, r)
             if not rf:
                 rf = (8, North, r)
     if g2_1:
         r = bf_1()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(1, East, r)
             if not rf:
                 rf = (1, East, r)
     if g2_56:
         r = bf_56()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(56, South, r)
             if not rf:
                 rf = (56, South, r)
     if g2_7:
         r = bf_7()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(7, West, r)
             if not rf:
                 rf = (7, West, r)
@@ -17021,28 +17021,28 @@ def r1bf_1():
     if g2_9:
         r = bf_9()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(9, North, r)
             if not rf:
                 rf = (9, North, r)
     if g2_2:
         r = bf_2()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(2, East, r)
             if not rf:
                 rf = (2, East, r)
     if g2_57:
         r = bf_57()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(57, South, r)
             if not rf:
                 rf = (57, South, r)
     if g2_0:
         r = bf_0()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(0, West, r)
             if not rf:
                 rf = (0, West, r)
@@ -17055,28 +17055,28 @@ def r1bf_2():
     if g2_10:
         r = bf_10()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(10, North, r)
             if not rf:
                 rf = (10, North, r)
     if g2_3:
         r = bf_3()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(3, East, r)
             if not rf:
                 rf = (3, East, r)
     if g2_58:
         r = bf_58()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(58, South, r)
             if not rf:
                 rf = (58, South, r)
     if g2_1:
         r = bf_1()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(1, West, r)
             if not rf:
                 rf = (1, West, r)
@@ -17089,28 +17089,28 @@ def r1bf_3():
     if g2_11:
         r = bf_11()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(11, North, r)
             if not rf:
                 rf = (11, North, r)
     if g2_4:
         r = bf_4()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(4, East, r)
             if not rf:
                 rf = (4, East, r)
     if g2_59:
         r = bf_59()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(59, South, r)
             if not rf:
                 rf = (59, South, r)
     if g2_2:
         r = bf_2()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(2, West, r)
             if not rf:
                 rf = (2, West, r)
@@ -17123,28 +17123,28 @@ def r1bf_4():
     if g2_12:
         r = bf_12()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(12, North, r)
             if not rf:
                 rf = (12, North, r)
     if g2_5:
         r = bf_5()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(5, East, r)
             if not rf:
                 rf = (5, East, r)
     if g2_60:
         r = bf_60()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(60, South, r)
             if not rf:
                 rf = (60, South, r)
     if g2_3:
         r = bf_3()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(3, West, r)
             if not rf:
                 rf = (3, West, r)
@@ -17157,28 +17157,28 @@ def r1bf_5():
     if g2_13:
         r = bf_13()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(13, North, r)
             if not rf:
                 rf = (13, North, r)
     if g2_6:
         r = bf_6()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(6, East, r)
             if not rf:
                 rf = (6, East, r)
     if g2_61:
         r = bf_61()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(61, South, r)
             if not rf:
                 rf = (61, South, r)
     if g2_4:
         r = bf_4()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(4, West, r)
             if not rf:
                 rf = (4, West, r)
@@ -17191,28 +17191,28 @@ def r1bf_6():
     if g2_14:
         r = bf_14()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(14, North, r)
             if not rf:
                 rf = (14, North, r)
     if g2_7:
         r = bf_7()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(7, East, r)
             if not rf:
                 rf = (7, East, r)
     if g2_62:
         r = bf_62()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(62, South, r)
             if not rf:
                 rf = (62, South, r)
     if g2_5:
         r = bf_5()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(5, West, r)
             if not rf:
                 rf = (5, West, r)
@@ -17225,28 +17225,28 @@ def r1bf_7():
     if g2_15:
         r = bf_15()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(15, North, r)
             if not rf:
                 rf = (15, North, r)
     if g2_0:
         r = bf_0()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(0, East, r)
             if not rf:
                 rf = (0, East, r)
     if g2_63:
         r = bf_63()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(63, South, r)
             if not rf:
                 rf = (63, South, r)
     if g2_6:
         r = bf_6()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(6, West, r)
             if not rf:
                 rf = (6, West, r)
@@ -17259,28 +17259,28 @@ def r1bf_8():
     if g2_16:
         r = bf_16()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(16, North, r)
             if not rf:
                 rf = (16, North, r)
     if g2_9:
         r = bf_9()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(9, East, r)
             if not rf:
                 rf = (9, East, r)
     if g2_0:
         r = bf_0()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(0, South, r)
             if not rf:
                 rf = (0, South, r)
     if g2_15:
         r = bf_15()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(15, West, r)
             if not rf:
                 rf = (15, West, r)
@@ -17293,28 +17293,28 @@ def r1bf_9():
     if g2_17:
         r = bf_17()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(17, North, r)
             if not rf:
                 rf = (17, North, r)
     if g2_10:
         r = bf_10()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(10, East, r)
             if not rf:
                 rf = (10, East, r)
     if g2_1:
         r = bf_1()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(1, South, r)
             if not rf:
                 rf = (1, South, r)
     if g2_8:
         r = bf_8()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(8, West, r)
             if not rf:
                 rf = (8, West, r)
@@ -17327,28 +17327,28 @@ def r1bf_10():
     if g2_18:
         r = bf_18()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(18, North, r)
             if not rf:
                 rf = (18, North, r)
     if g2_11:
         r = bf_11()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(11, East, r)
             if not rf:
                 rf = (11, East, r)
     if g2_2:
         r = bf_2()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(2, South, r)
             if not rf:
                 rf = (2, South, r)
     if g2_9:
         r = bf_9()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(9, West, r)
             if not rf:
                 rf = (9, West, r)
@@ -17361,28 +17361,28 @@ def r1bf_11():
     if g2_19:
         r = bf_19()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(19, North, r)
             if not rf:
                 rf = (19, North, r)
     if g2_12:
         r = bf_12()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(12, East, r)
             if not rf:
                 rf = (12, East, r)
     if g2_3:
         r = bf_3()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(3, South, r)
             if not rf:
                 rf = (3, South, r)
     if g2_10:
         r = bf_10()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(10, West, r)
             if not rf:
                 rf = (10, West, r)
@@ -17395,28 +17395,28 @@ def r1bf_12():
     if g2_20:
         r = bf_20()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(20, North, r)
             if not rf:
                 rf = (20, North, r)
     if g2_13:
         r = bf_13()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(13, East, r)
             if not rf:
                 rf = (13, East, r)
     if g2_4:
         r = bf_4()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(4, South, r)
             if not rf:
                 rf = (4, South, r)
     if g2_11:
         r = bf_11()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(11, West, r)
             if not rf:
                 rf = (11, West, r)
@@ -17429,28 +17429,28 @@ def r1bf_13():
     if g2_21:
         r = bf_21()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(21, North, r)
             if not rf:
                 rf = (21, North, r)
     if g2_14:
         r = bf_14()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(14, East, r)
             if not rf:
                 rf = (14, East, r)
     if g2_5:
         r = bf_5()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(5, South, r)
             if not rf:
                 rf = (5, South, r)
     if g2_12:
         r = bf_12()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(12, West, r)
             if not rf:
                 rf = (12, West, r)
@@ -17463,28 +17463,28 @@ def r1bf_14():
     if g2_22:
         r = bf_22()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(22, North, r)
             if not rf:
                 rf = (22, North, r)
     if g2_15:
         r = bf_15()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(15, East, r)
             if not rf:
                 rf = (15, East, r)
     if g2_6:
         r = bf_6()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(6, South, r)
             if not rf:
                 rf = (6, South, r)
     if g2_13:
         r = bf_13()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(13, West, r)
             if not rf:
                 rf = (13, West, r)
@@ -17497,28 +17497,28 @@ def r1bf_15():
     if g2_23:
         r = bf_23()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(23, North, r)
             if not rf:
                 rf = (23, North, r)
     if g2_8:
         r = bf_8()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(8, East, r)
             if not rf:
                 rf = (8, East, r)
     if g2_7:
         r = bf_7()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(7, South, r)
             if not rf:
                 rf = (7, South, r)
     if g2_14:
         r = bf_14()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(14, West, r)
             if not rf:
                 rf = (14, West, r)
@@ -17531,28 +17531,28 @@ def r1bf_16():
     if g2_24:
         r = bf_24()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(24, North, r)
             if not rf:
                 rf = (24, North, r)
     if g2_17:
         r = bf_17()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(17, East, r)
             if not rf:
                 rf = (17, East, r)
     if g2_8:
         r = bf_8()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(8, South, r)
             if not rf:
                 rf = (8, South, r)
     if g2_23:
         r = bf_23()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(23, West, r)
             if not rf:
                 rf = (23, West, r)
@@ -17565,28 +17565,28 @@ def r1bf_17():
     if g2_25:
         r = bf_25()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(25, North, r)
             if not rf:
                 rf = (25, North, r)
     if g2_18:
         r = bf_18()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(18, East, r)
             if not rf:
                 rf = (18, East, r)
     if g2_9:
         r = bf_9()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(9, South, r)
             if not rf:
                 rf = (9, South, r)
     if g2_16:
         r = bf_16()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(16, West, r)
             if not rf:
                 rf = (16, West, r)
@@ -17599,28 +17599,28 @@ def r1bf_18():
     if g2_26:
         r = bf_26()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(26, North, r)
             if not rf:
                 rf = (26, North, r)
     if g2_19:
         r = bf_19()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(19, East, r)
             if not rf:
                 rf = (19, East, r)
     if g2_10:
         r = bf_10()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(10, South, r)
             if not rf:
                 rf = (10, South, r)
     if g2_17:
         r = bf_17()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(17, West, r)
             if not rf:
                 rf = (17, West, r)
@@ -17633,28 +17633,28 @@ def r1bf_19():
     if g2_27:
         r = bf_27()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(27, North, r)
             if not rf:
                 rf = (27, North, r)
     if g2_20:
         r = bf_20()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(20, East, r)
             if not rf:
                 rf = (20, East, r)
     if g2_11:
         r = bf_11()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(11, South, r)
             if not rf:
                 rf = (11, South, r)
     if g2_18:
         r = bf_18()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(18, West, r)
             if not rf:
                 rf = (18, West, r)
@@ -17667,28 +17667,28 @@ def r1bf_20():
     if g2_28:
         r = bf_28()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(28, North, r)
             if not rf:
                 rf = (28, North, r)
     if g2_21:
         r = bf_21()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(21, East, r)
             if not rf:
                 rf = (21, East, r)
     if g2_12:
         r = bf_12()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(12, South, r)
             if not rf:
                 rf = (12, South, r)
     if g2_19:
         r = bf_19()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(19, West, r)
             if not rf:
                 rf = (19, West, r)
@@ -17701,28 +17701,28 @@ def r1bf_21():
     if g2_29:
         r = bf_29()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(29, North, r)
             if not rf:
                 rf = (29, North, r)
     if g2_22:
         r = bf_22()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(22, East, r)
             if not rf:
                 rf = (22, East, r)
     if g2_13:
         r = bf_13()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(13, South, r)
             if not rf:
                 rf = (13, South, r)
     if g2_20:
         r = bf_20()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(20, West, r)
             if not rf:
                 rf = (20, West, r)
@@ -17735,28 +17735,28 @@ def r1bf_22():
     if g2_30:
         r = bf_30()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(30, North, r)
             if not rf:
                 rf = (30, North, r)
     if g2_23:
         r = bf_23()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(23, East, r)
             if not rf:
                 rf = (23, East, r)
     if g2_14:
         r = bf_14()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(14, South, r)
             if not rf:
                 rf = (14, South, r)
     if g2_21:
         r = bf_21()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(21, West, r)
             if not rf:
                 rf = (21, West, r)
@@ -17769,28 +17769,28 @@ def r1bf_23():
     if g2_31:
         r = bf_31()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(31, North, r)
             if not rf:
                 rf = (31, North, r)
     if g2_16:
         r = bf_16()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(16, East, r)
             if not rf:
                 rf = (16, East, r)
     if g2_15:
         r = bf_15()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(15, South, r)
             if not rf:
                 rf = (15, South, r)
     if g2_22:
         r = bf_22()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(22, West, r)
             if not rf:
                 rf = (22, West, r)
@@ -17803,28 +17803,28 @@ def r1bf_24():
     if g2_32:
         r = bf_32()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(32, North, r)
             if not rf:
                 rf = (32, North, r)
     if g2_25:
         r = bf_25()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(25, East, r)
             if not rf:
                 rf = (25, East, r)
     if g2_16:
         r = bf_16()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(16, South, r)
             if not rf:
                 rf = (16, South, r)
     if g2_31:
         r = bf_31()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(31, West, r)
             if not rf:
                 rf = (31, West, r)
@@ -17837,28 +17837,28 @@ def r1bf_25():
     if g2_33:
         r = bf_33()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(33, North, r)
             if not rf:
                 rf = (33, North, r)
     if g2_26:
         r = bf_26()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(26, East, r)
             if not rf:
                 rf = (26, East, r)
     if g2_17:
         r = bf_17()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(17, South, r)
             if not rf:
                 rf = (17, South, r)
     if g2_24:
         r = bf_24()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(24, West, r)
             if not rf:
                 rf = (24, West, r)
@@ -17871,28 +17871,28 @@ def r1bf_26():
     if g2_34:
         r = bf_34()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(34, North, r)
             if not rf:
                 rf = (34, North, r)
     if g2_27:
         r = bf_27()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(27, East, r)
             if not rf:
                 rf = (27, East, r)
     if g2_18:
         r = bf_18()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(18, South, r)
             if not rf:
                 rf = (18, South, r)
     if g2_25:
         r = bf_25()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(25, West, r)
             if not rf:
                 rf = (25, West, r)
@@ -17905,28 +17905,28 @@ def r1bf_27():
     if g2_35:
         r = bf_35()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(35, North, r)
             if not rf:
                 rf = (35, North, r)
     if g2_28:
         r = bf_28()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(28, East, r)
             if not rf:
                 rf = (28, East, r)
     if g2_19:
         r = bf_19()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(19, South, r)
             if not rf:
                 rf = (19, South, r)
     if g2_26:
         r = bf_26()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(26, West, r)
             if not rf:
                 rf = (26, West, r)
@@ -17939,28 +17939,28 @@ def r1bf_28():
     if g2_36:
         r = bf_36()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(36, North, r)
             if not rf:
                 rf = (36, North, r)
     if g2_29:
         r = bf_29()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(29, East, r)
             if not rf:
                 rf = (29, East, r)
     if g2_20:
         r = bf_20()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(20, South, r)
             if not rf:
                 rf = (20, South, r)
     if g2_27:
         r = bf_27()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(27, West, r)
             if not rf:
                 rf = (27, West, r)
@@ -17973,28 +17973,28 @@ def r1bf_29():
     if g2_37:
         r = bf_37()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(37, North, r)
             if not rf:
                 rf = (37, North, r)
     if g2_30:
         r = bf_30()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(30, East, r)
             if not rf:
                 rf = (30, East, r)
     if g2_21:
         r = bf_21()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(21, South, r)
             if not rf:
                 rf = (21, South, r)
     if g2_28:
         r = bf_28()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(28, West, r)
             if not rf:
                 rf = (28, West, r)
@@ -18007,28 +18007,28 @@ def r1bf_30():
     if g2_38:
         r = bf_38()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(38, North, r)
             if not rf:
                 rf = (38, North, r)
     if g2_31:
         r = bf_31()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(31, East, r)
             if not rf:
                 rf = (31, East, r)
     if g2_22:
         r = bf_22()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(22, South, r)
             if not rf:
                 rf = (22, South, r)
     if g2_29:
         r = bf_29()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(29, West, r)
             if not rf:
                 rf = (29, West, r)
@@ -18041,28 +18041,28 @@ def r1bf_31():
     if g2_39:
         r = bf_39()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(39, North, r)
             if not rf:
                 rf = (39, North, r)
     if g2_24:
         r = bf_24()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(24, East, r)
             if not rf:
                 rf = (24, East, r)
     if g2_23:
         r = bf_23()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(23, South, r)
             if not rf:
                 rf = (23, South, r)
     if g2_30:
         r = bf_30()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(30, West, r)
             if not rf:
                 rf = (30, West, r)
@@ -18075,28 +18075,28 @@ def r1bf_32():
     if g2_40:
         r = bf_40()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(40, North, r)
             if not rf:
                 rf = (40, North, r)
     if g2_33:
         r = bf_33()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(33, East, r)
             if not rf:
                 rf = (33, East, r)
     if g2_24:
         r = bf_24()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(24, South, r)
             if not rf:
                 rf = (24, South, r)
     if g2_39:
         r = bf_39()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(39, West, r)
             if not rf:
                 rf = (39, West, r)
@@ -18109,28 +18109,28 @@ def r1bf_33():
     if g2_41:
         r = bf_41()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(41, North, r)
             if not rf:
                 rf = (41, North, r)
     if g2_34:
         r = bf_34()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(34, East, r)
             if not rf:
                 rf = (34, East, r)
     if g2_25:
         r = bf_25()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(25, South, r)
             if not rf:
                 rf = (25, South, r)
     if g2_32:
         r = bf_32()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(32, West, r)
             if not rf:
                 rf = (32, West, r)
@@ -18143,28 +18143,28 @@ def r1bf_34():
     if g2_42:
         r = bf_42()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(42, North, r)
             if not rf:
                 rf = (42, North, r)
     if g2_35:
         r = bf_35()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(35, East, r)
             if not rf:
                 rf = (35, East, r)
     if g2_26:
         r = bf_26()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(26, South, r)
             if not rf:
                 rf = (26, South, r)
     if g2_33:
         r = bf_33()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(33, West, r)
             if not rf:
                 rf = (33, West, r)
@@ -18177,28 +18177,28 @@ def r1bf_35():
     if g2_43:
         r = bf_43()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(43, North, r)
             if not rf:
                 rf = (43, North, r)
     if g2_36:
         r = bf_36()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(36, East, r)
             if not rf:
                 rf = (36, East, r)
     if g2_27:
         r = bf_27()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(27, South, r)
             if not rf:
                 rf = (27, South, r)
     if g2_34:
         r = bf_34()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(34, West, r)
             if not rf:
                 rf = (34, West, r)
@@ -18211,28 +18211,28 @@ def r1bf_36():
     if g2_44:
         r = bf_44()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(44, North, r)
             if not rf:
                 rf = (44, North, r)
     if g2_37:
         r = bf_37()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(37, East, r)
             if not rf:
                 rf = (37, East, r)
     if g2_28:
         r = bf_28()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(28, South, r)
             if not rf:
                 rf = (28, South, r)
     if g2_35:
         r = bf_35()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(35, West, r)
             if not rf:
                 rf = (35, West, r)
@@ -18245,28 +18245,28 @@ def r1bf_37():
     if g2_45:
         r = bf_45()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(45, North, r)
             if not rf:
                 rf = (45, North, r)
     if g2_38:
         r = bf_38()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(38, East, r)
             if not rf:
                 rf = (38, East, r)
     if g2_29:
         r = bf_29()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(29, South, r)
             if not rf:
                 rf = (29, South, r)
     if g2_36:
         r = bf_36()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(36, West, r)
             if not rf:
                 rf = (36, West, r)
@@ -18279,28 +18279,28 @@ def r1bf_38():
     if g2_46:
         r = bf_46()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(46, North, r)
             if not rf:
                 rf = (46, North, r)
     if g2_39:
         r = bf_39()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(39, East, r)
             if not rf:
                 rf = (39, East, r)
     if g2_30:
         r = bf_30()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(30, South, r)
             if not rf:
                 rf = (30, South, r)
     if g2_37:
         r = bf_37()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(37, West, r)
             if not rf:
                 rf = (37, West, r)
@@ -18313,28 +18313,28 @@ def r1bf_39():
     if g2_47:
         r = bf_47()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(47, North, r)
             if not rf:
                 rf = (47, North, r)
     if g2_32:
         r = bf_32()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(32, East, r)
             if not rf:
                 rf = (32, East, r)
     if g2_31:
         r = bf_31()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(31, South, r)
             if not rf:
                 rf = (31, South, r)
     if g2_38:
         r = bf_38()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(38, West, r)
             if not rf:
                 rf = (38, West, r)
@@ -18347,28 +18347,28 @@ def r1bf_40():
     if g2_48:
         r = bf_48()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(48, North, r)
             if not rf:
                 rf = (48, North, r)
     if g2_41:
         r = bf_41()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(41, East, r)
             if not rf:
                 rf = (41, East, r)
     if g2_32:
         r = bf_32()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(32, South, r)
             if not rf:
                 rf = (32, South, r)
     if g2_47:
         r = bf_47()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(47, West, r)
             if not rf:
                 rf = (47, West, r)
@@ -18381,28 +18381,28 @@ def r1bf_41():
     if g2_49:
         r = bf_49()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(49, North, r)
             if not rf:
                 rf = (49, North, r)
     if g2_42:
         r = bf_42()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(42, East, r)
             if not rf:
                 rf = (42, East, r)
     if g2_33:
         r = bf_33()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(33, South, r)
             if not rf:
                 rf = (33, South, r)
     if g2_40:
         r = bf_40()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(40, West, r)
             if not rf:
                 rf = (40, West, r)
@@ -18415,28 +18415,28 @@ def r1bf_42():
     if g2_50:
         r = bf_50()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(50, North, r)
             if not rf:
                 rf = (50, North, r)
     if g2_43:
         r = bf_43()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(43, East, r)
             if not rf:
                 rf = (43, East, r)
     if g2_34:
         r = bf_34()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(34, South, r)
             if not rf:
                 rf = (34, South, r)
     if g2_41:
         r = bf_41()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(41, West, r)
             if not rf:
                 rf = (41, West, r)
@@ -18449,28 +18449,28 @@ def r1bf_43():
     if g2_51:
         r = bf_51()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(51, North, r)
             if not rf:
                 rf = (51, North, r)
     if g2_44:
         r = bf_44()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(44, East, r)
             if not rf:
                 rf = (44, East, r)
     if g2_35:
         r = bf_35()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(35, South, r)
             if not rf:
                 rf = (35, South, r)
     if g2_42:
         r = bf_42()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(42, West, r)
             if not rf:
                 rf = (42, West, r)
@@ -18483,28 +18483,28 @@ def r1bf_44():
     if g2_52:
         r = bf_52()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(52, North, r)
             if not rf:
                 rf = (52, North, r)
     if g2_45:
         r = bf_45()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(45, East, r)
             if not rf:
                 rf = (45, East, r)
     if g2_36:
         r = bf_36()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(36, South, r)
             if not rf:
                 rf = (36, South, r)
     if g2_43:
         r = bf_43()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(43, West, r)
             if not rf:
                 rf = (43, West, r)
@@ -18517,28 +18517,28 @@ def r1bf_45():
     if g2_53:
         r = bf_53()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(53, North, r)
             if not rf:
                 rf = (53, North, r)
     if g2_46:
         r = bf_46()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(46, East, r)
             if not rf:
                 rf = (46, East, r)
     if g2_37:
         r = bf_37()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(37, South, r)
             if not rf:
                 rf = (37, South, r)
     if g2_44:
         r = bf_44()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(44, West, r)
             if not rf:
                 rf = (44, West, r)
@@ -18551,28 +18551,28 @@ def r1bf_46():
     if g2_54:
         r = bf_54()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(54, North, r)
             if not rf:
                 rf = (54, North, r)
     if g2_47:
         r = bf_47()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(47, East, r)
             if not rf:
                 rf = (47, East, r)
     if g2_38:
         r = bf_38()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(38, South, r)
             if not rf:
                 rf = (38, South, r)
     if g2_45:
         r = bf_45()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(45, West, r)
             if not rf:
                 rf = (45, West, r)
@@ -18585,28 +18585,28 @@ def r1bf_47():
     if g2_55:
         r = bf_55()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(55, North, r)
             if not rf:
                 rf = (55, North, r)
     if g2_40:
         r = bf_40()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(40, East, r)
             if not rf:
                 rf = (40, East, r)
     if g2_39:
         r = bf_39()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(39, South, r)
             if not rf:
                 rf = (39, South, r)
     if g2_46:
         r = bf_46()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(46, West, r)
             if not rf:
                 rf = (46, West, r)
@@ -18619,28 +18619,28 @@ def r1bf_48():
     if g2_56:
         r = bf_56()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(56, North, r)
             if not rf:
                 rf = (56, North, r)
     if g2_49:
         r = bf_49()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(49, East, r)
             if not rf:
                 rf = (49, East, r)
     if g2_40:
         r = bf_40()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(40, South, r)
             if not rf:
                 rf = (40, South, r)
     if g2_55:
         r = bf_55()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(55, West, r)
             if not rf:
                 rf = (55, West, r)
@@ -18653,28 +18653,28 @@ def r1bf_49():
     if g2_57:
         r = bf_57()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(57, North, r)
             if not rf:
                 rf = (57, North, r)
     if g2_50:
         r = bf_50()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(50, East, r)
             if not rf:
                 rf = (50, East, r)
     if g2_41:
         r = bf_41()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(41, South, r)
             if not rf:
                 rf = (41, South, r)
     if g2_48:
         r = bf_48()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(48, West, r)
             if not rf:
                 rf = (48, West, r)
@@ -18687,28 +18687,28 @@ def r1bf_50():
     if g2_58:
         r = bf_58()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(58, North, r)
             if not rf:
                 rf = (58, North, r)
     if g2_51:
         r = bf_51()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(51, East, r)
             if not rf:
                 rf = (51, East, r)
     if g2_42:
         r = bf_42()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(42, South, r)
             if not rf:
                 rf = (42, South, r)
     if g2_49:
         r = bf_49()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(49, West, r)
             if not rf:
                 rf = (49, West, r)
@@ -18721,28 +18721,28 @@ def r1bf_51():
     if g2_59:
         r = bf_59()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(59, North, r)
             if not rf:
                 rf = (59, North, r)
     if g2_52:
         r = bf_52()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(52, East, r)
             if not rf:
                 rf = (52, East, r)
     if g2_43:
         r = bf_43()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(43, South, r)
             if not rf:
                 rf = (43, South, r)
     if g2_50:
         r = bf_50()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(50, West, r)
             if not rf:
                 rf = (50, West, r)
@@ -18755,28 +18755,28 @@ def r1bf_52():
     if g2_60:
         r = bf_60()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(60, North, r)
             if not rf:
                 rf = (60, North, r)
     if g2_53:
         r = bf_53()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(53, East, r)
             if not rf:
                 rf = (53, East, r)
     if g2_44:
         r = bf_44()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(44, South, r)
             if not rf:
                 rf = (44, South, r)
     if g2_51:
         r = bf_51()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(51, West, r)
             if not rf:
                 rf = (51, West, r)
@@ -18789,28 +18789,28 @@ def r1bf_53():
     if g2_61:
         r = bf_61()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(61, North, r)
             if not rf:
                 rf = (61, North, r)
     if g2_54:
         r = bf_54()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(54, East, r)
             if not rf:
                 rf = (54, East, r)
     if g2_45:
         r = bf_45()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(45, South, r)
             if not rf:
                 rf = (45, South, r)
     if g2_52:
         r = bf_52()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(52, West, r)
             if not rf:
                 rf = (52, West, r)
@@ -18823,28 +18823,28 @@ def r1bf_54():
     if g2_62:
         r = bf_62()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(62, North, r)
             if not rf:
                 rf = (62, North, r)
     if g2_55:
         r = bf_55()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(55, East, r)
             if not rf:
                 rf = (55, East, r)
     if g2_46:
         r = bf_46()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(46, South, r)
             if not rf:
                 rf = (46, South, r)
     if g2_53:
         r = bf_53()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(53, West, r)
             if not rf:
                 rf = (53, West, r)
@@ -18857,28 +18857,28 @@ def r1bf_55():
     if g2_63:
         r = bf_63()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(63, North, r)
             if not rf:
                 rf = (63, North, r)
     if g2_48:
         r = bf_48()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(48, East, r)
             if not rf:
                 rf = (48, East, r)
     if g2_47:
         r = bf_47()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(47, South, r)
             if not rf:
                 rf = (47, South, r)
     if g2_54:
         r = bf_54()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(54, West, r)
             if not rf:
                 rf = (54, West, r)
@@ -18891,28 +18891,28 @@ def r1bf_56():
     if g2_0:
         r = bf_0()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(0, North, r)
             if not rf:
                 rf = (0, North, r)
     if g2_57:
         r = bf_57()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(57, East, r)
             if not rf:
                 rf = (57, East, r)
     if g2_48:
         r = bf_48()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(48, South, r)
             if not rf:
                 rf = (48, South, r)
     if g2_63:
         r = bf_63()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(63, West, r)
             if not rf:
                 rf = (63, West, r)
@@ -18925,28 +18925,28 @@ def r1bf_57():
     if g2_1:
         r = bf_1()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(1, North, r)
             if not rf:
                 rf = (1, North, r)
     if g2_58:
         r = bf_58()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(58, East, r)
             if not rf:
                 rf = (58, East, r)
     if g2_49:
         r = bf_49()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(49, South, r)
             if not rf:
                 rf = (49, South, r)
     if g2_56:
         r = bf_56()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(56, West, r)
             if not rf:
                 rf = (56, West, r)
@@ -18959,28 +18959,28 @@ def r1bf_58():
     if g2_2:
         r = bf_2()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(2, North, r)
             if not rf:
                 rf = (2, North, r)
     if g2_59:
         r = bf_59()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(59, East, r)
             if not rf:
                 rf = (59, East, r)
     if g2_50:
         r = bf_50()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(50, South, r)
             if not rf:
                 rf = (50, South, r)
     if g2_57:
         r = bf_57()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(57, West, r)
             if not rf:
                 rf = (57, West, r)
@@ -18993,28 +18993,28 @@ def r1bf_59():
     if g2_3:
         r = bf_3()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(3, North, r)
             if not rf:
                 rf = (3, North, r)
     if g2_60:
         r = bf_60()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(60, East, r)
             if not rf:
                 rf = (60, East, r)
     if g2_51:
         r = bf_51()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(51, South, r)
             if not rf:
                 rf = (51, South, r)
     if g2_58:
         r = bf_58()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(58, West, r)
             if not rf:
                 rf = (58, West, r)
@@ -19027,28 +19027,28 @@ def r1bf_60():
     if g2_4:
         r = bf_4()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(4, North, r)
             if not rf:
                 rf = (4, North, r)
     if g2_61:
         r = bf_61()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(61, East, r)
             if not rf:
                 rf = (61, East, r)
     if g2_52:
         r = bf_52()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(52, South, r)
             if not rf:
                 rf = (52, South, r)
     if g2_59:
         r = bf_59()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(59, West, r)
             if not rf:
                 rf = (59, West, r)
@@ -19061,28 +19061,28 @@ def r1bf_61():
     if g2_5:
         r = bf_5()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(5, North, r)
             if not rf:
                 rf = (5, North, r)
     if g2_62:
         r = bf_62()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(62, East, r)
             if not rf:
                 rf = (62, East, r)
     if g2_53:
         r = bf_53()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(53, South, r)
             if not rf:
                 rf = (53, South, r)
     if g2_60:
         r = bf_60()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(60, West, r)
             if not rf:
                 rf = (60, West, r)
@@ -19095,28 +19095,28 @@ def r1bf_62():
     if g2_6:
         r = bf_6()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(6, North, r)
             if not rf:
                 rf = (6, North, r)
     if g2_63:
         r = bf_63()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(63, East, r)
             if not rf:
                 rf = (63, East, r)
     if g2_54:
         r = bf_54()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(54, South, r)
             if not rf:
                 rf = (54, South, r)
     if g2_61:
         r = bf_61()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(61, West, r)
             if not rf:
                 rf = (61, West, r)
@@ -19129,28 +19129,28 @@ def r1bf_63():
     if g2_7:
         r = bf_7()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(7, North, r)
             if not rf:
                 rf = (7, North, r)
     if g2_56:
         r = bf_56()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(56, East, r)
             if not rf:
                 rf = (56, East, r)
     if g2_55:
         r = bf_55()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(55, South, r)
             if not rf:
                 rf = (55, South, r)
     if g2_62:
         r = bf_62()
         if r:
-            if not r[4]:
+            if not r[0]:
                 return exec_r1bf_p(62, West, r)
             if not rf:
                 rf = (62, West, r)

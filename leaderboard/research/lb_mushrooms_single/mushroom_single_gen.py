@@ -384,8 +384,8 @@ def build_v15(cfg):
         d2 = c % 4
         dx = (STEPS[d1][0] + STEPS[d2][0]) % SIZE
         dy = (STEPS[d1][1] + STEPS[d2][1]) % SIZE
-        lines.append(f"B_{c} = (N{d1}, N{d2}, {DIRECTIONS[d1]}, {DIRECTIONS[d2]}, None)")
-        lines.append(f"B_{16 + c} = (N{d1}, N{d2}, {DIRECTIONS[d1]}, {DIRECTIONS[OPP_IDX[d2]]}, rt_{dx}_{dy})")
+        lines.append(f"B_{c} = (0, N{d1}, N{d2}, {DIRECTIONS[d1]}, {DIRECTIONS[d2]}, None)")
+        lines.append(f"B_{16 + c} = (1, N{d1}, N{d2}, {DIRECTIONS[d1]}, {DIRECTIONS[OPP_IDX[d2]]}, rt_{dx}_{dy})")
     blocks.append("\n".join(lines))
 
     # 4. Shells: sh2 & find_any_r
@@ -570,13 +570,13 @@ def build_v15(cfg):
 
     funcs.append(
         "def exec_bf(a, r):\n"
-        "    n1a, n2a, d1_dir, d2_dir, rtf = r\n"
+        "    isf, n1a, n2a, d1_dir, d2_dir, rtf = r\n"
         "    bm = n1a[a]\n"
         "    bw = n2a[bm]\n"
         "    push(d1_dir)\n"
         "    DCUR[a]()\n"
         "    UR[a]()\n"
-        "    if rtf:\n"
+        "    if isf:\n"
         "        rtf()\n"
         "        push(d2_dir)\n"
         "        DCUR[bw]()\n"
@@ -588,14 +588,14 @@ def build_v15(cfg):
     )
     funcs.append(
         "def exec_r1bf_p(r1u, r1md, r1b):\n"
-        "    n1a, n2a, d1_dir, d2_dir, rtf = r1b\n"
+        "    isf, n1a, n2a, d1_dir, d2_dir, rtf = r1b\n"
         "    bm = n1a[r1u]\n"
         "    move(r1md)\n"
         "    bw = n2a[bm]\n"
         "    push(d1_dir)\n"
         "    DCUR[r1u]()\n"
         "    UR[r1u]()\n"
-        "    if rtf:\n"
+        "    if isf:\n"
         "        rtf()\n"
         "        push(d2_dir)\n"
         "        DCUR[bw]()\n"
@@ -619,7 +619,7 @@ def build_v15(cfg):
             body.append(f"    if g2_{nb}:")
             body.append(f"        r = bf_{nb}()")
             body.append("        if r:")
-            body.append("            if not r[4]:")
+            body.append("            if not r[0]:")
             body.append(f"                return exec_r1bf_p({nb}, {dname}, r)")
             body.append("            if not rf:")
             body.append(f"                rf = ({nb}, {dname}, r)")
