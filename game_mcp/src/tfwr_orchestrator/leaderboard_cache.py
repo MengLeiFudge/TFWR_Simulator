@@ -431,103 +431,64 @@ def render_lb_start(boards: dict[str, BoardSnapshot], results: dict[str, LocalPr
     return "\n".join(lines) + "\n"
 
 
-PARADIGM_STAGE_LABELS = {
-    "aligned_tuning": "已对齐·压细节",
-    "misaligned": "偏离·待换范式",
-    "unsettled": "待定案",
-    "paused_near_limit": "近限·暂缓",
-}
-
-PRIORITY_LABELS = {
-    "P1": "P1 立刻推",
-    "P2": "P2 确定改善",
-    "P3": "P3 定大方向",
-    "P4": "P4 暂缓",
-}
-
-PRIORITY_ORDER = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
-
-
-def load_roadmap_summary(bounds_path: Path = LEADERBOARD_BOUNDS_SPEC_PATH) -> dict[str, tuple[str, str, str, int]]:
-    """从 bounds_spec.json 单向只读各榜的大方向进度、当前瓶颈与独立研发优先级。"""
-    if not bounds_path.is_file():
-        return {}
-    try:
-        data = json.loads(bounds_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    out: dict[str, tuple[str, str, str, int]] = {}
-    for script, entry in (data.get("boards") or {}).items():
-        stage_key = str(entry.get("paradigm_stage") or "unsettled")
-        prio_key = str(entry.get("priority") or "P3")
-        stage_txt = PARADIGM_STAGE_LABELS.get(stage_key, stage_key)
-        prio_txt = PRIORITY_LABELS.get(prio_key, prio_key)
-        prio_rank = PRIORITY_ORDER.get(prio_key, 9)
-        note = str(entry.get("bottleneck_next") or "待补源码定案与三套账").strip()
-        out[script] = (stage_txt, note, prio_txt, prio_rank)
-    return out
-
-
-# 人类侧推进分档与前 5 名断层说明（不写入 bounds_spec.json / leaderboard_progress.json，避免污染盲测驾驶舱或写入排名）。
-NEAR_STRIKE_BOARDS: tuple[str, ...] = (
-    "lb_rice",
-    "lb_pyramids_single",
-    "lb_ores",
-)
-
-BIG_CLIFF_BOARDS: tuple[str, ...] = (
-    "lb_dynamite",
-    "lb_dinosaur",
-    "lb_mushrooms_single",
-    "lb_mushrooms",
-    "lb_bamboo_single",
-    "lb_bamboo",
-    "lb_dynamite_single",
-    "lb_maze_single",
-    "lb_treasure_map",
-    "lb_sunflowers",
-    "lb_sunflowers_single",
-    "lb_cactus_single",
-)
-
-CLIFF_NOTES: dict[str, str] = {
-    "lb_rice": "仍停在旧版框架；刚在稻米单机登顶验证的 B1→A3→B2 换序、非闭环错层、首格 19 盲挖、选择性动态测水与末带按列早退均未迁入多机版，是短期最稳的破局点。",
-    "lb_pyramids_single": "距榜首不到 1%，重点拆解榜首在 5/7 边筛塔、深孔提前弃塔阈值与补块路径上的结构差。",
-    "lb_ores": "单机已登顶，多机距榜首仅余约 2 秒多，聚焦换井/留井触发条件与矿脉并行分派。",
-    "lb_dynamite": "全 30 榜最剧烈断层；当前 36 区重派与中继光 VM 与通勤就吃掉百秒以上，而 32 机零硬度纯挖 32 盘物理下界仅约 30 秒，须彻底抛弃 36 区中继架构、摸透榜首无通信/新并行范式。",
-    "lb_dinosaur": "前两名与其他名次间存在超 1 分钟真空断层，100% 属全新蛇身策略（多局最优尾长拆分 / 缩图 / 动态并环抄近路），而非固定双树框架可微调追平。",
-    "lb_mushrooms_single": "前三名集体领先 16–20 秒，说明单机揭盖、留边与配色推合规则本身存在更优范式；攻破后可直接反哺蘑菇多机。",
-    "lb_mushrooms": "榜首较后段拉开明显身位，须结合单机新推合范式与多机跨区共钻/接缝重排整体提速。",
-    "lb_bamboo_single": "前四名集体快 9–14 秒，且连带竹子多机同步落后约 10 秒，表明当前“全图筛高噪格 + 固定三段切”路线落伍，须重探图尺寸、混噪留根切长与水肥节奏。",
-    "lb_bamboo": "前三名稳定领先约 10 秒，与单机同源受制于旧的筛选与三段切范式，需先破单机/通用竹子新范式再迁入多机。",
-    "lb_dynamite_single": "前三名集体快 10–12 秒，且单机无多机通信干扰，最适合直接反推最优扫雷推理、概率猜雷与弃盘决策范式。",
-    "lb_maze_single": "前三名扎堆领先 12 秒以上，并与第 4 名出现明显断层，核心差在迷宫尺寸选择、重开时机与在线探索/寻路范式。",
-    "lb_treasure_map": "前四名整体快 1.3–2.3 秒，现版删环后动作已紧，须从路径解析结构与逐层坍塌策略换代破局。",
-    "lb_sunflowers": "前四名领先 8–9 秒，须重构多机花瓣分档、预走与跨波重叠成熟调度而非继续调参。",
-    "lb_sunflowers_single": "前四名领先约 8–13 秒，须联合重算保留低瓣花数量、末桶路径与补种时机。",
-    "lb_cactus_single": "前三名领先约 0.6 秒（6%），单机 337 动作容不下逐行插排，须求跨轴一次交换同时消除两向错序的新排序结构。",
+# 每榜量化破局抓手 / 断层说明（不写入 bounds_spec.json / leaderboard_progress.json，避免污染盲测驾驶舱或写入排名）。
+# 规则：每条必须标注明确预计秒数，严禁无量化秒数的空话。
+BREAKTHROUGH_NOTES: dict[str, str] = {
+    "lb_hay_single": "重抽收割占 40.95s、等熟 6.3s、VM 4.6s；改重抽/换支撑策略降 10% 重抽预计省约 3.5–4.5s（仅压 VM 最多省约 2s）",
+    "lb_hay": "开场重抽 3,705 次且慢机尾差占主头（VM 全砍仅省 1.6s）；重做暖场与缺水重抽收敛慢机尾差预计省约 2.0–3.0s",
+    "lb_wood_single": "移动占 67.5s、种收 114s、VM 仅 1.7s；合并双支撑改写并重排干湿圈降 10% 移动与补种预计省约 6–9s（旧路微调仅约 0.1s）",
+    "lb_wood": "暖场占 19.2% 步数（移动半价省 20s，VM 仅 2.6s）；消除缺水树跨圈重复预约与改写预计省约 3.5–5.0s",
+    "lb_carrots_single": "204 次重抽额外种收占 13.43s、移动半价省 38.4s；重写双走廊伴生重排压减重抽与跨步预计省约 7–10s（旧序仅余 16 步约 0.5s）",
+    "lb_carrots": "暖场占 25.1% 步数（移动/种收半价各省 15s，VM 仅 2.9s）；重算永久草布局压缩暖场与空访预计省约 4–6s",
+    "lb_pumpkins_single": "移动占 ~157s、补种 ~120s（VM 仅 1.7s）；按二次枯死风险重构顺路复查与补种路径降 6–8% 移动补种预计省约 8–11s",
+    "lb_pumpkins": "主机 wait_for 占 32.8s、终局移动 23k 步；重构末段远距死苗动态窃活与切块均衡削平等待预计省约 8–12s",
+    "lb_cactus_single": "移动+交换合计 5.86s（占 53%），单机 337 动作容不下逐行插排；跨轴单换消双逆序降 ~18 动作预计省约 0.6–0.8s",
+    "lb_cactus": "32 机极紧（VM 全砍仅省 0.12s，swap 半价省 0.20s）；按值域分带削慢机 2–3 动作尾延迟预计省约 0.05–0.10s",
+    "lb_dinosaur": "#1/#2 与 #3 断层 67s；现版单局 470–749 尾空走 153s、移动半价省 160s；改多局最优尾长拆局/缩图/并环抄近路预计省约 90–120s",
+    "lb_maze_single": "#1–#3 与 #4 断层 5s；探索占 58.3s、周期扫描占 49.3s（移动半价省 45.8s、VM 13.5s）；改迷宫尺寸/早重开与在线最短探索预计省约 12–16s",
+    "lb_maze": "箱距 P50/P95 为 0.075/0.239s、堵墙清场与空窗漏收占主头；重配 32 机驻点降 15% 空窗与堵墙预计省约 1.0–1.5s",
+    "lb_sunflowers_single": "3,524 步移动占 116s（半价省 51.4s）、播种 42s；重算保留低瓣花数与末桶补种合并路径降 10–12% 步数预计省约 11–15s",
+    "lb_sunflowers": "正式收获含 636 次零电/247 次一电罚单且错档等熟耗 3.7M VM；重构多机花瓣分档与跨波预走消罚单预计省约 8–11s",
+    "lb_fastest_reset": "南瓜 15k 步与恐龙末段 11.5k 步占大头（移动半价省 100s）；升级恐龙并环与重排中后期并行筹金路线预计省约 50–70s",
+    "lb_rice_single": "9 带 A23/B41 已贴近 1,349 步族下界（现 1,359 步、VM 0.12s），同族微调上限不足 0.2s，再省 >0.5s 须跨带新拓扑",
+    "lb_rice": "仍停旧版，等待函数占 11.57s；迁入单机 B1→A3→B2 换序省约 1.0–1.5s + 19 盲挖/选水约 0.4–0.6s + 末带按列早退约 1.2–1.8s，合计预计省约 2.6–3.9s",
+    "lb_bamboo_single": "#1–#4 扎堆领先 9–14s；前三段固定环移动占 84.0s（52.5%）；抛弃全图筛高噪长环，改小图/混噪留根切长与水肥新范式预计省约 12–16s",
+    "lb_bamboo": "#1–#3 扎堆领先 ~10s；行环+矩形环移动占 98.9%（VM 全砍仅 0.7s）；同步单机新留根切长与水肥范式预计省约 9–12s",
+    "lb_ores_single": "覆土占 56.8s、移动 23.0s；优化剩余铁/隐脉转场续采 vs 重开决策预计可再省约 4–8s",
+    "lb_ores": "移动半价省 4.7s、覆土占 13.3%、6 轮派机 186 次；改按铁库存与最近矿距触发换井/并脉降移动与覆土预计省约 2.5–3.5s",
+    "lb_mushrooms_single": "#1–#3 扎堆领先 16–20s；移动占 95.2s（半价省 48.4s）、VM 半价省 12.9s、探岩 17.4s；改揭盖留同色边与新推合配对范式预计省约 18–24s",
+    "lb_mushrooms": "移动半价省 14.8s、VM 半价省 4.1s、主机揭层与收尾 15.4s；迁入单机新推合范式并按探井返回重排接缝预计省约 5–7s",
+    "lb_dynamite_single": "#1–#3 扎堆领先 10–12s；移动占 100.8s（71.5%，半价省 51.1s）、VM 半价省 10.0s；改最优概率猜雷/早弃盘与断路出口还原预计省约 12–16s",
+    "lb_dynamite": "36 区中继架构 VM 半价省 48.7s、移动半价省 58.8s、派机省 11.6s（合计失血 >180s）；抛弃 36 区重派改无中继全并发新架构预计省约 120–210s",
+    "lb_treasure_map": "路径解码占 2.63s、移动 5.40s、垂直挖掘 3.44s；改零开销解码结构预计省约 1.2–1.8s + 跨层坍塌短路径预计省约 0.8–1.2s",
+    "lb_pyramids_single": "3,888 次重清占 128s、移动半价省 97.5s；改 5/7 边混筛与深孔早弃阈值降 5% 重清+移动预计省约 6–10s",
+    "lb_pyramids": "实机追平模拟可再省约 1.1s；压平露塔扫描（~1.05s/座）与 53 座大塔补柱回填（~95s）预计可再省约 8–15s",
+    "lb_fastest_underground_reset": "实机追平模拟先省约 11.2s；前期地表占 73.7%（812s）且主机 wait_for 28.1s，重构前期科技路线与地下交接重叠预计再省约 45–60s",
 }
 
 
 def format_top_ranks(board: BoardSnapshot | None, limit: int = 4) -> str:
-    """格式化公开榜前 N 名分布，自动反映最新断层位置。"""
+    """格式化公开榜前 N 名分布，直接反映断层位置。"""
     if board is None or not board.entries:
         return "未取得"
-    parts = [f"#{entry.rank} `{format_time(entry.time_ms)}`" for entry in board.entries[:limit]]
-    return " / ".join(parts)
+    return " / ".join(f"#{entry.rank} `{format_time(entry.time_ms)}`" for entry in board.entries[:limit])
 
 
-def format_gap_to_rank(board: BoardSnapshot | None, result: LocalProgress, rank: int = 1) -> str:
-    """返回当前最优（实机/模拟取快）相对指定名次的秒数差与百分比。"""
-    if board is None or len(board.entries) < rank:
-        return "—"
+def format_note_with_live_delta(board: BoardSnapshot | None, result: LocalProgress, script: str) -> str:
+    """动态拼接当前实测与 #1/#2 的秒数差和量化破局抓手说明。"""
+    body = BREAKTHROUGH_NOTES.get(script, "待补量化拆账（缺预计秒数）")
+    if board is None or not board.entries:
+        return body
+    if board.account.rank == 1 and board.account.time_ms is not None:
+        if len(board.entries) >= 2:
+            lead = (board.entries[1].time_ms - board.account.time_ms) / 1000.0
+            return f"已登顶（领先 #2 `{lead:.3f}s`）；{body}"
+        return f"已登顶；{body}"
     seconds = best_time(board, result)
     if seconds is None:
-        return "—"
-    target_s = board.entries[rank - 1].time_ms / 1000.0
-    diff_s = seconds - target_s
-    diff_pct = (seconds / target_s - 1.0) * 100.0
-    return f"{diff_s:+.2f}s（{diff_pct:+.1f}%）"
+        return body
+    gap = seconds - board.entries[0].time_ms / 1000.0
+    return f"距 #1 `{gap:+.2f}s`；{body}"
 
 
 def public_date_compact(boards: dict[str, BoardSnapshot]) -> str:
@@ -543,109 +504,14 @@ def public_date_compact(boards: dict[str, BoardSnapshot]) -> str:
     return f"{s0} – {s1} UTC"
 
 
-def render_cliff_section(boards: dict[str, BoardSnapshot], results: dict[str, LocalProgress],
-                         output: Path) -> list[str]:
-    """根据最新缓存的前名次分布与结构诊断，生成断层分析与推进分档表。"""
-    panel_order = {script: idx for idx, script in enumerate(PANEL_GOALS)}
-    lines: list[str] = [
-        "## 前 5 名断层分析与推进分档",
-        "",
-    ]
-
-    champions = [
-        script for script in PANEL_GOALS
-        if (b := boards.get(script)) is not None and b.account.rank == 1
-    ]
-    if champions:
-        lines.extend([
-            "### 已登顶（`#1`）",
-            "",
-            "| 排行榜 | 实机 / 模拟 | 前 3 名 | 领先 `#2` |",
-            "| --- | ---: | --- | ---: |",
-        ])
-        for script in champions:
-            board, result = boards.get(script), results[script]
-            name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            account, simulation, _ = progress_columns(board, result)
-            lead = "—"
-            if board is not None and len(board.entries) >= 2 and board.account.time_ms is not None:
-                diff = (board.account.time_ms - board.entries[1].time_ms) / 1000.0
-                lead = f"{diff:+.3f}s"
-            lines.append(f"| {name} | {account} / {simulation} | {format_top_ranks(board, 3)} | {lead} |")
-        lines.append("")
-
-    champ_set = set(champions)
-
-    near_list = [s for s in NEAR_STRIKE_BOARDS if s not in champ_set and s in results]
-    if near_list:
-        lines.extend([
-            "### 近距破局",
-            "",
-            "| 排行榜 | 实机 / 模拟 | 前 3 名 | 距 `#1` | 破局抓手 |",
-            "| --- | ---: | --- | ---: | --- |",
-        ])
-        for script in near_list:
-            board, result = boards.get(script), results[script]
-            name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            account, simulation, _ = progress_columns(board, result)
-            note = CLIFF_NOTES.get(script, "待补结构抓手说明")
-            lines.append(
-                f"| {name} | {account} / {simulation} | {format_top_ranks(board, 3)} | "
-                f"{format_gap_to_rank(board, result, 1)} | {cell(note)} |"
-            )
-        lines.append("")
-
-    cliff_list = [s for s in BIG_CLIFF_BOARDS if s not in champ_set and s in results]
-    if cliff_list:
-        lines.extend([
-            "### 大断层重写",
-            "",
-            "| 排行榜 | 实机 / 模拟 | 前 4 名断层 | 距 `#1` | 断层说明 |",
-            "| --- | ---: | --- | ---: | --- |",
-        ])
-        for script in cliff_list:
-            board, result = boards.get(script), results[script]
-            name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            account, simulation, _ = progress_columns(board, result)
-            note = CLIFF_NOTES.get(script, "前名次显著领先，须重审大方向范式")
-            lines.append(
-                f"| {name} | {account} / {simulation} | {format_top_ranks(board, 4)} | "
-                f"{format_gap_to_rank(board, result, 1)} | {cell(note)} |"
-            )
-        lines.append("")
-
-    listed = champ_set | set(near_list) | set(cliff_list)
-    deferred = sorted(
-        (s for s in PANEL_GOALS if s not in listed and s in results),
-        key=lambda script: (script in RESET_BOARDS, panel_order.get(script, 999), script),
-    )
-    if deferred:
-        lines.extend([
-            "### 常规高卷与双重置（排后）",
-            "",
-            "| 排行榜 | 实机 / 模拟 | 前 3 名 | 距 `#1` |",
-            "| --- | ---: | --- | ---: |",
-        ])
-        for script in deferred:
-            board, result = boards.get(script), results[script]
-            name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            account, simulation, _ = progress_columns(board, result)
-            lines.append(
-                f"| {name} | {account} / {simulation} | {format_top_ranks(board, 3)} | "
-                f"{format_gap_to_rank(board, result, 1)} |"
-            )
-        lines.append("")
-    return lines
-
-
 def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProgress],
                   refreshed: set[str], output: Path, title: str, offline: bool,
                   local_path: Path = LEADERBOARD_LOCAL_PROGRESS_PATH,
                   snapshot_path: Path = LEADERBOARD_SNAPSHOT_PATH,
                   bounds_path: Path = LEADERBOARD_BOUNDS_SPEC_PATH) -> str:
-    """从公开缓存、研究状态与研发档案生成七列进度总表（按玩法固定成对顺序排列，附前 5 名断层分析）。"""
+    """生成精简两表四列进度总表（按 PANEL_GOALS 玩法固定成对顺序排列，零废话表头、零附加分表）。"""
+    del refreshed, offline
     panel_order = {script: idx for idx, script in enumerate(PANEL_GOALS)}
-    roadmap = load_roadmap_summary(bounds_path)
     lines = [
         f"# {title}",
         "",
@@ -656,15 +522,15 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
         lines.extend([
             f"## {heading}",
             "",
-            "| 排行榜 | 实机 | 模拟 | #1 | 大方向进度 | 当前瓶颈与下一步 | 优先级 |",
-            "| --- | ---: | ---: | ---: | --- | --- | --- |",
+            "| 排行榜 | 实机 / 模拟 | 前 4 名 | 破局抓手 / 断层说明 |",
+            "| --- | ---: | --- | --- |",
         ])
         scripts = [script for script in BOARD_IDS if (BOARD_IDS[script] >= 21000000) == underground]
         scripts.sort(key=lambda script: (script in RESET_BOARDS, panel_order.get(script, 999), script))
         for script in scripts:
             board, result = boards.get(script), results[script]
             name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
-            account, simulation, top1 = progress_columns(board, result)
+            account, simulation, _ = progress_columns(board, result)
             if (
                 board is not None
                 and board.account.time_ms is not None
@@ -672,10 +538,11 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
                 and (board.account.time_ms / 1000.0 - result.simulation_seconds) >= 0.5
             ):
                 simulation = f"{simulation}（待实机）"
-            stage_txt, note, prio_txt, _ = roadmap.get(script, ("待定案", "待补源码定案与三套账", "P3 定大方向", 3))
-            lines.append("| " + " | ".join((name, account, simulation, top1, cell(stage_txt), cell(note), cell(prio_txt))) + " |")
+            score_col = f"{account} / {simulation}"
+            top4_col = format_top_ranks(board, 4)
+            note_col = cell(format_note_with_live_delta(board, result, script))
+            lines.append(f"| {name} | {score_col} | {top4_col} | {note_col} |")
         lines.append("")
-    lines.extend(render_cliff_section(boards, results, output))
     return "\n".join(lines).rstrip() + "\n"
 
 
