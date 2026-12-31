@@ -431,40 +431,8 @@ def render_lb_start(boards: dict[str, BoardSnapshot], results: dict[str, LocalPr
     return "\n".join(lines) + "\n"
 
 
-# 每榜量化破局抓手 / 断层说明（不写入 bounds_spec.json / leaderboard_progress.json，避免污染盲测驾驶舱或写入排名）。
-# 规则：每条必须标注明确预计秒数，严禁无量化秒数的空话。
-BREAKTHROUGH_NOTES: dict[str, str] = {
-    "lb_hay_single": "重抽收割占 40.95s、等熟 6.3s、VM 4.6s；改重抽/换支撑策略降 10% 重抽预计省约 3.5–4.5s（仅压 VM 最多省约 2s）",
-    "lb_hay": "开场重抽 3,705 次且慢机尾差占主头（VM 全砍仅省 1.6s）；重做暖场与缺水重抽收敛慢机尾差预计省约 2.0–3.0s",
-    "lb_wood_single": "移动占 67.5s、种收 114s、VM 仅 1.7s；合并双支撑改写并重排干湿圈降 10% 移动与补种预计省约 6–9s（旧路微调仅约 0.1s）",
-    "lb_wood": "暖场占 19.2% 步数（移动半价省 20s，VM 仅 2.6s）；消除缺水树跨圈重复预约与改写预计省约 3.5–5.0s",
-    "lb_carrots_single": "204 次重抽额外种收占 13.43s、移动半价省 38.4s；重写双走廊伴生重排压减重抽与跨步预计省约 7–10s（旧序仅余 16 步约 0.5s）",
-    "lb_carrots": "暖场占 25.1% 步数（移动/种收半价各省 15s，VM 仅 2.9s）；重算永久草布局压缩暖场与空访预计省约 4–6s",
-    "lb_pumpkins_single": "移动占 ~157s、补种 ~120s（VM 仅 1.7s）；按二次枯死风险重构顺路复查与补种路径降 6–8% 移动补种预计省约 8–11s",
-    "lb_pumpkins": "主机 wait_for 占 32.8s、终局移动 23k 步；重构末段远距死苗动态窃活与切块均衡削平等待预计省约 8–12s",
-    "lb_cactus_single": "移动+交换合计 5.86s（占 53%），单机 337 动作容不下逐行插排；跨轴单换消双逆序降 ~18 动作预计省约 0.6–0.8s",
-    "lb_cactus": "32 机极紧（VM 全砍仅省 0.12s，swap 半价省 0.20s）；按值域分带削慢机 2–3 动作尾延迟预计省约 0.05–0.10s",
-    "lb_dinosaur": "#1/#2 与 #3 断层 67s；现版单局 470–749 尾空走 153s、移动半价省 160s；改多局最优尾长拆局/缩图/并环抄近路预计省约 90–120s",
-    "lb_maze_single": "#1–#3 与 #4 断层 5s；探索占 58.3s、周期扫描占 49.3s（移动半价省 45.8s、VM 13.5s）；改迷宫尺寸/早重开与在线最短探索预计省约 12–16s",
-    "lb_maze": "箱距 P50/P95 为 0.075/0.239s、堵墙清场与空窗漏收占主头；重配 32 机驻点降 15% 空窗与堵墙预计省约 1.0–1.5s",
-    "lb_sunflowers_single": "3,524 步移动占 116s（半价省 51.4s）、播种 42s；重算保留低瓣花数与末桶补种合并路径降 10–12% 步数预计省约 11–15s",
-    "lb_sunflowers": "正式收获含 636 次零电/247 次一电罚单且错档等熟耗 3.7M VM；重构多机花瓣分档与跨波预走消罚单预计省约 8–11s",
-    "lb_fastest_reset": "南瓜 15k 步与恐龙末段 11.5k 步占大头（移动半价省 100s）；升级恐龙并环与重排中后期并行筹金路线预计省约 50–70s",
-    "lb_rice_single": "9 带 A23/B41 已贴近 1,349 步族下界（现 1,359 步、VM 0.12s），同族微调上限不足 0.2s，再省 >0.5s 须跨带新拓扑",
-    "lb_rice": "仍停旧版，等待函数占 11.57s；迁入单机 B1→A3→B2 换序省约 1.0–1.5s + 19 盲挖/选水约 0.4–0.6s + 末带按列早退约 1.2–1.8s，合计预计省约 2.6–3.9s",
-    "lb_bamboo_single": "#1–#4 扎堆领先 9–14s；前三段固定环移动占 84.0s（52.5%）；抛弃全图筛高噪长环，改小图/混噪留根切长与水肥新范式预计省约 12–16s",
-    "lb_bamboo": "#1–#3 扎堆领先 ~10s；行环+矩形环移动占 98.9%（VM 全砍仅 0.7s）；同步单机新留根切长与水肥范式预计省约 9–12s",
-    "lb_ores_single": "覆土占 56.8s、移动 23.0s；优化剩余铁/隐脉转场续采 vs 重开决策预计可再省约 4–8s",
-    "lb_ores": "移动半价省 4.7s、覆土占 13.3%、6 轮派机 186 次；改按铁库存与最近矿距触发换井/并脉降移动与覆土预计省约 2.5–3.5s",
-    "lb_mushrooms_single": "#1–#3 扎堆领先 16–20s；移动占 95.2s（半价省 48.4s）、VM 半价省 12.9s、探岩 17.4s；改揭盖留同色边与新推合配对范式预计省约 18–24s",
-    "lb_mushrooms": "移动半价省 14.8s、VM 半价省 4.1s、主机揭层与收尾 15.4s；迁入单机新推合范式并按探井返回重排接缝预计省约 5–7s",
-    "lb_dynamite_single": "#1–#3 扎堆领先 10–12s；移动占 100.8s（71.5%，半价省 51.1s）、VM 半价省 10.0s；改最优概率猜雷/早弃盘与断路出口还原预计省约 12–16s",
-    "lb_dynamite": "36 区中继架构 VM 半价省 48.7s、移动半价省 58.8s、派机省 11.6s（合计失血 >180s）；抛弃 36 区重派改无中继全并发新架构预计省约 120–210s",
-    "lb_treasure_map": "路径解码占 2.63s、移动 5.40s、垂直挖掘 3.44s；改零开销解码结构预计省约 1.2–1.8s + 跨层坍塌短路径预计省约 0.8–1.2s",
-    "lb_pyramids_single": "3,888 次重清占 128s、移动半价省 97.5s；改 5/7 边混筛与深孔早弃阈值降 5% 重清+移动预计省约 6–10s",
-    "lb_pyramids": "实机追平模拟可再省约 1.1s；压平露塔扫描（~1.05s/座）与 53 座大塔补柱回填（~95s）预计可再省约 8–15s",
-    "lb_fastest_underground_reset": "实机追平模拟先省约 11.2s；前期地表占 73.7%（812s）且主机 wait_for 28.1s，重构前期科技路线与地下交接重叠预计再省约 45–60s",
-}
+# 原始排名照录。仅排除指定成绩，不按名次跳过新纪录。
+EXCLUDED_SCORES_MS = {"lb_dynamite": {57773}}
 
 
 def format_top_ranks(board: BoardSnapshot | None, limit: int = 4) -> str:
@@ -475,20 +443,33 @@ def format_top_ranks(board: BoardSnapshot | None, limit: int = 4) -> str:
 
 
 def format_note_with_live_delta(board: BoardSnapshot | None, result: LocalProgress, script: str) -> str:
-    """动态拼接当前实测与 #1/#2 的秒数差和量化破局抓手说明。"""
-    body = BREAKTHROUGH_NOTES.get(script, "待补量化拆账（缺预计秒数）")
+    """按可信成绩计算差距，具体方向与本地版本一同维护。"""
+    body = result.direction or "本版尚未评估"
     if board is None or not board.entries:
         return body
-    if board.account.rank == 1 and board.account.time_ms is not None:
-        if len(board.entries) >= 2:
-            lead = (board.entries[1].time_ms - board.account.time_ms) / 1000.0
-            return f"已登顶（领先 #2 `{lead:.3f}s`）；{body}"
-        return f"已登顶；{body}"
-    seconds = best_time(board, result)
+    excluded = EXCLUDED_SCORES_MS.get(script, set())
+    ranks = [entry for entry in board.entries if entry.time_ms not in excluded]
+    if not ranks:
+        return f"无可信对照。{body}"
+    target = ranks[0]
+    prefix = f"对照 #{target.rank}，" if target.rank != 1 else ""
+    if board.account.rank == target.rank and board.account.time_ms == target.time_ms:
+        lead = "可信成绩最快" if prefix else "实机第一"
+        if len(ranks) > 1:
+            other = ranks[1]
+            lead += f"，领先 #{other.rank} {(other.time_ms - target.time_ms) / 1000:.3f} 秒"
+        return f"{lead}。{body}"
+    seconds = result.simulation_seconds if board.account.time_ms in excluded else best_time(board, result)
     if seconds is None:
         return body
-    gap = seconds - board.entries[0].time_ms / 1000.0
-    return f"距 #1 `{gap:+.2f}s`；{body}"
+    gap = seconds - target.time_ms / 1000
+    if abs(gap) < 0.0005:
+        delta = "毫秒精度持平"
+    elif gap < 0:
+        delta = f"模拟快 {-gap:.3f} 秒，待实机"
+    else:
+        delta = f"差 {gap:.3f} 秒"
+    return f"{prefix}{delta}。{body}"
 
 
 def public_date_compact(boards: dict[str, BoardSnapshot]) -> str:
@@ -522,14 +503,14 @@ def render_report(boards: dict[str, BoardSnapshot], results: dict[str, LocalProg
         lines.extend([
             f"## {heading}",
             "",
-            "| 排行榜 | 实机 / 模拟 | 前 4 名 | 破局抓手 / 断层说明 |",
+            "| 排行榜 | 实机 / 模拟 | 前 4 名 | 建议保留 / 优先改动 |",
             "| --- | ---: | --- | --- |",
         ])
         scripts = [script for script in BOARD_IDS if (BOARD_IDS[script] >= 21000000) == underground]
         scripts.sort(key=lambda script: (script in RESET_BOARDS, panel_order.get(script, 999), script))
         for script in scripts:
             board, result = boards.get(script), results[script]
-            name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.md', output)})"
+            name = f"[{cell(result.label)}]({document_link(LEADERBOARD_RESEARCH_ROOT / script / 'README.zh-CN.md', output)})"
             account, simulation, _ = progress_columns(board, result)
             if (
                 board is not None
