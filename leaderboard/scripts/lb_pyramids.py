@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:32.339（2026-12-30 v23，Rust 随机 60 轮均值，SD 8.49 秒，95% CI [210.147, 214.532]s；独立留出 601..640 37/40 胜 −8.663 秒，新留出 1001..1060 212.322 秒，C# 种子 1 218.890 秒 −9.601 秒）
+# 完整轮时间：3:32.473（2027-01-01 v24，Rust 随机 30 轮，独立配对 23/24 胜，均省 0.859 秒，C# 种子 1 218.142 秒）
 # 生成自：leaderboard/research/lb_pyramids/pyramids_gen.py + leaderboard/research/lb_pyramids/lb_pyramids.template.py
 # 生成配置：leaderboard/research/lb_pyramids/lb_pyramids.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -328,7 +328,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 1, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -344,7 +344,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 2, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -360,7 +360,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 3, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -376,7 +376,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 4, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -392,7 +392,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 5, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -408,7 +408,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 6, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 8:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -424,7 +424,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 7, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -440,7 +440,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 8, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 10:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -456,7 +456,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 9, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 11:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -472,7 +472,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 10, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 12:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -488,7 +488,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 11, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 12:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -504,7 +504,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 12, 13, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 12:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -537,7 +537,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 25, 13, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -553,7 +553,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 24, 13, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -569,7 +569,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 23, 13, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -585,7 +585,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 22, 13, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -601,7 +601,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 21, 13, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -617,7 +617,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 20, 13, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 8:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -633,7 +633,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 19, 13, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -649,7 +649,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 18, 13, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 10:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -665,7 +665,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 17, 13, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 11:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -681,22 +681,6 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 16, 13, floor)
-        move(d)
-        while get_pos_z(South) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 15, 11, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 15, 12, floor)
-        while get_pos_z(North) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 15, 13, floor)
         return found
     if i == 8:
         while get_pos_z(South) > floor + 2:
@@ -714,7 +698,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 1, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -730,7 +714,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 2, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -746,7 +730,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 3, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -762,7 +746,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 4, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -778,7 +762,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 5, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -794,7 +778,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 6, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 8:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -810,7 +794,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 7, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -826,7 +810,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 8, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 10:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -842,7 +826,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 9, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 11:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -858,7 +842,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 10, 16, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 12:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -874,22 +858,6 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 11, 16, floor)
-        move(d)
-        while get_pos_z(South) > floor + 13:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 12, 14, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 12, 15, floor)
-        while get_pos_z(North) > floor + 11:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 12, 16, floor)
         return found
     if i == 9:
         while get_pos_z(South) > floor + 2:
@@ -907,7 +875,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 25, 16, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -923,7 +891,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 24, 16, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -939,7 +907,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 23, 16, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -955,7 +923,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 22, 16, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -971,7 +939,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 21, 16, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -987,7 +955,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 20, 16, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 8:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1003,7 +971,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 19, 16, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1019,7 +987,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 18, 16, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 10:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1035,7 +1003,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 17, 16, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 11:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1051,22 +1019,6 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 16, 16, floor)
-        move(d)
-        while get_pos_z(South) > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(South) != sand:
-            report_hole(found, 15, 14, floor)
-        while get_pos_z() > floor + 12:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type() != sand:
-            report_hole(found, 15, 15, floor)
-        while get_pos_z(North) > floor + 11:
-            if get_world_size() != 27 or get_time() > deadline:
-                return [(-3, y, 0)]
-        if get_ground_type(North) != sand:
-            report_hole(found, 15, 16, floor)
         return found
     if i == 4:
         while get_pos_z(South) > floor + 2:
@@ -1084,7 +1036,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 1, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1100,7 +1052,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 2, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1116,7 +1068,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 3, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1132,7 +1084,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 4, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1148,7 +1100,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 5, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1164,7 +1116,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 6, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 8:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1180,7 +1132,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 7, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1196,7 +1148,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 8, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1212,7 +1164,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 9, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1228,7 +1180,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 10, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1244,7 +1196,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 11, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1260,7 +1212,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 12, 10, floor)
-        move(d)
+        move(East)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1293,7 +1245,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 25, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1309,7 +1261,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 24, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1325,7 +1277,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 23, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1341,7 +1293,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 22, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1357,7 +1309,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 21, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1373,7 +1325,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 20, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 8:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1389,7 +1341,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 19, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1405,7 +1357,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 18, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1421,7 +1373,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 17, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1437,7 +1389,7 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 16, 10, floor)
-        move(d)
+        move(West)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1453,7 +1405,835 @@ def scan(i, floor, deadline):
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
             report_hole(found, 15, 10, floor)
-        move(d)
+        move(North)
+        move(North)
+        move(North)
+        while get_pos_z(South) > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 15, 11, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 15, 12, floor)
+        while get_pos_z(North) > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 15, 13, floor)
+        return found
+    if i == 10:
+        while get_pos_z(South) > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 1, 17, floor)
+        while get_pos_z() > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 1, 18, floor)
+        while get_pos_z(North) > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 1, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 2, 17, floor)
+        while get_pos_z() > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 2, 18, floor)
+        while get_pos_z(North) > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 2, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 3, 17, floor)
+        while get_pos_z() > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 3, 18, floor)
+        while get_pos_z(North) > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 3, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 4, 17, floor)
+        while get_pos_z() > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 4, 18, floor)
+        while get_pos_z(North) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 4, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 5, 17, floor)
+        while get_pos_z() > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 5, 18, floor)
+        while get_pos_z(North) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 5, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 6, 17, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 6, 18, floor)
+        while get_pos_z(North) > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 6, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 7, 17, floor)
+        while get_pos_z() > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 7, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 7, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 8, 17, floor)
+        while get_pos_z() > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 8, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 8, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 10:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 9, 17, floor)
+        while get_pos_z() > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 9, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 9, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 10:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 10, 17, floor)
+        while get_pos_z() > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 10, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 10, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 10:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 11, 17, floor)
+        while get_pos_z() > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 11, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 11, 19, floor)
+        move(East)
+        while get_pos_z(South) > floor + 10:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 12, 17, floor)
+        while get_pos_z() > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 12, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 12, 19, floor)
+        move(South)
+        move(South)
+        move(South)
+        while get_pos_z(South) > floor + 13:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 12, 14, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 12, 15, floor)
+        while get_pos_z(North) > floor + 11:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 12, 16, floor)
+        return found
+    if i == 11:
+        while get_pos_z(South) > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 25, 17, floor)
+        while get_pos_z() > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 25, 18, floor)
+        while get_pos_z(North) > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 25, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 24, 17, floor)
+        while get_pos_z() > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 24, 18, floor)
+        while get_pos_z(North) > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 24, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 23, 17, floor)
+        while get_pos_z() > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 23, 18, floor)
+        while get_pos_z(North) > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 23, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 22, 17, floor)
+        while get_pos_z() > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 22, 18, floor)
+        while get_pos_z(North) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 22, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 21, 17, floor)
+        while get_pos_z() > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 21, 18, floor)
+        while get_pos_z(North) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 21, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 20, 17, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 20, 18, floor)
+        while get_pos_z(North) > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 20, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 19, 17, floor)
+        while get_pos_z() > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 19, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 19, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 18, 17, floor)
+        while get_pos_z() > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 18, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 18, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 10:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 17, 17, floor)
+        while get_pos_z() > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 17, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 17, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 10:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 16, 17, floor)
+        while get_pos_z() > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 16, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 16, 19, floor)
+        move(West)
+        while get_pos_z(South) > floor + 10:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 15, 17, floor)
+        while get_pos_z() > floor + 9:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 15, 18, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 15, 19, floor)
+        move(South)
+        move(South)
+        move(South)
+        while get_pos_z(South) > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 15, 14, floor)
+        while get_pos_z() > floor + 12:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 15, 15, floor)
+        while get_pos_z(North) > floor + 11:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 15, 16, floor)
+        return found
+    if i == 2:
+        while get_pos_z(South) > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 1, 5, floor)
+        while get_pos_z() > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 1, 6, floor)
+        while get_pos_z(North) > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 1, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 2, 5, floor)
+        while get_pos_z() > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 2, 6, floor)
+        while get_pos_z(North) > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 2, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 3, 5, floor)
+        while get_pos_z() > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 3, 6, floor)
+        while get_pos_z(North) > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 3, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 4, 5, floor)
+        while get_pos_z() > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 4, 6, floor)
+        while get_pos_z(North) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 4, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 5, 5, floor)
+        while get_pos_z() > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 5, 6, floor)
+        while get_pos_z(North) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 5, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 6, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 6, 6, floor)
+        while get_pos_z(North) > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 6, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 7, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 7, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 7, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 8, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 8, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 8, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 9, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 9, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 9, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 10, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 10, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 10, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 11, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 11, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 11, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 12, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 12, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 12, 7, floor)
+        move(East)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 13, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 13, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 13, 7, floor)
+        return found
+    if i == 3:
+        while get_pos_z(South) > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 25, 5, floor)
+        while get_pos_z() > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 25, 6, floor)
+        while get_pos_z(North) > floor + 2:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 25, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 24, 5, floor)
+        while get_pos_z() > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 24, 6, floor)
+        while get_pos_z(North) > floor + 3:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 24, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 23, 5, floor)
+        while get_pos_z() > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 23, 6, floor)
+        while get_pos_z(North) > floor + 4:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 23, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 22, 5, floor)
+        while get_pos_z() > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 22, 6, floor)
+        while get_pos_z(North) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 22, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 21, 5, floor)
+        while get_pos_z() > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 21, 6, floor)
+        while get_pos_z(North) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 21, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 20, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 20, 6, floor)
+        while get_pos_z(North) > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 20, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 19, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 19, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 19, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 18, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 18, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 18, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 17, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 17, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 17, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 16, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 16, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 16, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 15, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 15, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 15, 7, floor)
+        move(West)
+        while get_pos_z(South) > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 14, 5, floor)
+        while get_pos_z() > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 14, 6, floor)
+        while get_pos_z(North) > floor + 8:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 14, 7, floor)
+        move(North)
+        move(North)
+        move(North)
         while get_pos_z(South) > floor + 9:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1488,199 +2268,217 @@ def scan(i, floor, deadline):
         if get_ground_type(North) != sand:
             report_hole(found, 14, 13, floor)
         return found
-    if i == 10:
+    if i == 12:
         while get_pos_z(South) > floor + 2:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 1, 17, floor)
+            report_hole(found, 1, 20, floor)
         while get_pos_z() > floor + 2:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 1, 18, floor)
+            report_hole(found, 1, 21, floor)
         while get_pos_z(North) > floor + 2:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 1, 19, floor)
-        move(d)
+            report_hole(found, 1, 22, floor)
+        move(East)
         while get_pos_z(South) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 2, 17, floor)
+            report_hole(found, 2, 20, floor)
         while get_pos_z() > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 2, 18, floor)
+            report_hole(found, 2, 21, floor)
         while get_pos_z(North) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 2, 19, floor)
-        move(d)
+            report_hole(found, 2, 22, floor)
+        move(East)
         while get_pos_z(South) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 3, 17, floor)
+            report_hole(found, 3, 20, floor)
         while get_pos_z() > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 3, 18, floor)
+            report_hole(found, 3, 21, floor)
         while get_pos_z(North) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 3, 19, floor)
-        move(d)
+            report_hole(found, 3, 22, floor)
+        move(East)
         while get_pos_z(South) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 4, 17, floor)
+            report_hole(found, 4, 20, floor)
         while get_pos_z() > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 4, 18, floor)
+            report_hole(found, 4, 21, floor)
         while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 4, 19, floor)
-        move(d)
+            report_hole(found, 4, 22, floor)
+        move(East)
         while get_pos_z(South) > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 5, 17, floor)
+            report_hole(found, 5, 20, floor)
         while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 5, 18, floor)
-        while get_pos_z(North) > floor + 6:
+            report_hole(found, 5, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 5, 19, floor)
-        move(d)
+            report_hole(found, 5, 22, floor)
+        move(East)
         while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 6, 17, floor)
-        while get_pos_z() > floor + 7:
+            report_hole(found, 6, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 6, 18, floor)
-        while get_pos_z(North) > floor + 7:
+            report_hole(found, 6, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 6, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 8:
+            report_hole(found, 6, 22, floor)
+        move(East)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 7, 17, floor)
-        while get_pos_z() > floor + 8:
+            report_hole(found, 7, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 7, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 7, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 7, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 9:
+            report_hole(found, 7, 22, floor)
+        move(East)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 8, 17, floor)
-        while get_pos_z() > floor + 9:
+            report_hole(found, 8, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 8, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 8, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 8, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 10:
+            report_hole(found, 8, 22, floor)
+        move(East)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 9, 17, floor)
-        while get_pos_z() > floor + 9:
+            report_hole(found, 9, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 9, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 9, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 9, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 10:
+            report_hole(found, 9, 22, floor)
+        move(East)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 10, 17, floor)
-        while get_pos_z() > floor + 9:
+            report_hole(found, 10, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 10, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 10, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 10, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 10:
+            report_hole(found, 10, 22, floor)
+        move(East)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 11, 17, floor)
-        while get_pos_z() > floor + 9:
+            report_hole(found, 11, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 11, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 11, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 11, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 10:
+            report_hole(found, 11, 22, floor)
+        move(East)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 12, 17, floor)
-        while get_pos_z() > floor + 9:
+            report_hole(found, 12, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 12, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 12, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 12, 19, floor)
-        move(d)
+            report_hole(found, 12, 22, floor)
+        move(East)
+        while get_pos_z(South) > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 13, 20, floor)
+        while get_pos_z() > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 13, 21, floor)
+        while get_pos_z(North) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 13, 22, floor)
+        move(South)
+        move(South)
+        move(South)
         while get_pos_z(South) > floor + 10:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
@@ -1715,183 +2513,201 @@ def scan(i, floor, deadline):
         if get_ground_type(North) != sand:
             report_hole(found, 13, 16, floor)
         return found
-    if i == 11:
+    if i == 13:
         while get_pos_z(South) > floor + 2:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 25, 17, floor)
+            report_hole(found, 25, 20, floor)
         while get_pos_z() > floor + 2:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 25, 18, floor)
+            report_hole(found, 25, 21, floor)
         while get_pos_z(North) > floor + 2:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 25, 19, floor)
-        move(d)
+            report_hole(found, 25, 22, floor)
+        move(West)
         while get_pos_z(South) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 24, 17, floor)
+            report_hole(found, 24, 20, floor)
         while get_pos_z() > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 24, 18, floor)
+            report_hole(found, 24, 21, floor)
         while get_pos_z(North) > floor + 3:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 24, 19, floor)
-        move(d)
+            report_hole(found, 24, 22, floor)
+        move(West)
         while get_pos_z(South) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 23, 17, floor)
+            report_hole(found, 23, 20, floor)
         while get_pos_z() > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 23, 18, floor)
+            report_hole(found, 23, 21, floor)
         while get_pos_z(North) > floor + 4:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 23, 19, floor)
-        move(d)
+            report_hole(found, 23, 22, floor)
+        move(West)
         while get_pos_z(South) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 22, 17, floor)
+            report_hole(found, 22, 20, floor)
         while get_pos_z() > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 22, 18, floor)
+            report_hole(found, 22, 21, floor)
         while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 22, 19, floor)
-        move(d)
+            report_hole(found, 22, 22, floor)
+        move(West)
         while get_pos_z(South) > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 21, 17, floor)
+            report_hole(found, 21, 20, floor)
         while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 21, 18, floor)
-        while get_pos_z(North) > floor + 6:
+            report_hole(found, 21, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 21, 19, floor)
-        move(d)
+            report_hole(found, 21, 22, floor)
+        move(West)
         while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 20, 17, floor)
-        while get_pos_z() > floor + 7:
+            report_hole(found, 20, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 20, 18, floor)
-        while get_pos_z(North) > floor + 7:
+            report_hole(found, 20, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 20, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 8:
+            report_hole(found, 20, 22, floor)
+        move(West)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 19, 17, floor)
-        while get_pos_z() > floor + 8:
+            report_hole(found, 19, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 19, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 19, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 19, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 9:
+            report_hole(found, 19, 22, floor)
+        move(West)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 18, 17, floor)
-        while get_pos_z() > floor + 9:
+            report_hole(found, 18, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 18, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 18, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 18, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 10:
+            report_hole(found, 18, 22, floor)
+        move(West)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 17, 17, floor)
-        while get_pos_z() > floor + 9:
+            report_hole(found, 17, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 17, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 17, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 17, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 10:
+            report_hole(found, 17, 22, floor)
+        move(West)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 16, 17, floor)
-        while get_pos_z() > floor + 9:
+            report_hole(found, 16, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 16, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 16, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 16, 19, floor)
-        move(d)
-        while get_pos_z(South) > floor + 10:
+            report_hole(found, 16, 22, floor)
+        move(West)
+        while get_pos_z(South) > floor + 7:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(South) != sand:
-            report_hole(found, 15, 17, floor)
-        while get_pos_z() > floor + 9:
+            report_hole(found, 15, 20, floor)
+        while get_pos_z() > floor + 6:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type() != sand:
-            report_hole(found, 15, 18, floor)
-        while get_pos_z(North) > floor + 8:
+            report_hole(found, 15, 21, floor)
+        while get_pos_z(North) > floor + 5:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]
         if get_ground_type(North) != sand:
-            report_hole(found, 15, 19, floor)
-        move(d)
+            report_hole(found, 15, 22, floor)
+        move(West)
+        while get_pos_z(South) > floor + 7:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(South) != sand:
+            report_hole(found, 14, 20, floor)
+        while get_pos_z() > floor + 6:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type() != sand:
+            report_hole(found, 14, 21, floor)
+        while get_pos_z(North) > floor + 5:
+            if get_world_size() != 27 or get_time() > deadline:
+                return [(-3, y, 0)]
+        if get_ground_type(North) != sand:
+            report_hole(found, 14, 22, floor)
+        move(South)
+        move(South)
+        move(South)
         while get_pos_z(South) > floor + 10:
             if get_world_size() != 27 or get_time() > deadline:
                 return [(-3, y, 0)]

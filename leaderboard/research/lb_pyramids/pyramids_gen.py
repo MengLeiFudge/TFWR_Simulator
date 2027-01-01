@@ -1,5 +1,8 @@
 """Generate compressed repair paths for a 27-wide pyramid."""
+from builtins import abs, max, min, range, set, tuple
 from textwrap import indent
+
+from dispatch import relay, walk
 
 
 def symbol(x, y):
@@ -34,8 +37,25 @@ def emit(rows):
     return f'if k < {rows[mid][0]}:\n' + indent(emit(rows[:mid]), '    ') + emit(rows[mid:])
 
 
-def central_scans(tail_columns=1):
-    assert tail_columns in (1, 2)
+def central_scans(tail_columns=None):
+    if tail_columns not in (None, 1, 2):
+        raise ValueError('Expected a three-way relay or one/two legacy tail columns')
+    paths = {}
+    for i in range(2, 14):
+        columns = range(25, 13, -1) if i % 2 else range(1, 14)
+        paths[i] = [(x, 3 + (i // 2) * 3) for x in columns]
+    # The outer rows arrive early enough to visit two extra scan centers.
+    # Leave scanner 6 on (13, 12) for the host's final step to the flower.
+    order = (6, 7, 8, 9, 4, 5, 10, 11)
+    if tail_columns is None:
+        order += (2, 3, 12, 13)
+    for outer, middle, inner in ((3, 5, 7), (12, 10, 8), (13, 11, 9)):
+        if tail_columns is None:
+            group = (outer, middle, inner)
+            paths.update(zip(group, relay([paths[i] for i in group]), strict=True))
+        else:
+            paths[middle].extend(reversed(paths[inner][-tail_columns:]))
+            del paths[inner][-tail_columns:]
     lines = []
     seen = set()
 
@@ -52,27 +72,16 @@ def central_scans(tail_columns=1):
                 f'        report_hole(found, {x}, {yy}, floor)',
             ])
 
-    for i, columns in ((6, range(1, 14)), (7, range(25, 13 + tail_columns, -1)),
-                       (8, range(1, 14 - tail_columns)), (9, range(25, 13 + tail_columns, -1)),
-                       (4, range(1, 14)), (5, range(25, 13, -1)),
-                       (10, range(1, 14)), (11, range(25, 13, -1))):
-        y = 3 + (i // 2) * 3
+    for i in order:
         lines.append(f'if i == {i}:')
-        for x in columns:
-            if x != columns.start:
-                lines.append('    move(d)')
-            scan_column(x, y)
-        if i in (5, 10, 11):
-            vertical = 'North' if i == 5 else 'South'
-            y += 3 if i == 5 else -3
-            lines.extend([f'    move({vertical})'] * 3)
-            x = columns[-1]
-            scan_column(x, y)
-            if tail_columns == 2:
-                lines.append('    move(West)' if i == 10 else '    move(East)')
-                scan_column(x - 1 if i == 10 else x + 1, y)
+        previous = paths[i][0]
+        for point in paths[i]:
+            lines.extend(f'    move({direction})' for direction in walk(27, previous, point))
+            scan_column(*point)
+            previous = point
         lines.append('    return found')
-    assert seen == {(x, y) for x in range(1, 26) for y in range(8, 20)}
+    rows = range(5, 23) if tail_columns is None else range(8, 20)
+    assert seen == {(x, y) for x in range(1, 26) for y in rows}
     return '\n'.join(lines)
 
 

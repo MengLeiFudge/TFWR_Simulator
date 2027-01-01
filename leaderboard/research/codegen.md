@@ -37,3 +37,16 @@ python3 leaderboard/research/generate.py leaderboard/research/lb_sunflowers_sing
 - [稻米单机生成器](lb_rice_single/rice_single_gen.py)与[配方](lb_rice_single/lb_rice_single.codegen.json)：生成 `Torus-20` 环面零跨越错层双环（`A20 + B44`）、每带 `clear()` 保留水位与末带 20 格复用。24-seed 配对均值 148.602s → 137.567s（-11.035s），游戏随机 60 轮均值 137.513s，100-seed 零掉产压测全过。见[单机](lb_rice_single/README.md)。
 - [南瓜单机生成器](lb_pumpkins_single/pumpkin_single_gen.py)与[配方](lb_pumpkins_single/lb_pumpkins_single.codegen.json)生成 8×8 相对螺旋、64 个成熟槽、两步回访派发与 52 波累计感染配额。冻结对照、验收及回退策略见[单榜记录](lb_pumpkins_single/README.md)。
 - [南瓜多机生成器](lb_pumpkins/pumpkin_multi_gen.py)与[配方](lb_pumpkins/lb_pumpkins.codegen.json)先检查跨区满 2×2，再按块尺寸生成闭环、四格种植函数和修补短跳表。机主用路径索引从收割落点续播。[配对与随机验收](lb_pumpkins/README.md)
+
+## 区域与多机调度
+
+[dispatch.py](dispatch.py) 在生成脚本时计算路径和派机顺序，游戏内不需要导入它。`walk` 只处理无障碍两点间的移动，默认允许跨边。`wrap=False` 关闭跨边，蛇身、迷宫墙和其他动态障碍仍需单独处理。
+
+| 任务 | 用法与限制 |
+| --- | --- |
+| 等面积环面分区 | `tiles(32, 4, 8, (2, 4))` 返回 32 条蛇形路线，允许区域跨边。宽、高分别整除边长。 |
+| 不等工作量 | `split_route(costs, ready)` 按给定机序切连续非空段，最小化最晚完工时间。每项费用固定，每机就绪时间不随切点改变。可将连续路径上的不规则区域按此切分。 |
+| 末端接力 | `relay(lanes)` 让先到的扫描机接手后续平行带的末列。输入按外到内排序，同向且末列对齐。转场用 `walk`，沿途经过的格子不自动执行任务。见[金字塔生成器](lb_pyramids/pyramids_gen.py)。 |
+| 同点派机 | `broadcast(work, spawn)` 返回根任务、每机按序派出的子任务和预计完成时间。父子同时支付一次派机费，所有机器从同一点出发，派完再作业。只在工作量固定且无等待、无依赖时保证最短工期。 |
+
+在仓库根目录执行 `python -B leaderboard/research/test_dispatch.py` 检查环绕、覆盖、切分和派生顺序。`python -B leaderboard/research/dispatch_trials.py` 将向日葵、干草的对照候选写入 `.codex/tests/dispatch/`，不会替换正式版。向日葵 v18 改用偏移分区和非均衡派机后，Rust 1–8 均省 0.286 秒，但 1701–1724 均慢 0.068 秒。干草 v12 只按移动和种灌木成本派机，1–2 均慢 0.079 秒。两者均保留原版。实际收益须计入生长、共享物资与同步等待。

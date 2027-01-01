@@ -8,16 +8,16 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pyramids` · `Core:c40433ef7f29` · **power ≥ 150,000** · No single-drone restriction · Full unlocks · Starting stock empty
 
-**v23 passed local L3.** T=217.000 s, L=0.164 s, ε=0.001 s.
+**v24 passed local L3.** T=217.000 s, L=0.164 s, ε=0.001 s.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
 | L0.1 | Proved | ε=0.001 [Scoring and credits](#necessary-time) |
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥0.164 s |
-| L0.3 | Proved | T=217.000 [Routes](#independent-route-comparison) [v23](#v23-45ms-screening-parallel-ignition-and-balanced-scans) |
-| L1 | Proved | [v23](#v23-45ms-screening-parallel-ignition-and-balanced-scans) Cost and timing |
-| L2 | Proved | [v23](#v23-45ms-screening-parallel-ignition-and-balanced-scans) 10/10 + 20/20 |
-| L3 | Proved | [v23](#v23-45ms-screening-parallel-ignition-and-balanced-scans) 37/40 + 60/60 + 60/60 + C# s1 |
+| L0.3 | Proved | T=217.000 [Routes](#independent-route-comparison) [v24](#v24-three-way-scan-relay) |
+| L1 | Proved | [v24](#v24-three-way-scan-relay) Cost and timing |
+| L2 | Proved | [v24](#v24-three-way-scan-relay) 8/8 |
+| L3 | Proved | [v24](#v24-three-way-scan-relay) 23/24 + 30/30 + C# s1 |
 | L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Maximum width 29, at most 3364 power, at least 45 towers before consumption. Three to six distinct missing columns give expected fill volume 4.5Σⱼ(s−2j)²/s² over positive widths, 24.052 at maximum size before selection. Start at first discovery. Top digging can trigger completion, harvesting is separate. Compare streaming repair with screening first, including material supply, relay and center coverage.
@@ -68,6 +68,14 @@ Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · E
 **L0.2.** Only mushrooms are pushable and none occur here. Collapse removes blocks. Tilling cannot create sand or color. Each missing column requires a placement consuming one block, plus a harvest per tower (Farm 390–411, Execution 1721–1749, 2158). Grant width 7/29 and zero drain. At least 154/45 towers require four standard actions each. With 32 slots, 180 actions need ≥1000 ticks even granting all workers up front and waiving the last window. Each slot submits once per 200 ticks. Replacing it incurs spawn delay. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.164 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v24 Three-way scan relay
+
+Keep the 27-wide map, 45 ms screening and repair logic. In opening waves 4–8 of the C# seed 1 trace, the last move at (15,12) preceded the join by 41–98 ms, compared with 270–333 ms at (14,6). In groups (3,5,7), (12,10,8) and (13,11,9), the outer scanner continues along its last column for two stops. The middle scanner turns one column earlier and the inner scanner skips two columns. Generation checks that all 450 cells at x=1..25, y=5..22 are covered exactly once. The host still moves north from (13,12) to the center.
+
+At normal cost Rust seeds 1–8 improved from 214.125 to 213.297 s, winning 8/8. Independent seeds 1701–1724 improved from 215.847 to 214.989 s, winning 23/24 with a paired 95% t interval of [−1.387, −0.330] s. All 30 random runs passed, averaging 212.473 s with a 95% interval of [209.548, 215.397] s. Estimate gains from pairs because v23 used different random seeds. C# seed 1 took 218.142 s with at least 150749 net power. Native node count was 43,242.
+
+The complete C# run recorded 60,366 moves and 55 harvests. Both versions hit the five-second Rust wall limit at 0.05× VM cost on seed 1. The measured gain includes both reassignment and unrolling. Its movement-only component is unknown.
 
 #### v23 45ms screening, parallel ignition and balanced scans
 
@@ -282,7 +290,9 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-28 | Rust 60/60 · 241.912 s | Shared corner shafts | [v19](history/20261228_v19_sim_4m01.912s.py) |
 | 2026-12-28 | Rust 60/60 · 235.209 s | Layer slices | [v20](history/20261228_v20_sim_3m55.209s.py) |
 | 2026-12-28 | Rust 60/60 · 227.339 s | Vertical relay | [v21](history/20261228_v21_sim_3m47.339s.py) |
-| 2026-12-28 | Rust 60/60 · 221.203 s | Shared scans | [v22](../../scripts/lb_pyramids.py) |
+| 2026-12-28 | Rust 60/60 · 221.203 s | Shared scans | [v22](history/20261228_v22_sim_3m41.203s.py) |
+| 2026-12-30 | Rust 60/60 · 212.339 s | Screening and ignition | [v23](history/20261230_v23_sim_3m32.339s.py) |
+| 2027-01-01 | Rust 30/30 · 212.473 s | Three-way scan relay | [v24](../../scripts/lb_pyramids.py) |
 
 The 2026-11-25 version's vanilla game-random sample totaled 12 runs and 8,274.942 game seconds, ranging 658.776–723.364s. SD was 17.006s, standard 95% CI ±10.805s, adaptive 95% CI ±17.676s. Fixed seeds `1..3` averaged 706.485s (range 698.656–711.810s).
 
