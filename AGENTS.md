@@ -71,5 +71,5 @@
 
 - `leaderboard/scripts/lb_*.py` 只留各榜最快版。首行 `from __builtins__ import *`，随后是完整轮时间注释、同名首函数和 `__main__` 同名调用。注释和 `leaderboard_progress.json` 禁写排名。生成榜只改[研究目录的母版、生成器或配方](leaderboard/research/codegen.md)，入库前须通过 `generate.py --check`。
 - 单榜日志固定四节，依次为当前策略与成绩、淘汰与未采用方案、历史正式版本演进、下一步优化方向。正式目录不加过程 MD/JSON。各 README、`docs/tfwr-techniques`、`architecture`、`block-mining`、`interpreter_cost_notes` 和模组 `CHANGELOG` 保持英中双语顶部互链。`AGENTS.md`、`strategy_review.md` 保持中文。
-- `resource_farming/` 放全科技单文件资源脚本，`achievement/` 放专用成就脚本，循环导入成就可用多文件。[`.codex/`](.codex/README.md) 仅留 `drafts/ tests/ tmp/ trash/ deployments/ thunderstore/ sources/`，来源超过 250 MiB 或总量超过 512 MiB 先整理。
+- `resource_farming/` 放全科技单文件资源脚本，优先用简洁代码展示核心机制，不引入推榜专用的移动表和调度优化。`achievement/` 放专用成就脚本，循环导入成就可用多文件。[`.codex/`](.codex/README.md) 仅留 `drafts/ tests/ tmp/ trash/ deployments/ thunderstore/ sources/`，来源超过 250 MiB 或总量超过 512 MiB 先整理。
 - 每个逻辑单元一个中文原子提交，Git 写操作串行。除用户另有指示，主仓提交后自动 `git push`，禁强推。引入外部源码先写分析再适配，无明确开源许可禁对外推送或发布。更新子模块指针前确认已推送。Thunderstore/R2 发布须单独批准。
