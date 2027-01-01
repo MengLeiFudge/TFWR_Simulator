@@ -1,5 +1,5 @@
 """Adapt the m_cache exporter to generated TFWR leaderboard scripts."""
-from builtins import range, str, tuple
+from builtins import bool, int, range, set, str, tuple
 import re
 
 import export_m_cache_next_gen as mc
