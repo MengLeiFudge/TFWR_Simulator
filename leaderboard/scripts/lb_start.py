@@ -82,7 +82,7 @@ from __builtins__ import *
 # 榜单：#1 2:47.141（+5.8%） | #3 2:48.856（+4.8%） | #10 3:04.628（-4.2%）
 
 # leaderboard_run(Leaderboards.Ores_Single, "lb_ores_single", 10000)
-# 目标：num_items(Items.Quartz) >= 4_000 | 我方：实机 4:56.285（#1） / 模拟 4:56.917
+# 目标：num_items(Items.Quartz) >= 4_000 | 我方：实机 4:56.285（#1） / 模拟 4:56.875
 # 榜单：#1 4:56.285（+0.0%） | #3 5:02.650（-2.1%） | #10 6:24.764（-23.0%）
 
 # leaderboard_run(Leaderboards.Ores, "lb_ores", 10000)

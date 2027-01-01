@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：4:56.917（2026-12-29 v06 z=-1 单挖浅矿重掷 + (0,0,-1)/(1,0,-1) 查表 + 铁经济匹配与热路径 VM 瘦身，Rust 固定 8 种子配对 304.745→296.917s 省 -7.827s，16 种子 304.684→296.358s 省 -8.326s，C# seed 1 299.390s 零错误）
+# 完整轮时间：4:56.875（2027-01-01 v07，Rust 1–8 均值，独立 2101–2120 全胜，均省 0.042 秒）
 
 def lb_ores_single():
     size = get_world_size()
@@ -990,24 +990,92 @@ def ore_dig_to(depth):
 
 
 def ore_move_to(tx, ty, size):
-    dx = (tx - get_pos_x()) % size
-    direction = East
-    if dx > size // 2:
-        direction = West
-        dx = size - dx
-    for _ in range(dx):
-        if not move(direction):
-            return False
-    dy = (ty - get_pos_y()) % size
-    direction = North
-    if dy > size // 2:
-        direction = South
-        dy = size - dy
-    for _ in range(dy):
+    return mc_go(tx * 17 + ty)
+
+
+# ====================================================================
+# Movement utilities | World size: 8
+# ====================================================================
+
+# movement.move_block(8, checked=True)
+def mc_go(destination, current=get_pos_x() * 17 + get_pos_y()):
+    for direction in mc_world8_direction_policy[destination - current]:
         if not move(direction):
             return False
     return True
 
+mc__ = None
+mc_e = East
+mc_n = North
+mc_w = West
+mc_s = South
+mc_stay = ()
+mc_n1 = (mc_n,)
+mc_n2 = (mc_n,mc_n)
+mc_n3 = (mc_n,mc_n,mc_n)
+mc_n4 = (mc_n,mc_n,mc_n,mc_n)
+mc_s3 = (mc_s,mc_s,mc_s)
+mc_s2 = (mc_s,mc_s)
+mc_s1 = (mc_s,)
+mc_e1n1 = (mc_e,mc_n)
+mc_e1n2 = (mc_e,mc_n,mc_n)
+mc_e1n3 = (mc_e,mc_n,mc_n,mc_n)
+mc_e1n4 = (mc_e,mc_n,mc_n,mc_n,mc_n)
+mc_e1s3 = (mc_e,mc_s,mc_s,mc_s)
+mc_e1s2 = (mc_e,mc_s,mc_s)
+mc_e1s1 = (mc_e,mc_s)
+mc_e2n1 = (mc_e,mc_e,mc_n)
+mc_e2n2 = (mc_e,mc_e,mc_n,mc_n)
+mc_e2n3 = (mc_e,mc_e,mc_n,mc_n,mc_n)
+mc_e2n4 = (mc_e,mc_e,mc_n,mc_n,mc_n,mc_n)
+mc_e2s3 = (mc_e,mc_e,mc_s,mc_s,mc_s)
+mc_e2s2 = (mc_e,mc_e,mc_s,mc_s)
+mc_e2s1 = (mc_e,mc_e,mc_s)
+mc_e3n1 = (mc_e,mc_e,mc_e,mc_n)
+mc_e3n2 = (mc_e,mc_e,mc_e,mc_n,mc_n)
+mc_e3n3 = (mc_e,mc_e,mc_e,mc_n,mc_n,mc_n)
+mc_e3n4 = (mc_e,mc_e,mc_e,mc_n,mc_n,mc_n,mc_n)
+mc_e3s3 = (mc_e,mc_e,mc_e,mc_s,mc_s,mc_s)
+mc_e3s2 = (mc_e,mc_e,mc_e,mc_s,mc_s)
+mc_e3s1 = (mc_e,mc_e,mc_e,mc_s)
+mc_e4n1 = (mc_e,mc_e,mc_e,mc_e,mc_n)
+mc_e4n2 = (mc_e,mc_e,mc_e,mc_e,mc_n,mc_n)
+mc_e4n3 = (mc_e,mc_e,mc_e,mc_e,mc_n,mc_n,mc_n)
+mc_e4n4 = (mc_e,mc_e,mc_e,mc_e,mc_n,mc_n,mc_n,mc_n)
+mc_e4s3 = (mc_e,mc_e,mc_e,mc_e,mc_s,mc_s,mc_s)
+mc_e4s2 = (mc_e,mc_e,mc_e,mc_e,mc_s,mc_s)
+mc_e4s1 = (mc_e,mc_e,mc_e,mc_e,mc_s)
+mc_w3n1 = (mc_w,mc_w,mc_w,mc_n)
+mc_w3n2 = (mc_w,mc_w,mc_w,mc_n,mc_n)
+mc_w3n3 = (mc_w,mc_w,mc_w,mc_n,mc_n,mc_n)
+mc_w3n4 = (mc_w,mc_w,mc_w,mc_n,mc_n,mc_n,mc_n)
+mc_w3s3 = (mc_w,mc_w,mc_w,mc_s,mc_s,mc_s)
+mc_w3s2 = (mc_w,mc_w,mc_w,mc_s,mc_s)
+mc_w3s1 = (mc_w,mc_w,mc_w,mc_s)
+mc_w2n1 = (mc_w,mc_w,mc_n)
+mc_w2n2 = (mc_w,mc_w,mc_n,mc_n)
+mc_w2n3 = (mc_w,mc_w,mc_n,mc_n,mc_n)
+mc_w2n4 = (mc_w,mc_w,mc_n,mc_n,mc_n,mc_n)
+mc_w2s3 = (mc_w,mc_w,mc_s,mc_s,mc_s)
+mc_w2s2 = (mc_w,mc_w,mc_s,mc_s)
+mc_w2s1 = (mc_w,mc_w,mc_s)
+mc_w1n1 = (mc_w,mc_n)
+mc_w1n2 = (mc_w,mc_n,mc_n)
+mc_w1n3 = (mc_w,mc_n,mc_n,mc_n)
+mc_w1n4 = (mc_w,mc_n,mc_n,mc_n,mc_n)
+mc_w1s3 = (mc_w,mc_s,mc_s,mc_s)
+mc_w1s2 = (mc_w,mc_s,mc_s)
+mc_w1s1 = (mc_w,mc_s)
+mc_world8_direction_policy = (
+    mc_stay,mc_n1,mc_n2,mc_n3,mc_n4,mc_s3,mc_s2,mc_s1,mc__,mc__,mc_e1n1,mc_e1n2,mc_e1n3,mc_e1n4,mc_e1s3,mc_e1s2,mc_e1s1,
+    (mc_e,),mc_e1n1,mc_e1n2,mc_e1n3,mc_e1n4,mc_e1s3,mc_e1s2,mc_e1s1,mc__,mc__,mc_e2n1,mc_e2n2,mc_e2n3,mc_e2n4,mc_e2s3,mc_e2s2,mc_e2s1,
+    (mc_e,mc_e),mc_e2n1,mc_e2n2,mc_e2n3,mc_e2n4,mc_e2s3,mc_e2s2,mc_e2s1,mc__,mc__,mc_e3n1,mc_e3n2,mc_e3n3,mc_e3n4,mc_e3s3,mc_e3s2,mc_e3s1,
+    (mc_e,mc_e,mc_e),mc_e3n1,mc_e3n2,mc_e3n3,mc_e3n4,mc_e3s3,mc_e3s2,mc_e3s1,mc__,mc__,mc_e4n1,mc_e4n2,mc_e4n3,mc_e4n4,mc_e4s3,mc_e4s2,mc_e4s1,
+    (mc_e,mc_e,mc_e,mc_e),mc_e4n1,mc_e4n2,mc_e4n3,mc_e4n4,mc_e4s3,mc_e4s2,mc_e4s1,mc__,mc__,mc_w3n1,mc_w3n2,mc_w3n3,mc_w3n4,mc_w3s3,mc_w3s2,mc_w3s1,
+    (mc_w,mc_w,mc_w),mc_w3n1,mc_w3n2,mc_w3n3,mc_w3n4,mc_w3s3,mc_w3s2,mc_w3s1,mc__,mc__,mc_w2n1,mc_w2n2,mc_w2n3,mc_w2n4,mc_w2s3,mc_w2s2,mc_w2s1,
+    (mc_w,mc_w),mc_w2n1,mc_w2n2,mc_w2n3,mc_w2n4,mc_w2s3,mc_w2s2,mc_w2s1,mc__,mc__,mc_w1n1,mc_w1n2,mc_w1n3,mc_w1n4,mc_w1s3,mc_w1s2,mc_w1s1,
+    (mc_w,),mc_w1n1,mc_w1n2,mc_w1n3,mc_w1n4,mc_w1s3,mc_w1s2,mc_w1s1,mc__,mc__,mc_n1,mc_n2,mc_n3,mc_n4,mc_s3,mc_s2,mc_s1,
+)
 
 if __name__ == "__main__":
     lb_ores_single()

@@ -4,6 +4,12 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+#### v07 Checked movement on the 8-wide map
+
+Move horizontally first, breaking ties east or north. Return false on the first blocked step to preserve shaft recovery.
+
+Rust 1–8 improved from 296.917 to 296.875 s (8/8). Independent seeds 2101–2120 improved from 297.129 to 297.087 s (20/20), saving 0.042 s on average, paired difference 95% CI [-0.0462, -0.0383] s. C# seed 1 finished in 299.343 s with 4000 quartz. Native nodes: 7206. Separate axes saved 0.037 s on seeds 1–8 versus 0.043 s for the full table.
+
 ### Proof progress
 
 `lb_ores_single` · `Core:c40433ef7f29` · **quartz ≥ 4,000** · Single drone · Full unlocks · Starting stock power=1000000000
@@ -117,7 +123,8 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-11-25 | 548.381 s (build 26462009, 14 official full runs; request 436; public account 534.068 s; build 26732695 6-seed sim 542.903 s). | Three corner `-31` anchor ranging shafts + sphere exclusion + full-map trench-grid fallback; superseded by single shallow-anchor chained prospecting + offset tracking + Voronoi escape | [20261125_v03_9m08.381s_d30b5f59.py](history/20261125_v03_9m08.381s_d30b5f59.py) |
 | 2026-12-06 | Live **5:37.567** (22 official runs, request 650); local random 5:40.530 (22 runs) | Single shallow anchor shaft, in-place chained prospecting, `(±1,±1)` offset tracking, Voronoi gradient escape, safe Rock wavefront | [20261206_v04_5m37.567s_b4a0f91.py](history/20261206_v04_5m37.567s_b4a0f91.py) |
 | 2026-12-24 | Rust random **5:06.725** (`306.725 s`, 24/24 runs); 40-seed paired `−32.05 s` (`40/40`); C# 4-seed `−32.020 s` (`4/4`) | Target-matched `place(Dirt)+dig()` relay chain, min-hardness local dig, 4-pt triangulation, `-5` shallow anchor (`v05`) | [v05](history/20261224_v05_sim_5m06.725s.py) |
-| 2026-12-29 | Rust 8 fixed seeds **4:56.917 (296.917 s**, **−7.827 s**); 16 seeds **296.358 s** (**−8.326 s**); C# seed 1 **299.390 s** (0 errors) | `z=-1` 1-dig shallow reroll + `(0,0,-1)/(1,0,-1)` lookup + matched iron economy + hot-path VM slimming (`v06`) | [Current Script](../../scripts/lb_ores_single.py) |
+| 2026-12-29 | Rust 8 fixed seeds **4:56.917 (296.917 s**, **−7.827 s**); 16 seeds **296.358 s** (**−8.326 s**); C# seed 1 **299.390 s** (0 errors) | `z=-1` 1-dig shallow reroll + `(0,0,-1)/(1,0,-1)` lookup + matched iron economy + hot-path VM slimming (`v06`) | [v06](history/20270101_v06_sim_4m56.917s.py) |
+| 2027-01-01 | Rust 1–8 · 296.875 s | Checked movement on the 8-wide map | [v07](../../scripts/lb_ores_single.py) |
 
 <details>
 <summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>
