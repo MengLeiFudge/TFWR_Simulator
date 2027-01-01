@@ -122,9 +122,9 @@
     },
     "lb_mushrooms_single": {
       "label": "蘑菇·单机",
-      "simulation_seconds": 243.11,
-      "simulation_basis": "2026-12-30 v15（0t Peano (zc,z,g2) 链 + 静态 r1bf_0..63 + SetNode 门控 sh2/sh3/find_any_r + db_a 内联循环）：Rust 固定 8 种子配对 1..8 均值 244.526→243.110s（4:03.110，8/8 全胜均省 -1.416s，0 失败）；原版 C# seed 1 242.652→241.176s（省 -1.476s，0 错误 0 警告）；原生 AST 99,955，generate.py --check 与 C# --syntax-only 通过。",
-      "direction": "保留 8 边探井与双向配对表。隔离版 hiddenedge 同组省 19.641 秒，独立 64 轮 227.648 秒。**重做揭层与首推衔接**，按 12 月 31 日对照还差 3.957 秒，约 121 次移动或搬运。",
+      "simulation_seconds": 242.97131475,
+      "simulation_basis": "2027-01-01 v16 共用一维移动函数表。Rust 1–8 243.110 → 242.971 秒，8/8 胜。独立 2101–2120 246.096 → 245.955 秒，20/20 胜，均省 0.141 秒，配对差 95% CI [-0.1467, -0.1348] 秒。C# 种子 1 241.031 秒，mushroom 30000。",
+      "direction": "保留探岩与一维路线表，比较揭盖保留同色边和直接推合的动作数。",
       "evidence": "lb_mushrooms_single.md"
     },
     "lb_dynamite": {

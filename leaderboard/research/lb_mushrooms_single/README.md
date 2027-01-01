@@ -4,6 +4,12 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+#### v16 Packed route functions
+
+Movement, the radius-three search and the fallback use one-based packed positions to select existing routes.
+
+Rust 1–8 improved from 243.110 to 242.971 s (8/8). Independent seeds 2101–2120 improved from 246.096 to 245.955 s (20/20), saving 0.141 s on average, paired difference 95% CI [-0.1467, -0.1348] s. C# seed 1 finished in 241.031 s with 30000 mushroom. Native nodes: 99227. Appending the full table took 100194 nodes. Replacing the old two-axis index freed the required space.
+
 ### Proof progress
 
 `lb_mushrooms_single` · `Core:c40433ef7f29` · **mushroom ≥ 30,000** · Single drone · Full unlocks · Starting stock power=1000000000
@@ -120,7 +126,9 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-12 | Live 4:53.783 (#3, 25 runs, request 625); simulated 4:54.329 (30 runs). | Connected spine, integer ready edges, and precompiled movement and neighbor probing | [20261212_v07_4m53.783s_a5bd9a5.py](history/20261212_v07_4m53.783s_a5bd9a5.py) |
 | 2026-12-17 | C# random 40 runs 4:10.037 (`250.037 s`); fixed 1–24 paired −3.558 s | `bda>=2` static Ring-1 intercept + 0t nested tuple counters + zero pop-reappend `be` | [20261217_sim_4m10.037s.py](history/20261217_sim_4m10.037s.py) |
 | 2026-12-27 | Rust 40 pairs strictly faster by **−0.387 / −0.591 s** (both CIs < 0); C# seed 1 **`248.818 s`** (−0.636 s); Rust random 30 runs `252.802 s` | Final-field 1/2-band partial uncovering with zero non-final overhead and exact band expansion | [v13](history/20261227_v13_sim_4m10.175s.py) |
-| 2026-12-29 | Rust 8 fixed seeds **4:04.526 (244.526 s**, 7/8 wins **−4.472 s**); C# seed 1 **242.652 s** (**−6.166 s**, 0 warnings) | Zero-list `0t` scalar flags + 8-row summary + inline `sh1` in `db_a` + tail `q=96/128, idle=2` (`v14`) | [Current Version](../../scripts/lb_mushrooms_single.py) |
+| 2026-12-29 | Rust 8 fixed seeds **4:04.526 (244.526 s**, 7/8 wins **−4.472 s**); C# seed 1 **242.652 s** (**−6.166 s**, 0 warnings) | Zero-list `0t` scalar flags + 8-row summary + inline `sh1` in `db_a` + tail `q=96/128, idle=2` (`v14`) | [v14](history/20261229_v14_sim_4m04.526s.py) |
+| 2026-12-30 | Rust 1–8 · 243.110 s | Peano + r1bf | [v15](history/20270101_v15_sim_4m03.110s.py) |
+| 2027-01-01 | Rust 1–8 · 242.971 s | Packed route functions | [v16](../../scripts/lb_mushrooms_single.py) |
 
 <details>
 <summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>

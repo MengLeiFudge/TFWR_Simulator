@@ -1,4 +1,7 @@
-"""Mushrooms Single v15 generator (0t Peano zc/z/g2 + static r1bf + SetNode sh2/sh3/find_any_r + inline db_a loop)."""
+"""Mushrooms Single v16 generator (0t Peano zc/z/g2 + static r1bf + SetNode sh2/sh3/find_any_r + inline db_a loop)."""
+
+from export_m_cache_next_gen import pack
+from movement import positions, route_functions
 
 SIZE = 8
 CELLS = list(range(SIZE * SIZE))
@@ -133,7 +136,7 @@ def rt_name(a, b):
     return f"rt_{dx}_{dy}"
 
 
-def build_v15(cfg):
+def build_v16(cfg):
     d_rock_lim = cfg.get("d_rock", 10)
     q5 = cfg.get("q5", 96)
     q6 = cfg.get("q6", 128)
@@ -232,24 +235,19 @@ def build_v15(cfg):
     lines.append("Q_TUP = (" + ", ".join(f"Q_{k}" for k in range(q_max)) + ")")
     blocks.append("\n\n".join(lines))
 
-    # 2. Compact 8x8 RT8 routes
+    # 2. One-based cell IDs share the packed displacement table with far searches.
     funcs = []
     for dx in range(SIZE):
         for dy in range(SIZE):
             steps = move_axis(dx, "East", "West") + move_axis(dy, "North", "South")
             body = [f"    move({d})" for d in steps] if steps else ["    return"]
             funcs.append("\n".join([f"def rt_{dx}_{dy}():", *body]))
-    rt8_rows = ["RT8 = ("]
-    for dx in range(SIZE):
-        rt8_rows.append("    (" + ", ".join(f"rt_{dx}_{dy}" for dy in range(SIZE)) + "),")
-    rt8_rows.append(")")
-    x1 = "X1 = (0, " + ", ".join(str(c % SIZE) for c in CELLS) + ")"
-    y1 = "Y1 = (0, " + ", ".join(str(c // SIZE) for c in CELLS) + ")"
+    routes = f'MC_FN = {route_functions(SIZE, "rt")}\nMC_POS = {(0,) + positions(SIZE)!r}'
     move_to = (
         "def move_to(a1, b1):\n"
-        "    RT8[(X1[b1] - X1[a1]) % 8][(Y1[b1] - Y1[a1]) % 8]()"
+        "    MC_FN[MC_POS[b1] - MC_POS[a1]]()"
     )
-    blocks.append("\n\n".join([*funcs, "\n".join(rt8_rows), x1, y1, move_to]))
+    blocks.append("\n\n".join([*funcs, routes, move_to]))
 
     # 3. Cell ops
     lines = []
@@ -363,11 +361,10 @@ def build_v15(cfg):
     lines.append("SH3_TAB = (" + ", ".join(sh3_rows) + ")")
     lines.append(
         "def sh3_scan(a):\n"
-        "    ax = X1[a + 1]\n"
-        "    ay = Y1[a + 1]\n"
+        "    origin = MC_POS[a + 1]\n"
         "    for u in SH3_TAB[a]:\n"
         "        if GR[u]():\n"
-        "            if EXR[u](RT8[(X1[u + 1] - ax) % 8][(Y1[u + 1] - ay) % 8]):\n"
+        "            if EXR[u](MC_FN[MC_POS[u + 1] - origin]):\n"
         "                return u + 1\n"
         "    return 0"
     )
@@ -412,8 +409,7 @@ def build_v15(cfg):
         far_b.append(f"    global row{y}")
     far_b.append("    if True not in {row0, row1, row2, row3, row4, row5, row6, row7}:")
     far_b.append("        return 0")
-    far_b.append("    cx = X1[cur]")
-    far_b.append("    cy = Y1[cur]")
+    far_b.append("    origin = MC_POS[cur]")
     for y in range(8):
         far_b.append(f"    if row{y}:")
         for x in range(8):
@@ -421,7 +417,7 @@ def build_v15(cfg):
             if u == 0:
                 continue
             far_b.append(f"        if r{u}:")
-            far_b.append(f"            if exr_{u}(RT8[({x} - cx) % 8][({y} - cy) % 8]):")
+            far_b.append(f"            if exr_{u}(MC_FN[{pack(x, y, SIZE)} - origin]):")
             far_b.append(f"                return {u + 1}")
         far_b.append(f"        row{y} = False")
     far_b.append("    return 0")
@@ -758,7 +754,7 @@ def build_v15(cfg):
     )
 
     tpl = f"""from __builtins__ import *
-# 完整轮时间：4:03.110（2026-12-30 v15 Rust 固定 1–8 种子均值，8/8 全胜较 v14 省 1.416s；原版 C# seed 1 耗时 241.176s，省 1.476s）。
+# 完整轮时间：4:02.971（2027-01-01 v16，Rust 1–8 均值，独立 2101–2120 全胜，均省 0.141 秒）
 
 def lb_mushrooms_single():
     global q
@@ -972,5 +968,5 @@ if __name__ == "__main__":
 
 def generate(params, source):
     if source is not None:
-        raise ValueError("蘑菇单机 v15 独立生成器不使用母版")
-    return build_v15(params)
+        raise ValueError("蘑菇单机 v16 独立生成器不使用母版")
+    return build_v16(params)

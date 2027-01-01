@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：4:03.110（2026-12-30 v15 Rust 固定 1–8 种子均值，8/8 全胜较 v14 省 1.416s；原版 C# seed 1 耗时 241.176s，省 1.476s）。
+# 完整轮时间：4:02.971（2027-01-01 v16，Rust 1–8 均值，独立 2101–2120 全胜，均省 0.141 秒）
 # 生成自：leaderboard/research/lb_mushrooms_single/mushroom_single_gen.py
 # 生成配置：leaderboard/research/lb_mushrooms_single/lb_mushrooms_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -1521,23 +1521,11 @@ def rt_7_7():
     move(West)
     move(South)
 
-RT8 = (
-    (rt_0_0, rt_0_1, rt_0_2, rt_0_3, rt_0_4, rt_0_5, rt_0_6, rt_0_7),
-    (rt_1_0, rt_1_1, rt_1_2, rt_1_3, rt_1_4, rt_1_5, rt_1_6, rt_1_7),
-    (rt_2_0, rt_2_1, rt_2_2, rt_2_3, rt_2_4, rt_2_5, rt_2_6, rt_2_7),
-    (rt_3_0, rt_3_1, rt_3_2, rt_3_3, rt_3_4, rt_3_5, rt_3_6, rt_3_7),
-    (rt_4_0, rt_4_1, rt_4_2, rt_4_3, rt_4_4, rt_4_5, rt_4_6, rt_4_7),
-    (rt_5_0, rt_5_1, rt_5_2, rt_5_3, rt_5_4, rt_5_5, rt_5_6, rt_5_7),
-    (rt_6_0, rt_6_1, rt_6_2, rt_6_3, rt_6_4, rt_6_5, rt_6_6, rt_6_7),
-    (rt_7_0, rt_7_1, rt_7_2, rt_7_3, rt_7_4, rt_7_5, rt_7_6, rt_7_7),
-)
-
-X1 = (0, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7)
-
-Y1 = (0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 7)
+MC_FN = (rt_0_0, rt_0_1, rt_0_2, rt_0_3, rt_0_4, rt_0_5, rt_0_6, rt_0_7, None, None, rt_1_1, rt_1_2, rt_1_3, rt_1_4, rt_1_5, rt_1_6, rt_1_7, rt_1_0, rt_1_1, rt_1_2, rt_1_3, rt_1_4, rt_1_5, rt_1_6, rt_1_7, None, None, rt_2_1, rt_2_2, rt_2_3, rt_2_4, rt_2_5, rt_2_6, rt_2_7, rt_2_0, rt_2_1, rt_2_2, rt_2_3, rt_2_4, rt_2_5, rt_2_6, rt_2_7, None, None, rt_3_1, rt_3_2, rt_3_3, rt_3_4, rt_3_5, rt_3_6, rt_3_7, rt_3_0, rt_3_1, rt_3_2, rt_3_3, rt_3_4, rt_3_5, rt_3_6, rt_3_7, None, None, rt_4_1, rt_4_2, rt_4_3, rt_4_4, rt_4_5, rt_4_6, rt_4_7, rt_4_0, rt_4_1, rt_4_2, rt_4_3, rt_4_4, rt_4_5, rt_4_6, rt_4_7, None, None, rt_5_1, rt_5_2, rt_5_3, rt_5_4, rt_5_5, rt_5_6, rt_5_7, rt_5_0, rt_5_1, rt_5_2, rt_5_3, rt_5_4, rt_5_5, rt_5_6, rt_5_7, None, None, rt_6_1, rt_6_2, rt_6_3, rt_6_4, rt_6_5, rt_6_6, rt_6_7, rt_6_0, rt_6_1, rt_6_2, rt_6_3, rt_6_4, rt_6_5, rt_6_6, rt_6_7, None, None, rt_7_1, rt_7_2, rt_7_3, rt_7_4, rt_7_5, rt_7_6, rt_7_7, rt_7_0, rt_7_1, rt_7_2, rt_7_3, rt_7_4, rt_7_5, rt_7_6, rt_7_7, None, None, rt_0_1, rt_0_2, rt_0_3, rt_0_4, rt_0_5, rt_0_6, rt_0_7)
+MC_POS = (0, 0, 17, 34, 51, 68, 85, 102, 119, 1, 18, 35, 52, 69, 86, 103, 120, 2, 19, 36, 53, 70, 87, 104, 121, 3, 20, 37, 54, 71, 88, 105, 122, 4, 21, 38, 55, 72, 89, 106, 123, 5, 22, 39, 56, 73, 90, 107, 124, 6, 23, 40, 57, 74, 91, 108, 125, 7, 24, 41, 58, 75, 92, 109, 126)
 
 def move_to(a1, b1):
-    RT8[(X1[b1] - X1[a1]) % 8][(Y1[b1] - Y1[a1]) % 8]()
+    MC_FN[MC_POS[b1] - MC_POS[a1]]()
 N0 = (8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 0, 1, 2, 3, 4, 5, 6, 7)
 N1 = (1, 2, 3, 4, 5, 6, 7, 0, 9, 10, 11, 12, 13, 14, 15, 8, 17, 18, 19, 20, 21, 22, 23, 16, 25, 26, 27, 28, 29, 30, 31, 24, 33, 34, 35, 36, 37, 38, 39, 32, 41, 42, 43, 44, 45, 46, 47, 40, 49, 50, 51, 52, 53, 54, 55, 48, 57, 58, 59, 60, 61, 62, 63, 56)
 N2 = (56, 57, 58, 59, 60, 61, 62, 63, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55)
@@ -8103,11 +8091,10 @@ GR = (None, gr_1, gr_2, gr_3, gr_4, gr_5, gr_6, gr_7, gr_8, gr_9, gr_10, gr_11, 
 EXR = (None, exr_1, exr_2, exr_3, exr_4, exr_5, exr_6, exr_7, exr_8, exr_9, exr_10, exr_11, exr_12, exr_13, exr_14, exr_15, exr_16, exr_17, exr_18, exr_19, exr_20, exr_21, exr_22, exr_23, exr_24, exr_25, exr_26, exr_27, exr_28, exr_29, exr_30, exr_31, exr_32, exr_33, exr_34, exr_35, exr_36, exr_37, exr_38, exr_39, exr_40, exr_41, exr_42, exr_43, exr_44, exr_45, exr_46, exr_47, exr_48, exr_49, exr_50, exr_51, exr_52, exr_53, exr_54, exr_55, exr_56, exr_57, exr_58, exr_59, exr_60, exr_61, exr_62, exr_63)
 SH3_TAB = ((3, 5, 10, 14, 17, 23, 24, 40, 49, 55, 58, 62), (4, 6, 11, 15, 16, 18, 25, 41, 48, 50, 59, 63), (5, 7, 8, 12, 17, 19, 26, 42, 49, 51, 56, 60), (6, 9, 13, 18, 20, 27, 43, 50, 52, 57, 61), (1, 7, 10, 14, 19, 21, 28, 44, 51, 53, 58, 62), (2, 11, 15, 20, 22, 29, 45, 52, 54, 59, 63), (1, 3, 8, 12, 21, 23, 30, 46, 53, 55, 56, 60), (2, 4, 9, 13, 16, 22, 31, 47, 48, 54, 57, 61), (2, 6, 11, 13, 18, 22, 25, 31, 32, 48, 57, 63), (3, 7, 12, 14, 19, 23, 24, 26, 33, 49, 56, 58), (4, 13, 15, 16, 20, 25, 27, 34, 50, 57, 59), (1, 5, 8, 14, 17, 21, 26, 28, 35, 51, 58, 60), (2, 6, 9, 15, 18, 22, 27, 29, 36, 52, 59, 61), (3, 7, 8, 10, 19, 23, 28, 30, 37, 53, 60, 62), (4, 9, 11, 16, 20, 29, 31, 38, 54, 61, 63), (1, 5, 10, 12, 17, 21, 24, 30, 39, 55, 56, 62), (1, 7, 10, 14, 19, 21, 26, 30, 33, 39, 40, 56), (2, 11, 15, 20, 22, 27, 31, 32, 34, 41, 57), (1, 3, 8, 12, 21, 23, 24, 28, 33, 35, 42, 58), (2, 4, 9, 13, 16, 22, 25, 29, 34, 36, 43, 59), (3, 5, 10, 14, 17, 23, 26, 30, 35, 37, 44, 60), (4, 6, 11, 15, 16, 18, 27, 31, 36, 38, 45, 61), (5, 7, 8, 12, 17, 19, 24, 28, 37, 39, 46, 62), (6, 9, 13, 18, 20, 25, 29, 32, 38, 47, 63), (9, 15, 18, 22, 27, 29, 34, 38, 41, 47, 48), (1, 8, 10, 19, 23, 28, 30, 35, 39, 40, 42, 49), (2, 9, 11, 16, 20, 29, 31, 32, 36, 41, 43, 50), (3, 10, 12, 17, 21, 24, 30, 33, 37, 42, 44, 51), (4, 11, 13, 18, 22, 25, 31, 34, 38, 43, 45, 52), (5, 12, 14, 19, 23, 24, 26, 35, 39, 44, 46, 53), (6, 13, 15, 16, 20, 25, 27, 32, 36, 45, 47, 54), (7, 8, 14, 17, 21, 26, 28, 33, 37, 40, 46, 55), (8, 17, 23, 26, 30, 35, 37, 42, 46, 49, 55, 56), (9, 16, 18, 27, 31, 36, 38, 43, 47, 48, 50, 57), (10, 17, 19, 24, 28, 37, 39, 40, 44, 49, 51, 58), (11, 18, 20, 25, 29, 32, 38, 41, 45, 50, 52, 59), (12, 19, 21, 26, 30, 33, 39, 42, 46, 51, 53, 60), (13, 20, 22, 27, 31, 32, 34, 43, 47, 52, 54, 61), (14, 21, 23, 24, 28, 33, 35, 40, 44, 53, 55, 62), (15, 16, 22, 25, 29, 34, 36, 41, 45, 48, 54, 63), (16, 25, 31, 34, 38, 43, 45, 50, 54, 57, 63), (1, 17, 24, 26, 35, 39, 44, 46, 51, 55, 56, 58), (2, 18, 25, 27, 32, 36, 45, 47, 48, 52, 57, 59), (3, 19, 26, 28, 33, 37, 40, 46, 49, 53, 58, 60), (4, 20, 27, 29, 34, 38, 41, 47, 50, 54, 59, 61), (5, 21, 28, 30, 35, 39, 40, 42, 51, 55, 60, 62), (6, 22, 29, 31, 32, 36, 41, 43, 48, 52, 61, 63), (7, 23, 24, 30, 33, 37, 42, 44, 49, 53, 56, 62), (1, 7, 8, 24, 33, 39, 42, 46, 51, 53, 58, 62), (2, 9, 25, 32, 34, 43, 47, 52, 54, 59, 63), (1, 3, 10, 26, 33, 35, 40, 44, 53, 55, 56, 60), (2, 4, 11, 27, 34, 36, 41, 45, 48, 54, 57, 61), (3, 5, 12, 28, 35, 37, 42, 46, 49, 55, 58, 62), (4, 6, 13, 29, 36, 38, 43, 47, 48, 50, 59, 63), (5, 7, 14, 30, 37, 39, 40, 44, 49, 51, 56, 60), (6, 15, 31, 32, 38, 41, 45, 50, 52, 57, 61), (2, 6, 9, 15, 16, 32, 41, 47, 50, 54, 59, 61), (3, 7, 8, 10, 17, 33, 40, 42, 51, 55, 60, 62), (4, 9, 11, 18, 34, 41, 43, 48, 52, 61, 63), (1, 5, 10, 12, 19, 35, 42, 44, 49, 53, 56, 62), (2, 6, 11, 13, 20, 36, 43, 45, 50, 54, 57, 63), (3, 7, 12, 14, 21, 37, 44, 46, 51, 55, 56, 58), (4, 13, 15, 22, 38, 45, 47, 48, 52, 57, 59), (1, 5, 8, 14, 23, 39, 40, 46, 49, 53, 58, 60))
 def sh3_scan(a):
-    ax = X1[a + 1]
-    ay = Y1[a + 1]
+    origin = MC_POS[a + 1]
     for u in SH3_TAB[a]:
         if GR[u]():
-            if EXR[u](RT8[(X1[u + 1] - ax) % 8][(Y1[u + 1] - ay) % 8]):
+            if EXR[u](MC_FN[MC_POS[u + 1] - origin]):
                 return u + 1
     return 0
 R_0 = (North, South, dcur_8, 9)
@@ -10177,211 +10164,210 @@ def find_any_r(cur):
     global row7
     if True not in {row0, row1, row2, row3, row4, row5, row6, row7}:
         return 0
-    cx = X1[cur]
-    cy = Y1[cur]
+    origin = MC_POS[cur]
     if row0:
         if r1:
-            if exr_1(RT8[(1 - cx) % 8][(0 - cy) % 8]):
+            if exr_1(MC_FN[17 - origin]):
                 return 2
         if r2:
-            if exr_2(RT8[(2 - cx) % 8][(0 - cy) % 8]):
+            if exr_2(MC_FN[34 - origin]):
                 return 3
         if r3:
-            if exr_3(RT8[(3 - cx) % 8][(0 - cy) % 8]):
+            if exr_3(MC_FN[51 - origin]):
                 return 4
         if r4:
-            if exr_4(RT8[(4 - cx) % 8][(0 - cy) % 8]):
+            if exr_4(MC_FN[68 - origin]):
                 return 5
         if r5:
-            if exr_5(RT8[(5 - cx) % 8][(0 - cy) % 8]):
+            if exr_5(MC_FN[85 - origin]):
                 return 6
         if r6:
-            if exr_6(RT8[(6 - cx) % 8][(0 - cy) % 8]):
+            if exr_6(MC_FN[102 - origin]):
                 return 7
         if r7:
-            if exr_7(RT8[(7 - cx) % 8][(0 - cy) % 8]):
+            if exr_7(MC_FN[119 - origin]):
                 return 8
         row0 = False
     if row1:
         if r8:
-            if exr_8(RT8[(0 - cx) % 8][(1 - cy) % 8]):
+            if exr_8(MC_FN[1 - origin]):
                 return 9
         if r9:
-            if exr_9(RT8[(1 - cx) % 8][(1 - cy) % 8]):
+            if exr_9(MC_FN[18 - origin]):
                 return 10
         if r10:
-            if exr_10(RT8[(2 - cx) % 8][(1 - cy) % 8]):
+            if exr_10(MC_FN[35 - origin]):
                 return 11
         if r11:
-            if exr_11(RT8[(3 - cx) % 8][(1 - cy) % 8]):
+            if exr_11(MC_FN[52 - origin]):
                 return 12
         if r12:
-            if exr_12(RT8[(4 - cx) % 8][(1 - cy) % 8]):
+            if exr_12(MC_FN[69 - origin]):
                 return 13
         if r13:
-            if exr_13(RT8[(5 - cx) % 8][(1 - cy) % 8]):
+            if exr_13(MC_FN[86 - origin]):
                 return 14
         if r14:
-            if exr_14(RT8[(6 - cx) % 8][(1 - cy) % 8]):
+            if exr_14(MC_FN[103 - origin]):
                 return 15
         if r15:
-            if exr_15(RT8[(7 - cx) % 8][(1 - cy) % 8]):
+            if exr_15(MC_FN[120 - origin]):
                 return 16
         row1 = False
     if row2:
         if r16:
-            if exr_16(RT8[(0 - cx) % 8][(2 - cy) % 8]):
+            if exr_16(MC_FN[2 - origin]):
                 return 17
         if r17:
-            if exr_17(RT8[(1 - cx) % 8][(2 - cy) % 8]):
+            if exr_17(MC_FN[19 - origin]):
                 return 18
         if r18:
-            if exr_18(RT8[(2 - cx) % 8][(2 - cy) % 8]):
+            if exr_18(MC_FN[36 - origin]):
                 return 19
         if r19:
-            if exr_19(RT8[(3 - cx) % 8][(2 - cy) % 8]):
+            if exr_19(MC_FN[53 - origin]):
                 return 20
         if r20:
-            if exr_20(RT8[(4 - cx) % 8][(2 - cy) % 8]):
+            if exr_20(MC_FN[70 - origin]):
                 return 21
         if r21:
-            if exr_21(RT8[(5 - cx) % 8][(2 - cy) % 8]):
+            if exr_21(MC_FN[87 - origin]):
                 return 22
         if r22:
-            if exr_22(RT8[(6 - cx) % 8][(2 - cy) % 8]):
+            if exr_22(MC_FN[104 - origin]):
                 return 23
         if r23:
-            if exr_23(RT8[(7 - cx) % 8][(2 - cy) % 8]):
+            if exr_23(MC_FN[121 - origin]):
                 return 24
         row2 = False
     if row3:
         if r24:
-            if exr_24(RT8[(0 - cx) % 8][(3 - cy) % 8]):
+            if exr_24(MC_FN[3 - origin]):
                 return 25
         if r25:
-            if exr_25(RT8[(1 - cx) % 8][(3 - cy) % 8]):
+            if exr_25(MC_FN[20 - origin]):
                 return 26
         if r26:
-            if exr_26(RT8[(2 - cx) % 8][(3 - cy) % 8]):
+            if exr_26(MC_FN[37 - origin]):
                 return 27
         if r27:
-            if exr_27(RT8[(3 - cx) % 8][(3 - cy) % 8]):
+            if exr_27(MC_FN[54 - origin]):
                 return 28
         if r28:
-            if exr_28(RT8[(4 - cx) % 8][(3 - cy) % 8]):
+            if exr_28(MC_FN[71 - origin]):
                 return 29
         if r29:
-            if exr_29(RT8[(5 - cx) % 8][(3 - cy) % 8]):
+            if exr_29(MC_FN[88 - origin]):
                 return 30
         if r30:
-            if exr_30(RT8[(6 - cx) % 8][(3 - cy) % 8]):
+            if exr_30(MC_FN[105 - origin]):
                 return 31
         if r31:
-            if exr_31(RT8[(7 - cx) % 8][(3 - cy) % 8]):
+            if exr_31(MC_FN[122 - origin]):
                 return 32
         row3 = False
     if row4:
         if r32:
-            if exr_32(RT8[(0 - cx) % 8][(4 - cy) % 8]):
+            if exr_32(MC_FN[4 - origin]):
                 return 33
         if r33:
-            if exr_33(RT8[(1 - cx) % 8][(4 - cy) % 8]):
+            if exr_33(MC_FN[21 - origin]):
                 return 34
         if r34:
-            if exr_34(RT8[(2 - cx) % 8][(4 - cy) % 8]):
+            if exr_34(MC_FN[38 - origin]):
                 return 35
         if r35:
-            if exr_35(RT8[(3 - cx) % 8][(4 - cy) % 8]):
+            if exr_35(MC_FN[55 - origin]):
                 return 36
         if r36:
-            if exr_36(RT8[(4 - cx) % 8][(4 - cy) % 8]):
+            if exr_36(MC_FN[72 - origin]):
                 return 37
         if r37:
-            if exr_37(RT8[(5 - cx) % 8][(4 - cy) % 8]):
+            if exr_37(MC_FN[89 - origin]):
                 return 38
         if r38:
-            if exr_38(RT8[(6 - cx) % 8][(4 - cy) % 8]):
+            if exr_38(MC_FN[106 - origin]):
                 return 39
         if r39:
-            if exr_39(RT8[(7 - cx) % 8][(4 - cy) % 8]):
+            if exr_39(MC_FN[123 - origin]):
                 return 40
         row4 = False
     if row5:
         if r40:
-            if exr_40(RT8[(0 - cx) % 8][(5 - cy) % 8]):
+            if exr_40(MC_FN[5 - origin]):
                 return 41
         if r41:
-            if exr_41(RT8[(1 - cx) % 8][(5 - cy) % 8]):
+            if exr_41(MC_FN[22 - origin]):
                 return 42
         if r42:
-            if exr_42(RT8[(2 - cx) % 8][(5 - cy) % 8]):
+            if exr_42(MC_FN[39 - origin]):
                 return 43
         if r43:
-            if exr_43(RT8[(3 - cx) % 8][(5 - cy) % 8]):
+            if exr_43(MC_FN[56 - origin]):
                 return 44
         if r44:
-            if exr_44(RT8[(4 - cx) % 8][(5 - cy) % 8]):
+            if exr_44(MC_FN[73 - origin]):
                 return 45
         if r45:
-            if exr_45(RT8[(5 - cx) % 8][(5 - cy) % 8]):
+            if exr_45(MC_FN[90 - origin]):
                 return 46
         if r46:
-            if exr_46(RT8[(6 - cx) % 8][(5 - cy) % 8]):
+            if exr_46(MC_FN[107 - origin]):
                 return 47
         if r47:
-            if exr_47(RT8[(7 - cx) % 8][(5 - cy) % 8]):
+            if exr_47(MC_FN[124 - origin]):
                 return 48
         row5 = False
     if row6:
         if r48:
-            if exr_48(RT8[(0 - cx) % 8][(6 - cy) % 8]):
+            if exr_48(MC_FN[6 - origin]):
                 return 49
         if r49:
-            if exr_49(RT8[(1 - cx) % 8][(6 - cy) % 8]):
+            if exr_49(MC_FN[23 - origin]):
                 return 50
         if r50:
-            if exr_50(RT8[(2 - cx) % 8][(6 - cy) % 8]):
+            if exr_50(MC_FN[40 - origin]):
                 return 51
         if r51:
-            if exr_51(RT8[(3 - cx) % 8][(6 - cy) % 8]):
+            if exr_51(MC_FN[57 - origin]):
                 return 52
         if r52:
-            if exr_52(RT8[(4 - cx) % 8][(6 - cy) % 8]):
+            if exr_52(MC_FN[74 - origin]):
                 return 53
         if r53:
-            if exr_53(RT8[(5 - cx) % 8][(6 - cy) % 8]):
+            if exr_53(MC_FN[91 - origin]):
                 return 54
         if r54:
-            if exr_54(RT8[(6 - cx) % 8][(6 - cy) % 8]):
+            if exr_54(MC_FN[108 - origin]):
                 return 55
         if r55:
-            if exr_55(RT8[(7 - cx) % 8][(6 - cy) % 8]):
+            if exr_55(MC_FN[125 - origin]):
                 return 56
         row6 = False
     if row7:
         if r56:
-            if exr_56(RT8[(0 - cx) % 8][(7 - cy) % 8]):
+            if exr_56(MC_FN[7 - origin]):
                 return 57
         if r57:
-            if exr_57(RT8[(1 - cx) % 8][(7 - cy) % 8]):
+            if exr_57(MC_FN[24 - origin]):
                 return 58
         if r58:
-            if exr_58(RT8[(2 - cx) % 8][(7 - cy) % 8]):
+            if exr_58(MC_FN[41 - origin]):
                 return 59
         if r59:
-            if exr_59(RT8[(3 - cx) % 8][(7 - cy) % 8]):
+            if exr_59(MC_FN[58 - origin]):
                 return 60
         if r60:
-            if exr_60(RT8[(4 - cx) % 8][(7 - cy) % 8]):
+            if exr_60(MC_FN[75 - origin]):
                 return 61
         if r61:
-            if exr_61(RT8[(5 - cx) % 8][(7 - cy) % 8]):
+            if exr_61(MC_FN[92 - origin]):
                 return 62
         if r62:
-            if exr_62(RT8[(6 - cx) % 8][(7 - cy) % 8]):
+            if exr_62(MC_FN[109 - origin]):
                 return 63
         if r63:
-            if exr_63(RT8[(7 - cx) % 8][(7 - cy) % 8]):
+            if exr_63(MC_FN[126 - origin]):
                 return 64
         row7 = False
     return 0
