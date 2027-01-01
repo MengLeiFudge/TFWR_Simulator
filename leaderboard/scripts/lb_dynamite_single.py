@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：2:21.551（2026-12-30 v14 Rust 固定 1–8 种子均值，8/8 全胜较 v13 省 1.141s；原版 C# seed 1 耗时 137.243s，省 1.107s）。
+# 完整轮时间：2:21.368（2027-01-01 v15，Rust 1–8 均值，独立 2101–2120 全胜，均省 0.207 秒）
 # 生成自：leaderboard/research/lb_dynamite_single/dynamite_single_gen.py
 # 生成配置：leaderboard/research/lb_dynamite_single/lb_dynamite_single.codegen.json
 # 修改策略请编辑生成器或配方并重新生成，勿直接修改本文件。
@@ -134,16 +134,9 @@ def lb_dynamite_single():
         (40, 41, 49, 56, 57), (40, 41, 42, 48, 50, 56, 57, 58), (41, 42, 43, 49, 51, 57, 58, 59), (42, 43, 44, 50, 52, 58, 59, 60), (43, 44, 45, 51, 53, 59, 60, 61), (44, 45, 46, 52, 54, 60, 61, 62), (45, 46, 47, 53, 55, 61, 62, 63), (46, 47, 54, 62, 63),
         (48, 49, 57), (48, 49, 50, 56, 58), (49, 50, 51, 57, 59), (50, 51, 52, 58, 60), (51, 52, 53, 59, 61), (52, 53, 54, 60, 62), (53, 54, 55, 61, 63), (54, 55, 62),
     )
-    p_fns = (
-        (fm_0_0, fm_0_1, fm_0_2, fm_0_3, fm_0_4, fm_0_5, fm_0_6, fm_0_7),
-        (fm_1_0, fm_1_1, fm_1_2, fm_1_3, fm_1_4, fm_1_5, fm_1_6, fm_1_7),
-        (fm_2_0, fm_2_1, fm_2_2, fm_2_3, fm_2_4, fm_2_5, fm_2_6, fm_2_7),
-        (fm_3_0, fm_3_1, fm_3_2, fm_3_3, fm_3_4, fm_3_5, fm_3_6, fm_3_7),
-        (fm_4_0, fm_4_1, fm_4_2, fm_4_3, fm_4_4, fm_4_5, fm_4_6, fm_4_7),
-        (fm_5_0, fm_5_1, fm_5_2, fm_5_3, fm_5_4, fm_5_5, fm_5_6, fm_5_7),
-        (fm_6_0, fm_6_1, fm_6_2, fm_6_3, fm_6_4, fm_6_5, fm_6_6, fm_6_7),
-        (fm_7_0, fm_7_1, fm_7_2, fm_7_3, fm_7_4, fm_7_5, fm_7_6, fm_7_7),
-    )
+    mc_pos = (0, 17, 34, 51, 68, 85, 102, 119, 1, 18, 35, 52, 69, 86, 103, 120, 2, 19, 36, 53, 70, 87, 104, 121, 3, 20, 37, 54, 71, 88, 105, 122, 4, 21, 38, 55, 72, 89, 106, 123, 5, 22, 39, 56, 73, 90, 107, 124, 6, 23, 40, 57, 74, 91, 108, 125, 7, 24, 41, 58, 75, 92, 109, 126)
+    md = (0, 1, 2, 3, 4, 3, 2, 1, None, None, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2, None, None, 3, 4, 5, 6, 5, 4, 3, 2, 3, 4, 5, 6, 5, 4, 3, None, None, 4, 5, 6, 7, 6, 5, 4, 3, 4, 5, 6, 7, 6, 5, 4, None, None, 5, 6, 7, 8, 7, 6, 5, 4, 5, 6, 7, 8, 7, 6, 5, None, None, 4, 5, 6, 7, 6, 5, 4, 3, 4, 5, 6, 7, 6, 5, 4, None, None, 3, 4, 5, 6, 5, 4, 3, 2, 3, 4, 5, 6, 5, 4, 3, None, None, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2, None, None, 1, 2, 3, 4, 3, 2, 1)
+    mc_fn = (fm_0_0, fm_0_1, fm_0_2, fm_0_3, fm_0_4, fm_0_5, fm_0_6, fm_0_7, None, None, fm_1_1, fm_1_2, fm_1_3, fm_1_4, fm_1_5, fm_1_6, fm_1_7, fm_1_0, fm_1_1, fm_1_2, fm_1_3, fm_1_4, fm_1_5, fm_1_6, fm_1_7, None, None, fm_2_1, fm_2_2, fm_2_3, fm_2_4, fm_2_5, fm_2_6, fm_2_7, fm_2_0, fm_2_1, fm_2_2, fm_2_3, fm_2_4, fm_2_5, fm_2_6, fm_2_7, None, None, fm_3_1, fm_3_2, fm_3_3, fm_3_4, fm_3_5, fm_3_6, fm_3_7, fm_3_0, fm_3_1, fm_3_2, fm_3_3, fm_3_4, fm_3_5, fm_3_6, fm_3_7, None, None, fm_4_1, fm_4_2, fm_4_3, fm_4_4, fm_4_5, fm_4_6, fm_4_7, fm_4_0, fm_4_1, fm_4_2, fm_4_3, fm_4_4, fm_4_5, fm_4_6, fm_4_7, None, None, fm_5_1, fm_5_2, fm_5_3, fm_5_4, fm_5_5, fm_5_6, fm_5_7, fm_5_0, fm_5_1, fm_5_2, fm_5_3, fm_5_4, fm_5_5, fm_5_6, fm_5_7, None, None, fm_6_1, fm_6_2, fm_6_3, fm_6_4, fm_6_5, fm_6_6, fm_6_7, fm_6_0, fm_6_1, fm_6_2, fm_6_3, fm_6_4, fm_6_5, fm_6_6, fm_6_7, None, None, fm_7_1, fm_7_2, fm_7_3, fm_7_4, fm_7_5, fm_7_6, fm_7_7, fm_7_0, fm_7_1, fm_7_2, fm_7_3, fm_7_4, fm_7_5, fm_7_6, fm_7_7, None, None, fm_0_1, fm_0_2, fm_0_3, fm_0_4, fm_0_5, fm_0_6, fm_0_7)
     dive_lo = (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     dive_mid = (1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     dive_hi = (1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -299,13 +292,11 @@ def lb_dynamite_single():
                             dig()
                             return
 
-            cx = cx_tab[cur]
-            cy = cy_tab[cur]
-            dxr = d8[cx]
-            dyr = d8[cy]
-            nxt = pick_best_safe(dxr, dyr)
+            origin = mc_pos[cur]
+            dyr = d8[cy_tab[cur]]
+            nxt = pick_best_safe(origin, dyr, md)
             if nxt >= 0:
-                p_fns[cx_tab[nxt] - cx][cy_tab[nxt] - cy]()
+                mc_fn[mc_pos[nxt] - origin]()
                 if pick_bs >= 10:
                     dig_to_depth()
                     EX_FNS[nxt]()
@@ -374,7 +365,7 @@ def lb_dynamite_single():
                                 if not e_c:
                                     p += 0.08
                                 if p <= best_p_hi:
-                                    d = dxr[cx_tab[c]] + dyr[cy_tab[c]]
+                                    d = md[mc_pos[c] - origin]
                                     if not e_c:
                                         d += 4
                                     if p < best_p_lo:
@@ -402,7 +393,7 @@ def lb_dynamite_single():
                                             if not e_c:
                                                 p += 0.08
                                             if p <= best_p_hi:
-                                                d = dxr[cx_tab[c]] + dyr[cy_tab[c]]
+                                                d = md[mc_pos[c] - origin]
                                                 if not e_c:
                                                     d += 4
                                                 if p < best_p_lo:
@@ -433,7 +424,7 @@ def lb_dynamite_single():
                 dig()
                 break
 
-            p_fns[cx_tab[guess] - cx][cy_tab[guess] - cy]()
+            mc_fn[mc_pos[guess] - origin]()
             cur = guess
             if not ex_a[guess]:
                 dig_to_depth()
@@ -8232,7 +8223,7 @@ def snap_unk_ex(ex_a):
         ex_a[63] = ex63
     return unks
 
-def pick_best_safe(dxr, dyr):
+def pick_best_safe(origin, dyr, md):
     global pick_bs
     best_c = -1
     best_s = 999
@@ -8240,7 +8231,7 @@ def pick_best_safe(dxr, dyr):
     if ia0 != is0:
         sy = dyr[0]
         if sf0:
-            s = dxr[0] + sy
+            s = md[0 - origin]
             if not ex0:
                 s += 10
             if s <= best_s:
@@ -8250,7 +8241,7 @@ def pick_best_safe(dxr, dyr):
                     best_s = s
                     best_c = 0
         if sf7:
-            s = dxr[7] + sy
+            s = md[119 - origin]
             if not ex7:
                 s += 10
             if s <= best_s:
@@ -8260,7 +8251,7 @@ def pick_best_safe(dxr, dyr):
                     best_s = s
                     best_c = 7
         if sf1:
-            s = dxr[1] + sy
+            s = md[17 - origin]
             if not ex1:
                 s += 10
             if s <= best_s:
@@ -8270,7 +8261,7 @@ def pick_best_safe(dxr, dyr):
                     best_s = s
                     best_c = 1
         if sf6:
-            s = dxr[6] + sy
+            s = md[102 - origin]
             if not ex6:
                 s += 10
             if s <= best_s:
@@ -8280,7 +8271,7 @@ def pick_best_safe(dxr, dyr):
                     best_s = s
                     best_c = 6
         if sf2:
-            s = dxr[2] + sy
+            s = md[34 - origin]
             if not ex2:
                 s += 10
             if s <= best_s:
@@ -8290,7 +8281,7 @@ def pick_best_safe(dxr, dyr):
                     best_s = s
                     best_c = 2
         if sf5:
-            s = dxr[5] + sy
+            s = md[85 - origin]
             if not ex5:
                 s += 10
             if s <= best_s:
@@ -8300,7 +8291,7 @@ def pick_best_safe(dxr, dyr):
                     best_s = s
                     best_c = 5
         if sf3:
-            s = dxr[3] + sy
+            s = md[51 - origin]
             if not ex3:
                 s += 10
             if s <= best_s:
@@ -8310,7 +8301,7 @@ def pick_best_safe(dxr, dyr):
                     best_s = s
                     best_c = 3
         if sf4:
-            s = dxr[4] + sy
+            s = md[68 - origin]
             if not ex4:
                 s += 10
             if s <= best_s:
@@ -8323,7 +8314,7 @@ def pick_best_safe(dxr, dyr):
         sy = dyr[7]
         if sy <= best_s:
             if sf56:
-                s = dxr[0] + sy
+                s = md[7 - origin]
                 if not ex56:
                     s += 10
                 if s <= best_s:
@@ -8333,7 +8324,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 56
             if sf63:
-                s = dxr[7] + sy
+                s = md[126 - origin]
                 if not ex63:
                     s += 10
                 if s <= best_s:
@@ -8343,7 +8334,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 63
             if sf57:
-                s = dxr[1] + sy
+                s = md[24 - origin]
                 if not ex57:
                     s += 10
                 if s <= best_s:
@@ -8353,7 +8344,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 57
             if sf62:
-                s = dxr[6] + sy
+                s = md[109 - origin]
                 if not ex62:
                     s += 10
                 if s <= best_s:
@@ -8363,7 +8354,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 62
             if sf58:
-                s = dxr[2] + sy
+                s = md[41 - origin]
                 if not ex58:
                     s += 10
                 if s <= best_s:
@@ -8373,7 +8364,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 58
             if sf61:
-                s = dxr[5] + sy
+                s = md[92 - origin]
                 if not ex61:
                     s += 10
                 if s <= best_s:
@@ -8383,7 +8374,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 61
             if sf59:
-                s = dxr[3] + sy
+                s = md[58 - origin]
                 if not ex59:
                     s += 10
                 if s <= best_s:
@@ -8393,7 +8384,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 59
             if sf60:
-                s = dxr[4] + sy
+                s = md[75 - origin]
                 if not ex60:
                     s += 10
                 if s <= best_s:
@@ -8406,7 +8397,7 @@ def pick_best_safe(dxr, dyr):
         sy = dyr[1]
         if sy <= best_s:
             if sf8:
-                s = dxr[0] + sy
+                s = md[1 - origin]
                 if not ex8:
                     s += 10
                 if s <= best_s:
@@ -8416,7 +8407,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 8
             if sf15:
-                s = dxr[7] + sy
+                s = md[120 - origin]
                 if not ex15:
                     s += 10
                 if s <= best_s:
@@ -8426,7 +8417,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 15
             if sf9:
-                s = dxr[1] + sy
+                s = md[18 - origin]
                 if not ex9:
                     s += 10
                 if s <= best_s:
@@ -8436,7 +8427,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 9
             if sf14:
-                s = dxr[6] + sy
+                s = md[103 - origin]
                 if not ex14:
                     s += 10
                 if s <= best_s:
@@ -8446,7 +8437,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 14
             if sf10:
-                s = dxr[2] + sy
+                s = md[35 - origin]
                 if not ex10:
                     s += 10
                 if s <= best_s:
@@ -8456,7 +8447,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 10
             if sf13:
-                s = dxr[5] + sy
+                s = md[86 - origin]
                 if not ex13:
                     s += 10
                 if s <= best_s:
@@ -8466,7 +8457,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 13
             if sf11:
-                s = dxr[3] + sy
+                s = md[52 - origin]
                 if not ex11:
                     s += 10
                 if s <= best_s:
@@ -8476,7 +8467,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 11
             if sf12:
-                s = dxr[4] + sy
+                s = md[69 - origin]
                 if not ex12:
                     s += 10
                 if s <= best_s:
@@ -8489,7 +8480,7 @@ def pick_best_safe(dxr, dyr):
         sy = dyr[6]
         if sy <= best_s:
             if sf48:
-                s = dxr[0] + sy
+                s = md[6 - origin]
                 if not ex48:
                     s += 10
                 if s <= best_s:
@@ -8499,7 +8490,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 48
             if sf55:
-                s = dxr[7] + sy
+                s = md[125 - origin]
                 if not ex55:
                     s += 10
                 if s <= best_s:
@@ -8509,7 +8500,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 55
             if sf49:
-                s = dxr[1] + sy
+                s = md[23 - origin]
                 if not ex49:
                     s += 10
                 if s <= best_s:
@@ -8519,7 +8510,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 49
             if sf54:
-                s = dxr[6] + sy
+                s = md[108 - origin]
                 if not ex54:
                     s += 10
                 if s <= best_s:
@@ -8529,7 +8520,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 54
             if sf50:
-                s = dxr[2] + sy
+                s = md[40 - origin]
                 if not ex50:
                     s += 10
                 if s <= best_s:
@@ -8539,7 +8530,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 50
             if sf53:
-                s = dxr[5] + sy
+                s = md[91 - origin]
                 if not ex53:
                     s += 10
                 if s <= best_s:
@@ -8549,7 +8540,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 53
             if sf51:
-                s = dxr[3] + sy
+                s = md[57 - origin]
                 if not ex51:
                     s += 10
                 if s <= best_s:
@@ -8559,7 +8550,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 51
             if sf52:
-                s = dxr[4] + sy
+                s = md[74 - origin]
                 if not ex52:
                     s += 10
                 if s <= best_s:
@@ -8572,7 +8563,7 @@ def pick_best_safe(dxr, dyr):
         sy = dyr[2]
         if sy <= best_s:
             if sf16:
-                s = dxr[0] + sy
+                s = md[2 - origin]
                 if not ex16:
                     s += 10
                 if s <= best_s:
@@ -8582,7 +8573,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 16
             if sf23:
-                s = dxr[7] + sy
+                s = md[121 - origin]
                 if not ex23:
                     s += 10
                 if s <= best_s:
@@ -8592,7 +8583,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 23
             if sf17:
-                s = dxr[1] + sy
+                s = md[19 - origin]
                 if not ex17:
                     s += 10
                 if s <= best_s:
@@ -8602,7 +8593,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 17
             if sf22:
-                s = dxr[6] + sy
+                s = md[104 - origin]
                 if not ex22:
                     s += 10
                 if s <= best_s:
@@ -8612,7 +8603,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 22
             if sf18:
-                s = dxr[2] + sy
+                s = md[36 - origin]
                 if not ex18:
                     s += 10
                 if s <= best_s:
@@ -8622,7 +8613,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 18
             if sf21:
-                s = dxr[5] + sy
+                s = md[87 - origin]
                 if not ex21:
                     s += 10
                 if s <= best_s:
@@ -8632,7 +8623,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 21
             if sf19:
-                s = dxr[3] + sy
+                s = md[53 - origin]
                 if not ex19:
                     s += 10
                 if s <= best_s:
@@ -8642,7 +8633,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 19
             if sf20:
-                s = dxr[4] + sy
+                s = md[70 - origin]
                 if not ex20:
                     s += 10
                 if s <= best_s:
@@ -8655,7 +8646,7 @@ def pick_best_safe(dxr, dyr):
         sy = dyr[5]
         if sy <= best_s:
             if sf40:
-                s = dxr[0] + sy
+                s = md[5 - origin]
                 if not ex40:
                     s += 10
                 if s <= best_s:
@@ -8665,7 +8656,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 40
             if sf47:
-                s = dxr[7] + sy
+                s = md[124 - origin]
                 if not ex47:
                     s += 10
                 if s <= best_s:
@@ -8675,7 +8666,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 47
             if sf41:
-                s = dxr[1] + sy
+                s = md[22 - origin]
                 if not ex41:
                     s += 10
                 if s <= best_s:
@@ -8685,7 +8676,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 41
             if sf46:
-                s = dxr[6] + sy
+                s = md[107 - origin]
                 if not ex46:
                     s += 10
                 if s <= best_s:
@@ -8695,7 +8686,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 46
             if sf42:
-                s = dxr[2] + sy
+                s = md[39 - origin]
                 if not ex42:
                     s += 10
                 if s <= best_s:
@@ -8705,7 +8696,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 42
             if sf45:
-                s = dxr[5] + sy
+                s = md[90 - origin]
                 if not ex45:
                     s += 10
                 if s <= best_s:
@@ -8715,7 +8706,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 45
             if sf43:
-                s = dxr[3] + sy
+                s = md[56 - origin]
                 if not ex43:
                     s += 10
                 if s <= best_s:
@@ -8725,7 +8716,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 43
             if sf44:
-                s = dxr[4] + sy
+                s = md[73 - origin]
                 if not ex44:
                     s += 10
                 if s <= best_s:
@@ -8738,7 +8729,7 @@ def pick_best_safe(dxr, dyr):
         sy = dyr[3]
         if sy <= best_s:
             if sf24:
-                s = dxr[0] + sy
+                s = md[3 - origin]
                 if not ex24:
                     s += 10
                 if s <= best_s:
@@ -8748,7 +8739,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 24
             if sf31:
-                s = dxr[7] + sy
+                s = md[122 - origin]
                 if not ex31:
                     s += 10
                 if s <= best_s:
@@ -8758,7 +8749,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 31
             if sf25:
-                s = dxr[1] + sy
+                s = md[20 - origin]
                 if not ex25:
                     s += 10
                 if s <= best_s:
@@ -8768,7 +8759,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 25
             if sf30:
-                s = dxr[6] + sy
+                s = md[105 - origin]
                 if not ex30:
                     s += 10
                 if s <= best_s:
@@ -8778,7 +8769,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 30
             if sf26:
-                s = dxr[2] + sy
+                s = md[37 - origin]
                 if not ex26:
                     s += 10
                 if s <= best_s:
@@ -8788,7 +8779,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 26
             if sf29:
-                s = dxr[5] + sy
+                s = md[88 - origin]
                 if not ex29:
                     s += 10
                 if s <= best_s:
@@ -8798,7 +8789,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 29
             if sf27:
-                s = dxr[3] + sy
+                s = md[54 - origin]
                 if not ex27:
                     s += 10
                 if s <= best_s:
@@ -8808,7 +8799,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 27
             if sf28:
-                s = dxr[4] + sy
+                s = md[71 - origin]
                 if not ex28:
                     s += 10
                 if s <= best_s:
@@ -8821,7 +8812,7 @@ def pick_best_safe(dxr, dyr):
         sy = dyr[4]
         if sy <= best_s:
             if sf32:
-                s = dxr[0] + sy
+                s = md[4 - origin]
                 if not ex32:
                     s += 10
                 if s <= best_s:
@@ -8831,7 +8822,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 32
             if sf39:
-                s = dxr[7] + sy
+                s = md[123 - origin]
                 if not ex39:
                     s += 10
                 if s <= best_s:
@@ -8841,7 +8832,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 39
             if sf33:
-                s = dxr[1] + sy
+                s = md[21 - origin]
                 if not ex33:
                     s += 10
                 if s <= best_s:
@@ -8851,7 +8842,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 33
             if sf38:
-                s = dxr[6] + sy
+                s = md[106 - origin]
                 if not ex38:
                     s += 10
                 if s <= best_s:
@@ -8861,7 +8852,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 38
             if sf34:
-                s = dxr[2] + sy
+                s = md[38 - origin]
                 if not ex34:
                     s += 10
                 if s <= best_s:
@@ -8871,7 +8862,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 34
             if sf37:
-                s = dxr[5] + sy
+                s = md[89 - origin]
                 if not ex37:
                     s += 10
                 if s <= best_s:
@@ -8881,7 +8872,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 37
             if sf35:
-                s = dxr[3] + sy
+                s = md[55 - origin]
                 if not ex35:
                     s += 10
                 if s <= best_s:
@@ -8891,7 +8882,7 @@ def pick_best_safe(dxr, dyr):
                         best_s = s
                         best_c = 35
             if sf36:
-                s = dxr[4] + sy
+                s = md[72 - origin]
                 if not ex36:
                     s += 10
                 if s <= best_s:

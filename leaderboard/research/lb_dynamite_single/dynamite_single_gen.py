@@ -2,6 +2,9 @@ import math
 import os
 import sys
 
+from export_m_cache_next_gen import leg, pack, period
+from movement import positions, route_functions
+
 SIZE = 8
 N_CELLS = 64
 
@@ -115,7 +118,7 @@ def generate_s7(
 
     lines = []
     lines.append("from __builtins__ import *")
-    lines.append("# 完整轮时间：2:21.551（2026-12-30 v14 Rust 固定 1–8 种子均值，8/8 全胜较 v13 省 1.141s；原版 C# seed 1 耗时 137.243s，省 1.107s）。")
+    lines.append("# 完整轮时间：2:21.368（2027-01-01 v15，Rust 1–8 均值，独立 2101–2120 全胜，均省 0.207 秒）")
     lines.append("")
 
     lines.append("def lb_dynamite_single():")
@@ -197,15 +200,14 @@ def generate_s7(
         chunk = ", ".join(str(tuple(NEAR[r * 8 + c])) for c in range(8))
         lines.append(f"        {chunk},")
     lines.append("    )")
+    distances = tuple(len(leg((0, 0), p, SIZE, True)) if p else None for p in period(SIZE))
+    lines.append(f"    mc_pos = {positions(SIZE)}")
+    lines.append(f"    md = {distances}")
     if split_fm:
         lines.append("    mx_fns = (" + ", ".join(f"mx_{d}" for d in range(8)) + ")")
         lines.append("    my_fns = (" + ", ".join(f"my_{d}" for d in range(8)) + ")")
     else:
-        lines.append("    p_fns = (")
-        for dx in range(8):
-            row_items = ", ".join(f"fm_{dx}_{dy}" for dy in range(8))
-            lines.append(f"        ({row_items}),")
-        lines.append("    )")
+        lines.append(f"    mc_fn = {route_functions(SIZE, 'fm')}")
 
     dive_lo = tuple(1 if dz <= 21 else 0 for dz in range(48))
     dive_mid = tuple(1 if (dz <= 6 or dz == 9 or 13 <= dz <= 21) else 0 for dz in range(48))
@@ -363,7 +365,7 @@ def generate_s7(
             lines.append(f"{ind}mx_fns[cx_tab[{target_var}] - cx]()")
             lines.append(f"{ind}my_fns[cy_tab[{target_var}] - cy]()")
         else:
-            lines.append(f"{ind}p_fns[cx_tab[{target_var}] - cx][cy_tab[{target_var}] - cy]()")
+            lines.append(f"{ind}mc_fn[mc_pos[{target_var}] - origin]()")
 
     lines.append("        for _ in range(256):")
     lines.append("            if board_done:")
@@ -379,11 +381,12 @@ def generate_s7(
     lines.append("                            dig()")
     lines.append("                            return")
     lines.append("")
-    lines.append("            cx = cx_tab[cur]")
-    lines.append("            cy = cy_tab[cur]")
-    lines.append("            dxr = d8[cx]")
-    lines.append("            dyr = d8[cy]")
-    lines.append("            nxt = pick_best_safe(dxr, dyr)")
+    if split_fm:
+        lines.append("            cx = cx_tab[cur]")
+        lines.append("            cy = cy_tab[cur]")
+    lines.append("            origin = mc_pos[cur]")
+    lines.append("            dyr = d8[cy_tab[cur]]")
+    lines.append("            nxt = pick_best_safe(origin, dyr, md)")
     lines.append("            if nxt >= 0:")
     emit_move_to("                ", "nxt")
     lines.append("                if pick_bs >= 10:")
@@ -454,7 +457,7 @@ def generate_s7(
     lines.append("                                if not e_c:")
     lines.append(f"                                    p += {unex_p_pen}")
     lines.append("                                if p <= best_p_hi:")
-    lines.append("                                    d = dxr[cx_tab[c]] + dyr[cy_tab[c]]")
+    lines.append("                                    d = md[mc_pos[c] - origin]")
     lines.append("                                    if not e_c:")
     lines.append("                                        d += 4")
     lines.append("                                    if p < best_p_lo:")
@@ -482,7 +485,7 @@ def generate_s7(
     lines.append("                                            if not e_c:")
     lines.append(f"                                                p += {unex_p_pen}")
     lines.append("                                            if p <= best_p_hi:")
-    lines.append("                                                d = dxr[cx_tab[c]] + dyr[cy_tab[c]]")
+    lines.append("                                                d = md[mc_pos[c] - origin]")
     lines.append("                                                if not e_c:")
     lines.append("                                                    d += 4")
     lines.append("                                                if p < best_p_lo:")
@@ -734,7 +737,7 @@ def generate_s7(
     lines.append("    return unks")
     lines.append("")
 
-    lines.append("def pick_best_safe(dxr, dyr):")
+    lines.append("def pick_best_safe(origin, dyr, md):")
     lines.append("    global pick_bs")
     lines.append("    best_c = -1")
     lines.append("    best_s = 999")
@@ -748,7 +751,7 @@ def generate_s7(
         for c in (0, 7, 1, 6, 2, 5, 3, 4):
             i = r * 8 + c
             lines.append(f"{ind}if sf{i}:")
-            lines.append(f"{ind}    s = dxr[{c}] + sy")
+            lines.append(f"{ind}    s = md[{pack(c, r, SIZE)} - origin]")
             lines.append(f"{ind}    if not ex{i}:")
             lines.append(f"{ind}        s += {unex_pen}")
             lines.append(f"{ind}    if s <= best_s:")
@@ -1370,7 +1373,7 @@ if __name__ == "__main__":
 
 def generate(params, source):
     if source is not None:
-        raise ValueError("炸药单机 v14 独立生成器不使用母版")
+        raise ValueError("炸药单机 v15 独立生成器不使用母版")
     import inspect
     valid = set(inspect.signature(generate_s7).parameters)
     kw = {k: v for k, v in params.items() if k in valid}

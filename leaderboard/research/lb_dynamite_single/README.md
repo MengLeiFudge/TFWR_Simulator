@@ -4,6 +4,12 @@ English | [简体中文](README.zh-CN.md)
 
 ## Current Strategy and Results
 
+#### v15 Shared displacement for safe-cell distance and movement
+
+Cache the origin once per decision. Keep vertical pruning and use packed distances for safe cells and guesses. Reuse the existing movement functions.
+
+Rust 1–8 improved from 141.551 to 141.368 s (8/8). Independent seeds 2101–2120 improved from 146.713 to 146.506 s (20/20), saving 0.207 s on average, paired difference 95% CI [-0.2272, -0.1871] s. C# seed 1 finished in 137.093 s with 100076 dynamite. Native nodes: 98754. Changing only the route index saved 0.063 s.
+
 ### Proof progress
 
 `lb_dynamite_single` · `Core:c40433ef7f29` · **dynamite ≥ 100,000** · Single drone · Full unlocks · Starting stock power=1000000000
@@ -122,7 +128,9 @@ The table below is ordered by first commit date, with archived source code from 
 | 2026-12-05 | Live 3:12.735 (#6, 38 runs, request 652); random sim 3:12.301 (38 runs) | Static short-hop tables and exact deduction for 1–2 remaining mines | [20261205_v08_3m12.735s_c64f64d.py](history/20261205_v08_3m12.735s_c64f64d.py) |
 | 2026-12-16 | Random sim 2:30.852 (48 runs, 95% CI ±1.393s); holdout 24-seed paired −42.744s (24/24 faster) | Per-cell statically specialized 0t scalar state machine + 0t Peano tuple counters + adaptive 3-row blast descent + in-place swap-pop reverse `run_sub` | [v10](history/20261216_v10_sim_2m30.852s_bebecb0.py) |
 | 2026-12-23 | Rust random 49/49 **2:27.514 (147.514 s)**; 40 seeds 29/40 wins −2.923 s | Opening-9 static 8-step ring `op_s()` + `0t` `clue_i()` / `dec_rem8()` (`v12`) | [v12](history/20261223_v12_sim_2m27.514s.py) |
-| 2026-12-29 | Rust 8 fixed seeds **2:22.692 (142.692 s**, 8/8 sweep **−3.024 s**); C# seed 1 **138.350 s** (**−2.633 s**, 0 errors) | `0t` Peano `uc/u + mc/m` + `clue_u_first` + `opt_bd_md` + `0t` AST compression (`v13`) | Current [lb_dynamite_single.py](../../scripts/lb_dynamite_single.py) |
+| 2026-12-29 | Rust 8 fixed seeds **2:22.692 (142.692 s**, 8/8 sweep **−3.024 s**); C# seed 1 **138.350 s** (**−2.633 s**, 0 errors) | `0t` Peano `uc/u + mc/m` + `clue_u_first` + `opt_bd_md` + `0t` AST compression (`v13`) | [v13](history/20261229_v13_sim_2m22.692s.py) |
+| 2026-12-30 | Rust 1–8 · 141.551 s | Peano + clue_u_first | [v14](history/20270101_v14_sim_2m21.551s.py) |
+| 2027-01-01 | Rust 1–8 · 141.368 s | Shared displacement for safe-cell distance and movement | [v15](../../scripts/lb_dynamite_single.py) |
 
 <details>
 <summary>Previous experiments and hypotheses (retired, limited to their original scope)</summary>

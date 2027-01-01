@@ -98,8 +98,8 @@ from __builtins__ import *
 # 榜单：#1 1:07.717（+8.2%） | #3 1:13.294（-0.1%） | #10 2:06.812（-42.2%）
 
 # leaderboard_run(Leaderboards.Dynamite_Single, "lb_dynamite_single", 10000)
-# 目标：num_items(Items.Dynamite) >= 100_000 | 我方：实机 2:23.244（#5） / 模拟 2:21.551
-# 榜单：#1 2:09.329（+9.5%） | #3 2:11.908（+7.3%） | #10 3:51.231（-38.8%）
+# 目标：num_items(Items.Dynamite) >= 100_000 | 我方：实机 2:23.244（#5） / 模拟 2:21.368
+# 榜单：#1 2:09.329（+9.3%） | #3 2:11.908（+7.2%） | #10 3:51.231（-38.9%）
 
 # leaderboard_run(Leaderboards.Dynamite, "lb_dynamite", 10000)
 # 目标：num_items(Items.Dynamite) >= 10_000_000 | 我方：实机 4:36.434（#4） / 模拟 4:34.684

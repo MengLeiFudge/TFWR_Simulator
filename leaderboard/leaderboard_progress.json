@@ -136,9 +136,9 @@
     },
     "lb_dynamite_single": {
       "label": "炸药·单机",
-      "simulation_seconds": 141.551,
-      "simulation_basis": "2026-12-30 v14（全量 0t AST 元组打包解锁 peano_dg + mark_all_unk_safe 清零去分支 + clue_i 差值复用 + sd() 化简 + 无元组 pick_best_safe）：Rust 固定 8 种子配对 1..8 均值 142.692→141.551s（2:21.551，8/8 全胜均省 -1.141s，0 失败）；原版 C# seed 1 138.350→137.243s（省 -1.107s，0 错误 0 警告）；原生 AST 98,532，generate.py --check 与 C# --syntax-only 通过。",
-      "direction": "保留 8 边九格保护开局与连续下潜。**预置开局状态并重算安全区出入口**。若少 260 步可省 8.56 秒，还要同步压推理费，逐盘扣掉用药。",
+      "simulation_seconds": 141.368261375,
+      "simulation_basis": "2027-01-01 v15 安全格距离与移动共用位移。Rust 1–8 141.551 → 141.368 秒，8/8 胜。独立 2101–2120 146.713 → 146.506 秒，20/20 胜，均省 0.207 秒，配对差 95% CI [-0.2272, -0.1871] 秒。C# 种子 1 137.093 秒，dynamite 100076。",
+      "direction": "保留打包距离，核对断路时的安全出口，统计可省的远跳和两步跳。",
       "evidence": "lb_dynamite_single.md"
     },
     "lb_treasure_map": {
