@@ -1,5 +1,5 @@
 from __builtins__ import *
-# 完整轮时间：3:32.473（2027-01-01 v24，Rust 随机 30 轮，独立配对 23/24 胜，均省 0.859 秒，C# 种子 1 218.142 秒）
+# 完整轮时间：3:32.074（2027-01-01 v25，Rust 1–8 均值，独立 2101–2120 全胜，均省 1.112 秒）
 
 def lb_pyramids():
     Sand = Grounds.Sand
@@ -445,12 +445,11 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
         dig_n = min(nw, 4)
     cur_x = get_pos_x()
     cur_y = get_pos_y()
+    packed = cur_x * 55 + cur_y
 
     if wi < dig_n:
         if cur_x != ex or cur_y != ey:
-            pyramid_move_from_to_27(cur_x, cur_y, ex, ey)
-            cur_x = ex
-            cur_y = ey
+            packed = mc_go(ex * 55 + ey, packed)
         if get_ground_type() != Sand:
             floor_d = -floor
             if dig_n <= 1 or get_pos_z() <= floor + 2:
@@ -542,7 +541,7 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
             continue
         ac = []
         for j in range(cs, ce):
-            x, y = PYR_XY[row[j]]
+            x, y, dest = PYR_XY[row[j]]
             if has_comp and L > safe_d + safe_d + 2:
                 dist = abs(x-ex) + abs(y-ey)
                 if dist > safe_d:
@@ -553,24 +552,23 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
                             break
                     if not keep:
                         continue
-            ac.append((x,y))
+            ac.append((x,y,dest))
         ce = len(ac)
         if not ce:
             continue
         cs = 0
         if first:
             first = False
-            fx, fy = ac[0]
-            for tx, ty in ac:
+            fx, fy, first_pos = ac[0]
+            for tx, ty, target in ac:
                 if not ((tx+ty)%2):
                     fx = tx
                     fy = ty
+                    first_pos = target
                     break
             fh_cur = L - 1
-            if cur_x != fx or cur_y != fy:
-                pyramid_move_from_to_27(cur_x, cur_y, fx, fy)
-                cur_x = fx
-                cur_y = fy
+            if packed != first_pos:
+                packed = mc_go(first_pos, packed)
             collapse_z = floor + fh_cur
             spins = 0
             if fx == ex and fy == ey:
@@ -592,11 +590,9 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
         tz_m1 = tz - 1
         cnt_c = ce - cs
         if cnt_c == 1:
-            px, py = ac[cs]
-            if cur_x != px or cur_y != py:
-                pyramid_move_from_to_27(cur_x, cur_y, px, py)
-                cur_x = px
-                cur_y = py
+            px, py, dest = ac[cs]
+            if packed != dest:
+                packed = mc_go(dest, packed)
             if not ((px + py) % 2):
                 spins = 0
                 while get_pos_z() < tz:
@@ -701,22 +697,20 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
                     if get_time() > deadline or not num_items(Items.Block):
                         return False
         else:
-            ax0, ay0 = ac[cs]
-            ax1, ay1 = ac[ce - 1]
-            if abs(ax1 - cur_x) + abs(ay1 - cur_y) < abs(ax0 - cur_x) + abs(ay0 - cur_y):
+            ax0, ay0, pos0 = ac[cs]
+            ax1, ay1, pos1 = ac[ce - 1]
+            if mc_dist(pos1, packed) < mc_dist(pos0, packed):
                 w_rng = range(ce - 1, cs - 1, -1)
                 b_rng = range(cs, ce)
             else:
                 w_rng = range(cs, ce)
                 b_rng = range(ce - 1, cs - 1, -1)
             for j in w_rng:
-                px, py = ac[j]
+                px, py, dest = ac[j]
                 if (px + py) % 2:
                     continue
-                if cur_x != px or cur_y != py:
-                    pyramid_move_from_to_27(cur_x, cur_y, px, py)
-                    cur_x = px
-                    cur_y = py
+                if packed != dest:
+                    packed = mc_go(dest, packed)
                 spins = 0
                 while get_pos_z() < tz:
                     if get_pos_z() <= floor:
@@ -767,13 +761,11 @@ def pyramid_run_repair_v8(alloc, wi, eroded, x0, x1, y0, y1, floor, cx, cy, H, d
             by_hi = cy + hl
             by_lo = cy - hl
             for j in b_rng:
-                px, py = ac[j]
+                px, py, dest = ac[j]
                 if not ((px + py) % 2):
                     continue
-                if cur_x != px or cur_y != py:
-                    pyramid_move_from_to_27(cur_x, cur_y, px, py)
-                    cur_x = px
-                    cur_y = py
+                if packed != dest:
+                    packed = mc_go(dest, packed)
                 req_e = tz
                 if px == bx_hi:
                     req_e = tz_m1
@@ -838,22 +830,7 @@ def pyramid_move_27(tx, ty):
 
 
 def pyramid_move_from_to_27(cx, cy, tx, ty):
-    if cx != tx:
-        dx = (tx - cx) % 27
-        if dx <= 13:
-            for _ in range(dx):
-                move(East)
-        else:
-            for _ in range(27 - dx):
-                move(West)
-    if cy != ty:
-        dy = (ty - cy) % 27
-        if dy <= 13:
-            for _ in range(dy):
-                move(North)
-        else:
-            for _ in range(27 - dy):
-                move(South)
+    mc_go(tx * 55 + ty, cx * 55 + cy)
 
 
 def pyramid_u5_r0_worker(tx, ty):
@@ -1036,6 +1013,8 @@ def pyramid_move_5(tx, ty):
     elif dy == 4:
         move(South)
 
+
+# PYRAMID_MOVEMENT
 
 if __name__ == "__main__":
     lb_pyramids()

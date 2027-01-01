@@ -8,7 +8,7 @@ English | [简体中文](README.zh-CN.md)
 
 `lb_pyramids` · `Core:c40433ef7f29` · **power ≥ 150,000** · No single-drone restriction · Full unlocks · Starting stock empty
 
-**v24 passed local L3.** T=217.000 s, L=0.164 s, ε=0.001 s.
+**v25 passed local L3.** T=217.000 s, L=0.164 s, ε=0.001 s.
 
 | Stage | Status | Evidence and admission |
 | --- | --- | --- |
@@ -16,8 +16,8 @@ English | [简体中文](README.zh-CN.md)
 | L0.2 | Proved | [Necessary time](#necessary-time) ≥0.164 s |
 | L0.3 | Proved | T=217.000 [Routes](#independent-route-comparison) [v24](#v24-three-way-scan-relay) |
 | L1 | Proved | [v24](#v24-three-way-scan-relay) Cost and timing |
-| L2 | Proved | [v24](#v24-three-way-scan-relay) 8/8 |
-| L3 | Proved | [v24](#v24-three-way-scan-relay) 23/24 + 30/30 + C# s1 |
+| L2 | Proved | [v25](#v25-packed-repair-routes-with-three-way-scan-relay) 8/8 |
+| L3 | Proved | [v25](#v25-packed-repair-routes-with-three-way-scan-relay) 20/20 + 24/24 + C# s1 |
 | L4 | Open | Live run pending authorization |
 
 **Premise review · open.** Maximum width 29, at most 3364 power, at least 45 towers before consumption. Three to six distinct missing columns give expected fill volume 4.5Σⱼ(s−2j)²/s² over positive widths, 24.052 at maximum size before selection. Start at first discovery. Top digging can trigger completion, harvesting is separate. Compare streaming repair with screening first, including material supply, relay and center coverage.
@@ -68,6 +68,14 @@ Source lines · World 2325–2330,2341–2392,5624–5666 · Farm 390–411 · E
 **L0.2.** Only mushrooms are pushable and none occur here. Collapse removes blocks. Tilling cannot create sand or color. Each missing column requires a placement consuming one block, plus a harvest per tower (Farm 390–411, Execution 1721–1749, 2158). Grant width 7/29 and zero drain. At least 154/45 towers require four standard actions each. With 32 slots, 180 actions need ≥1000 ticks even granting all workers up front and waiving the last window. Each slot submits once per 200 ticks. Replacing it incurs spawn delay. At ≥164610 ns per tick under normal timing, the pathwise floor survives session conversion and truncation at L=0.164 s. [Recompute](../../../local_simulator/bounds/benchmark_bounds.py). No engineering target or near-limit claim.
 
 ### Existing implementation and observations
+
+#### v25 Packed repair routes with three-way scan relay
+
+On the 27-wide map, keep x×55+y across repairs and use the distance table to choose the nearer end. Exact routing preserved scan order.
+
+Rust 1–8 improved from 213.297 to 212.074 s (8/8). Independent seeds 2101–2120 improved from 210.691 to 209.579 s (20/20), saving 1.112 s on average, paired difference 95% CI [-1.1756, -1.0492] s. C# seed 1 finished in 216.942 s with 150784 power. Native nodes: 60196. Movement alone saved 0.831 s with a full table and 0.832 s with separate axes.
+
+On seeds 3101–3124, v23, v24 and v25 averaged 214.129, 213.259 and 212.171 s. The relay saved 0.870 s and the tables a further 1.089 s, totaling 1.959 s (23/24, 95% CI [−2.669, −1.248] s).
 
 #### v24 Three-way scan relay
 
@@ -292,7 +300,8 @@ The table below is ordered by first commit date, and archives include the source
 | 2026-12-28 | Rust 60/60 · 227.339 s | Vertical relay | [v21](history/20261228_v21_sim_3m47.339s.py) |
 | 2026-12-28 | Rust 60/60 · 221.203 s | Shared scans | [v22](history/20261228_v22_sim_3m41.203s.py) |
 | 2026-12-30 | Rust 60/60 · 212.339 s | Screening and ignition | [v23](history/20261230_v23_sim_3m32.339s.py) |
-| 2027-01-01 | Rust 30/30 · 212.473 s | Three-way scan relay | [v24](../../scripts/lb_pyramids.py) |
+| 2027-01-01 | Rust 30/30 · 212.473 s | Three-way scan relay | [v24](history/20270101_v24_sim_3m32.473s.py) |
+| 2027-01-01 | Rust 1–8 · 212.074 s | Packed repair routes with three-way scan relay | [v25](../../scripts/lb_pyramids.py) |
 
 The 2026-11-25 version's vanilla game-random sample totaled 12 runs and 8,274.942 game seconds, ranging 658.776–723.364s. SD was 17.006s, standard 95% CI ±10.805s, adaptive 95% CI ±17.676s. Fixed seeds `1..3` averaged 706.485s (range 698.656–711.810s).
 

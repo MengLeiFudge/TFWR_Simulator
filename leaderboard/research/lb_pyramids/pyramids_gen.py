@@ -2,7 +2,9 @@
 from builtins import abs, max, min, range, set, tuple
 from textwrap import indent
 
-from dispatch import relay, walk
+from dispatch import relay, visit_order, walk
+from export_m_cache_next_gen import pack
+from movement import distance_block, move_block
 
 
 def symbol(x, y):
@@ -52,7 +54,9 @@ def central_scans(tail_columns=None):
     for outer, middle, inner in ((3, 5, 7), (12, 10, 8), (13, 11, 9)):
         if tail_columns is None:
             group = (outer, middle, inner)
-            paths.update(zip(group, relay([paths[i] for i in group]), strict=True))
+            for worker, stops in zip(group, relay([paths[i] for i in group]), strict=True):
+                # The entry is fixed by edge excavation. Ties retain report order.
+                paths[worker] = visit_order(27, stops)
         else:
             paths[middle].extend(reversed(paths[inner][-tail_columns:]))
             del paths[inner][-tail_columns:]
@@ -87,10 +91,11 @@ def central_scans(tail_columns=None):
 
 def generate(params, source):
     marker = '# PYRAMID_TABLES'
-    if params or source.count(marker) != 1:
+    if params or source.count(marker) != 1 or source.count('# PYRAMID_MOVEMENT') != 1:
         raise ValueError('Expected one pyramid table marker and no options')
-    cells = {symbol(x, y): (x, y) for x in range(1, 26) for y in range(1, 26)}
-    rows = [(27 * x + y, cone(x, y)) for x, y in cells.values()]
+    cells = {symbol(x, y): (x, y, pack(x, y, 27)) for x in range(1, 26) for y in range(1, 26)}
+    rows = [(27 * x + y, cone(x, y)) for x, y, _ in cells.values()]
     table = f'PYR_XY = {cells!r}\n\ndef pyramid_layers(k):\n' + indent(emit(rows), '    ')
     source = source.replace('    # PYRAMID_SCANS', indent(central_scans(), '    '))
+    source = source.replace('# PYRAMID_MOVEMENT', move_block(27) + '\n\n' + distance_block(27))
     return source.replace(marker, table.replace("'", '"'))
