@@ -3,7 +3,8 @@ from builtins import len, list, max, min, range, set, sum
 from itertools import combinations, pairwise, product
 import unittest
 
-from dispatch import broadcast, relay, split_route, tiles, walk
+from dispatch import broadcast, relay, split_route, tiles, visit_order, walk
+import export_m_cache_next_gen as mc
 
 
 class DispatchTest(unittest.TestCase):
@@ -13,6 +14,20 @@ class DispatchTest(unittest.TestCase):
         self.assertEqual(walk(8, (4, 4), (0, 0)), ('East',) * 4 + ('North',) * 4)
         with self.assertRaises(ValueError):
             walk(8, (0, 0), (8, 1))
+
+    def test_packed_offsets(self):
+        for n in (8, 27, 32):
+            table = mc.period(n)
+            for dx, dy in product(range(1 - n, n), repeat=2):
+                offset = mc.pack(dx, dy, n)
+                self.assertEqual(table[offset], (dx % n, dy % n))
+
+    def test_visit_order(self):
+        stops = [(0, 0), (3, 0), (1, 0), (2, 0)]
+        self.assertEqual(visit_order(8, stops), [(0, 0), (1, 0), (2, 0), (3, 0)])
+        self.assertEqual(visit_order(8, [(0, 0), (7, 0), (1, 0)]), [(0, 0), (7, 0), (1, 0)])
+        with self.assertRaises(ValueError):
+            visit_order(8, stops * 5)
 
     def test_tiles(self):
         for width in (1, 2, 4, 8, 16, 32):

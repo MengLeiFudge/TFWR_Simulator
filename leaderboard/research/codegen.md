@@ -38,6 +38,14 @@ python3 leaderboard/research/generate.py leaderboard/research/lb_sunflowers_sing
 - [南瓜单机生成器](lb_pumpkins_single/pumpkin_single_gen.py)与[配方](lb_pumpkins_single/lb_pumpkins_single.codegen.json)生成 8×8 相对螺旋、64 个成熟槽、两步回访派发与 52 波累计感染配额。冻结对照、验收及回退策略见[单榜记录](lb_pumpkins_single/README.md)。
 - [南瓜多机生成器](lb_pumpkins/pumpkin_multi_gen.py)与[配方](lb_pumpkins/lb_pumpkins.codegen.json)先检查跨区满 2×2，再按块尺寸生成闭环、四格种植函数和修补短跳表。机主用路径索引从收割落点续播。[配对与随机验收](lb_pumpkins/README.md)
 
+## 低费用移动与多点路线
+
+[原版导出器](export_m_cache_next_gen.py) 来自用户提供的 `m_cache_31Dec_2.zip`，SHA256 为 `31160eb57ce430b1b04eae702d66b93d26302f21c4b36763472b60d0752e45c0`。本地生成无需下载或解压。外部源码许可尚未确认，仅供本地使用。
+
+- [movement.py](movement.py) 的 `move_block(n)` 和 `distance_block(n)` 生成固定边长的移动与距离表。坐标打包为 `x * (2*n+1) + y`，用目标减当前位置查表。已知起点时直接传入，成功后复用返回位置。石英单机使用 `move_block(8, checked=True)`，遇阻立即返回假，成功返回真。
+- 已有专用移动函数的榜用 `route_functions(8, prefix)` 生成函数索引，搭配 `positions(8)`。蘑菇单机编号从 1 起，需要在坐标表前补 0。不同尺寸、障碍或移动副作用会改变可行路线。
+- `visit_order(27, stops)` 固定入口，对至多 16 个独立目标用原包的 `best_order` 精确排序，等长保留输入次序。金字塔扫描按接力分区分别求解，结果与原顺序等长。不可重排有先后依赖的推移、采收或派机。
+
 ## 区域与多机调度
 
 [dispatch.py](dispatch.py) 在生成脚本时计算路径和派机顺序，游戏内不需要导入它。`walk` 只处理无障碍两点间的移动，默认允许跨边。`wrap=False` 关闭跨边，蛇身、迷宫墙和其他动态障碍仍需单独处理。

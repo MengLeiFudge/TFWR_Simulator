@@ -1,8 +1,10 @@
 """Offline movement and launch planning for independent TFWR workers."""
-from builtins import abs, bool, int, len, list, max, min, range, str, tuple
+from builtins import bool, int, len, list, max, min, range, str, tuple
 from dataclasses import dataclass
 from heapq import heapify, heappop, heappush
 from itertools import accumulate
+
+import export_m_cache_next_gen as mc
 
 Point = tuple[int, int]
 
@@ -11,15 +13,20 @@ def walk(size: int, start: Point, end: Point, *, wrap: bool = True) -> tuple[str
     """Shortest unobstructed leg, x first. Half-turn ties go east or north."""
     if size < 1 or any(not 0 <= v < size for v in (*start, *end)):
         raise ValueError('point outside map')
-    steps = []
-    for a, b, forward, back in zip(start, end, ('East', 'North'), ('West', 'South'), strict=True):
-        delta = b - a
-        if wrap:
-            delta %= size
-            if 2 * delta > size:
-                delta -= size
-        steps.extend([forward if delta > 0 else back] * abs(delta))
-    return tuple(steps)
+    return tuple(mc.leg(start, end, size, wrap))
+
+
+def visit_order(size: int, stops: list[Point], *, wrap: bool = True, loop: bool = False) -> list[Point]:
+    """Keep the first stop fixed and preserve the original order on equal cost."""
+    if not 1 <= len(stops) <= mc.EXACT_ORDER_LIMIT:
+        raise ValueError('exact routing requires 1..16 stops')
+    for stop in stops:
+        if any(not 0 <= v < size for v in stop):
+            raise ValueError('point outside map')
+    order = mc.best_order(stops, size, wrap, loop)
+    if mc.tour_moves(order, size, wrap, loop) < mc.tour_moves(stops, size, wrap, loop):
+        return order
+    return stops[:]
 
 
 def tiles(size: int, width: int, height: int, origin: Point = (0, 0)) -> list[list[Point]]:
